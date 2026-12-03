@@ -8,11 +8,13 @@ import { ChevronLeft } from "next-vibe/ui/components/icons/ChevronLeft";
 import { Span } from "next-vibe/ui/components/span";
 import { WidgetHeader } from "next-vibe/ui/components/widget-header";
 import { WidgetShell } from "next-vibe/ui/components/widget-shell";
+import { isValidEnumValue } from "next-vibe/unified-ui/_shared/enum";
 import {
   formatDocDate,
   formatMoney,
 } from "next-vibe/unified-ui/_shared/format-money";
 import {
+  useWidgetEndpointMutations,
   useWidgetForm,
   useWidgetIsInteractive,
   useWidgetLocale,
@@ -22,6 +24,12 @@ import {
   useWidgetTranslation,
   useWidgetValue,
 } from "next-vibe/unified-ui/_shared/use-widget-context";
+import { useReportTemplate } from "next-vibe/unified-ui/templates/report";
+import { scopedTranslation as reportTranslation } from "next-vibe/unified-ui/templates/report/i18n";
+import {
+  type ReportScope,
+} from "next-vibe/unified-ui/templates/report/model";
+import { ReportStatement } from "next-vibe/unified-ui/templates/report/statement";
 import { TextFieldWidget } from "next-vibe/unified-ui/widgets/form-fields/text-field/widget";
 import { FormAlertWidget } from "next-vibe/unified-ui/widgets/interactive/form-alert/widget";
 import { type JSX, useMemo } from "react";
@@ -29,6 +37,7 @@ import { type JSX, useMemo } from "react";
 import { DocumentTextExportButton } from "@/finance/document-text-export";
 import { ReportAsOfControl } from "@/finance/report-period-control";
 
+import { AccountType } from "../../enum";
 import { formatAccountingDateInput } from "../../shared/calendar-date";
 import {
   ReportCompanyPicker,
@@ -109,6 +118,9 @@ export function TrialBalanceWidget(
   const showInputs = interactive && !responseOnly;
   const companyId = form.watch("companyId");
   const hasCompany = Boolean(companyId || data?.reportCompanyId);
+  const reportTemplate = useReportTemplate();
+  const reportRead = useWidgetEndpointMutations()?.read;
+  const { t: reportT } = reportTranslation.scopedT(locale);
   const requestedCurrency = form.watch("currency")?.trim().toUpperCase();
   const asOf = formatAccountingDateInput(form.watch("asOfDate"));
   const ready =
@@ -117,6 +129,28 @@ export function TrialBalanceWidget(
       ((!companyId || data?.reportCompanyId === companyId) &&
         (!asOf || asOf === formatAccountingDateInput(data?.asOfDateResponse)) &&
         (!requestedCurrency || data?.reportCurrency === requestedCurrency)));
+  const through = formatAccountingDateInput(data?.asOfDateResponse);
+  const statementMode = reportTemplate && showInputs;
+  const scope: ReportScope | undefined =
+    statementMode &&
+    ready &&
+    !reportRead?.isFetching &&
+    !reportRead?.isLoadingFresh &&
+    through &&
+    data?.reportCompanyId &&
+    data.reportCompanyName &&
+    data.reportCurrency
+      ? {
+          kind: "trial-balance",
+          companyId: data.reportCompanyId,
+          companyName: data.reportCompanyName,
+          currency: data.reportCurrency,
+          originalCurrency: requestedCurrency || undefined,
+
+          through,
+          periodId: form.watch("periodId"),
+        }
+      : undefined;
   const formatAmount = (value: number): string =>
     formatMoney(value, data?.reportCurrency, locale);
 
@@ -189,7 +223,11 @@ export function TrialBalanceWidget(
     <WidgetShell layout="page">
       <WidgetHeader
         size="page"
-        title={t("trialBalance.title")}
+        title={
+          scope
+            ? reportT("trialBalanceQuestion", { company: scope.companyName })
+            : t("trialBalance.title")
+        }
         subtitle={t("trialBalance.description")}
         backButton={
           interactive && navigation.canGoBack ? (
@@ -259,12 +297,71 @@ export function TrialBalanceWidget(
       {hasCompany && response?.success !== false && (
         <FormAlertWidget field={{}} />
       )}
-      {ready && data?.reportCurrency && (
+      {!statementMode && ready && data?.reportCurrency && (
         <Span className="text-sm font-medium">
           {t("reports.currency")} {data.reportCurrency}
         </Span>
       )}
-      {ready && data?.accounts !== undefined ? (
+      {scope && data?.accounts !== undefined ? (
+        <ReportStatement
+          scope={scope}
+          answer={reportT(data.isBalanced ? "trialMatches" : "trialMismatch")}
+          highlight={
+            data.accounts.length === 0 ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={handleOpenJournal}
+              >
+                {t("journalList.title")}
+              </Button>
+            ) : (
+              !data.isBalanced &&
+              showInputs && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={handleOpenPostingReview}
+                >
+                  {t("reports.nav.postingReview")}
+                </Button>
+              )
+            )
+          }
+          sections={[
+            {
+              title: t("trialBalance.response.name"),
+              empty: t("trialBalance.widget.noActivity"),
+              lines: data.accounts.map((account) => ({
+                id: account.accountId,
+                code: account.code,
+                name: account.name,
+                balance: account.balance,
+                debit: account.debitTotal,
+                credit: account.creditTotal,
+                creditNormal:
+                  account.type !== AccountType.ASSET &&
+                  account.type !== AccountType.EXPENSE,
+                explanation: isValidEnumValue(AccountType, account.type)
+                  ? t(account.type)
+                  : undefined,
+              })),
+              totals: [
+                {
+                  label: t("trialBalance.response.debitTotal"),
+                  amount: data.totalDebits ?? 0,
+                },
+                {
+                  label: t("trialBalance.response.creditTotal"),
+                  amount: data.totalCredits ?? 0,
+                },
+              ],
+            },
+          ]}
+        />
+      ) : !statementMode && ready && data?.accounts !== undefined ? (
         <Div className="flex flex-col gap-3">
           {data.asOfDateResponse && (
             <Div className="flex items-center justify-between">

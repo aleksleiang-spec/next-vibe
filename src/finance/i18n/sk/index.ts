@@ -156,6 +156,20 @@ export const translations: typeof enTranslations = {
         "Vyžaduje sa kontrola. Samotný zdrojový záznam nedokladá vyrovnanie v mene spoločnosti ani daň.",
     },
   },
+  openUncensoredReconciliation: {
+    window: "OpenUncensored za {{day}} (UTC). {{outcome}}",
+    balanceGap: "Chýba jeden z odpočtov zostatku o polnoci UTC.",
+    invalidBalance: "Jeden z odpočtov zostatku o polnoci UTC sa nepodarilo overiť.",
+    credentialChanged: "Medzi odpočtami sa zmenil kľúč API.",
+    fundingUnresolved: "Dobitia a úpravy zostatku za toto obdobie nie sú potvrdené.",
+    missingAttempts: "Údaje o nákladoch na pokusy chýbajú alebo sú neúplné.",
+    withinLimit:
+      "Zo zostatku sa odpočítalo {{actual}}. Zaznamenané pokusy stáli {{recorded}}. Odchýlka {{drift}} je v rámci hranice 5 %.",
+    drift:
+      "Zo zostatku sa odpočítalo {{actual}}. Zaznamenané pokusy stáli {{recorded}}. Absolútna odchýlka {{drift}} presahuje 5 %.",
+    zeroSpend: "Zo zostatku sa nič neodpočítalo. Zaznamenané pokusy stáli {{recorded}}.",
+    readFailed: "Údaje na porovnanie nákladov sa nepodarilo načítať.",
+  },
   spendAlert: {
     explained:
       "Účtovná evidencia vysvetľuje nárast spotreby u poskytovateľa {{provider}}.",

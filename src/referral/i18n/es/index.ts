@@ -350,6 +350,36 @@ export const translations: typeof enTranslations = {
   // Admin payout management
   admin: {
     payouts: {
+      manual: {
+        title: "Registrar un pago manual de comisiones",
+        submit: "Registrar pago",
+        description:
+          "Anote un pago que ya haya hecho. El importe se descontará de las comisiones disponibles de la persona que hizo la recomendación.",
+        userId: "ID de la cuenta que hizo la recomendación",
+        amountCents: "Importe en centavos de USD",
+        currency: "Método de pago",
+        reference: "Referencia externa",
+        referenceHelp:
+          "Indique el ID de la transacción. Si vuelve a usar la misma dirección de monedero, añada un identificador único del pago.",
+        paidOn: "Fecha del pago",
+        paidOnHelp:
+          "Use AAAA-MM-DD. Si deja el campo vacío, se registrará con la fecha de hoy.",
+        note: "Nota interna",
+        allowBelowMinimum: "Permitir un pago por debajo del mínimo",
+        sendEmail: "Avisar por correo",
+        payoutId: "ID del pago",
+        recorded: "Pago registrado.",
+        alreadyRecorded: "Este pago ya está registrado.",
+        minimum:
+          "Active la excepción para registrar un pago inferior a {{minimum}}.",
+        futureDate: "La fecha del pago no puede ser posterior a hoy.",
+        referenceConflict:
+          "Ya hay un pago con esa referencia y otro importe o fecha.",
+        userNotFound: "No hay ninguna cuenta con ese ID.",
+        emailTitle: "Ya recibió su pago de comisiones",
+        emailBody:
+          "Hemos registrado su pago de {{amount}} a través de {{method}}. Puede consultarlo en su historial de pagos.",
+      },
       get: {
         title: "Solicitudes de pago",
         titleShort: "Solicitudes de pago",
@@ -682,6 +712,7 @@ export const translations: typeof enTranslations = {
       canceled: "Cancelado",
     },
     payoutCurrency: {
+      paypal: "PayPal",
       usdc: "USDC",
       btc: "Bitcoin",
       credits: "Créditos",

@@ -6,6 +6,7 @@ import { parseError } from "next-vibe/core/utils/parse-error";
 import { createLogger } from "next-vibe/logger/create-logger";
 import { Alert, AlertDescription } from "next-vibe/ui/components/alert";
 import { Button } from "next-vibe/ui/components/button";
+import { Checkbox } from "next-vibe/ui/components/checkbox";
 import { DetailField, DetailGrid } from "next-vibe/ui/components/detail-grid";
 import { Div } from "next-vibe/ui/components/div";
 import { ChevronDown } from "next-vibe/ui/components/icons/ChevronDown";
@@ -15,10 +16,7 @@ import { RecordTable } from "next-vibe/ui/components/record-table";
 import { Span } from "next-vibe/ui/components/span";
 import { WidgetShell } from "next-vibe/ui/components/widget-shell";
 import { copyToClipboard } from "next-vibe/ui/lib/clipboard";
-import {
-  downloadFile,
-  supportsTextFileDownload,
-} from "next-vibe/ui/lib/download";
+import { downloadFile, supportsTextFileDownload } from "next-vibe/ui/lib/download";
 import { useOptionalWidgetLogger } from "next-vibe/unified-ui/_shared/use-widget-context";
 import { type JSX, useId, useState } from "react";
 
@@ -40,6 +38,12 @@ export interface SenseTableColumn {
   format?: (cell: SenseCell) => string;
 }
 
+interface SenseTableSelection {
+  label: string;
+  checked: boolean;
+  onChange: () => void;
+}
+
 export interface SenseTableProps {
   locale: CountryLanguage;
   columns: readonly SenseTableColumn[];
@@ -47,12 +51,41 @@ export interface SenseTableProps {
   result: SenseTableResult;
   onChange: (query: SenseTableQuery) => void;
   onRowClick?: (row: SenseTableRow) => void;
+  rowButtonId?: (row: SenseTableRow, compact: boolean) => string;
+  rowSelection?: (row: SenseTableRow) => SenseTableSelection | undefined;
+  rowsDisabled?: boolean;
+  pageSize?: number;
+  searchField?: { label: string; placeholder?: string; maxLength?: number } | false;
   isLoading?: boolean;
   exportError?: boolean;
   exportFilename?: string;
 }
 
 type SenseTableT = ReturnType<typeof scopedTranslation.scopedT>["t"];
+
+function SenseTableRowSelection({
+  id,
+  selection,
+  disabled,
+}: {
+  id: string;
+  selection: SenseTableSelection;
+  disabled?: boolean;
+}): JSX.Element {
+  return (
+    <>
+      <Checkbox
+        id={id}
+        disabled={disabled}
+        checked={selection.checked}
+        onCheckedChange={selection.onChange}
+      />
+      <Label htmlFor={id} className="sr-only">
+        {selection.label}
+      </Label>
+    </>
+  );
+}
 
 type ExportFeedback = "copiedCsv" | "exportError" | "exportLimit";
 
@@ -148,6 +181,11 @@ export function SenseTable({
   result,
   onChange,
   onRowClick,
+  rowButtonId,
+  rowSelection,
+  rowsDisabled,
+  pageSize,
+  searchField,
   isLoading = false,
   exportError = false,
   exportFilename = "sense-table.csv",
@@ -159,7 +197,7 @@ export function SenseTable({
     sort,
     export: exportRequested,
   } = normalizeSenseTableQuery(query);
-  const { page, pageCount } = getSenseTablePage(result.total, requestedPage);
+  const { page, pageCount } = getSenseTablePage(result.total, requestedPage, pageSize);
   const [panel, setPanel] = useState<"sort" | "columns">();
   const id = useId();
   const numberFormat = new Intl.NumberFormat(toIntlLocale(locale), {
@@ -169,9 +207,7 @@ export function SenseTable({
     ({ id: columnId }) => query.columns?.includes(columnId) ?? true,
   );
   const visibleColumns = selectedColumns.length > 0 ? selectedColumns : columns;
-  const visibility = new Set(
-    visibleColumns.map(({ id: columnId }) => columnId),
-  );
+  const visibility = new Set(visibleColumns.map(({ id: columnId }) => columnId));
   const sortOptions: SortOption[] = [
     { value: "default", label: t("defaultSort") },
     ...columns
@@ -190,9 +226,7 @@ export function SenseTable({
       ]),
   ];
   const selectedSort = sortOptions.find(
-    (option) =>
-      option.sort?.column === sort?.column &&
-      option.sort?.direction === sort?.direction,
+    (option) => option.sort?.column === sort?.column && option.sort?.direction === sort?.direction,
   );
 
   const changeQuery = (update: SenseTableQuery): void => {
@@ -201,18 +235,13 @@ export function SenseTable({
 
   const toggleColumn = (columnId: string): void => {
     const next = columns
-      .filter(
-        ({ id: candidate }) =>
-          visibility.has(candidate) !== (candidate === columnId),
-      )
+      .filter(({ id: candidate }) => visibility.has(candidate) !== (candidate === columnId))
       .map(({ id: candidate }) => candidate);
     changeQuery({ columns: next.length === columns.length ? undefined : next });
   };
 
   const formatCell = (row: SenseTableRow, column: SenseTableColumn): string => {
-    const cell = Object.hasOwn(row.cells, column.id)
-      ? (row.cells[column.id] ?? null)
-      : null;
+    const cell = Object.hasOwn(row.cells, column.id) ? (row.cells[column.id] ?? null) : null;
     if (column.format) {
       return column.format(cell);
     }
@@ -227,32 +256,38 @@ export function SenseTable({
 
   const displayRows = result.rows.map((row) => ({
     row,
+    selection: rowSelection?.(row),
     values: visibleColumns.map((column) => ({
       column,
       text: formatCell(row, column),
     })),
   }));
+  const searchLabel = (searchField && searchField.label) || t("search");
+  const searchMaxLength = (searchField && searchField.maxLength) || SENSE_TABLE_SEARCH_MAX_LENGTH;
 
   return (
     <WidgetShell padding="none" scroll={false} className="min-w-0 gap-3">
       <Div className="flex min-w-0 flex-col gap-2 @lg:flex-row @lg:flex-wrap @lg:items-end">
-        <Div className="min-w-0 flex-1 gap-1">
-          <Label htmlFor={`${id}-search`}>{t("search")}</Label>
-          <Input
-            id={`${id}-search`}
-            name={`${id}-search`}
-            aria-label={t("search")}
-            value={search}
-            maxLength={SENSE_TABLE_SEARCH_MAX_LENGTH}
-            onChangeText={(text) =>
-              changeQuery({
-                search: text.slice(0, SENSE_TABLE_SEARCH_MAX_LENGTH),
-                page: 1,
-              })
-            }
-            className="min-h-11"
-          />
-        </Div>
+        {searchField !== false && (
+          <Div className="min-w-0 flex-1 gap-1">
+            <Label htmlFor={`${id}-search`}>{searchLabel}</Label>
+            <Input
+              id={`${id}-search`}
+              name={`${id}-search`}
+              aria-label={searchLabel}
+              placeholder={searchField?.placeholder}
+              value={search}
+              maxLength={searchMaxLength}
+              onChangeText={(text) =>
+                changeQuery({
+                  search: text.slice(0, searchMaxLength),
+                  page: 1,
+                })
+              }
+              className="min-h-11"
+            />
+          </Div>
+        )}
         <Div className="min-w-0 gap-1">
           <Label htmlFor={`${id}-sort`}>{t("sort")}</Label>
           <Button
@@ -284,16 +319,13 @@ export function SenseTable({
           isLoading={isLoading}
           failed={exportError}
           filename={exportFilename}
-          onRequestChange={(requested) =>
-            changeQuery({ export: requested ? true : undefined })
-          }
+          onRequestChange={(requested) => changeQuery({ export: requested ? true : undefined })}
         />
       </Div>
       {panel === "sort" && (
         <Div className="flex flex-row flex-wrap gap-2 rounded-lg border p-2">
           {sortOptions.map((option) => {
-            const selected =
-              option.value === (selectedSort?.value ?? "default");
+            const selected = option.value === (selectedSort?.value ?? "default");
             return (
               <Button
                 key={option.value}
@@ -333,34 +365,38 @@ export function SenseTable({
         </Div>
       )}
       <Div className="flex flex-row flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-        <Span>
-          {t("filtered", { total: numberFormat.format(result.total) })}
-        </Span>
-        <Span>
-          {t("visible", { count: numberFormat.format(result.rows.length) })}
-        </Span>
+        <Span>{t("filtered", { total: numberFormat.format(result.total) })}</Span>
+        <Span>{t("visible", { count: numberFormat.format(result.rows.length) })}</Span>
       </Div>
       <RecordTable
         label={t("table")}
         columns={visibleColumns}
-        rows={displayRows.map(({ row, values }) => ({
+        rows={displayRows.map(({ row, values, selection }) => ({
           id: row.key,
           cells: Object.fromEntries(
             values.map(({ column, text }, index) => [
               column.id,
               index === 0 && onRowClick ? (
-                <Button
-                  key={column.id}
-                  type="button"
-                  variant="link"
-                  className="h-auto min-h-11 max-w-full whitespace-normal px-0 text-start [overflow-wrap:anywhere]"
-                  aria-label={
-                    text ? t("openNamed", { value: text }) : t("open")
-                  }
-                  onClick={() => onRowClick(row)}
-                >
-                  {text || t("open")}
-                </Button>
+                <Div key={column.id} className="flex min-w-0 flex-row items-center gap-2">
+                  {selection && (
+                    <SenseTableRowSelection
+                      id={`${id}-table-select-${row.key}`}
+                      selection={selection}
+                      disabled={rowsDisabled}
+                    />
+                  )}
+                  <Button
+                    id={rowButtonId?.(row, false)}
+                    type="button"
+                    variant="link"
+                    disabled={rowsDisabled}
+                    className="h-auto min-h-11 max-w-full whitespace-normal px-0 text-start [overflow-wrap:anywhere]"
+                    aria-label={text ? t("openNamed", { value: text }) : t("open")}
+                    onClick={() => onRowClick(row)}
+                  >
+                    {text || t("open")}
+                  </Button>
+                </Div>
               ) : (
                 text
               ),
@@ -370,29 +406,36 @@ export function SenseTable({
         empty={{ title: t("empty") }}
         compact={
           <Div className="flex flex-col gap-2">
-            {displayRows.map(({ row, values }) => (
+            {displayRows.map(({ row, values, selection }) => (
               <Div
                 key={row.key}
                 className="flex min-w-0 flex-col gap-2 rounded-lg border bg-card p-3"
               >
                 <DetailGrid columns={2}>
                   {values.map(({ column, text }) => (
-                    <DetailField
-                      key={column.id}
-                      label={column.label}
-                      value={text}
-                    />
+                    <DetailField key={column.id} label={column.label} value={text} />
                   ))}
                 </DetailGrid>
                 {onRowClick && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="min-h-11 self-start"
-                    onClick={() => onRowClick(row)}
-                  >
-                    {t("open")}
-                  </Button>
+                  <Div className="flex flex-row items-center gap-2">
+                    {selection && (
+                      <SenseTableRowSelection
+                        id={`${id}-card-select-${row.key}`}
+                        selection={selection}
+                        disabled={rowsDisabled}
+                      />
+                    )}
+                    <Button
+                      id={rowButtonId?.(row, true)}
+                      type="button"
+                      variant="outline"
+                      disabled={rowsDisabled}
+                      className="min-h-11 self-start"
+                      onClick={() => onRowClick(row)}
+                    >
+                      {t("open")}
+                    </Button>
+                  </Div>
                 )}
               </Div>
             ))}

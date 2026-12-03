@@ -3,6 +3,7 @@ import { zodSchemaToJsonSchema } from "next-vibe/core/definition/endpoint-to-met
 import { toolInputToJsonSchema } from "next-vibe/platforms/ai/tool-json-schema";
 
 import { CreditGrantReason } from "../enum";
+import { grantReviewInputSchema } from "./action";
 import definitions from "./definition";
 
 it("accepts numeric credit amounts and decimal digit strings in the grant request", () => {
@@ -54,5 +55,15 @@ it("publishes integer bounds and decimal string syntax in tool metadata", () => 
         },
       },
     });
+  }
+});
+
+it("validates the short grant band and exact typed digits separately from the legacy request", () => {
+  for (const amount of ["1", "000137", "10000"]) {
+    const input = { amount, reason: CreditGrantReason.FEEDBACK };
+    expect(grantReviewInputSchema.safeParse(input).data).toEqual(input);
+  }
+  for (const amount of ["", "0", "2.5", "1e3", "10001", " 100 "]) {
+    expect(grantReviewInputSchema.safeParse({ amount, reason: CreditGrantReason.FEEDBACK }).success).toBe(false);
   }
 });

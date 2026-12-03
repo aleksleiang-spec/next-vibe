@@ -53,6 +53,10 @@ export const translations: typeof enTranslations = {
     },
   },
   widget: {
+    answer: "Ada {{active}} langganan aktif dari total {{total}}.",
+    platformScope: "Langganan saat ini di seluruh platform",
+    selfScope: "Langganan saat ini di akun Anda",
+    loading: "Memuat langganan",
     renewalDiagnostics: "Perpanjangan dan pembayaran gagal",
     actions: "Tindakan cepat",
     mySubscription: "Langganan saya",

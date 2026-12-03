@@ -5,7 +5,7 @@
 
 import "server-only";
 
-import { and, eq, gte, inArray, lt, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
 import type { ResponseType } from "next-vibe/core/route/response.schema";
 import {
@@ -19,15 +19,9 @@ import type { JwtPrivatePayloadType } from "next-vibe/identity/auth/types";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
 import { CompanyAuthRepository } from "@/companies/repository";
-import { excludePeriodClosing } from "@/finance/supplier-evidence/monthly";
 
 import { accountNodes, journalEntries, journalEntryLines } from "../../db";
-import {
-  AccountSubtype,
-  AccountType,
-  ledgerEntryStatuses,
-  LineType,
-} from "../../enum";
+import { AccountSubtype, AccountType } from "../../enum";
 import { scopedTranslation } from "../../i18n";
 import {
   accountingDay,
@@ -35,6 +29,8 @@ import {
 } from "../../shared/journal-validation";
 import {
   findLedgerReportCompany,
+  ledgerNetDebitUnits,
+  ledgerProfitLossConditions,
   resolveLedgerReportScope,
 } from "../../shared/report-currency";
 import type { ProfitLossRequestOutput } from "./definition";
@@ -105,15 +101,11 @@ export class ProfitLossRepository {
         : new Date(Date.UTC(today.getUTCFullYear(), 0, 1));
       const toDate = data.to ? new Date(data.to) : today;
 
-      const entryConditions = [
-        eq(journalEntries.companyId, company.id),
-        eq(accountNodes.companyId, company.id),
-        inArray(journalEntries.status, ledgerEntryStatuses),
-        excludePeriodClosing(),
-        gte(journalEntries.date, accountingDay(fromDate)),
-        lt(journalEntries.date, nextAccountingDay(toDate)),
-        inArray(accountNodes.type, [AccountType.REVENUE, AccountType.EXPENSE]),
-      ];
+      const entryConditions = ledgerProfitLossConditions(
+        company.id,
+        accountingDay(fromDate),
+        nextAccountingDay(toDate),
+      );
 
       if (data.periodId) {
         entryConditions.push(eq(journalEntries.periodId, data.periodId));
@@ -137,10 +129,6 @@ export class ProfitLossRepository {
           eq(journalEntryLines.currency, scope.filterCurrency),
         );
       }
-      const lineAmountExpr = scope.useFunctionalAmount
-        ? sql`coalesce(${journalEntryLines.functionalAmount}, ${journalEntryLines.amount})`
-        : journalEntryLines.amount;
-
       const rows = await db
         .select({
           accountId: accountNodes.id,
@@ -148,12 +136,7 @@ export class ProfitLossRepository {
           name: accountNodes.name,
           type: accountNodes.type,
           subtype: accountNodes.subtype,
-          debitUnits: sql<string>`(
-            sum(case
-              when ${journalEntryLines.type} = ${LineType.DEBIT} then ${lineAmountExpr}
-              when ${journalEntryLines.type} = ${LineType.CREDIT} then -${lineAmountExpr}
-              else 0 end) * 10000
-          )::numeric(30, 0)`,
+          debitUnits: ledgerNetDebitUnits(scope),
           foreignSummary: scope.useFunctionalAmount
             ? sql<
                 string | null

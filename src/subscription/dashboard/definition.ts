@@ -37,6 +37,11 @@ const { GET } = createEndpoint({
   tags: ["get.title" as const],
   allowedRoles: [UserRole.CUSTOMER, UserRole.ADMIN] as const,
   defaultWebPinned: [UserRole.CUSTOMER, UserRole.ADMIN] as const,
+  ui: {
+    kind: "dashboard",
+    scope: "platform",
+    answer: { steady: "widget.answer" },
+  },
   options: {
     formOptions: {
       autoSubmit: true,

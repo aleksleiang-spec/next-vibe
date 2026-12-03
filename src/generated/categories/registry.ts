@@ -164,6 +164,8 @@ export type SubCategoryKey =
 export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   {
     key: "modelCatalog",
+    job: "ai-media",
+    space: "models",
     label: "Models",
     labels: {
       "en-US": "Models",
@@ -265,6 +267,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "ai",
+    job: "ai-media",
+    space: "ai",
     label: "AI Agent",
     labels: {
       "en-US": "AI Agent",
@@ -794,6 +798,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "cortex",
+    job: "ai-media",
+    space: "memory",
     label: "Cortex",
     labels: {
       "en-US": "Cortex",
@@ -878,6 +884,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "outreachCRM",
+    job: "grow",
+    space: "outreach",
     label: "Outreach and deals",
     labels: {
       "en-US": "Outreach and deals",
@@ -991,6 +999,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "analytics",
+    job: "grow",
+    space: "analytics",
     label: "Analytics",
     labels: {
       "en-US": "Analytics",
@@ -1407,6 +1417,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "newsletter",
+    job: "grow",
+    space: "newsletter",
     label: "Newsletter",
     labels: {
       "en-US": "Newsletter",
@@ -1621,6 +1633,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "payments",
+    job: "get-paid",
+    space: "payments",
     label: "Payments",
     labels: {
       "en-US": "Payments",
@@ -1788,6 +1802,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "subscriptions",
+    job: "get-paid",
+    space: "subscriptions",
     label: "Subscriptions",
     labels: {
       "en-US": "Subscriptions",
@@ -1968,6 +1984,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "credits",
+    job: "help-customer",
+    space: "credits",
     label: "Credits",
     labels: {
       "en-US": "Credits",
@@ -2144,6 +2162,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "referral",
+    job: "grow",
+    space: "referrals",
     label: "Referral",
     labels: {
       "en-US": "Referral",
@@ -2288,6 +2308,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "businessDocuments",
+    job: "get-paid",
+    space: "invoices",
     label: "Sales and bills",
     labels: {
       "en-US": "Sales and bills",
@@ -2529,6 +2551,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "accounting",
+    job: "close-month",
+    space: "accounting",
     label: "Accounting",
     labels: {
       "en-US": "Accounting",
@@ -2892,6 +2916,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "products",
+    job: "pay-bills",
+    space: "products",
     label: "Products",
     labels: {
       "en-US": "Products",
@@ -3000,6 +3026,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "pos",
+    job: "help-customer",
+    space: "till",
     label: "Point of Sale",
     labels: {
       "en-US": "Point of Sale",
@@ -3161,6 +3189,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "inventory",
+    job: "pay-bills",
+    space: "inventory",
     label: "Inventory",
     labels: {
       "en-US": "Inventory",
@@ -3314,6 +3344,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "purchasing",
+    job: "pay-bills",
+    space: "purchasing",
     label: "Purchasing",
     labels: {
       "en-US": "Purchasing",
@@ -3442,6 +3474,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "tax",
+    job: "close-month",
+    space: "tax",
     label: "Tax",
     labels: {
       "en-US": "Tax",
@@ -3638,6 +3672,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "notifications",
+    job: "operations",
+    space: "notifications",
     label: "Notifications",
     labels: {
       "en-US": "Notifications",
@@ -3703,6 +3739,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "messenger",
+    job: "help-customer",
+    space: "messages",
     label: "Messenger",
     labels: {
       "en-US": "Messenger",
@@ -3913,6 +3951,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "publishing",
+    job: "grow",
+    space: "publishing",
     label: "Publishing",
     labels: {
       "en-US": "Publishing",
@@ -4031,6 +4071,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "usersDirectory",
+    job: "help-customer",
+    space: "directory",
     label: "Users",
     labels: {
       "en-US": "Users",
@@ -4115,6 +4157,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "account",
+    job: "help-customer",
+    space: "accounts",
     label: "Account",
     labels: {
       "en-US": "Account",
@@ -4302,6 +4346,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "leads",
+    job: "grow",
+    space: "acquisition",
     label: "Leads",
     labels: {
       "en-US": "Leads",
@@ -4643,6 +4689,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "companies",
+    job: "operations",
+    space: "companies",
     label: "Companies",
     labels: {
       "en-US": "Companies",
@@ -4746,6 +4794,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "ssh",
+    job: "operations",
+    space: "ssh",
     label: "SSH & Infra",
     labels: {
       "en-US": "SSH & Infra",
@@ -4858,6 +4908,7 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "accountSettings",
+    job: "my-account",
     label: "My account",
     labels: {
       "en-US": "My account",
@@ -5029,6 +5080,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "serviceHealth",
+    job: "operations",
+    space: "errors",
     label: "System health",
     labels: {
       "en-US": "System health",
@@ -5173,6 +5226,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "automation",
+    job: "operations",
+    space: "automation",
     label: "Scheduled work",
     labels: {
       "en-US": "Scheduled work",
@@ -5275,6 +5330,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "instances",
+    job: "operations",
+    space: "servers",
     label: "Connected instances",
     labels: {
       "en-US": "Connected instances",
@@ -5335,6 +5392,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "devTools",
+    job: "operations",
+    space: "system",
     label: "System",
     labels: {
       "en-US": "System",
@@ -5684,6 +5743,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "database",
+    job: "operations",
+    space: "database",
     label: "Database",
     labels: {
       "en-US": "Database",
@@ -5743,6 +5804,8 @@ export const CATEGORY_REGISTRY: CategoryDefinitionSerialized[] = [
   },
   {
     key: "finance",
+    job: "pay-bills",
+    space: "bank",
     label: "Finance",
     labels: {
       "en-US": "Finance",

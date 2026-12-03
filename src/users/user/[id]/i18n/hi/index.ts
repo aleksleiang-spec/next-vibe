@@ -699,6 +699,8 @@ export const translations: typeof enTranslations = {
       },
     },
     widget: {
+      recordAnswer: "इस खाते में {{count}} क्रेडिट उपलब्ध हैं।",
+      recordTimeline: "खाते का इतिहास",
       userProfile: "यूज़र प्रोफ़ाइल",
       active: "एक्टिव",
       inactive: "निष्क्रिय",

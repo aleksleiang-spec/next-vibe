@@ -53,6 +53,10 @@ export const translations: typeof enTranslations = {
     },
   },
   widget: {
+    answer: "{{active}} von {{total}} Abos sind aktiv.",
+    platformScope: "Aktuelle Abos auf der gesamten Plattform",
+    selfScope: "Aktuelle Abos deines Kontos",
+    loading: "Abos werden geladen",
     renewalDiagnostics: "Verlängerungen und Zahlungsfehler",
     actions: "Schnellzugriff",
     mySubscription: "Mein Abonnement",

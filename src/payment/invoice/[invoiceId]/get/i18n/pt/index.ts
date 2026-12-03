@@ -94,6 +94,9 @@ export const translations: typeof enTranslations = {
     placeholder: "Informe o ID da fatura",
   },
   widget: {
+    recordDue: "Ainda falta pagar {{amount}}.",
+    recordTotal: "O valor total da fatura é {{amount}}.",
+    recordTimeline: "Histórico da fatura",
     sourceQuote: "Orçamento de origem",
     openSourceQuote: "Abrir orçamento de origem",
     draftReference: "Rascunho da fatura #{{number}}",

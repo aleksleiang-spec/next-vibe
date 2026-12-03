@@ -11,6 +11,8 @@ import { CREDITS_ALIAS } from "./constants";
 
 export const category: CategoryDefinition = {
   key: "credits",
+  job: "help-customer",
+  space: "credits",
   label: {
     "en-US": "Credits",
     "en-GLOBAL": "Credits",

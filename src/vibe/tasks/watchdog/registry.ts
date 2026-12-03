@@ -75,6 +75,45 @@ function pushFinished(entry: FinishedTaskEntry): void {
 }
 
 export class RunningTaskRegistry {
+  /** Describe both active work and phases that ended before the delayed tick. */
+  static describeWindow(
+    startedAt: number,
+    endedAt: number,
+    runningCronTasks: readonly string[] = [],
+  ): {
+    labels: string[];
+    timings: string;
+    overlaps: { label: string; overlapMs: number }[];
+  } {
+    const runs = RunningTaskRegistry.activeSince(startedAt - 1000);
+    return {
+      overlaps: runs
+        .map((run) => ({
+          label: run.label,
+          overlapMs: Math.round(
+            Math.min(endedAt, run.endedAt ?? endedAt) -
+              Math.max(startedAt, run.startedAt),
+          ),
+        }))
+        .filter((run) => run.overlapMs > 0)
+        .toSorted((a, b) => b.overlapMs - a.overlapMs)
+        .slice(0, 8),
+      labels: [
+        ...new Set([...runningCronTasks, ...runs.map((run) => run.label)]),
+      ],
+      timings: runs
+        .map(
+          (run) =>
+            `${run.label} ${new Date(run.startedAt).toISOString()}..${
+              run.endedAt === null
+                ? "running"
+                : new Date(run.endedAt).toISOString()
+            }`,
+        )
+        .join("; "),
+    };
+  }
+
   static register(
     taskId: string,
     controller: AbortController,

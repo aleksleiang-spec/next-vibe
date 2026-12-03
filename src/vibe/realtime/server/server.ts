@@ -1192,6 +1192,7 @@ export function startWebSocketServer(
               : "[WS] Closed idle socket - client stopped answering pings",
             {
               ...diagnosis.meta,
+              transportPeerPort: ws.data.transportPeerPort ?? null,
               socketCloseEvidence: {
                 authSource: ws.data.socketAuthSource ?? null,
                 browserHandshake: ws.data.browserHandshake ?? null,
@@ -1201,14 +1202,19 @@ export function startWebSocketServer(
               },
             },
           );
-        } else if (diagnosis?.kind === "dropped") {
-          // Ended without a close frame (network cut, middlebox, sleep, tab
-          // killed). The browser reports it when it can; this side records
-          // how long the socket had been silent when it went.
-          logger.info("[WS] Socket dropped without close frame", {
-            ...diagnosis.meta,
-            transportPeerPort: ws.data.transportPeerPort ?? null,
-          });
+        } else if (
+          diagnosis?.kind === "dropped" ||
+          diagnosis?.kind === "status-code"
+        ) {
+          logger.info(
+            diagnosis.kind === "dropped"
+              ? "[WS] Socket dropped without close frame"
+              : "[WS] Socket closed with unexpected status code",
+            {
+              ...diagnosis.meta,
+              transportPeerPort: ws.data.transportPeerPort ?? null,
+            },
+          );
         } else if (code === 1001 && diagnosis) {
           logger.info("[WS] Going-away close received", {
             requestId: ws.data.requestId,
@@ -1252,6 +1258,7 @@ export function startWebSocketServer(
     const now = Date.now();
     for (const ws of heartbeatSockets) {
       if (shouldCloseIdleWs(ws.data, now, heartbeatLagMs)) {
+        ws.data.heartbeatCloseRequestedAt = now;
         ws.close(WS_HEARTBEAT_TIMEOUT_CODE, WS_HEARTBEAT_TIMEOUT_REASON);
         continue;
       }

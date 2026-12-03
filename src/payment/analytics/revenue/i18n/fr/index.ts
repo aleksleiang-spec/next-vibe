@@ -96,6 +96,7 @@ export const translations: typeof enTranslations = {
     },
   },
   widget: {
+    answer: "Les encaissements nets de la période s’élèvent à {{amount}}.",
     loadingReport: "Chargement du rapport des recettes…",
     operatingTitle: "Encaissements",
     currencyBasis: "Montants approximatifs en USD. Dates en UTC.",

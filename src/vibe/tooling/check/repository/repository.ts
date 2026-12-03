@@ -24,6 +24,7 @@ import { createEndpointEmitter } from "../../../realtime/core/emitter";
 import { ConfigRepositoryImpl } from "../config/repository";
 import type { CheckConfig } from "../config/types";
 import vibeCheckEndpoints from "../definition";
+import { repoWideCheckRefusal } from "./agent-guard";
 import { calculateFilteredSummary, filterIssues } from "./filter-utils";
 import { LintRepository } from "./lint/repository";
 import { OxlintRepository } from "./oxlint/repository";
@@ -94,6 +95,7 @@ interface VibeCheckRequestOutput {
   summaryOnly: boolean;
   extensive?: boolean;
   strict?: boolean;
+  full?: boolean;
 }
 
 type VibeCheckResponseOutput = SharedResponseOutput;
@@ -294,6 +296,21 @@ export class VibeCheckRepository {
   ): Promise<ResponseType<VibeCheckResponseOutput>> {
     const isMCP = platform === Platform.MCP;
     try {
+      // Coding agents never run a repo-wide check (OOM with parallel agents):
+      // only touched files, once at the end. The deploy gate passes `full`.
+      const refusal = repoWideCheckRefusal({
+        paths: this.normalizePaths(data.paths),
+        full: data.full,
+        env: process.env,
+        projectRoot: coreEnv.PROJECT_ROOT || process.cwd(),
+      });
+      if (refusal) {
+        return failInline({
+          message: refusal,
+          errorType: ErrorResponseTypes.FORBIDDEN,
+        });
+      }
+
       logger.debug("[VIBE-CHECK] ensureConfigReady start");
       const configResult = await ConfigRepositoryImpl.ensureConfigReady(
         logger,

@@ -68,6 +68,7 @@ import {
 } from "../enum";
 import { paymentEnv } from "../env";
 import { minorToDecimal } from "../money";
+import { germanSmallBusinessRevenueCode } from "./constants";
 import {
   paymentAccountingEvidence,
   paymentAccountingOffers,
@@ -432,7 +433,18 @@ export class SalesAccountingRepository {
       if (!mapping) {
         return { status: "conflict" };
       }
-      if (!(await resolveAccounts(tx, mapping))) {
+      const accounts = await resolveAccounts(tx, mapping);
+      const cashRevenue =
+        accounts?.consideration.code === germanSmallBusinessRevenueCode;
+      if (
+        !accounts ||
+        (cashRevenue &&
+          (company.country !== "DE" ||
+            company.currency !== "EUR" ||
+            product.tax !== 0 ||
+            (await getCompanyTaxRegime(tx, input.companyId, new Date()))
+              .code !== CompanyTaxRegime.DE_SMALL_BUSINESS))
+      ) {
         await tx
           .delete(paymentAccountingOffers)
           .where(eq(paymentAccountingOffers.id, mapping.id));
@@ -917,6 +929,12 @@ export class SalesAccountingRepository {
           if (!feeAccounts?.expense) {
             return { status: "invalidAccounts" };
           }
+          if (
+            chargeback &&
+            feeAccounts.consideration.code === germanSmallBusinessRevenueCode
+          ) {
+            return { status: "unverifiedRefundAllocation" };
+          }
           if (!(await findOpenPeriod(tx, companyId, evidence.sourceDate))) {
             return { status: "periodClosed" };
           }
@@ -1055,13 +1073,6 @@ export class SalesAccountingRepository {
             (evidence.taxMinor !== null && evidence.taxMinor !== 0))
         ) {
           return { status: "unverifiedTax" };
-        }
-        if (
-          (transaction.mode === CheckoutMode.SUBSCRIPTION ||
-            prepaidOffer.safeParse(transaction.metadata).success) &&
-          offer.recognition !== "deferred"
-        ) {
-          return { status: "missingMapping" };
         }
         if (
           !Number.isSafeInteger(evidence.grossMinor) ||
@@ -1334,13 +1345,43 @@ export class SalesAccountingRepository {
             )
             .orderBy(desc(paymentAccountingRecognitionPolicies.effectiveFrom))
             .limit(1);
-          if (policy?.code === "4185") {
+          if (policy?.code === germanSmallBusinessRevenueCode) {
             return { status: "taxRegimeConflict" };
           }
         }
         const accounts = await resolveAccounts(tx, offer);
         if (!accounts || (tax > 0 && !accounts.vat)) {
           return { status: "invalidAccounts" };
+        }
+        const cashRevenue =
+          offer.recognition === "immediate" &&
+          accounts.consideration.code === germanSmallBusinessRevenueCode;
+        if (cashRevenue) {
+          const cashRegime =
+            original && evidence.sourceKind === "refund"
+              ? await getCompanyTaxRegime(tx, companyId, original.sourceDate)
+              : regime;
+          if (
+            company.country !== "DE" ||
+            company.currency !== "EUR" ||
+            tax !== 0 ||
+            cashRegime.code !== CompanyTaxRegime.DE_SMALL_BUSINESS ||
+            (evidence.sourceKind === "sale"
+              ? product.defaultTaxRate !== 0
+              : original?.taxMinor !== 0)
+          ) {
+            return { status: "taxRegimeConflict" };
+          }
+        }
+        // This path has matched a verified receipt. Other prepaid products
+        // require their existing deferred recognition policy.
+        if (
+          (transaction.mode === CheckoutMode.SUBSCRIPTION ||
+            prepaidOffer.safeParse(transaction.metadata).success) &&
+          offer.recognition !== "deferred" &&
+          !cashRevenue
+        ) {
+          return { status: "missingMapping" };
         }
         if (!(await findOpenPeriod(tx, companyId, evidence.sourceDate))) {
           return { status: "periodClosed" };

@@ -113,8 +113,8 @@ it("parks a quiet hidden socket, keeps an active one, and survives a wrapped Web
     );
     expect(first?.sent).toHaveLength(1);
 
-    // Hidden after the socket went quiet: closed by us, right away.
-    jest.advanceTimersByTime(6_000);
+    // Hide before the new-socket quiet timer can fire. Its subscription is
+    // ready, so parking does not depend on a timer in the hidden tab.
     hide();
     expect(first?.closeRequest).toEqual({
       code: 1000,

@@ -1,6 +1,7 @@
 import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
+  collection: { dueWeek: "Vencen en los próximos 7 días" },
   tags: {
     payment: "pago",
     bill: "factura",

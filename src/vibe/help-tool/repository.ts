@@ -18,6 +18,7 @@ import "server-only";
 
 import { z } from "zod";
 
+import { listWorkspaceCompanies } from "@/companies/_shared/workspace-company.repository";
 import { CATEGORY_REGISTRY } from "@/generated/categories/registry";
 
 import {
@@ -55,6 +56,7 @@ import { RunningTaskRegistry } from "../tasks/watchdog/registry";
 import { generateSchemaForUsage } from "../unified-ui/_shared/utils";
 import {
   buildAdminCatalogDestinations,
+  buildLibraryCatalog,
   buildSidebarTools,
   getAdminCategoryLandings,
 } from "./admin-catalog-model";
@@ -67,6 +69,7 @@ import type {
   HelpToolParameters,
 } from "./definition";
 import { scopedTranslation } from "./i18n";
+import { isSelfCatalogActor, scopeToolsPageCatalog } from "./jobs";
 import { narrowPublicPins, resolveAgentPins } from "./repository/agent-pins";
 import {
   buildCategories,
@@ -345,6 +348,15 @@ export class HelpRepository {
     // View-as-role: admin can impersonate a lower role to see what that role sees
     const viewAsRole = isAdmin ? data.viewAsRole : undefined;
     const effectiveUser = resolveEffectiveUser(user, viewAsRole);
+    const toolsPageNavigation =
+      isWebPlatform &&
+      data.catalogNavigation &&
+      data.statsFilter !== "chat" &&
+      data.statsFilter !== "chatPinned" &&
+      data.statsFilter !== "chatHidden";
+    if (toolsPageNavigation) {
+      allMeta = scopeToolsPageCatalog(allMeta, effectiveUser);
+    }
 
     // Filter meta by platform + user roles
     const filteredByPlatform = filterMetaForUser(
@@ -376,6 +388,17 @@ export class HelpRepository {
             ).values(),
           ]
         : filteredByPlatform;
+    const scopedToolIds =
+      toolsPageNavigation &&
+      (effectiveUser.isPublic || isSelfCatalogActor(effectiveUser))
+        ? new Set(
+            allAccessibleMeta.flatMap(({ toolName, aliases }) =>
+              [toolName, ...aliases].map(getPreferredName),
+            ),
+          )
+        : undefined;
+    const isInCatalogScope = (id: string): boolean =>
+      scopedToolIds?.has(getPreferredName(id)) ?? true;
 
     // Admin platform badges - derived directly from allowedRoles in meta.
     // Web/CLI admin only: compact (AI/MCP) consumers don't get the 10-entry
@@ -553,7 +576,10 @@ export class HelpRepository {
             true,
           ),
           webCategories: buildCategories(visibleWeb, true),
-          navigationPins: { web: [...webPinIds], chat: [...chatPinIds] },
+          navigationPins: {
+            web: [...webPinIds].filter(isInCatalogScope),
+            chat: [...chatPinIds].filter(isInCatalogScope),
+          },
           aiAvailableToolIds: pins?.aiAvailableToolIds,
           adminCatalogDestinations: buildAdminCatalogDestinations(
             webCatalog,
@@ -579,11 +605,39 @@ export class HelpRepository {
       !data.query?.trim() &&
       !data.category &&
       !data.subCategory;
+    const showLibrary = usesNavigation && !chatView && !effectiveUser.isPublic;
+    const { catalogCompanyId } = data;
+    const confirmedCompanyId =
+      showLibrary &&
+      !isSelfCatalogActor(effectiveUser) &&
+      catalogCompanyId &&
+      (await listWorkspaceCompanies(effectiveUser.id)
+        .then((companies) =>
+          companies.some(({ id }) => id === catalogCompanyId),
+        )
+        .catch((error: Error) => {
+          logger.error(
+            "Unable to resolve the Library company",
+            parseError(error),
+          );
+          return false;
+        }))
+        ? catalogCompanyId
+        : undefined;
     const catalogMeta = {
       ...navigationMeta,
       ...adminMeta,
       ...(showHomeTasks && {
         adminHomeTasks: buildAdminHomeTasks(visibleWeb, t),
+      }),
+      ...(showLibrary && {
+        libraryCatalog: buildLibraryCatalog({
+          visibleTools: visibleWeb,
+          categories: CATEGORY_REGISTRY,
+          user: effectiveUser,
+          companyId: confirmedCompanyId,
+          locale,
+        }),
       }),
     };
 
@@ -607,8 +661,12 @@ export class HelpRepository {
             mcpAllowedCount: pins?.mcpAllowedCount,
           }),
           allAiToolIds: (pins?.aiMetaForStats ?? aiMeta).map((m) => m.toolName),
-          skillPinnedDefault: pins?.pinnedBase?.map((e) => e.toolId) ?? null,
-          skillAllowedDefault: pins?.cascadeBase?.map((e) => e.toolId) ?? null,
+          skillPinnedDefault:
+            pins?.pinnedBase?.map((e) => e.toolId).filter(isInCatalogScope) ??
+            null,
+          skillAllowedDefault:
+            pins?.cascadeBase?.map((e) => e.toolId).filter(isInCatalogScope) ??
+            null,
         }
       : {};
 

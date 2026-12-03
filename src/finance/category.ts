@@ -12,6 +12,8 @@ import { FINANCE_STATUS_ALIAS } from "./constants";
 
 export const category: CategoryDefinition = {
   key: "finance",
+  job: "pay-bills",
+  space: "bank",
   label: {
     "en-US": "Finance",
     "en-GLOBAL": "Finance",

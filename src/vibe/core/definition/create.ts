@@ -68,6 +68,7 @@ import type {
 } from "./endpoints-meta";
 import type { EndpointErrorTypes, Methods } from "./enums";
 import type { FieldUsage } from "./enums";
+import type { EndpointUiMeta } from "./ui-metadata";
 
 /**
  * The `channel` config field requirement, derived from the events map:
@@ -391,6 +392,7 @@ export interface ApiEndpoint<
   readonly defaultWebPinned?: readonly UserRoleValue[];
   readonly admin?: AdminToolPlacement;
   readonly navigation?: ToolNavigationDefaults;
+  readonly ui?: EndpointUiMeta<NoInfer<TScopedTranslationKey>>;
   /**
    * Stream timeout in milliseconds when this tool is called by AI and escalates
    * to a background task (via escalateToTask or remote queue).
@@ -865,6 +867,7 @@ export function buildEndpoint<
     defaultWebPinned: config.defaultWebPinned,
     admin: config.admin,
     navigation: config.navigation,
+    ui: config.ui,
     events: config.events as TEvents | undefined,
     channel: config.channel as TChannel,
     icon: config.icon,
@@ -955,8 +958,10 @@ export type EndpointConfig<
   >,
 > = Omit<
   ApiEndpoint<TMethod, TUserRoleValue, string, TFields>,
-  "scopedTranslation"
->;
+  "scopedTranslation" | "ui"
+> & {
+  readonly ui?: EndpointUiMeta<never>;
+};
 
 /**
  * Create an endpoint whose copy lives inline - the default.

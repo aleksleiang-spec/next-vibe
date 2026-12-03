@@ -5,3 +5,5 @@ export const accountingSourceKinds = [
   "refund",
   "chargeback",
 ] as const;
+
+export const germanSmallBusinessRevenueCode = "4185";

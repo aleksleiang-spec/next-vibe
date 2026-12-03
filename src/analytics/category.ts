@@ -12,6 +12,8 @@ import { BUSINESS_OVERVIEW_ALIAS } from "./business/overview/constants";
 
 export const category: CategoryDefinition = {
   key: "analytics",
+  job: "grow",
+  space: "analytics",
   label: {
     "en-US": "Analytics",
     "en-GLOBAL": "Analytics",

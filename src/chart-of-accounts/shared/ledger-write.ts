@@ -25,9 +25,9 @@ export const journalValidationMessages = {
 export async function lockLedgerCompany(
   tx: LedgerTransaction,
   companyId: string,
-): Promise<{ currency: string | null } | undefined> {
+): Promise<{ currency: string | null; country: string | null } | undefined> {
   const [company] = await tx
-    .select({ currency: companies.currency })
+    .select({ currency: companies.currency, country: companies.country })
     .from(companies)
     .where(eq(companies.id, companyId))
     .for("update");

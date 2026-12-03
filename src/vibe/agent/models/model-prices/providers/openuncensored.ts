@@ -208,7 +208,7 @@ async function fetchModelCatalog(
   }
 }
 
-const ROUTING_QUOTE_FRESHNESS_MS = 60_000;
+const CATALOG_FRESHNESS_MS = 60_000;
 
 interface PricedRoutingQuote {
   status: "found";
@@ -221,22 +221,22 @@ type RoutingQuote =
   | { status: "catalog-unavailable"; catalogFailure: CatalogFailure }
   | { status: "model-unavailable" | "no-eligible-tariff" };
 
-// Scope the cache to the transport so replay and recording keep their own
-// catalogue evidence. A failed refresh never extends a quote's lifetime.
-const freshQuotes = new WeakMap<
+// A successful serving-host lookup can also supply the next routing quote.
+// Scope the catalog to the transport so fixture runs keep their own evidence.
+const freshCatalogs = new WeakMap<
   typeof globalThis.fetch,
-  Map<string, { quote: PricedRoutingQuote; expiresAt: number }>
+  Map<string, { lookup: Extract<CatalogLookup, { ok: true }>; expiresAt: number }>
 >();
 
-/** Select one published host before making a request that needs an agreed tariff. */
-export async function fetchOpenUncensoredPricedHost(
+async function fetchPricingCatalog(
   providerModel: string,
   fetchImpl: typeof globalThis.fetch,
+  retryAfterHeaders: boolean,
   requestSignal?: AbortSignal,
-): Promise<RoutingQuote> {
-  const cached = freshQuotes.get(fetchImpl)?.get(providerModel);
+): Promise<CatalogLookup> {
+  const cached = freshCatalogs.get(fetchImpl)?.get(providerModel);
   if (cached && Date.now() < cached.expiresAt && !requestSignal?.aborted) {
-    return cached.quote;
+    return cached.lookup;
   }
   const first = await fetchModelCatalog(
     providerModel,
@@ -249,9 +249,37 @@ export async function fetchOpenUncensoredPricedHost(
   const lookup =
     !first.ok &&
     first.catalogFailure.stage === "timeout" &&
+    (retryAfterHeaders || first.catalogFailure.httpStatus === null) &&
     !requestSignal?.aborted
       ? await fetchModelCatalog(providerModel, fetchImpl, 1_500, requestSignal)
       : first;
+  if (lookup.ok) {
+    const entry = {
+      lookup,
+      expiresAt: Date.now() + CATALOG_FRESHNESS_MS,
+    };
+    const catalogs = freshCatalogs.get(fetchImpl);
+    if (catalogs) {
+      catalogs.set(providerModel, entry);
+    } else {
+      freshCatalogs.set(fetchImpl, new Map([[providerModel, entry]]));
+    }
+  }
+  return lookup;
+}
+
+/** Select one published host before making a request that needs an agreed tariff. */
+export async function fetchOpenUncensoredPricedHost(
+  providerModel: string,
+  fetchImpl: typeof globalThis.fetch,
+  requestSignal?: AbortSignal,
+): Promise<RoutingQuote> {
+  const lookup = await fetchPricingCatalog(
+    providerModel,
+    fetchImpl,
+    true,
+    requestSignal,
+  );
   if (!lookup.ok) {
     return {
       status: "catalog-unavailable",
@@ -269,21 +297,12 @@ export async function fetchOpenUncensoredPricedHost(
   if (rates === undefined) {
     return { status: "no-eligible-tariff" };
   }
-  const quote: PricedRoutingQuote = {
+  return {
     status: "found",
     rates,
     upstreamModel:
       hosts.find((host) => host.name === rates.name)?.upstream_model ?? null,
   };
-  const transportQuotes =
-    freshQuotes.get(fetchImpl) ??
-    new Map<string, { quote: PricedRoutingQuote; expiresAt: number }>();
-  transportQuotes.set(providerModel, {
-    quote,
-    expiresAt: Date.now() + ROUTING_QUOTE_FRESHNESS_MS,
-  });
-  freshQuotes.set(fetchImpl, transportQuotes);
-  return quote;
 }
 
 /** Look up the host that already served the call, irrespective of current status. */
@@ -309,13 +328,7 @@ export async function fetchOpenUncensoredHostPrice(
       catalogHosts?: string[];
     }
 > {
-  const first = await fetchModelCatalog(providerModel, fetchImpl);
-  const lookup =
-    !first.ok &&
-    first.catalogFailure.stage === "timeout" &&
-    first.catalogFailure.httpStatus === null
-      ? await fetchModelCatalog(providerModel, fetchImpl, 1_500)
-      : first;
+  const lookup = await fetchPricingCatalog(providerModel, fetchImpl, false);
   if (!lookup.ok) {
     return {
       rates: undefined,

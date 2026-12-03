@@ -503,6 +503,31 @@ class FetchUrlService {
     };
   }
 
+  private isVerifiedRequestNotFound(
+    attempt: ScrapeAttempt | undefined,
+  ): boolean {
+    return (
+      attempt?.mode === "request" &&
+      attempt.failureStage === "target-status" &&
+      attempt.targetStatusCode === 404 &&
+      attempt.solutionVerified === true &&
+      attempt.targetUrlEvidence?.reportedRelation === "same-url"
+    );
+  }
+
+  private rememberRequestMode(urlKey: string): void {
+    this.requestModeUntil.set(
+      urlKey,
+      Date.now() + this.REQUEST_MODE_PREFERENCE_MS,
+    );
+    if (this.requestModeUntil.size > this.MAX_REQUEST_MODE_PREFERENCES) {
+      const oldest = this.requestModeUntil.keys().next().value;
+      if (oldest !== undefined) {
+        this.requestModeUntil.delete(oldest);
+      }
+    }
+  }
+
   async fetchUrl(
     url: string,
     fetchImpl: typeof globalThis.fetch,
@@ -557,15 +582,29 @@ class FetchUrlService {
       false,
       preferRequest,
     );
+    const [firstAttempt, secondAttempt] = scrappeyResult.scraperAttempts ?? [];
     if (
       preference !== undefined &&
-      (!preferRequest || scrappeyResult.scraperAttempts?.[0]?.ok === false) &&
+      (!preferRequest ||
+        (firstAttempt?.ok === false &&
+          !this.isVerifiedRequestNotFound(firstAttempt))) &&
       this.requestModeUntil.get(urlKey) === preference
     ) {
       this.requestModeUntil.delete(urlKey);
     }
 
     if (!scrappeyResult.ok) {
+      // The origin answered for the exact URL. Retry requests still read the
+      // origin status, while skipping the browser lane that timed out.
+      if (
+        firstAttempt?.mode === "browser" &&
+        firstAttempt.failureStage === "proxy-headers" &&
+        firstAttempt.deadlineFired &&
+        this.isVerifiedRequestNotFound(secondAttempt)
+      ) {
+        this.rememberRequestMode(urlKey);
+        requestModePreference.saved = true;
+      }
       return { ...scrappeyResult, cacheLookup, requestModePreference };
     }
 
@@ -593,8 +632,8 @@ class FetchUrlService {
 
     const content = markdownResult.data;
 
-    const [browserAttempt, requestAttempt] =
-      scrappeyResult.scraperAttempts ?? [];
+    const browserAttempt = firstAttempt;
+    const requestAttempt = secondAttempt;
     // Remember a verified exact-URL recovery after a browser-route failure.
     // Other URLs on the host still start with their usual mode.
     if (
@@ -606,6 +645,11 @@ class FetchUrlService {
           browserAttempt.solutionVerified === true) ||
         (browserAttempt.failureStage === "proxy-result" &&
           browserAttempt.targetStatusCode === 407) ||
+        (browserAttempt.failureStage === "proxy-result" &&
+          browserAttempt.upstreamStatus === 200 &&
+          browserAttempt.proxyErrorCode === "CODE-0002" &&
+          browserAttempt.solutionVerified === false &&
+          browserAttempt.invalidTargetStatusShape === "missing") ||
         (browserAttempt.failureStage === "proxy-status" &&
           browserAttempt.upstreamStatus === 500 &&
           browserAttempt.proxyErrorCode === "CODE-0019")) &&
@@ -615,17 +659,8 @@ class FetchUrlService {
       requestAttempt.targetUrlEvidence?.reportedRelation === "same-url" &&
       content.trim().length > 0
     ) {
-      this.requestModeUntil.set(
-        urlKey,
-        Date.now() + this.REQUEST_MODE_PREFERENCE_MS,
-      );
+      this.rememberRequestMode(urlKey);
       requestModePreference.saved = true;
-      if (this.requestModeUntil.size > this.MAX_REQUEST_MODE_PREFERENCES) {
-        const oldest = this.requestModeUntil.keys().next().value;
-        if (oldest !== undefined) {
-          this.requestModeUntil.delete(oldest);
-        }
-      }
     }
 
     if (scrappeyResponse.solution.statusCode === 200) {
@@ -1185,11 +1220,15 @@ export class FetchUrlContentRepository {
       };
 
       if (targetMessage) {
+        const siteRefusal = {
+          statusCode: targetStatusCode,
+          networkFailure,
+        };
         if (
           result.failureStage !== "target-status" &&
           result.failureStage !== "target-network"
         ) {
-          logger.error("Fetch URL error", evidence);
+          logger.error("Fetch URL error", { ...evidence, siteRefusal });
         } else if (
           phases.length > 1 &&
           firstAttempt?.failureStage?.startsWith("proxy-")
@@ -1198,8 +1237,9 @@ export class FetchUrlContentRepository {
             firstAttempt.deadlineFired ||
             firstAttempt.transportErrorName === "TimeoutError";
           logger.error("Fetch URL error", {
-            ...requestEvidence,
             ...firstAttempt,
+            ...requestEvidence,
+            siteRefusal,
             scraperMode: firstAttempt.mode,
             isTimeout: timedOut,
             failureKind: scraperFailureKind(firstAttempt, timedOut),

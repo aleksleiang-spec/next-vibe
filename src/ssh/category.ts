@@ -12,6 +12,8 @@ import { USER_ME_ALIAS } from "@/user/private/me/constants";
 
 export const category: CategoryDefinition = {
   key: "ssh",
+  job: "operations",
+  space: "ssh",
   label: {
     "en-US": "SSH & Infra",
     "en-GLOBAL": "SSH & Infra",

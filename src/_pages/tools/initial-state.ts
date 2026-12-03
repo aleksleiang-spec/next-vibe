@@ -4,7 +4,13 @@
  */
 
 import { getPreferredName } from "next-vibe/core/core-utils/path";
+import type { UiJobId } from "next-vibe/core/definition/endpoints-meta";
+import {
+  type AdminStartView,
+  adminStartViewSchema,
+} from "next-vibe/help-tool/admin-task-types";
 import type { HelpGetRequestInput } from "next-vibe/help-tool/definition";
+import { isCatalogJob } from "next-vibe/help-tool/jobs";
 import { parseSidebarPathFromSearch } from "next-vibe/help-tool/sidebar-path";
 import { UserPermissionRole } from "next-vibe/identity/roles/enum";
 
@@ -49,12 +55,62 @@ const FILTER_PARAM_KEYS = [
   "cat",
   "sub",
   "catalog",
+  "shell",
+  "job",
+  "jobView",
+  "lens",
+  "palette",
+  "paletteQuery",
+  "catalogCompanyId",
 ];
+
+export interface ToolsShellState {
+  library: boolean;
+  job?: UiJobId;
+  jobView?: string;
+  lens?: AdminStartView;
+  paletteOpen: boolean;
+  paletteQuery: string;
+}
+
+export function parseToolsShellState(
+  search: SearchParamsReader,
+): ToolsShellState {
+  const job = search.get("job");
+  const lens = adminStartViewSchema.safeParse(search.get("lens"));
+  const library = search.get("shell") === "library";
+  const activeJob = library && job && isCatalogJob(job) ? job : undefined;
+  const paletteOpen = search.get("palette") === "1";
+  return {
+    library,
+    job: activeJob,
+    jobView: activeJob ? search.get("jobView") || undefined : undefined,
+    lens: lens.success ? lens.data : undefined,
+    paletteOpen,
+    paletteQuery: paletteOpen ? (search.get("paletteQuery") ?? "") : "",
+  };
+}
+
+export function clearToolsPalette(search: URLSearchParams): void {
+  search.delete("palette");
+  search.delete("paletteQuery");
+}
 
 export function toolAliasFromPathname(pathname: string): string {
   const segments = pathname.split("/");
   const mount = segments.indexOf("tools");
-  return mount === -1 ? "" : segments.slice(mount + 1).join("/");
+  const alias =
+    mount === -1
+      ? ""
+      : segments
+          .slice(mount + 1)
+          .join("/")
+          .replace(/\/+$/, "");
+  try {
+    return decodeURI(alias);
+  } catch {
+    return alias;
+  }
 }
 
 export function matchesDirectoryPath(pathname: string, alias: string): boolean {
@@ -78,11 +134,22 @@ export function copyCatalogSearchParams(
   return filters;
 }
 
+export function copyToolDestinationSearchParams(
+  source: URLSearchParams,
+): URLSearchParams {
+  const params = copyCatalogSearchParams(source);
+  clearToolsPalette(params);
+  return params;
+}
+
 export function withEndpointSearchParams(
   source: URLSearchParams,
   args: Record<string, string>,
+  closePalette = false,
 ): URLSearchParams {
-  const params = copyCatalogSearchParams(source);
+  const params = closePalette
+    ? copyToolDestinationSearchParams(source)
+    : copyCatalogSearchParams(source);
   for (const [key, value] of Object.entries(args)) {
     params.set(`arg.${key}`, value);
   }
@@ -92,20 +159,24 @@ export function withEndpointSearchParams(
 export function readEndpointSearchParams(
   source: URLSearchParams,
 ): Record<string, string> {
-  const args: Record<string, string> = {};
-  source.forEach((value, key) => {
-    if (key.startsWith("arg.")) {
-      args[key.slice(4)] = value;
-    } else if (!FILTER_PARAM_KEYS.includes(key) && !source.has(`arg.${key}`)) {
+  return Object.fromEntries(
+    [...source].flatMap(([key, value]): [string, string][] => {
+      if (key.startsWith("arg.")) {
+        return [[key.slice(4), value]];
+      }
       // Accept links already shared with bare endpoint arguments.
-      args[key] = value;
-    }
-  });
-  return args;
+      return FILTER_PARAM_KEYS.includes(key) || !key || source.has(`arg.${key}`)
+        ? []
+        : [[key, value]];
+    }),
+  );
 }
 
-function defaultCatalogFilter(search: SearchParamsReader): StatsFilter {
-  if (search.get("inst")) {
+function defaultCatalogFilter(
+  search: SearchParamsReader,
+  canPreview = true,
+): StatsFilter {
+  if (canPreview && search.get("inst")) {
     return "all";
   }
   const [category] = parseSidebarPathFromSearch(search);
@@ -130,9 +201,10 @@ export function writeCatalogFilter(
 
 export function parseToolsInitialState(
   searchParams: SearchParamsReader,
+  canPreview = true,
 ): Partial<HelpGetRequestInput> {
   const state: Partial<HelpGetRequestInput> = {
-    statsFilter: defaultCatalogFilter(searchParams),
+    statsFilter: defaultCatalogFilter(searchParams, canPreview),
     catalogNavigation: true,
   };
 
@@ -152,14 +224,14 @@ export function parseToolsInitialState(
 
   const view = searchParams.get("view");
   if (
-    view === UserPermissionRole.PUBLIC ||
-    view === UserPermissionRole.CUSTOMER
+    canPreview &&
+    (view === UserPermissionRole.PUBLIC || view === UserPermissionRole.CUSTOMER)
   ) {
     state.viewAsRole = view;
   }
 
   const inst = searchParams.get("inst");
-  if (inst) {
+  if (canPreview && inst) {
     state.instanceId = inst;
   }
 

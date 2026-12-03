@@ -3,7 +3,11 @@ import { afterAll, beforeAll, expect, it } from "bun:test";
 import { fillPlaceholders, type SQL, sql } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 
-import { guestPoolLeadIdsSql, userPoolLeadIdsSql } from "./pool-members";
+import {
+  guestPoolLeadIdsSql,
+  peerGuestPoolLeadIdsSql,
+  userPoolLeadIdsSql,
+} from "./pool-members";
 
 const pg = new PGlite();
 const dialect = new PgDialect();
@@ -57,6 +61,17 @@ it("follows guest IP links without crossing ownership or bot boundaries", async 
   expect(await members(guestPoolLeadIdsSql(id(1)))).toEqual(
     [1, 3, 6, 12].map(id),
   );
+});
+
+it("visits overlapping peer guest pools once and preserves owned seeds", async () => {
+  const seedIds = [1, 3, 6, 9];
+  const seeds = sql.join(seedIds.map((n) => sql`(${id(n)}::uuid)`), sql`, `);
+  const peers = await members(peerGuestPoolLeadIdsSql(sql`VALUES ${seeds}`));
+  const individualPools = await Promise.all(
+    seedIds.map((n) => members(guestPoolLeadIdsSql(id(n)))),
+  );
+  expect(peers).toEqual([...new Set(individualPools.flat())].toSorted());
+  expect(peers).toEqual([1, 3, 6, 9, 12].map(id));
 });
 
 it("keeps all account seeds and follows only strong links through eligible leads", async () => {

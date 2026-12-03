@@ -37,6 +37,7 @@ import { db } from "next-vibe/database";
 import { CallbackMode } from "next-vibe/execute-tool/constants";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
 import type { EndpointLogger } from "next-vibe/logger/types";
+import { CODING_AGENT_CHILD_ENV } from "next-vibe/tooling/check/repository/agent-guard";
 import { z } from "zod";
 
 import { chatSettings } from "../chat/settings/db";
@@ -245,7 +246,7 @@ function spawnInTerminal(
 
   spawn(terminal.bin, termArgs, {
     cwd,
-    env: { ...process.env, ...provider.spawnEnv },
+    env: { ...process.env, ...provider.spawnEnv, ...CODING_AGENT_CHILD_ENV },
     stdio: "ignore",
     detached: true,
   }).unref();
@@ -258,7 +259,7 @@ function spawnDetached(
 ): void {
   spawn(provider.bin, cliArgs, {
     cwd,
-    env: { ...process.env, ...provider.spawnEnv },
+    env: { ...process.env, ...provider.spawnEnv, ...CODING_AGENT_CHILD_ENV },
     stdio: "ignore",
     detached: true,
   }).unref();

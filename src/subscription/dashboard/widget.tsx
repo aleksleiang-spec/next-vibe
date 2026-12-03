@@ -1,207 +1,152 @@
-/**
- * Subscription Dashboard Widget
- * KPI cards + quick action buttons for the subscription landing page
- */
-
 "use client";
 
-import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
 import { UserRole } from "next-vibe/identity/roles/enum";
+import { KpiGrid, KpiTile } from "next-vibe/ui/components/analytics";
 import { Button } from "next-vibe/ui/components/button";
 import { Div } from "next-vibe/ui/components/div";
-import { Crown } from "next-vibe/ui/components/icons/Crown";
 import { RefreshCw } from "next-vibe/ui/components/icons/RefreshCw";
-import { Span } from "next-vibe/ui/components/span";
+import { LoadingBlock } from "next-vibe/ui/components/loading-block";
+import { ResultBanner } from "next-vibe/ui/components/result-banner";
 import { useRelatedEntityNavigation } from "next-vibe/unified-ui/_shared/related-entities";
 import {
   useWidgetContext,
   useWidgetIsInteractive,
   useWidgetLocale,
   useWidgetNavigation,
+  useWidgetResponse,
   useWidgetResponseOnly,
   useWidgetTranslation,
   useWidgetUser,
   useWidgetValue,
 } from "next-vibe/unified-ui/_shared/use-widget-context";
-import React, { useCallback, useMemo } from "react";
+import { formatAnalyticsValue } from "next-vibe/unified-ui/analytics/format";
+import { DashboardLayout } from "next-vibe/unified-ui/templates/dashboard/layout";
+import type { JSX } from "react";
 
+import {
+  SubscriptionStatusAdminFilter,
+  type SubscriptionStatusAdminFilterValue,
+} from "../admin/enum";
 import type definition from "./definition";
-
-const variantColorMap: Record<
-  "default" | "success" | "warning" | "danger" | "info",
-  string | undefined
-> = {
-  default: undefined,
-  success: "#16a34a",
-  warning: "#ca8a04",
-  danger: "#dc2626",
-  info: "#2563eb",
-};
-
-function StatCard({
-  label,
-  value,
-  variant = "default",
-  locale,
-}: {
-  label: string;
-  value: number | null | undefined;
-  variant?: "default" | "success" | "warning" | "danger" | "info";
-  locale: CountryLanguage;
-}): React.JSX.Element {
-  const variantColor = variantColorMap[variant];
-
-  const formatted = useMemo(() => {
-    if (value === null || value === undefined) {
-      return "\u2014";
-    }
-    if (value >= 1000) {
-      return `${(value / 1000).toFixed(1)}k`;
-    }
-    return value.toLocaleString(locale);
-  }, [value, locale]);
-
-  return (
-    <Div className="rounded-lg border bg-card p-4 flex flex-col gap-1">
-      <Div className="text-xs text-muted-foreground">{label}</Div>
-      <Div
-        style={{
-          fontSize: "1.5rem",
-          fontWeight: 700,
-          fontVariantNumeric: "tabular-nums",
-          ...(variantColor !== undefined ? { color: variantColor } : {}),
-        }}
-      >
-        {formatted}
-      </Div>
-    </Div>
-  );
-}
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function SubscriptionDashboardWidget(_props: {
   field: (typeof definition.GET)["fields"];
-}): React.JSX.Element {
+}): JSX.Element {
   const { endpointMutations } = useWidgetContext();
   const { push: navigate } = useWidgetNavigation();
   const t = useWidgetTranslation<typeof definition.GET>();
   const locale = useWidgetLocale();
   const data = useWidgetValue<typeof definition.GET>();
+  const response = useWidgetResponse();
   const user = useWidgetUser();
   const responseOnly = useWidgetResponseOnly();
   const isInteractive = useWidgetIsInteractive() && !responseOnly;
+  const isAdmin = !user.isPublic && user.roles.includes(UserRole.ADMIN);
   const openRelated = useRelatedEntityNavigation();
+  const read = endpointMutations?.read;
+  const refresh = (): void => void read?.refetch();
+  const formatCount = (value: number): string =>
+    formatAnalyticsValue(value, { format: "number", locale });
 
-  const handleRefresh = useCallback((): void => {
-    endpointMutations?.read?.refetch?.();
-  }, [endpointMutations]);
+  const showSubscriptions = (status?: typeof SubscriptionStatusAdminFilterValue): void =>
+    openRelated(
+      () => import("../admin/list/definition").then(({ default: endpoint }) => endpoint.GET),
+      { data: status ? { searchFilters: { status: [status] } } : undefined },
+    );
 
-  const handleMySubscription = useCallback((): void => {
-    void (async (): Promise<void> => {
-      const subscriptionDef = await import("../definition");
-      navigate(subscriptionDef.default.GET);
-    })();
-  }, [navigate]);
+  const showOwnSubscription = (): void => {
+    void import("../definition").then(({ default: endpoint }) => navigate(endpoint.GET));
+  };
 
-  const handleManage = useCallback((): void => {
-    void (async (): Promise<void> => {
-      const updateDef = await import("../update/definition");
-      navigate(updateDef.default.PUT);
-    })();
-  }, [navigate]);
+  const manage = (): void => {
+    void import("../update/definition").then(({ default: endpoint }) => navigate(endpoint.PUT));
+  };
 
   return (
-    <Div className="max-w-2xl mx-auto w-full px-4 pt-8 pb-6 flex flex-col gap-4">
-      {/* Header */}
-      <Div className="flex items-center gap-2">
-        <Div className="flex items-center gap-2 mr-auto">
-          <Crown className="h-5 w-5 text-muted-foreground" />
-          <Span className="font-semibold text-base">{t("get.title")}</Span>
-        </Div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={handleRefresh}
-          title={t("widget.refresh")}
-        >
-          <RefreshCw className="h-4 w-4" />
-        </Button>
-      </Div>
-
-      {isInteractive &&
-        !user.isPublic &&
-        user.roles.includes(UserRole.ADMIN) && (
-          <Button
-            type="button"
-            variant="outline"
-            className="h-auto min-h-9 self-start whitespace-normal"
-            onClick={() =>
-              openRelated(() =>
-                import("../admin/list/definition").then(
-                  (module) => module.default.GET,
-                ),
-              )
-            }
-          >
-            {t("widget.renewalDiagnostics")}
+    <DashboardLayout
+      title={t("get.title")}
+      answer={
+        data &&
+        t("widget.answer", {
+          active: formatCount(data.activeCount),
+          total: formatCount(data.totalCount),
+        })
+      }
+      scope={t(isAdmin ? "widget.platformScope" : "widget.selfScope")}
+      actions={
+        isInteractive &&
+        read && (
+          <Button type="button" variant="outline" size="sm" onClick={refresh}>
+            <RefreshCw className="size-4" aria-hidden="true" />
+            {t("widget.refresh")}
           </Button>
-        )}
-
-      {/* KPI cards */}
-      <Div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <StatCard
-          label={t("get.response.activeCount")}
-          value={data?.activeCount}
-          variant="success"
-          locale={locale}
+        )
+      }
+      measures={
+        data && (
+          <KpiGrid columns={4}>
+            <KpiTile
+              label={t("get.response.activeCount")}
+              value={data.activeCount}
+              tone="positive"
+              locale={locale}
+              onClick={
+                isInteractive && isAdmin
+                  ? () => showSubscriptions(SubscriptionStatusAdminFilter.ACTIVE)
+                  : undefined
+              }
+            />
+            <KpiTile
+              label={t("get.response.cancelingCount")}
+              value={data.cancelingCount}
+              tone={data.cancelingCount > 0 ? "warning" : "default"}
+              locale={locale}
+              onClick={isInteractive && !isAdmin ? showOwnSubscription : undefined}
+            />
+            <KpiTile
+              label={t("get.response.trialCount")}
+              value={data.trialCount}
+              locale={locale}
+              onClick={
+                isInteractive && isAdmin
+                  ? () => showSubscriptions(SubscriptionStatusAdminFilter.TRIALING)
+                  : undefined
+              }
+            />
+            <KpiTile
+              label={t("get.response.totalCount")}
+              value={data.totalCount}
+              locale={locale}
+              onClick={isInteractive && isAdmin ? () => showSubscriptions() : undefined}
+            />
+          </KpiGrid>
+        )
+      }
+    >
+      {!data && read?.isFetching && <LoadingBlock message={t("widget.loading")} />}
+      {!data && !read?.isFetching && response?.success === false && (
+        <ResultBanner
+          variant="warning"
+          title={t("get.errors.server.title")}
+          message={t("get.errors.server.description")}
         />
-        <StatCard
-          label={t("get.response.cancelingCount")}
-          value={data?.cancelingCount}
-          variant={
-            data?.cancelingCount !== undefined && data.cancelingCount > 0
-              ? "warning"
-              : "default"
-          }
-          locale={locale}
-        />
-        <StatCard
-          label={t("get.response.trialCount")}
-          value={data?.trialCount}
-          variant="info"
-          locale={locale}
-        />
-        <StatCard
-          label={t("get.response.totalCount")}
-          value={data?.totalCount}
-          variant="default"
-          locale={locale}
-        />
-      </Div>
-
-      {/* Quick actions */}
-      <Div className="flex flex-wrap items-center gap-2">
-        <Span className="text-xs text-muted-foreground mr-1">
-          {t("widget.actions")}
-        </Span>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={handleMySubscription}
-        >
-          {t("widget.mySubscription")}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={handleManage}
-        >
-          {t("widget.manage")}
-        </Button>
-      </Div>
-    </Div>
+      )}
+      {isInteractive && (
+        <Div className="flex flex-wrap items-center gap-2">
+          {isAdmin && (
+            <Button type="button" variant="outline" onClick={() => showSubscriptions()}>
+              {t("widget.renewalDiagnostics")}
+            </Button>
+          )}
+          <Button type="button" variant="outline" onClick={showOwnSubscription}>
+            {t("widget.mySubscription")}
+          </Button>
+          <Button type="button" variant="outline" onClick={manage}>
+            {t("widget.manage")}
+          </Button>
+        </Div>
+      )}
+    </DashboardLayout>
   );
 }

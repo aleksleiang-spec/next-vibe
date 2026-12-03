@@ -1,0 +1,41 @@
+import type { translations as enTranslations } from "../en";
+
+export const translations: typeof enTranslations = {
+  dates: "{{from}} से {{through}} तक",
+  asOf: "{{day}} तक",
+  fiscalPeriod: "लेखा अवधि {{period}}",
+  comparison: "{{dates}} से तुलना",
+  comparisonUnavailable: "तुलना के लिए आँकड़े उपलब्ध नहीं हैं",
+  readAt: "{{time}} UTC पर पढ़ा गया",
+  watermarkUnavailable: "बुकिंग और समीक्षा की अंतिम तारीख उपलब्ध नहीं है",
+  account: "खाता",
+  debitCredit: "डेबिट {{debit}} · क्रेडिट {{credit}}",
+  ledgerTitle: "इस मद की जर्नल प्रविष्टियाँ",
+  accountCode: "खाता {{code}}",
+  operatingPopulation:
+    "अवधि बंद करने वाली प्रविष्टियों और उनके उलटाव को छोड़कर दर्ज लेनदेन",
+  postedPopulation: "उलटी प्रविष्टियों समेत दर्ज लेनदेन",
+  originalCurrency: "केवल मूल मुद्रा {{currency}}",
+  loadingEvidence: "खाते का बहीखाता पढ़ रहे हैं…",
+  reconciled: "जर्नल प्रविष्टियों का जोड़ रिपोर्ट की राशि से मिलता है",
+  noEntries: "इस दायरे में कोई प्रविष्टि नहीं है",
+  originalAmount: "मूल मुद्रा में दर्ज राशि: {{amount}}",
+  bookedRate: "दर्ज विनिमय दर {{rate}}",
+  mismatch: "बहीखाते का जोड़ रिपोर्ट से अलग है। रिपोर्ट रीफ़्रेश करके फिर देखें।",
+  evidenceUnavailable:
+    "इस राशि की पुष्टि के लिए बहीखाते की सभी प्रविष्टियाँ उपलब्ध नहीं हैं।",
+  retryEvidence: "बहीखाता दोबारा पढ़ें",
+  profitLossQuestion: "क्या {{company}} को मुनाफ़ा हुआ?",
+  balanceSheetQuestion: "{{company}} के पास क्या है और उस पर कितना बकाया है?",
+  trialBalanceQuestion: "क्या {{company}} के कुल डेबिट और क्रेडिट बराबर हैं?",
+  profit: "आमदनी खर्च से {{amount}} ज़्यादा रही।",
+  loss: "खर्च आमदनी से {{amount}} ज़्यादा रहा।",
+  breakEven: "आमदनी और खर्च बराबर रहे।",
+  revenueExplanation: "रिफ़ंड और उलटाव घटाने के बाद बिक्री और अन्य आमदनी।",
+  expenseExplanation: "रिफ़ंड और उलटाव घटाने के बाद दर्ज खर्च।",
+  balanceMatches: "संपत्तियाँ, देनदारियों और स्वामित्व पूँजी के जोड़ के बराबर हैं।",
+  balanceMismatch:
+    "संपत्तियाँ, देनदारियों और स्वामित्व पूँजी के जोड़ से अलग हैं। प्रविष्टियाँ जाँचें।",
+  trialMatches: "कुल डेबिट और कुल क्रेडिट बराबर हैं।",
+  trialMismatch: "कुल डेबिट और कुल क्रेडिट अलग हैं। प्रविष्टियाँ जाँचें।",
+};

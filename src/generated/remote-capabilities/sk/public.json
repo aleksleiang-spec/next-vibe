@@ -77767,6 +77767,32 @@
           },
           "schemaType": "primitive"
         },
+        "catalogCompanyId": {
+          "type": "form_field",
+          "fieldType": "text",
+          "hidden": true,
+          "label": "Pracovné oblasti",
+          "schema": {
+            "def": {
+              "type": "optional",
+              "innerType": {
+                "def": {
+                  "type": "string",
+                  "format": "uuid",
+                  "check": "string_format",
+                  "abort": false,
+                  "pattern": {}
+                },
+                "type": "string"
+              }
+            },
+            "type": "optional"
+          },
+          "usage": {
+            "request": "data"
+          },
+          "schemaType": "primitive"
+        },
         "chatRootFolderId": {
           "type": "form_field",
           "fieldType": "text",
@@ -79469,6 +79495,564 @@
                   },
                   "type": "object"
                 }
+              }
+            },
+            "type": "optional"
+          },
+          "hiddenForPlatforms": [
+            "ai",
+            "mcp",
+            "cron",
+            "remote-skill",
+            "cli",
+            "cli-package"
+          ],
+          "usage": {
+            "response": true
+          },
+          "schemaType": "primitive"
+        },
+        "libraryCatalog": {
+          "type": "text",
+          "label": "Pracovné oblasti",
+          "schema": {
+            "def": {
+              "type": "optional",
+              "innerType": {
+                "def": {
+                  "type": "object",
+                  "shape": {
+                    "companyId": {
+                      "def": {
+                        "type": "optional",
+                        "innerType": {
+                          "def": {
+                            "type": "string",
+                            "format": "uuid",
+                            "check": "string_format",
+                            "abort": false,
+                            "pattern": {}
+                          },
+                          "type": "string"
+                        }
+                      },
+                      "type": "optional"
+                    },
+                    "selfOnly": {
+                      "def": {
+                        "type": "boolean"
+                      },
+                      "type": "boolean"
+                    },
+                    "jobs": {
+                      "def": {
+                        "type": "array",
+                        "element": {
+                          "def": {
+                            "type": "object",
+                            "shape": {
+                              "id": {
+                                "def": {
+                                  "type": "enum",
+                                  "entries": {
+                                    "get-paid": "get-paid",
+                                    "pay-bills": "pay-bills",
+                                    "close-month": "close-month",
+                                    "help-customer": "help-customer",
+                                    "grow": "grow",
+                                    "operations": "operations",
+                                    "ai-media": "ai-media",
+                                    "my-account": "my-account"
+                                  }
+                                },
+                                "type": "enum",
+                                "enum": {
+                                  "get-paid": "get-paid",
+                                  "pay-bills": "pay-bills",
+                                  "close-month": "close-month",
+                                  "help-customer": "help-customer",
+                                  "grow": "grow",
+                                  "operations": "operations",
+                                  "ai-media": "ai-media",
+                                  "my-account": "my-account"
+                                },
+                                "options": [
+                                  "get-paid",
+                                  "pay-bills",
+                                  "close-month",
+                                  "help-customer",
+                                  "grow",
+                                  "operations",
+                                  "ai-media",
+                                  "my-account"
+                                ]
+                              },
+                              "count": {
+                                "def": {
+                                  "type": "number",
+                                  "check": "number_format",
+                                  "abort": false,
+                                  "format": "safeint",
+                                  "checks": [{}]
+                                },
+                                "type": "number",
+                                "isFinite": true
+                              }
+                            }
+                          },
+                          "type": "object"
+                        }
+                      },
+                      "type": "array",
+                      "element": {
+                        "def": {
+                          "type": "object",
+                          "shape": {
+                            "id": {
+                              "def": {
+                                "type": "enum",
+                                "entries": {
+                                  "get-paid": "get-paid",
+                                  "pay-bills": "pay-bills",
+                                  "close-month": "close-month",
+                                  "help-customer": "help-customer",
+                                  "grow": "grow",
+                                  "operations": "operations",
+                                  "ai-media": "ai-media",
+                                  "my-account": "my-account"
+                                }
+                              },
+                              "type": "enum",
+                              "enum": {
+                                "get-paid": "get-paid",
+                                "pay-bills": "pay-bills",
+                                "close-month": "close-month",
+                                "help-customer": "help-customer",
+                                "grow": "grow",
+                                "operations": "operations",
+                                "ai-media": "ai-media",
+                                "my-account": "my-account"
+                              },
+                              "options": [
+                                "get-paid",
+                                "pay-bills",
+                                "close-month",
+                                "help-customer",
+                                "grow",
+                                "operations",
+                                "ai-media",
+                                "my-account"
+                              ]
+                            },
+                            "count": {
+                              "def": {
+                                "type": "number",
+                                "check": "number_format",
+                                "abort": false,
+                                "format": "safeint",
+                                "checks": [{}]
+                              },
+                              "type": "number",
+                              "isFinite": true
+                            }
+                          }
+                        },
+                        "type": "object"
+                      }
+                    },
+                    "entries": {
+                      "def": {
+                        "type": "array",
+                        "element": {
+                          "def": {
+                            "type": "object",
+                            "shape": {
+                              "route": {
+                                "def": {
+                                  "type": "string"
+                                },
+                                "type": "string"
+                              },
+                              "aliases": {
+                                "def": {
+                                  "type": "optional",
+                                  "innerType": {
+                                    "def": {
+                                      "type": "array",
+                                      "element": {
+                                        "def": {
+                                          "type": "string"
+                                        },
+                                        "type": "string"
+                                      }
+                                    },
+                                    "type": "array",
+                                    "element": {
+                                      "def": {
+                                        "type": "string"
+                                      },
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "type": "optional"
+                              },
+                              "title": {
+                                "def": {
+                                  "type": "string"
+                                },
+                                "type": "string"
+                              },
+                              "description": {
+                                "def": {
+                                  "type": "string"
+                                },
+                                "type": "string"
+                              },
+                              "categoryLabel": {
+                                "def": {
+                                  "type": "string"
+                                },
+                                "type": "string"
+                              },
+                              "kind": {
+                                "def": {
+                                  "type": "enum",
+                                  "entries": {
+                                    "collection": "collection",
+                                    "record": "record",
+                                    "action": "action",
+                                    "report": "report",
+                                    "dashboard": "dashboard"
+                                  }
+                                },
+                                "type": "enum",
+                                "enum": {
+                                  "collection": "collection",
+                                  "record": "record",
+                                  "action": "action",
+                                  "report": "report",
+                                  "dashboard": "dashboard"
+                                },
+                                "options": [
+                                  "collection",
+                                  "record",
+                                  "action",
+                                  "report",
+                                  "dashboard"
+                                ]
+                              },
+                              "job": {
+                                "def": {
+                                  "type": "enum",
+                                  "entries": {
+                                    "get-paid": "get-paid",
+                                    "pay-bills": "pay-bills",
+                                    "close-month": "close-month",
+                                    "help-customer": "help-customer",
+                                    "grow": "grow",
+                                    "operations": "operations",
+                                    "ai-media": "ai-media",
+                                    "my-account": "my-account"
+                                  }
+                                },
+                                "type": "enum",
+                                "enum": {
+                                  "get-paid": "get-paid",
+                                  "pay-bills": "pay-bills",
+                                  "close-month": "close-month",
+                                  "help-customer": "help-customer",
+                                  "grow": "grow",
+                                  "operations": "operations",
+                                  "ai-media": "ai-media",
+                                  "my-account": "my-account"
+                                },
+                                "options": [
+                                  "get-paid",
+                                  "pay-bills",
+                                  "close-month",
+                                  "help-customer",
+                                  "grow",
+                                  "operations",
+                                  "ai-media",
+                                  "my-account"
+                                ]
+                              },
+                              "scope": {
+                                "def": {
+                                  "type": "enum",
+                                  "entries": {
+                                    "platform": "platform",
+                                    "company": "company",
+                                    "self": "self"
+                                  }
+                                },
+                                "type": "enum",
+                                "enum": {
+                                  "platform": "platform",
+                                  "company": "company",
+                                  "self": "self"
+                                },
+                                "options": ["platform", "company", "self"]
+                              },
+                              "space": {
+                                "def": {
+                                  "type": "optional",
+                                  "innerType": {
+                                    "def": {
+                                      "type": "string"
+                                    },
+                                    "type": "string"
+                                  }
+                                },
+                                "type": "optional"
+                              },
+                              "recordOf": {
+                                "def": {
+                                  "type": "optional",
+                                  "innerType": {
+                                    "def": {
+                                      "type": "string"
+                                    },
+                                    "type": "string"
+                                  }
+                                },
+                                "type": "optional"
+                              },
+                              "picker": {
+                                "def": {
+                                  "type": "optional",
+                                  "innerType": {
+                                    "def": {
+                                      "type": "object",
+                                      "shape": {
+                                        "route": {
+                                          "def": {
+                                            "type": "string"
+                                          },
+                                          "type": "string"
+                                        },
+                                        "field": {
+                                          "def": {
+                                            "type": "string"
+                                          },
+                                          "type": "string"
+                                        },
+                                        "recordParam": {
+                                          "def": {
+                                            "type": "string"
+                                          },
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "type": "object"
+                                  }
+                                },
+                                "type": "optional"
+                              }
+                            }
+                          },
+                          "type": "object"
+                        }
+                      },
+                      "type": "array",
+                      "element": {
+                        "def": {
+                          "type": "object",
+                          "shape": {
+                            "route": {
+                              "def": {
+                                "type": "string"
+                              },
+                              "type": "string"
+                            },
+                            "aliases": {
+                              "def": {
+                                "type": "optional",
+                                "innerType": {
+                                  "def": {
+                                    "type": "array",
+                                    "element": {
+                                      "def": {
+                                        "type": "string"
+                                      },
+                                      "type": "string"
+                                    }
+                                  },
+                                  "type": "array",
+                                  "element": {
+                                    "def": {
+                                      "type": "string"
+                                    },
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "type": "optional"
+                            },
+                            "title": {
+                              "def": {
+                                "type": "string"
+                              },
+                              "type": "string"
+                            },
+                            "description": {
+                              "def": {
+                                "type": "string"
+                              },
+                              "type": "string"
+                            },
+                            "categoryLabel": {
+                              "def": {
+                                "type": "string"
+                              },
+                              "type": "string"
+                            },
+                            "kind": {
+                              "def": {
+                                "type": "enum",
+                                "entries": {
+                                  "collection": "collection",
+                                  "record": "record",
+                                  "action": "action",
+                                  "report": "report",
+                                  "dashboard": "dashboard"
+                                }
+                              },
+                              "type": "enum",
+                              "enum": {
+                                "collection": "collection",
+                                "record": "record",
+                                "action": "action",
+                                "report": "report",
+                                "dashboard": "dashboard"
+                              },
+                              "options": [
+                                "collection",
+                                "record",
+                                "action",
+                                "report",
+                                "dashboard"
+                              ]
+                            },
+                            "job": {
+                              "def": {
+                                "type": "enum",
+                                "entries": {
+                                  "get-paid": "get-paid",
+                                  "pay-bills": "pay-bills",
+                                  "close-month": "close-month",
+                                  "help-customer": "help-customer",
+                                  "grow": "grow",
+                                  "operations": "operations",
+                                  "ai-media": "ai-media",
+                                  "my-account": "my-account"
+                                }
+                              },
+                              "type": "enum",
+                              "enum": {
+                                "get-paid": "get-paid",
+                                "pay-bills": "pay-bills",
+                                "close-month": "close-month",
+                                "help-customer": "help-customer",
+                                "grow": "grow",
+                                "operations": "operations",
+                                "ai-media": "ai-media",
+                                "my-account": "my-account"
+                              },
+                              "options": [
+                                "get-paid",
+                                "pay-bills",
+                                "close-month",
+                                "help-customer",
+                                "grow",
+                                "operations",
+                                "ai-media",
+                                "my-account"
+                              ]
+                            },
+                            "scope": {
+                              "def": {
+                                "type": "enum",
+                                "entries": {
+                                  "platform": "platform",
+                                  "company": "company",
+                                  "self": "self"
+                                }
+                              },
+                              "type": "enum",
+                              "enum": {
+                                "platform": "platform",
+                                "company": "company",
+                                "self": "self"
+                              },
+                              "options": ["platform", "company", "self"]
+                            },
+                            "space": {
+                              "def": {
+                                "type": "optional",
+                                "innerType": {
+                                  "def": {
+                                    "type": "string"
+                                  },
+                                  "type": "string"
+                                }
+                              },
+                              "type": "optional"
+                            },
+                            "recordOf": {
+                              "def": {
+                                "type": "optional",
+                                "innerType": {
+                                  "def": {
+                                    "type": "string"
+                                  },
+                                  "type": "string"
+                                }
+                              },
+                              "type": "optional"
+                            },
+                            "picker": {
+                              "def": {
+                                "type": "optional",
+                                "innerType": {
+                                  "def": {
+                                    "type": "object",
+                                    "shape": {
+                                      "route": {
+                                        "def": {
+                                          "type": "string"
+                                        },
+                                        "type": "string"
+                                      },
+                                      "field": {
+                                        "def": {
+                                          "type": "string"
+                                        },
+                                        "type": "string"
+                                      },
+                                      "recordParam": {
+                                        "def": {
+                                          "type": "string"
+                                        },
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  "type": "object"
+                                }
+                              },
+                              "type": "optional"
+                            }
+                          }
+                        },
+                        "type": "object"
+                      }
+                    }
+                  }
+                },
+                "type": "object"
               }
             },
             "type": "optional"

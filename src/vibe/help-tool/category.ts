@@ -16,6 +16,8 @@ type AdminTaskKey = keyof typeof translations.taskHome.jobs;
 
 export const category: CategoryDefinition = {
   key: "devTools",
+  job: "operations",
+  space: "system",
   label: {
     "en-US": "System",
     "en-GLOBAL": "System",

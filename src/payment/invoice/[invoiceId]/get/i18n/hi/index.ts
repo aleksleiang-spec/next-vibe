@@ -94,6 +94,9 @@ export const translations: typeof enTranslations = {
     placeholder: "इनवॉइस ID दर्ज करें",
   },
   widget: {
+    recordDue: "{{amount}} का भुगतान बाकी है।",
+    recordTotal: "चालान की कुल राशि {{amount}} है।",
+    recordTimeline: "चालान का इतिहास",
     sourceQuote: "स्रोत कोट",
     openSourceQuote: "स्रोत कोट खोलें",
     draftReference: "ड्राफ़्ट इनवॉइस #{{number}}",

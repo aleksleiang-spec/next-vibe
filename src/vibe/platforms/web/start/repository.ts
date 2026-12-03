@@ -318,7 +318,7 @@ export class ServerStartRepository {
   private static taskRunnerStarted = false;
   private static taskRunnerStartupScheduled = false;
   private static emailRendererWarmup: Promise<void> | null = null;
-  /** Set once the in-process task runner is loaded; the lag monitor reads it. */
+  /** Available during pre-listener warmup as well as scheduled task execution. */
   private static runningTasksProbe:
     | ((
         startedAt: number,
@@ -905,6 +905,7 @@ export class ServerStartRepository {
         runningTasks: string[];
         taskTimings: string;
         taskOverlaps: { label: string; overlapMs: number }[];
+        webProxyBound: boolean;
         recentRequests: string;
         largeResponses: string | undefined;
         nativeBodyReads: string | undefined;
@@ -971,6 +972,7 @@ export class ServerStartRepository {
             runningTasks: probed?.labels ?? [],
             taskTimings: probed?.timings ?? "",
             taskOverlaps: probed?.overlaps ?? [],
+            webProxyBound: ServerStartRepository.wsServerHandle !== null,
             recentRequests: summarizeRecentRequests(),
             largeResponses: summarizeLargeResponses(startedAt, endedAt),
             nativeBodyReads: summarizeNativeBodyReads(startedAt, endedAt),
@@ -1173,6 +1175,7 @@ export class ServerStartRepository {
               ? new Date(stall.endedAt).toISOString()
               : undefined,
             stallTaskOverlaps: stall?.taskOverlaps,
+            stallWebProxyBound: stall?.webProxyBound,
             runningTasks: stall?.runningTasks.join(", ") || undefined,
             // Per run: start/end wall clock, to place it against stallStartedAt
             taskTimings: stall?.taskTimings || undefined,
@@ -1449,6 +1452,11 @@ export class ServerStartRepository {
         }
         const { RunningTaskRegistry } =
           await import("../../../tasks/watchdog/registry");
+        ServerStartRepository.runningTasksProbe ??= (
+          startedAt,
+          endedAt,
+        ): ReturnType<typeof RunningTaskRegistry.describeWindow> =>
+          RunningTaskRegistry.describeWindow(startedAt, endedAt);
         return warmEmailRenderer(
           coreEnv.NODE_ENV === Environment.PRODUCTION
             ? Environment.PRODUCTION
@@ -1483,42 +1491,14 @@ export class ServerStartRepository {
       // a permanent task-runner (always "running"), so it names nothing; the
       // cron tasks it dispatches and async tool runs live in the registry.
       ServerStartRepository.runningTasksProbe = (
-        startedAt: number,
-        endedAt: number,
-      ): ReturnType<
-        NonNullable<typeof ServerStartRepository.runningTasksProbe>
-      > => {
-        const runs = RunningTaskRegistry.activeSince(startedAt - 1000);
-        return {
-          overlaps: runs
-            .map((run) => ({
-              label: run.label,
-              overlapMs: Math.round(
-                Math.min(endedAt, run.endedAt ?? endedAt) -
-                  Math.max(startedAt, run.startedAt),
-              ),
-            }))
-            .filter((run) => run.overlapMs > 0)
-            .toSorted((a, b) => b.overlapMs - a.overlapMs)
-            .slice(0, 8),
-          labels: [
-            ...new Set([
-              ...UnifiedTaskRunnerRepository.getRunningTasks("cron"),
-              ...runs.map((run) => run.label),
-            ]),
-          ],
-          timings: runs
-            .map(
-              (run) =>
-                `${run.label} ${new Date(run.startedAt).toISOString()}..${
-                  run.endedAt === null
-                    ? "running"
-                    : new Date(run.endedAt).toISOString()
-                }`,
-            )
-            .join("; "),
-        };
-      };
+        startedAt,
+        endedAt,
+      ): ReturnType<typeof RunningTaskRegistry.describeWindow> =>
+        RunningTaskRegistry.describeWindow(
+          startedAt,
+          endedAt,
+          UnifiedTaskRunnerRepository.getRunningTasks("cron"),
+        );
 
       // Closure so the restart loop can call itself recursively with backoff.
       const runRunner = (): void => {

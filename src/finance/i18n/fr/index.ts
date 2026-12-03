@@ -156,6 +156,22 @@ export const translations: typeof enTranslations = {
         "Contrôle requis. La source seule ne justifie ni le règlement dans la devise de la société ni la taxe.",
     },
   },
+  openUncensoredReconciliation: {
+    window: "OpenUncensored le {{day}} (UTC). {{outcome}}",
+    balanceGap: "Il manque un relevé du solde à minuit UTC.",
+    invalidBalance: "Un relevé du solde à minuit UTC n’a pas pu être validé.",
+    credentialChanged: "La clé API a changé entre les deux relevés du solde.",
+    fundingUnresolved:
+      "Les recharges et les ajustements du solde restent à confirmer pour cette période.",
+    missingAttempts: "Les données sur les coûts des tentatives sont manquantes ou incomplètes.",
+    withinLimit:
+      "Le portefeuille a débité {{actual}}. Le coût enregistré des tentatives est de {{recorded}}. L’écart de {{drift}} reste dans la limite de 5 %.",
+    drift:
+      "Le portefeuille a débité {{actual}}. Le coût enregistré des tentatives est de {{recorded}}. L’écart de {{drift}} dépasse le seuil de 5 % en valeur absolue.",
+    zeroSpend:
+      "Aucun débit sur le portefeuille. Les tentatives ont un coût enregistré de {{recorded}}.",
+    readFailed: "Impossible de lire les données du rapprochement.",
+  },
   spendAlert: {
     explained: "Le registre d’usage explique le pic chez {{provider}}.",
     unexplained: "Clé API potentiellement compromise chez {{provider}}.",

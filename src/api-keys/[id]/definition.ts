@@ -12,17 +12,26 @@ import {
   Methods,
   WidgetType,
 } from "next-vibe/core/definition/enums";
+import { uiActionResultSchema } from "next-vibe/core/definition/ui-action-result";
 import { UserRole } from "next-vibe/identity/roles/enum";
+import { lazyWidget } from "next-vibe/unified-ui/_shared/lazy-widget";
+import { customWidgetObject } from "next-vibe/unified-ui/_shared/utils";
 import {
   objectField,
   requestField,
   requestUrlPathParamsField,
   responseField,
 } from "next-vibe/unified-ui/_shared/utils-i18n";
+import { actionReviewRequestSchema } from "next-vibe/unified-ui/templates/action/quote-schema";
 import { z } from "zod";
 
-import { API_KEY_ERROR_TYPES, apiKeySpendLimitSchema } from "../definition";
+import { apiKeyReviewEndpoint } from "../action";
+import { API_KEY_ERROR_TYPES, API_KEY_ROLES, apiKeySpendLimitSchema } from "../definition";
 import { scopedTranslation } from "../i18n";
+
+const ApiKeyRevokeWidget = lazyWidget(() =>
+  import("../widget").then((m) => ({ default: m.ApiKeyRevokeWidget })),
+);
 
 const { DELETE } = createEndpoint({
   scopedTranslation,
@@ -34,19 +43,18 @@ const { DELETE } = createEndpoint({
   icon: "trash",
   category: "account",
   tags: ["revoke.tag"],
-  allowedRoles: [
-    UserRole.CUSTOMER,
-    UserRole.ADMIN,
-    UserRole.PARTNER_ADMIN,
-    UserRole.PARTNER_EMPLOYEE,
-    UserRole.AI_TOOL_OFF,
-  ] as const,
-  fields: objectField(scopedTranslation, {
-    type: WidgetType.CONTAINER,
-    title: "revoke.title",
-    layoutType: LayoutType.GRID,
-    columns: 12,
-    usage: { request: "urlPathParams", response: true } as const,
+  allowedRoles: API_KEY_ROLES,
+  ui: {
+    kind: "action",
+    job: "my-account",
+    scope: "self",
+    recordOf: "apiKey",
+    preview: { title: "revoke.title" },
+    eligibility: { endpoint: apiKeyReviewEndpoint },
+  },
+  fields: customWidgetObject({
+    render: ApiKeyRevokeWidget,
+    usage: { request: "data&urlPathParams", response: true },
     children: {
       id: requestUrlPathParamsField(scopedTranslation, {
         type: WidgetType.FORM_FIELD,
@@ -54,6 +62,16 @@ const { DELETE } = createEndpoint({
         label: "revoke.title",
         description: "revoke.description",
         schema: z.string().uuid(),
+      }),
+      review: requestField(scopedTranslation, {
+        type: WidgetType.FORM_FIELD,
+        fieldType: FieldDataType.TEXT,
+        hidden: true,
+        schema: actionReviewRequestSchema.required().optional(),
+      }),
+      actionResult: responseField(scopedTranslation, {
+        type: WidgetType.TEXT,
+        schema: uiActionResultSchema.optional(),
       }),
       message: responseField(scopedTranslation, {
         type: WidgetType.ALERT,
@@ -68,6 +86,7 @@ const { DELETE } = createEndpoint({
     description: "revoke.success.description",
   },
   examples: {
+    requests: { default: {} },
     urlPathParams: { default: { id: "00000000-0000-0000-0000-000000000000" } },
     responses: { default: { message: "revoke.response.message" } },
   },

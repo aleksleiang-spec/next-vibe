@@ -57,15 +57,9 @@ import characterDefinitions from "../../../../../skills/[id]/definition";
 import { ModelSelectionType } from "../../../../../skills/enum";
 import type { FavoriteConfig } from "../../../../../skills/favorites/db";
 import { ChatFavoritesRepositoryClient } from "../../../../../skills/favorites/repository-client";
-import { stripThinkTags } from "../../../../../text-to-speech/content-processing";
 import type { TtsModelId } from "../../../../../text-to-speech/models";
 import type { ChatMessage, MessageMetadata } from "../../../../db";
-import {
-  ChatMessageRole,
-  NEW_MESSAGE_ID,
-  ThreadStreamingState,
-  ViewMode,
-} from "../../../../enum";
+import { ChatMessageRole, NEW_MESSAGE_ID, ViewMode } from "../../../../enum";
 import { useChatBootContext } from "../../../../hooks/context";
 import { useChatNavigationStore } from "../../../../hooks/use-chat-navigation-store";
 import { useChatSettings } from "../../../../settings/hooks";
@@ -87,6 +81,7 @@ import { DebugLinearMessageView } from "./linear-view/view-debug";
 import { LoadingIndicator } from "./loading-indicator";
 import { groupMessagesBySequence } from "./message-grouping";
 import { normalizeMessage } from "./normalize-message";
+import { shouldShowStreamProgress } from "./stream-progress";
 import { ThreadedMessage } from "./threaded-view/view";
 /**
  * Find compaction point indices in a message path.
@@ -181,21 +176,6 @@ export function ChatMessages({ showBranding }: ChatMessagesProps): JSX.Element {
     }
     return (messagesData?.messages ?? []).map(normalizeMessage);
   }, [messagesData, activeThreadId]);
-
-  const streamingAssistant = activeThreadMessages.findLast(
-    (message) =>
-      message.role === ChatMessageRole.ASSISTANT &&
-      message.metadata?.isStreaming,
-  );
-  const showStreamProgress =
-    Boolean(activeThreadId) &&
-    activeThreadId !== NEW_MESSAGE_ID &&
-    !streamingAssistant?.metadata?.isCompacting &&
-    (streamingAssistant !== undefined ||
-      messagesData?.streamingState === ThreadStreamingState.STREAMING);
-  const receivingResponse =
-    streamingAssistant?.content &&
-    stripThinkTags(streamingAssistant.content).length > 0;
 
   // Settings - pass SSR initialData so no client fetch on hydration
   const availability = useProviderAvailability();
@@ -851,6 +831,15 @@ export function ChatMessages({ showBranding }: ChatMessagesProps): JSX.Element {
       ),
     [realMessages],
   );
+  const showStreamProgress =
+    Boolean(activeThreadId) &&
+    activeThreadId !== NEW_MESSAGE_ID &&
+    shouldShowStreamProgress(
+      viewMode === ViewMode.FLAT || viewMode === ViewMode.THREADED
+        ? flatSortedMessages
+        : realPath,
+      messagesData?.streamingState,
+    );
 
   // Threaded view: memoized grouping, primary messages, and root messages
   const threadedMessageGroups = useMemo(
@@ -1477,13 +1466,7 @@ export function ChatMessages({ showBranding }: ChatMessagesProps): JSX.Element {
                 </Div>
               )}
               {showStreamProgress && (
-                <LoadingIndicator
-                  label={ts(
-                    receivingResponse
-                      ? "generationProgress.receiving"
-                      : "generationProgress.thinking",
-                  )}
-                />
+                <LoadingIndicator label={ts("generationProgress.thinking")} />
               )}
               <Div ref={messagesEndRef} />
             </Div>

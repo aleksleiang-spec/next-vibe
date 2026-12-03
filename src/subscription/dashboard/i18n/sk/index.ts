@@ -53,6 +53,10 @@ export const translations: typeof enTranslations = {
     },
   },
   widget: {
+    answer: "Aktívne predplatné: {{active}} z {{total}}.",
+    platformScope: "Aktuálne predplatné na celej platforme",
+    selfScope: "Aktuálne predplatné vo vašom účte",
+    loading: "Načítava sa predplatné",
     renewalDiagnostics: "Obnovenia a zlyhané platby",
     actions: "Rýchle akcie",
     mySubscription: "Moje predplatné",

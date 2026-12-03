@@ -323,7 +323,25 @@ function getEvidence(
         observed("invalidTargetStatusShape"),
       ];
     });
-    return failures.length > 0 ? failures : undefined;
+    if (failures.length === 0) {
+      return undefined;
+    }
+    const target = "targetUrlEvidence" in last && last.targetUrlEvidence;
+    const relation =
+      isEvidenceRecord(target) && "reportedRelation" in target
+        ? target.reportedRelation
+        : undefined;
+    // A verified 200 on another target can represent a redirect or an
+    // interstitial. Keep it distinguishable from recovery of the original URL.
+    if (
+      scraperRecovered &&
+      (relation === "different-origin" ||
+        relation === "different-path" ||
+        relation === "different-query")
+    ) {
+      return [...failures, relation];
+    }
+    return failures;
   }
 
   if (BROWSER_TRANSPORT.test(message)) {

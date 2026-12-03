@@ -1,4 +1,5 @@
 export const translations = {
+  collection: { dueWeek: "Due in the next 7 days" },
   tags: {
     payment: "payment",
     bill: "bill",

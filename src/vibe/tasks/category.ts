@@ -5,6 +5,8 @@ import { USER_ME_ALIAS } from "@/user/private/me/constants";
 
 export const category: CategoryDefinition = {
   key: "automation",
+  job: "operations",
+  space: "automation",
   label: {
     "en-US": "Scheduled work",
     "de-DE": "Geplante Aufgaben",

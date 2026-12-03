@@ -11,6 +11,8 @@ import { SQL_ALIAS } from "./sql/constants";
 
 export const category: CategoryDefinition = {
   key: "database",
+  job: "operations",
+  space: "database",
   label: {
     "en-US": "Database",
     "en-GLOBAL": "Database",

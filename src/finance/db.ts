@@ -4,6 +4,7 @@
  * - finance_revenue_events:    raw per-object revenue rows (idempotent by source + external id)
  * - finance_revenue_snapshots: per source per UTC day aggregate of those rows
  * - finance_provider_snapshots: one balance / usage reading per provider per hour
+ * - finance_openuncensored_balance_snapshots: pending-adjusted wallet evidence for daily reconciliation
  * - finance_daily_rollups:     per UTC day revenue, upstream cost, margin
  * - finance_source_status:     last run / skip reason per source
  * - finance_alerts:            every raised alert with its delivery outcome
@@ -124,6 +125,19 @@ export const financeProviderSnapshots = pgTable(
     ),
     index("idx_finance_provider_snapshots_bucket").on(table.bucketAt),
   ],
+);
+
+export const financeOpenUncensoredBalanceSnapshots = pgTable(
+  "finance_openuncensored_balance_snapshots",
+  {
+    /** UTC midnight bucket, kept separately from the dashboard's settled balance. */
+    day: timestamp("day").primaryKey(),
+    capturedAt: timestamp("captured_at").notNull(),
+    /** Detect a credential change across the window without storing the key. */
+    credentialFingerprint: text("credential_fingerprint").notNull(),
+    /** Null when the account read failed validation or was unavailable. */
+    remainingUsd: doublePrecision("remaining_usd"),
+  },
 );
 
 export const financeDailyRollups = pgTable("finance_daily_rollups", {

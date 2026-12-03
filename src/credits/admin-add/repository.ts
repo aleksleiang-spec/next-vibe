@@ -23,6 +23,7 @@ import { users } from "next-vibe/identity/user/db";
 import type { EndpointLogger } from "next-vibe/logger/types";
 import type { Platform } from "next-vibe/platforms/platforms";
 import type { NextRequest } from "next-vibe/ui/lib/request";
+import { actionEvaluation, matchesActionQuote } from "next-vibe/unified-ui/templates/action/quote";
 
 import { paymentTransactions } from "@/payment/db";
 import { CheckoutMode, PaymentStatus } from "@/payment/enum";
@@ -32,9 +33,11 @@ import type { SubscriptionPlanValue } from "@/subscription/enum";
 import { creditPacks, creditWallets } from "../db";
 import { scopedTranslation } from "../i18n";
 import { CreditRepository } from "../repository";
+import { reviewedGrantAmount } from "./action";
 import type {
   AdminAddCreditsPostRequestOutput,
   AdminAddCreditsPostResponseOutput,
+  GrantRecipientGetRequestOutput,
   GrantRecipientGetResponseOutput,
 } from "./definition";
 import type { CreditGrantActor } from "./grant-actor";
@@ -44,6 +47,7 @@ import {
   defaultCreditGrantAlertDeps,
   sendCreditGrantAlert,
 } from "./grant-audit";
+import { bindGrant, findGrantReceipt } from "./review.repository";
 
 export class AdminAddCreditsRepository {
   static async getRecipient(
@@ -214,7 +218,9 @@ export class AdminAddCreditsRepository {
     locale: CountryLanguage,
   ): Promise<ResponseType<AdminAddCreditsPostResponseOutput>> {
     const actor = await buildCreditGrantActor({ ...call, logger });
-    return AdminAddCreditsRepository.addCredits(data, actor, logger, locale);
+    return data.review
+      ? AdminAddCreditsRepository.executeReviewedGrant(data, actor, logger, locale)
+      : AdminAddCreditsRepository.addCredits(data, actor, logger, locale);
   }
 
   static async addCredits(
@@ -223,7 +229,8 @@ export class AdminAddCreditsRepository {
     logger: EndpointLogger,
     locale: CountryLanguage,
     alertDeps: CreditGrantAlertDeps = defaultCreditGrantAlertDeps,
-  ): Promise<ResponseType<AdminAddCreditsPostResponseOutput>> {
+    sessionId?: string,
+  ): Promise<ResponseType<AdminAddCreditsPostResponseOutput & { granted: boolean }>> {
     const { t } = scopedTranslation.scopedT(locale);
     const recipient = await AdminAddCreditsRepository.getRecipient(
       data.targetUserId,
@@ -241,45 +248,141 @@ export class AdminAddCreditsRepository {
       logger,
       t,
       undefined,
-      undefined,
+      sessionId,
       undefined,
       { reason: data.reason, actor },
     );
     if (!result.success) {
       return result;
     }
-    logger.info("[Audit] Admin credit grant", {
-      targetUserId: recipient.data.id,
-      amount: data.amount,
-      reason: data.reason,
-      packId: result.data.packId,
-      actorUserId: actor.actorUserId,
-      surface: actor.surface,
-      platform: actor.platform,
-      remoteInstanceId: actor.remoteInstanceId,
-      requestId: actor.requestId,
-      ip: actor.ip,
-    });
-    // After the commit; a failed alert is logged and never undoes the grant.
-    await sendCreditGrantAlert(
-      {
+    if (result.data.granted) {
+      logger.info("[Audit] Admin credit grant", {
         targetUserId: recipient.data.id,
-        targetEmail: recipient.data.email,
         amount: data.amount,
         reason: data.reason,
-        packId: result.data.packId ?? null,
-        actor,
-        grantedAt: new Date(),
-      },
-      logger,
-      alertDeps,
-    );
+        packId: result.data.packId,
+        actorUserId: actor.actorUserId,
+        surface: actor.surface,
+        platform: actor.platform,
+        remoteInstanceId: actor.remoteInstanceId,
+        requestId: actor.requestId,
+        ip: actor.ip,
+      });
+      // After the commit; a failed alert is logged and never undoes the grant.
+      await sendCreditGrantAlert(
+        {
+          targetUserId: recipient.data.id,
+          targetEmail: recipient.data.email,
+          amount: data.amount,
+          reason: data.reason,
+          packId: result.data.packId ?? null,
+          actor,
+          grantedAt: new Date(),
+        },
+        logger,
+        alertDeps,
+      );
+    }
     return success({
       recipientId: recipient.data.id,
+      granted: result.data.granted,
       packId: result.data.packId ?? undefined,
       message: t("repository.bonusCreditsAdded", {
         amount: new Intl.NumberFormat(locale).format(data.amount),
       }),
     });
+  }
+
+  static async evaluate(
+    data: GrantRecipientGetRequestOutput,
+    actorId: string,
+    logger: EndpointLogger,
+    locale: CountryLanguage,
+  ): Promise<ResponseType<GrantRecipientGetResponseOutput>> {
+    const recipient = await AdminAddCreditsRepository.getRecipient(data.targetUserId, logger, locale);
+    if (!recipient.success || !data.review) {
+      return recipient;
+    }
+    const { amount, reason, requestRevision } = data.review;
+    const { quoteId, effects, ...binding } = bindGrant(actorId, recipient.data.id, amount, reason, requestRevision);
+    const { t } = scopedTranslation.scopedT(locale);
+    try {
+      if (data.targetUserId !== recipient.data.id ||
+          (data.review.quoteId && !matchesActionQuote(data.review, quoteId))) {
+        return success({
+          ...recipient.data,
+          evaluation: actionEvaluation(binding, { status: "ineligible", reason: "invalidSelection" }),
+        });
+      }
+      const result = await findGrantReceipt({ ...binding, quoteId, effects }, recipient.data.id, actorId, "already-committed");
+      if (result && !data.review.quoteId) {
+        return success({
+          ...recipient.data,
+          evaluation: actionEvaluation(binding, { status: "ineligible", reason: "invalidSelection" }),
+        });
+      }
+      return success({
+        ...recipient.data,
+        evaluation: actionEvaluation(
+          binding,
+          result ? { status: "consumed", result } : { status: "eligible", quoteId, effects },
+        ),
+      });
+    } catch (error) {
+      logger.error("Failed to evaluate credit grant", parseError(error));
+      return fail({ message: t("adminAdd.recipient.loadFailed"), errorType: ErrorResponseTypes.INTERNAL_ERROR });
+    }
+  }
+
+  private static async executeReviewedGrant(
+    data: AdminAddCreditsPostRequestOutput,
+    actor: CreditGrantActor,
+    logger: EndpointLogger,
+    locale: CountryLanguage,
+  ): Promise<ResponseType<AdminAddCreditsPostResponseOutput>> {
+    const { review, targetUserId, amount, reason } = data;
+    if (!review) {
+      return AdminAddCreditsRepository.addCredits(data, actor, logger, locale);
+    }
+    const { t } = scopedTranslation.scopedT(locale);
+    if (!actor.actorUserId || !reviewedGrantAmount.safeParse(amount).success) {
+      return fail({ message: t("adminAdd.post.errors.validation.title"), errorType: ErrorResponseTypes.VALIDATION_ERROR });
+    }
+    const actorId = actor.actorUserId;
+    const grant = bindGrant(actorId, targetUserId, amount, reason, review.requestRevision);
+    if (!matchesActionQuote(review, grant.quoteId)) {
+      return fail({ message: t("adminAdd.post.errors.conflict.title"), errorType: ErrorResponseTypes.CONFLICT });
+    }
+
+    try {
+      const prior = await findGrantReceipt(grant, targetUserId, actorId, "already-committed");
+      if (prior) {
+        return success({
+          recipientId: targetUserId,
+          packId: prior.references.find((record) => record.recordOf === "creditPack")?.id,
+          message: t("repository.bonusCreditsAdded", { amount: new Intl.NumberFormat(locale).format(amount) }),
+          actionResult: prior,
+        });
+      }
+      const granted = await AdminAddCreditsRepository.addCredits(
+        data, actor, logger, locale, undefined,
+        `reviewed-grant:${grant.quoteId}`,
+      );
+      if (!granted.success) {
+        return granted;
+      }
+      const actionResult = await findGrantReceipt(
+        grant,
+        targetUserId,
+        actorId,
+        granted.data.granted ? "committed" : "already-committed",
+      );
+      return actionResult
+        ? success({ recipientId: granted.data.recipientId, packId: granted.data.packId, message: granted.data.message, actionResult })
+        : fail({ message: t("adminAdd.post.errors.server.title"), errorType: ErrorResponseTypes.INTERNAL_ERROR });
+    } catch (error) {
+      logger.error("Failed to resolve credit grant", parseError(error));
+      return fail({ message: t("adminAdd.post.errors.server.title"), errorType: ErrorResponseTypes.INTERNAL_ERROR });
+    }
   }
 }

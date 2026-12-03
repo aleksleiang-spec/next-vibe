@@ -704,6 +704,8 @@ export const translations: typeof enTranslations = {
       },
     },
     widget: {
+      recordAnswer: "Akun ini memiliki {{count}} kredit yang tersedia.",
+      recordTimeline: "Riwayat akun",
       userProfile: "Profil pengguna",
       active: "Aktif",
       inactive: "Nonaktif",

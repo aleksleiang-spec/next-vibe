@@ -698,8 +698,16 @@ function clearVisibilityResumeTimer(): void {
 function backgroundActivityUntil(now: number): number {
   const recentStream =
     lastPreWarmAt !== null && now - lastPreWarmAt < STREAM_ACTIVITY_WINDOW_MS;
+  // An acknowledged, idle socket already has replay cursors. Park it as soon
+  // as the tab hides, before the browser can suspend the quiet timer.
+  const idleSubscriptionsReady =
+    lastApplicationEventAt === null &&
+    !recentStream &&
+    [...channels.values()].every((channel) => channel.acked);
   return Math.max(
-    openedAt === null ? 0 : openedAt + BACKGROUND_PARK_QUIET_MS,
+    openedAt === null || idleSubscriptionsReady
+      ? 0
+      : openedAt + BACKGROUND_PARK_QUIET_MS,
     lastPreWarmAt === null ? 0 : lastPreWarmAt + STREAM_PARK_QUIET_MS,
     lastApplicationEventAt === null
       ? 0
@@ -948,6 +956,9 @@ function connect(logger: EndpointLogger): void {
       serverRestartNotice = { reason: frame.reason.slice(0, 200) };
     } else {
       handleSubscribed(frame, logger);
+      if (!isTabVisible()) {
+        scheduleBackgroundPark();
+      }
     }
   };
 

@@ -12,6 +12,7 @@ export const WS_PING_INTERVAL_MS = 20_000;
 export const WS_IDLE_TIMEOUT_SECONDS = 75;
 export const WS_HEARTBEAT_TIMEOUT_CODE = 4002;
 export const WS_HEARTBEAT_TIMEOUT_REASON = "heartbeat-timeout";
+const WS_ABNORMAL_CLOSE_CODE = 1006;
 
 export function recordWsPingWrite(
   data: WsConnectionData,
@@ -72,11 +73,11 @@ export interface WsCloseDiagnosis {
   /**
    * "idle-timeout": Bun reported inactivity, or a reasonless close arrived
    * after a full idle window without an inbound message or pong.
-   * "dropped": the connection ended without a close frame from the client
-   * (network cut, middlebox, crash, sleep); the server saw no reason.
+   * "dropped": Bun reported an abnormal end without a close frame.
+   * "status-code": Bun reported an unexpected WebSocket close status.
    * "normal": an expected close, nothing to report.
    */
-  kind: "idle-timeout" | "dropped" | "normal";
+  kind: "idle-timeout" | "dropped" | "status-code" | "normal";
   meta: {
     requestId?: string;
     code: number;
@@ -103,6 +104,7 @@ export interface WsCloseDiagnosis {
     lastPongAgeMs: number | null;
     idleTimeoutMs: number;
     heartbeatLagMs?: number;
+    heartbeatCloseRequestedAgeMs: number | null;
     browserHeartbeatWrite?: {
       status: WsConnectionData["lastBrowserHeartbeatWrite"] | null;
       ageMs: number | null;
@@ -125,11 +127,11 @@ export function diagnoseWsClose(
 ): WsCloseDiagnosis {
   const sinceLastInboundMs = now - data.lastInboundAt;
   const idleEvidence =
-    reason === WS_HEARTBEAT_TIMEOUT_REASON
+    code === WS_HEARTBEAT_TIMEOUT_CODE && reason === WS_HEARTBEAT_TIMEOUT_REASON
       ? "heartbeat-timeout"
-      : reason === BUN_IDLE_CLOSE_REASON
+      : code === WS_ABNORMAL_CLOSE_CODE && reason === BUN_IDLE_CLOSE_REASON
         ? "bun-close-reason"
-        : code === 1006 &&
+        : code === WS_ABNORMAL_CLOSE_CODE &&
             reason.length === 0 &&
             sinceLastInboundMs >= WS_IDLE_TIMEOUT_SECONDS * 1000
           ? "silent-window"
@@ -138,13 +140,19 @@ export function diagnoseWsClose(
     ? "idle-timeout"
     : QUIET_CLOSE_CODES.has(code)
       ? "normal"
-      : "dropped";
+      : code === WS_ABNORMAL_CLOSE_CODE
+        ? "dropped"
+        : "status-code";
   return {
     kind,
     meta: {
       requestId: data.requestId,
       code,
-      reason: reason.slice(0, 200),
+      reason:
+        idleEvidence === "heartbeat-timeout" ||
+        idleEvidence === "bun-close-reason"
+          ? reason
+          : "",
       idleEvidence,
       connectedForMs: now - data.connectedAt,
       sinceLastInboundMs,
@@ -169,6 +177,10 @@ export function diagnoseWsClose(
         data.lastPongAt === undefined ? null : now - data.lastPongAt,
       idleTimeoutMs: WS_IDLE_TIMEOUT_SECONDS * 1000,
       heartbeatLagMs,
+      heartbeatCloseRequestedAgeMs:
+        data.heartbeatCloseRequestedAt === undefined
+          ? null
+          : now - data.heartbeatCloseRequestedAt,
       ...(data.browserHeartbeat
         ? {
             browserHeartbeatWrite: {

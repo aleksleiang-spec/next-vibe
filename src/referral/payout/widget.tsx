@@ -25,7 +25,9 @@ import { History } from "next-vibe/ui/components/icons/History";
 import { Wallet } from "next-vibe/ui/components/icons/Wallet";
 import { Span } from "next-vibe/ui/components/span";
 import { cn } from "next-vibe/unified-ui/_shared/cn";
+import { formatDocDate } from "next-vibe/unified-ui/_shared/format-money";
 import {
+  useWidgetLocale,
   useWidgetNavigation,
   useWidgetTranslation,
   useWidgetValue,
@@ -46,6 +48,7 @@ const STATUS_COLORS: Record<string, string> = {
 export function ReferralPayoutContainer(): React.JSX.Element {
   const data = useWidgetValue<typeof definition.GET>();
   const navigation = useWidgetNavigation();
+  const locale = useWidgetLocale();
   const t = useWidgetTranslation<typeof definition.GET>();
 
   const handleRequestPayout = (): void => {
@@ -238,7 +241,10 @@ export function ReferralPayoutContainer(): React.JSX.Element {
                       </Div>
                     ) : null}
                     <Div className="text-xs text-muted-foreground mt-0.5">
-                      {new Date(item.createdAt).toLocaleDateString()}
+                      {formatDocDate(
+                        item.processedAt ?? item.createdAt,
+                        locale,
+                      )}
                     </Div>
                   </Div>
                   <Badge

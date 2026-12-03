@@ -348,6 +348,35 @@ export const translations: typeof enTranslations = {
   // Admin payout management
   admin: {
     payouts: {
+      manual: {
+        title: "Registrar um repasse manual de comissão",
+        submit: "Registrar repasse",
+        description:
+          "Registre um pagamento já feito. O valor será descontado do saldo de comissões disponível de quem indicou.",
+        userId: "ID da conta que fez a indicação",
+        amountCents: "Valor em centavos de dólar (USD)",
+        currency: "Forma de pagamento",
+        reference: "Referência externa",
+        referenceHelp:
+          "Informe o ID da transação. Se usar o mesmo endereço de carteira de novo, acrescente um identificador exclusivo do pagamento.",
+        paidOn: "Data do pagamento",
+        paidOnHelp: "Use AAAA-MM-DD. Se deixar em branco, vale a data de hoje.",
+        note: "Nota interna",
+        allowBelowMinimum: "Permitir repasse abaixo do mínimo",
+        sendEmail: "Avisar por e-mail",
+        payoutId: "ID do repasse",
+        recorded: "Repasse registrado.",
+        alreadyRecorded: "Esse repasse já foi registrado.",
+        minimum:
+          "Ative a exceção para registrar um repasse abaixo de {{minimum}}.",
+        futureDate: "A data do pagamento deve ser hoje ou anterior.",
+        referenceConflict:
+          "Já existe um repasse com essa referência e outro valor ou data.",
+        userNotFound: "Nenhuma conta corresponde a esse ID.",
+        emailTitle: "Sua comissão por indicação foi paga",
+        emailBody:
+          "Registramos seu repasse de {{amount}} via {{method}}. Ele aparece no seu histórico de repasses.",
+      },
       get: {
         title: "Solicitações de saque",
         titleShort: "Solicitações de saque",
@@ -681,6 +710,7 @@ export const translations: typeof enTranslations = {
       canceled: "Cancelado",
     },
     payoutCurrency: {
+      paypal: "PayPal",
       usdc: "USDC",
       btc: "Bitcoin",
       credits: "Créditos",

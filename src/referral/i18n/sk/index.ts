@@ -348,6 +348,35 @@ export const translations: typeof enTranslations = {
   // Admin payout management
   admin: {
     payouts: {
+      manual: {
+        title: "Zaúčtovať ručnú výplatu provízie",
+        submit: "Zaúčtovať výplatu",
+        description:
+          "Zaúčtujte už vyplatenú províziu. Suma sa odpočíta z dostupného zostatku používateľa, ktorý odporúčal.",
+        userId: "ID používateľa, ktorý odporúčal",
+        amountCents: "Suma v centoch USD",
+        currency: "Spôsob výplaty",
+        reference: "Externá referencia",
+        referenceHelp:
+          "Zadajte ID transakcie. Pri opätovnom použití tej istej adresy peňaženky pridajte jedinečný identifikátor platby.",
+        paidOn: "Dátum výplaty",
+        paidOnHelp:
+          "Použite formát RRRR-MM-DD. Ak pole necháte prázdne, použije sa dnešný dátum.",
+        note: "Interná poznámka",
+        allowBelowMinimum: "Povoliť výplatu pod minimom",
+        sendEmail: "Poslať príjemcovi e-mail",
+        payoutId: "ID výplaty",
+        recorded: "Výplata je zaúčtovaná.",
+        alreadyRecorded: "Táto výplata už je zaúčtovaná.",
+        minimum: "Na zaúčtovanie výplaty pod {{minimum}} povoľte výnimku.",
+        futureDate: "Dátum výplaty nesmie byť v budúcnosti.",
+        referenceConflict:
+          "Táto referencia už patrí výplate s inou sumou alebo dátumom.",
+        userNotFound: "Tomuto ID nezodpovedá žiadny účet.",
+        emailTitle: "Vaše provízie za odporúčania boli vyplatené",
+        emailBody:
+          "Zaúčtovali sme výplatu {{amount}} cez {{method}}. Nájdete ju v histórii výplat.",
+      },
       get: {
         title: "Žiadosti o výplatu",
         titleShort: "Žiadosti o výplatu",
@@ -680,6 +709,7 @@ export const translations: typeof enTranslations = {
       canceled: "Zrušené",
     },
     payoutCurrency: {
+      paypal: "PayPal",
       usdc: "USDC",
       btc: "Bitcoin",
       credits: "Kredity",

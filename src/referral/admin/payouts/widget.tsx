@@ -586,6 +586,14 @@ export function AdminPayoutsContainer({
               copiedLabel={t("admin.payouts.widget.copied")}
             />
           )}
+          {item.externalReference && (
+            <CopyValue
+              value={item.externalReference}
+              label={t("admin.payouts.manual.reference")}
+              copyLabel={t("admin.payouts.widget.copy")}
+              copiedLabel={t("admin.payouts.widget.copied")}
+            />
+          )}
           <CopyValue
             value={item.id}
             label={t("admin.payouts.widget.reference")}
@@ -740,24 +748,42 @@ export function AdminPayoutsContainer({
         }
         actions={
           canAct ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="gap-1.5"
-              aria-label={t("admin.payouts.widget.refresh")}
-              disabled={isFetching}
-              onClick={() => {
-                void read?.refetch();
-              }}
-            >
-              <RefreshCw
-                className={isFetching ? "size-4 animate-spin" : "size-4"}
-              />
-              <Span className="hidden @sm:inline">
-                {t("admin.payouts.widget.refresh")}
-              </Span>
-            </Button>
+            <Div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                onClick={() =>
+                  navigate(
+                    async () =>
+                      (await import("./manual/definition")).default.POST,
+                    {
+                      data: userId ? { userId } : undefined,
+                      renderInModal: true,
+                    },
+                  )
+                }
+              >
+                {t("admin.payouts.manual.submit")}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="gap-1.5"
+                aria-label={t("admin.payouts.widget.refresh")}
+                disabled={isFetching}
+                onClick={() => {
+                  void read?.refetch();
+                }}
+              >
+                <RefreshCw
+                  className={isFetching ? "size-4 animate-spin" : "size-4"}
+                />
+                <Span className="hidden @sm:inline">
+                  {t("admin.payouts.widget.refresh")}
+                </Span>
+              </Button>
+            </Div>
           ) : undefined
         }
       />

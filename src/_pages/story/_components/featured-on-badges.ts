@@ -27,6 +27,8 @@ interface FeaturedOnImageBadge extends FeaturedOnBase {
   alt: string;
   /** Skip the dimmed idle opacity (a directory's verifier treats it as hidden) */
   fullOpacity?: boolean;
+  /** Small text link under the badge that the directory's snippet requires */
+  companion?: { name: string; href: string; rel: string };
   /** Intrinsic size, used for the aspect ratio so the row never shifts */
   width: number;
   height: number;
@@ -395,6 +397,26 @@ export const FEATURED_ON_BADGES: readonly FeaturedOnBadge[] = [
     alt: "Découvrez Les IA",
     width: 160,
     height: 48,
+  },
+  {
+    // Launch Llama free badge (listing live 2026-12-03, nofollow until the
+    // badge is on the site): links our listing, plus the small "Launch MCP"
+    // companion link their snippet puts under the image. Image is their
+    // "dark" variant (colored, transparent corners), downscaled to 300x80.
+    kind: "image",
+    slug: "launchllama",
+    name: "Launch Llama Tools",
+    href: "https://tools.launchllama.co/products/unbottled-ai",
+    rel: "noopener noreferrer",
+    img: "/images/badges/launchllama.png",
+    alt: "Launch Llama Tools",
+    width: 300,
+    height: 80,
+    companion: {
+      name: "Launch MCP",
+      href: "https://launchmcp.co/?utm_source=badge&utm_medium=referral",
+      rel: "noopener noreferrer",
+    },
   },
   {
     kind: "text",

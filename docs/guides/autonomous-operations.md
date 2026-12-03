@@ -24,9 +24,10 @@ Every brief a sub-agent gets states:
 3. Which files it owns (avoid overlaps between parallel agents).
 4. The repo rules: work in the main tree, no `git stash`/`checkout`/`reset`, no worktrees, never `rm` (move to `.tmp/todelete/`).
 5. Run only the tests related to the change; the orchestrator runs the full suite before a deploy.
-6. Deliverable: a patch + `.message` file (see section 5) and a short report.
-7. For copy in other languages: write natively from the meaning, read it aloud, list the 3 most idiomatic rewrites.
-8. Clean up own waiters, background shells and test servers before reporting.
+6. Type check only the touched files (`vibe check <file...>`), ONCE at the end, not between edits. `vibe check` refuses a repo-wide run from a coding agent (it detects `VIBE_CODING_AGENT`, which `vibe coding-agent` sets for every agent, plus the `CLAUDECODE` / `CODEX_*` markers); the deploy gate is the single full check (`vibe check --full`).
+7. Deliverable: a patch + `.message` file (see section 5) and a short report.
+8. For copy in other languages: write natively from the meaning, read it aloud, list the 3 most idiomatic rewrites.
+9. Clean up own waiters, background shells and test servers before reporting.
 
 Hard tasks (deep root-causing, framework changes, design, public copy) may escalate to the strongest model; routine work runs on the default model.
 
@@ -56,6 +57,7 @@ vibe coding-agent-interrupt --name=<name>
 
 - Run them with the harness's background execution and keep the job handle; collect the result when the job finishes. Check the finish time before treating a saved reply as the result of the current turn.
 - Put multi-line steering text in a file (`--messageFile`); single-quote inline messages.
+- Cap concurrent agents: a lead agent runs at most ~4 sub-agents at a time. Every agent brings its own checks, tests and builds, and more in parallel exhausts the machine's RAM (OOM on 2026-12-03).
 - Cross-review: when one provider plans or designs something non-trivial, have an agent on another provider review it.
 - Long-lived runners (anything that must outlive a session, e.g. paced sending) are started detached (`setsid nohup bash <script> >> <log> 2>&1 < /dev/null &`), never as harness background shells that a janitor may reap.
 
@@ -105,7 +107,7 @@ Rules for timers:
 Parallel agents share one working tree full of uncommitted WIP. Whole-file staging drags other agents' hunks into a commit and breaks HEAD.
 
 1. Each agent writes `<dir>/<name>.patch` (built against HEAD, containing its full final content) and `<dir>/<name>.message` (commit message), and appends a line to `PATCHES.txt`.
-2. The integrator applies the patches to a **clean copy** of HEAD outside the repo (on disk, never a RAM tmpfs; not under `.tmp/`, where lint is skipped), regenerates codegen there without `.env`, runs `vibe check` and `vibe gen` to 0, and returns the ordered list.
+2. The integrator applies the patches to a **clean copy** of HEAD outside the repo (on disk, never a RAM tmpfs; not under `.tmp/`, where lint is skipped), regenerates codegen there without `.env`, runs `vibe check` on the patched files and `vibe gen` to 0, and returns the ordered list.
 3. The orchestrator commits with `git apply --cached <name>.patch` (never `git add` of a path list).
 4. Then sync the working tree: `git diff HEAD -- <files>` must be empty for the committed files (back up a diverging older draft first), and restore **new** files into the tree (they otherwise exist only in the index, and tools that run from the tree crash).
 5. Grep for conflict markers before every commit. Push after every commit if the project does that.
@@ -115,7 +117,7 @@ Parallel agents share one working tree full of uncommitted WIP. Whole-file stagi
 
 ## 6. Deploy
 
-1. **Gates on the commit being built:** `bun install` if `package.json` changed (lockfile committed), repo-wide `vibe check` 0, `vibe gen` clean, full test suite, migrations reviewed, no unintended changes to price/config tables.
+1. **Gates on the commit being built:** `bun install` if `package.json` changed (lockfile committed), the single repo-wide check `vibe check --full` 0 (image-push runs it in the exported commit tree), `vibe gen` clean, full test suite, migrations reviewed, no unintended changes to price/config tables.
 2. **Lock:** write a deploy lock file with the deploy shell's PID; agents treat a dead PID as stale. Pause heavy work (type checks, test suites, other builds) during the build.
 3. **Rollback pre-tag:** tag the image that is actually running in prod as the rollback tag before deploying. After the deploy, confirm the rollback tag still points at the previous good image.
 4. **Deploy from the commit:** `vibe image-push` (default HEAD, `--commit=<rev>`); it never ships the working tree.

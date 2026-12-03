@@ -14,8 +14,8 @@ import { AdminAddCreditsRepository } from "./repository";
 export const { GET, POST, tools } = endpointsHandler({
   endpoint: definitions,
   [Methods.GET]: {
-    handler: ({ data, logger, locale }) =>
-      AdminAddCreditsRepository.getRecipient(data.targetUserId, logger, locale),
+    handler: ({ data, user, logger, locale }) =>
+      AdminAddCreditsRepository.evaluate(data, user.id, logger, locale),
   },
   [Methods.POST]: {
     email: undefined,

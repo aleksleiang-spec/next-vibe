@@ -4,10 +4,7 @@
 
 "use client";
 
-import {
-  type CountryLanguage,
-  CurrenciesArr,
-} from "next-vibe/core/i18n/core/config";
+import { type CountryLanguage, CurrenciesArr } from "next-vibe/core/i18n/core/config";
 import { Platform } from "next-vibe/platforms/platforms";
 import {
   type AnalyticsFilterChip,
@@ -26,17 +23,9 @@ import { ChevronDown } from "next-vibe/ui/components/icons/ChevronDown";
 import { LoadingBlock } from "next-vibe/ui/components/loading-block";
 import { ResultBanner } from "next-vibe/ui/components/result-banner";
 import { Span } from "next-vibe/ui/components/span";
-import {
-  StatusPill,
-  type StatusPillVariant,
-} from "next-vibe/ui/components/status-pill";
-import { WidgetHeader } from "next-vibe/ui/components/widget-header";
-import { WidgetShell } from "next-vibe/ui/components/widget-shell";
+import { StatusPill, type StatusPillVariant } from "next-vibe/ui/components/status-pill";
 import { cn } from "next-vibe/unified-ui/_shared/cn";
-import {
-  formatDocDate,
-  formatMoney,
-} from "next-vibe/unified-ui/_shared/format-money";
+import { formatDocDate, formatMoney } from "next-vibe/unified-ui/_shared/format-money";
 import { useRelatedEntityNavigation } from "next-vibe/unified-ui/_shared/related-entities";
 import {
   useWidgetContext,
@@ -55,21 +44,16 @@ import {
   AnalyticsRange,
   type AnalyticsGranularityValue,
 } from "next-vibe/unified-ui/analytics/enum";
-import {
-  formatAnalyticsValue,
-  formatPeriod,
-} from "next-vibe/unified-ui/analytics/format";
+import { formatAnalyticsValue, formatPeriod } from "next-vibe/unified-ui/analytics/format";
 import type { BreakdownRow } from "next-vibe/unified-ui/analytics/schema";
+import { DashboardLayout } from "next-vibe/unified-ui/templates/dashboard/layout";
 import { NavigateButtonWidget } from "next-vibe/unified-ui/widgets/interactive/navigate-button/widget";
 import { type JSX, useId, useState } from "react";
 
 import { ReportAnalyticsPeriod } from "@/finance/report-analytics-period";
 import { reportDay } from "@/finance/report-period";
 import { SubscriptionStatusAdminFilter } from "@/subscription/admin/enum";
-import {
-  SubscriptionPlan,
-  type SubscriptionPlanValue,
-} from "@/subscription/enum";
+import { SubscriptionPlan, type SubscriptionPlanValue } from "@/subscription/enum";
 
 import {
   PaymentProvider,
@@ -83,14 +67,8 @@ import { RevenueKind, type RevenueKindValue } from "./enum";
 const REPORT_CURRENCY = "USD";
 const DAY_MS = 86_400_000;
 
-function formatRevenueWindow(
-  from: string,
-  to: string,
-  locale: CountryLanguage,
-): string {
-  return from === to
-    ? formatDocDate(from, locale)
-    : formatPeriod(from, to, locale);
+function formatRevenueWindow(from: string, to: string, locale: CountryLanguage): string {
+  return from === to ? formatDocDate(from, locale) : formatPeriod(from, to, locale);
 }
 
 function bucketEnd(start: string, bucket: "day" | "week" | "month"): string {
@@ -101,9 +79,7 @@ function bucketEnd(start: string, bucket: "day" | "week" | "month"): string {
   if (bucket === "week") {
     return new Date(date.getTime() + 6 * DAY_MS).toISOString().slice(0, 10);
   }
-  return new Date(
-    Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1) - DAY_MS,
-  )
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1) - DAY_MS)
     .toISOString()
     .slice(0, 10);
 }
@@ -134,9 +110,7 @@ function asPlan(key: string | null): typeof SubscriptionPlanValue | undefined {
   return Object.values(SubscriptionPlan).find((plan) => plan === key);
 }
 
-function asProvider(
-  key: string | null,
-): typeof PaymentProviderValue | undefined {
+function asProvider(key: string | null): typeof PaymentProviderValue | undefined {
   return Object.values(PaymentProvider).find((p) => p === key);
 }
 
@@ -153,8 +127,7 @@ export function RevenueReportWidget({
   const value = useWidgetValue<typeof definitions.GET>();
   const responseOnly = useWidgetResponseOnly();
   const isInteractive = useWidgetIsInteractive() && !responseOnly;
-  const compactFilters =
-    useWidgetPlatform() === Platform.NEXT_PAGE && isInteractive;
+  const compactFilters = useWidgetPlatform() === Platform.NEXT_PAGE && isInteractive;
   const filtersId = useId();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -167,15 +140,10 @@ export function RevenueReportWidget({
   // Interactive surfaces follow the form; CLI/MCP show what the server applied.
   const applied = isInteractive ? undefined : value?.appliedFilters;
   const kind = applied?.kind ?? form.watch("kind") ?? RevenueKind.ALL;
-  const provider = applied
-    ? (applied.provider ?? undefined)
-    : form.watch("provider");
-  const currency = applied
-    ? (applied.currency ?? undefined)
-    : form.watch("currency");
+  const provider = applied ? (applied.provider ?? undefined) : form.watch("provider");
+  const currency = applied ? (applied.currency ?? undefined) : form.watch("currency");
   const plan = applied ? (applied.plan ?? undefined) : form.watch("plan");
-  const includeInternal =
-    applied?.includeInternal ?? form.watch("includeInternal") ?? false;
+  const includeInternal = applied?.includeInternal ?? form.watch("includeInternal") ?? false;
 
   const submit = (): void => {
     onSubmit?.();
@@ -219,30 +187,25 @@ export function RevenueReportWidget({
       transactionId?: string;
     } = {},
   ): void =>
-    navigate(
-      async () => (await import("../../processor/definition")).default.GET,
-      {
-        data: data.transactionId
-          ? data
-          : {
-              ...data,
-              provider: data.provider ?? provider,
-              currency,
-              from: value?.window.from,
-              to: value?.window.to,
-            },
-      },
-    );
+    navigate(async () => (await import("../../processor/definition")).default.GET, {
+      data: data.transactionId
+        ? data
+        : {
+            ...data,
+            provider: data.provider ?? provider,
+            currency,
+            from: value?.window.from,
+            to: value?.window.to,
+          },
+    });
   const openSubscriptions = (
     status:
       | typeof SubscriptionStatusAdminFilter.ACTIVE
       | typeof SubscriptionStatusAdminFilter.CANCELED,
   ): void =>
-    navigate(
-      async () =>
-        (await import("@/subscription/admin/list/definition")).default.GET,
-      { data: { searchFilters: { status: [status] } } },
-    );
+    navigate(async () => (await import("@/subscription/admin/list/definition")).default.GET, {
+      data: { searchFilters: { status: [status] } },
+    });
 
   const filters: AnalyticsFilterChip[] = [];
   if (kind !== RevenueKind.ALL) {
@@ -301,9 +264,7 @@ export function RevenueReportWidget({
   const grossSeries = collections?.series.find(
     (series) => series.key === "grossRevenueUsd",
   )?.values;
-  const refundsSeries = collections?.series.find(
-    (series) => series.key === "refundsUsd",
-  )?.values;
+  const refundsSeries = collections?.series.find((series) => series.key === "refundsUsd")?.values;
   const hasCollections =
     !!kpis && (kpis.grossRevenueUsd.value !== 0 || kpis.refundsUsd.value !== 0);
 
@@ -381,16 +342,11 @@ export function RevenueReportWidget({
       label: keyLabel(row.key),
       sublabel: sublabel?.(row),
       values: row.metrics,
-      onClick:
-        isInteractive && row.key !== null
-          ? (): void => onPick(row.key ?? "")
-          : undefined,
+      onClick: isInteractive && row.key !== null ? (): void => onPick(row.key ?? "") : undefined,
     }));
 
   const rates = (value?.fxRates ?? [])
-    .map((r) =>
-      t("widget.label.rate", { currency: r.currency, rate: String(r.usdRate) }),
-    )
+    .map((r) => t("widget.label.rate", { currency: r.currency, rate: String(r.usdRate) }))
     .join(", ");
   const currencySublabel = (row: BreakdownRow): string | undefined => {
     const code = CurrenciesArr.find((c) => c === row.key);
@@ -415,250 +371,234 @@ export function RevenueReportWidget({
         : t("widget.extra.kindNew");
 
   const statusMarker = (status: typeof PaymentStatusValue): JSX.Element => (
-    <StatusPill
-      status={status}
-      label={t(status)}
-      variant={STATUS_VARIANT[status]}
-    />
+    <StatusPill status={status} label={t(status)} variant={STATUS_VARIANT[status]} />
   );
 
-  const recentRows: BreakdownTableRow[] = (value?.recentPayments ?? []).map(
-    (payment) => {
-      const date = new Date(payment.createdAt).toLocaleDateString(intlLocale, {
-        month: "short",
-        day: "numeric",
-        timeZone: "UTC",
-      });
-      const collected =
-        payment.status === PaymentStatus.SUCCEEDED ||
-        payment.status === PaymentStatus.REFUNDED;
-      const native = formatMoney(payment.amount, payment.currency, intlLocale);
-      const parts: string[] = [kindLabel(payment.kind)];
-      if (payment.plan) {
-        parts.push(keyLabel(payment.plan));
-      }
-      parts.push(t(payment.provider));
-      // Web shows the status pill; CLI/MCP have no marker, so name it there.
-      if (!collected && !isInteractive) {
-        parts.unshift(t(payment.status));
-      }
-      if (payment.currency !== REPORT_CURRENCY || !collected) {
-        parts.push(native);
-      }
-      parts.push(date);
-      return {
-        id: payment.id,
-        label: payment.email ?? payment.userId,
-        sublabel: parts.join(" · "),
-        marker: statusMarker(payment.status),
-        values: { usd: collected ? payment.usd : null },
-        onClick: isInteractive
-          ? (): void => openProcessor({ transactionId: payment.id })
-          : undefined,
-      };
-    },
-  );
+  const recentRows: BreakdownTableRow[] = (value?.recentPayments ?? []).map((payment) => {
+    const date = new Date(payment.createdAt).toLocaleDateString(intlLocale, {
+      month: "short",
+      day: "numeric",
+      timeZone: "UTC",
+    });
+    const collected =
+      payment.status === PaymentStatus.SUCCEEDED || payment.status === PaymentStatus.REFUNDED;
+    const native = formatMoney(payment.amount, payment.currency, intlLocale);
+    const parts: string[] = [kindLabel(payment.kind)];
+    if (payment.plan) {
+      parts.push(keyLabel(payment.plan));
+    }
+    parts.push(t(payment.provider));
+    // Web shows the status pill; CLI/MCP have no marker, so name it there.
+    if (!collected && !isInteractive) {
+      parts.unshift(t(payment.status));
+    }
+    if (payment.currency !== REPORT_CURRENCY || !collected) {
+      parts.push(native);
+    }
+    parts.push(date);
+    return {
+      id: payment.id,
+      label: payment.email ?? payment.userId,
+      sublabel: parts.join(" · "),
+      marker: statusMarker(payment.status),
+      values: { usd: collected ? payment.usd : null },
+      onClick: isInteractive ? (): void => openProcessor({ transactionId: payment.id }) : undefined,
+    };
+  });
 
   // Subscription tiles ignore payment-only filters (kind, currency): mute them then.
   const paymentOnlyFilter = kind !== RevenueKind.ALL || Boolean(currency);
   const subTone = paymentOnlyFilter ? "muted" : undefined;
   const subHint = (hint: string): string =>
     paymentOnlyFilter ? `${hint} · ${t("widget.extra.filterIgnored")}` : hint;
-  const mrrSeries =
-    value?.mrrTrend.series.find((s) => s.key === "mrrUsd")?.values ?? [];
+  const mrrSeries = value?.mrrTrend.series.find((s) => s.key === "mrrUsd")?.values ?? [];
   const activeSeries =
-    value?.mrrTrend.series.find((s) => s.key === "activeSubscriptions")
-      ?.values ?? [];
+    value?.mrrTrend.series.find((s) => s.key === "activeSubscriptions")?.values ?? [];
   const churn30 = formatAnalyticsValue(
-    value?.mrrTrend.series.find((s) => s.key === "churnRate")?.values.at(-1) ??
-      0,
+    value?.mrrTrend.series.find((s) => s.key === "churnRate")?.values.at(-1) ?? 0,
     { format: "percent", locale },
   );
   const kindTotal = (key: string): number =>
-    (
-      value?.revenueByKind.series.find((series) => series.key === key)
-        ?.values ?? []
-    ).reduce((sum, v) => sum + v, 0);
+    (value?.revenueByKind.series.find((series) => series.key === key)?.values ?? []).reduce(
+      (sum, v) => sum + v,
+      0,
+    );
   const packRevenue = kindTotal("pack");
-  const subscriptionRevenue =
-    kindTotal("newSubscription") + kindTotal("renewal");
+  const subscriptionRevenue = kindTotal("newSubscription") + kindTotal("renewal");
 
   return (
-    <WidgetShell className="min-w-0">
-      <WidgetHeader
-        size="page"
-        border={false}
-        title={t("widget.operatingTitle")}
-        subtitle={t("widget.currencyBasis")}
-        backButton={
-          isInteractive && <NavigateButtonWidget field={children.backButton} />
-        }
-      />
-      <Div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
-        {win && (
-          <Div className="min-w-0 space-y-1 text-xs text-muted-foreground">
-            <Div className="flex flex-wrap gap-x-2 gap-y-1 tabular-nums">
-              <Span className="font-medium text-foreground">
-                {formatRevenueWindow(win.from, win.to, locale)}
-              </Span>
-              {win.to >= reportOpenedOn && <Span>{t("widget.todayInProgress")}</Span>}
-              {win.previousFrom && win.previousTo && (
-                <Span>
-                  {t("analytics.chart.comparedTo", {
-                    period: formatRevenueWindow(
-                      win.previousFrom,
-                      win.previousTo,
-                      locale,
-                    ),
-                  })}
-                </Span>
-              )}
-              <Span>{t(`analytics.chart.groupedBy.${win.bucket}`)}</Span>
-            </Div>
-            {compactFilters && !filtersOpen && filters.length > 0 && (
-              <Div className="flex flex-wrap gap-x-3 gap-y-1 @3xl:hidden">
-                {filters.map(({ key, label, value: filterValue }) => (
-                  <Span key={key} className="break-words">
-                    {label}: {filterValue}
+    <DashboardLayout
+      title={t("widget.operatingTitle")}
+      answer={
+        kpis && win
+          ? t("widget.answer", {
+              amount: formatMoney(kpis.netRevenueUsd.value, REPORT_CURRENCY, locale),
+            })
+          : undefined
+      }
+      scope={t("widget.currencyBasis")}
+      backButton={isInteractive && <NavigateButtonWidget field={children.backButton} />}
+      controls={
+        <>
+          <Div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
+            {win && (
+              <Div className="min-w-0 space-y-1 text-xs text-muted-foreground">
+                <Div className="flex flex-wrap gap-x-2 gap-y-1 tabular-nums">
+                  <Span className="font-medium text-foreground">
+                    {formatRevenueWindow(win.from, win.to, locale)}
                   </Span>
-                ))}
+                  {win.to >= reportOpenedOn && <Span>{t("widget.todayInProgress")}</Span>}
+                  {win.previousFrom && win.previousTo && (
+                    <Span>
+                      {t("analytics.chart.comparedTo", {
+                        period: formatRevenueWindow(win.previousFrom, win.previousTo, locale),
+                      })}
+                    </Span>
+                  )}
+                  <Span>{t(`analytics.chart.groupedBy.${win.bucket}`)}</Span>
+                </Div>
+                {compactFilters && !filtersOpen && filters.length > 0 && (
+                  <Div className="flex flex-wrap gap-x-3 gap-y-1 @3xl:hidden">
+                    {filters.map(({ key, label, value: filterValue }) => (
+                      <Span key={key} className="break-words">
+                        {label}: {filterValue}
+                      </Span>
+                    ))}
+                  </Div>
+                )}
               </Div>
             )}
+            {compactFilters && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="shrink-0 @3xl:hidden"
+                aria-controls={filtersId}
+                aria-expanded={filtersOpen}
+                onClick={() => setFiltersOpen(!filtersOpen)}
+              >
+                {t("widget.filterDisclosure")}
+                <ChevronDown
+                  className={cn("size-4", filtersOpen && "rotate-180")}
+                  aria-hidden="true"
+                />
+              </Button>
+            )}
           </Div>
-        )}
-        {compactFilters && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="shrink-0 @3xl:hidden"
-            aria-controls={filtersId}
-            aria-expanded={filtersOpen}
-            onClick={() => setFiltersOpen(!filtersOpen)}
-          >
-            {t("widget.filterDisclosure")}
-            <ChevronDown
-              className={cn("size-4", filtersOpen && "rotate-180")}
-              aria-hidden="true"
-            />
-          </Button>
-        )}
-      </Div>
-      <Div
-        id={filtersId}
-        className={cn(compactFilters && !filtersOpen && "hidden @3xl:block")}
-      >
-        <AnalyticsToolbar
-          rangeControls={
-            <ReportAnalyticsPeriod
-              range={form.watch("range")}
-              from={form.watch("from")}
-              to={form.watch("to")}
-              applied={win}
-              onChange={({ range, from, to }) => {
-                form.setValue("range", range, { shouldDirty: true });
-                form.setValue("from", from, { shouldDirty: true });
-                form.setValue("to", to, { shouldDirty: true });
+          <Div id={filtersId} className={cn(compactFilters && !filtersOpen && "hidden @3xl:block")}>
+            <AnalyticsToolbar
+              rangeControls={
+                <ReportAnalyticsPeriod
+                  range={form.watch("range")}
+                  from={form.watch("from")}
+                  to={form.watch("to")}
+                  applied={win}
+                  onChange={({ range, from, to }) => {
+                    form.setValue("range", range, { shouldDirty: true });
+                    form.setValue("from", from, { shouldDirty: true });
+                    form.setValue("to", to, { shouldDirty: true });
+                    submit();
+                  }}
+                />
+              }
+              locale={locale}
+              isLoading={isLoading}
+              onRefresh={isInteractive ? submit : undefined}
+              value={{
+                range: form.watch("range"),
+                granularity: form.watch("granularity"),
+                from: form.watch("from"),
+                to: form.watch("to"),
+              }}
+              onChange={(patch) => {
+                if (patch.range !== undefined) {
+                  form.setValue("range", patch.range, { shouldDirty: true });
+                }
+                if (patch.granularity !== undefined) {
+                  form.setValue("granularity", patch.granularity, {
+                    shouldDirty: true,
+                  });
+                }
+                if (patch.from !== undefined) {
+                  form.setValue("from", patch.from, { shouldDirty: true });
+                }
+                if (patch.to !== undefined) {
+                  form.setValue("to", patch.to, { shouldDirty: true });
+                }
                 submit();
               }}
-            />
-          }
-          locale={locale}
-          isLoading={isLoading}
-          onRefresh={isInteractive ? submit : undefined}
-          value={{
-            range: form.watch("range"),
-            granularity: form.watch("granularity"),
-            from: form.watch("from"),
-            to: form.watch("to"),
-          }}
-          onChange={(patch) => {
-            if (patch.range !== undefined) {
-              form.setValue("range", patch.range, { shouldDirty: true });
-            }
-            if (patch.granularity !== undefined) {
-              form.setValue("granularity", patch.granularity, {
-                shouldDirty: true,
-              });
-            }
-            if (patch.from !== undefined) {
-              form.setValue("from", patch.from, { shouldDirty: true });
-            }
-            if (patch.to !== undefined) {
-              form.setValue("to", patch.to, { shouldDirty: true });
-            }
-            submit();
-          }}
-          filters={filters}
-          onClearFilters={clearFilters}
-        >
-          {isInteractive && (
-            <>
-              <AnalyticsSegmented
-                label={t("widget.filter.kind")}
-                value={kind}
-                onSelect={setKind}
-                options={KINDS.map((option) => ({
-                  value: option,
-                  label: t(option),
-                }))}
-              />
-              <AnalyticsSegmented
-                label={t("widget.filter.provider")}
-                value={provider ?? ALL}
-                onSelect={(next) => setProvider(asProvider(next))}
-                options={[
-                  { value: ALL, label: t("widget.extra.processorAll") },
-                  ...Object.values(PaymentProvider).map((option) => ({
-                    value: option,
-                    label: t(option),
-                  })),
-                ]}
-              />
-              <AnalyticsSegmented
-                label={t("widget.filter.currency")}
-                value={currency ?? ALL}
-                onSelect={(next) =>
-                  setCurrency(CurrenciesArr.find((code) => code === next))
-                }
-                options={[
-                  { value: ALL, label: t("widget.extra.currencyAll") },
-                  ...CurrenciesArr.map((code) => ({
-                    value: code,
-                    label: code,
-                  })),
-                ]}
-              />
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={showToday}
-                disabled={isLoading}
-              >
-                {t("widget.today")}
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                aria-pressed={includeInternal}
-                disabled={isLoading}
-                onClick={() => setInternal(!includeInternal)}
-                className={
-                  includeInternal
-                    ? "h-auto whitespace-nowrap rounded-md border bg-background px-2.5 py-1 text-xs font-medium text-foreground shadow-sm"
-                    : "h-auto whitespace-nowrap rounded-md border border-dashed px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground"
-                }
-              >
-                {t("widget.includeInternal")}
-              </Button>
-            </>
-          )}
-        </AnalyticsToolbar>
-      </Div>
-
-      {kpis && win && value && (
-        <>
+              filters={filters}
+              onClearFilters={clearFilters}
+            >
+              {isInteractive && (
+                <>
+                  <AnalyticsSegmented
+                    label={t("widget.filter.kind")}
+                    value={kind}
+                    onSelect={setKind}
+                    options={KINDS.map((option) => ({
+                      value: option,
+                      label: t(option),
+                    }))}
+                  />
+                  <AnalyticsSegmented
+                    label={t("widget.filter.provider")}
+                    value={provider ?? ALL}
+                    onSelect={(next) => setProvider(asProvider(next))}
+                    options={[
+                      { value: ALL, label: t("widget.extra.processorAll") },
+                      ...Object.values(PaymentProvider).map((option) => ({
+                        value: option,
+                        label: t(option),
+                      })),
+                    ]}
+                  />
+                  <AnalyticsSegmented
+                    label={t("widget.filter.currency")}
+                    value={currency ?? ALL}
+                    onSelect={(next) => setCurrency(CurrenciesArr.find((code) => code === next))}
+                    options={[
+                      { value: ALL, label: t("widget.extra.currencyAll") },
+                      ...CurrenciesArr.map((code) => ({
+                        value: code,
+                        label: code,
+                      })),
+                    ]}
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={showToday}
+                    disabled={isLoading}
+                  >
+                    {t("widget.today")}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    aria-pressed={includeInternal}
+                    disabled={isLoading}
+                    onClick={() => setInternal(!includeInternal)}
+                    className={
+                      includeInternal
+                        ? "h-auto whitespace-nowrap rounded-md border bg-background px-2.5 py-1 text-xs font-medium text-foreground shadow-sm"
+                        : "h-auto whitespace-nowrap rounded-md border border-dashed px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+                    }
+                  >
+                    {t("widget.includeInternal")}
+                  </Button>
+                </>
+              )}
+            </AnalyticsToolbar>
+          </Div>
+        </>
+      }
+      measures={
+        kpis &&
+        win &&
+        value && (
           <KpiGrid columns={4}>
             <KpiTile
               label={t("widget.kpi.grossRevenueUsd")}
@@ -719,22 +659,18 @@ export function RevenueReportWidget({
               sparkline={mrrSeries}
             />
           </KpiGrid>
+        )
+      }
+    >
+      {kpis && win && value && (
+        <>
           <Span className="text-xs text-muted-foreground">
             {t("widget.fxNote", { rates })} {t("widget.extra.subscriptionNote")}
           </Span>
           {!hasCollections && (
-            <ResultBanner
-              variant="info"
-              title={t("widget.empty")}
-              message={t("widget.emptyHint")}
-            >
+            <ResultBanner variant="info" title={t("widget.empty")} message={t("widget.emptyHint")}>
               {isInteractive && filters.length > 0 && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={clearFilters}
-                >
+                <Button type="button" size="sm" variant="outline" onClick={clearFilters}>
                   {t("analytics.chart.clearFilters")}
                 </Button>
               )}
@@ -756,9 +692,7 @@ export function RevenueReportWidget({
                 {
                   key: "refunds",
                   label: t("widget.kpi.refundsUsd"),
-                  values: refundsSeries.map((amount) =>
-                    amount === 0 ? 0 : -amount,
-                  ),
+                  values: refundsSeries.map((amount) => (amount === 0 ? 0 : -amount)),
                   color: "negative",
                 },
               ]}
@@ -802,8 +736,7 @@ export function RevenueReportWidget({
                 locale={locale}
                 onClick={
                   isInteractive
-                    ? () =>
-                        openSubscriptions(SubscriptionStatusAdminFilter.ACTIVE)
+                    ? () => openSubscriptions(SubscriptionStatusAdminFilter.ACTIVE)
                     : undefined
                 }
               />
@@ -815,11 +748,7 @@ export function RevenueReportWidget({
                 hint={subHint(t("widget.hint.newSubscriptions"))}
                 tone={subTone}
                 locale={locale}
-                onClick={
-                  isInteractive
-                    ? () => setKind(RevenueKind.NEW_SUBSCRIPTION)
-                    : undefined
-                }
+                onClick={isInteractive ? () => setKind(RevenueKind.NEW_SUBSCRIPTION) : undefined}
               />
               <KpiTile
                 label={t("widget.kpi.churnedSubscriptions")}
@@ -827,18 +756,12 @@ export function RevenueReportWidget({
                 previous={kpis.churnedSubscriptions.previous}
                 format="number"
                 invertDelta
-                tone={
-                  subTone ??
-                  (kpis.churnedSubscriptions.value > 0 ? "warning" : undefined)
-                }
+                tone={subTone ?? (kpis.churnedSubscriptions.value > 0 ? "warning" : undefined)}
                 hint={subHint(t("widget.extra.churn30Hint", { rate: churn30 }))}
                 locale={locale}
                 onClick={
                   isInteractive
-                    ? () =>
-                        openSubscriptions(
-                          SubscriptionStatusAdminFilter.CANCELED,
-                        )
+                    ? () => openSubscriptions(SubscriptionStatusAdminFilter.CANCELED)
                     : undefined
                 }
               />
@@ -849,9 +772,7 @@ export function RevenueReportWidget({
                 format="number"
                 hint={t("widget.hint.renewals")}
                 locale={locale}
-                onClick={
-                  isInteractive ? () => setKind(RevenueKind.RENEWAL) : undefined
-                }
+                onClick={isInteractive ? () => setKind(RevenueKind.RENEWAL) : undefined}
               />
               <KpiTile
                 label={t("widget.kpi.packPurchases")}
@@ -860,9 +781,7 @@ export function RevenueReportWidget({
                 format="number"
                 hint={t("widget.hint.packPurchases")}
                 locale={locale}
-                onClick={
-                  isInteractive ? () => setKind(RevenueKind.PACK) : undefined
-                }
+                onClick={isInteractive ? () => setKind(RevenueKind.PACK) : undefined}
               />
               <KpiTile
                 label={t("widget.kpi.failedPayments")}
@@ -875,9 +794,7 @@ export function RevenueReportWidget({
                 hint={t("widget.hint.failedPayments")}
                 locale={locale}
                 onClick={
-                  isInteractive
-                    ? () => openProcessor({ status: PaymentStatus.FAILED })
-                    : undefined
+                  isInteractive ? () => openProcessor({ status: PaymentStatus.FAILED }) : undefined
                 }
               />
               <KpiTile
@@ -964,10 +881,7 @@ export function RevenueReportWidget({
               bucket={win.bucket}
               series={value.subscriptionFlow.series.map((s) => ({
                 key: s.key,
-                label:
-                  s.key === "new"
-                    ? t("widget.series.new")
-                    : t("widget.series.churned"),
+                label: s.key === "new" ? t("widget.series.new") : t("widget.series.churned"),
                 values: s.values,
                 color: s.key === "new" ? "positive" : "negative",
               }))}
@@ -989,9 +903,7 @@ export function RevenueReportWidget({
               {
                 key: "churnRate",
                 label: t("widget.extra.churnChart"),
-                values:
-                  value.mrrTrend.series.find((s) => s.key === "churnRate")
-                    ?.values ?? [],
+                values: value.mrrTrend.series.find((s) => s.key === "churnRate")?.values ?? [],
                 color: "negative",
                 aggregate: "last",
               },
@@ -1006,9 +918,7 @@ export function RevenueReportWidget({
 
           <BreakdownTable
             title={t("widget.breakdown.byPlan")}
-            subtitle={
-              isInteractive ? t("widget.breakdown.drillHint") : undefined
-            }
+            subtitle={isInteractive ? t("widget.breakdown.drillHint") : undefined}
             dimensionLabel={t("widget.breakdown.plan")}
             columns={moneyColumns}
             rows={rowsFor(value.byPlan, (key) => {
@@ -1030,22 +940,16 @@ export function RevenueReportWidget({
           <Div className="grid min-w-0 gap-4 lg:grid-cols-2">
             <BreakdownTable
               title={t("widget.breakdown.byProcessor")}
-              subtitle={
-                isInteractive ? t("widget.breakdown.drillHint") : undefined
-              }
+              subtitle={isInteractive ? t("widget.breakdown.drillHint") : undefined}
               dimensionLabel={t("widget.breakdown.processor")}
               columns={moneyColumns}
-              rows={rowsFor(value.byProcessor, (key) =>
-                setProvider(asProvider(key)),
-              )}
+              rows={rowsFor(value.byProcessor, (key) => setProvider(asProvider(key)))}
               locale={locale}
               emptyLabel={t("widget.empty")}
             />
             <BreakdownTable
               title={t("widget.breakdown.byCurrency")}
-              subtitle={
-                isInteractive ? t("widget.breakdown.drillHint") : undefined
-              }
+              subtitle={isInteractive ? t("widget.breakdown.drillHint") : undefined}
               dimensionLabel={t("widget.breakdown.currency")}
               columns={[
                 {
@@ -1072,9 +976,7 @@ export function RevenueReportWidget({
           </Div>
           <BreakdownTable
             title={t("widget.breakdown.recent")}
-            subtitle={
-              isInteractive ? t("widget.breakdown.recentHint") : undefined
-            }
+            subtitle={isInteractive ? t("widget.breakdown.recentHint") : undefined}
             dimensionLabel={t("widget.breakdown.payment")}
             columns={[
               {
@@ -1088,12 +990,7 @@ export function RevenueReportWidget({
             showShare={false}
             actions={
               isInteractive ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => openProcessor()}
-                >
+                <Button type="button" size="sm" variant="outline" onClick={() => openProcessor()}>
                   {t("widget.extra.openAll")}
                 </Button>
               ) : undefined
@@ -1104,9 +1001,7 @@ export function RevenueReportWidget({
           />
         </>
       )}
-      {!value && isLoading && (
-        <LoadingBlock message={t("widget.loadingReport")} />
-      )}
+      {!value && isLoading && <LoadingBlock message={t("widget.loadingReport")} />}
       {!value && !isLoading && failed && (
         <ResultBanner
           variant="warning"
@@ -1114,12 +1009,7 @@ export function RevenueReportWidget({
           message={t("get.errors.server.description")}
         >
           {isInteractive && (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => void read?.refetch()}
-            >
+            <Button type="button" size="sm" variant="outline" onClick={() => void read?.refetch()}>
               {t("analytics.chart.refresh")}
             </Button>
           )}
@@ -1135,6 +1025,6 @@ export function RevenueReportWidget({
           )}
         </Div>
       )}
-    </WidgetShell>
+    </DashboardLayout>
   );
 }

@@ -150,6 +150,20 @@ export const translations = {
         "Needs review. A source record alone cannot establish domestic-currency settlement or tax.",
     },
   },
+  openUncensoredReconciliation: {
+    window: "OpenUncensored for {{day}} UTC. {{outcome}}",
+    balanceGap: "A midnight balance reading is missing.",
+    invalidBalance: "A midnight balance reading could not be validated.",
+    credentialChanged: "The API credential changed between balance readings.",
+    fundingUnresolved: "Wallet funding and adjustments are unconfirmed for this window.",
+    missingAttempts: "Attempt cost evidence is missing or incomplete.",
+    withinLimit:
+      "Wallet spend was {{actual}} and recorded attempts cost {{recorded}}. Drift of {{drift}} is within 5%.",
+    drift:
+      "Wallet spend was {{actual}} and recorded attempts cost {{recorded}}. Drift of {{drift}} exceeds 5% in absolute terms.",
+    zeroSpend: "Wallet spend was zero and recorded attempts cost {{recorded}}.",
+    readFailed: "The reconciliation evidence could not be read.",
+  },
   spendAlert: {
     explained: "Usage spike explained by ledger: {{provider}}.",
     unexplained: "Possible key compromise: {{provider}}.",

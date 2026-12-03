@@ -25,7 +25,7 @@ import { hostingIdentityLookup } from "@/leads/geo/asn/lookup";
 
 import { creditHolds, creditTransactions, creditWallets } from "../db";
 import { CreditTransactionType } from "../enum";
-import { guestPoolLeadIdsSql, userPoolLeadIdsSql } from "../pool-members";
+import { peerGuestPoolLeadIdsSql, userPoolLeadIdsSql } from "../pool-members";
 import { notSignupCarryover } from "../usage-filter";
 import { IP_LINK_WINDOW_DAYS } from "./config";
 import { freePoolClaims } from "./db";
@@ -527,9 +527,7 @@ export async function readRelatedFreeUsage(
       CROSS JOIN LATERAL (${userPoolLeadIdsSql(sql`members.id`)}) related
       WHERE members.prefix = 'user'
       UNION ALL
-      SELECT related.lead_id FROM members
-      CROSS JOIN LATERAL (${guestPoolLeadIdsSql(sql`members.id`)}) related
-      WHERE members.prefix = 'lead'
+      (${peerGuestPoolLeadIdsSql(sql`SELECT id FROM members WHERE prefix = 'lead'`)})
     )
     SELECT coalesce(sum((${creditTransactions.metadata}->>'freeCreditsUsed')::numeric), 0)::float8 AS spent,
       ${carryover} AS carryover

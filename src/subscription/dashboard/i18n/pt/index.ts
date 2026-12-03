@@ -53,6 +53,10 @@ export const translations: typeof enTranslations = {
     },
   },
   widget: {
+    answer: "Assinaturas ativas: {{active}} de {{total}}.",
+    platformScope: "Assinaturas atuais em toda a plataforma",
+    selfScope: "Assinaturas atuais da sua conta",
+    loading: "Carregando assinaturas",
     renewalDiagnostics: "Renovações e falhas no pagamento",
     actions: "Ações rápidas",
     mySubscription: "Minha assinatura",

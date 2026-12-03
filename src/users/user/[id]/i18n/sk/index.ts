@@ -706,6 +706,8 @@ export const translations: typeof enTranslations = {
       },
     },
     widget: {
+      recordAnswer: "Na tomto účte je k dispozícii {{count}} kreditov.",
+      recordTimeline: "História účtu",
       userProfile: "Profil používateľa",
       active: "Aktívny",
       inactive: "Neaktívny",

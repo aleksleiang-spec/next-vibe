@@ -15,7 +15,6 @@ import { Platform } from "next-vibe/platforms/platforms";
 import { Div } from "next-vibe/ui/components/div";
 import { Main } from "next-vibe/ui/components/main";
 import { PageLayout } from "next-vibe/ui/components/page-layout";
-import { getPathname } from "next-vibe/ui/lib/headers";
 import type { JSX, ReactNode } from "react";
 
 import Footer from "@/_pages/story/_components/footer";
@@ -39,7 +38,6 @@ export interface SiteLayoutData {
   totalModelCount: number;
   /** Visitor's own newsletter status, so footer promos render right on SSR */
   newsletterStatus: StatusGetResponseOutput | undefined;
-  isHomePage: boolean;
   /** Hide the footer newsletter card (page has its own email form). */
   hideNewsletter?: boolean;
   children?: ReactNode;
@@ -90,11 +88,6 @@ export async function tanstackLoader({
     await getEnvAvailability(),
   );
 
-  const pathname = await getPathname();
-  const normalizedPath = pathname.replace(/\/+$/, "");
-  const isHomePage =
-    normalizedPath === `/${locale}/story` || normalizedPath === `/${locale}`;
-
   const newsletterStatus = await NewsletterStatusRepository.getOwnStatusSafe(
     user,
     logger,
@@ -106,7 +99,6 @@ export async function tanstackLoader({
     userProfile,
     hasSubscription,
     totalModelCount,
-    isHomePage,
     newsletterStatus,
   };
 }
@@ -117,7 +109,6 @@ export function TanstackPage({
   userProfile,
   hasSubscription,
   totalModelCount,
-  isHomePage,
   newsletterStatus,
   hideNewsletter,
   children,
@@ -135,10 +126,7 @@ export function TanstackPage({
             totalModelCount={totalModelCount}
           />
           {children}
-          <Div
-            id={SITE_FOOTER_ID}
-            style={isHomePage ? { display: "none" } : undefined}
-          >
+          <Div id={SITE_FOOTER_ID}>
             <Footer
               locale={locale}
               totalModelCount={totalModelCount}

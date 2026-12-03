@@ -26,6 +26,9 @@ import type {
 } from "../../identity/roles/enum";
 import type { IconKey } from "../../unified-ui/widgets/form-fields/icon-field/icons";
 import type { WidgetData } from "../utils/json";
+import type { EndpointUiHints, EndpointUiMeta } from "./ui-metadata";
+
+export type { EndpointUiMeta, UiJobId, UiKind, UiScope } from "./ui-metadata";
 
 export type AdminToolRole =
   | "destination"
@@ -58,6 +61,8 @@ export type EndpointMeta = {
   method: string;
   admin?: AdminToolPlacement;
   navigation?: ToolNavigationDefaults;
+  ui?: EndpointUiMeta;
+  uiHints?: EndpointUiHints;
   /** Original path segments array from the definition */
   path: string[];
   /**

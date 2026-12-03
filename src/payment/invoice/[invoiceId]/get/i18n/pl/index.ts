@@ -94,6 +94,9 @@ export const translations: typeof enTranslations = {
     placeholder: "Wprowadź ID faktury",
   },
   widget: {
+    recordDue: "Do zapłaty pozostało {{amount}}.",
+    recordTotal: "Łączna kwota faktury to {{amount}}.",
+    recordTimeline: "Historia faktury",
     sourceQuote: "Oferta źródłowa",
     openSourceQuote: "Otwórz ofertę źródłową",
     draftReference: "Szkic faktury nr {{number}}",

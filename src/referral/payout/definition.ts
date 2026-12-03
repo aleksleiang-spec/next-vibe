@@ -29,6 +29,7 @@ import {
   PayoutCurrencyDB,
   PayoutCurrencyOptions,
   PayoutStatusDB,
+  RequestedPayoutCurrencies,
 } from "../enum";
 import { scopedTranslation } from "../i18n";
 
@@ -189,8 +190,10 @@ export const { POST } = createEndpoint({
         fieldType: FieldDataType.SELECT,
         label: "payout.fields.currency.label" as const,
         description: "payout.fields.currency.description" as const,
-        options: PayoutCurrencyOptions,
-        schema: z.enum(PayoutCurrencyDB),
+        options: PayoutCurrencyOptions.filter(
+          ({ value }) => value !== PayoutCurrency.PAYPAL,
+        ),
+        schema: z.enum(RequestedPayoutCurrencies),
       }),
       walletAddress: requestField(scopedTranslation, {
         type: WidgetType.FORM_FIELD,

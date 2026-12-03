@@ -12,13 +12,26 @@ import { scopedTranslation } from "./i18n";
 import {
   type BlogPostSlug,
   formatPostDate,
-  GUIDES_PENDING_PT_ID,
   hasBlogPostTranslation,
 } from "./posts-meta";
 
 /** i18n key under `posts.*` for each post, in display order. */
 const POST_CARD_KEYS = [
-  ...GUIDES_PENDING_PT_ID,
+  ["venice-uncensored-1-2-guide", "veniceUncensored12Guide"],
+  ["glm-uncensored-model-guide", "glmUncensoredModelGuide"],
+  ["gemma-uncensored-model-guide", "gemmaUncensoredModelGuide"],
+  ["lustify-v8-image-guide", "lustifyV8ImageGuide"],
+  ["wan-video-model-guide", "wanVideoModelGuide"],
+  ["seedance-vs-wan", "seedanceVsWan"],
+  ["uncensored-models-in-ollama", "uncensoredModelsInOllama"],
+  ["abliterated-model-gguf-guide", "abliteratedModelGgufGuide"],
+  ["glm-flash-heretic-guide", "glmFlashHereticGuide"],
+  ["janitor-ai-vs-sillytavern", "janitorAiVsSillyTavern"],
+  ["chub-ai-vs-character-ai", "chubAiVsCharacterAi"],
+  ["venice-vs-nanogpt", "veniceVsNanoGpt"],
+  ["deepseek-uncensored-api-quickstart", "deepseekUncensoredApiQuickstart"],
+  ["ai-fanfiction-writing-workflow", "aiFanfictionWritingWorkflow"],
+  ["grok-video-alternatives", "grokVideoAlternatives"],
   ["payment-censorship", "paymentCensorship"],
   ["uncensored-ai-alternatives", "uncensoredAiAlternatives"],
   ["azure-openai-alternatives", "azureOpenAiAlternatives"],

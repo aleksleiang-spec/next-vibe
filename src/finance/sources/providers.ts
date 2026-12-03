@@ -104,11 +104,11 @@ const bearer = (apiKey: string): Record<string, string> => ({
 
 const numeric = z.union([z.number(), z.string()]).transform((v) => Number(v));
 
-function httpFailure(status: number): ProviderResult {
+function httpFailure(status: number): Extract<ProviderResult, { status: "failed" }> {
   return { status: "failed", reason: `HTTP ${status}` };
 }
 
-function unexpectedShape(label: string): ProviderResult {
+function unexpectedShape(label: string): Extract<ProviderResult, { status: "failed" }> {
   return { status: "failed", reason: `${label}: unexpected response shape` };
 }
 
@@ -742,15 +742,45 @@ const kagi: ProviderAdapter = {
   },
 };
 
-/**
- * OpenUncensored: the prepaid API key is the account (no password), and the
- * website's own credits page reads its balance with POST /api/credits/balance
- * {key}. That call also returns the auto top-up rule, so a failed top-up shows
- * in the note. The balance response has no history of completed payments.
- * Auto top-up is active on our account (threshold $10), so a balance under the
- * $5 floor means the top-up failed.
- */
-const openUncensoredSchema = z.object({
+const OPEN_UNCENSORED_CREDITS_URL = "https://api.openuncensored.com/v1/credits";
+
+const openUncensoredCreditsSchema = z.object({
+  object: z.literal("credits"),
+  data: z.object({
+    balance_usd: z.number(),
+    pending_usage_usd: z.number().nonnegative(),
+    remaining_usd: z.number(),
+    currency: z.literal("usd"),
+  }),
+});
+
+/** Account-wide remaining USD, including usage that has yet to settle. */
+export async function fetchOpenUncensoredRemainingUsd(
+  http: FinanceHttp,
+  apiKey: string,
+): Promise<{ status: "ok"; remainingUsd: number } | { status: "failed"; reason: string }> {
+  const res = await http({
+    url: OPEN_UNCENSORED_CREDITS_URL,
+    method: "GET",
+    headers: bearer(apiKey),
+    rejectRedirects: true,
+  });
+  if (res.status !== 200) {
+    return httpFailure(res.status);
+  }
+  const parsed = openUncensoredCreditsSchema.safeParse(res.json);
+  if (!parsed.success) {
+    return unexpectedShape("OpenUncensored");
+  }
+  const { balance_usd, pending_usage_usd, remaining_usd } = parsed.data.data;
+  if (Math.abs(balance_usd - pending_usage_usd - remaining_usd) > 0.000002) {
+    return unexpectedShape("OpenUncensored");
+  }
+  return { status: "ok", remainingUsd: remaining_usd };
+}
+
+/** Keep the settled balance and autopay diagnostics from the credits page. */
+const openUncensoredDashboardSchema = z.object({
   credits_cents: numeric,
   autopay: z
     .object({
@@ -779,7 +809,7 @@ const openUncensored: ProviderAdapter = {
     if (res.status !== 200) {
       return httpFailure(res.status);
     }
-    const parsed = openUncensoredSchema.safeParse(res.json);
+    const parsed = openUncensoredDashboardSchema.safeParse(res.json);
     if (!parsed.success || Number.isNaN(parsed.data.credits_cents)) {
       return unexpectedShape("OpenUncensored");
     }

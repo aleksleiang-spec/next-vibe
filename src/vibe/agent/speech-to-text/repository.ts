@@ -60,6 +60,7 @@ import {
 import { STT_AUTO_LANGUAGE } from "../shared/speech-language";
 import { ModelSelectionType } from "../skills/enum";
 import {
+  describeTtsProviderRejection,
   isRetryableTtsNetworkError,
   isRetryableTtsStatus,
   isTtsAvailabilityRejection,
@@ -174,6 +175,9 @@ export class SpeechToTextRepository {
 
   /** Max parallel transcription requests per user request */
   private static readonly CHUNK_CONCURRENCY = 4;
+
+  /** NanoGPT confirmed the active key has already spent its daily limit. */
+  private static nanoGptDailyLimitUntil = 0;
 
   /** Pre-flight: the balance must cover this many seconds at the model's rate */
   private static readonly MINIMUM_BALANCE_SECONDS = 5;
@@ -425,12 +429,14 @@ export class SpeechToTextRepository {
           }
         : (sttModelSelection ?? DEFAULT_STT_MODEL_SELECTION);
     const availability = await getEnvAvailability();
-    const [primary, ...alternatives] = sttLanguageRoutes(
-      selection,
-      user,
-      availability,
-      language,
-    );
+    const routes = sttLanguageRoutes(selection, user, availability, language);
+    const routesOutsideNanoGpt =
+      options.task !== "translate" &&
+      SpeechToTextRepository.nanoGptDailyLimitUntil > Date.now()
+        ? routes.filter((model) => model.apiProvider !== ApiProvider.NANO_GPT)
+        : [];
+    const [primary, ...alternatives] =
+      routesOutsideNanoGpt.length > 0 ? routesOutsideNanoGpt : routes;
 
     if (!primary) {
       logger.error("[STT] No STT provider available", {
@@ -760,6 +766,14 @@ export class SpeechToTextRepository {
         });
       }
 
+      if (modelOption !== routes[0]) {
+        logger.info("[STT] Alternate transcription route completed", {
+          provider: modelOption.apiProvider,
+          model: modelOption.id,
+          providerStepEvidence: { ...providerJobs, duration },
+        });
+      }
+
       // Segments of later chunks start where the earlier chunks ended.
       let offset = 0;
       let segments: SttSegment[] | undefined = [];
@@ -874,6 +888,7 @@ export class SpeechToTextRepository {
       fileSize: file.size,
     });
 
+    const requestStartedAt = Date.now();
     const response = await fetchImpl(endpoint, {
       method: "POST",
       headers: {
@@ -886,14 +901,51 @@ export class SpeechToTextRepository {
 
     if (!response.ok) {
       const errorText = await response.text();
-      logger.error("[STT] Transcription API error", {
+      const evidence = {
         target,
         status: response.status,
-        error: errorText,
-        normalizedMime,
-        fileSize: file.size,
         model: providerModel,
-      });
+      };
+      const rejection =
+        target === "nanoGPT" && response.status === 429
+          ? await describeTtsProviderRejection(response.headers, errorText)
+          : null;
+      if (rejection?.providerErrorCode === "api_key_usd_limit") {
+        const amounts =
+          /\(\$(\d+(?:\.\d+)?) current \+ \$[\d.]+ estimated = \$[\d.]+ projected [^$]*\$(\d+(?:\.\d+)?) limit\)/i.exec(
+            errorText,
+          );
+        // A projected overage can still leave room for a shorter recording.
+        // Skip the route only when reported spend is already above the limit.
+        // The supplier can round the displayed amounts.
+        const keyFullySpent =
+          amounts !== null && Number(amounts[1]) > Number(amounts[2]);
+        if (keyFullySpent) {
+          const resetAt = new Date(requestStartedAt).setUTCHours(24, 0, 0, 0);
+          SpeechToTextRepository.nanoGptDailyLimitUntil = Math.max(
+            SpeechToTextRepository.nanoGptDailyLimitUntil,
+            resetAt,
+          );
+        }
+        logger.error("[STT] Transcription API error", {
+          ...evidence,
+          upstreamErrorCode: rejection.providerErrorCode,
+          providerStepEvidence: {
+            ...rejection,
+            keyFullySpent,
+            retryAfter: response.headers.get("retry-after"),
+            normalizedMime,
+            fileSize: file.size,
+          },
+        });
+      } else {
+        logger.error("[STT] Transcription API error", {
+          ...evidence,
+          error: errorText,
+          normalizedMime,
+          fileSize: file.size,
+        });
+      }
       return {
         ...fail({
           message: t("post.errors.transcriptionFailed", { error: errorText }),

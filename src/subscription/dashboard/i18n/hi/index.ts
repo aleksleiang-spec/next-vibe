@@ -53,6 +53,10 @@ export const translations: typeof enTranslations = {
     },
   },
   widget: {
+    answer: "{{total}} में से {{active}} सदस्यताएँ सक्रिय हैं।",
+    platformScope: "पूरे प्लेटफ़ॉर्म की मौजूदा सदस्यताएँ",
+    selfScope: "आपके खाते की मौजूदा सदस्यताएँ",
+    loading: "सदस्यताएँ लोड हो रही हैं",
     renewalDiagnostics: "रिन्यूअल और पेमेंट फ़ेल",
     actions: "क्विक एक्शन",
     mySubscription: "मेरा सब्सक्रिप्शन",

@@ -142,6 +142,20 @@ export const translations: typeof enTranslations = {
         "समीक्षा ज़रूरी। सिर्फ़ सोर्स रिकॉर्ड से घरेलू करेंसी में सेटलमेंट या टैक्स तय नहीं हो सकता।",
     },
   },
+  openUncensoredReconciliation: {
+    window: "{{day}} UTC का OpenUncensored हिसाब। {{outcome}}",
+    balanceGap: "UTC की आधी रात का एक बैलेंस रिकॉर्ड मौजूद नहीं है।",
+    invalidBalance: "UTC की आधी रात के एक बैलेंस की पुष्टि नहीं हो सकी।",
+    credentialChanged: "बैलेंस दर्ज करने के बीच API कुंजी बदल गई।",
+    fundingUnresolved: "इस अवधि के टॉप-अप और बैलेंस में किए गए बदलावों की पुष्टि बाकी है।",
+    missingAttempts: "अनुरोध के प्रयासों की लागत का रिकॉर्ड उपलब्ध नहीं है या अधूरा है।",
+    withinLimit:
+      "बैलेंस से {{actual}} कटे और प्रयासों की दर्ज लागत {{recorded}} रही। {{drift}} का अंतर 5% की सीमा के भीतर है।",
+    drift:
+      "बैलेंस से {{actual}} कटे और प्रयासों की दर्ज लागत {{recorded}} रही। {{drift}} का अंतर 5% की सीमा से बाहर है।",
+    zeroSpend: "बैलेंस से कुछ नहीं कटा। प्रयासों की दर्ज लागत {{recorded}} है।",
+    readFailed: "मिलान के लिए ज़रूरी रिकॉर्ड पढ़े नहीं जा सके।",
+  },
   spendAlert: {
     explained: "उपयोग में उछाल लेजर से समझ आता है: {{provider}}।",
     unexplained: "key के लीक होने की आशंका: {{provider}}।",

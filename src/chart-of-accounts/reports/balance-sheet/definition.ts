@@ -35,6 +35,7 @@ const { GET } = createEndpoint({
   method: Methods.GET,
   path: ["chart-of-accounts", "reports", "balance-sheet"],
   aliases: ["coa-balance-sheet"],
+  ui: { kind: "report", scope: "company", job: "close-month" },
   allowedRoles: [UserRole.ADMIN, UserRole.PARTNER_ADMIN] as const,
   defaultWebPinned: [UserRole.ADMIN, UserRole.PARTNER_ADMIN] as const,
 
@@ -53,6 +54,7 @@ const { GET } = createEndpoint({
       companyId: requestField(scopedTranslation, {
         type: WidgetType.FORM_FIELD,
         fieldType: FieldDataType.ENTITY_PICKER,
+        includeInCacheKey: true,
         label: "balanceSheet.companyId.label" as const,
         description: "balanceSheet.companyId.description" as const,
         placeholder: "balanceSheet.companyId.placeholder" as const,

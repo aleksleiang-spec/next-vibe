@@ -1,16 +1,6 @@
 import "server-only";
 
-import {
-  and,
-  count,
-  desc,
-  eq,
-  ilike,
-  ne,
-  or,
-  type SQL,
-  sql,
-} from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, ne, or, type SQL, sql } from "drizzle-orm";
 import {
   ErrorResponseTypes,
   fail,
@@ -21,6 +11,10 @@ import { parseError } from "next-vibe/core/utils/parse-error";
 import { db } from "next-vibe/database";
 import { users } from "next-vibe/identity/user/db";
 import type { EndpointLogger } from "next-vibe/logger/types";
+import {
+  COLLECTION_EXPORT_LIMIT,
+  collectionExport,
+} from "next-vibe/unified-ui/templates/collection/model";
 
 import { paymentRefunds, paymentTransactions, paymentWebhooks } from "../db";
 import {
@@ -31,10 +25,12 @@ import {
   RefundStatus,
 } from "../enum";
 import { canStartStripeRefund } from "../refund/eligibility";
-import type {
-  PaymentProcessorRequest,
-  PaymentProcessorResponse,
-} from "./definition";
+import {
+  paymentCollectionColumns,
+  paymentCollectionRow,
+  paymentCollectionScope,
+} from "./collection-model";
+import type { PaymentProcessorRequest, PaymentProcessorResponse } from "./definition";
 import {
   ProcessorKind,
   type ProcessorKindValue,
@@ -57,19 +53,13 @@ function kindCondition(kind: typeof ProcessorKindValue): SQL | undefined {
     case ProcessorKind.RENEWAL:
       return sql`${isRenewal}`;
     case ProcessorKind.NEW_SUBSCRIPTION:
-      return and(
-        eq(paymentTransactions.mode, CheckoutMode.SUBSCRIPTION),
-        sql`not ${isRenewal}`,
-      );
+      return and(eq(paymentTransactions.mode, CheckoutMode.SUBSCRIPTION), sql`not ${isRenewal}`);
     default:
       return undefined;
   }
 }
 
-function rowKind(
-  mode: string,
-  renewal: boolean,
-): typeof ProcessorKindValue | null {
+function rowKind(mode: string, renewal: boolean): typeof ProcessorKindValue | null {
   if (renewal) {
     return ProcessorKind.RENEWAL;
   }
@@ -153,6 +143,7 @@ export class PaymentProcessorRepository {
       query,
       page,
       limit,
+      collection,
     } = input;
     const match = `%${(query ?? "").replaceAll(/[\\%_]/g, (char) => `\\${char}`)}%`;
     const scope = and(
@@ -162,9 +153,7 @@ export class PaymentProcessorRepository {
       kind ? kindCondition(kind) : undefined,
       currency ? eq(paymentTransactions.currency, currency) : undefined,
       from ? sql`${paymentTransactions.createdAt} >= ${from}::date` : undefined,
-      to
-        ? sql`${paymentTransactions.createdAt} < (${to}::date + interval '1 day')`
-        : undefined,
+      to ? sql`${paymentTransactions.createdAt} < (${to}::date + interval '1 day')` : undefined,
       query
         ? or(
             ilike(users.email, match),
@@ -175,49 +164,35 @@ export class PaymentProcessorRepository {
           )
         : undefined,
     );
-    const where = and(
-      scope,
-      status ? eq(paymentTransactions.status, status) : undefined,
-    );
+    const where = and(scope, status ? eq(paymentTransactions.status, status) : undefined);
     const charged = sql`${paymentTransactions.status} in (${PaymentStatus.SUCCEEDED}, ${PaymentStatus.REFUNDED})`;
     const refundAmount = sql`(
       select sum(${paymentRefunds.amount}) from ${paymentRefunds}
       where ${paymentRefunds.transactionId} = ${paymentTransactions.id}
         and ${paymentRefunds.status} = ${RefundStatus.SUCCEEDED}
     )`;
-    const [counts, statusCounts, totals, rows] = await Promise.all([
-      db
-        .select({ total: count() })
-        .from(paymentTransactions)
-        .innerJoin(users, eq(paymentTransactions.userId, users.id))
-        .where(where),
-      db
-        .select({ status: paymentTransactions.status, count: count() })
-        .from(paymentTransactions)
-        .innerJoin(users, eq(paymentTransactions.userId, users.id))
-        .where(scope)
-        .groupBy(paymentTransactions.status)
-        .orderBy(paymentTransactions.status),
-      db
-        .select({
-          currency: paymentTransactions.currency,
-          gross: sql<string>`coalesce(sum(${paymentTransactions.amount}) filter (where ${charged}), 0)`,
-          succeeded: sql<number>`count(*) filter (where ${paymentTransactions.status} = ${PaymentStatus.SUCCEEDED})::int`,
-          failed: sql<number>`count(*) filter (where ${paymentTransactions.status} = ${PaymentStatus.FAILED})::int`,
-          refunded: sql<number>`count(*) filter (where ${paymentTransactions.status} = ${PaymentStatus.REFUNDED})::int`,
-          refundedAmount: sql<string>`coalesce(sum(coalesce(${refundAmount},
-            case when ${paymentTransactions.status} = ${PaymentStatus.REFUNDED} then ${paymentTransactions.amount} else 0 end
-          )) filter (where ${charged}), 0)`,
-        })
-        .from(paymentTransactions)
-        .innerJoin(users, eq(paymentTransactions.userId, users.id))
-        .where(and(where, ne(paymentTransactions.mode, CheckoutMode.SETUP)))
-        .groupBy(paymentTransactions.currency)
-        .orderBy(paymentTransactions.currency),
+    const orderColumns = {
+      customer: users.email,
+      amount: paymentTransactions.amount,
+      currency: paymentTransactions.currency,
+      status: paymentTransactions.status,
+      provider: paymentTransactions.provider,
+      created: paymentTransactions.createdAt,
+      id: paymentTransactions.id,
+    };
+    const selectedSort = collection?.sort;
+    const sortColumn = Object.entries(orderColumns).find(
+      ([column]) => column === selectedSort?.column,
+    )?.[1];
+    const direction = selectedSort?.direction === "asc" ? asc : desc;
+    const order = sortColumn
+      ? [direction(sortColumn), desc(paymentTransactions.id)]
+      : [desc(paymentTransactions.createdAt), desc(paymentTransactions.id)];
+    // oxlint-disable-next-line typescript/explicit-function-return-type -- inferred Drizzle selection preserves the projected column types
+    const transactionRows = () =>
       db
         .select({
           id: paymentTransactions.id,
-          // Inner join on users: only rows of existing accounts.
           userId: users.id,
           userEmail: users.email,
           amount: paymentTransactions.amount,
@@ -235,17 +210,68 @@ export class PaymentProcessorRepository {
         .from(paymentTransactions)
         .innerJoin(users, eq(paymentTransactions.userId, users.id))
         .where(where)
-        .orderBy(
-          desc(paymentTransactions.createdAt),
-          desc(paymentTransactions.id),
-        )
+        .orderBy(...order);
+    const gross = sql<string>`coalesce(sum(${paymentTransactions.amount}) filter (where ${charged}), 0)`;
+    const refunded = sql<string>`coalesce(sum(coalesce(${refundAmount},
+      case when ${paymentTransactions.status} = ${PaymentStatus.REFUNDED} then ${paymentTransactions.amount} else 0 end
+    )) filter (where ${charged}), 0)`;
+    const [counts, statusCounts, totals, rows, exportRows] = await Promise.all([
+      db
+        .select({ total: count() })
+        .from(paymentTransactions)
+        .innerJoin(users, eq(paymentTransactions.userId, users.id))
+        .where(where),
+      db
+        .select({ status: paymentTransactions.status, count: count() })
+        .from(paymentTransactions)
+        .innerJoin(users, eq(paymentTransactions.userId, users.id))
+        .where(scope)
+        .groupBy(paymentTransactions.status)
+        .orderBy(paymentTransactions.status),
+      db
+        .select({
+          currency: paymentTransactions.currency,
+          gross,
+          net: sql<string>`(${gross} - ${refunded})::text`,
+          succeeded: sql<number>`count(*) filter (where ${paymentTransactions.status} = ${PaymentStatus.SUCCEEDED})::int`,
+          failed: sql<number>`count(*) filter (where ${paymentTransactions.status} = ${PaymentStatus.FAILED})::int`,
+          refunded: sql<number>`count(*) filter (where ${paymentTransactions.status} = ${PaymentStatus.REFUNDED})::int`,
+          refundedAmount: refunded,
+        })
+        .from(paymentTransactions)
+        .innerJoin(users, eq(paymentTransactions.userId, users.id))
+        .where(and(where, ne(paymentTransactions.mode, CheckoutMode.SETUP)))
+        .groupBy(paymentTransactions.currency)
+        .orderBy(paymentTransactions.currency),
+      transactionRows()
         .limit(limit)
         .offset((page - 1) * limit),
+      collection?.export ? transactionRows().limit(COLLECTION_EXPORT_LIMIT + 1) : undefined,
     ]);
     const total = counts[0]?.total ?? 0;
 
     return {
       resultView: ProcessorView.TRANSACTIONS,
+      collectionScope: paymentCollectionScope(input),
+      collectionTotals: totals.map(({ currency: denomination, net }) => ({
+        currency: denomination,
+        amount: net,
+      })),
+      collectionExport:
+        exportRows && collection
+          ? collectionExport(
+              exportRows.map(paymentCollectionRow),
+              paymentCollectionColumns,
+              collection,
+              {
+                source: "payment-processor",
+                scope: "platform",
+                currency: currency ?? "per-row",
+                timezone: "UTC",
+                filters: paymentCollectionScope(input),
+              },
+            )
+          : undefined,
       transactions: rows.map((row) => ({
         id: row.id,
         userId: row.userId,
@@ -297,17 +323,11 @@ export class PaymentProcessorRepository {
     const match = `%${(query ?? "").replaceAll(/[\\%_]/g, (char) => `\\${char}`)}%`;
     const where = and(
       processing
-        ? eq(
-            paymentWebhooks.processed,
-            processing === WebhookProcessing.PROCESSED,
-          )
+        ? eq(paymentWebhooks.processed, processing === WebhookProcessing.PROCESSED)
         : undefined,
       provider ? eq(recordedProvider, provider) : undefined,
       query
-        ? or(
-            ilike(paymentWebhooks.eventType, match),
-            ilike(paymentWebhooks.providerEventId, match),
-          )
+        ? or(ilike(paymentWebhooks.eventType, match), ilike(paymentWebhooks.providerEventId, match))
         : undefined,
     );
     const [counts, webhooks] = await Promise.all([

@@ -587,7 +587,7 @@ describe("OpenUncensored chat model", () => {
     } : { billingBasis: "token_price", upstreamCostUsd: 0 });
   });
 
-  it("retries a failed routing quote on the next stream step", async () => {
+  it("quotes later stream steps from the catalog recovered after dispatch", async () => {
     if (!BILLING_ROUTE) {
       expect.unreachable("missing OpenUncensored GLM 5.3 route");
     }
@@ -673,7 +673,7 @@ describe("OpenUncensored chat model", () => {
         routing: { only: ["uncensuredai"], allow_fallbacks: false },
       });
     }
-    expect(catalogRequests).toBe(3);
+    expect(catalogRequests).toBe(2);
 
     await takeOpenUncensoredCharge(model, "chat-turn");
     expect(warn).toHaveBeenCalledWith(
@@ -701,7 +701,7 @@ describe("OpenUncensored chat model", () => {
         }),
       }),
     );
-    expect(catalogRequests).toBe(4);
+    expect(catalogRequests).toBe(2);
   });
 
   it("retries a timed-out quote before dispatching a router-labelled stream", async () => {

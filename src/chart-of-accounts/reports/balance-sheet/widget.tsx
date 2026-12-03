@@ -13,6 +13,7 @@ import {
   formatMoney,
 } from "next-vibe/unified-ui/_shared/format-money";
 import {
+  useWidgetEndpointMutations,
   useWidgetForm,
   useWidgetIsInteractive,
   useWidgetLocale,
@@ -22,6 +23,12 @@ import {
   useWidgetTranslation,
   useWidgetValue,
 } from "next-vibe/unified-ui/_shared/use-widget-context";
+import { useReportTemplate } from "next-vibe/unified-ui/templates/report";
+import { scopedTranslation as reportTranslation } from "next-vibe/unified-ui/templates/report/i18n";
+import {
+  type ReportScope,
+} from "next-vibe/unified-ui/templates/report/model";
+import { ReportStatement } from "next-vibe/unified-ui/templates/report/statement";
 import { TextFieldWidget } from "next-vibe/unified-ui/widgets/form-fields/text-field/widget";
 import { FormAlertWidget } from "next-vibe/unified-ui/widgets/interactive/form-alert/widget";
 import { type JSX, useMemo } from "react";
@@ -170,6 +177,9 @@ export function BalanceSheetWidget(
   const showInputs = interactive && !responseOnly;
   const companyId = form.watch("companyId");
   const hasCompany = Boolean(companyId || data?.reportCompanyId);
+  const reportTemplate = useReportTemplate();
+  const reportRead = useWidgetEndpointMutations()?.read;
+  const { t: reportT } = reportTranslation.scopedT(locale);
   const requestedCurrency = form.watch("currency")?.trim().toUpperCase();
   const asOf = formatAccountingDateInput(form.watch("asOfDate"));
   const ready =
@@ -178,6 +188,27 @@ export function BalanceSheetWidget(
       ((!companyId || data?.reportCompanyId === companyId) &&
         (!asOf || asOf === formatAccountingDateInput(data?.asOfDateResponse)) &&
         (!requestedCurrency || data?.reportCurrency === requestedCurrency)));
+  const through = formatAccountingDateInput(data?.asOfDateResponse);
+  const statementMode = reportTemplate && showInputs;
+  const scope: ReportScope | undefined =
+    statementMode &&
+    ready &&
+    !reportRead?.isFetching &&
+    !reportRead?.isLoadingFresh &&
+    through &&
+    data?.reportCompanyId &&
+    data.reportCompanyName &&
+    data.reportCurrency
+      ? {
+          kind: "balance-sheet",
+          companyId: data.reportCompanyId,
+          companyName: data.reportCompanyName,
+          currency: data.reportCurrency,
+          originalCurrency: requestedCurrency || undefined,
+
+          through,
+        }
+      : undefined;
   const formatAmount = (value: number): string =>
     formatMoney(value, data?.reportCurrency, locale);
   const getSubtypeLabel = (subtype: string): string | undefined =>
@@ -265,7 +296,11 @@ export function BalanceSheetWidget(
     <WidgetShell layout="page">
       <WidgetHeader
         size="page"
-        title={t("balanceSheet.title")}
+        title={
+          scope
+            ? reportT("balanceSheetQuestion", { company: scope.companyName })
+            : t("balanceSheet.title")
+        }
         subtitle={t("balanceSheet.description")}
         backButton={
           interactive && navigation.canGoBack ? (
@@ -335,12 +370,112 @@ export function BalanceSheetWidget(
       {hasCompany && response?.success !== false && (
         <FormAlertWidget field={{}} />
       )}
-      {ready && data?.reportCurrency && (
+      {!statementMode && ready && data?.reportCurrency && (
         <Span className="text-sm font-medium">
           {t("reports.currency")} {data.reportCurrency}
         </Span>
       )}
-      {ready && data?.assets !== undefined ? (
+      {scope && data?.assets !== undefined ? (
+        <ReportStatement
+          scope={scope}
+          answer={reportT(
+            data.isBalanced ? "balanceMatches" : "balanceMismatch",
+          )}
+          headline={data.totalAssets}
+          highlight={
+            <Div className="flex flex-wrap items-center gap-2">
+              <StatusPill
+                status={data.isBalanced ? "balanced" : "unbalanced"}
+                variant={data.isBalanced ? "success" : "danger"}
+                label={t(
+                  data.isBalanced
+                    ? "balanceSheet.widget.balanced"
+                    : "balanceSheet.widget.unbalanced",
+                )}
+              />
+              {!data.isBalanced && showInputs && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={handleOpenPostingReview}
+                >
+                  {t("reports.nav.postingReview")}
+                </Button>
+              )}
+            </Div>
+          }
+          sections={[
+            {
+              title: t("balanceSheet.response.assets"),
+              empty: t("balanceSheet.widget.noEntries"),
+              lines: data.assets.map((item) => ({
+                id: item.accountId,
+                code: item.code,
+                name: item.name,
+                balance: item.balance,
+                creditNormal: false,
+                explanation: getSubtypeLabel(item.subtype),
+              })),
+              totals: [
+                {
+                  label: t("balanceSheet.response.totalAssets"),
+                  amount: data.totalAssets ?? 0,
+                },
+              ],
+            },
+            {
+              title: t("balanceSheet.response.liabilities"),
+              empty: t("balanceSheet.widget.noEntries"),
+              lines: (data.liabilities ?? []).map((item) => ({
+                id: item.accountId,
+                code: item.code,
+                name: item.name,
+                balance: item.balance,
+                creditNormal: true,
+                explanation: getSubtypeLabel(item.subtype),
+              })),
+              totals: [
+                {
+                  label: t("balanceSheet.response.totalLiabilities"),
+                  amount: data.totalLiabilities ?? 0,
+                },
+              ],
+            },
+            {
+              title: t("balanceSheet.response.equity"),
+              empty: t("balanceSheet.widget.noEntries"),
+              lines: (data.equity ?? []).map((item) => ({
+                id: item.accountId,
+                code: item.code,
+                name: item.name,
+                balance: item.balance,
+                creditNormal: true,
+                explanation: getSubtypeLabel(item.subtype),
+              })),
+              totals: [
+                ...(data.unclosedEarnings
+                  ? [
+                      {
+                        label: t("balanceSheet.response.unclosedEarnings"),
+                        amount: data.unclosedEarnings,
+                      },
+                    ]
+                  : []),
+                {
+                  label: t("balanceSheet.response.totalEquity"),
+                  amount: data.totalEquity ?? 0,
+                },
+                {
+                  label: t("balanceSheet.widget.liabilitiesAndEquity"),
+                  amount:
+                    (data.totalLiabilities ?? 0) + (data.totalEquity ?? 0),
+                },
+              ],
+            },
+          ]}
+        />
+      ) : !statementMode && ready && data?.assets !== undefined ? (
         <Div className="flex flex-col gap-4">
           {data.asOfDateResponse && (
             <Div className="flex items-center justify-between">

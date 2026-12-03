@@ -12,6 +12,7 @@ import type { pathToAliasMap } from "@/generated/endpoints/alias-map-dev";
 
 import type { CreateApiEndpointAny } from "../core/definition/endpoint-base";
 import type { ToolNavigationDefaults } from "../core/definition/endpoints-meta";
+import type { UiJobId } from "../core/definition/ui-metadata";
 import type { CountryLanguage } from "../core/i18n/core/config";
 import type { UserPermissionRole } from "../identity/roles/enum";
 import type { IconKey } from "../unified-ui/widgets/form-fields/icon-field/icons";
@@ -99,6 +100,9 @@ export interface CategoryDefinition extends AdminPlacement {
   landing?: CategoryLanding<CatalogAlias>;
   /** Must match the `category` key used in the module's definition.ts files. */
   key: string;
+  job: UiJobId;
+  /** Stable subgroup ID within the job. */
+  space?: string;
   /** Display labels per locale */
   label: Partial<Record<CountryLanguage, string>>;
   /** Which super-group this belongs to in the sidebar */
@@ -140,6 +144,9 @@ export interface CategoryDefinitionSerialized extends AdminPlacement {
   createActions?: readonly string[];
   landing?: CategoryLanding;
   key: string;
+  /** Older generated catalogs can still be resolved without placement. */
+  job?: UiJobId;
+  space?: string;
   /** Default label (en-GLOBAL fallback) */
   label: string;
   /** Labels for all locales */

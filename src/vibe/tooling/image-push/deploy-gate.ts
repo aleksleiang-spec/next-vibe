@@ -683,13 +683,15 @@ export async function runDeployGate(
     }
     logger.info(t("post.repository.messages.gateGenPassed", { sha: shortSha }));
 
-    // 5. Run repo-wide `vibe check` inside the exported commit tree.
+    // 5. Run repo-wide `vibe check --full` inside the exported commit tree.
     logger.info(
       t("post.repository.messages.gateCheckStart", { sha: shortSha }),
     );
     const checkRun = await deps.runCommand(
       deps.bunExecutable,
-      [vibeRuntimePath, "check"],
+      // `--full`: the deploy gate is THE one repo-wide check. Without it the
+      // check refuses when image-push runs from a coding agent session.
+      [vibeRuntimePath, "check", "--full"],
       { cwd: contextDir, env: childEnv, streamOutput: true },
     );
 

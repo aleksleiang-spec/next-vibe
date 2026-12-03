@@ -1,9 +1,13 @@
 import { and, eq } from "drizzle-orm";
 import { endpointToUrlSegment } from "next-vibe/core/core-utils/path";
 import { db } from "next-vibe/database";
+import { atlasRequest } from "next-vibe/tooling/testing/e2e/atlas-request";
 import { useE2E } from "next-vibe/tooling/testing/e2e/harness";
 import { createTestUser, deleteTestUser } from "next-vibe/tooling/testing/testing-suite/test-users";
+import { scopedTranslation as actionCopy } from "next-vibe/unified-ui/templates/action/i18n";
+import type { Locator } from "playwright";
 import { describe, expect } from "vitest";
+import { z } from "zod";
 
 import { authAtlas, saveAdminViewMatrix } from "@/chart-of-accounts/tests/atlas-workflow-fixture";
 import { resolveTestAdminUser } from "next-vibe/tooling/testing/testing-suite/resolve-test-user";
@@ -32,11 +36,13 @@ describe("Admin credit grant", () => {
         expect.fail(account.message);
       }
       userId = account.data.user.id;
-      await authAtlas(fixtures, await resolveTestAdminUser());
+      const header = await authAtlas(fixtures, await resolveTestAdminUser());
+      const http = atlasRequest(header.authorization.slice("Bearer ".length), header.cookie);
       const { t } = creditsCopy.scopedT(locale);
+      const { t: actionT } = actionCopy.scopedT(locale);
       // Scoped to the tool body: the admin sidebar also has a "Grant credits" entry.
       const tool = page.locator('[id^="admin-tool-"]');
-      const button = (name: string) => tool.getByRole("button", { name, exact: true }).filter({ visible: true });
+      const button = (name: string): Locator => tool.getByRole("button", { name, exact: true }).filter({ visible: true });
 
       // Step 1: verify the recipient by email.
       await fixtures.goto(`/tools/${endpointToUrlSegment(definitions.GET)}`, locale);
@@ -57,19 +63,41 @@ describe("Admin credit grant", () => {
         .filter({ visible: true }).first();
       await page.getByRole("combobox", { name: t("adminAdd.post.reason.label"), exact: true }).filter({ visible: true }).click();
       await page.getByRole("option", { name: t(CreditGrantReason.FEEDBACK), exact: true }).click();
-      const submit = button(t("adminAdd.post.submitButton.label"));
-      await submit.waitFor();
-      for (const invalid of ["1e3", "0x10", "1.5", "10000000000"]) {
+      const review = button(actionT("grantReview"));
+      await review.waitFor();
+      for (const invalid of ["1e3", "0x10", "1.5", "10001"]) {
         await amount.fill(invalid);
-        expect(await submit.isDisabled()).toBe(true);
+        expect(await review.isDisabled()).toBe(true);
       }
-      await amount.fill("1234");
-      await saveAdminViewMatrix(page, SHOTS, `grant-amount-${locale}`, async () => {
-        await submit.waitFor();
+      await amount.fill("001234");
+      const firstReview = await capture(definitions.GET, () => review.click());
+      expect(firstReview.response.success).toBe(true);
+      const confirmLabel = actionT("grantConfirm", {
+        amount: new Intl.NumberFormat(locale).format(1234),
+        target: email,
       });
-      const granted = await capture(definitions.POST, () => submit.click());
+      const confirm = button(confirmLabel);
+      await confirm.waitFor();
+      await button(actionT("edit")).click();
+      expect(await amount.inputValue()).toBe("001234");
+      await capture(definitions.GET, () => review.click());
+      await confirm.waitFor();
+      await saveAdminViewMatrix(page, SHOTS, `grant-amount-${locale}`, async () => {
+        await confirm.waitFor();
+      });
+      const granted = await capture(definitions.POST, () => confirm.click());
       expect(granted.response.success).toBe(true);
-      expect(granted.requestBody).toMatchObject({ targetUserId: userId, amount: 1234, reason: CreditGrantReason.FEEDBACK });
+      const request = definitions.POST.requestSchema.parse(granted.requestBody);
+      expect(request).toMatchObject({ targetUserId: userId, amount: 1234, reason: CreditGrantReason.FEEDBACK });
+      expect(Boolean(request.review)).toBe(true);
+      const responseSchema = z.object({ success: z.literal(true), data: definitions.POST.responseSchema });
+      const firstResult = granted.response.success ? granted.response.data.actionResult : undefined;
+      expect(firstResult?.selection.records).toEqual([{ recordOf: "customer", id: userId }]);
+      const retried = await http.post(`/api/${locale}/credits/admin-add`, { data: request });
+      expect(retried.ok).toBe(true);
+      const replay = responseSchema.parse(await retried.json()).data.actionResult;
+      expect(replay?.disposition).toBe("already-committed");
+      expect(replay?.receipt.id).toBe(firstResult?.receipt.id);
 
       const packs = await db
         .select({

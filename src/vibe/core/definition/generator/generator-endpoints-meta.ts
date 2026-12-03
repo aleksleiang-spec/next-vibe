@@ -43,6 +43,11 @@ import { parseError } from "../../utils/parse-error";
 import type { ApiSection, CreateApiEndpointAny } from "../endpoint-base";
 import type { EndpointMeta } from "../endpoints-meta";
 import type { Methods } from "../enums";
+import {
+  endpointUiMetaSchema,
+  getEndpointUiHints,
+  isServerUiEligibilityEndpoint,
+} from "../ui-metadata";
 
 const OUTPUT_DIR = `${GENERATED_DIR}/endpoints/meta`;
 
@@ -57,6 +62,9 @@ const ENDPOINTS_META_MODULE = `${VIBE_DIR}/core/definition/endpoints-meta.ts`;
 
 /** Entry shape while building: carries canonicalName, stripped before emit. */
 type EndpointMetaDraft = EndpointMeta & { canonicalName: string };
+type LoadedEndpoint = Pick<EndpointMeta, "ui" | "uiHints"> & {
+  definition: CreateApiEndpointAny;
+};
 
 // ─── Repository ──────────────────────────────────────────────────────────────
 
@@ -297,14 +305,14 @@ class EndpointsMetaGenerator {
   private static async loadDefinitions(
     defFiles: string[],
     logger: EndpointLogger,
-  ): Promise<Array<{ definition: CreateApiEndpointAny }>> {
+  ): Promise<LoadedEndpoint[]> {
     const imported = await Promise.all(
       defFiles.map((defFile) =>
         EndpointsMetaGenerator.importDefinitionFile(defFile, logger),
       ),
     );
 
-    const results: Array<{ definition: CreateApiEndpointAny }> = [];
+    const results: LoadedEndpoint[] = [];
 
     for (const defaultExport of imported) {
       if (!defaultExport || typeof defaultExport !== "object") {
@@ -315,11 +323,33 @@ class EndpointsMetaGenerator {
         if (!definition) {
           continue;
         }
-        results.push({ definition });
+        const ui =
+          definition.ui && endpointUiMetaSchema.safeParse(definition.ui);
+        if (ui && !ui.success) {
+          logger.warn(
+            `Invalid UI metadata for ${definition.method} ${definition.path.join("/")}`,
+          );
+        }
+        const uiHints = getEndpointUiHints(definition);
+        results.push({ definition, ui: ui?.data, uiHints });
       }
     }
 
-    return results;
+    const serverReadPaths = new Set(
+      results
+        .filter(({ definition }) => isServerUiEligibilityEndpoint(definition))
+        .map(({ definition }) => JSON.stringify(definition.path)),
+    );
+    return results.map((entry) => {
+      const read = entry.ui?.eligibility?.endpoint;
+      if (read && !serverReadPaths.has(JSON.stringify(read.path))) {
+        logger.warn(
+          `UI eligibility needs a registered server read for ${entry.definition.method} ${entry.definition.path.join("/")}`,
+        );
+        return { ...entry, ui: undefined };
+      }
+      return entry;
+    });
   }
 
   /**
@@ -328,11 +358,12 @@ class EndpointsMetaGenerator {
    * Runs alias collision detection and logs pretty errors for any conflicts.
    */
   private static serializeForLocale(
-    loaded: Array<{ definition: CreateApiEndpointAny }>,
+    loaded: LoadedEndpoint[],
     locale: CountryLanguage,
     logger: EndpointLogger,
   ): EndpointMeta[] {
-    const entries: EndpointMetaDraft[] = loaded.map(({ definition }) => {
+    const entries: EndpointMetaDraft[] = loaded.map((loadedEndpoint) => {
+      const { definition, ui, uiHints } = loadedEndpoint;
       const { t } = definition.scopedTranslation.scopedT(locale);
 
       // Translate title & description via the endpoint's own scoped i18n
@@ -408,6 +439,8 @@ class EndpointsMetaGenerator {
         aliases,
         ...(definition.admin ? { admin: definition.admin } : {}),
         ...(definition.navigation ? { navigation: definition.navigation } : {}),
+        ...(ui ? { ui } : {}),
+        ...(uiHints?.paged || uiHints?.companyInput ? { uiHints } : {}),
         title,
         titleShort,
         description,

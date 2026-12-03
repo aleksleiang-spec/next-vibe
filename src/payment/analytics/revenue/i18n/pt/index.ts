@@ -95,6 +95,7 @@ export const translations: typeof enTranslations = {
     },
   },
   widget: {
+    answer: "O valor líquido recebido no período foi de {{amount}}.",
     loadingReport: "Carregando receita operacional…",
     operatingTitle: "Recebimentos",
     currencyBasis: "Valores aproximados em USD. Datas em UTC.",

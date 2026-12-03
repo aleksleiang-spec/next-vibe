@@ -13,6 +13,8 @@ import { USERS_STATS_ALIAS } from "./stats/constants";
 
 export const category: CategoryDefinition = {
   key: "usersDirectory",
+  job: "help-customer",
+  space: "directory",
   group: "people",
   icon: "users",
   order: 5,

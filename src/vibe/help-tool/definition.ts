@@ -29,6 +29,7 @@ import { requestField, responseField } from "../unified-ui/_shared/utils-i18n";
 import { adminHomeTasksSchema, adminTaskSchema } from "./admin-task-types";
 import { TOOL_HELP_ALIAS } from "./constants";
 import { scopedTranslation } from "./i18n";
+import { libraryCatalogSchema } from "./library/schema";
 
 const HelpToolsWidget = lazyWidget(() =>
   import("./widget").then((m) => ({
@@ -304,6 +305,13 @@ const { GET } = createEndpoint({
         label: "get.fields.statsFilter.label",
         schema: z.boolean().optional(),
       }),
+      catalogCompanyId: requestField(scopedTranslation, {
+        type: WidgetType.FORM_FIELD,
+        fieldType: FieldDataType.TEXT,
+        hidden: true,
+        label: "admin.workspaces",
+        schema: z.uuid().optional(),
+      }),
       chatRootFolderId: requestField(scopedTranslation, {
         type: WidgetType.FORM_FIELD,
         fieldType: FieldDataType.TEXT,
@@ -402,6 +410,19 @@ const { GET } = createEndpoint({
             }),
           )
           .optional(),
+        hiddenForPlatforms: [
+          Platform.AI,
+          Platform.MCP,
+          Platform.CRON,
+          Platform.REMOTE_SKILL,
+          Platform.CLI,
+          Platform.CLI_PACKAGE,
+        ],
+      }),
+      libraryCatalog: responseField(scopedTranslation, {
+        type: WidgetType.TEXT,
+        label: "admin.workspaces",
+        schema: libraryCatalogSchema.optional(),
         hiddenForPlatforms: [
           Platform.AI,
           Platform.MCP,

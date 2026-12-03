@@ -21,6 +21,8 @@ const locales: CountryLanguage[] = [
   "es-ES",
   "sk-SK",
   "hi-IN",
+  "pt-BR",
+  "id-ID",
 ];
 
 test.each(locales)("localized post lookups match the index in %s", (locale) => {

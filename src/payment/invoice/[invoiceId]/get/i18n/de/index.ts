@@ -94,6 +94,9 @@ export const translations: typeof enTranslations = {
     placeholder: "Rechnungs-ID eingeben",
   },
   widget: {
+    recordDue: "Noch offen: {{amount}}.",
+    recordTotal: "Der Rechnungsbetrag beträgt {{amount}}.",
+    recordTimeline: "Rechnungsverlauf",
     sourceQuote: "Ursprüngliches Angebot",
     openSourceQuote: "Ursprüngliches Angebot öffnen",
     draftReference: "Rechnungsentwurf Nr. {{number}}",

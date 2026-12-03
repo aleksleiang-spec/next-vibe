@@ -5,6 +5,8 @@
 
 import "server-only";
 
+import { randomUUID } from "node:crypto";
+
 import { and, desc, eq, ilike, inArray, lte, ne, sql } from "drizzle-orm";
 import {
   type CountryLanguage,
@@ -20,8 +22,14 @@ import { parseError } from "next-vibe/core/utils/parse-error";
 import { db } from "next-vibe/database";
 import { users } from "next-vibe/identity/user/db";
 import type { EndpointLogger } from "next-vibe/logger/types";
+import { formatMoney } from "next-vibe/unified-ui/_shared/format-money";
 
-import { creditPacks, creditTransactions, creditWallets } from "@/credits/db";
+import {
+  creditPacks,
+  creditTransactions,
+  creditWallets,
+  type ReferralPayoutMetadata,
+} from "@/credits/db";
 import { CreditPackType, CreditTransactionType } from "@/credits/enum";
 import type { CreditsT } from "@/credits/i18n";
 import { CreditRepository } from "@/credits/repository";
@@ -30,6 +38,10 @@ import { NotificationType } from "@/notifications/enum";
 import { NotificationsRepository } from "@/notifications/repository";
 
 import { withTransaction } from "../vibe/database/utils/repository-helpers";
+import type {
+  ManualPayoutRequest,
+  ManualPayoutResponse,
+} from "./admin/payouts/manual/definition";
 import { queryPartnerBalances } from "./analytics/queries";
 import type {
   CodesListGetResponseOutput,
@@ -55,6 +67,7 @@ import {
   PayoutStatus,
   type PayoutStatusValue,
   ReferralEarningStatus,
+  type RequestedPayoutCurrencies,
 } from "./enum";
 import type { ReferralT } from "./i18n";
 import { scopedTranslation } from "./i18n";
@@ -96,6 +109,16 @@ interface CommissionShare {
 interface PayoutRequestResult {
   payoutRequestId: string;
 }
+
+const ledgerPayoutCurrency = {
+  [PayoutCurrency.BTC]: "BTC",
+  [PayoutCurrency.USDC]: "USDC",
+  [PayoutCurrency.CREDITS]: "CREDITS",
+  [PayoutCurrency.PAYPAL]: "PAYPAL",
+} satisfies Record<
+  typeof PayoutCurrencyValue,
+  ReferralPayoutMetadata["currency"]
+>;
 
 /**
  * Referral Repository Implementation
@@ -1492,10 +1515,190 @@ export class ReferralRepository {
     }
   }
 
+  /** Serialize changes to payout reservations and read unreserved earned credits. */
+  private static async lockPayoutBalance(
+    tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
+    userId: string,
+  ): Promise<number | null> {
+    const [wallet] = await tx
+      .select({ id: creditWallets.id })
+      .from(creditWallets)
+      .where(eq(creditWallets.userId, userId))
+      .for("update")
+      .limit(1);
+    if (!wallet) {
+      return null;
+    }
+
+    const earnedPacks = await tx
+      .select({ remaining: creditPacks.remaining })
+      .from(creditPacks)
+      .where(
+        and(
+          eq(creditPacks.walletId, wallet.id),
+          eq(creditPacks.type, CreditPackType.EARNED),
+        ),
+      );
+    const earnedTotal = earnedPacks.reduce(
+      (sum, pack) => sum + pack.remaining,
+      0,
+    );
+
+    const openPayouts = await tx
+      .select({ amountCents: payoutRequests.amountCents })
+      .from(payoutRequests)
+      .where(
+        and(
+          eq(payoutRequests.userId, userId),
+          inArray(payoutRequests.status, [
+            PayoutStatus.PENDING,
+            PayoutStatus.APPROVED,
+            PayoutStatus.PROCESSING,
+          ]),
+        ),
+      );
+    const locked = openPayouts.reduce((sum, p) => sum + p.amountCents, 0);
+
+    return earnedTotal - locked;
+  }
+
+  static async recordManualPayout(
+    data: ManualPayoutRequest,
+    adminUserId: string,
+    logger: EndpointLogger,
+    creditsT: CreditsT,
+    locale: CountryLanguage,
+  ): Promise<ResponseType<ManualPayoutResponse>> {
+    const { t } = scopedTranslation.scopedT(locale);
+    const { userId, amountCents, currency, externalReference } = data;
+    const now = new Date();
+    const paidAt = data.paidOn ? new Date(data.paidOn) : now;
+    if (paidAt > now) {
+      return fail({
+        message: t("admin.payouts.manual.futureDate"),
+        errorType: ErrorResponseTypes.BAD_REQUEST,
+      });
+    }
+    const belowMinimum = amountCents < REFERRAL_CONFIG.MIN_PAYOUT_CENTS;
+    const serverError = (): ResponseType<ManualPayoutResponse> =>
+      fail({
+        message: t("errors.serverError.title"),
+        errorType: ErrorResponseTypes.INTERNAL_ERROR,
+      });
+
+    try {
+      return await ReferralRepository.withUserPayoutLock(userId, () =>
+        withTransaction<ResponseType<ManualPayoutResponse>>(
+          logger,
+          async (tx) => {
+            const available = await ReferralRepository.lockPayoutBalance(
+              tx,
+              userId,
+            );
+            const [existing] = await tx
+              .select({
+                id: payoutRequests.id,
+                amountCents: payoutRequests.amountCents,
+                processedAt: payoutRequests.processedAt,
+              })
+              .from(payoutRequests)
+              .where(
+                and(
+                  eq(payoutRequests.userId, userId),
+                  eq(payoutRequests.currency, currency),
+                  eq(payoutRequests.externalReference, externalReference),
+                ),
+              )
+              .limit(1);
+            if (existing) {
+              if (
+                existing.amountCents !== amountCents ||
+                (data.paidOn &&
+                  existing.processedAt?.toISOString().slice(0, 10) !==
+                    data.paidOn)
+              ) {
+                return fail({
+                  message: t("admin.payouts.manual.referenceConflict"),
+                  errorType: ErrorResponseTypes.CONFLICT,
+                });
+              }
+              return success({
+                payoutRequestId: existing.id,
+                alreadyRecorded: true,
+              });
+            }
+            if (belowMinimum && !data.allowBelowMinimum) {
+              return fail({
+                message: t("admin.payouts.manual.minimum", {
+                  minimum: formatMoney(
+                    REFERRAL_CONFIG.MIN_PAYOUT_CENTS / 100,
+                    "USD",
+                    locale,
+                  ),
+                }),
+                errorType: ErrorResponseTypes.BAD_REQUEST,
+              });
+            }
+            if (available === null || available < amountCents) {
+              if (available === null) {
+                const [recipient] = await tx
+                  .select({ id: users.id })
+                  .from(users)
+                  .where(eq(users.id, userId))
+                  .limit(1);
+                if (!recipient) {
+                  return fail({
+                    message: t("admin.payouts.manual.userNotFound"),
+                    errorType: ErrorResponseTypes.NOT_FOUND,
+                  });
+                }
+              }
+              return fail({
+                message: t("payout.errors.insufficientBalance"),
+                errorType: ErrorResponseTypes.BAD_REQUEST,
+              });
+            }
+
+            const payoutRequestId = randomUUID();
+            const deduction = await CreditRepository.deductEarnedCredits(
+              userId,
+              amountCents,
+              payoutRequestId,
+              ledgerPayoutCurrency[currency],
+              logger,
+              creditsT,
+              tx,
+            );
+            if (!deduction.success) {
+              return tx.rollback();
+            }
+
+            await tx.insert(payoutRequests).values({
+              id: payoutRequestId,
+              userId,
+              amountCents,
+              currency,
+              externalReference,
+              status: PayoutStatus.COMPLETED,
+              adminNotes: data.adminNotes,
+              processedByUserId: adminUserId,
+              processedAt: paidAt,
+            });
+            return success({ payoutRequestId, alreadyRecorded: false });
+          },
+          serverError,
+        ),
+      );
+    } catch (error) {
+      logger.error("Failed to record manual payout", parseError(error));
+      return serverError();
+    }
+  }
+
   static async requestPayout(
     userId: string,
     amountCents: number,
-    currency: typeof PayoutCurrencyValue,
+    currency: (typeof RequestedPayoutCurrencies)[number],
     walletAddress: string | null,
     logger: EndpointLogger,
     creditsT: CreditsT,
@@ -1517,7 +1720,7 @@ export class ReferralRepository {
   private static async requestPayoutLocked(
     userId: string,
     amountCents: number,
-    currency: typeof PayoutCurrencyValue,
+    currency: (typeof RequestedPayoutCurrencies)[number],
     walletAddress: string | null,
     logger: EndpointLogger,
     creditsT: CreditsT,
@@ -1548,46 +1751,11 @@ export class ReferralRepository {
       // double-spend. Only CONFIRMED earnings ever exist as EARNED packs, so
       // pending (refund-window) earnings are never payable.
       const created = await withTransaction(logger, async (tx) => {
-        const [wallet] = await tx
-          .select({ id: creditWallets.id })
-          .from(creditWallets)
-          .where(eq(creditWallets.userId, userId))
-          .for("update")
-          .limit(1);
-        if (!wallet) {
-          return null;
-        }
-
-        const earnedPacks = await tx
-          .select({ remaining: creditPacks.remaining })
-          .from(creditPacks)
-          .where(
-            and(
-              eq(creditPacks.walletId, wallet.id),
-              eq(creditPacks.type, CreditPackType.EARNED),
-            ),
-          );
-        const earnedTotal = earnedPacks.reduce(
-          (sum, pack) => sum + pack.remaining,
-          0,
+        const available = await ReferralRepository.lockPayoutBalance(
+          tx,
+          userId,
         );
-
-        const openPayouts = await tx
-          .select({ amountCents: payoutRequests.amountCents })
-          .from(payoutRequests)
-          .where(
-            and(
-              eq(payoutRequests.userId, userId),
-              inArray(payoutRequests.status, [
-                PayoutStatus.PENDING,
-                PayoutStatus.APPROVED,
-                PayoutStatus.PROCESSING,
-              ]),
-            ),
-          );
-        const locked = openPayouts.reduce((sum, p) => sum + p.amountCents, 0);
-
-        if (earnedTotal - locked < amountCents) {
+        if (available === null || available < amountCents) {
           return null;
         }
 
@@ -1772,6 +1940,7 @@ export class ReferralRepository {
         currency: typeof PayoutCurrencyValue;
         status: typeof PayoutStatusValue;
         walletAddress: string | null;
+        externalReference: string | null;
         adminNotes: string | null;
         rejectionReason: string | null;
         createdAt: string;
@@ -1807,6 +1976,7 @@ export class ReferralRepository {
           currency: payoutRequests.currency,
           status: payoutRequests.status,
           walletAddress: payoutRequests.walletAddress,
+          externalReference: payoutRequests.externalReference,
           adminNotes: payoutRequests.adminNotes,
           rejectionReason: payoutRequests.rejectionReason,
           createdAt: payoutRequests.createdAt,
@@ -1845,6 +2015,7 @@ export class ReferralRepository {
           currency: r.currency,
           status: r.status,
           walletAddress: r.walletAddress,
+          externalReference: r.externalReference,
           adminNotes: r.adminNotes,
           rejectionReason: r.rejectionReason,
           createdAt: r.createdAt.toISOString(),
@@ -2048,7 +2219,7 @@ export class ReferralRepository {
           payoutUserId,
           request.amountCents,
           requestId,
-          request.currency === PayoutCurrency.BTC ? "BTC" : "USDC",
+          ledgerPayoutCurrency[request.currency],
           logger,
           creditsT,
           tx,

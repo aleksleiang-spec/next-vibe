@@ -4,17 +4,26 @@ import { UserRole } from "next-vibe/identity/roles/enum";
 import { userRoles } from "next-vibe/identity/user/db";
 import { useE2E } from "next-vibe/tooling/testing/e2e/harness";
 import { resolveTestAdminUser } from "next-vibe/tooling/testing/testing-suite/resolve-test-user";
-import { createTestUser, deleteTestUser } from "next-vibe/tooling/testing/testing-suite/test-users";
+import {
+  createTestUser,
+  deleteTestUser,
+} from "next-vibe/tooling/testing/testing-suite/test-users";
 import { describe, expect } from "vitest";
 
 import { accountNodes } from "@/chart-of-accounts/db";
 import { AccountSubtype } from "@/chart-of-accounts/enum";
 import { scopedTranslation as chartTranslation } from "@/chart-of-accounts/i18n";
-import { authAtlas, prepareAtlasCompany } from "@/chart-of-accounts/tests/atlas-workflow-fixture";
+import {
+  authAtlas,
+  prepareAtlasCompany,
+} from "@/chart-of-accounts/tests/atlas-workflow-fixture";
 import { workspaceCompanyCookieName } from "@/companies/_shared/workspace-company";
 import { findDemoCompany } from "@/companies/demo-company.repository";
 import { scopedTranslation as financeTranslation } from "@/finance/i18n";
 import { reportDay, reportPeriodRange } from "@/finance/report-period";
+
+import { scopedTranslation } from "./i18n";
+import { selectToolsCompany } from "./shell/test-helpers";
 
 const locale = "en-US";
 
@@ -70,9 +79,12 @@ describe("ERP workspace controls", () => {
         ]);
         await page.route(
           (url) =>
-            url.origin === new URL(baseUrl).origin && url.pathname.startsWith(`/api/${locale}/`),
+            url.origin === new URL(baseUrl).origin &&
+            url.pathname.startsWith(`/api/${locale}/`),
           async (route) => {
-            await route.continue({ headers: { ...route.request().headers(), ...headers } });
+            await route.continue({
+              headers: { ...route.request().headers(), ...headers },
+            });
           },
         );
         const chart = chartTranslation.scopedT(locale).t;
@@ -106,10 +118,16 @@ describe("ERP workspace controls", () => {
               await filter.click();
             }
           }
-          const lastMonth = view.getByRole("radio", { name: previousMonth, exact: true });
+          const lastMonth = view.getByRole("radio", {
+            name: previousMonth,
+            exact: true,
+          });
           await lastMonth.waitFor({ timeout: 30_000 });
           if (alias === "finance-monthly-profit") {
-            await view.getByText(finance("profit.net"), { exact: true }).first().waitFor();
+            await view
+              .getByText(finance("profit.net"), { exact: true })
+              .first()
+              .waitFor();
             const expected = reportPeriodRange("lastMonth");
             const reply = page.waitForResponse((response) => {
               const url = new URL(response.url());
@@ -123,24 +141,41 @@ describe("ERP workspace controls", () => {
             await lastMonth.click();
             expect((await reply).ok()).toBe(true);
             await view
-              .getByRole("radio", { name: chart("reports.widget.customPeriod"), exact: true })
+              .getByRole("radio", {
+                name: chart("reports.widget.customPeriod"),
+                exact: true,
+              })
               .click();
             await view
-              .getByRole("combobox", { name: finance("suppliers.month"), exact: true })
+              .getByRole("combobox", {
+                name: finance("suppliers.month"),
+                exact: true,
+              })
               .waitFor();
-            await view.getByRole("button", { name: "Open calendar", exact: true }).first().click();
+            await view
+              .getByRole("button", { name: "Open calendar", exact: true })
+              .first()
+              .click();
             await page.getByRole("grid").first().waitFor();
             await page.keyboard.press("Escape");
           } else {
             await lastMonth.click();
-            await lastMonth.and(view.locator('[aria-checked="true"]')).waitFor();
+            await lastMonth
+              .and(view.locator('[aria-checked="true"]'))
+              .waitFor();
           }
           if (
-            !["business-overview", "revenue-report", "credit-usage-report", "coa-ledger"].includes(
-              alias,
-            )
+            ![
+              "business-overview",
+              "revenue-report",
+              "credit-usage-report",
+              "coa-ledger",
+            ].includes(alias)
           ) {
-            await page.locator("#admin-tools-toolbar").getByText(name, { exact: true }).waitFor();
+            await page
+              .locator("#admin-tools-toolbar")
+              .getByText(name, { exact: true })
+              .waitFor();
             expect(
               await view
                 .getByRole("button", {
@@ -199,9 +234,12 @@ describe("ERP workspace controls", () => {
         ]);
         await page.route(
           (url) =>
-            url.origin === new URL(baseUrl).origin && url.pathname.startsWith(`/api/${locale}/`),
+            url.origin === new URL(baseUrl).origin &&
+            url.pathname.startsWith(`/api/${locale}/`),
           async (route) => {
-            await route.continue({ headers: { ...route.request().headers(), ...headers } });
+            await route.continue({
+              headers: { ...route.request().headers(), ...headers },
+            });
           },
         );
         for (const [alias, sample] of group) {
@@ -214,11 +252,17 @@ describe("ERP workspace controls", () => {
             // Shared Atlas can reload its catalog during a generator refresh.
             await fixtures.goto(path, locale);
           }
-          await view.getByText(sample).filter({ visible: true }).first().waitFor();
+          await view
+            .getByText(sample)
+            .filter({ visible: true })
+            .first()
+            .waitFor();
           expect(
             await view
               .getByRole("button", {
-                name: financeTranslation.scopedT(locale).t("documents.chooseCompany"),
+                name: financeTranslation
+                  .scopedT(locale)
+                  .t("documents.chooseCompany"),
                 exact: true,
               })
               .count(),
@@ -244,32 +288,54 @@ describe("ERP workspace controls", () => {
       fixtures.cleanup(async () => {
         await deleteTestUser(user.id);
       });
-      await db.insert(userRoles).values({ userId: user.id, role: UserRole.PARTNER_ADMIN });
-      const accountant = { ...user, roles: [...user.roles, UserRole.PARTNER_ADMIN] };
+      await db
+        .insert(userRoles)
+        .values({ userId: user.id, role: UserRole.PARTNER_ADMIN });
+      const accountant = {
+        ...user,
+        roles: [...user.roles, UserRole.PARTNER_ADMIN],
+      };
       const first = "Workspace Birch";
       const second = "Workspace Fern";
       let { headers } = await prepareAtlasCompany(fixtures, first, accountant);
       await page.route(
         (url) =>
-          url.origin === new URL(baseUrl).origin && url.pathname.startsWith(`/api/${locale}/`),
+          url.origin === new URL(baseUrl).origin &&
+          url.pathname.startsWith(`/api/${locale}/`),
         async (route) => {
-          await route.continue({ headers: { ...route.request().headers(), ...headers } });
+          await route.continue({
+            headers: { ...route.request().headers(), ...headers },
+          });
         },
       );
-      const openReport = (): Promise<void> => fixtures.goto("/tools/coa-profit-loss", locale);
+      const openReport = (): Promise<void> =>
+        fixtures.goto("/tools/coa-profit-loss", locale);
       const toolbar = page.locator("#admin-tools-toolbar");
       await openReport();
       await toolbar.getByText(first, { exact: true }).waitFor();
-      expect(await toolbar.locator("#erp-company-switch").count()).toBe(0);
+      expect(
+        await toolbar
+          .getByRole("button", {
+            name: scopedTranslation
+              .scopedT(locale)
+              .t("erp.companySwitch.current", { name: first }),
+            exact: true,
+          })
+          .count(),
+      ).toBe(0);
 
       ({ headers } = await prepareAtlasCompany(fixtures, second, accountant));
       await openReport();
-      const switcher = toolbar.locator("#erp-company-switch");
-      await switcher.click();
-      await page.getByRole("menuitemradio").filter({ hasText: second }).click();
-      await switcher.getByText(second, { exact: true }).waitFor();
+      const switcher = toolbar.getByRole("button", {
+        name: scopedTranslation
+          .scopedT(locale)
+          .t("erp.companySwitch.current", { name: second }),
+        exact: true,
+      });
+      await selectToolsCompany(page, locale, second);
+      await switcher.waitFor();
       await openReport();
-      await switcher.getByText(second, { exact: true }).waitFor();
+      await switcher.waitFor();
     },
   );
 });

@@ -6,8 +6,9 @@ import { NOINDEX_FOLLOW_ROBOTS } from "next-vibe/core/i18n/core/metadata";
 import { parseError } from "next-vibe/core/utils/parse-error";
 import type { HelpGetResponseOutput } from "next-vibe/help-tool/definition";
 import type { HelpGetRequestInput } from "next-vibe/help-tool/definition";
+import { isSelfCatalogActor } from "next-vibe/help-tool/jobs";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
-import { UserRole } from "next-vibe/identity/roles/enum";
+import { UserPermissionRole, UserRole } from "next-vibe/identity/roles/enum";
 import { createEndpointLogger } from "next-vibe/logger/server";
 import { Platform } from "next-vibe/platforms/platforms";
 import { cookies } from "next-vibe/ui/lib/headers";
@@ -15,6 +16,7 @@ import type { JSX } from "react";
 
 import {
   readWorkspaceCompanyCookie,
+  resolveWorkspaceCompany,
   WORKSPACE_COMPANY_COOKIE,
   type WorkspaceCompany,
   workspaceCompanyCookieName,
@@ -23,14 +25,14 @@ import { DEMO_COMPANY_NAME } from "@/companies/demo-company";
 
 import { parseToolsInitialState } from "./initial-state";
 import { ToolsLoadError } from "./load-error";
-import { ToolsPageClient } from "./page-client";
+import { ToolsPageClient, ToolsSignedOut } from "./page-client";
 
 export function generateMetadata(): { robots: typeof NOINDEX_FOLLOW_ROBOTS } {
   return { robots: NOINDEX_FOLLOW_ROBOTS };
 }
 
 export interface ToolsPageProps {
-  params: Promise<{ locale: CountryLanguage }>;
+  params: Promise<{ locale: CountryLanguage; toolPath?: string[] }>;
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }
 
@@ -41,6 +43,7 @@ export interface ToolsPageData {
   initialHelpData: HelpGetResponseOutput | null;
   workspaceCompanies: WorkspaceCompany[] | null;
   workspaceCompanyId?: string;
+  toolPath?: string;
   initialState: Partial<HelpGetRequestInput>;
   /** The session could not be resolved: render a recovery page, never raw JSON. */
   loadFailed?: boolean;
@@ -50,13 +53,17 @@ export async function tanstackLoader({
   params,
   searchParams,
 }: ToolsPageProps): Promise<ToolsPageData> {
-  const [{ locale }, query] = await Promise.all([params, searchParams]);
-  const initialState = parseToolsInitialState({
-    get: (name) => {
+  const [{ locale, toolPath }, query] = await Promise.all([
+    params,
+    searchParams,
+  ]);
+  const search = {
+    get: (name: string): string | null => {
       const value = query?.[name];
-      return Array.isArray(value) ? (value[0] ?? null) : (value ?? null);
+      const first = Array.isArray(value) ? value[0] : value;
+      return first === undefined ? null : String(first);
     },
-  });
+  };
   const logger = createEndpointLogger(false, locale);
 
   const { AuthRepository } = await import("next-vibe/identity/auth/repository");
@@ -79,21 +86,63 @@ export async function tanstackLoader({
       return { user: AuthRepository.anonymousPublicUser(), failed: true };
     },
   );
-  if (auth.failed) {
+  const { user } = auth;
+  const canPreview =
+    !user.isPublic && user.roles.includes(UserPermissionRole.ADMIN);
+  const initialState = parseToolsInitialState(search, canPreview);
+  if (user.isPublic) {
     return {
       locale,
-      user: auth.user,
+      user,
       workspaceCompanies: null,
       platform: Platform.NEXT_PAGE,
       initialHelpData: null,
       initialState,
-      loadFailed: true,
+      loadFailed: auth.failed,
     };
   }
-  const user = auth.user;
 
-  const [catalog, workspace] = await Promise.allSettled([
-    import("next-vibe/help-tool/repository").then(({ HelpRepository }) =>
+  const workspace = !isSelfCatalogActor(user)
+    ? await Promise.all([
+        import("@/companies/_shared/workspace-company.repository").then(
+          ({ listWorkspaceCompanies }) => listWorkspaceCompanies(user.id),
+        ),
+        cookies().then(
+          (store) =>
+            store.get(workspaceCompanyCookieName(user.id))?.value ??
+            readWorkspaceCompanyCookie(
+              store.get(WORKSPACE_COMPANY_COOKIE)?.value,
+              user.id,
+            ),
+        ),
+      ]).catch((error: Error) => {
+        logger.warn("Unable to load workspace companies", {
+          error: parseError(error).message,
+        });
+        return null;
+      })
+    : null;
+
+  const [workspaceCompanies, savedCompanyId] = workspace ?? [null, undefined];
+
+  const preferredCompanyId =
+    savedCompanyId ??
+    (coreEnv.NODE_ENV === "development"
+      ? workspaceCompanies?.find(({ name }) => name === DEMO_COMPANY_NAME)?.id
+      : undefined);
+  const workspaceCompanyId = resolveWorkspaceCompany(
+    workspaceCompanies ?? [],
+    preferredCompanyId,
+  )?.id;
+  if (
+    workspaceCompanyId &&
+    !initialState.viewAsRole &&
+    !initialState.instanceId
+  ) {
+    initialState.catalogCompanyId = workspaceCompanyId;
+  }
+  const initialHelpData = await import("next-vibe/help-tool/repository")
+    .then(({ HelpRepository }) =>
       HelpRepository.getTools(
         {
           ...initialState,
@@ -105,53 +154,18 @@ export async function tanstackLoader({
         Platform.NEXT_PAGE,
         logger,
       ),
-    ),
-    !user.isPublic
-      ? Promise.all([
-          import("@/companies/_shared/workspace-company.repository").then(
-            ({ listWorkspaceCompanies }) => listWorkspaceCompanies(user.id),
-          ),
-          cookies().then(
-            (store) =>
-              store.get(workspaceCompanyCookieName(user.id))?.value ??
-              readWorkspaceCompanyCookie(
-                store.get(WORKSPACE_COMPANY_COOKIE)?.value,
-                user.id,
-              ),
-          ),
-        ])
-      : null,
-  ]);
-  if (catalog.status === "rejected") {
-    logger.error(
-      "Unable to load the tools catalog",
-      parseError(catalog.reason),
-    );
-  }
-  if (workspace.status === "rejected") {
-    logger.warn("Unable to load workspace companies", {
-      error: parseError(workspace.reason).message,
+    )
+    .then((catalog) => (catalog.success ? catalog.data : null))
+    .catch((error: Error) => {
+      logger.error("Unable to load the tools catalog", parseError(error));
+      return null;
     });
-  }
-  const initialHelpData =
-    catalog.status === "fulfilled" && catalog.value.success
-      ? catalog.value.data
-      : null;
-  const [workspaceCompanies, savedCompanyId] =
-    workspace.status === "fulfilled" && workspace.value
-      ? workspace.value
-      : [null, undefined];
-
-  const workspaceCompanyId =
-    savedCompanyId ??
-    (coreEnv.NODE_ENV === "development"
-      ? workspaceCompanies?.find(({ name }) => name === DEMO_COMPANY_NAME)?.id
-      : undefined);
   return {
     locale,
     user,
     workspaceCompanies,
     workspaceCompanyId,
+    toolPath: toolPath?.join("/"),
     platform: Platform.NEXT_PAGE,
     initialHelpData,
     initialState,
@@ -165,11 +179,15 @@ export function TanstackPage({
   initialHelpData,
   workspaceCompanies,
   workspaceCompanyId,
+  toolPath,
   initialState,
   loadFailed,
 }: ToolsPageData): JSX.Element {
   if (loadFailed) {
     return <ToolsLoadError locale={locale} />;
+  }
+  if (user.isPublic) {
+    return <ToolsSignedOut locale={locale} />;
   }
   return (
     <ToolsPageClient
@@ -179,6 +197,7 @@ export function TanstackPage({
       initialHelpData={initialHelpData}
       workspaceCompanies={workspaceCompanies}
       workspaceCompanyId={workspaceCompanyId}
+      toolPath={toolPath}
       serverState={initialState}
     />
   );

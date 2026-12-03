@@ -152,6 +152,20 @@ export const translations: typeof enTranslations = {
         "Wymaga sprawdzenia. Zapis źródłowy nie wystarcza do potwierdzenia rozliczenia w walucie firmy ani podatku.",
     },
   },
+  openUncensoredReconciliation: {
+    window: "OpenUncensored za {{day}} (UTC). {{outcome}}",
+    balanceGap: "Brakuje jednego z odczytów salda o północy UTC.",
+    invalidBalance: "Nie udało się potwierdzić jednego z odczytów salda o północy UTC.",
+    credentialChanged: "Między odczytami zmieniono klucz API.",
+    fundingUnresolved: "Brakuje potwierdzenia doładowań i korekt salda za ten okres.",
+    missingAttempts: "Brakuje danych o kosztach prób lub są one niepełne.",
+    withinLimit:
+      "Z salda pobrano {{actual}}, a koszt zapisanych prób wyniósł {{recorded}}. Odchylenie {{drift}} mieści się w granicy 5%.",
+    drift:
+      "Z salda pobrano {{actual}}, a koszt zapisanych prób wyniósł {{recorded}}. Odchylenie {{drift}} wykracza poza granicę 5%.",
+    zeroSpend: "Z salda nic nie pobrano. Zapisany koszt prób to {{recorded}}.",
+    readFailed: "Nie udało się odczytać danych do uzgodnienia kosztów.",
+  },
   spendAlert: {
     explained: "Rejestr rozliczeń wyjaśnia wzrost użycia: {{provider}}.",
     unexplained: "Możliwe przejęcie klucza API: {{provider}}.",

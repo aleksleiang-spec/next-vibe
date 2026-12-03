@@ -9,20 +9,21 @@ import { createEndpoint } from "next-vibe/core/definition/create-i18n";
 import {
   EndpointErrorTypes,
   FieldDataType,
-  LayoutType,
   Methods,
   WidgetType,
 } from "next-vibe/core/definition/enums";
+import { uiActionResultSchema } from "next-vibe/core/definition/ui-action-result";
 import { UserRole } from "next-vibe/identity/roles/enum";
 import { lazyWidget } from "next-vibe/unified-ui/_shared/lazy-widget";
 import { customWidgetObject } from "next-vibe/unified-ui/_shared/utils";
 import {
-  objectField,
   requestField,
   responseField,
 } from "next-vibe/unified-ui/_shared/utils-i18n";
+import { actionReviewRequestSchema } from "next-vibe/unified-ui/templates/action/quote-schema";
 import { z } from "zod";
 
+import { apiKeyNameSchema, apiKeyReviewEndpoint } from "./action";
 import {
   API_KEY_SPEND_LIMIT_MAX,
   API_KEY_SPEND_LIMIT_MIN,
@@ -34,7 +35,11 @@ const ApiKeysContainer = lazyWidget(() =>
   import("./widget").then((m) => ({ default: m.ApiKeysContainer })),
 );
 
-const ALLOWED_ROLES = [
+const ApiKeyCreateWidget = lazyWidget(() =>
+  import("./widget").then((m) => ({ default: m.ApiKeyCreateWidget })),
+);
+
+export const API_KEY_ROLES = [
   UserRole.CUSTOMER,
   UserRole.ADMIN,
   UserRole.PARTNER_ADMIN,
@@ -100,7 +105,7 @@ const { GET } = createEndpoint({
   icon: "key",
   category: "account",
   tags: ["list.tag"],
-  allowedRoles: ALLOWED_ROLES,
+  allowedRoles: API_KEY_ROLES,
   fields: customWidgetObject({
     render: ApiKeysContainer,
     usage: { response: true } as const,
@@ -183,20 +188,25 @@ const { POST } = createEndpoint({
   icon: "key",
   category: "account",
   tags: ["create.tag"],
-  allowedRoles: ALLOWED_ROLES,
-  fields: objectField(scopedTranslation, {
-    type: WidgetType.CONTAINER,
-    title: "create.title",
-    layoutType: LayoutType.GRID,
-    columns: 12,
-    usage: { request: "data", response: true } as const,
+  allowedRoles: API_KEY_ROLES,
+  ui: {
+    kind: "action",
+    job: "my-account",
+    scope: "self",
+    recordOf: "apiKey",
+    preview: { title: "create.title" },
+    eligibility: { endpoint: apiKeyReviewEndpoint },
+  },
+  fields: customWidgetObject({
+    render: ApiKeyCreateWidget,
+    usage: { request: "data", response: true },
     children: {
       name: requestField(scopedTranslation, {
         type: WidgetType.FORM_FIELD,
         fieldType: FieldDataType.TEXT,
         label: "create.form.name",
         description: "create.form.namePlaceholder",
-        schema: z.string().trim().min(1).max(100),
+        schema: apiKeyNameSchema,
       }),
       monthlySpendLimit: requestField(scopedTranslation, {
         type: WidgetType.FORM_FIELD,
@@ -204,6 +214,16 @@ const { POST } = createEndpoint({
         label: "create.form.monthlySpendLimit",
         description: "create.form.monthlySpendLimitDescription",
         schema: apiKeySpendLimitSchema.optional(),
+      }),
+      review: requestField(scopedTranslation, {
+        type: WidgetType.FORM_FIELD,
+        fieldType: FieldDataType.TEXT,
+        hidden: true,
+        schema: actionReviewRequestSchema.required().optional(),
+      }),
+      actionResult: responseField(scopedTranslation, {
+        type: WidgetType.TEXT,
+        schema: uiActionResultSchema.optional(),
       }),
       key: responseField(scopedTranslation, {
         type: WidgetType.TEXT,

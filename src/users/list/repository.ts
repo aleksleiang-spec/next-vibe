@@ -9,11 +9,7 @@ import "server-only";
 import { and, asc, desc, inArray, type SQL, sql } from "drizzle-orm";
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
 import type { ResponseType } from "next-vibe/core/route/response.schema";
-import {
-  ErrorResponseTypes,
-  fail,
-  success,
-} from "next-vibe/core/route/response.schema";
+import { ErrorResponseTypes, fail, success } from "next-vibe/core/route/response.schema";
 import { parseError } from "next-vibe/core/utils/parse-error";
 import { db } from "next-vibe/database";
 import type { JwtPrivatePayloadType } from "next-vibe/identity/auth/types";
@@ -21,23 +17,23 @@ import { userRoles } from "next-vibe/identity/user/db";
 import type { EndpointLogger } from "next-vibe/logger/types";
 import { bucketKey, listBuckets } from "next-vibe/unified-ui/analytics/window";
 import { utcSql } from "next-vibe/unified-ui/analytics/window-sql";
+import {
+  COLLECTION_EXPORT_LIMIT,
+  collectionExport,
+  type CollectionAmount,
+} from "next-vibe/unified-ui/templates/collection/model";
 
 import { CreditTransactionType } from "@/credits/enum";
 import { notSignupCarryoverRaw } from "@/credits/usage-filter";
+import { paymentTransactions } from "@/payment/db";
+import { PaymentStatus } from "@/payment/enum";
 
 import { roundMoney } from "../money-sql";
+import { userCollectionColumns, userCollectionRow, userCollectionScope } from "./collection";
 import { FREE_BURN_MIN_CREDITS } from "./constants";
-import type {
-  UserListRequestOutput,
-  UserListResponseOutput,
-  UserListRow,
-} from "./definition";
+import type { UserListRequestOutput, UserListResponseOutput, UserListRow } from "./definition";
 import { ListSortOrder, UserListSortField } from "./enum";
-import {
-  buildEnrichedUsers,
-  buildUserFilterConditions,
-  type EnrichedUsers,
-} from "./filter-sql";
+import { buildEnrichedUsers, buildUserFilterConditions, type EnrichedUsers } from "./filter-sql";
 import { scopedTranslation } from "./i18n";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -45,15 +41,10 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const SPARK_WEEKS = 12;
 
 export class UserListRepository {
-  private static buildOrderBy(
-    data: UserListRequestOutput,
-    e: EnrichedUsers,
-  ): SQL[] {
+  private static buildOrderBy(data: UserListRequestOutput, e: EnrichedUsers): SQL[] {
     const ascending = data.sortOrder === ListSortOrder.ASC;
     const direction = (column: SQL | EnrichedUsers["email"]): SQL =>
-      ascending
-        ? sql`${column} asc nulls last`
-        : sql`${column} desc nulls last`;
+      ascending ? sql`${column} asc nulls last` : sql`${column} desc nulls last`;
 
     let primary: SQL;
     switch (data.sortBy) {
@@ -80,11 +71,7 @@ export class UserListRepository {
         break;
     }
     // Stable secondary order so pages never shuffle on ties
-    return [
-      primary,
-      ascending ? asc(e.createdAt) : desc(e.createdAt),
-      asc(e.id),
-    ];
+    return [primary, ascending ? asc(e.createdAt) : desc(e.createdAt), asc(e.id)];
   }
 
   static async listUsers(
@@ -102,8 +89,7 @@ export class UserListRepository {
 
       const enriched = buildEnrichedUsers();
       const conditions = buildUserFilterConditions(data, enriched);
-      const whereClause =
-        conditions.length > 0 ? and(...conditions) : undefined;
+      const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
       const nowMs = Date.now();
       const monthAgoMs = nowMs - 30 * DAY_MS;
@@ -113,8 +99,7 @@ export class UserListRepository {
         new Date(nowMs + 1),
         "week",
       ).slice(-(SPARK_WEEKS + 1));
-      const currentWeekKey =
-        weekKeys.at(-1) ?? bucketKey(new Date(nowMs), "week");
+      const currentWeekKey = weekKeys.at(-1) ?? bucketKey(new Date(nowMs), "week");
       const sparkKeys = weekKeys.slice(0, -1);
       const sparkFrom = new Date(
         `${sparkKeys[0] ?? bucketKey(new Date(nowMs), "week")}T00:00:00.000Z`,
@@ -125,15 +110,16 @@ export class UserListRepository {
         .select({ id: enriched.id })
         .from(enriched)
         .where(whereClause);
-      const [rows, [summaryRow], weekRows, spent30Rows] = await Promise.all([
+      // oxlint-disable-next-line typescript/explicit-function-return-type -- inferred Drizzle selection preserves the projected column types
+      const orderedUsers = () =>
         db
           .with(enriched)
           .select()
           .from(enriched)
           .where(whereClause)
-          .orderBy(...UserListRepository.buildOrderBy(data, enriched))
-          .limit(limit)
-          .offset(offset),
+          .orderBy(...UserListRepository.buildOrderBy(data, enriched));
+      const [rows, [summaryRow], weekRows, matchingFacts, exportRows] = await Promise.all([
+        orderedUsers().limit(limit).offset(offset),
         db
           .with(enriched)
           .select({
@@ -156,23 +142,30 @@ export class UserListRepository {
             value: sql<number>`count(*)::int`,
           })
           .from(enriched)
-          .where(
-            and(
-              ...conditions,
-              sql`${enriched.createdAt} >= ${utcSql(sparkFrom)}`,
-            ),
-          )
+          .where(and(...conditions, sql`${enriched.createdAt} >= ${utcSql(sparkFrom)}`))
           .groupBy(sql`1`),
-        db.execute<{ spent: string | number | null }>(sql`
-          WITH m AS (${matchingIds})
-          SELECT coalesce(sum(-t.amount), 0) AS spent
-          FROM credit_transactions t
-          JOIN credit_wallets w ON w.id = t.wallet_id
-          LEFT JOIN user_lead_links ul ON w.user_id IS NULL AND ul.lead_id = w.lead_id
-          JOIN m ON m.id = coalesce(w.user_id, ul.user_id)
-          WHERE t.type = ${CreditTransactionType.USAGE}
-            AND ${sql.raw(notSignupCarryoverRaw("t"))}
-            AND t.created_at >= ${utcSql(new Date(monthAgoMs))}`),
+        db.execute<{ spent: string | number | null; totals: CollectionAmount[] }>(sql`
+          WITH m AS (${matchingIds}), payments_by_currency AS (
+            SELECT ${paymentTransactions.currency} AS currency,
+                sum(${paymentTransactions.amount})::text AS amount
+            FROM ${paymentTransactions}
+            JOIN m ON m.id = ${paymentTransactions.userId}
+            WHERE ${paymentTransactions.status} = ${PaymentStatus.SUCCEEDED}
+            GROUP BY ${paymentTransactions.currency}
+          )
+          SELECT (SELECT coalesce(sum(-t.amount), 0)
+            FROM credit_transactions t
+            JOIN credit_wallets w ON w.id = t.wallet_id
+            LEFT JOIN user_lead_links ul ON w.user_id IS NULL AND ul.lead_id = w.lead_id
+            JOIN m ON m.id = coalesce(w.user_id, ul.user_id)
+            WHERE t.type = ${CreditTransactionType.USAGE}
+              AND ${sql.raw(notSignupCarryoverRaw("t"))}
+              AND t.created_at >= ${utcSql(new Date(monthAgoMs))}
+          ) AS spent,
+          (SELECT coalesce(jsonb_agg(to_jsonb(p) ORDER BY p.currency), '[]'::jsonb)
+            FROM payments_by_currency p
+          ) AS totals`),
+        data.collection?.export ? orderedUsers().limit(COLLECTION_EXPORT_LIMIT + 1) : undefined,
       ]);
       const weekly = new Map<string, number>();
       for (const row of weekRows) {
@@ -205,8 +198,7 @@ export class UserListRepository {
         isBanned: r.isBanned,
         emailVerified: r.emailVerified,
         createdAt: r.createdAt,
-        lastActiveAt:
-          r.lastActiveMs === null ? null : new Date(Number(r.lastActiveMs)),
+        lastActiveAt: r.lastActiveMs === null ? null : new Date(Number(r.lastActiveMs)),
         creditBalance: roundMoney(Number(r.creditBalance)),
         creditsSpent: roundMoney(Number(r.creditsSpent)),
         creditsSpent30d: roundMoney(Number(r.creditsSpent30d)),
@@ -224,6 +216,34 @@ export class UserListRepository {
 
       return success({
         users: usersOut,
+        collectionScope: userCollectionScope(data),
+        collectionTotals: matchingFacts.rows[0]?.totals,
+        collectionExport:
+          exportRows && data.collection
+            ? collectionExport(
+                exportRows.map((row) =>
+                  userCollectionRow({
+                    ...row,
+                    lastActiveAt:
+                      row.lastActiveMs === null ? null : new Date(Number(row.lastActiveMs)),
+                    creditBalance: roundMoney(Number(row.creditBalance)),
+                    creditsSpent: roundMoney(Number(row.creditsSpent)),
+                    totalPaidUsd: roundMoney(Number(row.totalPaidUsd)),
+                    plan: row.subscriptionPlan,
+                  }),
+                ),
+                userCollectionColumns,
+                data.collection,
+                {
+                  source: "users-list",
+                  scope: "platform",
+                  currency: "USD",
+                  currencyBasis: "configured-fx",
+                  timezone: "UTC",
+                  filters: userCollectionScope(data),
+                },
+              )
+            : undefined,
         summary: {
           totalCount,
           pageCount: Math.ceil(totalCount / limit),
@@ -237,7 +257,7 @@ export class UserListRepository {
           totalPaidUsd: roundMoney(Number(summaryRow?.totalPaidUsd ?? 0)),
           creditBalance: roundMoney(Number(summaryRow?.creditBalance ?? 0)),
           creditsSpent: roundMoney(Number(summaryRow?.creditsSpent ?? 0)),
-          creditsSpent30d: roundMoney(Number(spent30Rows.rows[0]?.spent ?? 0)),
+          creditsSpent30d: roundMoney(Number(matchingFacts.rows[0]?.spent ?? 0)),
           signupsByWeek: sparkKeys.map((key) => weekly.get(key) ?? 0),
           signupsThisWeek: weekly.get(currentWeekKey) ?? 0,
         },

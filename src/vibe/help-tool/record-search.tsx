@@ -4,10 +4,33 @@ import { Button } from "next-vibe/ui/components/button";
 import { Div } from "next-vibe/ui/components/div";
 import { ArrowRight } from "next-vibe/ui/components/icons/ArrowRight";
 import { Input } from "next-vibe/ui/components/input";
+import { Span } from "next-vibe/ui/components/span";
 import type { JSX } from "react";
 import { useState } from "react";
 
 import type { HelpT } from "./i18n";
+
+export function RecordSearchRow({
+  title,
+  description,
+  details,
+}: {
+  title: string;
+  description?: string;
+  details?: string;
+}): JSX.Element {
+  return (
+    <Span className="block min-w-0 flex-1 text-left">
+      <Span className="block break-words text-sm font-medium">{title}</Span>
+      {description && (
+        <Span className="block break-words text-xs text-muted-foreground">{description}</Span>
+      )}
+      {details && (
+        <Span className="mt-0.5 block break-words text-xs text-muted-foreground">{details}</Span>
+      )}
+    </Span>
+  );
+}
 
 export function RecordSearch({
   targets,

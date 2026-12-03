@@ -55,6 +55,10 @@ import {
   useWidgetValue,
 } from "next-vibe/unified-ui/_shared/use-widget-context";
 import { useDirectoryHistory } from "next-vibe/unified-ui/hooks/use-directory-history";
+import { useCollectionPage } from "next-vibe/unified-ui/templates/collection";
+import { scopedTranslation as collectionTranslation } from "next-vibe/unified-ui/templates/collection/i18n";
+import { currentCollectionExport } from "next-vibe/unified-ui/templates/collection/model";
+import { CollectionWorkspace } from "next-vibe/unified-ui/templates/collection/workspace";
 import { BooleanFieldWidget } from "next-vibe/unified-ui/widgets/form-fields/boolean-field/widget";
 import { DateFieldWidget } from "next-vibe/unified-ui/widgets/form-fields/date-field/widget";
 import { MultiSelectFieldWidget } from "next-vibe/unified-ui/widgets/form-fields/multiselect-field/widget";
@@ -80,8 +84,14 @@ import {
   subscriptionStatusLabel,
   subscriptionStatusVariant,
 } from "../format";
+import {
+  userCollectionDestination,
+  userCollectionRow,
+  userCollectionScope,
+  userCollectionSort,
+} from "./collection";
 import { FREE_BURN_MIN_CREDITS, USERS_LIST_ALIAS } from "./constants";
-import type definition from "./definition";
+import definition from "./definition";
 import type { UserListResponseOutput, UserListRow } from "./definition";
 import {
   AccountStateFilter,
@@ -97,19 +107,14 @@ interface CustomWidgetProps {
 }
 
 type ListT = ReturnType<typeof useWidgetTranslation<typeof definition.GET>>;
-type SortFieldValue =
-  (typeof UserListSortField)[keyof typeof UserListSortField];
+type SortFieldValue = (typeof UserListSortField)[keyof typeof UserListSortField];
 type PayerValue = (typeof PayerFilter)[keyof typeof PayerFilter];
 type LastActiveValue = (typeof LastActiveFilter)[keyof typeof LastActiveFilter];
 
 const ADMIN_ROLE = "enums.userRole.admin";
 
 /** One line of attribution: channel / campaign, plus the ref code once. */
-function sourceText(
-  user: UserListRow,
-  t: ListT,
-  locale: CountryLanguage,
-): string {
+function sourceText(user: UserListRow, t: ListT, locale: CountryLanguage): string {
   const code = user.referralCode ?? user.firstRefCode;
   if (!user.source && code) {
     return t("widget.refCode", { code });
@@ -117,16 +122,11 @@ function sourceText(
   const [channel, ...campaignParts] = user.source?.split(" / ") ?? [];
   const localizedSource =
     channel === "direct"
-      ? [
-          growthTranslation.scopedT(locale).t(ChannelType.DIRECT),
-          ...campaignParts,
-        ].join(" / ")
+      ? [growthTranslation.scopedT(locale).t(ChannelType.DIRECT), ...campaignParts].join(" / ")
       : user.source;
   const source =
     localizedSource ??
-    (user.referredByEmail
-      ? t("widget.referredBy", { email: user.referredByEmail })
-      : "");
+    (user.referredByEmail ? t("widget.referredBy", { email: user.referredByEmail }) : "");
   if (code && !source.toLowerCase().includes(code.toLowerCase())) {
     return [source, t("widget.refCode", { code })].filter(Boolean).join(" · ");
   }
@@ -158,11 +158,7 @@ function displayName(user: UserListRow): string {
 
 // ─── CLI / MCP text output ──────────────────────────────────────────────────
 
-function renderText(
-  data: UserListResponseOutput,
-  t: ListT,
-  locale: CountryLanguage,
-): string {
+function renderText(data: UserListResponseOutput, t: ListT, locale: CountryLanguage): string {
   const { summary, users } = data;
   const lines: string[] = [];
   lines.push(
@@ -213,21 +209,13 @@ function renderText(
         cell(middleTruncate(user.email, 44), 44),
         cell(flags || "-", 28),
         cell(formatDay(user.createdAt, locale), 12),
-        cell(
-          user.lastActiveAt
-            ? formatRelative(user.lastActiveAt, locale)
-            : t("widget.never"),
-          14,
-        ),
+        cell(user.lastActiveAt ? formatRelative(user.lastActiveAt, locale) : t("widget.never"), 14),
         cell(formatNumber(user.creditBalance, locale), 9),
         cell(
           `${formatNumber(user.creditsSpent, locale)} (${formatNumber(user.creditsSpent30d, locale)} 30d)`,
           20,
         ),
-        cell(
-          user.totalPaidUsd > 0 ? formatUsd(user.totalPaidUsd, locale) : "-",
-          9,
-        ),
+        cell(user.totalPaidUsd > 0 ? formatUsd(user.totalPaidUsd, locale) : "-", 9),
         cell(
           user.plan
             ? subscriptionPlanLabel(user.plan, locale)
@@ -276,13 +264,7 @@ function SortHeader({
   return (
     <TableHead
       className={className}
-      aria-sort={
-        active
-          ? order === ListSortOrder.ASC
-            ? "ascending"
-            : "descending"
-          : "none"
-      }
+      aria-sort={active ? (order === ListSortOrder.ASC ? "ascending" : "descending") : "none"}
     >
       <Button
         type="button"
@@ -328,28 +310,19 @@ function UserCell({
   return (
     <Div className="flex min-w-0 flex-1 items-center gap-2">
       <Avatar className="size-8">
-        <AvatarFallback className="bg-muted text-xs font-semibold">
-          {initials}
-        </AvatarFallback>
+        <AvatarFallback className="bg-muted text-xs font-semibold">{initials}</AvatarFallback>
       </Avatar>
       <Div className="min-w-0 flex-1">
         <Div className="flex min-w-0 flex-wrap items-center gap-1.5">
           <Span
             className={cn(
               "max-w-full text-sm font-medium @3xl:max-w-[220px]",
-              !picker && name === user.email
-                ? "break-all @3xl:truncate"
-                : "truncate",
+              !picker && name === user.email ? "break-all @3xl:truncate" : "truncate",
             )}
           >
             {name}
           </Span>
-          <Div
-            className={cn(
-              "flex flex-wrap gap-1",
-              !picker && "hidden @3xl:flex",
-            )}
-          >
+          <Div className={cn("flex flex-wrap gap-1", !picker && "hidden @3xl:flex")}>
             {user.roles
               .filter((role) => role !== "enums.userRole.customer")
               .map((role) => (
@@ -361,18 +334,10 @@ function UserCell({
                 />
               ))}
             {picker && user.isBanned && (
-              <StatusPill
-                status="banned"
-                label={t("widget.flags.banned")}
-                variant="danger"
-              />
+              <StatusPill status="banned" label={t("widget.flags.banned")} variant="danger" />
             )}
             {isFreeBurner(user) && (
-              <StatusPill
-                status="free-burn"
-                label={t("widget.flags.freeBurn")}
-                variant="warning"
-              />
+              <StatusPill status="free-burn" label={t("widget.flags.freeBurn")} variant="warning" />
             )}
             {!user.emailVerified && (
               <StatusPill
@@ -393,11 +358,7 @@ function UserCell({
   );
 }
 
-function planLabel(
-  user: UserListRow,
-  t: ListT,
-  locale: CountryLanguage,
-): string {
+function planLabel(user: UserListRow, t: ListT, locale: CountryLanguage): string {
   if (user.plan) {
     return subscriptionPlanLabel(user.plan, locale);
   }
@@ -433,21 +394,15 @@ function UserCard({
       onClick={onOpen}
     >
       <Avatar className="size-9 shrink-0">
-        <AvatarFallback className="bg-muted text-xs font-semibold">
-          {initials}
-        </AvatarFallback>
+        <AvatarFallback className="bg-muted text-xs font-semibold">{initials}</AvatarFallback>
       </Avatar>
       <Div className="flex min-w-0 flex-1 flex-col gap-1">
         <Div className="flex min-w-0 items-baseline gap-2">
-          <Span className="min-w-0 flex-1 truncate text-sm font-medium">
-            {name}
-          </Span>
+          <Span className="min-w-0 flex-1 truncate text-sm font-medium">{name}</Span>
           <Span
             className={cn(
               "shrink-0 text-sm tabular-nums",
-              user.creditBalance === 0
-                ? "text-muted-foreground"
-                : "font-medium",
+              user.creditBalance === 0 ? "text-muted-foreground" : "font-medium",
             )}
           >
             {t("widget.creditAmount", {
@@ -456,14 +411,10 @@ function UserCard({
           </Span>
         </Div>
         {name !== user.email && (
-          <Span className="block min-w-0 truncate text-xs text-muted-foreground">
-            {user.email}
-          </Span>
+          <Span className="block min-w-0 truncate text-xs text-muted-foreground">{user.email}</Span>
         )}
         <Div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-          <Span className="text-muted-foreground">
-            {planLabel(user, t, locale)}
-          </Span>
+          <Span className="text-muted-foreground">{planLabel(user, t, locale)}</Span>
           <AccountStatus user={user} t={t} locale={locale} />
           {user.roles
             .filter((role) => role !== "enums.userRole.customer")
@@ -484,10 +435,7 @@ function UserCard({
           )}
         </Div>
       </Div>
-      <ChevronRight
-        aria-hidden="true"
-        className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-      />
+      <ChevronRight aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
     </Button>
   );
 }
@@ -502,22 +450,10 @@ function AccountStatus({
   locale: CountryLanguage;
 }): React.JSX.Element {
   if (user.isBanned) {
-    return (
-      <StatusPill
-        status="banned"
-        label={t("widget.flags.banned")}
-        variant="danger"
-      />
-    );
+    return <StatusPill status="banned" label={t("widget.flags.banned")} variant="danger" />;
   }
   if (!user.isActive) {
-    return (
-      <StatusPill
-        status="inactive"
-        label={t("widget.accountInactive")}
-        variant="muted"
-      />
-    );
+    return <StatusPill status="inactive" label={t("widget.accountInactive")} variant="muted" />;
   }
   if (user.subscriptionStatus) {
     return (
@@ -528,13 +464,7 @@ function AccountStatus({
       />
     );
   }
-  return (
-    <StatusPill
-      status="active"
-      label={t("widget.accountActive")}
-      variant="muted"
-    />
-  );
+  return <StatusPill status="active" label={t("widget.accountActive")} variant="muted" />;
 }
 
 function QuickChip({
@@ -614,10 +544,7 @@ function CreditBoundInput({
   const commit = (): void => {
     const trimmed = text.trim();
     const parsed = Number(trimmed);
-    const next =
-      trimmed === "" || !Number.isFinite(parsed) || parsed < 0
-        ? undefined
-        : parsed;
+    const next = trimmed === "" || !Number.isFinite(parsed) || parsed < 0 ? undefined : parsed;
     if (next !== value) {
       onCommit(next);
     }
@@ -644,12 +571,11 @@ function CreditBoundInput({
 
 // ─── Container ──────────────────────────────────────────────────────────────
 
-export function UsersListContainer({
-  field,
-}: CustomWidgetProps): React.JSX.Element {
+export function UsersListContainer({ field }: CustomWidgetProps): React.JSX.Element {
   const children = field.children;
   const { endpointMutations } = useWidgetContext();
   const searchId = useId();
+  const collectionPage = useCollectionPage();
   const locale = useWidgetLocale();
   const platform = useWidgetPlatform();
   const responseOnly = useWidgetResponseOnly();
@@ -657,10 +583,11 @@ export function UsersListContainer({
   const openRelated = useRelatedEntityNavigation();
   const t = useWidgetTranslation<typeof definition.GET>();
   const form = useWidgetForm<typeof definition.GET>();
-  const preserveDirectory = useDirectoryHistory(
-    USERS_LIST_ALIAS,
-    form.getValues,
-  );
+  const collection = form.watch("collection");
+  const preserveDirectory = useDirectoryHistory(USERS_LIST_ALIAS, () => {
+    const values = form.getValues();
+    return { ...values, collection: { columns: values.collection?.columns } };
+  });
   const onSubmit = useWidgetOnSubmit();
   const onPick = usePickerCallback<UserListRow>();
   const isPickerMode = !!onPick;
@@ -668,15 +595,12 @@ export function UsersListContainer({
   const response = useWidgetResponse();
   const listError = response?.success === false ? response : undefined;
   const showRecovery =
-    Boolean(listError) ||
-    (!data && endpointMutations?.read?.isLoading === false);
+    Boolean(listError) || (!data && endpointMutations?.read?.isLoading === false);
   const [showFilters, setShowFilters] = useState(false);
   // Browsing defaults to real people; a search looks across every account.
   // "applied" = default on, "searching" = paused while a search runs,
   // "manual" = the admin chose the audience, so never touch it again.
-  const [humansMode, setHumansMode] = useState<
-    "applied" | "searching" | "manual"
-  >(() =>
+  const [humansMode, setHumansMode] = useState<"applied" | "searching" | "manual">(() =>
     isPickerMode || form.getValues("audience") !== undefined
       ? "manual"
       : (form.getValues("search") ?? "").trim()
@@ -686,8 +610,7 @@ export function UsersListContainer({
   const humansRefetch = useRef(false);
   const humansSeeded = useRef(false);
 
-  const sortBy: SortFieldValue =
-    form.watch("sortBy") ?? UserListSortField.CREATED_AT;
+  const sortBy: SortFieldValue = form.watch("sortBy") ?? UserListSortField.CREATED_AT;
   const sortOrder = form.watch("sortOrder") ?? ListSortOrder.DESC;
   const payer = form.watch("payer");
   const lastActive = form.watch("lastActive");
@@ -700,6 +623,9 @@ export function UsersListContainer({
 
   const resetPageAndSubmit = useCallback((): void => {
     form.setValue("page", 1, { shouldDirty: true });
+    if (form.getValues("collection.export")) {
+      form.setValue("collection.export", undefined, { shouldDirty: true });
+    }
     submit();
   }, [form, submit]);
 
@@ -708,9 +634,7 @@ export function UsersListContainer({
       if (fieldName === sortBy) {
         form.setValue(
           "sortOrder",
-          sortOrder === ListSortOrder.DESC
-            ? ListSortOrder.ASC
-            : ListSortOrder.DESC,
+          sortOrder === ListSortOrder.DESC ? ListSortOrder.ASC : ListSortOrder.DESC,
           { shouldDirty: true },
         );
       } else {
@@ -725,15 +649,10 @@ export function UsersListContainer({
   const togglePayer = useCallback(
     (value: PayerValue): void => {
       const wasFreeBurn =
-        payer === PayerFilter.FREE &&
-        form.getValues("spentMin") === FREE_BURN_MIN_CREDITS;
-      form.setValue(
-        "payer",
-        payer === value && !wasFreeBurn ? undefined : value,
-        {
-          shouldDirty: true,
-        },
-      );
+        payer === PayerFilter.FREE && form.getValues("spentMin") === FREE_BURN_MIN_CREDITS;
+      form.setValue("payer", payer === value && !wasFreeBurn ? undefined : value, {
+        shouldDirty: true,
+      });
       if (wasFreeBurn) {
         form.setValue("spentMin", undefined, { shouldDirty: true });
       }
@@ -812,7 +731,7 @@ export function UsersListContainer({
     }
     preserveDirectory();
     openRelated(() => import("../view/definition").then((m) => m.GET), {
-      data: { userId: user.id },
+      data: userCollectionDestination(user),
     });
   };
 
@@ -830,20 +749,17 @@ export function UsersListContainer({
 
   const handleViewStats = useCallback((): void => {
     preserveDirectory();
-    openRelated(
-      () => import("../stats/definition").then((m) => m.default.GET),
-      {
-        data: {
-          audience: form.getValues("audience"),
-          channel: form.getValues("channel") || undefined,
-          channelType: form.getValues("channelType"),
-          refCode: form.getValues("refCode") || undefined,
-          payer: form.getValues("payer"),
-          plan: form.getValues("plan"),
-          accountState: form.getValues("accountState"),
-        },
+    openRelated(() => import("../stats/definition").then((m) => m.default.GET), {
+      data: {
+        audience: form.getValues("audience"),
+        channel: form.getValues("channel") || undefined,
+        channelType: form.getValues("channelType"),
+        refCode: form.getValues("refCode") || undefined,
+        payer: form.getValues("payer"),
+        plan: form.getValues("plan"),
+        accountState: form.getValues("accountState"),
       },
-    );
+    });
   }, [openRelated, form, preserveDirectory]);
 
   const audience = form.watch("audience");
@@ -883,17 +799,14 @@ export function UsersListContainer({
     setHumansMode("manual");
     form.setValue(
       "audience",
-      audience === UsersAudience.HUMANS
-        ? UsersAudience.ALL
-        : UsersAudience.HUMANS,
+      audience === UsersAudience.HUMANS ? UsersAudience.ALL : UsersAudience.HUMANS,
       { shouldDirty: true },
     );
     resetPageAndSubmit();
   }, [form, audience, resetPageAndSubmit]);
   const toggleBanned = useCallback((): void => {
     const only =
-      watchedAccountState?.length === 1 &&
-      watchedAccountState[0] === AccountStateFilter.BANNED;
+      watchedAccountState?.length === 1 && watchedAccountState[0] === AccountStateFilter.BANNED;
     form.setValue("accountState", only ? [] : [AccountStateFilter.BANNED], {
       shouldDirty: true,
     });
@@ -920,8 +833,7 @@ export function UsersListContainer({
   }, [form, resetPageAndSubmit]);
   const toggleVerified = useCallback((): void => {
     const only =
-      watchedAccountState?.length === 1 &&
-      watchedAccountState[0] === AccountStateFilter.VERIFIED;
+      watchedAccountState?.length === 1 && watchedAccountState[0] === AccountStateFilter.VERIFIED;
     form.setValue("accountState", only ? [] : [AccountStateFilter.VERIFIED], {
       shouldDirty: true,
     });
@@ -938,8 +850,7 @@ export function UsersListContainer({
   const currentPage = summary?.page ?? 1;
   const totalPages = summary?.pageCount ?? 1;
   const totalCount = summary?.totalCount ?? 0;
-  const rangeStart =
-    totalCount === 0 ? 0 : (currentPage - 1) * (summary?.limit ?? 0) + 1;
+  const rangeStart = totalCount === 0 ? 0 : (currentPage - 1) * (summary?.limit ?? 0) + 1;
   const rangeEnd = Math.min(currentPage * (summary?.limit ?? 0), totalCount);
 
   const search = form.watch("search") ?? "";
@@ -962,9 +873,7 @@ export function UsersListContainer({
       key: "payer",
       label: t("get.fields.payer.label"),
       value: t(payer),
-      clear: clearAnd(() =>
-        form.setValue("payer", undefined, { shouldDirty: true }),
-      ),
+      clear: clearAnd(() => form.setValue("payer", undefined, { shouldDirty: true })),
     });
   }
   if (lastActive && lastActive !== LastActiveFilter.ANY) {
@@ -972,9 +881,7 @@ export function UsersListContainer({
       key: "lastActive",
       label: t("get.fields.lastActive.label"),
       value: t(lastActive),
-      clear: clearAnd(() =>
-        form.setValue("lastActive", undefined, { shouldDirty: true }),
-      ),
+      clear: clearAnd(() => form.setValue("lastActive", undefined, { shouldDirty: true })),
     });
   }
   const channel = form.watch("channel");
@@ -983,9 +890,7 @@ export function UsersListContainer({
       key: "channel",
       label: t("get.fields.channel.label"),
       value: channel,
-      clear: clearAnd(() =>
-        form.setValue("channel", "", { shouldDirty: true }),
-      ),
+      clear: clearAnd(() => form.setValue("channel", "", { shouldDirty: true })),
     });
   }
   const channelType = form.watch("channelType");
@@ -994,9 +899,7 @@ export function UsersListContainer({
       key: "channelType",
       label: t("get.fields.channelType.label"),
       value: t(channelType),
-      clear: clearAnd(() =>
-        form.setValue("channelType", undefined, { shouldDirty: true }),
-      ),
+      clear: clearAnd(() => form.setValue("channelType", undefined, { shouldDirty: true })),
     });
   }
   const refCode = form.watch("refCode");
@@ -1005,9 +908,7 @@ export function UsersListContainer({
       key: "refCode",
       label: t("get.fields.refCode.label"),
       value: refCode,
-      clear: clearAnd(() =>
-        form.setValue("refCode", "", { shouldDirty: true }),
-      ),
+      clear: clearAnd(() => form.setValue("refCode", "", { shouldDirty: true })),
     });
   }
   const plan = form.watch("plan");
@@ -1016,9 +917,7 @@ export function UsersListContainer({
       key: "plan",
       label: t("get.fields.plan.label"),
       value: t(plan),
-      clear: clearAnd(() =>
-        form.setValue("plan", undefined, { shouldDirty: true }),
-      ),
+      clear: clearAnd(() => form.setValue("plan", undefined, { shouldDirty: true })),
     });
   }
   const signupFrom = form.watch("signupFrom");
@@ -1066,9 +965,7 @@ export function UsersListContainer({
       key: "hasSpentCredits",
       label,
       value: "",
-      clear: clearAnd(() =>
-        form.setValue("hasSpentCredits", undefined, { shouldDirty: true }),
-      ),
+      clear: clearAnd(() => form.setValue("hasSpentCredits", undefined, { shouldDirty: true })),
     });
   }
   const spentMin = form.watch("spentMin");
@@ -1077,9 +974,7 @@ export function UsersListContainer({
       key: "spentMin",
       label: t("get.fields.spentMin.label"),
       value: formatNumber(spentMin, locale),
-      clear: clearAnd(() =>
-        form.setValue("spentMin", undefined, { shouldDirty: true }),
-      ),
+      clear: clearAnd(() => form.setValue("spentMin", undefined, { shouldDirty: true })),
     });
   }
   const subscription = form.watch("subscription");
@@ -1088,9 +983,7 @@ export function UsersListContainer({
       key: "subscription",
       label: t("get.fields.subscription.label"),
       value: t(subscription),
-      clear: clearAnd(() =>
-        form.setValue("subscription", undefined, { shouldDirty: true }),
-      ),
+      clear: clearAnd(() => form.setValue("subscription", undefined, { shouldDirty: true })),
     });
   }
   if (accountState.length > 0) {
@@ -1098,9 +991,7 @@ export function UsersListContainer({
       key: "accountState",
       label: t("get.fields.accountState.label"),
       value: accountState.map((state) => t(state)).join(", "),
-      clear: clearAnd(() =>
-        form.setValue("accountState", [], { shouldDirty: true }),
-      ),
+      clear: clearAnd(() => form.setValue("accountState", [], { shouldDirty: true })),
     });
   }
   const requiredState = form.watch("requiredState");
@@ -1109,9 +1000,7 @@ export function UsersListContainer({
       key: "requiredState",
       label: t("get.fields.requiredState.label"),
       value: t(requiredState),
-      clear: clearAnd(() =>
-        form.setValue("requiredState", undefined, { shouldDirty: true }),
-      ),
+      clear: clearAnd(() => form.setValue("requiredState", undefined, { shouldDirty: true })),
     });
   }
   for (const key of ["accountLocale", "attributedRefCode"] as const) {
@@ -1140,9 +1029,7 @@ export function UsersListContainer({
       key: "referralActivity",
       label: t("get.fields.referralActivity.label"),
       value: t(referralActivity),
-      clear: clearAnd(() =>
-        form.setValue("referralActivity", undefined, { shouldDirty: true }),
-      ),
+      clear: clearAnd(() => form.setValue("referralActivity", undefined, { shouldDirty: true })),
     });
   }
   const hasActiveFilters = Boolean(
@@ -1160,76 +1047,50 @@ export function UsersListContainer({
     (audience === UsersAudience.HUMANS && humansMode === "manual"),
   );
 
-  return (
-    <WidgetShell layout={isPickerMode ? "compact" : "page"} className="min-w-0">
-      <WidgetHeader
-        size={isPickerMode ? "section" : "page"}
-        title={
-          summary
-            ? t("widget.titleWithCount", {
-                count: formatNumber(totalCount, locale),
-              })
-            : t("get.title")
-        }
-        subtitle={
-          isPickerMode
-            ? undefined
-            : t(
-                showingTopCustomers
-                  ? "widget.rankingHint"
-                  : "widget.directoryHint",
-              )
-        }
-        backButton={<NavigateButtonWidget field={children.backButton} />}
-        actions={
-          !isPickerMode ? (
-            <>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={handleViewStats}
-                aria-label={t("widget.actions.stats")}
-                className="min-h-11 gap-1.5 whitespace-normal @lg:min-h-8"
-              >
-                <BarChart3 className="h-4 w-4 shrink-0" />
-                <Span className="text-xs">{t("widget.actions.stats")}</Span>
-              </Button>
-              {!showRecovery && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleRefresh}
-                  title={t("widget.actions.refresh")}
-                  aria-label={t("widget.actions.refresh")}
-                  className="min-h-11 gap-1.5 whitespace-normal @lg:min-h-8"
-                >
-                  <RefreshCw className="h-4 w-4 shrink-0" />
-                  <Span className="text-xs">{t("widget.actions.refresh")}</Span>
-                </Button>
-              )}
-              <Button
-                type="button"
-                variant="default"
-                size="sm"
-                onClick={handleCreate}
-                className="min-h-11 gap-1.5 whitespace-normal @lg:min-h-8"
-              >
-                <UserPlus className="h-4 w-4 shrink-0" />
-                {t("widget.actions.newUser")}
-              </Button>
-            </>
-          ) : undefined
-        }
-      />
-
+  const actions = !isPickerMode ? (
+    <>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={handleViewStats}
+        aria-label={t("widget.actions.stats")}
+        className="min-h-11 gap-1.5 whitespace-normal @lg:min-h-8"
+      >
+        <BarChart3 className="h-4 w-4 shrink-0" />
+        <Span className="text-xs">{t("widget.actions.stats")}</Span>
+      </Button>
+      {!showRecovery && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={handleRefresh}
+          title={t("widget.actions.refresh")}
+          aria-label={t("widget.actions.refresh")}
+          className="min-h-11 gap-1.5 whitespace-normal @lg:min-h-8"
+        >
+          <RefreshCw className="h-4 w-4 shrink-0" />
+          <Span className="text-xs">{t("widget.actions.refresh")}</Span>
+        </Button>
+      )}
+      <Button
+        type="button"
+        variant="default"
+        size="sm"
+        onClick={handleCreate}
+        className="min-h-11 gap-1.5 whitespace-normal @lg:min-h-8"
+      >
+        <UserPlus className="h-4 w-4 shrink-0" />
+        {t("widget.actions.newUser")}
+      </Button>
+    </>
+  ) : undefined;
+  const filters = (
+    <>
       <Div className="flex min-w-0 flex-wrap items-center gap-2">
         <Div
-          className={cn(
-            "min-w-0 basis-full @lg:basis-80 @xl:basis-96",
-            isPickerMode && "max-w-md",
-          )}
+          className={cn("min-w-0 basis-full @lg:basis-80 @xl:basis-96", isPickerMode && "max-w-md")}
         >
           <Input
             id={searchId}
@@ -1243,6 +1104,9 @@ export function UsersListContainer({
             placeholder={t("get.fields.search.placeholder")}
             onChangeText={(value) => {
               form.setValue("page", 1, { shouldDirty: true });
+              if (form.getValues("collection.export")) {
+                form.setValue("collection.export", undefined, { shouldDirty: true });
+              }
               syncHumansWithSearch(value);
               form.setValue("search", value, { shouldDirty: true });
             }}
@@ -1257,9 +1121,7 @@ export function UsersListContainer({
             />
             <QuickChip
               label={t("widget.quick.free")}
-              active={
-                payer === PayerFilter.FREE && spentMin !== FREE_BURN_MIN_CREDITS
-              }
+              active={payer === PayerFilter.FREE && spentMin !== FREE_BURN_MIN_CREDITS}
               onClick={() => togglePayer(PayerFilter.FREE)}
             />
             <QuickChip
@@ -1289,10 +1151,7 @@ export function UsersListContainer({
                 label={t("widget.quick.banned", {
                   count: formatNumber(summary?.bannedCount ?? 0, locale),
                 })}
-                active={
-                  accountState.length === 1 &&
-                  accountState[0] === AccountStateFilter.BANNED
-                }
+                active={accountState.length === 1 && accountState[0] === AccountStateFilter.BANNED}
                 onClick={toggleBanned}
               />
               <Button
@@ -1327,71 +1186,6 @@ export function UsersListContainer({
         )}
       </Div>
 
-      {/* KPI strip for the current filter */}
-      {!isPickerMode && summary && (
-        <KpiGrid columns={5}>
-          <KpiTile
-            wrapLabel
-            label={t("widget.kpi.matching")}
-            value={summary.totalCount}
-            locale={locale}
-            onClick={handleViewStats}
-          />
-          <KpiTile
-            wrapLabel
-            label={t("widget.kpi.paying")}
-            value={summary.payingCount}
-            locale={locale}
-            hint={
-              summary.totalCount > 0
-                ? t("widget.kpi.payingShare", {
-                    percent: Math.round(
-                      (summary.payingCount / summary.totalCount) * 100,
-                    ),
-                  })
-                : undefined
-            }
-            onClick={() => togglePayer(PayerFilter.PAID)}
-          />
-          <KpiTile
-            wrapLabel
-            label={t("widget.kpi.verified")}
-            value={
-              summary.totalCount > 0
-                ? summary.verifiedCount / summary.totalCount
-                : null
-            }
-            format="percent"
-            locale={locale}
-            hint={t("widget.kpi.verifiedHint", {
-              count: formatNumber(summary.verifiedCount, locale),
-            })}
-            onClick={toggleVerified}
-          />
-          <KpiTile
-            wrapLabel
-            label={t("widget.kpi.active")}
-            value={summary.activeMonthCount}
-            locale={locale}
-            hint={t("widget.kpi.activeSpentHint", {
-              credits: formatNumber(summary.creditsSpent30d, locale),
-            })}
-            onClick={() => toggleLastActive(LastActiveFilter.MONTH)}
-          />
-          <KpiTile
-            wrapLabel
-            className="col-span-full @md:col-span-2 @4xl:col-span-1"
-            label={t("widget.kpi.revenue")}
-            value={summary.totalPaidUsd}
-            format="currency"
-            currency="USD"
-            locale={locale}
-            hint={t("widget.kpi.revenueHint")}
-            onClick={() => togglePayer(PayerFilter.PAID)}
-          />
-        </KpiGrid>
-      )}
-
       {/* Active filters (drill-downs from reports land here) */}
       {!isPickerMode && chips.length > 0 && (
         <Div className="flex flex-wrap items-center gap-1.5">
@@ -1411,42 +1205,18 @@ export function UsersListContainer({
       {!isPickerMode && showFilters && (
         <Div className="grid grid-cols-1 @sm:grid-cols-2 @lg:grid-cols-4 gap-3 rounded-lg border p-3">
           <SelectFieldWidget fieldName="audience" field={children.audience} />
-          <BooleanFieldWidget
-            fieldName="hasSpentCredits"
-            field={children.hasSpentCredits}
-          />
+          <BooleanFieldWidget fieldName="hasSpentCredits" field={children.hasSpentCredits} />
           <TextFieldWidget fieldName="channel" field={children.channel} />
-          <SelectFieldWidget
-            fieldName="channelType"
-            field={children.channelType}
-          />
+          <SelectFieldWidget fieldName="channelType" field={children.channelType} />
           <TextFieldWidget fieldName="refCode" field={children.refCode} />
-          <TextFieldWidget
-            fieldName="attributedRefCode"
-            field={children.attributedRefCode}
-          />
-          <TextFieldWidget
-            fieldName="accountLocale"
-            field={children.accountLocale}
-          />
-          <SelectFieldWidget
-            fieldName="requiredState"
-            field={children.requiredState}
-          />
+          <TextFieldWidget fieldName="attributedRefCode" field={children.attributedRefCode} />
+          <TextFieldWidget fieldName="accountLocale" field={children.accountLocale} />
+          <SelectFieldWidget fieldName="requiredState" field={children.requiredState} />
           <SelectFieldWidget fieldName="plan" field={children.plan} />
           <MultiSelectFieldWidget fieldName="roles" field={children.roles} />
-          <MultiSelectFieldWidget
-            fieldName="accountState"
-            field={children.accountState}
-          />
-          <SelectFieldWidget
-            fieldName="subscription"
-            field={children.subscription}
-          />
-          <SelectFieldWidget
-            fieldName="lastActive"
-            field={children.lastActive}
-          />
+          <MultiSelectFieldWidget fieldName="accountState" field={children.accountState} />
+          <SelectFieldWidget fieldName="subscription" field={children.subscription} />
+          <SelectFieldWidget fieldName="lastActive" field={children.lastActive} />
           <DateFieldWidget fieldName="signupFrom" field={children.signupFrom} />
           <DateFieldWidget fieldName="signupTo" field={children.signupTo} />
           <DateFieldWidget fieldName="activeFrom" field={children.activeFrom} />
@@ -1481,10 +1251,7 @@ export function UsersListContainer({
             }}
           />
           <TextFieldWidget fieldName="source" field={children.source} />
-          <SelectFieldWidget
-            fieldName="referralActivity"
-            field={children.referralActivity}
-          />
+          <SelectFieldWidget fieldName="referralActivity" field={children.referralActivity} />
           <SelectFieldWidget fieldName="payer" field={children.payer} />
           <SelectFieldWidget fieldName="sortBy" field={children.sortBy} />
           <SelectFieldWidget fieldName="sortOrder" field={children.sortOrder} />
@@ -1507,6 +1274,236 @@ export function UsersListContainer({
       ) : (
         <FormAlertWidget field={children.formAlert} />
       )}
+    </>
+  );
+
+  const input = definition.GET.requestSchema.safeParse(form.getValues());
+  if (
+    collectionPage &&
+    !isPickerMode &&
+    !responseOnly &&
+    summary &&
+    input.success &&
+    !showRecovery
+  ) {
+    const { t: copy } = collectionTranslation.scopedT(locale);
+    const scopeKey = userCollectionScope(input.data);
+    const labels = [
+      { id: "name", label: t("widget.columns.user") },
+      { id: "email", label: t(UserListSortField.EMAIL) },
+      { id: "joined", label: t("widget.columns.joined") },
+      { id: "active", label: t("widget.columns.lastActive") },
+      { id: "credits", label: t("widget.columns.credits") },
+      { id: "spent", label: t("widget.columns.spent") },
+      { id: "paid", label: t("widget.kpi.revenueHint") },
+      { id: "plan", label: t("widget.columns.subscription"), sortable: false },
+      { id: "source", label: t("widget.columns.source"), sortable: false },
+      { id: "id", label: t("widget.columns.id"), sortable: false },
+    ];
+    return (
+      <CollectionWorkspace
+        viewId={USERS_LIST_ALIAS}
+        scopeKey={scopeKey}
+        locale={locale}
+        question={copy("usersQuestion")}
+        summary={copy("usersCount", { count: formatNumber(summary.totalCount, locale) })}
+        scope={[
+          copy("platformScope"),
+          audience ? t(audience) : "",
+          chips.length
+            ? chips.map(({ label, value }) => [label, value].filter(Boolean).join(" ")).join(" · ")
+            : copy("allDates"),
+        ]}
+        totals={
+          data?.collectionTotals && {
+            label: t("widget.kpi.revenue"),
+            values: data.collectionTotals,
+          }
+        }
+        views={(definition.GET.ui?.savedViews ?? []).map((preset) => {
+          const payerPreset = preset.id === "paid";
+          const mode = preset.id === "humans" ? UsersAudience.HUMANS : UsersAudience.ALL;
+          const active = payerPreset
+            ? payer === PayerFilter.PAID
+            : payer !== PayerFilter.PAID && (audience ?? UsersAudience.ALL) === mode;
+          return {
+            id: preset.id,
+            label: t(preset.title),
+            active,
+            count: active ? summary.totalCount : undefined,
+            apply: () => {
+              setHumansMode("manual");
+              form.setValue("audience", mode, { shouldDirty: true });
+              form.setValue("payer", payerPreset ? PayerFilter.PAID : undefined, {
+                shouldDirty: true,
+              });
+              if (payerPreset) {
+                form.setValue("sortBy", UserListSortField.TOTAL_PAID, { shouldDirty: true });
+                form.setValue("sortOrder", ListSortOrder.DESC, { shouldDirty: true });
+              }
+              resetPageAndSubmit();
+            },
+          };
+        })}
+        rows={users.map((row) => {
+          const title = displayName(row);
+          const table = userCollectionRow(row);
+          const joined = formatDay(row.createdAt, locale);
+          const active = row.lastActiveAt
+            ? formatRelative(row.lastActiveAt, locale)
+            : t("widget.never");
+          const displayedPlan = row.plan ? subscriptionPlanLabel(row.plan, locale) : null;
+          return {
+            record: { recordOf: "customer", id: row.id },
+            title,
+            detail: row.email,
+            table: {
+              ...table,
+              cells: {
+                ...table.cells,
+                joined,
+                active,
+                plan: displayedPlan,
+                paid: formatUsd(row.totalPaidUsd, locale),
+                source: sourceText(row, t, locale) || null,
+              },
+            },
+            facts: [
+              { label: t("widget.columns.id"), value: row.id },
+              { label: t("widget.columns.joined"), value: joined },
+              { label: t("widget.columns.lastActive"), value: active },
+              {
+                label: t("widget.columns.credits"),
+                value: formatNumber(row.creditBalance, locale),
+              },
+              ...(displayedPlan
+                ? [{ label: t("widget.columns.subscription"), value: displayedPlan }]
+                : []),
+            ],
+            open: () => handleRowClick(row),
+          };
+        })}
+        columns={labels}
+        result={{
+          total: summary.totalCount,
+          ...currentCollectionExport(data?.collectionExport, collection, scopeKey),
+        }}
+        pageSize={summary.limit}
+        query={{
+          ...collection,
+          sort: {
+            column:
+              userCollectionSort.find(([, sortField]) => sortField === sortBy)?.[0] ?? "joined",
+            direction: sortOrder === ListSortOrder.ASC ? "asc" : "desc",
+          },
+          page: summary.page,
+        }}
+        onQueryChange={(next) => {
+          const sort = userCollectionSort.find(([id]) => id === next.sort?.column)?.[1];
+          form.setValue("sortBy", sort ?? UserListSortField.CREATED_AT, { shouldDirty: true });
+          form.setValue(
+            "sortOrder",
+            next.sort?.direction === "asc" ? ListSortOrder.ASC : ListSortOrder.DESC,
+            { shouldDirty: true },
+          );
+          form.setValue(
+            "collection",
+            { columns: next.columns, export: next.export },
+            { shouldDirty: true },
+          );
+          form.setValue("page", next.page ?? 1, { shouldDirty: true });
+          submit();
+        }}
+        searchField={false}
+        filters={filters}
+        buttons={actions}
+        loading={Boolean(
+          endpointMutations?.read?.isFetching ||
+          (data?.collectionScope && data.collectionScope !== scopeKey),
+        )}
+        selectionMode="multiple"
+      />
+    );
+  }
+
+  return (
+    <WidgetShell layout={isPickerMode ? "compact" : "page"} className="min-w-0">
+      <WidgetHeader
+        size={isPickerMode ? "section" : "page"}
+        title={
+          summary
+            ? t("widget.titleWithCount", {
+                count: formatNumber(totalCount, locale),
+              })
+            : t("get.title")
+        }
+        subtitle={
+          isPickerMode
+            ? undefined
+            : t(showingTopCustomers ? "widget.rankingHint" : "widget.directoryHint")
+        }
+        backButton={<NavigateButtonWidget field={children.backButton} />}
+        actions={actions}
+      />
+      {filters}
+      {/* KPI strip for the current filter */}
+      {!isPickerMode && summary && (
+        <KpiGrid columns={5}>
+          <KpiTile
+            wrapLabel
+            label={t("widget.kpi.matching")}
+            value={summary.totalCount}
+            locale={locale}
+            onClick={handleViewStats}
+          />
+          <KpiTile
+            wrapLabel
+            label={t("widget.kpi.paying")}
+            value={summary.payingCount}
+            locale={locale}
+            hint={
+              summary.totalCount > 0
+                ? t("widget.kpi.payingShare", {
+                    percent: Math.round((summary.payingCount / summary.totalCount) * 100),
+                  })
+                : undefined
+            }
+            onClick={() => togglePayer(PayerFilter.PAID)}
+          />
+          <KpiTile
+            wrapLabel
+            label={t("widget.kpi.verified")}
+            value={summary.totalCount > 0 ? summary.verifiedCount / summary.totalCount : null}
+            format="percent"
+            locale={locale}
+            hint={t("widget.kpi.verifiedHint", {
+              count: formatNumber(summary.verifiedCount, locale),
+            })}
+            onClick={toggleVerified}
+          />
+          <KpiTile
+            wrapLabel
+            label={t("widget.kpi.active")}
+            value={summary.activeMonthCount}
+            locale={locale}
+            hint={t("widget.kpi.activeSpentHint", {
+              credits: formatNumber(summary.creditsSpent30d, locale),
+            })}
+            onClick={() => toggleLastActive(LastActiveFilter.MONTH)}
+          />
+          <KpiTile
+            wrapLabel
+            className="col-span-full @md:col-span-2 @4xl:col-span-1"
+            label={t("widget.kpi.revenue")}
+            value={summary.totalPaidUsd}
+            format="currency"
+            currency="USD"
+            locale={locale}
+            hint={t("widget.kpi.revenueHint")}
+            onClick={() => togglePayer(PayerFilter.PAID)}
+          />
+        </KpiGrid>
+      )}
 
       {/* Table */}
       {!data ? (
@@ -1516,16 +1513,8 @@ export function UsersListContainer({
       ) : users.length === 0 ? (
         <EmptyBlock
           icon={<Users className="h-8 w-8" />}
-          title={
-            hasActiveFilters
-              ? t("widget.empty.filtered")
-              : t("widget.empty.none")
-          }
-          message={
-            hasActiveFilters
-              ? t("widget.empty.filteredHint")
-              : t("widget.directoryHint")
-          }
+          title={hasActiveFilters ? t("widget.empty.filtered") : t("widget.empty.none")}
+          message={hasActiveFilters ? t("widget.empty.filteredHint") : t("widget.directoryHint")}
           action={
             hasActiveFilters
               ? {
@@ -1557,11 +1546,7 @@ export function UsersListContainer({
             )}
           >
             <Table>
-              <TableHeader
-                className={
-                  isPickerMode ? undefined : "hidden @3xl:table-header-group"
-                }
-              >
+              <TableHeader className={isPickerMode ? undefined : "hidden @3xl:table-header-group"}>
                 <TableRow>
                   <SortHeader
                     label={t("widget.columns.user")}
@@ -1619,9 +1604,7 @@ export function UsersListContainer({
                         {t("widget.columns.source")}
                       </TableHead>
                       <TableHead className="hidden w-10 @3xl:table-cell">
-                        <Span className="sr-only">
-                          {t("widget.actions.open")}
-                        </Span>
+                        <Span className="sr-only">{t("widget.actions.open")}</Span>
                       </TableHead>
                     </>
                   )}
@@ -1637,12 +1620,7 @@ export function UsersListContainer({
                     <TableCell className="whitespace-normal">
                       <Div className="flex flex-col items-start gap-2">
                         <Div className="flex w-full items-start justify-between gap-2">
-                          <UserCell
-                            user={user}
-                            t={t}
-                            locale={locale}
-                            picker={isPickerMode}
-                          />
+                          <UserCell user={user} t={t} locale={locale} picker={isPickerMode} />
                           {!isPickerMode && (
                             <Button
                               type="button"
@@ -1669,11 +1647,7 @@ export function UsersListContainer({
                             <AccountStatus user={user} t={t} locale={locale} />
                             <Span className="ml-auto shrink-0 font-medium tabular-nums">
                               {t("widget.creditAmount", {
-                                count: formatNumber(
-                                  user.creditBalance,
-                                  locale,
-                                  2,
-                                ),
+                                count: formatNumber(user.creditBalance, locale, 2),
                               })}
                             </Span>
                           </Div>
@@ -1706,9 +1680,7 @@ export function UsersListContainer({
                           {user.lastActiveAt ? (
                             formatRelative(user.lastActiveAt, locale)
                           ) : (
-                            <Span className="text-muted-foreground">
-                              {t("widget.never")}
-                            </Span>
+                            <Span className="text-muted-foreground">{t("widget.never")}</Span>
                           )}
                         </TableCell>
                         <TableCell
@@ -1737,11 +1709,7 @@ export function UsersListContainer({
                           {user.creditsSpent30d > 0 && (
                             <Span className="block text-[11px] font-normal text-muted-foreground">
                               {t("widget.spent30d", {
-                                count: formatNumber(
-                                  user.creditsSpent30d,
-                                  locale,
-                                  2,
-                                ),
+                                count: formatNumber(user.creditsSpent30d, locale, 2),
                               })}
                             </Span>
                           )}
@@ -1764,8 +1732,7 @@ export function UsersListContainer({
                         </TableCell>
                         <TableCell className="hidden text-xs text-muted-foreground max-w-[200px] @3xl:table-cell">
                           <Span className="block truncate">
-                            {sourceText(user, t, locale) ||
-                              t("widget.notTracked")}
+                            {sourceText(user, t, locale) || t("widget.notTracked")}
                           </Span>
                         </TableCell>
                         <TableCell className="hidden w-10 @3xl:table-cell">

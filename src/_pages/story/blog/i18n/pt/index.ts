@@ -1,5 +1,4 @@
 import type { PendingGuideCardKey } from "../../posts-meta";
-
 import type { translations as enTranslations } from "../en";
 
 export const translations: Omit<typeof enTranslations, "posts"> & {
@@ -20,6 +19,116 @@ export const translations: Omit<typeof enTranslations, "posts"> & {
     },
   },
   posts: {
+    veniceUncensored12Guide: {
+      title: "Venice Uncensored 1.2: o ID certo para cada tarefa",
+      category: "Guia de modelos",
+      excerpt:
+        "Qual ID de modelo chamar na Venice e aqui, no que o modelo sem censura de 24B vai bem, onde ele para e quando a variante Role Play combina mais. Com um teste que você pode repetir.",
+      readTime: "6 min de leitura",
+    },
+    glmUncensoredModelGuide: {
+      title: "GLM 5.3 sem censura: Flash ou o modelo completo?",
+      category: "Guia de modelos",
+      excerpt:
+        "Duas versões sem censura do GLM 5.3 comparadas em velocidade, preço por mensagem, contexto e entrada de imagem. Com um exemplo prático e os IDs que funcionam na Z.ai, no Hugging Face e aqui.",
+      readTime: "7 min de leitura",
+    },
+    gemmaUncensoredModelGuide: {
+      title:
+        "Gemma 4 sem censura: o que o Google lança e o que os outros mudam",
+      category: "Guia de modelos",
+      excerpt:
+        "O Google não publica um Gemma 4 sem censura. Como versões abliterated, heretic e fine-tune diferem dos pesos originais, como conferir um download e quais versões rodam aqui.",
+      readTime: "7 min de leitura",
+    },
+    lustifyV8ImageGuide: {
+      title: "Lustify v8: o que é e como tirar bom proveito",
+      category: "Guia de modelos",
+      excerpt:
+        "O modelo de imagem SDXL sem censura do Venice.ai, explicado: quais controles chegam a ele, um fluxo para retratos sem nada explícito, o preço real por imagem e quando Chroma ou um modelo de edição serve melhor.",
+      readTime: "7 min de leitura",
+    },
+    wanVideoModelGuide: {
+      title: "Wan 3.0: do storyboard ao vídeo",
+      category: "Guia de modelos",
+      excerpt:
+        "O Wan 3.0 da Alibaba com um saldo só: cada entrada da nossa rota, um storyboard seguro de três planos virando clipes, o custo por segundo e por clipe, e por que a pergunta sobre censura depende do provedor.",
+      readTime: "8 min de leitura",
+    },
+    seedanceVsWan: {
+      title: "Seedance 2.5 vs Wan 3.0: qual usar no seu plano",
+      category: "Comparação de modelos",
+      excerpt:
+        "Seedance 2.5, Seedance 2.5 Flash e Wan 3.0 lado a lado: os mesmos quatro trabalhos com preço em cada um, duração, resolução, controle de frames, regras dos provedores e indicações calculadas para artistas.",
+      readTime: "8 min de leitura",
+    },
+    uncensoredModelsInOllama: {
+      title: "Modelos sem censura no Ollama: a tag que cabe na sua máquina",
+      category: "Guia local",
+      excerpt:
+        "Onde ficam os modelos sem censura no Ollama, como ler o tamanho das tags antes do pull e uma instalação local completa só com comandos da documentação oficial.",
+      readTime: "9 min de leitura",
+    },
+    abliteratedModelGgufGuide: {
+      title:
+        "Modelos abliterated em GGUF: escolha a quantização, confira o model card",
+      category: "Guia local",
+      excerpt:
+        "Calcule o tamanho de um arquivo GGUF a partir dos parâmetros e dos bits por peso, escolha uma quantização que caiba na sua memória e confira o model card antes de baixar 20 GB.",
+      readTime: "9 min de leitura",
+    },
+    glmFlashHereticGuide: {
+      title: "GLM 4.7 Flash Heretic online: qual checkpoint você recebe",
+      category: "Guia de modelos",
+      excerpt:
+        "Os pesos exatos por trás do nome, o que o model card documenta e o que não documenta, como a versão hospedada difere de um GGUF local e o formato de chat com um exemplo simples.",
+      readTime: "8 min de leitura",
+    },
+    janitorAiVsSillyTavern: {
+      title: "Janitor AI vs SillyTavern: pagar aluguel ou ter casa própria",
+      category: "Comparação",
+      excerpt:
+        "Chat de personagens hospedado contra um frontend grátis que você roda com sua própria API de modelo. Instalação, custo real por resposta, exportação, privacidade e uso no celular, segundo as páginas oficiais dos dois.",
+      readTime: "8 min de leitura",
+    },
+    chubAiVsCharacterAi: {
+      title:
+        "Chub AI vs Character.AI: onde seus personagens podem ir embora com você",
+      category: "Comparação",
+      excerpt:
+        "Campos abertos do card Tavern e NSFW no Chub, regras rígidas e nenhuma exportação de card no Character.AI. Formatos, publicação, privacidade e um passo a passo para tirar um personagem de lá.",
+      readTime: "8 min de leitura",
+    },
+    veniceVsNanoGpt: {
+      title: "Venice vs NanoGPT: em qual pagar por token",
+      category: "Comparação",
+      excerpt:
+        "Planos, pagamentos, modos de privacidade e API lado a lado, mais o preço do GLM 5.3 Flash Uncensored nas APIs públicas de modelos dos dois, conferido em 3 de dezembro de 2026.",
+      readTime: "8 min de leitura",
+    },
+    deepseekUncensoredApiQuickstart: {
+      title:
+        "API do DeepSeek sem censura: sua primeira requisição em cinco minutos",
+      category: "Guia para devs",
+      excerpt:
+        "Os IDs de modelo exatos do DeepSeek V4.1 Flash sem censura, uma requisição curl e Python que funciona, como a cobrança funciona e os códigos de erro que travam as primeiras chamadas, cada um com a correção.",
+      readTime: "8 min de leitura",
+    },
+    aiFanfictionWritingWorkflow: {
+      title: "Fanfic com IA que respeita o cânone: bíblia, checagem, revisão",
+      category: "Guia de escrita",
+      excerpt:
+        "Um fluxo de quatro passos para fanfics longas com uma IA de escrita sem censura: uma bíblia da história que o modelo lê a cada turno, uma cena por pedido, checagem de continuidade e revisão. Prompts incluídos.",
+      readTime: "9 min de leitura",
+    },
+    grokVideoAlternatives: {
+      title:
+        "Alternativas ao Grok Imagine para vídeo: qual modelo dá qual controle",
+      category: "Guia de mídia",
+      excerpt:
+        "O que o vídeo do Grok Imagine faz na xAI, o que ele faz aqui e quais outros modelos de vídeo oferecem primeiro e último frame, tomadas longas, referências ou edição. E a resposta honesta sobre o Wan 3.0 sem censura.",
+      readTime: "9 min de leitura",
+    },
     paymentCensorship: {
       title:
         "Não precisaram de lei. Bastou bloquear nossos pagamentos com cartão.",

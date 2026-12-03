@@ -4,18 +4,8 @@ import { useProviderAvailability } from "next-vibe/agent/env-availability-store"
 import { getAvailableChatModelCount } from "next-vibe/agent/models/all-models";
 import { useUncensoredConsent } from "next-vibe/agent/models/uncensored-consent/hooks";
 import { UserRole } from "next-vibe/identity/roles/enum";
+import { isCliPlatform } from "next-vibe/platforms/platforms";
 import { Alert, AlertDescription } from "next-vibe/ui/components/alert";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "next-vibe/ui/components/alert-dialog";
 import { Button } from "next-vibe/ui/components/button";
 import { Checkbox } from "next-vibe/ui/components/checkbox";
 import { Div } from "next-vibe/ui/components/div";
@@ -44,9 +34,12 @@ import { copyToClipboard } from "next-vibe/ui/lib/clipboard";
 import { AdminRecordContext } from "next-vibe/unified-ui/_shared/admin-record-context";
 import {
   useWidgetContext,
+  useWidgetForm,
+  useWidgetResponseOnly,
   useWidgetLocale,
   useWidgetLogger,
   useWidgetNavigation,
+  useWidgetPlatform,
   useWidgetResponse,
   useWidgetTranslation,
   useWidgetUser,
@@ -55,6 +48,7 @@ import {
 import { apiClient } from "next-vibe/unified-ui/hooks/store";
 import type { JSX } from "react";
 import { useContext, useState } from "react";
+import { z } from "zod";
 
 import {
   formatCreditAmount,
@@ -63,6 +57,7 @@ import {
 
 import revokeEndpoints from "./[id]/definition";
 import { API_UNLOCK_PATH, getApiAccessPrices } from "./access";
+import { ApiKeyCreationAction, ApiKeyRevocationAction } from "./action-widget";
 import {
   API_KEY_PLACEHOLDER,
   buildCodingToolSnippets,
@@ -77,6 +72,8 @@ import {
   API_KEY_SPEND_LIMIT_MIN,
 } from "./constants";
 import apiKeysEndpoints from "./definition";
+import type reviewDefinitions from "./review/definition";
+import { scopedTranslation as actionTranslation } from "next-vibe/unified-ui/templates/action/i18n";
 
 const COPIED_RESET_MS = 2000;
 
@@ -433,70 +430,12 @@ export function ApiKeysContainer(): JSX.Element {
   const { endpointMutations } = useWidgetContext();
   const t = useWidgetTranslation<typeof apiKeysEndpoints.GET>();
   const locale = useWidgetLocale();
-  const user = useWidgetUser();
   const logger = useWidgetLogger();
-  const [name, setName] = useState("");
-  const [capDraft, setCapDraft] = useState("");
-  const [creating, setCreating] = useState(false);
-  const [revoking, setRevoking] = useState<string | null>(null);
+  const [selectedKeyId, setSelectedKeyId] = useState<string>();
   const [error, setError] = useState<string | null>(null);
-  const [newKey, setNewKey] = useState<{ id: string; text: string } | null>(
-    null,
-  );
-
-  const handleCreate = (): void => {
-    const trimmed = name.trim();
-    const cap = parseCapInput(capDraft);
-    if (!trimmed || !data?.isPaid || cap === undefined) {
-      return;
-    }
-    setCreating(true);
-    setError(null);
-    void (async (): Promise<void> => {
-      const result = await apiClient.mutate(
-        apiKeysEndpoints.POST,
-        logger,
-        user,
-        cap === null
-          ? { name: trimmed }
-          : { name: trimmed, monthlySpendLimit: cap },
-        undefined,
-        locale,
-      );
-      setCreating(false);
-      if (!result.success) {
-        setError(result.message ?? t("widget.createFailed"));
-        return;
-      }
-      setNewKey({ id: result.data.id, text: result.data.key });
-      setName("");
-      setCapDraft("");
-      endpointMutations?.read?.refetch?.();
-    })();
-  };
-
-  const handleRevoke = (id: string): void => {
-    setRevoking(id);
-    setError(null);
-    void (async (): Promise<void> => {
-      const result = await apiClient.mutate(
-        revokeEndpoints.DELETE,
-        logger,
-        user,
-        undefined,
-        { id },
-        locale,
-      );
-      setRevoking(null);
-      if (!result.success) {
-        setError(result.message ?? t("widget.revokeFailed"));
-        return;
-      }
-      if (admin && newKey?.id === id) {
-        setNewKey(null);
-      }
-      endpointMutations?.read?.refetch?.();
-    })();
+  const refreshList = (): void => {
+    void endpointMutations?.read?.refetch?.();
+    void apiClient.refetchEndpoint(apiKeysEndpoints.GET, logger);
   };
 
   if (response?.success === false) {
@@ -533,7 +472,7 @@ export function ApiKeysContainer(): JSX.Element {
     ? undefined
     : buildCodingToolSnippets({
         baseUrl: data.baseUrl,
-        apiKey: newKey?.text ?? null,
+        apiKey: null,
       });
 
   return (
@@ -592,96 +531,21 @@ export function ApiKeysContainer(): JSX.Element {
         </Div>
       )}
 
-      <Div className="flex flex-col gap-2 rounded-xl border bg-card p-4 shadow-sm">
-        <Span className="text-sm font-semibold">{t("widget.nameLabel")}</Span>
-        <Div className="flex flex-col gap-2 sm:flex-row">
-          <Input
-            name="apiKeyName"
-            value={name}
-            onChange={(e): void => setName(e.target.value)}
-            onKeyDown={(e): void => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                handleCreate();
-              }
-            }}
-            placeholder={t("widget.namePlaceholder")}
-            aria-label={t("widget.nameLabel")}
-            disabled={creating || !data.isPaid}
-            className="h-10 flex-1"
-          />
-        </Div>
-        <Div className="flex flex-col gap-1.5 sm:flex-row sm:items-center">
-          <Label
-            htmlFor="api-key-create-cap"
-            className="text-xs font-medium text-muted-foreground sm:w-44"
-          >
-            {t("widget.createLimitLabel")}
-          </Label>
-          <Input
-            id="api-key-create-cap"
-            name="apiKeyMonthlySpendLimit"
-            keyboardType="decimal-pad"
-            value={capDraft}
-            onChange={(e): void => setCapDraft(e.target.value)}
-            onKeyDown={(e): void => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                handleCreate();
-              }
-            }}
-            placeholder={t("widget.limitPlaceholder")}
-            aria-invalid={parseCapInput(capDraft) === undefined}
-            disabled={creating || !data.isPaid}
-            className="h-10 sm:w-40"
-          />
-          <Button
-            type="button"
-            className="h-10 shrink-0 sm:ml-auto"
-            disabled={
-              creating ||
-              !data.isPaid ||
-              name.trim().length === 0 ||
-              parseCapInput(capDraft) === undefined
-            }
-            onClick={handleCreate}
-          >
-            {creating ? t("widget.creating") : t("widget.create")}
-          </Button>
-        </Div>
-        {data.isPaid ? undefined : (
-          <P className="m-0 text-xs text-muted-foreground">
-            {t("widget.createInactiveHint")}
-          </P>
+      <Div className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm">
+        <ApiKeyCreationAction canReview={data.isPaid} onChanged={refreshList} />
+        {!data.isPaid && (
+          <P className="m-0 text-xs text-muted-foreground">{t("widget.createInactiveHint")}</P>
         )}
         {!admin && <ApiKeysConsent onError={setError} />}
       </Div>
 
-      {newKey ? (
-        <Div className="flex flex-col gap-2 rounded-xl border border-primary/40 bg-primary/5 p-4">
-          <Span className="text-sm font-semibold">
-            {t("widget.newKeyTitle")}
-          </Span>
-          <P className="m-0 text-xs text-muted-foreground">
-            {t("widget.newKeyHint")}
-          </P>
-          <CopyBlock
-            text={newKey.text}
-            copyLabel={t("widget.copy")}
-            copiedLabel={t("widget.copied")}
-          />
-          <Button
-            type="button"
-            variant="outline"
-            className="h-10 self-start"
-            onClick={(): void => {
-              setNewKey(null);
-            }}
-          >
-            {t("widget.dismiss")}
-          </Button>
-        </Div>
-      ) : undefined}
+      {selectedKeyId && (
+        <ApiKeyRevocationAction
+          id={selectedKeyId}
+          onChanged={refreshList}
+          onClose={() => setSelectedKeyId(undefined)}
+        />
+      )}
 
       <Span className="px-1 text-sm font-semibold">
         {t("widget.keysTitle")}
@@ -726,58 +590,16 @@ export function ApiKeysContainer(): JSX.Element {
                   onError={setError}
                 />
               </Div>
-              {admin ? (
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={revoking !== null}
-                      className="h-10 shrink-0 border-destructive/40 text-destructive"
-                      aria-label={t("widget.revokeNamed", { name: k.name })}
-                    >
-                      {revoking === k.id
-                        ? t("widget.revoking")
-                        : t("widget.revoke")}
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>
-                        {t("widget.revokeNamed", { name: k.name })}
-                      </AlertDialogTitle>
-                      <AlertDialogDescription>
-                        {t("widget.revokeConfirm")}
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>
-                        {t("widget.cancel")}
-                      </AlertDialogCancel>
-                      <AlertDialogAction asChild>
-                        <Button
-                          type="button"
-                          variant="destructive"
-                          onClick={() => handleRevoke(k.id)}
-                        >
-                          {t("widget.revoke")}
-                        </Button>
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              ) : (
-                <Button
-                  variant="outline"
-                  disabled={revoking === k.id}
-                  className="h-10 shrink-0 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
-                  onClick={(): void => handleRevoke(k.id)}
-                >
-                  {revoking === k.id
-                    ? t("widget.revoking")
-                    : t("widget.revoke")}
-                </Button>
-              )}
+              <Button
+                type="button"
+                variant="outline"
+                disabled={selectedKeyId !== undefined}
+                className="h-11 shrink-0 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                aria-label={t("widget.revokeNamed", { name: k.name })}
+                onClick={() => setSelectedKeyId(k.id)}
+              >
+                {t("widget.revoke")}
+              </Button>
             </Div>
           ))}
         </Div>
@@ -897,6 +719,82 @@ export function ApiKeysContainer(): JSX.Element {
         >
           {t("widget.docsLink")}
         </Link>
+      )}
+    </WidgetShell>
+  );
+}
+
+export function ApiKeyCreateWidget(): JSX.Element | null {
+  const logger = useWidgetLogger();
+  const responseOnly = useWidgetResponseOnly();
+  const platform = useWidgetPlatform();
+  const value = useWidgetValue<typeof apiKeysEndpoints.POST>();
+  const t = useWidgetTranslation<typeof apiKeysEndpoints.POST>();
+  if (responseOnly) {
+    return value?.id ? (
+      <WidgetShell>
+        <Alert variant="success">{t("create.success.title")}</Alert>
+        <Span>{value.id}</Span>
+        {isCliPlatform(platform) && value.key && (
+          <Div className="flex flex-col gap-1">
+            <Span>{t("create.response.key")}</Span>
+            <Span className="break-all font-mono">{value.key}</Span>
+          </Div>
+        )}
+      </WidgetShell>
+    ) : null;
+  }
+  return (
+    <WidgetShell layout="page">
+      <WidgetHeader title={t("create.title")} />
+      <ApiKeyCreationAction onChanged={() => void apiClient.refetchEndpoint(apiKeysEndpoints.GET, logger)} />
+    </WidgetShell>
+  );
+}
+
+export function ApiKeyRevokeWidget(): JSX.Element | null {
+  const logger = useWidgetLogger();
+  const form = useWidgetForm<typeof revokeEndpoints.DELETE>();
+  const responseOnly = useWidgetResponseOnly();
+  const value = useWidgetValue<typeof revokeEndpoints.DELETE>();
+  const t = useWidgetTranslation<typeof revokeEndpoints.DELETE>();
+  const selected = z.uuid().safeParse(form?.watch("id"));
+  if (responseOnly) {
+    return value?.message ? <Alert variant="success">{value.message}</Alert> : null;
+  }
+  return (
+    <WidgetShell layout="page">
+      <WidgetHeader title={t("revoke.title")} />
+      {selected.success && (
+        <ApiKeyRevocationAction
+          id={selected.data}
+          onChanged={() => void apiClient.refetchEndpoint(apiKeysEndpoints.GET, logger)}
+        />
+      )}
+    </WidgetShell>
+  );
+}
+
+export function ApiKeyReviewWidget(): JSX.Element | null {
+  const locale = useWidgetLocale();
+  const value = useWidgetValue<typeof reviewDefinitions.GET>();
+  const { t } = actionTranslation.scopedT(locale);
+  if (!value) {
+    return null;
+  }
+  const { outcome } = value.evaluation;
+  return (
+    <WidgetShell>
+      {value.key && <Span className="font-medium">{t("keyTarget", {
+        name: value.key.name,
+        prefix: value.key.keyPrefix,
+      })}</Span>}
+      {outcome.status === "ineligible" && <Alert variant="destructive">{t("unavailable")}</Alert>}
+      {outcome.status === "consumed" && (
+        <Div className="flex flex-wrap gap-2">
+          <Span>{t("reference")}</Span>
+          <Span>{outcome.result.receipt.id}</Span>
+        </Div>
       )}
     </WidgetShell>
   );

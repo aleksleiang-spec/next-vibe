@@ -51,6 +51,10 @@ export const translations = {
     },
   },
   widget: {
+    answer: "Active subscriptions: {{active}} of {{total}}.",
+    platformScope: "Current subscriptions across the platform",
+    selfScope: "Current subscriptions on your account",
+    loading: "Loading subscriptions",
     renewalDiagnostics: "Renewals and payment failures",
     actions: "Quick Actions",
     mySubscription: "My Subscription",

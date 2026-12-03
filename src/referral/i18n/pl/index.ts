@@ -344,6 +344,36 @@ export const translations: typeof enTranslations = {
   // Admin payout management
   admin: {
     payouts: {
+      manual: {
+        title: "Zarejestruj ręczną wypłatę prowizji",
+        submit: "Zarejestruj wypłatę",
+        description:
+          "Dodaj wypłatę, która już trafiła do osoby polecającej. Kwota pomniejszy jej dostępne saldo prowizji.",
+        userId: "ID osoby polecającej",
+        amountCents: "Kwota w centach USD",
+        currency: "Metoda wypłaty",
+        reference: "Zewnętrzne oznaczenie płatności",
+        referenceHelp:
+          "Podaj identyfikator transakcji. Jeśli ponownie używasz tego samego adresu portfela, dopisz unikalny identyfikator płatności.",
+        paidOn: "Data wypłaty",
+        paidOnHelp:
+          "Wpisz datę w formacie RRRR-MM-DD. Puste pole oznacza dziś.",
+        note: "Notatka wewnętrzna",
+        allowBelowMinimum: "Zezwól na wypłatę poniżej minimum",
+        sendEmail: "Wyślij e-mail do osoby polecającej",
+        payoutId: "ID wypłaty",
+        recorded: "Wypłata zarejestrowana.",
+        alreadyRecorded: "Ta wypłata już figuruje w historii.",
+        minimum:
+          "Aby zapisać wypłatę poniżej {{minimum}}, włącz wyjątek od limitu.",
+        futureDate: "Data wypłaty nie może przypadać w przyszłości.",
+        referenceConflict:
+          "Pod tym oznaczeniem zapisano już wypłatę z inną kwotą lub datą.",
+        userNotFound: "Nie ma konta o takim ID.",
+        emailTitle: "Twoja prowizja za polecenia została wypłacona",
+        emailBody:
+          "Zapisaliśmy wypłatę {{amount}} za pomocą {{method}}. Szczegóły znajdziesz w historii wypłat.",
+      },
       get: {
         title: "Żądania wypłat",
         titleShort: "Wypłaty",
@@ -676,6 +706,7 @@ export const translations: typeof enTranslations = {
       canceled: "Anulowane",
     },
     payoutCurrency: {
+      paypal: "PayPal",
       usdc: "USDC",
       btc: "Bitcoin",
       credits: "Kredyty",

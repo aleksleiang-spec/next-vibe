@@ -159,6 +159,7 @@ describe("deploy-gate pure helpers", () => {
 
   it("clears parent-process root and mode overrides in child env", () => {
     const env = buildGateChildEnv({
+      NODE_ENV: "test",
       PATH: "/usr/bin",
       HOME: "/home/max",
       PROJECT_ROOT: "/repo",
@@ -181,7 +182,8 @@ describe("evaluateVibeCheckResult", () => {
       evaluateVibeCheckResult({
         exitCode: 0,
         signal: null,
-        output: "✓ Oxlint 0 issues 1.2s\n✓ TypeScript 0 issues 4.3s\n✓ No issues found\n",
+        output:
+          "✓ Oxlint 0 issues 1.2s\n✓ TypeScript 0 issues 4.3s\n✓ No issues found\n",
       }),
     ).toEqual({ ok: true });
   });
@@ -191,7 +193,8 @@ describe("evaluateVibeCheckResult", () => {
       evaluateVibeCheckResult({
         exitCode: 0,
         signal: null,
-        output: "✓ Oxlint 2 issues 1.2s\n✓ TypeScript 0 issues 4.3s\nSummary\nFiles: 1\nIssues: 2\n",
+        output:
+          "✓ Oxlint 2 issues 1.2s\n✓ TypeScript 0 issues 4.3s\nSummary\nFiles: 1\nIssues: 2\n",
       }),
     ).toEqual({ ok: true });
   });
@@ -356,9 +359,9 @@ describe("runDeployGate orchestration", () => {
       });
     }
     expect(calls).toHaveLength(0);
-    expect(warnings.some((line) => line.includes("urgent rollback hotfix"))).toBe(
-      true,
-    );
+    expect(
+      warnings.some((line) => line.includes("urgent rollback hotfix")),
+    ).toBe(true);
     expect(written.has(checkedMarkerPath(buildRoot, TEST_SHA))).toBe(false);
   });
 
@@ -411,7 +414,8 @@ describe("runDeployGate orchestration", () => {
           return {
             exitCode: 0,
             signal: null,
-            output: "✓ Oxlint 0 issues\n✓ TypeScript 0 issues\n✓ No issues found\n",
+            output:
+              "✓ Oxlint 0 issues\n✓ TypeScript 0 issues\n✓ No issues found\n",
           };
         }
         return { exitCode: 0, signal: null, output: "" };
@@ -446,13 +450,18 @@ describe("runDeployGate orchestration", () => {
       calls.some((call) => call.command === "bun" && call.args[1] === "gen"),
     ).toBe(true);
     expect(
-      calls.some((call) => call.command === "bun" && call.args[1] === "check"),
+      calls.some(
+        (call) =>
+          call.command === "bun" &&
+          call.args[1] === "check" &&
+          call.args.includes("--full"),
+      ),
     ).toBe(true);
     expect(written.has(checkedMarkerPath(buildRoot, TEST_SHA))).toBe(true);
     // Gate artifacts and dirty marker were parked (never left in contextDir).
-    expect(renames.some((r) => r.oldPath === join(contextDir, "node_modules"))).toBe(
-      true,
-    );
+    expect(
+      renames.some((r) => r.oldPath === join(contextDir, "node_modules")),
+    ).toBe(true);
     expect(renames.some((r) => r.oldPath === join(contextDir, ".git"))).toBe(
       true,
     );
@@ -460,7 +469,9 @@ describe("runDeployGate orchestration", () => {
       true,
     );
     expect(
-      renames.some((r) => r.oldPath === gateDirtyMarkerPath(buildRoot, TEST_SHA)),
+      renames.some(
+        (r) => r.oldPath === gateDirtyMarkerPath(buildRoot, TEST_SHA),
+      ),
     ).toBe(true);
   });
 
@@ -583,7 +594,10 @@ describe("runDeployGate orchestration", () => {
       recursive: true,
     });
     mkdirSync(join(fakeExportDir, "src", "generated"), { recursive: true });
-    writeFileSync(join(fakeExportDir, ".gitignore"), "node_modules\n/.tmp\n/.env\n");
+    writeFileSync(
+      join(fakeExportDir, ".gitignore"),
+      "node_modules\n/.tmp\n/.env\n",
+    );
     writeFileSync(join(fakeExportDir, ".env.example"), "FOO=bar\n");
     writeFileSync(fakeRuntime, "// stub runtime\n");
     writeFileSync(generatedFile, "export const v = 1;\n");
@@ -632,14 +646,16 @@ describe("runDeployGate orchestration", () => {
     expect(staleResult.success).toBe(false);
     // Export dir was restored to exact original content with no gate leftovers.
     expect(readFileSync(generatedFile, "utf-8")).toBe("export const v = 1;\n");
-    expect(existsSync(join(fakeExportDir, "src", "generated", "extra.ts"))).toBe(
-      false,
-    );
+    expect(
+      existsSync(join(fakeExportDir, "src", "generated", "extra.ts")),
+    ).toBe(false);
     expect(existsSync(join(fakeExportDir, ".git"))).toBe(false);
     expect(existsSync(join(fakeExportDir, ".env"))).toBe(false);
     expect(existsSync(join(fakeExportDir, ".tmp"))).toBe(false);
     expect(() => lstatSync(join(fakeExportDir, "node_modules"))).toThrow();
-    expect(existsSync(gateDirtyMarkerPath(fakeBuildRoot, TEST_SHA))).toBe(false);
+    expect(existsSync(gateDirtyMarkerPath(fakeBuildRoot, TEST_SHA))).toBe(
+      false,
+    );
     expect(existsSync(checkedMarkerPath(fakeBuildRoot, TEST_SHA))).toBe(false);
   });
 });

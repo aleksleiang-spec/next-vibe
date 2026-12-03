@@ -94,6 +94,9 @@ export const translations: typeof enTranslations = {
     placeholder: "Masukkan ID faktur",
   },
   widget: {
+    recordDue: "Sisa tagihan sebesar {{amount}}.",
+    recordTotal: "Total faktur sebesar {{amount}}.",
+    recordTimeline: "Riwayat faktur",
     sourceQuote: "Penawaran harga asal",
     openSourceQuote: "Buka penawaran harga asal",
     draftReference: "Draf faktur #{{number}}",

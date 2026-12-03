@@ -350,6 +350,36 @@ export const translations: typeof enTranslations = {
   // Admin payout management
   admin: {
     payouts: {
+      manual: {
+        title: "Registra un pagamento manuale delle commissioni",
+        submit: "Registra pagamento",
+        description:
+          "Registra un pagamento già effettuato. L’importo viene scalato dalle commissioni disponibili di chi ha fatto l’invito.",
+        userId: "ID dell’utente che ha fatto l’invito",
+        amountCents: "Importo in centesimi di USD",
+        currency: "Metodo di pagamento",
+        reference: "Riferimento esterno",
+        referenceHelp:
+          "Inserisci l’ID della transazione. Se riusi lo stesso indirizzo del portafoglio, aggiungi un identificativo univoco del pagamento.",
+        paidOn: "Data del pagamento",
+        paidOnHelp:
+          "Usa il formato AAAA-MM-GG. Lascia vuoto per usare la data di oggi.",
+        note: "Nota interna",
+        allowBelowMinimum: "Consenti un pagamento sotto la soglia minima",
+        sendEmail: "Invia un’email al destinatario",
+        payoutId: "ID del pagamento",
+        recorded: "Pagamento registrato.",
+        alreadyRecorded: "Questo pagamento risulta già registrato.",
+        minimum:
+          "Attiva la deroga per registrare un pagamento sotto {{minimum}}.",
+        futureDate: "La data del pagamento non può essere futura.",
+        referenceConflict:
+          "Questo riferimento è già associato a un pagamento con un’altra data o un altro importo.",
+        userNotFound: "Nessun account corrisponde a questo ID.",
+        emailTitle: "Il pagamento delle tue commissioni è stato completato",
+        emailBody:
+          "Abbiamo registrato un pagamento di {{amount}} tramite {{method}}. Lo trovi nello storico dei pagamenti.",
+      },
       get: {
         title: "Richieste di pagamento",
         titleShort: "Richieste di pagamento",
@@ -685,6 +715,7 @@ export const translations: typeof enTranslations = {
       canceled: "Annullamento",
     },
     payoutCurrency: {
+      paypal: "PayPal",
       usdc: "USDC",
       btc: "Bitcoin",
       credits: "Crediti",

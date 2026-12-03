@@ -161,6 +161,8 @@ function generateContent(
     .map((c) => {
       const { key, label, group, icon, order, defaultEntry, subcategories } =
         c.def;
+      const { job, space } = c.def;
+      const spacePart = space ? `\n    space: ${JSON.stringify(space)},` : "";
 
       const labelRecord = typeof label === "object" ? label : {};
       const labelsJson = jsonToTs(labelRecord, 2, "    labels: ".length);
@@ -234,7 +236,7 @@ function generateContent(
         : "";
       const placement = serializeAdminPlacement(c.def, 2);
 
-      return `  {\n    key: "${key}",\n    label: "${labelFallback}",\n    labels: ${labelsJson},\n    group: "${group}",\n    icon: "${icon}",\n    order: ${order ?? 99},${defaultEntryPart}${searchPart}${overviewPart}${landing}${descriptions}${createActions}${navigation}${placement}${subcatBlock}\n  },`;
+      return `  {\n    key: "${key}",\n    job: ${JSON.stringify(job)},${spacePart}\n    label: "${labelFallback}",\n    labels: ${labelsJson},\n    group: "${group}",\n    icon: "${icon}",\n    order: ${order ?? 99},${defaultEntryPart}${searchPart}${overviewPart}${landing}${descriptions}${createActions}${navigation}${placement}${subcatBlock}\n  },`;
     })
     .join("\n");
 

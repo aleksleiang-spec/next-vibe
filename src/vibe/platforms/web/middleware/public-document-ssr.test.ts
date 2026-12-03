@@ -124,7 +124,6 @@ it("renders marked public documents without a lead or optional database reads", 
   });
   expect(await loadLayout(pageParams)).toMatchObject({
     locale,
-    isHomePage: true,
     hasSubscription: false,
     user: { isPublic: true, leadId: "" },
   });

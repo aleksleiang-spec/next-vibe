@@ -378,6 +378,8 @@ export interface WsConnectionData {
   lastPingBackpressured?: boolean;
   lastPingWrite?: "sent" | "queued" | "dropped";
   lastPongAt?: number;
+  /** Set when this process asks Bun to close an idle socket. */
+  heartbeatCloseRequestedAt?: number;
   /**
    * Set only for reverse-ws connector sockets (local → cloud outbound WS).
    * Identifies which remoteConnections row opened this socket so the server

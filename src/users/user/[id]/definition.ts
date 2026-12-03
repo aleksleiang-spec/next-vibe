@@ -54,6 +54,12 @@ const { GET } = createEndpoint({
   method: Methods.GET,
   path: ["users", "user", "[id]"],
   aliases: [USER_VIEW_ALIAS] as const,
+  ui: {
+    kind: "record",
+    recordOf: "customer",
+    scope: "platform",
+    answer: { steady: "id.widget.recordAnswer" },
+  },
   title: "id.get.title" as const,
   titleShort: "id.get.titleShort" as const,
   description: "id.get.description" as const,

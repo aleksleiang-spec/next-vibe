@@ -16,6 +16,8 @@ import { humanCategoryName } from "./admin-catalog-model";
 import definitions from "./definition";
 import { scopedTranslation } from "./i18n";
 import { localizedLabel } from "./localized-label";
+import { scopedTranslation as shellTranslation } from "./shell/i18n";
+import { toolsShellNavigation } from "./shell/test-helpers";
 
 const catalog = z.object({
   success: z.literal(true),
@@ -63,7 +65,7 @@ describe("authorized admin category landings", () => {
   ] as const) {
     for (const cohort of [0, 1]) {
       e2e.it(
-        `clicks permitted categories and returns home in ${language}, cohort ${cohort + 1}`,
+        `opens permitted legacy category URLs and returns to Today in ${language}, cohort ${cohort + 1}`,
         async (fixtures) => {
           const { page, baseUrl } = fixtures;
           const authorization = await authAtlas(
@@ -142,18 +144,19 @@ describe("authorized admin category landings", () => {
           ).map(({ key }) => key);
           await appendFile(
             proofPath,
-            JSON.stringify({
+            `${JSON.stringify({
               locale,
               width,
               theme,
               permitted: permitted.length,
               unavailable,
-            }) + "\n",
+            })  }\n`,
           );
 
-          for (const { name } of permitted.filter(
-            (_, index) => index % 2 === cohort,
-          )) {
+          for (const [index, { name }] of permitted.entries()) {
+            if (index % 2 !== cohort) {
+              continue;
+            }
             let retries = await waitForCatalogControl(
               page,
               homeFavorites,
@@ -170,29 +173,16 @@ describe("authorized admin category landings", () => {
             }
             await appendFile(
               proofPath,
-              JSON.stringify({ category: name, started: true }) + "\n",
+              `${JSON.stringify({ category: name, started: true })  }\n`,
             );
-            const sidebar = page
-              .locator("#platform-admin-navigation")
-              .filter({ visible: true });
-            if (!(await sidebar.isVisible())) {
-              await page
-                .getByRole("button", {
-                  name: t("catalog.openSidebar"),
-                  exact: true,
-                })
-                .click();
-            }
-            await sidebar
-              .getByRole("button", { name: label, exact: true })
-              .click();
-
-            await page.waitForURL(
-              (url) => url.searchParams.get("cat") === name,
-              {
-                timeout: 10_000,
-              },
+            await fixtures.goto(
+              `/tools?cat=${encodeURIComponent(name)}`,
+              locale,
             );
+            await page
+              .locator('#admin-tools-toolbar[data-admin-ready="true"]')
+              .waitFor();
+            expect(new URL(page.url()).searchParams.get("cat")).toBe(name);
             const heading = page.getByRole("heading", {
               level: 1,
               name: landing.heading ?? label,
@@ -261,9 +251,9 @@ describe("authorized admin category landings", () => {
               advanced.push(key);
             }
             await loading.waitFor({ state: "hidden", timeout: 40_000 });
-            await page
-              .locator("#admin-catalog")
-              .getByRole("button", { name: t("erp.home"), exact: true })
+            const { t: shellT } = shellTranslation.scopedT(locale);
+            await toolsShellNavigation(page, locale)
+              .getByRole("button", { name: shellT("today"), exact: true })
               .click();
             await page.waitForURL((url) => !url.searchParams.has("cat"), {
               timeout: 10_000,
@@ -272,14 +262,14 @@ describe("authorized admin category landings", () => {
             retries += await waitForCatalogControl(page, homeFavorites, retry);
             await appendFile(
               proofPath,
-              JSON.stringify({
+              `${JSON.stringify({
                 category: name,
                 heading: label,
                 destinations: reportedDestinations.length,
                 advanced,
                 retries,
                 returnedHome: true,
-              }) + "\n",
+              })  }\n`,
             );
           }
         },

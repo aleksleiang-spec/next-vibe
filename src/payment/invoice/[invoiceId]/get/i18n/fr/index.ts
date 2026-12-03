@@ -94,6 +94,9 @@ export const translations: typeof enTranslations = {
     placeholder: "Saisir l'ID de facture",
   },
   widget: {
+    recordDue: "Il reste {{amount}} à régler.",
+    recordTotal: "Le total de la facture s’élève à {{amount}}.",
+    recordTimeline: "Historique de la facture",
     sourceQuote: "Devis d’origine",
     openSourceQuote: "Ouvrir le devis d’origine",
     draftReference: "Brouillon de facture n° {{number}}",

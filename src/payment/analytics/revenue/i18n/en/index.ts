@@ -90,6 +90,7 @@ export const translations = {
     },
   },
   widget: {
+    answer: "Net collections for this period were {{amount}}.",
     loadingReport: "Loading operating revenue…",
     operatingTitle: "Payment collections",
     currencyBasis: "Amounts are approximate USD. Dates use UTC.",

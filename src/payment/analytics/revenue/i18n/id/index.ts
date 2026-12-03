@@ -92,6 +92,7 @@ export const translations: typeof enTranslations = {
     },
   },
   widget: {
+    answer: "Dana bersih yang diterima pada periode ini sebesar {{amount}}.",
     loadingReport: "Memuat pendapatan operasional…",
     operatingTitle: "Penerimaan pembayaran",
     currencyBasis:

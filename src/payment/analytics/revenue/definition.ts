@@ -92,6 +92,11 @@ const { GET } = createEndpoint({
   tags: ["get.tags.revenue" as const, "get.tags.mrr" as const],
   allowedRoles: [UserRole.ADMIN] as const,
   defaultWebPinned: [UserRole.ADMIN] as const,
+  ui: {
+    kind: "dashboard",
+    scope: "platform",
+    answer: { steady: "widget.answer" },
+  },
   options: { formOptions: { autoSubmit: true, debounceMs: 0 } },
 
   fields: customWidgetObject({

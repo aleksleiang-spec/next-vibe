@@ -1,12 +1,160 @@
 import { pathSegmentsToToolName } from "../core/core-utils/path";
 import type { EndpointMeta } from "../core/definition/endpoints-meta";
 import type { CountryLanguage } from "../core/i18n/core/config";
+import type { JwtPayloadType } from "../identity/auth/types";
 import { getAdminToolRole } from "./admin-classification";
 import type {
   AdminGroup,
   CategoryDefinitionSerialized,
 } from "./category-types";
-import { localizedLabel } from "./localized-label";
+import { catalogJobMeta, countCatalogJobs, isSelfCatalogActor } from "./jobs";
+import {
+  isLibraryEntry,
+  type LibraryCatalog,
+  type LibraryCatalogEntry,
+} from "./library/schema";
+import { categoryLabel, localizedLabel } from "./localized-label";
+import { getLegacyRecordPicker } from "./palette/record-targets";
+
+/** Project the visible, already authorized web tools into their job workspaces. */
+export function buildLibraryCatalog({
+  visibleTools,
+  categories,
+  user,
+  companyId,
+  locale,
+}: {
+  visibleTools: readonly EndpointMeta[];
+  categories: readonly CategoryDefinitionSerialized[];
+  user: JwtPayloadType;
+  companyId?: string;
+  locale: CountryLanguage;
+}): LibraryCatalog {
+  const registry = new Map(
+    categories.map((category) => [category.key, category]),
+  );
+  const direct = new Map<string, string>();
+  const placements = new Map<string, LibraryCatalogEntry>();
+  const priorities = new Map<string, number>();
+  for (const tool of visibleTools) {
+    const route = sidebarToolRoute(tool);
+    const category = registry.get(tool.category);
+    const legacy = getLegacyRecordPicker(route);
+    const scopedTool =
+      legacy && !tool.ui?.scope && tool.path.includes(`[${legacy.recordParam}]`)
+        ? { ...tool, ui: { ...tool.ui, scope: legacy.scope } }
+        : tool;
+    const meta = catalogJobMeta(
+      scopedTool,
+      category,
+      user,
+      companyId !== undefined,
+    );
+    if (!meta) {
+      continue;
+    }
+    const declaredDestinations = [
+      category?.defaultEntryAlias,
+      ...(category?.landing?.destinations ?? []),
+      ...(category?.landing?.actions ?? []),
+      ...(category?.createActions ?? []),
+    ];
+    const declaredIndex = declaredDestinations.findIndex(
+      (alias) =>
+        alias === tool.toolName ||
+        (alias !== undefined && tool.aliases.includes(alias)),
+    );
+    const fallbackPriority = tool.method === "GET" ? 100 : 200;
+    priorities.set(
+      route,
+      declaredIndex >= 0 ? declaredIndex : fallbackPriority,
+    );
+    if (
+      tool.method === "GET" &&
+      tool.path.every((part) => !part.startsWith("["))
+    ) {
+      for (const id of [route, tool.toolName, ...tool.aliases]) {
+        direct.set(id, route);
+      }
+    }
+    placements.set(route, {
+      route,
+      aliases: tool.aliases.length ? [...tool.aliases] : undefined,
+      title: tool.titleShort || tool.title,
+      description: tool.description,
+      categoryLabel: categoryLabel(tool.category, locale, category),
+      kind: meta.kind,
+      job: meta.job,
+      scope: meta.scope,
+      space: meta.space,
+      recordOf: meta.recordOf,
+    });
+  }
+
+  const entries = new Map<string, LibraryCatalogEntry>();
+  for (const tool of visibleTools) {
+    const route = sidebarToolRoute(tool);
+    const entry = placements.get(route);
+    if (!entry || entries.has(route)) {
+      continue;
+    }
+    const recordParams = tool.path.filter(
+      (part) => part.startsWith("[") && part !== "[companyId]",
+    );
+    if (recordParams.length === 0) {
+      entries.set(route, entry);
+      continue;
+    }
+    const [parameter] = recordParams;
+    if (
+      (entry.kind !== "record" && entry.kind !== "action") ||
+      recordParams.length !== 1 ||
+      !parameter ||
+      !/^\[[A-Za-z]\w*\]$/u.test(parameter)
+    ) {
+      continue;
+    }
+    const recordParam = parameter.slice(1, -1);
+    const legacy = getLegacyRecordPicker(route);
+    const declared = registry.get(tool.category)?.recordSearch;
+    const adapter =
+      legacy?.recordParam === recordParam && legacy.scope === entry.scope
+        ? { route: legacy.route, field: legacy.field }
+        : undefined;
+    const target =
+      adapter ??
+      (declared && entry.recordOf
+        ? { route: declared.alias, field: declared.field }
+        : undefined);
+    const pickerRoute = target && direct.get(target.route);
+    const picker = pickerRoute && placements.get(pickerRoute);
+    if (
+      target &&
+      picker &&
+      picker.scope === entry.scope &&
+      (adapter || picker.recordOf === entry.recordOf)
+    ) {
+      entries.set(route, {
+        ...entry,
+        picker: { route: picker.route, field: target.field, recordParam },
+      });
+    }
+  }
+  const catalogEntries = [...entries.values()].toSorted(
+    (left, right) =>
+      (priorities.get(left.route) ?? 0) - (priorities.get(right.route) ?? 0) ||
+      left.title.localeCompare(right.title, locale),
+  );
+  const counts = countCatalogJobs(catalogEntries.filter(isLibraryEntry));
+  return {
+    companyId,
+    selfOnly: isSelfCatalogActor(user),
+    jobs: [...counts].flatMap(([id, count]) =>
+      count > 0 ? [{ id, count }] : [],
+    ),
+    entries: catalogEntries,
+  };
+}
 
 export function buildAdminCatalogDestinations(
   webCatalog: readonly EndpointMeta[],

@@ -94,6 +94,7 @@ export const translations: typeof enTranslations = {
     },
   },
   widget: {
+    answer: "Wpływy netto w tym okresie wyniosły {{amount}}.",
     loadingReport: "Wczytywanie raportu przychodów…",
     operatingTitle: "Wpływy z płatności",
     currencyBasis: "Kwoty w przybliżeniu w USD. Daty w UTC.",

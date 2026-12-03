@@ -156,6 +156,21 @@ export const translations: typeof enTranslations = {
         "Precisa de revisão. Só o documento de origem não comprova a liquidação em moeda nacional nem o tributo.",
     },
   },
+  openUncensoredReconciliation: {
+    window: "OpenUncensored em {{day}} (UTC). {{outcome}}",
+    balanceGap: "Falta uma leitura do saldo à meia-noite UTC.",
+    invalidBalance: "Não foi possível validar uma leitura do saldo à meia-noite UTC.",
+    credentialChanged: "A chave da API mudou entre as duas leituras do saldo.",
+    fundingUnresolved:
+      "As recargas e os ajustes do saldo ainda não foram confirmados para esse período.",
+    missingAttempts: "Os dados sobre o custo das tentativas estão ausentes ou incompletos.",
+    withinLimit:
+      "Foram debitados {{actual}} do saldo. As tentativas registradas custaram {{recorded}}. O desvio de {{drift}} está dentro da margem de 5%.",
+    drift:
+      "Foram debitados {{actual}} do saldo. As tentativas registradas custaram {{recorded}}. O desvio de {{drift}} ultrapassa 5% em valor absoluto.",
+    zeroSpend: "O saldo não teve débitos. O custo registrado das tentativas foi de {{recorded}}.",
+    readFailed: "Não foi possível consultar os dados para a conciliação.",
+  },
   spendAlert: {
     explained: "O razão contábil explica o pico de uso de {{provider}}.",
     unexplained: "Possível comprometimento da chave de {{provider}}.",

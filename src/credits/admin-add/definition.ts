@@ -11,6 +11,10 @@ import {
   Methods,
   WidgetType,
 } from "next-vibe/core/definition/enums";
+import {
+  uiActionEvaluationSchema,
+  uiActionResultSchema,
+} from "next-vibe/core/definition/ui-action-result";
 import { UserRole } from "next-vibe/identity/roles/enum";
 import { lazyWidget } from "next-vibe/unified-ui/_shared/lazy-widget";
 import { customWidgetObject } from "next-vibe/unified-ui/_shared/utils";
@@ -20,12 +24,14 @@ import {
   responseField,
   submitButton,
 } from "next-vibe/unified-ui/_shared/utils-i18n";
+import { actionReviewRequestSchema } from "next-vibe/unified-ui/templates/action/quote-schema";
 import { z } from "zod";
 
 import { SubscriptionPlan, SubscriptionStatus } from "@/subscription/enum";
 
 import { CreditGrantReason, CreditGrantReasonOptions } from "../enum";
 import { scopedTranslation } from "../i18n";
+import { grantEvaluationInputSchema } from "./action";
 
 const wholeCreditAmount = z.number().int().positive().max(9_999_999_999);
 
@@ -112,6 +118,17 @@ const { GET } = createEndpoint({
           .trim()
           .pipe(z.union([z.uuid(), z.email()])),
         includeInCacheKey: true,
+      }),
+      review: requestField(scopedTranslation, {
+        type: WidgetType.FORM_FIELD,
+        fieldType: FieldDataType.TEXT,
+        hidden: true,
+        schema: grantEvaluationInputSchema.optional(),
+      }),
+      evaluation: responseField(scopedTranslation, {
+        type: WidgetType.TEXT,
+        hidden: true,
+        schema: uiActionEvaluationSchema.optional(),
       }),
       id: responseField(scopedTranslation, {
         type: WidgetType.TEXT,
@@ -229,6 +246,14 @@ const { POST } = createEndpoint({
   // injection) and a forged tool confirmation replays any tool call. Admins
   // grant from the web UI, CLI or MCP, where a person issues the call.
   allowedRoles: [UserRole.ADMIN, UserRole.AI_TOOL_OFF] as const,
+  ui: {
+    kind: "action",
+    job: "help-customer",
+    scope: "platform",
+    recordOf: "customer",
+    preview: { title: "adminAdd.post.title" },
+    eligibility: { endpoint: { method: Methods.GET, path: ["credits", "admin-add"] } },
+  },
 
   options: {
     mutationOptions: {
@@ -276,6 +301,17 @@ const { POST } = createEndpoint({
         options: CreditGrantReasonOptions,
         columns: 12,
         schema: z.enum(CreditGrantReason),
+      }),
+      review: requestField(scopedTranslation, {
+        type: WidgetType.FORM_FIELD,
+        fieldType: FieldDataType.TEXT,
+        hidden: true,
+        schema: actionReviewRequestSchema.required().optional(),
+      }),
+      actionResult: responseField(scopedTranslation, {
+        type: WidgetType.TEXT,
+        hidden: true,
+        schema: uiActionResultSchema.optional(),
       }),
       recipientId: responseField(scopedTranslation, {
         type: WidgetType.TEXT,
@@ -342,6 +378,7 @@ const { POST } = createEndpoint({
   },
 });
 
+export type GrantRecipientGetRequestOutput = typeof GET.types.RequestOutput;
 export type GrantRecipientGetResponseOutput = typeof GET.types.ResponseOutput;
 export type AdminAddCreditsPostRequestOutput = typeof POST.types.RequestOutput;
 export type AdminAddCreditsPostResponseOutput =

@@ -354,7 +354,7 @@ export class ChatFavoritesRepository {
       // (the id form a stream can carry for a skill-variant favorite)
       favorite.slug === activeFavoriteId ||
         favorite.id === activeFavoriteId ||
-        (activeFavoriteId !== null &&
+        (typeof activeFavoriteId === "string" &&
           isSkillVariantId(activeFavoriteId) &&
           parseSkillId(activeFavoriteId).skillId === favorite.skillId &&
           (parseSkillId(activeFavoriteId).variantId ?? null) ===

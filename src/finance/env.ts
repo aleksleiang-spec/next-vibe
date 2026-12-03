@@ -113,6 +113,15 @@ export const {
     commented: true,
     sensitive: true,
   },
+  OPENUNCENSORED_FUNDING_EVIDENCE: {
+    schema: z.string().optional(),
+    example:
+      '{"from":"2026-12-01T00:00:00Z","to":"2026-12-03T00:00:00Z","adjustments":[{"id":"receipt-123","at":"2026-12-01T08:00:00Z","usd":10}]}',
+    comment:
+      "Confirmed OpenUncensored wallet adjustments for this account, with a complete UTC time range. Supply wallet amounts and posting times from account evidence, including refunds and credits. Use an empty adjustments array only when the evidence confirms zero movements. The API has no wallet funding history.",
+    commented: true,
+    sensitive: true,
+  },
   YEP_BALANCE_AS_OF: {
     schema: z.string().datetime().optional(),
     example: "2026-11-28T00:00:00Z",

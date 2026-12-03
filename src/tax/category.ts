@@ -12,6 +12,8 @@ import { TAX_RATE_LIST_ALIAS } from "./rate/list/constants";
 
 export const category: CategoryDefinition = {
   key: "tax",
+  job: "close-month",
+  space: "tax",
   label: {
     "en-US": "Tax",
     "en-GLOBAL": "Tax",

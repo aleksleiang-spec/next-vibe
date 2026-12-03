@@ -9,6 +9,8 @@ import { NOTIFICATIONS_LIST_ALIAS } from "./constants";
 
 export const category: CategoryDefinition = {
   key: "notifications",
+  job: "operations",
+  space: "notifications",
   label: {
     "en-US": "Notifications",
     "en-GLOBAL": "Notifications",

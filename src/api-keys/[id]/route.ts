@@ -21,7 +21,7 @@ export const { PATCH, DELETE, tools } = endpointsHandler({
   },
   [Methods.DELETE]: {
     email: undefined,
-    handler: ({ user, urlPathParams, logger, t }) =>
-      ApiKeysRepository.revoke(user, urlPathParams.id, logger, t),
+    handler: ({ data, user, urlPathParams, logger, t }) =>
+      ApiKeysRepository.revoke(user, urlPathParams.id, logger, t, data?.review),
   },
 });

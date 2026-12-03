@@ -144,7 +144,7 @@ One \`definition.ts\` serves web, CLI, MCP, native and AI. Labels and descriptio
 
 | Task | Command |
 | --- | --- |
-| Type check + lint | \`vibe check <paths>\` (or the \`check\` MCP tool). Never \`tsc\`/\`eslint\` directly |
+| Type check + lint | \`vibe check <touched files>\` (or the \`check\` MCP tool), once at the end. Never \`tsc\`/\`eslint\` directly |
 | Codegen (routes, MCP/CLI tool lists, skills, {{AGENT_DOCS_FILE}}) | \`vibe gen\` (\`--force\` ignores the input cache) |
 | Migration from schema change | \`vibe dgen\`, review the SQL, then it runs on next \`vibe dev\`/\`vibe start\` or \`vibe migrate\` |
 | Seeds | \`vibe seed\` (also automatic on \`vibe dev\` startup) |
@@ -173,6 +173,7 @@ Explore -> implement -> verify -> report. Keep going until blocked by something 
 - **Schema change:** edit schema -> \`vibe dgen\` -> review and improve the migration.
 - **Never \`rm\`.** \`mv\` to \`.tmp/todelete/<name>/<original>\`; delete your own temp copies with \`find ... -delete\`.
 - **Git:** none unless asked. Never \`stash\`, \`checkout\`, \`reset\`, \`revert\`, and never git worktrees: the tree is a long-lived branch with many uncommitted files from parallel agents, and a worktree branches from HEAD.
+- **Lead agents cap concurrent sub-agents at ~4.** More parallel agents (each with its own checks, tests and builds) exhaust RAM.
 - **Never \`git add -A\`** or add whole files when other agents have WIP in the tree. Stage explicit paths or hunks (see Autonomous Operations: result collection).
 - **Wait on PIDs, not patterns.** \`while pgrep -f "foo"\` matches its own shell and never ends; use \`kill -0 $PID\`, \`pgrep -f "[f]oo"\`, or the harness's background notifications. Stop your own waiters and test servers before you report.
 
@@ -180,7 +181,7 @@ Explore -> implement -> verify -> report. Keep going until blocked by something 
 
 Never say "should work": prove it. If something looks wrong while testing, fix it.
 
-1. **\`vibe check <paths>\` -> 0 errors**, including pre-existing ones in touched files unless told otherwise. It takes 30 s+: launch it in the background and keep working, read the result when you circle back. Never stack several checks.
+1. **\`vibe check <touched files>\` -> 0 errors**, including pre-existing ones in touched files unless told otherwise. Check ONLY the files you touched, ONCE at the end of your task, not between edits. A repo-wide check needs several GB of RAM and parallel agents running it crash the machine, so \`vibe check\` refuses a run without paths (or on the root or \`src\`) from a coding agent. The single full check is the deploy gate's (\`vibe check --full\`, orchestrator only). It takes 30 s+: launch it in the background and keep working, read the result when you circle back. Never stack several checks.
 2. **\`vibe gen\` -> 0 warnings.**
 3. **Tests:** run only the tests related to your change (touched files + direct tests). The full and long e2e suites run once before a deploy.
 4. **CLI:** \`vibe <alias> "<arg>"\`: fields render, layout intentional, data correct.

@@ -1,0 +1,2 @@
+ALTER TABLE "payout_requests" ADD COLUMN "external_reference" text;--> statement-breakpoint
+CREATE UNIQUE INDEX "payout_requests_external_reference_idx" ON "payout_requests" USING btree ("user_id","currency","external_reference") WHERE "payout_requests"."external_reference" is not null;

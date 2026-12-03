@@ -86,7 +86,7 @@ const { POST } = createEndpoint({
         fieldType: FieldDataType.TAGS,
         label: "Target Paths",
         description:
-          "File paths or directories to check (string or array). RECOMMENDED: Specify paths for the area you're working on (fast, focused). Leave empty to check ALL files (slow, use only for comprehensive audits). Examples: 'src/feature' or ['src/feature/file.tsx', 'src/feature/other.tsx']. Note: Glob patterns (e.g., '**/*.test.ts') are not supported yet.",
+          "File paths or directories to check (string or array). RECOMMENDED: Specify paths for the area you're working on (fast, focused). Leave empty to check ALL files (slow, several GB of RAM; coding agents are refused a repo-wide check unless full is set). Examples: 'src/feature' or ['src/feature/file.tsx', 'src/feature/other.tsx']. Note: Glob patterns (e.g., '**/*.test.ts') are not supported yet.",
         placeholder: "e.g., src or src/components/Button.tsx",
         columns: 8,
         options: [
@@ -154,6 +154,16 @@ const { POST } = createEndpoint({
         label: "Strict",
         description:
           "Report the strict rules for every path checked, ignoring the strictPaths whitelist in check.config.ts. Off by default: those rules only apply to trees that are already clean, so they stay quiet elsewhere. Enable to see what a path would have to fix before it can be added to the whitelist.",
+        columns: 4,
+        schema: z.boolean().optional(),
+      }),
+
+      full: requestField({
+        type: WidgetType.FORM_FIELD,
+        fieldType: FieldDataType.BOOLEAN,
+        label: "Full Repo Check",
+        description:
+          "Allow a repo-wide check (no paths, the project root or src) when called from a coding agent. Agents are refused a repo-wide check without it: check only the files you touched, once at the end. Reserved for the deploy gate and the orchestrator.",
         columns: 4,
         schema: z.boolean().optional(),
       }),

@@ -5,6 +5,7 @@ import { USER_ME_ALIAS } from "@/user/private/me/constants";
 
 export const category: CategoryDefinition = {
   key: "accountSettings",
+  job: "my-account",
   adminPathPrefixes: ["user", "api-keys"],
   group: "platform",
   icon: "user",

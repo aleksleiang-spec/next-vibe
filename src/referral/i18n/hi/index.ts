@@ -322,6 +322,34 @@ export const translations: typeof enTranslations = {
 
   admin: {
     payouts: {
+      manual: {
+        title: "मैन्युअल रेफ़रल भुगतान दर्ज करें",
+        submit: "भुगतान दर्ज करें",
+        description:
+          "पहले से किया गया भुगतान दर्ज करें। यह रकम रेफ़र करने वाले की उपलब्ध कमाई से कट जाएगी।",
+        userId: "रेफ़र करने वाले की यूज़र आईडी",
+        amountCents: "रकम (अमेरिकी सेंट में)",
+        currency: "भुगतान का तरीका",
+        reference: "भुगतान का बाहरी रेफ़रेंस",
+        referenceHelp:
+          "लेन-देन की आईडी दें। उसी वॉलेट पते को फिर इस्तेमाल करने पर भुगतान की अलग पहचान भी जोड़ें।",
+        paidOn: "भुगतान की तारीख",
+        paidOnHelp: "YYYY-MM-DD में तारीख लिखें। खाली छोड़ने पर आज की तारीख लगेगी।",
+        note: "आंतरिक नोट",
+        allowBelowMinimum: "न्यूनतम रकम से कम का भुगतान मंज़ूर करें",
+        sendEmail: "रेफ़र करने वाले को ईमेल भेजें",
+        payoutId: "भुगतान आईडी",
+        recorded: "भुगतान दर्ज हो गया।",
+        alreadyRecorded: "यह भुगतान पहले ही दर्ज हो चुका है।",
+        minimum: "{{minimum}} से कम का भुगतान दर्ज करने के लिए न्यूनतम सीमा में छूट दें।",
+        futureDate: "भुगतान की तारीख आज की या उससे पहले की होनी चाहिए।",
+        referenceConflict:
+          "इस रेफ़रेंस पर अलग रकम या तारीख वाला भुगतान पहले से दर्ज है।",
+        userNotFound: "इस यूज़र आईडी का कोई खाता नहीं मिला।",
+        emailTitle: "आपकी रेफ़रल कमाई का भुगतान हो गया है",
+        emailBody:
+          "{{method}} से किया गया {{amount}} का भुगतान दर्ज है। इसे आप अपने भुगतान इतिहास में देख सकते हैं।",
+      },
       get: {
         title: "पेआउट रिक्वेस्ट",
         titleShort: "पेआउट रिक्वेस्ट",
@@ -640,6 +668,7 @@ export const translations: typeof enTranslations = {
       canceled: "रद्द",
     },
     payoutCurrency: {
+      paypal: "PayPal",
       usdc: "USDC",
       btc: "Bitcoin",
       credits: "क्रेडिट",

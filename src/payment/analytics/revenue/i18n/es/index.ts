@@ -95,6 +95,7 @@ export const translations: typeof enTranslations = {
     },
   },
   widget: {
+    answer: "En este período se cobraron {{amount}} netos.",
     loadingReport: "Cargando el informe de ingresos…",
     operatingTitle: "Cobros",
     currencyBasis: "Importes aproximados en USD. Fechas en UTC.",

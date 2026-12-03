@@ -5,6 +5,8 @@ import { USER_ME_ALIAS } from "@/user/private/me/constants";
 
 export const category: CategoryDefinition = {
   key: "serviceHealth",
+  job: "operations",
+  space: "errors",
   label: {
     "en-US": "System health",
     "de-DE": "Systemzustand",

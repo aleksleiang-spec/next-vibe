@@ -94,6 +94,7 @@ export const translations: typeof enTranslations = {
     },
   },
   widget: {
+    answer: "In diesem Zeitraum gingen netto {{amount}} ein.",
     loadingReport: "Umsatzbericht wird geladen…",
     operatingTitle: "Zahlungseingänge",
     currencyBasis:

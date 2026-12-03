@@ -157,6 +157,21 @@ export const translations: typeof enTranslations = {
         "Requiere revisión. El registro de origen por sí solo no acredita la liquidación en la divisa de la empresa ni el impuesto.",
     },
   },
+  openUncensoredReconciliation: {
+    window: "OpenUncensored del {{day}} (UTC). {{outcome}}",
+    balanceGap: "Falta una lectura del saldo a medianoche UTC.",
+    invalidBalance: "No se pudo validar una lectura del saldo a medianoche UTC.",
+    credentialChanged: "La clave de API cambió entre las dos lecturas del saldo.",
+    fundingUnresolved: "Falta confirmar las recargas y los ajustes del saldo de este periodo.",
+    missingAttempts: "Faltan datos sobre el coste de los intentos o están incompletos.",
+    withinLimit:
+      "Se descontaron {{actual}} del saldo. Los intentos registrados costaron {{recorded}}. La desviación del {{drift}} está dentro del margen del 5 %.",
+    drift:
+      "Se descontaron {{actual}} del saldo. Los intentos registrados costaron {{recorded}}. La desviación del {{drift}} supera el 5 % en valor absoluto.",
+    zeroSpend:
+      "No se descontó nada del saldo. El coste registrado de los intentos fue de {{recorded}}.",
+    readFailed: "No se pudieron leer los datos para conciliar los costes.",
+  },
   spendAlert: {
     explained: "El registro de uso explica el pico en {{provider}}.",
     unexplained: "Posible compromiso de la clave de API de {{provider}}.",

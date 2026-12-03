@@ -37,6 +37,15 @@ const { GET } = createEndpoint({
   method: Methods.GET,
   path: ["payment", "invoice", "[invoiceId]", "get"],
   aliases: ["payment-invoice-get"],
+  ui: {
+    kind: "record",
+    recordOf: "invoice",
+    scope: "company",
+    answer: {
+      steady: "widget.recordTotal",
+      up: "widget.recordDue",
+    },
+  },
   title: "get.title" as const,
   titleShort: "get.titleShort" as const,
   description: "get.description" as const,

@@ -5,6 +5,7 @@
 
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Dialog,
   DialogContent,
@@ -20,24 +21,38 @@ import {
   SelectValue,
 } from "next-vibe/ui/components/select";
 import { P } from "next-vibe/ui/components/typography";
-import { type ReactElement, useMemo, useState } from "react";
+import {
+  type ReactElement,
+  type ReactNode,
+  useContext,
+  useMemo,
+  useState,
+} from "react";
 
 import { endpointToUrlSegment } from "../../../core/core-utils/path";
 import type { NavigationStackEntry } from "../../../core/definition/endpoint";
 import type { CreateApiEndpointAny } from "../../../core/definition/endpoint-base";
 import type { CountryLanguage } from "../../../core/i18n/core/config";
-import type { ErrorResponseType } from "../../../core/route/response.schema";
+import type {
+  ErrorResponseType,
+  ResponseType,
+} from "../../../core/route/response.schema";
 import type { WidgetData } from "../../../core/utils/json";
+import { resolveUiMeta } from "../../../help-tool/ui-meta";
 import type { JwtPayloadType } from "../../../identity/auth/types";
 import type { EndpointLogger } from "../../../logger/types";
 import {
   isAgentPlatform,
   isCliPlatform,
-  type Platform,
+  Platform,
 } from "../../../platforms/platforms";
 import { useObserveAdminRecordCompany } from "../../_shared/admin-record-company";
+import { AdminRecordContext } from "../../_shared/admin-record-context";
 import { cn } from "../../_shared/cn";
-import { PickerProvider } from "../../_shared/picker-context";
+import {
+  PickerProvider,
+  usePickerCallback,
+} from "../../_shared/picker-context";
 import type {
   OptionsOptional,
   UseEndpointOptions,
@@ -50,7 +65,119 @@ import {
   NavigationStackProvider,
   useNavigationStack,
 } from "../../hooks/use-navigation-stack";
+import { endpointTemplates } from "../../templates/registry";
+import {
+  needsEndpointArgument,
+  readLegacyQueueFacts,
+} from "../../templates/states/legacy-facts";
+import {
+  readCollectionFacts,
+  readSenseFreshness,
+  resolveToolPageState,
+} from "../../templates/states/model";
+import { ToolPageStateView } from "../../templates/states/view";
 import { EndpointRenderer, type SubmitButtonConfig } from "./EndpointRenderer";
+
+interface ToolEndpointTemplateProps {
+  endpoint: CreateApiEndpointAny;
+  locale: CountryLanguage;
+  response?: ResponseType<WidgetData>;
+  data: WidgetData;
+  pathParams: WidgetData;
+  initialRequest: WidgetData;
+  values: WidgetData;
+  read?: ReturnType<typeof useEndpoint>["read"];
+  admin: NonNullable<React.ContextType<typeof AdminRecordContext>>;
+  children: ReactNode;
+}
+
+function EndpointPageContent({
+  template,
+  children,
+}: {
+  template?: Omit<ToolEndpointTemplateProps, "children">;
+  children: ReactNode;
+}): React.JSX.Element {
+  return template ? (
+    <ToolEndpointTemplate {...template}>{children}</ToolEndpointTemplate>
+  ) : (
+    <>{children}</>
+  );
+}
+
+function ToolEndpointTemplate({
+  endpoint,
+  locale,
+  response,
+  data,
+  pathParams,
+  initialRequest,
+  values,
+  read,
+  admin,
+  children,
+}: ToolEndpointTemplateProps): React.JSX.Element {
+  const queryClient = useQueryClient();
+  const pickerMode = usePickerCallback() !== undefined;
+  const ui = resolveUiMeta(endpoint);
+  const Template = endpointTemplates[ui.kind];
+  const readFailed = read?.status === "error";
+  const showCache =
+    readFailed && read.isCachedData && response?.success === true;
+  const cachedAt =
+    showCache && "cacheKey" in read && typeof read.cacheKey === "string"
+      ? queryClient.getQueryState([read.cacheKey])?.dataUpdatedAt
+      : undefined;
+  const currentData =
+    read && response?.success === true && !read.isLoadingFresh;
+  const empty =
+    currentData && !read.isFetching
+      ? (readLegacyQueueFacts(endpoint.path, initialRequest, data) ??
+        (ui.kind === "collection" ? readCollectionFacts(data) : undefined))
+      : undefined;
+  const state = resolveToolPageState({
+    response,
+    missingArgument:
+      response?.success !== true &&
+      needsEndpointArgument(endpoint, pathParams, values),
+    pending:
+      read?.isFetching && (read.isLoadingFresh || response?.success !== true),
+    allowReadRetry: read !== undefined,
+    readFailed,
+    hasCachedData: showCache,
+    cachedAt: cachedAt || undefined,
+    empty,
+    sources: currentData ? readSenseFreshness(data) : [],
+  });
+  const actions = {
+    back: { label: admin.browseLabel, onClick: admin.browse },
+    retry: read ? (): void => void read.refetch() : undefined,
+  };
+  if (state.kind === "unavailable") {
+    return (
+      <ToolPageStateView
+        state={state}
+        kind={ui.kind}
+        title=""
+        locale={locale}
+        actions={actions}
+      />
+    );
+  }
+  return (
+    <Template
+      endpoint={endpoint}
+      ui={ui}
+      locale={locale}
+      state={state}
+      actions={actions}
+      data={read?.isLoadingFresh ? undefined : data}
+      pickerMode={pickerMode}
+    >
+      {children}
+    </Template>
+  );
+}
 
 /**
  * Extracts mutation options from an endpoint, stripping onSuccess
@@ -218,6 +345,7 @@ function EndpointsPageInternal<
 }: EndpointsPagePropsInternal<T>): React.JSX.Element {
   // Check finalNavigation stack to render stacked endpoints (only for base layer)
   const navigation = useNavigationStack();
+  const admin = useContext(AdminRecordContext);
 
   // Extract stable Zustand refs directly - these are stable function/array references
   // that only change when the store actually changes (push/pop), not on every render.
@@ -763,6 +891,38 @@ function EndpointsPageInternal<
     setBaseMounted(true);
   }
 
+  let templateProps: Omit<ToolEndpointTemplateProps, "children"> | undefined;
+  if (
+    activeEndpoint &&
+    admin &&
+    platform === Platform.NEXT_PAGE &&
+    !user.isPublic &&
+    !disabled &&
+    !responseOnly
+  ) {
+    const read = isGetEndpoint ? endpointState.read : undefined;
+    const operation =
+      endpointState.update ?? endpointState.create ?? endpointState.delete;
+    const pathParams = isGetEndpoint
+      ? finalEndpointOptions.read?.urlPathParams
+      : (
+          finalEndpointOptions.update ??
+          finalEndpointOptions.create ??
+          finalEndpointOptions.delete
+        )?.urlPathParams;
+    templateProps = {
+      endpoint: activeEndpoint,
+      locale,
+      response,
+      data: responseData,
+      pathParams,
+      initialRequest: finalEndpointOptions.read?.initialState,
+      values: (read ?? operation)?.form.getValues(),
+      read,
+      admin,
+    };
+  }
+
   return (
     <>
       {/* Base endpoint layer - mounted once shown, kept to preserve state */}
@@ -774,7 +934,7 @@ function EndpointsPageInternal<
         )}
 
         {activeEndpoint && baseMounted && (
-          <>
+          <EndpointPageContent template={templateProps}>
             {disabled && (
               <EndpointRenderer
                 endpoint={activeEndpoint}
@@ -882,7 +1042,7 @@ function EndpointsPageInternal<
                 navigationOverride={finalNavigation}
               />
             )}
-          </>
+          </EndpointPageContent>
         )}
       </Div>
 

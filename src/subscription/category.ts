@@ -13,6 +13,8 @@ import { SUBSCRIPTION_ADMIN_LIST_ALIAS } from "./admin/list/constants";
 
 export const category: CategoryDefinition = {
   key: "subscriptions",
+  job: "get-paid",
+  space: "subscriptions",
   label: {
     "en-US": "Subscriptions",
     "en-GLOBAL": "Subscriptions",

@@ -1668,6 +1668,20 @@
       "when": 1796294714556,
       "tag": "20261203104514_clever_molly_hayes",
       "breakpoints": true
+    },
+    {
+      "idx": 238,
+      "version": "7",
+      "when": 1796313442796,
+      "tag": "20261203155722_openuncensored_balance_snapshots",
+      "breakpoints": true
+    },
+    {
+      "idx": 239,
+      "version": "7",
+      "when": 1796324116621,
+      "tag": "20261203185516_manual_referral_payout",
+      "breakpoints": true
     }
   ]
 }

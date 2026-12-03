@@ -93,6 +93,7 @@ export const translations: typeof enTranslations = {
     },
   },
   widget: {
+    answer: "Čisté inkaso za toto obdobie dosiahlo {{amount}}.",
     loadingReport: "Načítava sa prehľad tržieb…",
     operatingTitle: "Prijaté platby",
     currencyBasis: "Sumy sú približné v USD. Dátumy sú v UTC.",

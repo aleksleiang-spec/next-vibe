@@ -20,6 +20,11 @@ import {
   responseArrayField,
   responseField,
 } from "next-vibe/unified-ui/_shared/utils-i18n";
+import {
+  collectionAmountSchema,
+  collectionExportSchema,
+  collectionQuerySchema,
+} from "next-vibe/unified-ui/templates/collection/model";
 import { z } from "zod";
 
 import { BillStatus, BillStatusDB, BillStatusOptions } from "../../enum";
@@ -43,6 +48,31 @@ const { GET } = createEndpoint({
   tags: ["tags.payment" as const, "tags.bill" as const, "tags.ap" as const],
   allowedRoles: [UserRole.ADMIN],
   defaultWebPinned: [UserRole.ADMIN],
+  ui: {
+    kind: "collection",
+    job: "pay-bills",
+    recordOf: "bill",
+    scope: "company",
+    savedViews: [
+      { id: "all", title: "status.placeholder", filters: [] },
+      {
+        id: "due-week",
+        title: "collection.dueWeek",
+        filters: [{ column: "due-week", operator: "equals", value: true }],
+        sort: { column: "due", direction: "asc" },
+      },
+      {
+        id: "approved",
+        title: BillStatus.APPROVED,
+        filters: [{ column: "status", operator: "equals", value: BillStatus.APPROVED }],
+      },
+      {
+        id: "paid",
+        title: BillStatus.PAID,
+        filters: [{ column: "status", operator: "equals", value: BillStatus.PAID }],
+      },
+    ],
+  },
 
   fields: customWidgetObject({
     render: BillListWidgetLazy,
@@ -55,8 +85,7 @@ const { GET } = createEndpoint({
         label: "companyId.label" as const,
         description: "companyId.description" as const,
         schema: z.string().uuid().optional(),
-        listEndpoint: async () =>
-          (await import("@/companies/list/definition")).default.GET,
+        listEndpoint: async () => (await import("@/companies/list/definition")).default.GET,
         labelField: "name",
       }),
 
@@ -95,7 +124,45 @@ const { GET } = createEndpoint({
         schema: z.coerce.number().int().min(1).max(100).default(20),
       }),
 
+      collection: requestField(scopedTranslation, {
+        type: WidgetType.FORM_FIELD,
+        fieldType: FieldDataType.JSON,
+        label: "get.titleShort",
+        hidden: true,
+        schema: collectionQuerySchema,
+      }),
+      dueInSevenDays: requestField(scopedTranslation, {
+        type: WidgetType.FORM_FIELD,
+        fieldType: FieldDataType.BOOLEAN,
+        label: "collection.dueWeek",
+        schema: z.boolean().optional(),
+      }),
+
       // RESPONSE FIELDS
+      collectionExport: responseField(scopedTranslation, {
+        type: WidgetType.TEXT,
+        label: "get.titleShort",
+        hidden: true,
+        schema: collectionExportSchema,
+      }),
+      collectionScope: responseField(scopedTranslation, {
+        type: WidgetType.TEXT,
+        label: "get.titleShort",
+        hidden: true,
+        schema: z.string().optional(),
+      }),
+      collectionCompanyIds: responseField(scopedTranslation, {
+        type: WidgetType.TEXT,
+        label: "companyId.label",
+        hidden: true,
+        schema: z.array(z.uuid()).optional(),
+      }),
+      collectionTotals: responseField(scopedTranslation, {
+        type: WidgetType.TEXT,
+        label: "get.response.billTotal",
+        hidden: true,
+        schema: z.array(collectionAmountSchema).optional(),
+      }),
       hasFilters: responseField(scopedTranslation, {
         type: WidgetType.TEXT,
         hidden: true,

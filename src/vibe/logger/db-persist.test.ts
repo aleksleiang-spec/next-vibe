@@ -561,6 +561,25 @@ describe("fingerprintFromEvidence", () => {
         },
       ]),
     ).not.toBe(fingerprint);
+    const changedPath = (requestedPathTag: string): string | undefined =>
+      fingerprintFromEvidence("warn", null, message, [
+        {
+          ...sample,
+          phases: [
+            failed,
+            {
+              ...recovered,
+              targetUrlEvidence: {
+                reportedRelation: "different-path",
+                requestedPathTag,
+              },
+            },
+          ],
+        },
+      ]);
+    expect(changedPath("first-target")).toBeDefined();
+    expect(changedPath("first-target")).not.toBe(fingerprint);
+    expect(changedPath("second-target")).toBe(changedPath("first-target"));
   });
 
   it("groups malformed skill lookups without losing the caller or refusal cause", () => {

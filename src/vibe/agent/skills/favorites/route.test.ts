@@ -18,8 +18,14 @@ import { createEndpointLogger } from "next-vibe/logger/server";
 import { resolveTestAdminUser } from "next-vibe/tooling/testing/testing-suite/resolve-test-user";
 import { sendTestRequest } from "next-vibe/tooling/testing/testing-suite/send-test-request";
 import { testEndpoint } from "next-vibe/tooling/testing/testing-suite/test-endpoint";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  createTestUser,
+  deleteTestUser,
+} from "next-vibe/tooling/testing/testing-suite/test-users";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
+import settingsEndpoint from "../../chat/settings/definition";
+import { ChatSettingsRepository } from "../../chat/settings/repository";
 import { isUuid } from "../../chat/slugify";
 import { IntelligenceLevel, ModelSelectionType } from "../enum";
 import favoriteSingleEndpoint from "./[id]/definition";
@@ -44,6 +50,75 @@ testEndpoint(favoriteDeleteBatchEndpoint.POST);
 // ── Part B: CRUD Integration Tests ───────────────────────────────────────────
 
 const TEST_TIMEOUT = 60_000;
+
+it(
+  "lists favorites with missing or malformed active references and keeps valid string matches",
+  async () => {
+    const account = await createTestUser(
+      `active-favorite-${crypto.randomUUID()}@example.com`,
+      "Active favorite tester",
+    );
+    expect(account.success).toBe(true);
+    if (!account.success) {
+      return;
+    }
+
+    const { user } = account.data;
+    const slug = "test-fav-active-reference";
+    const rowId = crypto.randomUUID();
+    const getSettings = vi.spyOn(ChatSettingsRepository, "getSettings");
+    try {
+      await db.insert(chatFavorites).values({
+        id: rowId,
+        userId: user.id,
+        slug,
+        skillId: "thea",
+        variantId: "hacker",
+        position: 0,
+      });
+      const settings = await sendTestRequest({
+        endpoint: settingsEndpoint.GET,
+        data: {},
+        user,
+        toolExecutionContext: undefined,
+      });
+      expect(settings.success).toBe(true);
+      if (!settings.success) {
+        return;
+      }
+
+      for (const { reference, badge } of [
+        { reference: undefined, badge: null },
+        { reference: { id: slug }, badge: null },
+        { reference: ["__"], badge: null },
+        { reference: slug, badge: "active" },
+        { reference: rowId, badge: "active" },
+        { reference: "thea__hacker", badge: "active" },
+      ]) {
+        // Model a successful settings result whose runtime value differs from its type.
+        const data = { ...settings.data };
+        Object.defineProperty(data, "activeFavoriteId", { value: reference });
+        getSettings.mockResolvedValueOnce({ ...settings, data });
+        const response = await sendTestRequest({
+          endpoint: favoritesListEndpoint.GET,
+          data: {},
+          user,
+          toolExecutionContext: undefined,
+        });
+        expect(response.success, response.message).toBe(true);
+        if (response.success) {
+          expect(
+            response.data.favorites.find((card) => card.id === slug),
+          ).toMatchObject({ activeBadge: badge });
+        }
+      }
+    } finally {
+      getSettings.mockRestore();
+      await deleteTestUser(user.id);
+    }
+  },
+  TEST_TIMEOUT,
+);
 
 /** Assert a string is a slug (lowercase, dashes, digits - never a UUID). */
 function expectSlug(value: string, label: string): void {

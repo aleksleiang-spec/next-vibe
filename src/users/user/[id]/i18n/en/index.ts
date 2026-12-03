@@ -697,6 +697,8 @@ export const translations = {
       },
     },
     widget: {
+      recordAnswer: "This account has {{count}} credits available.",
+      recordTimeline: "Account history",
       userProfile: "User profile",
       active: "Active",
       inactive: "Inactive",

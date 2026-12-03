@@ -46,6 +46,7 @@ import { Users } from "next-vibe/ui/components/icons/Users";
 import { Wallet } from "next-vibe/ui/components/icons/Wallet";
 import { XCircle } from "next-vibe/ui/components/icons/XCircle";
 import { Input } from "next-vibe/ui/components/input";
+import { LoadingBlock } from "next-vibe/ui/components/loading-block";
 import { MetricCard } from "next-vibe/ui/components/metric-card";
 import { MetricGrid } from "next-vibe/ui/components/metric-grid";
 import { SectionGroup } from "next-vibe/ui/components/section-group";
@@ -55,6 +56,7 @@ import { H2, P } from "next-vibe/ui/components/typography";
 import { WidgetHeader } from "next-vibe/ui/components/widget-header";
 import { WidgetShell } from "next-vibe/ui/components/widget-shell";
 import { copyToClipboard } from "next-vibe/ui/lib/clipboard";
+import { getElementById } from "next-vibe/ui/lib/dom";
 import { canRetryRecordRead } from "next-vibe/unified-ui/_shared/admin-record-context";
 import { AdminRecordDetail } from "next-vibe/unified-ui/_shared/admin-record-detail";
 import { useRelatedEntityNavigation } from "next-vibe/unified-ui/_shared/related-entities";
@@ -75,6 +77,8 @@ import {
   useWidgetValue,
 } from "next-vibe/unified-ui/_shared/use-widget-context";
 import { useEndpoint } from "next-vibe/unified-ui/hooks/use-endpoint";
+import { readBoundRecord } from "next-vibe/unified-ui/templates/record/model";
+import { RecordTimeline } from "next-vibe/unified-ui/templates/record/timeline";
 import {
   AdminForm,
   AdminFormSection,
@@ -83,7 +87,7 @@ import { EntityPickerFieldWidget } from "next-vibe/unified-ui/widgets/form-field
 import { FormAlertWidget } from "next-vibe/unified-ui/widgets/interactive/form-alert/widget";
 import { NavigateButtonWidget } from "next-vibe/unified-ui/widgets/interactive/navigate-button/widget";
 import { SubmitButtonWidget } from "next-vibe/unified-ui/widgets/interactive/submit-button/widget";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useId, useState } from "react";
 
 import { AccountRoleBadge } from "../../account-role-badge";
 import { formatNumber, formatReferralEarning } from "../../format";
@@ -104,11 +108,15 @@ interface DeleteWidgetProps {
   field: (typeof definition.DELETE)["fields"];
 }
 
-export function UserDetailContainer({
-  field,
-}: GetWidgetProps): React.JSX.Element {
+const InlineCreditGrant = React.lazy(() =>
+  import("@/credits/admin-add/widget").then(({ CreditGrantAction }) => ({
+    default: CreditGrantAction,
+  })),
+);
+
+export function UserDetailContainer({ field }: GetWidgetProps): React.JSX.Element {
   const children = field.children;
-  const data = useWidgetValue<typeof definition.GET>();
+  const responseData = useWidgetValue<typeof definition.GET>();
   const response = useWidgetResponse();
   const openRelated = useRelatedEntityNavigation();
   const locale = useWidgetLocale();
@@ -116,6 +124,9 @@ export function UserDetailContainer({
   const t = useWidgetTranslation<typeof definition.GET>();
   const viewer = useWidgetUser();
   const form = useWidgetForm<typeof definition.GET>();
+  const requestedId = form?.watch("id");
+  const record = readBoundRecord("customer", responseData?.userProfile?.basicInfo?.id, requestedId);
+  const data = record ? responseData : undefined;
   const read = useWidgetEndpointMutations()?.read;
   const { push: navigate, canGoBack } = useWidgetNavigation();
   const logger = useWidgetLogger();
@@ -123,23 +134,32 @@ export function UserDetailContainer({
   const responseOnly = useWidgetResponseOnly();
   const [copiedId, setCopiedId] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [grantId, setGrantId] = useState<string>();
+  const grantPanelId = useId();
 
   // Flatten data - handle both nested and flat response formats
   const email = data?.email ?? data?.userProfile?.basicInfo?.email;
-  const privateName =
-    data?.privateName ?? data?.userProfile?.basicInfo?.privateName;
-  const publicName =
-    data?.publicName ?? data?.userProfile?.basicInfo?.publicName;
-  const userId = data?.userProfile?.basicInfo?.id;
+  const privateName = data?.privateName ?? data?.userProfile?.basicInfo?.privateName;
+  const publicName = data?.publicName ?? data?.userProfile?.basicInfo?.publicName;
+  const userId = record?.id;
   const isActive = data?.isActive ?? data?.accountStatus?.isActive;
-  const emailVerified =
-    data?.emailVerified ?? data?.accountStatus?.emailVerified;
-  const stripeCustomerId =
-    data?.stripeCustomerId ?? data?.accountStatus?.stripeCustomerId;
+  const emailVerified = data?.emailVerified ?? data?.accountStatus?.emailVerified;
+  const stripeCustomerId = data?.stripeCustomerId ?? data?.accountStatus?.stripeCustomerId;
   const userRoles = data?.userRoles ?? data?.accountStatus?.userRoles ?? [];
   const createdAt = data?.createdAt ?? data?.timestamps?.createdAt;
   const updatedAt = data?.updatedAt ?? data?.timestamps?.updatedAt;
   const leadId = data?.leadId;
+  const isAdmin = !viewer.isPublic && viewer.roles.includes(UserPermissionRole.ADMIN);
+  const inlineGrant =
+    isAdmin && interactive && !responseOnly && userId && email && grantId === userId
+      ? { id: userId, email }
+      : undefined;
+  const grantOpen = inlineGrant !== undefined;
+  useEffect(() => {
+    if (grantOpen) {
+      getElementById(grantPanelId)?.scrollIntoView({ block: "nearest" });
+    }
+  }, [grantOpen, grantPanelId]);
 
   // Target-user engagement + credits (scoped to [id], never the viewer)
   const engagement = data?.engagement;
@@ -192,27 +212,26 @@ export function UserDetailContainer({
     })();
   }, [userId, logger]);
 
-  const requestedId = form?.watch("id");
   const openDirectory = (): void => {
-    openRelated(() =>
-      import("../../list/definition").then((m) => m.default.GET),
-    );
+    openRelated(() => import("../../list/definition").then((m) => m.default.GET));
   };
   const openProfile = (tab?: UserViewTab): void => {
     if (userId) {
-      openRelated(
-        () => import("../../view/definition").then((m) => m.default.GET),
-        { data: { userId, tab } },
-      );
+      openRelated(() => import("../../view/definition").then((m) => m.default.GET), {
+        data: { userId, tab },
+      });
     }
   };
   const openGrant = (): void => {
+    if (userId && email) {
+      setGrantId(userId);
+      return;
+    }
     if (userId) {
-      openRelated(
-        () =>
-          import("@/credits/admin-add/definition").then((m) => m.default.POST),
-        { data: { targetUserId: userId }, renderInModal: true },
-      );
+      openRelated(() => import("@/credits/admin-add/definition").then((m) => m.default.POST), {
+        data: { targetUserId: userId },
+        renderInModal: true,
+      });
     }
   };
 
@@ -224,12 +243,7 @@ export function UserDetailContainer({
           title={t("id.get.title")}
           backButton={
             interactive && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={openDirectory}
-              >
+              <Button type="button" variant="ghost" size="sm" onClick={openDirectory}>
                 <ChevronLeft className="size-4" aria-hidden="true" />
                 {accountT("widget.actions.browse")}
               </Button>
@@ -271,9 +285,7 @@ export function UserDetailContainer({
         {interactive && !responseOnly && (
           <>
             <EntityPickerFieldWidget fieldName="id" field={children.id} />
-            <SubmitButtonWidget<typeof definition.GET>
-              field={{ text: "id.get.titleShort" }}
-            />
+            <SubmitButtonWidget<typeof definition.GET> field={{ text: "id.get.titleShort" }} />
           </>
         )}
         <FormAlertWidget field={{}} />
@@ -282,8 +294,6 @@ export function UserDetailContainer({
   }
 
   const name = privateName || publicName || email || t("id.widget.userProfile");
-  const isAdmin =
-    !viewer.isPublic && viewer.roles.includes(UserPermissionRole.ADMIN);
   const credits = (n: number | null | undefined): string =>
     n === null || n === undefined
       ? "-"
@@ -323,9 +333,7 @@ export function UserDetailContainer({
     earnings.length === 0
       ? t("id.widget.noEarnings")
       : earnings
-          .map(({ unit, confirmed }) =>
-            formatReferralEarning(confirmed, unit, locale),
-          )
+          .map(({ unit, confirmed }) => formatReferralEarning(confirmed, unit, locale))
           .join(" · ");
   const pendingEarnings = earnings.filter(({ pending }) => pending > 0);
   const moreActions = [
@@ -357,17 +365,51 @@ export function UserDetailContainer({
     <AdminRecordDetail
       title={name}
       subtitle={email !== name ? email : undefined}
+      answer={
+        creditBalance === undefined || creditBalance === null
+          ? undefined
+          : t("id.widget.recordAnswer", { count: formatNumber(creditBalance, locale) })
+      }
+      inlineAction={
+        inlineGrant && (
+          <Div id={grantPanelId}>
+            <React.Suspense fallback={<LoadingBlock message={accountT("widget.loading")} />}>
+              <InlineCreditGrant recipient={inlineGrant} onGranted={() => void read?.refetch()} />
+            </React.Suspense>
+          </Div>
+        )
+      }
+      timeline={
+        <RecordTimeline
+          title={t("id.widget.recordTimeline")}
+          events={[
+            ...(createdAt
+              ? [
+                  {
+                    id: "created",
+                    label: t("id.widget.created"),
+                    date: formatSimpleDate(createdAt, locale),
+                  },
+                ]
+              : []),
+            ...(updatedAt
+              ? [
+                  {
+                    id: "updated",
+                    label: t("id.widget.lastUpdated"),
+                    date: formatSimpleDate(updatedAt, locale),
+                  },
+                ]
+              : []),
+          ]}
+        />
+      }
       backButton={
         canGoBack ? (
           <NavigateButtonWidget field={children.backButton} />
         ) : (
           interactive && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={openDirectory}
-            >
+            <Button type="button" variant="ghost" size="sm" onClick={openDirectory}>
               <ChevronLeft className="size-4" aria-hidden="true" />
               {accountT("widget.actions.browse")}
             </Button>
@@ -382,9 +424,7 @@ export function UserDetailContainer({
       titleAccessory={
         <StatusPill
           status={emailVerified ? "verified" : "unverified"}
-          label={accountT(
-            emailVerified ? "status.verified" : "status.unverified",
-          )}
+          label={accountT(emailVerified ? "status.verified" : "status.unverified")}
           variant={emailVerified ? "info" : "warning"}
         />
       }
@@ -399,24 +439,13 @@ export function UserDetailContainer({
                   {t("id.widget.moreActions")}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="end"
-                collisionPadding={12}
-                className="min-w-48"
-              >
-                <DropdownMenuItem
-                  className="gap-2 @md:hidden"
-                  onSelect={() => openProfile()}
-                >
+              <DropdownMenuContent align="end" collisionPadding={12} className="min-w-48">
+                <DropdownMenuItem className="gap-2 @md:hidden" onSelect={() => openProfile()}>
                   <User aria-hidden="true" className="size-4" />
                   {t("id.widget.fullProfile")}
                 </DropdownMenuItem>
                 {moreActions.map(({ key, label, icon: ActionIcon, run }) => (
-                  <DropdownMenuItem
-                    key={key}
-                    className="gap-2"
-                    onSelect={() => run()}
-                  >
+                  <DropdownMenuItem key={key} className="gap-2" onSelect={() => run()}>
                     <ActionIcon aria-hidden="true" className="size-4" />
                     {label}
                   </DropdownMenuItem>
@@ -444,7 +473,12 @@ export function UserDetailContainer({
               {t("id.widget.fullProfile")}
             </Button>
             {isAdmin && (
-              <Button type="button" onClick={openGrant}>
+              <Button
+                type="button"
+                aria-expanded={grantOpen}
+                aria-controls={grantOpen ? grantPanelId : undefined}
+                onClick={openGrant}
+              >
                 <Coins aria-hidden="true" className="size-4" />
                 {accountT("widget.actions.addCredits")}
               </Button>
@@ -477,9 +511,7 @@ export function UserDetailContainer({
           description={
             pendingEarnings.length > 0
               ? `${t("id.widget.earnedPending")} ${pendingEarnings
-                  .map(({ unit, pending }) =>
-                    formatReferralEarning(pending, unit, locale),
-                  )
+                  .map(({ unit, pending }) => formatReferralEarning(pending, unit, locale))
                   .join(" · ")}`
               : undefined
           }
@@ -500,21 +532,14 @@ export function UserDetailContainer({
       <Div className="grid min-w-0 gap-4 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         <SectionGroup title={t("id.widget.accountTitle")}>
           <DetailGrid columns={2}>
-            <DetailField
-              label={t("id.widget.publicName")}
-              value={publicName || "-"}
-            />
+            <DetailField label={t("id.widget.publicName")} value={publicName || "-"} />
             <DetailField
               label={t("id.widget.roles")}
               value={
                 userRoles.length > 0 ? (
                   <Div className="flex flex-wrap gap-1.5">
                     {userRoles.map((r) => (
-                      <AccountRoleBadge
-                        key={r.id}
-                        role={r.role}
-                        locale={locale}
-                      />
+                      <AccountRoleBadge key={r.id} role={r.role} locale={locale} />
                     ))}
                   </Div>
                 ) : (
@@ -550,14 +575,6 @@ export function UserDetailContainer({
                 skills: fmtNum(customSkillsCount),
               })}
             />
-            <DetailField
-              label={t("id.widget.created")}
-              value={createdAt ? formatSimpleDate(createdAt, locale) : "-"}
-            />
-            <DetailField
-              label={t("id.widget.lastUpdated")}
-              value={updatedAt ? formatSimpleDate(updatedAt, locale) : "-"}
-            />
           </DetailGrid>
         </SectionGroup>
 
@@ -572,10 +589,7 @@ export function UserDetailContainer({
                   className="h-auto min-h-11 w-full min-w-0 justify-start gap-3 px-2 text-start font-normal"
                   onClick={() => openProfile(tab)}
                 >
-                  <Icon
-                    aria-hidden="true"
-                    className="size-4 shrink-0 text-muted-foreground"
-                  />
+                  <Icon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
                   <Span className="min-w-0 flex-1 truncate">{label}</Span>
                   {count !== undefined && (
                     <Span
@@ -663,9 +677,7 @@ export function UserDetailContainer({
   );
 }
 
-export function UserEditContainer({
-  field: { children },
-}: PutWidgetProps): React.JSX.Element {
+export function UserEditContainer({ field: { children } }: PutWidgetProps): React.JSX.Element {
   const t = useWidgetTranslation<typeof definition.PUT>();
   const locale = useWidgetLocale();
   const platform = useWidgetPlatform();
@@ -694,8 +706,7 @@ export function UserEditContainer({
     logger,
     user,
   ).read;
-  const record =
-    read?.data?.userProfile?.basicInfo.id === id ? read?.data : undefined;
+  const record = read?.data?.userProfile?.basicInfo.id === id ? read?.data : undefined;
   const title = t("id.put.title");
   const back = <NavigateButtonWidget field={children.backButton} />;
 
@@ -712,13 +723,9 @@ export function UserEditContainer({
               type="button"
               variant="outline"
               onClick={() =>
-                navigate(
-                  () =>
-                    import("./definition").then((module) => module.default.GET),
-                  {
-                    urlPathParams: { id: result.id },
-                  },
-                )
+                navigate(() => import("./definition").then((module) => module.default.GET), {
+                  urlPathParams: { id: result.id },
+                })
               }
             >
               {t("id.get.titleShort")}
@@ -837,8 +844,7 @@ export function UserEditContainer({
             name={name}
             render={({ field: input }) => {
               const value = input.value ?? info[name] ?? "";
-              const wrapEmail =
-                name === "email" && platform === Platform.NEXT_PAGE;
+              const wrapEmail = name === "email" && platform === Platform.NEXT_PAGE;
               const control = (
                 <FormControl>
                   <Input
@@ -851,11 +857,9 @@ export function UserEditContainer({
                         : undefined
                     }
                     onChangeText={(nextValue) =>
-                      form.setValue(
-                        name,
-                        nextValue === info[name] ? undefined : nextValue,
-                        { shouldDirty: true },
-                      )
+                      form.setValue(name, nextValue === info[name] ? undefined : nextValue, {
+                        shouldDirty: true,
+                      })
                     }
                     onBlur={input.onBlur}
                     disabled={disabled}
@@ -885,10 +889,7 @@ export function UserEditContainer({
           />
         ))}
       </AdminFormSection>
-      <AdminFormSection
-        title={t("id.put.sections.adminSettings.title")}
-        columns={2}
-      >
+      <AdminFormSection title={t("id.put.sections.adminSettings.title")} columns={2}>
         {(["isActive", "emailVerified"] as const).map((name) => (
           <FormField
             key={name}
@@ -907,9 +908,7 @@ export function UserEditContainer({
                         ? false
                         : record.accountStatus[name])
                     }
-                    onCheckedChange={(value) =>
-                      form.setValue(name, value, { shouldDirty: true })
-                    }
+                    onCheckedChange={(value) => form.setValue(name, value, { shouldDirty: true })}
                     disabled={disabled}
                   />
                 </FormControl>
@@ -923,9 +922,7 @@ export function UserEditContainer({
   );
 }
 
-export function UserDeleteContainer({
-  field,
-}: DeleteWidgetProps): React.JSX.Element {
+export function UserDeleteContainer({ field }: DeleteWidgetProps): React.JSX.Element {
   const children = field.children;
   const data = useWidgetValue<typeof definition.DELETE>();
   const locale = useWidgetLocale();
@@ -937,9 +934,7 @@ export function UserDeleteContainer({
     <Div className="flex flex-col gap-4 p-4">
       <Div className="flex items-center gap-2 pb-2 border-b">
         {data?.success && <NavigateButtonWidget field={children.backButton} />}
-        <H2 className="font-semibold text-base text-destructive">
-          {t("id.delete.title")}
-        </H2>
+        <H2 className="font-semibold text-base text-destructive">{t("id.delete.title")}</H2>
       </Div>
 
       {data?.success ? (
@@ -951,8 +946,7 @@ export function UserDeleteContainer({
             </Span>
             {data.deletedAt && (
               <Span className="text-xs text-success">
-                {t("id.widget.deletedAt")}{" "}
-                {new Date(data.deletedAt).toLocaleString(locale)}
+                {t("id.widget.deletedAt")} {new Date(data.deletedAt).toLocaleString(locale)}
               </Span>
             )}
           </Div>
@@ -966,25 +960,16 @@ export function UserDeleteContainer({
                 {t("id.widget.confirmDeletion")}
               </Span>
             </Div>
-            <P className="text-sm text-muted-foreground">
-              {t("id.widget.confirmDeletionMessage")}
-            </P>
+            <P className="text-sm text-muted-foreground">{t("id.widget.confirmDeletionMessage")}</P>
           </Div>
           <FormAlertWidget field={{}} />
           <Div className="flex flex-wrap items-center justify-end gap-2">
             {canGoBack && (
-              <Button
-                type="button"
-                variant="outline"
-                disabled={isSubmitting}
-                onClick={() => pop()}
-              >
+              <Button type="button" variant="outline" disabled={isSubmitting} onClick={() => pop()}>
                 {t("id.widget.cancelDeletion")}
               </Button>
             )}
-            <SubmitButtonWidget<typeof definition.DELETE>
-              field={children.submitButton}
-            />
+            <SubmitButtonWidget<typeof definition.DELETE> field={children.submitButton} />
           </Div>
         </>
       )}

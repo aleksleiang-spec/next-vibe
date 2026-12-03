@@ -7,6 +7,7 @@ import {
   SEO_LOCALES,
 } from "next-vibe/core/i18n/core/seo-locales";
 
+import { CREATE_KINDS } from "../../create/_shared/create-kinds";
 import { moreComparisons } from "../../models/_shared/model-compare";
 import {
   canonicalComparisonPath,
@@ -158,6 +159,31 @@ describe("sitemap.xml", () => {
         const deferredHref = `${BASE}/${locale}/story/blog/${slug}`;
         expect(en).not.toContain(deferredHref);
         expect(localized).not.toContain(deferredHref);
+      }
+    }
+  });
+
+  test("lists the public hub pages (help, self-host, framework, business, create, skills, pricing) in every SEO locale", () => {
+    const urls = new Set(locs(buildSitemapXml(ALL, [], BASE)));
+    const hubs = [
+      "/help",
+      "/docs/api",
+      "/story/self-host",
+      "/story/framework",
+      "/story/business",
+      "/story/build-a-skill",
+      "/subscription/overview",
+      "/skills",
+      "/models",
+      "/models/changelog",
+      "/create",
+      ...CREATE_KINDS.map((kind) => `/create/${kind}`),
+    ];
+    for (const locale of SEO_LOCALES) {
+      for (const path of hubs) {
+        expect(urls.has(`${BASE}/${locale}${path}`), `${locale}${path}`).toBe(
+          true,
+        );
       }
     }
   });

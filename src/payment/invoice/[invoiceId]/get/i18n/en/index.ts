@@ -92,6 +92,9 @@ export const translations = {
     placeholder: "Enter invoice ID",
   },
   widget: {
+    recordDue: "{{amount}} remains due.",
+    recordTotal: "The invoice total is {{amount}}.",
+    recordTimeline: "Invoice history",
     sourceQuote: "Source quote",
     openSourceQuote: "Open source quote",
     draftReference: "Draft invoice #{{number}}",

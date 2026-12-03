@@ -82,26 +82,21 @@ export const BLOG_POST_DATES = {
 
 export type BlogPostSlug = keyof typeof BLOG_POST_DATES;
 
-/** Slugs and card keys awaiting both Portuguese and Indonesian editions. */
-export const GUIDES_PENDING_PT_ID = [
-  ["venice-uncensored-1-2-guide", "veniceUncensored12Guide"],
-  ["glm-uncensored-model-guide", "glmUncensoredModelGuide"],
-  ["gemma-uncensored-model-guide", "gemmaUncensoredModelGuide"],
-  ["lustify-v8-image-guide", "lustifyV8ImageGuide"],
-  ["wan-video-model-guide", "wanVideoModelGuide"],
-  ["seedance-vs-wan", "seedanceVsWan"],
-  ["uncensored-models-in-ollama", "uncensoredModelsInOllama"],
-  ["abliterated-model-gguf-guide", "abliteratedModelGgufGuide"],
-  ["glm-flash-heretic-guide", "glmFlashHereticGuide"],
-  ["janitor-ai-vs-sillytavern", "janitorAiVsSillyTavern"],
-  ["chub-ai-vs-character-ai", "chubAiVsCharacterAi"],
-  ["venice-vs-nanogpt", "veniceVsNanoGpt"],
-  ["deepseek-uncensored-api-quickstart", "deepseekUncensoredApiQuickstart"],
-  ["ai-fanfiction-writing-workflow", "aiFanfictionWritingWorkflow"],
-  ["grok-video-alternatives", "grokVideoAlternatives"],
-] as const satisfies readonly (readonly [BlogPostSlug, string])[];
+/**
+ * Card keys of guides published without Portuguese and Indonesian editions
+ * (a union of `posts.*` keys, `never` while every guide has both).
+ */
+export type PendingGuideCardKey = never;
 
-export type PendingGuideCardKey = (typeof GUIDES_PENDING_PT_ID)[number][1];
+/**
+ * Guides published without Portuguese and Indonesian editions. Listed guides
+ * redirect pt/id requests to English and stay out of pt/id cards, sitemaps
+ * and hreflang until their dictionaries exist.
+ */
+export const GUIDES_PENDING_PT_ID: readonly (readonly [
+  BlogPostSlug,
+  PendingGuideCardKey,
+])[] = [];
 
 export function hasBlogPostTranslation(
   slug: string,

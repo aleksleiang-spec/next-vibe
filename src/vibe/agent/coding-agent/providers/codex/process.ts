@@ -9,6 +9,8 @@ import {
 import { delimiter, extname, isAbsolute, join } from "node:path";
 import { createInterface } from "node:readline";
 
+import { CODING_AGENT_CHILD_ENV } from "next-vibe/tooling/check/repository/agent-guard";
+
 import { AgentError } from "../../types";
 import type { RpcTransport } from "./rpc";
 
@@ -140,6 +142,8 @@ export function spawnCodexAppServer(
     return bin;
   }
   clean.PATH = absolutePath(clean).join(delimiter);
+  // Marks every command Codex runs as coming from a coding agent (`vibe check` guard).
+  Object.assign(clean, CODING_AGENT_CHILD_ENV);
   // Do not let COMSPEC or project-local cmd.exe/taskkill.exe choose the launcher or cleanup executable.
   const systemRoot = process.env.SystemRoot ?? process.env.SYSTEMROOT;
   if (WIN && (!systemRoot || !installationPath(systemRoot))) {

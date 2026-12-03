@@ -10,6 +10,7 @@ import kagiEnrichBalanceFixture from "./fixtures/kagi-enrich-balance.json";
 import type { FinanceHttp, HttpRequest, JsonValue } from "./http";
 import {
   createPrepaidSearchAdapter,
+  fetchOpenUncensoredRemainingUsd,
   GBP_TO_USD,
   PROVIDER_ADAPTERS,
   prepaidBalanceUsd,
@@ -289,5 +290,69 @@ describe("OpenUncensored balance", () => {
       await readBalance(FinanceSource.OPEN_UNCENSORED, fakeHttp(401, {}).http, "k"),
     ).toMatchObject({ status: "failed", reason: "HTTP 401" });
     expect(USD_BALANCE_FLOOR_SOURCES.has(FinanceSource.OPEN_UNCENSORED)).toBe(true);
+  });
+});
+
+describe("OpenUncensored daily credits evidence", () => {
+  it("uses the authenticated credits envelope and includes pending spend", async () => {
+    const { http, calls } = fakeHttp(200, {
+      object: "credits",
+      data: {
+        remaining_usd: 14.927735,
+        balance_usd: 14.93,
+        pending_usage_usd: 0.002265,
+        currency: "usd",
+        top_up_url: "https://example.test/credits",
+      },
+    });
+    expect(await fetchOpenUncensoredRemainingUsd(http, "ou-key")).toEqual({
+      status: "ok",
+      remainingUsd: 14.927735,
+    });
+    expect(calls).toEqual([
+      {
+        method: "GET",
+        url: "https://api.openuncensored.com/v1/credits",
+        headers: { Authorization: "Bearer ou-key" },
+        rejectRedirects: true,
+      },
+    ]);
+  });
+
+  it("rejects missing, invalid, inconsistent and unauthenticated readings", async () => {
+    const valid = {
+      remaining_usd: 4.18,
+      balance_usd: 4.2,
+      pending_usage_usd: 0.02,
+      currency: "usd",
+    };
+    for (const data of [
+      null,
+      { balance_usd: 4.2 },
+      { ...valid, remaining_usd: "" },
+      { ...valid, remaining_usd: Number.POSITIVE_INFINITY },
+      { ...valid, remaining_usd: 4.2 },
+      { ...valid, pending_usage_usd: -0.02 },
+      { ...valid, currency: "eur" },
+    ]) {
+      expect(
+        await fetchOpenUncensoredRemainingUsd(fakeHttp(200, { object: "credits", data }).http, "k"),
+      ).toMatchObject({ status: "failed" });
+    }
+    expect(await fetchOpenUncensoredRemainingUsd(fakeHttp(401, null).http, "k")).toEqual({
+      status: "failed",
+      reason: "HTTP 401",
+    });
+  });
+
+  it("retains a signed balance when in-flight usage exceeds prepaid credits", async () => {
+    const { http } = fakeHttp(200, {
+      object: "credits",
+      data: { remaining_usd: -0.02, balance_usd: -0.01, pending_usage_usd: 0.01, currency: "usd" },
+    });
+    expect(await fetchOpenUncensoredRemainingUsd(http, "k")).toEqual({
+      status: "ok",
+      remainingUsd: -0.02,
+    });
   });
 });

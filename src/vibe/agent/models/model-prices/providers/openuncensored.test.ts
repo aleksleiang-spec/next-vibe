@@ -153,6 +153,30 @@ describe("OpenUncensoredPriceFetcher", () => {
 });
 
 describe("fetchOpenUncensoredPricedHost", () => {
+  it("uses the catalog recovered after a routing outage for the next turn", async () => {
+    const model = "glm-5.3-uncensored";
+    let catalogRequests = 0;
+    const fetchImpl = stubFetch(() => {
+      catalogRequests++;
+      return catalogRequests === 1
+        ? new Response(null, { status: 503 })
+        : Response.json({ id: model, providers: HOSTS });
+    });
+
+    expect(await fetchOpenUncensoredPricedHost(model, fetchImpl)).toMatchObject({
+      status: "catalog-unavailable",
+    });
+    expect(await fetchOpenUncensoredHostPrice(model, "openuncensored", fetchImpl))
+      .toMatchObject({ status: "router-name-unlisted", rates: undefined });
+    expect(await fetchOpenUncensoredPricedHost(model, fetchImpl)).toMatchObject({
+      status: "found",
+      rates: { name: "heabsy" },
+    });
+    expect(await fetchOpenUncensoredHostPrice(model, "uncensuredai", fetchImpl))
+      .toMatchObject({ status: "found", rates: { name: "uncensuredai" } });
+    expect(catalogRequests).toBe(2);
+  });
+
   it("reuses a verified quote across requests until it expires", async () => {
     let catalogRequests = 0;
     const fetchImpl = stubFetch(() => {

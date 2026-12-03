@@ -1,6 +1,7 @@
 import "next-vibe/platforms/cli/runtime/cli-widget-plugin";
 
 import { createHash } from "node:crypto";
+
 import { and, asc, eq, gt, gte, inArray, lt, lte, sql } from "drizzle-orm";
 import { defaultLocale } from "next-vibe/core/i18n/core/config";
 import { closeDatabase, db } from "next-vibe/database";
@@ -8,8 +9,8 @@ import { createEndpointLogger } from "next-vibe/logger/server";
 import { z } from "zod";
 
 import {
-  accountNodes,
   accountingPeriods,
+  accountNodes,
   exchangeRates,
 } from "@/chart-of-accounts/db";
 import { lookupExchangeRate } from "@/chart-of-accounts/exchange-rates/ecb";
@@ -46,6 +47,7 @@ import { getWhopCredentials } from "@/payment/providers/whop/config";
 import { catalogProducts } from "@/products/db";
 import { companyTaxRegimes } from "@/tax/regime/db";
 
+import { correctCashRevenue } from "./erp-accounting-cash-revenue";
 import { prepareSales } from "./erp-accounting-prepare";
 import {
   readPrimaryFingerprint,
@@ -439,7 +441,7 @@ async function primaryFingerprint(companyId: string): Promise<number> {
   if (!fingerprint) {
     return 2;
   }
-  process.stdout.write(fingerprint + "\n");
+  process.stdout.write(`${fingerprint  }\n`);
   return 0;
 }
 
@@ -544,7 +546,7 @@ async function supplierPlanFingerprint(args: string[]): Promise<number> {
       ]),
     )
     .digest("hex");
-  process.stdout.write(fingerprint + "\n");
+  process.stdout.write(`${fingerprint  }\n`);
   return 0;
 }
 
@@ -612,14 +614,26 @@ async function run(): Promise<number> {
     return supplierPlanFingerprint(Bun.argv.slice(3));
   }
   const preparing = mode === "--prepare-sales";
-  const args = argsSchema.safeParse(Bun.argv.slice(preparing ? 3 : 2));
+  const correcting = mode === "--correct-cash-revenue";
+  const args = argsSchema.safeParse(
+    Bun.argv.slice(preparing || correcting ? 3 : 2),
+  );
   if (!args.success || args.data[1] > args.data[2]) {
     process.stderr.write(
-      "Usage: bun scripts/erp-accounting-backfill.ts [--prepare-sales] COMPANY_UUID FROM_DAY THROUGH_DAY [REVIEWED_PLAN_SHA256]\n",
+      "Usage: bun scripts/erp-accounting-backfill.ts [--prepare-sales | --correct-cash-revenue] COMPANY_UUID FROM_DAY THROUGH_DAY [REVIEWED_PLAN_SHA256]\n",
     );
     return 2;
   }
   const [companyId, fromDay, throughDay, approvedDigest] = args.data;
+  if (correcting) {
+    return correctCashRevenue(
+      companyId,
+      fromDay,
+      throughDay,
+      approvedDigest,
+      logger,
+    );
+  }
   const [company] = await db
     .select({
       owner: companies.ownerUserId,
@@ -747,7 +761,7 @@ async function run(): Promise<number> {
   plan.update(JSON.stringify([...counts].toSorted()));
   const digest = plan.digest("hex");
   process.stdout.write(
-    JSON.stringify(
+    `${JSON.stringify(
       {
         companyId,
         fromDay,
@@ -760,7 +774,7 @@ async function run(): Promise<number> {
       },
       null,
       2,
-    ) + "\n",
+    )  }\n`,
   );
   if (!approvedDigest) {
     return 0;
@@ -814,11 +828,11 @@ async function run(): Promise<number> {
     ].includes(result.status);
   }
   process.stdout.write(
-    JSON.stringify(
+    `${JSON.stringify(
       { applied: Object.fromEntries([...counts].toSorted()) },
       null,
       2,
-    ) + "\n",
+    )  }\n`,
   );
   return failed ? 1 : 0;
 }

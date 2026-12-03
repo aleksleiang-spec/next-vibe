@@ -26,6 +26,7 @@ import {
 
 export const ChatToolNavigationContext = createContext(false);
 
+/** Category navigation for the chat tool picker. Tools pages mount ToolsShell. */
 export function ToolNavigation({
   t,
   locale,

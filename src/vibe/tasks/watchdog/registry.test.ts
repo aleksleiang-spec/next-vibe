@@ -3,7 +3,7 @@
  * stall, so runs that finished just before it must still be reported.
  */
 
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, spyOn } from "bun:test";
 
 import { RunningTaskRegistry } from "./registry";
 
@@ -50,5 +50,25 @@ describe("RunningTaskRegistry.activeSince", () => {
     );
     expect(closed).toHaveLength(1);
     expect(closed[0]?.endedAt).toBeNumber();
+  });
+
+  it("attributes a stall to a finished startup phase before cron starts", () => {
+    const now = Date.now();
+    const clock = spyOn(Date, "now").mockReturnValue(now);
+    try {
+      const phase = "startup-email-renderer:react-dom-server.bun";
+      const end = RunningTaskRegistry.beginPhase(phase);
+      clock.mockReturnValue(now + 145);
+      end();
+
+      const evidence = RunningTaskRegistry.describeWindow(now + 25, now + 150);
+      expect(evidence.overlaps).toContainEqual({ label: phase, overlapMs: 120 });
+      expect(evidence.labels).toContain(phase);
+      expect(evidence.timings).toContain(
+        `${phase} ${new Date(now).toISOString()}`,
+      );
+    } finally {
+      clock.mockRestore();
+    }
   });
 });

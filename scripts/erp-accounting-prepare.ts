@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+
 import { and, asc, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
 import { CurrenciesArr } from "next-vibe/core/i18n/core/config";
 import { db } from "next-vibe/database";
@@ -13,10 +14,8 @@ import {
 } from "@/chart-of-accounts/exchange-rates/ecb";
 import { lockLedgerCompany } from "@/chart-of-accounts/shared/ledger-write";
 import { companies } from "@/companies/db";
-import {
-  paymentAccountingOffers,
-  paymentAccountingRecognitionPolicies,
-} from "@/payment/accounting/db";
+import { germanSmallBusinessRevenueCode } from "@/payment/accounting/constants";
+import { paymentAccountingOffers } from "@/payment/accounting/db";
 import {
   type AccountingEvidence,
   merchantCredentialId,
@@ -191,7 +190,13 @@ export async function prepareSales(
     ) {
       return 2;
     }
-    const accountCodes = ["1400", "1360", "1710", "1740", "7700", "4185"];
+    const accountCodes = [
+      "1400",
+      "1360",
+      "1740",
+      "7700",
+      germanSmallBusinessRevenueCode,
+    ];
     const regime = await getCompanyTaxRegime(tx, companyId, new Date(fromDay));
     const endingRegime = await getCompanyTaxRegime(
       tx,
@@ -256,15 +261,13 @@ export async function prepareSales(
     );
     const receivable = accountsByCode.get("1400");
     const clearing = accountsByCode.get("1360");
-    const liability = accountsByCode.get("1710");
     const vat = accountsByCode.get("1740");
     const expense = accountsByCode.get("7700");
-    const revenue = accountsByCode.get("4185");
+    const revenue = accountsByCode.get(germanSmallBusinessRevenueCode);
     if (
       accounts.length !== accountCodes.length ||
       receivable?.subtype !== AccountSubtype.ACCOUNTS_RECEIVABLE ||
       clearing?.subtype !== AccountSubtype.CURRENT_ASSET ||
-      liability?.subtype !== AccountSubtype.ACCRUED_LIABILITY ||
       vat?.subtype !== AccountSubtype.VAT_PAYABLE ||
       expense?.type !== AccountType.EXPENSE ||
       revenue?.type !== AccountType.REVENUE
@@ -330,6 +333,20 @@ export async function prepareSales(
       return 2;
     }
 
+    if (
+      existing.some(
+        (offer) =>
+          offer.companyId === companyId &&
+          offer.active &&
+          (offer.recognition !== "immediate" ||
+            offer.considerationAccountId !== revenue.id),
+      )
+    ) {
+      process.stderr.write(
+        "An active offer uses a different recognition profile. Review the existing mappings before preparing sales.\n",
+      );
+      return 2;
+    }
     const existingByKey = new Map(
       existing.map((offer) => [offerKey(offer), offer]),
     );
@@ -361,7 +378,7 @@ export async function prepareSales(
       if (prior) {
         countValue(
           counts,
-          `${source.provider}/${prior.companyId === companyId && prior.active && prior.productId === product.id ? "existingOffer" : "conflictingOffer"}`,
+          `${source.provider}/${prior.companyId === companyId && prior.active && prior.productId === product.id && prior.recognition === "immediate" && prior.considerationAccountId === revenue.id ? "existingOffer" : "conflictingOffer"}`,
         );
         continue;
       }
@@ -372,10 +389,10 @@ export async function prepareSales(
         merchantId: source.merchantId,
         offerId: source.offerId,
         currency: source.currency,
-        recognition: "deferred",
+        recognition: "immediate",
         receivableAccountId: receivable.id,
         clearingAccountId: clearing.id,
-        considerationAccountId: liability.id,
+        considerationAccountId: revenue.id,
         vatAccountId: vat.id,
         expenseAccountId: expense.id,
         allowUnstatedZeroTax: source.provider !== PaymentProvider.STRIPE,
@@ -459,7 +476,7 @@ export async function prepareSales(
       )
       .digest("hex");
     process.stdout.write(
-      JSON.stringify(
+      `${JSON.stringify(
         {
           companyId,
           fromDay,
@@ -473,7 +490,7 @@ export async function prepareSales(
         },
         null,
         2,
-      ) + "\n",
+      )  }\n`,
     );
     if (!approvedDigest) {
       return 0;
@@ -514,21 +531,7 @@ export async function prepareSales(
       }
     }
     if (additions.length) {
-      const inserted = await tx
-        .insert(paymentAccountingOffers)
-        .values(additions)
-        .returning({
-          id: paymentAccountingOffers.id,
-          provider: paymentAccountingOffers.provider,
-        });
-      await tx.insert(paymentAccountingRecognitionPolicies).values(
-        inserted.map((offer) => ({
-          mappingId: offer.id,
-          effectiveFrom: fromDay,
-          revenueAccountId: revenue.id,
-          recognizeServicePeriods: offer.provider === PaymentProvider.STRIPE,
-        })),
-      );
+      await tx.insert(paymentAccountingOffers).values(additions);
     }
     for (let offset = 0; offset < rates.length; offset += 500) {
       await tx.insert(exchangeRates).values(rates.slice(offset, offset + 500));

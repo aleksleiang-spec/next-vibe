@@ -351,6 +351,36 @@ export const translations: typeof enTranslations = {
   // Admin payout management
   admin: {
     payouts: {
+      manual: {
+        title: "Enregistrer un versement manuel de commissions",
+        submit: "Enregistrer le versement",
+        description:
+          "Consignez un paiement déjà effectué. Le montant sera déduit des commissions disponibles du parrain.",
+        userId: "Identifiant du parrain",
+        amountCents: "Montant en cents USD",
+        currency: "Mode de paiement",
+        reference: "Référence externe",
+        referenceHelp:
+          "Saisissez l’identifiant de la transaction. Si vous réutilisez une adresse de portefeuille, ajoutez un identifiant propre au paiement.",
+        paidOn: "Date du paiement",
+        paidOnHelp:
+          "Saisissez la date au format AAAA-MM-JJ. Laissez vide pour retenir la date du jour.",
+        note: "Note interne",
+        allowBelowMinimum: "Autoriser un versement sous le seuil minimum",
+        sendEmail: "Prévenir le parrain par e-mail",
+        payoutId: "Identifiant du versement",
+        recorded: "Versement enregistré.",
+        alreadyRecorded: "Ce versement a déjà été enregistré.",
+        minimum:
+          "Activez la dérogation pour enregistrer un versement inférieur à {{minimum}}.",
+        futureDate: "La date du paiement doit être aujourd’hui ou antérieure.",
+        referenceConflict:
+          "Un autre montant ou une autre date figure déjà sur le versement associé à cette référence.",
+        userNotFound: "Aucun compte ne correspond à cet identifiant.",
+        emailTitle: "Vos commissions de parrainage ont été versées",
+        emailBody:
+          "Nous avons enregistré un versement de {{amount}} via {{method}}. Vous pouvez le retrouver dans votre historique.",
+      },
       get: {
         title: "Demandes de versement",
         titleShort: "Demandes de versement",
@@ -690,6 +720,7 @@ export const translations: typeof enTranslations = {
       canceled: "Annulé",
     },
     payoutCurrency: {
+      paypal: "PayPal",
       usdc: "USDC",
       btc: "Bitcoin",
       credits: "Crédits",

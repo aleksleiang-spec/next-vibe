@@ -11,6 +11,7 @@ import {
   formatMoney,
 } from "next-vibe/unified-ui/_shared/format-money";
 import {
+  useWidgetEndpointMutations,
   useWidgetForm,
   useWidgetIsInteractive,
   useWidgetLocale,
@@ -20,6 +21,13 @@ import {
   useWidgetTranslation,
   useWidgetValue,
 } from "next-vibe/unified-ui/_shared/use-widget-context";
+import { useReportTemplate } from "next-vibe/unified-ui/templates/report";
+import { scopedTranslation as reportTranslation } from "next-vibe/unified-ui/templates/report/i18n";
+import {
+  type ReportScope,
+  reportMoney,
+} from "next-vibe/unified-ui/templates/report/model";
+import { ReportStatement } from "next-vibe/unified-ui/templates/report/statement";
 import { TextFieldWidget } from "next-vibe/unified-ui/widgets/form-fields/text-field/widget";
 import { FormAlertWidget } from "next-vibe/unified-ui/widgets/interactive/form-alert/widget";
 import { type JSX, useMemo } from "react";
@@ -126,6 +134,9 @@ export function ProfitLossWidget({
   const showInputs = interactive && !responseOnly;
   const companyId = form.watch("companyId");
   const hasCompany = Boolean(companyId || data?.reportCompanyId);
+  const reportTemplate = useReportTemplate();
+  const reportRead = useWidgetEndpointMutations()?.read;
+  const { t: reportT } = reportTranslation.scopedT(locale);
   const requestedCurrency = form.watch("currency")?.trim().toUpperCase();
   const from = formatAccountingDateInput(form.watch("from"));
   const to = formatAccountingDateInput(form.watch("to"));
@@ -136,6 +147,30 @@ export function ProfitLossWidget({
         (!from || from === formatAccountingDateInput(data?.fromResponse)) &&
         (!to || to === formatAccountingDateInput(data?.toResponse)) &&
         (!requestedCurrency || data?.reportCurrency === requestedCurrency)));
+  const through = formatAccountingDateInput(data?.toResponse);
+  const statementMode = reportTemplate && showInputs;
+  const activeFrom = formatAccountingDateInput(data?.fromResponse);
+  const scope: ReportScope | undefined =
+    statementMode &&
+    ready &&
+    !reportRead?.isFetching &&
+    !reportRead?.isLoadingFresh &&
+    activeFrom &&
+    through &&
+    data?.reportCompanyId &&
+    data.reportCompanyName &&
+    data.reportCurrency
+      ? {
+          kind: "profit-loss",
+          companyId: data.reportCompanyId,
+          companyName: data.reportCompanyName,
+          currency: data.reportCurrency,
+          originalCurrency: requestedCurrency || undefined,
+          from: activeFrom,
+          through,
+          periodId: form.watch("periodId"),
+        }
+      : undefined;
   const formatAmount = (value: number): string =>
     formatMoney(value, data?.reportCurrency, locale);
 
@@ -211,7 +246,11 @@ export function ProfitLossWidget({
     <WidgetShell layout="page">
       <WidgetHeader
         size="page"
-        title={t("profitLoss.title")}
+        title={
+          scope
+            ? reportT("profitLossQuestion", { company: scope.companyName })
+            : t("profitLoss.title")
+        }
         subtitle={t("profitLoss.description")}
         backButton={
           interactive && navigation.canGoBack ? (
@@ -285,12 +324,88 @@ export function ProfitLossWidget({
       {hasCompany && response?.success !== false && (
         <FormAlertWidget field={{}} />
       )}
-      {ready && data?.reportCurrency && (
+      {!statementMode && ready && data?.reportCurrency && (
         <Span className="text-sm font-medium">
           {t("reports.currency")} {data.reportCurrency}
         </Span>
       )}
-      {ready && data?.revenue !== undefined ? (
+      {scope && data?.revenue !== undefined ? (
+        <ReportStatement
+          scope={scope}
+          answer={reportT(
+            (data.netProfit ?? 0) > 0
+              ? "profit"
+              : (data.netProfit ?? 0) < 0
+                ? "loss"
+                : "breakEven",
+            {
+              amount: reportMoney(
+                Math.abs(data.netProfit ?? 0),
+                scope.currency,
+                locale,
+              ),
+            },
+          )}
+          headline={data.netProfit}
+          sections={[
+            {
+              title: t("profitLoss.response.revenue"),
+              description: reportT("revenueExplanation"),
+              empty: t("profitLoss.widget.noData"),
+              lines: data.revenue.map((item) => ({
+                id: item.accountId,
+                code: item.code,
+                name: item.name,
+                balance: item.amount,
+                creditNormal: true,
+              })),
+              totals: [
+                {
+                  label: t("profitLoss.response.totalRevenue"),
+                  amount: data.totalRevenue ?? 0,
+                },
+              ],
+            },
+            {
+              title: t("profitLoss.response.expenses"),
+              description: reportT("expenseExplanation"),
+              empty: t("profitLoss.widget.noData"),
+              lines: (data.expenses ?? []).map((item) => ({
+                id: item.accountId,
+                code: item.code,
+                name: item.name,
+                balance: item.amount,
+                creditNormal: false,
+              })),
+              totals: [
+                {
+                  label: t("profitLoss.response.totalExpenses"),
+                  amount: data.totalExpenses ?? 0,
+                },
+              ],
+            },
+            {
+              title: t("reports.widget.summary"),
+              empty: "",
+              lines: [],
+              totals: [
+                {
+                  label: t("profitLoss.response.grossProfit"),
+                  amount: data.grossProfit ?? 0,
+                },
+                {
+                  label: t("profitLoss.response.operatingProfit"),
+                  amount: data.operatingProfit ?? 0,
+                },
+                {
+                  label: t("profitLoss.response.netProfit"),
+                  amount: data.netProfit ?? 0,
+                },
+              ],
+            },
+          ]}
+        />
+      ) : !statementMode && ready && data?.revenue !== undefined ? (
         <Div className="flex flex-col gap-4">
           {data.fromResponse && data.toResponse && (
             <Span className="text-sm text-muted-foreground">

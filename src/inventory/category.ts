@@ -11,6 +11,8 @@ import { USER_ME_ALIAS } from "@/user/private/me/constants";
 
 export const category: CategoryDefinition = {
   key: "inventory",
+  job: "pay-bills",
+  space: "inventory",
   label: {
     "en-US": "Inventory",
     "en-GLOBAL": "Inventory",

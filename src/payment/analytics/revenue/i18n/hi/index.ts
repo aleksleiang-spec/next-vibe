@@ -163,6 +163,7 @@ export const translations: typeof enTranslations = {
     },
   },
   widget: {
+    answer: "इस अवधि में शुद्ध वसूली {{amount}} रही।",
     loadingReport: "परिचालन राजस्व लोड हो रहा है…",
     operatingTitle: "पेमेंट से मिली रकम",
     currencyBasis: "रकम का अनुमान USD में है। तारीखें UTC में हैं।",

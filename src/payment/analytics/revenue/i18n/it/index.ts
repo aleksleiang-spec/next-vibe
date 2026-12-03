@@ -94,6 +94,7 @@ export const translations: typeof enTranslations = {
     },
   },
   widget: {
+    answer: "Gli incassi netti del periodo sono stati pari a {{amount}}.",
     loadingReport: "Caricamento del rapporto sui ricavi…",
     operatingTitle: "Incassi",
     currencyBasis: "Importi approssimativi in USD. Date in UTC.",

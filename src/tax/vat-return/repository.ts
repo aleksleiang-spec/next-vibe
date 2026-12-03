@@ -25,13 +25,15 @@ import {
   AccountType,
   JournalSourceType,
   ledgerEntryStatuses,
-  LineType,
 } from "@/chart-of-accounts/enum";
 import { scopedTranslation as ledgerTranslation } from "@/chart-of-accounts/i18n";
-import { resolveLedgerReportScope } from "@/chart-of-accounts/shared/report-currency";
+import {
+  ledgerNetDebitUnits,
+  ledgerProfitLossConditions,
+  resolveLedgerReportScope,
+} from "@/chart-of-accounts/shared/report-currency";
 import { companies } from "@/companies/db";
 import { CompanyAuthRepository } from "@/companies/repository";
-import { excludePeriodClosing } from "@/finance/supplier-evidence/monthly";
 import {
   paymentBillLines,
   paymentBills,
@@ -123,15 +125,7 @@ async function loadEurAccounts(
   start: Date,
   end: Date,
 ): Promise<EurAccountRow[] | null> {
-  const conditions = [
-    eq(journalEntries.companyId, companyId),
-    eq(accountNodes.companyId, companyId),
-    inArray(journalEntries.status, ledgerEntryStatuses),
-    excludePeriodClosing(),
-    gte(journalEntries.date, start),
-    lt(journalEntries.date, end),
-    inArray(accountNodes.type, [AccountType.REVENUE, AccountType.EXPENSE]),
-  ];
+  const conditions = ledgerProfitLossConditions(companyId, start, end);
   const scope = await resolveLedgerReportScope(currency, conditions);
   if (!scope || scope.reportCurrency !== currency) {
     return null;
@@ -139,18 +133,12 @@ async function loadEurAccounts(
   if (scope.filterCurrency) {
     conditions.push(eq(journalEntryLines.currency, scope.filterCurrency));
   }
-  const amount = scope.useFunctionalAmount
-    ? sql`coalesce(${journalEntryLines.functionalAmount}, ${journalEntryLines.amount})`
-    : journalEntryLines.amount;
   const rows = await db
     .select({
       code: accountNodes.code,
       name: accountNodes.name,
       type: accountNodes.type,
-      netDebit:
-        sql<number>`sum(case when ${journalEntryLines.type} = ${LineType.DEBIT} then ${amount} else -${amount} end)`.mapWith(
-          Number,
-        ),
+      debitUnits: ledgerNetDebitUnits(scope),
     })
     .from(journalEntryLines)
     .innerJoin(
@@ -166,7 +154,9 @@ async function loadEurAccounts(
     code: row.code,
     name: row.name,
     kind: row.type === AccountType.REVENUE ? "revenue" : "expense",
-    amount: row.type === AccountType.REVENUE ? -row.netDebit : row.netDebit,
+    amount:
+      ((row.type === AccountType.REVENUE ? -1 : 1) * Number(row.debitUnits)) /
+      10_000,
   }));
 }
 

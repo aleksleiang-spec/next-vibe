@@ -94,6 +94,9 @@ export const translations: typeof enTranslations = {
     placeholder: "Zadajte ID faktúry",
   },
   widget: {
+    recordDue: "Zostáva uhradiť {{amount}}.",
+    recordTotal: "Celková suma faktúry je {{amount}}.",
+    recordTimeline: "História faktúry",
     sourceQuote: "Pôvodná ponuka",
     openSourceQuote: "Otvoriť pôvodnú ponuku",
     draftReference: "Koncept faktúry č. {{number}}",

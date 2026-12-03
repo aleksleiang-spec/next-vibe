@@ -350,6 +350,36 @@ export const translations: typeof enTranslations = {
   // Admin payout management
   admin: {
     payouts: {
+      manual: {
+        title: "Catat pencairan komisi referral secara manual",
+        submit: "Catat pencairan",
+        description:
+          "Catat pembayaran yang sudah dilakukan. Jumlahnya akan dipotong dari saldo komisi yang tersedia bagi pemberi referral.",
+        userId: "ID pengguna yang memberi referral",
+        amountCents: "Jumlah dalam sen dolar AS",
+        currency: "Metode pembayaran",
+        reference: "Referensi eksternal",
+        referenceHelp:
+          "Masukkan ID transaksi. Jika memakai alamat dompet yang sama lagi, tambahkan penanda unik untuk pembayaran tersebut.",
+        paidOn: "Tanggal pembayaran",
+        paidOnHelp:
+          "Gunakan format YYYY-MM-DD. Kosongkan untuk memakai tanggal hari ini.",
+        note: "Catatan internal",
+        allowBelowMinimum: "Izinkan pencairan di bawah batas minimum",
+        sendEmail: "Kirim email ke penerima",
+        payoutId: "ID pencairan",
+        recorded: "Pencairan tercatat.",
+        alreadyRecorded: "Pencairan ini sudah tercatat.",
+        minimum:
+          "Aktifkan pengecualian untuk mencatat pencairan di bawah {{minimum}}.",
+        futureDate: "Tanggal pembayaran tidak boleh lewat dari hari ini.",
+        referenceConflict:
+          "Referensi ini sudah dipakai untuk pencairan dengan jumlah atau tanggal yang berbeda.",
+        userNotFound: "Tidak ada akun dengan ID pengguna ini.",
+        emailTitle: "Komisi referral Anda sudah dibayarkan",
+        emailBody:
+          "Kami telah mencatat pencairan {{amount}} melalui {{method}}. Anda dapat melihatnya di riwayat pencairan.",
+      },
       get: {
         title: "Permintaan pencairan",
         titleShort: "Permintaan pencairan",
@@ -683,6 +713,7 @@ export const translations: typeof enTranslations = {
       canceled: "Dibatalkan",
     },
     payoutCurrency: {
+      paypal: "PayPal",
       usdc: "USDC",
       btc: "Bitcoin",
       credits: "Kredit",

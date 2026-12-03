@@ -13,6 +13,7 @@ import {
   WidgetType,
 } from "next-vibe/core/definition/enums";
 import { UserRole } from "next-vibe/identity/roles/enum";
+import type { EndpointLogger } from "next-vibe/logger/types";
 import { lazyWidget } from "next-vibe/unified-ui/_shared/lazy-widget";
 import { customWidgetObject } from "next-vibe/unified-ui/_shared/utils";
 import {
@@ -50,6 +51,7 @@ const payoutExample = {
   currency: PayoutCurrency.USDC,
   status: PayoutStatus.PENDING,
   walletAddress: "0x46836cbe9fc7ec2040a2203149ca7e1a178ad013",
+  externalReference: null,
   adminNotes: null,
   rejectionReason: null,
   createdAt: "2026-11-18T15:20:00.000Z",
@@ -173,6 +175,7 @@ export const { GET } = createEndpoint({
             currency: z.enum(PayoutCurrencyDB),
             status: z.enum(PayoutStatusDB),
             walletAddress: z.string().nullable(),
+            externalReference: z.string().nullable().optional(),
             adminNotes: z.string().nullable(),
             rejectionReason: z.string().nullable(),
             createdAt: z.string(),
@@ -340,6 +343,26 @@ export const { GET } = createEndpoint({
   successTypes: { title: "success.title", description: "success.description" },
 });
 
+export async function invalidateAdminPayoutLists(
+  logger: EndpointLogger,
+): Promise<void> {
+  const { buildKey } =
+    await import("next-vibe/unified-ui/hooks/query-key-builder");
+  const { queryClient } = await import("next-vibe/unified-ui/hooks/store");
+  const key = buildKey<CreateApiEndpointAny>(
+    "query",
+    GET,
+    undefined,
+    logger,
+    undefined,
+  );
+  await queryClient.invalidateQueries({
+    predicate: ({ queryKey: [query] }) =>
+      typeof query === "string" &&
+      (query === key || query.startsWith(`${key}-`)),
+  });
+}
+
 /**
  * POST: admin action (approve / reject / complete)
  */
@@ -358,24 +381,7 @@ export const { POST } = createEndpoint({
 
   options: {
     mutationOptions: {
-      onSuccess: async ({ logger }) => {
-        const { buildKey } =
-          await import("next-vibe/unified-ui/hooks/query-key-builder");
-        const { queryClient } =
-          await import("next-vibe/unified-ui/hooks/store");
-        const key = buildKey<CreateApiEndpointAny>(
-          "query",
-          GET,
-          undefined,
-          logger,
-          undefined,
-        );
-        await queryClient.invalidateQueries({
-          predicate: ({ queryKey: [query] }) =>
-            typeof query === "string" &&
-            (query === key || query.startsWith(`${key}-`)),
-        });
-      },
+      onSuccess: ({ logger }) => invalidateAdminPayoutLists(logger),
     },
   },
 

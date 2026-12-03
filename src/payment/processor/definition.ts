@@ -17,6 +17,11 @@ import {
   responseArrayField,
   responseField,
 } from "next-vibe/unified-ui/_shared/utils-i18n";
+import {
+  collectionAmountSchema,
+  collectionExportSchema,
+  collectionQuerySchema,
+} from "next-vibe/unified-ui/templates/collection/model";
 import { z } from "zod";
 
 import {
@@ -38,10 +43,7 @@ import {
 import { scopedTranslation } from "./i18n";
 
 /** Calendar day in UTC, inclusive on both ends of a range. */
-const dayString = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .optional();
+const dayString = z.iso.date().optional();
 
 const PaymentProcessorWidget = lazyWidget(() =>
   import("./widget").then((module) => ({
@@ -62,6 +64,30 @@ const { GET } = createEndpoint({
   titleShort: "short",
   description: "description",
   tags: ["title", "response.transactions", "response.webhooks"],
+  ui: {
+    kind: "collection",
+    job: "get-paid",
+    recordOf: "payment",
+    scope: "platform",
+    savedViews: [
+      { id: "all", title: "widget.all", filters: [] },
+      {
+        id: "failed",
+        title: PaymentStatus.FAILED,
+        filters: [{ column: "status", operator: "equals", value: PaymentStatus.FAILED }],
+      },
+      {
+        id: "pending",
+        title: PaymentStatus.PENDING,
+        filters: [{ column: "status", operator: "equals", value: PaymentStatus.PENDING }],
+      },
+      {
+        id: "refunded",
+        title: PaymentStatus.REFUNDED,
+        filters: [{ column: "status", operator: "equals", value: PaymentStatus.REFUNDED }],
+      },
+    ],
+  },
   fields: customWidgetObject({
     usage: { request: "data", response: true },
     render: PaymentProcessorWidget,
@@ -166,6 +192,31 @@ const { GET } = createEndpoint({
         label: "search.limit",
         includeInCacheKey: true,
         schema: z.coerce.number().int().min(1).max(100).default(20),
+      }),
+      collection: requestField(scopedTranslation, {
+        type: WidgetType.FORM_FIELD,
+        fieldType: FieldDataType.JSON,
+        label: "response.transactions",
+        hidden: true,
+        schema: collectionQuerySchema,
+      }),
+      collectionExport: responseField(scopedTranslation, {
+        type: WidgetType.TEXT,
+        label: "response.transactions",
+        hidden: true,
+        schema: collectionExportSchema,
+      }),
+      collectionScope: responseField(scopedTranslation, {
+        type: WidgetType.TEXT,
+        label: "response.transactions",
+        hidden: true,
+        schema: z.string().optional(),
+      }),
+      collectionTotals: responseField(scopedTranslation, {
+        type: WidgetType.TEXT,
+        label: "response.collected",
+        hidden: true,
+        schema: z.array(collectionAmountSchema).optional(),
       }),
       transactions: responseArrayField(scopedTranslation, {
         type: WidgetType.CONTAINER,
@@ -300,9 +351,7 @@ const { GET } = createEndpoint({
       statusCounts: responseField(scopedTranslation, {
         type: WidgetType.TEXT,
         label: "search.status",
-        schema: z
-          .array(z.object({ status: z.enum(PaymentStatus), count: z.number() }))
-          .optional(),
+        schema: z.array(z.object({ status: z.enum(PaymentStatus), count: z.number() })).optional(),
       }),
       totals: responseArrayField(scopedTranslation, {
         type: WidgetType.CONTAINER,

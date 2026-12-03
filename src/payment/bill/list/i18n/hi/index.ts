@@ -1,6 +1,7 @@
 import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
+  collection: { dueWeek: "अगले 7 दिनों में देय" },
   tags: {
     payment: "पेमेंट",
     bill: "बिल",
@@ -9,8 +10,7 @@ export const translations: typeof enTranslations = {
   get: {
     title: "सप्लायर बिल",
     titleShort: "सप्लायर बिल",
-    description:
-      "बिल नंबर, सप्लायर के नाम या बिल ID से अकाउंट्स पेएबल खोजें, और कंपनी या स्टेटस से फ़िल्टर करें।",
+    description: "बिल नंबर, सप्लायर के नाम या बिल ID से अकाउंट्स पेएबल खोजें, और कंपनी या स्टेटस से फ़िल्टर करें।",
     errors: {
       validation: {
         title: "वैलिडेशन एरर",
@@ -58,8 +58,7 @@ export const translations: typeof enTranslations = {
   },
   search: {
     label: "दस्तावेज़ खोजें",
-    description:
-      "बिल नंबर, सप्लायर के नाम या बिल ID से अकाउंट्स पेएबल खोजें, और कंपनी या स्टेटस से फ़िल्टर करें।",
+    description: "बिल नंबर, सप्लायर के नाम या बिल ID से अकाउंट्स पेएबल खोजें, और कंपनी या स्टेटस से फ़िल्टर करें।",
     placeholder: "बिल नंबर या सप्लायर",
   },
   status: {

@@ -75,7 +75,7 @@ function FeaturedOnItem({ badge }: { badge: FeaturedOnBadge }): JSX.Element {
   const width = Math.round((badge.width / badge.height) * BADGE_HEIGHT);
   const imgClass = "h-7 w-auto max-w-full object-contain";
 
-  return (
+  const image = (
     <ExternalLink
       href={badge.href}
       rel={badge.rel}
@@ -106,5 +106,23 @@ function FeaturedOnItem({ badge }: { badge: FeaturedOnBadge }): JSX.Element {
         />
       ) : null}
     </ExternalLink>
+  );
+
+  if (!badge.companion) {
+    return image;
+  }
+
+  return (
+    <Span className="inline-flex flex-col items-center gap-0.5">
+      {image}
+      <ExternalLink
+        href={badge.companion.href}
+        rel={badge.companion.rel}
+        target="_blank"
+        className="text-[9px] font-semibold leading-none tracking-wide text-muted-foreground hover:text-foreground"
+      >
+        {badge.companion.name}
+      </ExternalLink>
+    </Span>
   );
 }

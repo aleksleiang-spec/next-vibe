@@ -159,6 +159,21 @@ export const translations: typeof enTranslations = {
         "Verifica necessaria. La fonte da sola non documenta il regolamento nella valuta della società né l’imposta.",
     },
   },
+  openUncensoredReconciliation: {
+    window: "OpenUncensored del {{day}} (UTC). {{outcome}}",
+    balanceGap: "Manca una rilevazione del saldo a mezzanotte UTC.",
+    invalidBalance: "Non è stato possibile convalidare una rilevazione del saldo a mezzanotte UTC.",
+    credentialChanged: "La chiave API è cambiata tra le due rilevazioni.",
+    fundingUnresolved:
+      "Per questo intervallo mancano conferme su ricariche e rettifiche del saldo.",
+    missingAttempts: "I dati sui costi dei tentativi mancano o sono incompleti.",
+    withinLimit:
+      "Dal saldo sono stati scalati {{actual}}. I tentativi registrati sono costati {{recorded}}. Lo scostamento del {{drift}} rientra nella soglia del 5%.",
+    drift:
+      "Dal saldo sono stati scalati {{actual}}. I tentativi registrati sono costati {{recorded}}. Lo scostamento del {{drift}} supera la soglia del 5% in valore assoluto.",
+    zeroSpend: "Nessun addebito sul saldo. I tentativi risultano costati {{recorded}}.",
+    readFailed: "Non è stato possibile leggere i dati per la riconciliazione.",
+  },
   spendAlert: {
     explained: "Il registro spiega il picco di utilizzo su {{provider}}.",
     unexplained: "Chiave API potenzialmente compromessa su {{provider}}.",

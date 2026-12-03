@@ -38,7 +38,7 @@ const responseSchema = z.object({
   }),
 });
 
-describe("Revenue money presentation on Atlas", () => {
+describe("Revenue dashboard on Atlas", () => {
   const e2e = useE2E("payment/revenue-presentation");
   e2e.it(
     "matches the real revenue KPI, comparison and legend amounts",
@@ -54,14 +54,18 @@ describe("Revenue money presentation on Atlas", () => {
       const grossLabel = page
         .getByText(String(t("widget.kpi.grossRevenueUsd")), { exact: true })
         .first();
-      const response = page.waitForResponse(
-        (reply) =>
-          reply.ok() &&
-          new URL(reply.url()).pathname.endsWith("/payment/analytics/revenue"),
-        { timeout: 60_000 },
-      );
-      await gotoReady("/tools?cat=payments", () => grossLabel.waitFor());
-      const result = responseSchema.safeParse(await (await response).json());
+      const [response] = await Promise.all([
+        page.waitForResponse(
+          (reply) =>
+            reply.ok() &&
+            new URL(reply.url()).pathname.endsWith(
+              "/payment/analytics/revenue",
+            ),
+          { timeout: 60_000 },
+        ),
+        gotoReady("/tools/revenue-report", () => grossLabel.waitFor()),
+      ]);
+      const result = responseSchema.safeParse(await response.json());
       expect(result.success).toBe(true);
       if (!result.success) {
         return;
@@ -112,14 +116,11 @@ describe("Revenue money presentation on Atlas", () => {
       }
     },
   );
-});
 
-describe("Authenticated operating revenue filters", () => {
-  const e2e = useE2E("operating-revenue-mobile-presentation");
   e2e.it(
     "shows historical revenue above the fold with keyboard-accessible filters",
     async (fixtures) => {
-      const { page, baseUrl } = fixtures;
+      const { page, gotoReady } = fixtures;
       await authAtlas(fixtures, await resolveTestAdminUser());
       const fixtureName = "Disposable revenue fixture";
       // A terminated browser run can leave its own historical test rows behind.
@@ -191,12 +192,11 @@ describe("Authenticated operating revenue filters", () => {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2,
         });
-        const url = new URL(`/${locale}/tools/revenue-report`, baseUrl);
-        url.search = new URLSearchParams({
-          range: AnalyticsRange.CUSTOM,
-          from: day,
-          to: day,
-        }).toString();
+        const query = new URLSearchParams({
+          "arg.range": AnalyticsRange.CUSTOM,
+          "arg.from": day,
+          "arg.to": day,
+        });
         await page.setViewportSize({ width: 390, height: 844 });
         const reportRead = (currency?: string): Promise<Response> =>
           page.waitForResponse(
@@ -212,24 +212,18 @@ describe("Authenticated operating revenue filters", () => {
             },
             { timeout: 60_000 },
           );
-        const loaded = reportRead().catch(() => null);
-        let navigation = await page.goto(url.toString(), {
-          waitUntil: "commit",
-          timeout: 60_000,
+        const pageTitle = page.getByRole("heading", {
+          name: t("widget.operatingTitle"),
+          exact: true,
         });
-        if (navigation && navigation.status() >= 500) {
-          navigation = await page.goto(url.toString(), {
-            waitUntil: "commit",
-            timeout: 60_000,
-          });
-        }
-        expect(navigation?.ok()).toBe(true);
-        const received = await loaded;
-        if (!received) {
-          expect.fail(
-            "The selected historical revenue request did not complete",
-          );
-        }
+        const [received] = await Promise.all([
+          reportRead(),
+          gotoReady(
+            `/tools/revenue-report?${query}`,
+            () => pageTitle.waitFor(),
+            locale,
+          ),
+        ]);
         const { data } = responseSchema.parse(await received.json());
         expect(data.kpis).toMatchObject({
           grossRevenueUsd: { value: 153.27, previous: 39.11 },
@@ -306,9 +300,9 @@ describe("Authenticated operating revenue filters", () => {
           .getByText(`${t("widget.filter.currency")}: USD`, { exact: true })
           .waitFor();
         expect(
-          await page.evaluate(
-            () => document.documentElement.scrollWidth <= innerWidth + 1,
-          ),
+          await page
+            .locator("html")
+            .evaluate((root) => root.scrollWidth <= root.clientWidth + 1),
         ).toBe(true);
         if (process.env["REVENUE_PRESENTATION_SHOTS"] === "1") {
           await saveAdminViewMatrix(

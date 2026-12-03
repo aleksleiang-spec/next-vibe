@@ -33,6 +33,10 @@ const developerSegments = new Set([
   "tooling",
 ]);
 
+export function hasUiPathParameter(path: readonly string[]): boolean {
+  return path.some((part) => part.startsWith("["));
+}
+
 /** Classify relative to the declared path, independent of display language and alias. */
 export function getAdminToolRole(
   tool: Pick<EndpointMeta, "admin" | "path" | "method">,
@@ -53,7 +57,7 @@ export function getAdminToolRole(
   ) {
     return "automation";
   }
-  if (tool.path.some((part) => part.startsWith("["))) {
+  if (hasUiPathParameter(tool.path)) {
     return "record";
   }
   if (tool.method === "POST" && action === "create") {

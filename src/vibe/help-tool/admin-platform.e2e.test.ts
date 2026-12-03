@@ -7,35 +7,36 @@ import {
   useE2E,
 } from "next-vibe/tooling/testing/e2e/harness";
 import { resolveTestAdminUser } from "next-vibe/tooling/testing/testing-suite/resolve-test-user";
-import type { Page } from "playwright";
+import type { Locator, Page } from "playwright";
 import { describe, expect } from "vitest";
 
 import { authAtlas } from "@/chart-of-accounts/tests/atlas-workflow-fixture";
 import { CATEGORY_REGISTRY } from "@/generated/categories/registry";
+import { USER_ME_ALIAS } from "@/user/private/me/constants";
 
-import { createE2ECreditUser } from "../agent/ai-stream/testing/e2e-credit-user";
 import { scopedTranslation as streamTranslation } from "../agent/ai-stream/stream/i18n";
+import { createE2ECreditUser } from "../agent/ai-stream/testing/e2e-credit-user";
 import settings from "../agent/chat/settings/definition";
-import { WEB_SEARCH_ALIAS } from "../agent/web-search/constants";
-import { scopedTranslation as searchTranslation } from "../agent/web-search/i18n";
 import { UserPermissionRole } from "../identity/roles/enum";
 import { scopedTranslation as widgetTranslation } from "../unified-ui/hooks/i18n";
 import helpEndpoints from "./definition";
 import { scopedTranslation } from "./i18n";
+import { scopedTranslation as libraryTranslation } from "./library/i18n";
 import { localizedLabel } from "./localized-label";
+import { scopedTranslation as shellTranslation } from "./shell/i18n";
+import { toolsShellNavigation, waitForToolsShell } from "./shell/test-helpers";
 
 const { t } = scopedTranslation.scopedT(E2E_LOCALE);
+const { t: shellT } = shellTranslation.scopedT(E2E_LOCALE);
+const { t: libraryT } = libraryTranslation.scopedT(E2E_LOCALE);
 const root = "/tools";
 const smokeDirectory = "scratchpad/codex/unified-nav";
 
-function adminNav(page: Page) {
-  return page
-    .locator("#platform-admin-navigation")
-    .filter({ visible: true })
-    .last();
+function adminNav(page: Page): Locator {
+  return toolsShellNavigation(page, E2E_LOCALE);
 }
 
-function catalogSearch(page: Page) {
+function catalogSearch(page: Page): Locator {
   return page
     .getByRole("textbox", {
       name: String(t("catalog.searchLabel")),
@@ -45,11 +46,19 @@ function catalogSearch(page: Page) {
     .last();
 }
 
+function catalogSearchReady(page: Page): () => Promise<void> {
+  return async (): Promise<void> => {
+    await waitForToolsShell(page);
+    await catalogSearch(page).waitFor();
+  };
+}
+
 async function searchWorkspace(
   fixtures: E2EFixtures,
   term: string,
 ): Promise<E2ESubmitSent<typeof helpEndpoints.GET>> {
   const { page, capture } = fixtures;
+  await waitForToolsShell(page);
   let result = await capture(helpEndpoints.GET, () =>
     catalogSearch(page).fill(term),
   );
@@ -74,9 +83,7 @@ describe("E2E: whole-platform administration", () => {
       const { gotoReady, page } = fixtures;
       await authAtlas(fixtures, await resolveTestAdminUser());
       const nav = adminNav(page);
-      await gotoReady(root, () =>
-        page.locator('#admin-tools-toolbar[data-admin-ready="true"]').waitFor(),
-      );
+      await gotoReady(root, () => waitForToolsShell(page));
       await nav.waitFor();
       await page
         .getByRole("heading", { name: String(t("admin.title")), exact: true })
@@ -88,22 +95,25 @@ describe("E2E: whole-platform administration", () => {
         })
         .waitFor();
 
-      const category = CATEGORY_REGISTRY.find(
-        ({ key }) => key === "accounting",
-      );
-      expect(category).toBeDefined();
-      if (!category) return;
-      const label =
-        localizedLabel(category.labels, E2E_LOCALE) ?? category.label;
-      const accounting = nav.getByRole("button", { name: label, exact: true });
-      await accounting.click();
-      await page.waitForURL(
-        (url) => url.searchParams.get("cat") === "accounting",
-      );
-      expect(await accounting.getAttribute("aria-current")).toBe("page");
+      await nav
+        .getByRole("button", { name: shellT("library"), exact: true })
+        .click();
+      await page
+        .getByRole("heading", { name: libraryT("library"), exact: true })
+        .waitFor();
+      await gotoReady(`${root}?cat=accounting`, catalogSearchReady(page));
 
       const filtered = await searchWorkspace(fixtures, "trial balance");
       expect(filtered.response.success).toBe(true);
+      expect(filtered.requestBody).toMatchObject({
+        query: "trial balance",
+        statsFilter: "web",
+      });
+      await page.waitForURL(
+        (url) =>
+          url.searchParams.get("q") === "trial balance" &&
+          !url.searchParams.has("cat"),
+      );
       if (filtered.response.success) {
         expect(
           filtered.response.data.tools.some(
@@ -129,22 +139,21 @@ describe("E2E: whole-platform administration", () => {
           exact: true,
         })
         .waitFor();
-      await nav.getByRole("combobox").click();
-      await page
-        .getByRole("option", { name: t("admin.developer"), exact: true })
-        .click();
+      await gotoReady(`${root}?catalog=all&sf=all`, catalogSearchReady(page));
       await page.waitForURL((url) => url.searchParams.get("catalog") === "all");
       expect(new URL(page.url()).searchParams.has("q")).toBe(false);
-      await nav.waitFor();
       await nav
-        .getByRole("button", { name: String(t("erp.home")), exact: true })
+        .getByRole("button", { name: shellT("today"), exact: true })
         .click();
+      await page
+        .getByRole("heading", { name: t("admin.title"), exact: true })
+        .waitFor();
       await nav.waitFor();
     },
   );
 
   e2e.it(
-    "walks the dark desktop sidebar, phone drawer and chat picker",
+    "walks the dark desktop Library, phone You menu and chat picker",
     async (fixtures) => {
       const { gotoReady, page } = fixtures;
       await authAtlas(fixtures, await resolveTestAdminUser());
@@ -155,9 +164,7 @@ describe("E2E: whole-platform administration", () => {
         localStorage.setItem("theme_v2", "dark");
       });
       await page.setViewportSize({ width: 1440, height: 900 });
-      await gotoReady(root, () =>
-        page.locator('#admin-tools-toolbar[data-admin-ready="true"]').waitFor(),
-      );
+      await gotoReady(root, () => waitForToolsShell(page));
       await adminNav(page).waitFor();
       await page.locator("html.dark").waitFor({ state: "attached" });
       await page
@@ -172,33 +179,15 @@ describe("E2E: whole-platform administration", () => {
         animations: "disabled",
       });
 
-      const category = CATEGORY_REGISTRY.find(
-        ({ key }) => key === "usersDirectory",
-      );
-      expect(category).toBeDefined();
-      if (!category) {
-        return;
-      }
-      const label =
-        localizedLabel(category.labels, E2E_LOCALE) ?? category.label;
       await adminNav(page)
-        .getByRole("button", { name: label, exact: true })
+        .getByRole("button", { name: shellT("library"), exact: true })
         .click();
       await page.waitForURL(
-        (url) => url.searchParams.get("cat") === category.key,
+        (url) => url.searchParams.get("shell") === "library",
       );
       await page
-        .getByRole("navigation", { name: t("catalog.breadcrumbs") })
+        .getByRole("heading", { name: libraryT("library"), exact: true })
         .waitFor();
-      await page
-        .locator("#admin-catalog [aria-busy=true]")
-        .first()
-        .waitFor({ state: "hidden" });
-      await page
-        .getByText(t("aiTools.modal.loading"), { exact: true })
-        .filter({ visible: true })
-        .first()
-        .waitFor({ state: "hidden" });
       await page.screenshot({
         path: `${smokeDirectory}/category-desktop-dark.png`,
         animations: "disabled",
@@ -209,16 +198,21 @@ describe("E2E: whole-platform administration", () => {
         .waitFor();
 
       await page.setViewportSize({ width: 390, height: 844 });
-      await page
-        .getByRole("button", { name: t("catalog.openSidebar"), exact: true })
+      await waitForToolsShell(page);
+      await adminNav(page)
+        .getByRole("button", { name: shellT("you"), exact: true })
         .click();
-      await adminNav(page).waitFor();
+      const you = page.getByRole("menuitem", {
+        name: shellT("account"),
+        exact: true,
+      });
+      await you.waitFor();
       await page.screenshot({
         path: `${smokeDirectory}/phone-dark.png`,
         animations: "disabled",
       });
       await page.keyboard.press("Escape");
-      await adminNav(page).waitFor({ state: "hidden" });
+      await you.waitFor({ state: "hidden" });
       expect(
         await page
           .locator("body")
@@ -282,7 +276,7 @@ describe("E2E: whole-platform administration", () => {
   );
 
   e2e.it(
-    "restores a secondary tool alias with its category selected",
+    "restores a secondary tool alias and keeps its authorized breadcrumb",
     async (fixtures) => {
       const { gotoReady, page } = fixtures;
       await authAtlas(fixtures, await resolveTestAdminUser());
@@ -290,15 +284,15 @@ describe("E2E: whole-platform administration", () => {
       await gotoReady(`${root}/import-leads`, () => display.waitFor());
       const leads = CATEGORY_REGISTRY.find(({ key }) => key === "leads");
       expect(leads).toBeDefined();
-      if (!leads) return;
+      if (!leads) {return;}
       const label = localizedLabel(leads.labels, E2E_LOCALE) ?? leads.label;
-      const active = adminNav(page).getByRole("button", {
-        name: label,
-        exact: true,
-      });
-      expect(["page", "true"]).toContain(
-        await active.getAttribute("aria-current"),
-      );
+      await page
+        .getByRole("navigation", {
+          name: t("catalog.breadcrumbs"),
+          exact: true,
+        })
+        .getByRole("button", { name: label, exact: true })
+        .waitFor();
     },
   );
 
@@ -310,12 +304,19 @@ describe("E2E: whole-platform administration", () => {
       cleanup(viewer.remove);
       await authAtlas(fixtures, viewer.user);
       await page.setViewportSize({ width: 1440, height: 900 });
-      const { t: searchT } = searchTranslation.scopedT(E2E_LOCALE);
-      const toolTitle = searchT("get.titleShort");
-      await gotoReady(root, () =>
-        page.locator('#admin-tools-toolbar[data-admin-ready="true"]').waitFor(),
-      );
-      await searchWorkspace(fixtures, WEB_SEARCH_ALIAS);
+      const toolRoute = USER_ME_ALIAS;
+      const searchTerm = USER_ME_ALIAS;
+      await gotoReady(`${root}?catalog=all&sf=web`, catalogSearchReady(page));
+      const matched = await searchWorkspace(fixtures, searchTerm);
+      expect(matched.response.success).toBe(true);
+      const profile =
+        matched.response.success &&
+        matched.response.data.tools.find(({ name }) => name === searchTerm);
+      expect(profile).toBeTruthy();
+      if (!profile) {
+        return;
+      }
+      const toolTitle = profile.titleShort ?? profile.title;
       const tool = page
         .locator("#admin-catalog")
         .getByRole("button", { name: toolTitle })
@@ -339,16 +340,13 @@ describe("E2E: whole-platform administration", () => {
       expect(hidden.response.success).toBe(true);
       await tool.waitFor({ state: "hidden" });
 
-      await gotoReady(`${root}/${WEB_SEARCH_ALIAS}`, () =>
-        page.locator(`#admin-tool-${WEB_SEARCH_ALIAS}`).waitFor(),
+      await gotoReady(`${root}/${toolRoute}`, () =>
+        page.locator(`[id="admin-tool-${toolRoute}"]`).waitFor(),
       );
-      await gotoReady(root, () =>
-        page.locator('#admin-tools-toolbar[data-admin-ready="true"]').waitFor(),
+      await gotoReady(
+        `${root}?catalog=all&sf=hidden`,
+        catalogSearchReady(page),
       );
-      await adminNav(page).getByRole("combobox").click();
-      await page
-        .getByRole("option", { name: t("catalog.hidden"), exact: true })
-        .click();
       const restore = page.getByRole("button", {
         name: t("catalog.restoreTool"),
         exact: true,
@@ -357,11 +355,8 @@ describe("E2E: whole-platform administration", () => {
       const restored = await capture(settings.POST, () => restore.click());
       expect(restored.response.success).toBe(true);
       await restore.waitFor({ state: "hidden" });
-      await adminNav(page).getByRole("combobox").click();
-      await page
-        .getByRole("option", { name: t("catalog.allTools"), exact: true })
-        .click();
-      await searchWorkspace(fixtures, WEB_SEARCH_ALIAS);
+      await gotoReady(`${root}?catalog=all&sf=web`, catalogSearchReady(page));
+      await searchWorkspace(fixtures, searchTerm);
       await tool.waitFor();
       await options.click();
       await page
@@ -394,17 +389,16 @@ describe("E2E: whole-platform administration", () => {
       .waitFor();
     expect(
       await adminNav(page)
-        .getByRole("button", { name: t("erp.home"), exact: true })
+        .getByRole("button", { name: shellT("today"), exact: true })
         .getAttribute("aria-current"),
     ).not.toBe("page");
     await page
-      .getByRole("button", { name: t("catalog.browse"), exact: true })
-      .filter({ visible: true })
-      .last()
+      .locator("main")
+      .getByRole("button", { name: shellT("library"), exact: true })
       .click();
     await page.waitForURL((url) => url.pathname.endsWith("/tools"));
     await page
-      .getByRole("heading", { name: t("catalog.favorites"), exact: true })
+      .getByRole("heading", { name: libraryT("library"), exact: true })
       .waitFor();
 
     const preview = new URLSearchParams({

@@ -12,6 +12,8 @@
 
 import "server-only";
 
+import { createHash } from "node:crypto";
+
 import {
   and,
   asc,
@@ -22,6 +24,7 @@ import {
   isNotNull,
   isNull,
   lt,
+  lte,
   or,
   sql,
 } from "drizzle-orm";
@@ -45,6 +48,7 @@ import { paymentAccountingEnv } from "@/payment/accounting/env";
 import { PaymentProvider } from "@/payment/enum";
 import { paymentEnv } from "@/payment/env";
 import { agentEnv } from "@/vibe/agent/env";
+import { ApiProvider } from "@/vibe/agent/models/models";
 
 import { FINANCE_CONFIG } from "./config";
 import { ConsumptionRepository } from "./consumption-repository";
@@ -55,6 +59,7 @@ import {
 import {
   financeAlerts,
   financeDailyRollups,
+  financeOpenUncensoredBalanceSnapshots,
   type FinanceProviderSnapshotRow,
   financeProviderSnapshots,
   financeRevenueEvents,
@@ -110,12 +115,19 @@ import {
   USD_BALANCE_FLOOR_SOURCES,
 } from "./logic";
 import {
+  openUncensoredBalanceWindow,
+  parseOpenUncensoredFundingEvidence,
+  reconcileOpenUncensoredSpend,
+  sumOpenUncensoredAttempts,
+} from "./openuncensored-reconciliation";
+import {
   type DashboardCredentials,
   UNCENSORED_CREDIT_UNIT,
   UNCENSORED_CREDIT_USD,
 } from "./sources/dashboard";
-import { type FinanceHttp, liveHttp } from "./sources/http";
+import { type FinanceHttp, type JsonValue, liveHttp } from "./sources/http";
 import {
+  fetchOpenUncensoredRemainingUsd,
   PROVIDER_ADAPTERS,
   type ProviderAdapter,
   providerLabel,
@@ -160,6 +172,7 @@ export interface FinanceDeps {
   nowPaymentsPort(http: FinanceHttp): NowPaymentsPort | null;
   /** Our own usage log, for estimating and reconciling provider spend. */
   usageLedger: UsageLedgerPort;
+  openUncensoredFundingEvidence?(): string | undefined;
   /**
    * Finance-alert recipients (ops inbox + Thea inbox); empty when none
    * resolve or on a non-production instance (Atlas/Hermes test data).
@@ -180,6 +193,7 @@ export const defaultFinanceDeps: FinanceDeps = {
   isProduction: isFinanceProductionInstance,
   http: liveHttp,
   now: () => new Date(),
+  openUncensoredFundingEvidence: () => financeEnv.OPENUNCENSORED_FUNDING_EVIDENCE,
   dashboardCredentials(source) {
     if (
       source !== FinanceSource.UNCENSORED_AI &&
@@ -552,6 +566,12 @@ export class FinanceRepository {
       const pulled: RevenueEventInput[] = [];
 
       if (data.scope !== IngestScope.REVENUE) {
+        if (!data.dryRun && startOfUtcHour(now).getUTCHours() === 0) {
+          const apiKey = deps.apiKey(FinanceSource.OPEN_UNCENSORED);
+          if (apiKey) {
+            await FinanceRepository.captureOpenUncensoredBalance(now, apiKey, logger);
+          }
+        }
         for (const provider of ProviderSources) {
           const report = await FinanceRepository.ingestProvider(
             provider,
@@ -565,6 +585,31 @@ export class FinanceRepository {
             t,
           );
           sources.push(report);
+        }
+      }
+
+      // The daily finance cron uses ALL. Hourly ingestion supplies the
+      // balance observations and keeps its existing usage and balance alerts.
+      // Wait for the 06:00 UTC run so late usage debits can enter the ledger.
+      if (
+        data.scope === IngestScope.ALL &&
+        now.getUTCHours() >= 6 &&
+        deps.apiKey(FinanceSource.OPEN_UNCENSORED)
+      ) {
+        const openUncensoredSource = sources.find(
+          ({ source }) => source === FinanceSource.OPEN_UNCENSORED,
+        );
+        const reason = await FinanceRepository.dailyOpenUncensoredReconciliation(
+          now,
+          data.dryRun,
+          candidates,
+          logger,
+          t,
+        );
+        if (openUncensoredSource) {
+          openUncensoredSource.reason = [openUncensoredSource.reason, reason]
+            .filter(Boolean)
+            .join(". ");
         }
       }
 
@@ -1157,6 +1202,179 @@ export class FinanceRepository {
       ledgerUsage,
       t,
     });
+  }
+
+  private static async captureOpenUncensoredBalance(
+    now: Date,
+    apiKey: string,
+    logger: EndpointLogger,
+  ): Promise<void> {
+    const deps = FinanceRepository.deps;
+    const day = startOfUtcDay(now);
+    const snapshots = financeOpenUncensoredBalanceSnapshots;
+    const credentialFingerprint = createHash("sha256").update(apiKey).digest("hex");
+    try {
+      const [existing] = await db
+        .select({ day: snapshots.day })
+        .from(snapshots)
+        .where(and(eq(snapshots.day, day), isNotNull(snapshots.remainingUsd)));
+      if (existing) {
+        return;
+      }
+      const result = await fetchOpenUncensoredRemainingUsd(deps.http, apiKey);
+      const capturedAt = deps.now();
+      if (startOfUtcHour(capturedAt).getTime() !== day.getTime()) {
+        logger.warn("[Finance] OpenUncensored /v1/credits missed the midnight bucket", {
+          day: dayKey(day),
+        });
+        return;
+      }
+      if (result.status === "failed") {
+        logger.warn("[Finance] OpenUncensored /v1/credits reading failed", {
+          day: dayKey(day),
+          reason: result.reason,
+        });
+      }
+      const values = {
+        day,
+        capturedAt,
+        credentialFingerprint,
+        remainingUsd: result.status === "ok" ? result.remainingUsd : null,
+      };
+      await db
+        .insert(snapshots)
+        .values(values)
+        .onConflictDoUpdate({
+          target: snapshots.day,
+          set: values,
+          setWhere: isNull(snapshots.remainingUsd),
+        });
+    } catch (error) {
+      logger.warn("[Finance] OpenUncensored /v1/credits capture failed", {
+        day: dayKey(day),
+        error: parseError(error).message,
+      });
+    }
+  }
+
+  private static async dailyOpenUncensoredReconciliation(
+    now: Date,
+    dryRun: boolean,
+    candidates: AlertCandidate[],
+    logger: EndpointLogger,
+    t: FinanceT,
+  ): Promise<string> {
+    const provider = FinanceSource.OPEN_UNCENSORED;
+    const today = startOfUtcDay(now);
+    const yesterday = new Date(today.getTime() - DAY_MS);
+    const day = dayKey(yesterday);
+    const logMessage = dryRun
+      ? "[Finance] OpenUncensored daily reconciliation (dry run)"
+      : "[Finance] OpenUncensored daily reconciliation";
+    const describe = (outcome: string): string =>
+      t("openUncensoredReconciliation.window", { day, outcome });
+    try {
+      const snapshots = financeOpenUncensoredBalanceSnapshots;
+      const samples = await db
+        .select()
+        .from(snapshots)
+        .where(inArray(snapshots.day, [yesterday, today]))
+        .orderBy(asc(snapshots.day));
+      const balanceWindow = openUncensoredBalanceWindow(samples, yesterday);
+      if (balanceWindow.status !== "ready") {
+        logger.info(logMessage, {
+          dryRun,
+          spendDay: day,
+          status: balanceWindow.status,
+        });
+        return describe(t(`openUncensoredReconciliation.${balanceWindow.status}`));
+      }
+
+      const funding = parseOpenUncensoredFundingEvidence(
+        FinanceRepository.deps.openUncensoredFundingEvidence?.(),
+      );
+      const rows = await db
+        .select({
+          createdAt: creditTransactions.createdAt,
+          receipts: sql<JsonValue>`${creditTransactions.metadata}->'providerRequests'`,
+        })
+        .from(creditTransactions)
+        .where(
+          and(
+            eq(creditTransactions.type, CreditTransactionType.USAGE),
+            notSignupCarryover,
+            sql`${creditTransactions.metadata}->>'apiProvider' = ${ApiProvider.OPENUNCENSORED}`,
+            gte(creditTransactions.createdAt, balanceWindow.from),
+            lte(creditTransactions.createdAt, now),
+          ),
+        );
+      // Capture late wallet writes up through the daily ingest. The attempt's
+      // provider completion time, not the debit timestamp, selects the window.
+      const ledger = sumOpenUncensoredAttempts(
+        rows,
+        balanceWindow.from,
+        balanceWindow.to,
+      );
+      const result = reconcileOpenUncensoredSpend(balanceWindow, ledger, funding);
+      const observed = {
+        dryRun,
+        spendDay: day,
+        from: balanceWindow.from.toISOString(),
+        to: balanceWindow.to.toISOString(),
+        openingRemainingUsd: balanceWindow.openingUsd,
+        closingRemainingUsd: balanceWindow.closingUsd,
+        estimateUsd: ledger.estimateUsd,
+        tariffUsd: ledger.tariffUsd,
+        reportedUsd: ledger.reportedUsd,
+        attemptCount: ledger.attempts,
+      };
+      if (!("actualUsd" in result)) {
+        logger.info(logMessage, {
+          ...observed,
+          status: result.status,
+          missingAttemptEvidence: ledger.missingEvidence || ledger.attempts === 0,
+        });
+        return describe(t(`openUncensoredReconciliation.${result.status}`));
+      }
+      const actual = `$${result.actualUsd.toFixed(4)}`;
+      const recorded = `$${result.ledgerUsd.toFixed(4)}`;
+      const message = describe(
+        result.driftPercent === null
+          ? t("openUncensoredReconciliation.zeroSpend", { recorded })
+          : t(`openUncensoredReconciliation.${result.status}`, {
+              actual,
+              recorded,
+              drift: `${result.driftPercent.toFixed(2)}%`,
+            }),
+      );
+      const metadata = {
+        ...observed,
+        actualUsd: result.actualUsd,
+        netFundingUsd: result.fundingUsd,
+        attemptUsd: result.ledgerUsd,
+        driftPercent: result.driftPercent,
+      };
+      if (result.status === "drift") {
+        candidates.push({
+          type: FinanceAlertType.BILLING_GAP,
+          severity: AlertSeverity.WARNING,
+          subject: provider,
+          dedupKey: `${FinanceAlertType.BILLING_GAP}:${provider}:${day}`,
+          message,
+          metadata,
+        });
+      }
+      logger.info(logMessage, { ...metadata, status: result.status });
+      return message;
+    } catch (error) {
+      logger.warn(logMessage, {
+        dryRun,
+        day,
+        status: "readFailed",
+        error: parseError(error).message,
+      });
+      return describe(t("openUncensoredReconciliation.readFailed"));
+    }
   }
 
   // ─── Revenue ───────────────────────────────────────────────────────────────
@@ -2134,6 +2352,9 @@ export class FinanceRepository {
       ...(c.type === FinanceAlertType.THIN_MARGIN
         ? { marginFacts: c.metadata }
         : {}),
+      ...(c.type === FinanceAlertType.BILLING_GAP && c.subject === FinanceSource.OPEN_UNCENSORED
+        ? { reconciliation: c.metadata }
+        : {}),
     });
     return delivery;
   }
@@ -2154,6 +2375,19 @@ export class FinanceRepository {
   ): Promise<AlertReport[]> {
     const out: AlertReport[] = [];
     for (const c of candidates) {
+      if (c.type === FinanceAlertType.BILLING_GAP && c.subject === FinanceSource.OPEN_UNCENSORED) {
+        out.push(
+          await FinanceRepository.raiseOpenUncensoredDriftAlert(
+            c,
+            dryRun,
+            now,
+            userId,
+            logger,
+            locale,
+          ),
+        );
+        continue;
+      }
       const [last] = await db
         .select({
           createdAt: financeAlerts.createdAt,
@@ -2199,6 +2433,42 @@ export class FinanceRepository {
       out.push(FinanceRepository.alertReport(c, delivery));
     }
     return out;
+  }
+
+  private static async raiseOpenUncensoredDriftAlert(
+    candidate: AlertCandidate,
+    dryRun: boolean,
+    now: Date,
+    userId: string | undefined,
+    logger: EndpointLogger,
+    locale: CountryLanguage,
+  ): Promise<AlertReport> {
+    const claim = await db.transaction(async (tx) => {
+      if (!dryRun) {
+        await tx.execute(
+          sql`select pg_advisory_xact_lock(hashtextextended(${candidate.dedupKey}, 0))`,
+        );
+      }
+      const [existing] = await tx
+        .select({ id: financeAlerts.id })
+        .from(financeAlerts)
+        .where(eq(financeAlerts.dedupKey, candidate.dedupKey))
+        .limit(1);
+      if (existing || dryRun) {
+        return { id: null, delivery: existing ? "suppressed" : "dry-run" };
+      }
+      const [inserted] = await tx
+        .insert(financeAlerts)
+        .values({ ...candidate, delivery: "pending", createdAt: now })
+        .returning({ id: financeAlerts.id });
+      return { id: inserted.id, delivery: "pending" };
+    });
+    if (!claim.id) {
+      return FinanceRepository.alertReport(candidate, claim.delivery);
+    }
+    const delivery = await FinanceRepository.deliverAlert(candidate, userId, logger, locale);
+    await db.update(financeAlerts).set({ delivery }).where(eq(financeAlerts.id, claim.id));
+    return FinanceRepository.alertReport(candidate, delivery);
   }
 
   // ─── Status ────────────────────────────────────────────────────────────────

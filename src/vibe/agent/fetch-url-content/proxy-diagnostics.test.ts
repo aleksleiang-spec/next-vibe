@@ -30,6 +30,74 @@ const rawDownloadCases: {
 ];
 
 describe("Scrappey proxy failures", () => {
+  it.each([true, false])(
+    "prefers request mode after a browser timeout only when the verified 404 matches the URL (%s)",
+    async (sameUrl) => {
+      const service = FetchUrlContentRepository.getFetchUrlService();
+      const list = spyOn(
+        getStorageAdapter(),
+        "listFilesByThread",
+      ).mockResolvedValue([]);
+      const deadline = new DOMException("Fixture deadline", "TimeoutError");
+      const timeout = spyOn(AbortSignal, "timeout").mockImplementationOnce(() =>
+        AbortSignal.abort(deadline),
+      );
+      const url = `https://example.test/${crypto.randomUUID()}?view=full`;
+      const modes: ScrapeAttempt["mode"][] = [];
+      const fixture = Object.assign(
+        async (
+          ...[, init]: [input: RequestInfo | URL, init?: RequestInit]
+        ): Promise<Response> => {
+          modes.push(
+            typeof init?.body === "string" &&
+              init.body.includes('"requestType"')
+              ? "request"
+              : "browser",
+          );
+          if (init?.signal?.aborted) {
+            return Promise.reject(deadline);
+          }
+          return Response.json({
+            data: "success",
+            solution: {
+              currentUrl: sameUrl ? url : url.replace("full", "summary"),
+              response: "<p>Not found</p>",
+              statusCode: 404,
+              verified: true,
+            },
+          });
+        },
+        { preconnect: fetch.preconnect },
+      );
+      try {
+        expect(await service.fetchUrl(url, fixture)).toMatchObject({
+          ok: false,
+          targetStatusCode: 404,
+          requestModePreference: { prior: "absent", saved: sameUrl },
+        });
+        expect(await service.fetchUrl(url, fixture)).toMatchObject({
+          ok: false,
+          targetStatusCode: 404,
+          requestModePreference: {
+            prior: sameUrl ? "active" : "absent",
+            saved: false,
+          },
+        });
+        expect(await service.fetchUrl(url, fixture)).toMatchObject({
+          ok: false,
+          targetStatusCode: 404,
+        });
+        const expectedModes: ScrapeAttempt["mode"][] = sameUrl
+          ? ["browser", "request", "request", "request"]
+          : ["browser", "request", "browser", "browser"];
+        expect(modes).toEqual(expectedModes);
+      } finally {
+        timeout.mockRestore();
+        list.mockRestore();
+      }
+    },
+  );
+
   it.each(rawDownloadCases)("starts raw GitHub downloads in request mode after HTTP $primaryStatus", async ({
     primaryStatus,
     modes,
@@ -105,6 +173,7 @@ describe("Scrappey proxy failures", () => {
     { failure: "header deadline", stage: "proxy-headers" },
     { failure: "missing target status", stage: "proxy-body" },
     { failure: "proxy authentication", stage: "proxy-result" },
+    { failure: "unverified CODE-0002", stage: "proxy-result" },
     { failure: "supplier CODE-0019", stage: "proxy-status" },
   ])("tries request mode first for an exact URL after recovery from $failure", async ({
     failure,
@@ -139,6 +208,13 @@ describe("Scrappey proxy failures", () => {
           return Promise.reject(deadline);
         }
         if (modes.length === 1) {
+          if (failure === "unverified CODE-0002") {
+            return Response.json({
+              data: "error",
+              error: "CODE-0002",
+              solution: { verified: false },
+            });
+          }
           if (failure === "supplier CODE-0019") {
             return Response.json(
               { data: "error", error: "CODE-0019" },
@@ -999,6 +1075,7 @@ describe("Scrappey proxy failures", () => {
             failureStage,
             failureKind: proxyAuth ? "proxy-authentication" : "deadline",
             isTimeout: !proxyAuth,
+            siteRefusal: { statusCode },
             ...(proxyAuth ? { targetStatusCode: 407, upstreamStatus: 500 } : {}),
           }),
         );
@@ -1069,6 +1146,9 @@ describe("Scrappey proxy failures", () => {
         expect(report).toHaveBeenCalledWith(
           "Fetch URL error",
           expect.objectContaining({
+            ...(expectedStatus === undefined
+              ? {}
+              : { siteRefusal: { statusCode: expectedStatus } }),
             phases: [
               expect.objectContaining({
                 mode: "browser",

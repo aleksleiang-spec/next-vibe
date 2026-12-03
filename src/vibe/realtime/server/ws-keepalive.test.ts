@@ -88,6 +88,7 @@ describe("WS keepalive", () => {
       lastPongAgeMs: 80_000,
       idleTimeoutMs: WS_IDLE_TIMEOUT_SECONDS * 1000,
       heartbeatLagMs: undefined,
+      heartbeatCloseRequestedAgeMs: null,
       inboundActivity: "answered-ping",
       lastInboundFrame: "subscribe",
       channelCount: 2,
@@ -101,6 +102,17 @@ describe("WS keepalive", () => {
     expect(d.kind).toBe("idle-timeout");
     expect(d.meta.idleEvidence).toBe("silent-window");
     expect(d.meta.inboundActivity).toBe("application-traffic");
+    expect(d.meta.heartbeatCloseRequestedAgeMs).toBeNull();
+  });
+
+  it("retains a local close request even when the close callback has no frame", () => {
+    const data = {
+      ...socketData(90_000, 75_000, 2),
+      heartbeatCloseRequestedAt: NOW - 25,
+    };
+    const { meta } = diagnoseWsClose(data, 1006, "", NOW);
+    expect(meta.idleEvidence).toBe("silent-window");
+    expect(meta.heartbeatCloseRequestedAgeMs).toBe(25);
   });
 
   it("distinguishes queued and dropped writes from unanswered sent pings", () => {
@@ -176,6 +188,21 @@ describe("WS keepalive", () => {
     expect(
       diagnoseWsClose(socketData(59_500, 39_337, 2), 1006, "", NOW).kind,
     ).toBe("dropped");
+  });
+
+  it("reports a browser timeout status separately without retaining its close reason", () => {
+    const diagnosis = diagnoseWsClose(
+      socketData(10_000, 1_000, 0),
+      4003,
+      WS_HEARTBEAT_TIMEOUT_REASON,
+      NOW,
+    );
+    expect(diagnosis.kind).toBe("status-code");
+    expect(diagnosis.meta).toMatchObject({
+      code: 4003,
+      reason: "",
+      idleEvidence: null,
+    });
   });
 
   it("stays quiet for normal, going-away and our own deploy closes", () => {

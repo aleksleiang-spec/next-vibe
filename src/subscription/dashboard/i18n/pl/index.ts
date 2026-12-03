@@ -53,6 +53,10 @@ export const translations: typeof enTranslations = {
     },
   },
   widget: {
+    answer: "Aktywne subskrypcje: {{active}} z {{total}}.",
+    platformScope: "Subskrypcje na całej platformie",
+    selfScope: "Subskrypcje na Twoim koncie",
+    loading: "Wczytywanie subskrypcji",
     renewalDiagnostics: "Odnowienia i nieudane płatności",
     actions: "Szybkie akcje",
     mySubscription: "Moja subskrypcja",

@@ -52,6 +52,7 @@ const configFields = Object.entries(
 const booleanOptions = new Set([
   "extensive",
   "strict",
+  "full",
   "summary-only",
   ...configFields.map(([name]) => kebabCase(name)),
 ]);
@@ -159,6 +160,11 @@ async function main(): Promise<void> {
 
   addBooleanOption(check, "extensive", "Include test and generated files");
   addBooleanOption(check, "strict", "Apply strict rules to every path");
+  addBooleanOption(
+    check,
+    "full",
+    "Allow a repo-wide check from a coding agent (deploy gate only)",
+  );
   addBooleanOption(check, "summary-only", "Print issue counts only");
 
   check.action(async (paths: string[], options: CommandOptions) => {

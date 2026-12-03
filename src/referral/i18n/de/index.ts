@@ -348,6 +348,35 @@ export const translations: typeof enTranslations = {
   // Admin payout management
   admin: {
     payouts: {
+      manual: {
+        title: "Manuelle Empfehlungsauszahlung erfassen",
+        submit: "Auszahlung erfassen",
+        description:
+          "Erfassen Sie eine bereits geleistete Zahlung. Der Betrag wird vom verfügbaren Provisionsguthaben abgezogen.",
+        userId: "Nutzer-ID des Partners",
+        amountCents: "Betrag in US-Cent",
+        currency: "Zahlungsart",
+        reference: "Externe Zahlungsreferenz",
+        referenceHelp:
+          "Geben Sie die Transaktions-ID an. Wenn Sie dieselbe Wallet-Adresse erneut verwenden, ergänzen Sie eine eindeutige Zahlungskennung.",
+        paidOn: "Zahlungsdatum",
+        paidOnHelp: "Format JJJJ-MM-TT. Ohne Angabe gilt das heutige Datum.",
+        note: "Interne Notiz",
+        allowBelowMinimum: "Auszahlung unter dem Mindestbetrag zulassen",
+        sendEmail: "Partner per E-Mail informieren",
+        payoutId: "Auszahlungs-ID",
+        recorded: "Auszahlung erfasst.",
+        alreadyRecorded: "Diese Auszahlung wurde schon erfasst.",
+        minimum:
+          "Für Auszahlungen unter {{minimum}} müssen Sie die Ausnahme aktivieren.",
+        futureDate: "Das Zahlungsdatum darf nicht in der Zukunft liegen.",
+        referenceConflict:
+          "Zu dieser Referenz gibt es bereits eine Auszahlung mit einem anderen Betrag oder Datum.",
+        userNotFound: "Zu dieser Nutzer-ID gibt es kein Konto.",
+        emailTitle: "Ihre Empfehlungsprovision wurde ausgezahlt",
+        emailBody:
+          "Wir haben Ihre Auszahlung über {{amount}} per {{method}} erfasst. Sie finden sie in Ihrer Auszahlungsübersicht.",
+      },
       get: {
         title: "Auszahlungsanfragen",
         titleShort: "Auszahlungen",
@@ -685,6 +714,7 @@ export const translations: typeof enTranslations = {
       canceled: "Storniert",
     },
     payoutCurrency: {
+      paypal: "PayPal",
       usdc: "USDC",
       btc: "Bitcoin",
       credits: "Credits",

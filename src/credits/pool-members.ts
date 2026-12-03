@@ -93,15 +93,7 @@ export function userPoolLeadIdsSql(
   `;
 }
 
-/**
- * Subquery returning `lead_id` for every lead in a GUEST pool: the start lead
- * plus guest leads connected through any lead_lead_links (incl. ip_match),
- * never entering a lead that belongs to an account.
- */
-export function guestPoolLeadIdsSql(
-  leadId: string | SQL | ReturnType<typeof sql.placeholder>,
-): SQL {
-  const isGuest = sql`(
+const isGuest = sql`(
     NOT EXISTS (
       SELECT 1 FROM ${userLeadLinks} owned_ull
       WHERE owned_ull.lead_id = gl.lead_id
@@ -112,6 +104,15 @@ export function guestPoolLeadIdsSql(
         AND (owned_l.converted_user_id IS NOT NULL OR owned_l.is_bot = true)
     )
   )`;
+
+/**
+ * Subquery returning `lead_id` for every lead in a GUEST pool: the start lead
+ * plus guest leads connected through any lead_lead_links (incl. ip_match),
+ * never entering a lead that belongs to an account.
+ */
+export function guestPoolLeadIdsSql(
+  leadId: string | SQL | ReturnType<typeof sql.placeholder>,
+): SQL {
   return sql`
     WITH RECURSIVE guest_leads(lead_id) AS (
       SELECT ${leadId}::uuid
@@ -137,5 +138,34 @@ export function guestPoolLeadIdsSql(
       WHERE gl.lead_id IS NOT DISTINCT FROM ${leadId}::uuid OR ${isGuest}
       OFFSET 0
     ) eligible
+  `;
+}
+
+/** Walk the union of peer guest pools once. Each seed keeps the single-pool
+ * start-lead exception, including when it has since converted to an account. */
+export function peerGuestPoolLeadIdsSql(seeds: SQL): SQL {
+  const canShare = sql`(
+    gl.lead_id IN (SELECT lead_id FROM seed_leads) OR ${isGuest}
+  )`;
+  return sql`
+    WITH RECURSIVE seed_leads(lead_id) AS MATERIALIZED (${seeds}),
+    guest_leads(lead_id) AS (
+      SELECT lead_id FROM seed_leads
+      UNION
+      SELECT nxt.lead_id
+      FROM guest_leads gl
+      CROSS JOIN LATERAL (
+        SELECT gl.lead_id WHERE ${canShare} OFFSET 0
+      ) admitted
+      CROSS JOIN LATERAL (
+        SELECT ll.lead_id_2 AS lead_id FROM ${leadLeadLinks} ll
+        WHERE ll.lead_id_1 = admitted.lead_id
+        UNION ALL
+        SELECT ll.lead_id_1 AS lead_id FROM ${leadLeadLinks} ll
+        WHERE ll.lead_id_2 = admitted.lead_id
+        OFFSET 0
+      ) nxt
+    )
+    SELECT gl.lead_id FROM guest_leads gl WHERE ${canShare}
   `;
 }

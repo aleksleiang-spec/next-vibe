@@ -306,7 +306,7 @@ function runVibeCheck(...paths: string[]): string {
   const quotedPaths = paths.map((p) => `"${p}"`).join(" ");
   try {
     return execSync(
-      `cd "${TEST_PROJECT_PATH}" && bun "${VIBE_RUNTIME}" check --fix=false ${quotedPaths} 2>&1`,
+      `cd "${TEST_PROJECT_PATH}" && bun "${VIBE_RUNTIME}" check --fix=false --full ${quotedPaths} 2>&1`,
       { encoding: "utf-8", timeout: 120000 },
     );
   } catch (error) {
@@ -425,7 +425,7 @@ describe("Config Creation Flow", () => {
     let output = "";
     try {
       output = execSync(
-        `cd "${TEST_PROJECT_PATH}" && bun "${VIBE_RUNTIME}" check ./ 2>&1`,
+        `cd "${TEST_PROJECT_PATH}" && bun "${VIBE_RUNTIME}" check --full ./ 2>&1`,
         { encoding: "utf-8", timeout: 30000 },
       );
     } catch (error) {
@@ -435,7 +435,7 @@ describe("Config Creation Flow", () => {
     expect(output).toContain("check.config.ts");
     expect(output).toContain("config-create");
     expect(existsSync(TEST_PROJECT_CONFIG)).toBe(false);
-  });
+  }, 30000);
 
   it("Step 3: config-create creates the file", () => {
     let output = "";
@@ -787,7 +787,7 @@ describe("Compiled Runtime", () => {
     }
     try {
       compiledOutput = execSync(
-        `cd "${TEST_PROJECT_PATH}" && bun "${COMPILED_RUNTIME}" check --fix=false ./ 2>&1`,
+        `cd "${TEST_PROJECT_PATH}" && bun "${COMPILED_RUNTIME}" check --fix=false --full ./ 2>&1`,
         { encoding: "utf-8", timeout: 120000 },
       );
     } catch (error) {

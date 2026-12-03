@@ -1,5 +1,4 @@
 import type { PendingGuideCardKey } from "../../posts-meta";
-
 import type { translations as enTranslations } from "../en";
 
 export const translations: Omit<typeof enTranslations, "posts"> & {
@@ -20,6 +19,114 @@ export const translations: Omit<typeof enTranslations, "posts"> & {
     },
   },
   posts: {
+    veniceUncensored12Guide: {
+      title: "Venice Uncensored 1.2: ID yang tepat untuk tugas yang tepat",
+      category: "Panduan Model",
+      excerpt:
+        "ID model mana yang dipanggil di Venice dan di sini, keunggulan model tanpa sensor 24B ini, batasnya, dan kapan varian Role Play lebih cocok. Lengkap dengan tes yang bisa Anda ulangi.",
+      readTime: "6 menit baca",
+    },
+    glmUncensoredModelGuide: {
+      title: "GLM 5.3 tanpa sensor: Flash atau model penuh?",
+      category: "Panduan Model",
+      excerpt:
+        "Dua build GLM 5.3 tanpa sensor dibandingkan dari kecepatan, harga per pesan, konteks, dan input gambar. Dengan contoh kerja dan ID yang berfungsi di Z.ai, Hugging Face, dan di sini.",
+      readTime: "7 menit baca",
+    },
+    gemmaUncensoredModelGuide: {
+      title:
+        "Gemma 4 tanpa sensor: apa yang dirilis Google, apa yang diubah orang lain",
+      category: "Panduan Model",
+      excerpt:
+        "Google tidak merilis Gemma 4 tanpa sensor. Beda build abliterated, heretic, dan fine-tune dari bobot asli, cara mengecek sebuah unduhan, dan build yang berjalan di sini.",
+      readTime: "7 menit baca",
+    },
+    lustifyV8ImageGuide: {
+      title: "Lustify v8: apa itu dan cara memakainya dengan benar",
+      category: "Panduan Model",
+      excerpt:
+        "Model gambar SDXL tanpa sensor dari Venice.ai, dijelaskan: kontrol mana yang sampai ke model, alur kerja potret yang tidak eksplisit, harga nyata per gambar, dan kapan Chroma atau model edit lebih cocok.",
+      readTime: "7 menit baca",
+    },
+    wanVideoModelGuide: {
+      title: "Wan 3.0: dari storyboard ke video",
+      category: "Panduan Model",
+      excerpt:
+        "Wan 3.0 dari Alibaba dengan satu saldo: setiap input di rute kami, storyboard aman tiga shot yang diubah jadi klip, biaya per detik dan per klip, dan kenapa soal tanpa sensor bergantung pada penyedianya.",
+      readTime: "8 menit baca",
+    },
+    seedanceVsWan: {
+      title: "Seedance 2.5 vs Wan 3.0: mana yang pas untuk shot Anda",
+      category: "Perbandingan Model",
+      excerpt:
+        "Seedance 2.5, Seedance 2.5 Flash, dan Wan 3.0 berdampingan: empat pekerjaan yang sama dihitung harganya di masing-masing, durasi, resolusi, kontrol frame, aturan penyedia, dan rekomendasi terhitung untuk kreator.",
+      readTime: "8 menit baca",
+    },
+    uncensoredModelsInOllama: {
+      title: "Model tanpa sensor di Ollama: pilih tag yang muat",
+      category: "Panduan Lokal",
+      excerpt:
+        "Di mana model tanpa sensor berada di Ollama, cara membaca ukuran tag sebelum pull, dan pemasangan lokal lengkap hanya dengan perintah dari dokumentasi resmi.",
+      readTime: "9 menit baca",
+    },
+    abliteratedModelGgufGuide: {
+      title: "Model GGUF abliterated: pilih kuantisasi, cek model card",
+      category: "Panduan Lokal",
+      excerpt:
+        "Perkirakan ukuran file GGUF dari jumlah parameter dan bit per bobot, pilih kuantisasi yang muat di memori Anda, dan cek model card sebelum mengunduh 20 GB.",
+      readTime: "9 menit baca",
+    },
+    glmFlashHereticGuide: {
+      title: "GLM 4.7 Flash Heretic online: checkpoint mana yang Anda dapat",
+      category: "Panduan Model",
+      excerpt:
+        "Bobot persis di balik namanya, apa yang didokumentasikan model card dan apa yang tidak, beda build yang di-host dengan GGUF lokal, dan format chat dengan contoh sederhana.",
+      readTime: "8 menit baca",
+    },
+    janitorAiVsSillyTavern: {
+      title: "Janitor AI vs SillyTavern: sewa kamar atau bangun rumah sendiri",
+      category: "Perbandingan",
+      excerpt:
+        "Chat karakter yang di-hosting melawan frontend gratis yang Anda jalankan dengan API model sendiri. Setup, biaya nyata per balasan, ekspor, privasi, dan pemakaian di ponsel, dari halaman resmi kedua proyek.",
+      readTime: "8 menit baca",
+    },
+    chubAiVsCharacterAi: {
+      title:
+        "Chub AI vs Character.AI: di mana karakter Anda bebas dibawa pergi",
+      category: "Perbandingan",
+      excerpt:
+        "Field card Tavern yang terbuka dan NSFW di Chub, aturan ketat dan tanpa ekspor card di Character.AI. Format, publikasi, privasi, dan langkah demi langkah memindahkan karakter keluar.",
+      readTime: "8 menit baca",
+    },
+    veniceVsNanoGpt: {
+      title: "Venice vs NanoGPT: mana yang layak dibayar per token",
+      category: "Perbandingan",
+      excerpt:
+        "Paket, pembayaran, mode privasi, dan API berdampingan, plus harga GLM 5.3 Flash Uncensored di API model publik keduanya, dicek pada 3 Desember 2026.",
+      readTime: "8 menit baca",
+    },
+    deepseekUncensoredApiQuickstart: {
+      title: "API DeepSeek tanpa sensor: request pertama dalam lima menit",
+      category: "Panduan Developer",
+      excerpt:
+        "ID model persis untuk DeepSeek V4.1 Flash tanpa sensor, request curl dan Python yang jalan, cara kerja tagihan, dan kode error yang paling sering menggagalkan panggilan pertama, lengkap dengan solusinya.",
+      readTime: "8 menit baca",
+    },
+    aiFanfictionWritingWorkflow: {
+      title: "Fanfiction AI yang tetap sesuai canon: bible, cek, revisi",
+      category: "Panduan Menulis",
+      excerpt:
+        "Alur kerja empat langkah untuk fanfic panjang dengan penulis AI tanpa sensor: story bible yang dibaca model di setiap giliran, satu adegan per permintaan, cek kontinuitas, dan tahap revisi. Lengkap dengan prompt.",
+      readTime: "9 menit baca",
+    },
+    grokVideoAlternatives: {
+      title:
+        "Alternatif Grok Imagine untuk video: model mana memberi kontrol apa",
+      category: "Panduan Media",
+      excerpt:
+        "Apa yang bisa dilakukan video Grok Imagine di xAI, apa yang bisa dilakukannya di sini, dan model video lain mana yang menawarkan frame awal dan akhir, take panjang, input referensi, atau editing. Plus jawaban jujur soal Wan 3.0 tanpa sensor.",
+      readTime: "9 menit baca",
+    },
     paymentCensorship: {
       title:
         "Mereka tak perlu undang-undang. Cukup blokir pembayaran kartu kami.",

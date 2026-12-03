@@ -1,4 +1,4 @@
-/** Tool pages keep the same catalog sidebar as the index. */
+/** Tool pages use the same permission-filtered workspace as the index. */
 
 export const dynamic = "force-dynamic";
 

@@ -26,7 +26,7 @@ import { pgliteReady } from "next-vibe/database/client";
 import { users } from "next-vibe/identity/user/db";
 import { createEndpointLogger } from "next-vibe/logger/server";
 
-import { creditTransactions, creditWallets } from "@/credits/db";
+import { creditTransactions, creditWallets, type UsageProviderRequest } from "@/credits/db";
 import { CreditTransactionType } from "@/credits/enum";
 import {
   paymentRefunds,
@@ -46,6 +46,7 @@ import { FINANCE_CONFIG } from "./config";
 import {
   financeAlerts,
   financeDailyRollups,
+  financeOpenUncensoredBalanceSnapshots,
   financeProviderSnapshots,
   financeRevenueEvents,
   financeRevenueSnapshots,
@@ -943,6 +944,9 @@ function uncensoredDashboardDeps(
 
 async function purge(): Promise<void> {
   await db.delete(financeAlerts).where(gte(financeAlerts.createdAt, FUTURE));
+  await db
+    .delete(financeOpenUncensoredBalanceSnapshots)
+    .where(gte(financeOpenUncensoredBalanceSnapshots.day, FUTURE));
   await db
     .delete(financeProviderSnapshots)
     .where(gte(financeProviderSnapshots.bucketAt, FUTURE));
@@ -2541,6 +2545,161 @@ describe("finance ingest (mocked externals)", () => {
       ).toEqual(["suppressed", "suppressed"]);
     },
   );
+
+  it("reconciles daily OpenUncensored credits with actual funding and late deduplicated receipts", async () => {
+    const provider = FinanceSource.OPEN_UNCENSORED;
+    const open = new Date("2031-03-04T00:02:00Z");
+    const close = new Date("2031-03-05T00:01:00Z");
+    const posted = new Date("2031-03-05T00:03:00Z");
+    const fundingAt = "2031-03-04T17:00:00Z";
+    const walletId = crypto.randomUUID();
+    let remaining = 12;
+    let pending = 0.125;
+    let creditsReads = 0;
+    let funding: string | undefined;
+    FinanceRepository.deps = {
+      ...testDeps,
+      apiKey: (source): string | undefined => (source === provider ? "fixture-ou-key" : undefined),
+      openUncensoredFundingEvidence: (): string | undefined => funding,
+      stripePort: (): null => null,
+      async http(request): Promise<HttpResult> {
+        if (request.url === "https://api.openuncensored.com/v1/credits") {
+          creditsReads += 1;
+          expect(request.headers.Authorization).toBe("Bearer fixture-ou-key");
+          return {
+            status: 200,
+            json: {
+              object: "credits",
+              data: {
+                remaining_usd: remaining,
+                balance_usd: remaining + pending,
+                pending_usage_usd: pending,
+                currency: "usd",
+              },
+            },
+          };
+        }
+        return {
+          status: 200,
+          json: {
+            credits_cents: 4800,
+            autopay: {
+              amount_cents: 1000,
+              threshold_cents: 1000,
+              failed_at: fundingAt,
+            },
+          },
+        };
+      },
+    };
+    const providerAlert = (
+      run: FinanceIngestResponseOutput,
+    ): FinanceIngestResponseOutput["alerts"][number] | undefined =>
+      run.alerts.find(
+        ({ subject, type }) => subject === provider && type === FinanceAlertType.BILLING_GAP,
+      );
+    await db.insert(creditWallets).values({ id: walletId });
+    try {
+      observedAt = open;
+      const start = await ingest(IngestScope.BALANCES);
+      expect(start.sources.find(({ source }) => source === provider)).toMatchObject({
+        balanceUsd: 48,
+        reason: expect.stringContaining("auto top-up last charge FAILED"),
+      });
+      remaining = 15;
+      pending = 0.375;
+      observedAt = close;
+      await ingest(IngestScope.BALANCES);
+      await ingest(IngestScope.BALANCES);
+      expect(creditsReads).toBe(2);
+
+      const debit = {
+        walletId,
+        type: CreditTransactionType.USAGE,
+        amount: -1_000,
+        balanceAfter: 0,
+        createdAt: posted,
+      };
+      const attempt: UsageProviderRequest = {
+        id: "ou-late-receipt",
+        host: "host",
+        usd: 6,
+        billingBasis: "estimate",
+        settlementMultiplier: 1.2,
+        startedAt: close.getTime() - 10_000,
+        endedAt: close.getTime() - 1,
+        attempt: 1,
+        status: 200,
+        endedBy: "body",
+        toolOutput: false,
+      };
+      const metadata = {
+        cost: 1_000,
+        apiProvider: ApiProvider.OPENUNCENSORED,
+        providerRequests: [attempt],
+      };
+      await db.insert(creditTransactions).values([
+        { ...debit, metadata },
+        { ...debit, metadata },
+        {
+          ...debit,
+          metadata: {
+            ...metadata,
+            providerRequests: [{ ...attempt, id: "ou-next-receipt", endedAt: close.getTime() }],
+          },
+        },
+      ]);
+
+      observedAt = new Date("2031-03-05T06:00:00Z");
+      const incomplete = await ingest(IngestScope.ALL);
+      expect(providerAlert(incomplete)).toBeUndefined();
+      expect(incomplete.sources.find(({ source }) => source === provider)?.reason).toContain(
+        "are unconfirmed",
+      );
+
+      funding = JSON.stringify({
+        from: "2031-03-04T00:00:00Z",
+        to: "2031-03-05T00:30:00Z",
+        adjustments: [{ id: "ou-funding-receipt", at: fundingAt, usd: 10 }],
+      });
+      const dry = await ingest(IngestScope.ALL, true);
+      expect(dry.dryRunResult).toBe(true);
+      expect(providerAlert(dry)?.delivery).toBe("dry-run");
+      const result = await ingest(IngestScope.ALL);
+      expect(providerAlert(result)).toMatchObject({
+        severity: AlertSeverity.WARNING,
+        delivery: "sent",
+        message: expect.stringContaining("-14.29%"),
+      });
+      expect(providerAlert(await ingest(IngestScope.ALL))?.delivery).toBe("suppressed");
+      expect(
+        mails.filter(({ text }) => text.includes("OpenUncensored for 2031-03-04")),
+      ).toHaveLength(1);
+      const stored = await db
+        .select()
+        .from(financeAlerts)
+        .where(
+          and(
+            eq(financeAlerts.type, FinanceAlertType.BILLING_GAP),
+            eq(financeAlerts.subject, provider),
+            gte(financeAlerts.createdAt, FUTURE),
+          ),
+        );
+      expect(stored).toHaveLength(1);
+      expect(stored[0]?.metadata).toMatchObject({
+        dryRun: false,
+        from: open.toISOString(),
+        to: close.toISOString(),
+        actualUsd: 7,
+        netFundingUsd: 10,
+        attemptUsd: 6,
+        estimateUsd: 6,
+        attemptCount: 1,
+      });
+    } finally {
+      await db.delete(creditWallets).where(eq(creditWallets.id, walletId));
+    }
+  });
 
   it("keeps the reported NanoGPT and Venice balances quiet during normal auto top-up dips", async () => {
     nanoGptBalance = 14.52;

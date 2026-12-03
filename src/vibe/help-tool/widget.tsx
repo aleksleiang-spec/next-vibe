@@ -14,6 +14,10 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
@@ -21,7 +25,6 @@ import {
 } from "next-vibe/ui/components/dropdown-menu";
 import { EmptyBlock } from "next-vibe/ui/components/empty-block";
 import { ArrowRight } from "next-vibe/ui/components/icons/ArrowRight";
-import { Building } from "next-vibe/ui/components/icons/Building";
 import { Check } from "next-vibe/ui/components/icons/Check";
 import { ChevronDown } from "next-vibe/ui/components/icons/ChevronDown";
 import { ChevronRight } from "next-vibe/ui/components/icons/ChevronRight";
@@ -33,34 +36,15 @@ import { MoreHorizontal } from "next-vibe/ui/components/icons/MoreHorizontal";
 import { PanelLeft } from "next-vibe/ui/components/icons/PanelLeft";
 import { Pin } from "next-vibe/ui/components/icons/Pin";
 import { PinOff } from "next-vibe/ui/components/icons/PinOff";
-import { Plus } from "next-vibe/ui/components/icons/Plus";
 import { RotateCcw } from "next-vibe/ui/components/icons/RotateCcw";
 import { Search } from "next-vibe/ui/components/icons/Search";
-import { Settings } from "next-vibe/ui/components/icons/Settings";
 import { Shield } from "next-vibe/ui/components/icons/Shield";
 import { X } from "next-vibe/ui/components/icons/X";
-import type { InputRefObject } from "next-vibe/ui/components/input";
 import { Input } from "next-vibe/ui/components/input";
 import { Link } from "next-vibe/ui/components/link";
 import { LoadingBlock } from "next-vibe/ui/components/loading-block";
-import { AnimatePresence, MotionDiv } from "next-vibe/ui/components/motion";
 import { Nav } from "next-vibe/ui/components/nav";
 import { Pre } from "next-vibe/ui/components/pre";
-import { ResizableContainer } from "next-vibe/ui/components/resizable";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "next-vibe/ui/components/select";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-  SheetTrigger,
-} from "next-vibe/ui/components/sheet";
 import { Skeleton } from "next-vibe/ui/components/skeleton";
 import { Span } from "next-vibe/ui/components/span";
 import { Switch } from "next-vibe/ui/components/switch";
@@ -71,22 +55,21 @@ import {
   TooltipTrigger,
 } from "next-vibe/ui/components/tooltip";
 import { H2, P } from "next-vibe/ui/components/typography";
-import { useLogger } from "next-vibe/ui/hooks/use-logger";
 import {
+  useRouter,
   useSearchParams,
   useSilentHistory,
 } from "next-vibe/ui/hooks/use-navigation";
 import { usePathname } from "next-vibe/ui/hooks/use-pathname";
-import { useWindowSize } from "next-vibe/ui/hooks/use-window-size";
 import { addWindowListener } from "next-vibe/ui/lib/dom";
 import {
   getCurrentOrigin,
   getCurrentPathname,
   getCurrentSearch,
+  getHistoryNavState,
   historyBack,
   reloadPage,
 } from "next-vibe/ui/lib/location";
-import { getScreenWidth } from "next-vibe/ui/lib/screen";
 import { setLocalItem, storage } from "next-vibe/ui/lib/storage";
 import {
   AdminRecordCompanyContext,
@@ -100,6 +83,8 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useEffectEvent,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -109,11 +94,12 @@ import { z } from "zod";
 
 import { LocalePickerDialog } from "@/_pages/_components/locale-picker";
 import { getLocaleLabel } from "@/_pages/_components/locale-picker/model";
-import { Logo } from "@/_pages/_components/logo";
 import { ThemeToggleDropdown } from "@/_pages/_components/theme-toggle";
 import {
-  copyCatalogSearchParams,
+  clearToolsPalette,
+  copyToolDestinationSearchParams,
   parseToolsInitialState,
+  parseToolsShellState,
   readEndpointSearchParams,
   toolAliasFromPathname,
   withEndpointSearchParams,
@@ -125,7 +111,6 @@ import {
 } from "@/companies/_shared/workspace-company-context";
 import { CATEGORY_REGISTRY } from "@/generated/categories/registry";
 
-import { LocaleSelectorContent } from "../agent/ai-stream/stream/widget/chat-ui/top-area/locale-selector-content";
 import {
   getDefaultToolIdsForUser,
   getDefaultWebPinnedIdsForUser,
@@ -142,6 +127,7 @@ import {
 } from "../core/core-utils/path";
 import type { NavigationStackEntry } from "../core/definition/endpoint";
 import type { CreateApiEndpointAny } from "../core/definition/endpoint-base";
+import type { UiJobId } from "../core/definition/endpoints-meta";
 import { coreClientEnv } from "../core/env-client";
 import { permissionsRegistry } from "../core/permissions/registry";
 import { parseError } from "../core/utils/parse-error";
@@ -203,22 +189,37 @@ import {
   hasWorkspaceCompanyInput,
   readWorkspaceCompanyOverride,
 } from "./erp-company-scope";
-import { ErpCompanySwitch } from "./erp-company-switch";
 import { scopedTranslation } from "./i18n";
+import { isSelfCatalogActor } from "./jobs";
+import type { LibraryCatalog } from "./library/schema";
+import { ToolsLibrary } from "./library/widget";
 import { categoryLabel, localizedLabel } from "./localized-label";
+import { scopedTranslation as paletteTranslation } from "./palette/i18n";
+import { paletteQueryForRoute, SearchPalette } from "./palette/widget";
 import { RecordSearch } from "./record-search";
 import { resolveEffectiveUser } from "./repository/meta-filter";
+import { scopedTranslation as shellTranslation } from "./shell/i18n";
+import { ToolsShellPageContext } from "./shell/page-context";
+import { ToolsShell } from "./shell/widget";
 import {
   parseSidebarPathFromSearch,
   toolNavigationScope,
 } from "./sidebar-path";
 import { ChatToolNavigationContext, ToolNavigation } from "./tool-navigation";
+import { resolveUiMeta } from "./ui-meta";
 
 // ─── Constants ──────────────────────────────────────────────────────────────
 
 const ADMIN_ENDPOINTS_PATH = "tools";
+const PALETTE_RETURN_STATE = JSON.stringify({ toolsReturn: "palette" });
+const TOOL_STACK_STATE = JSON.stringify({ toolsEntry: "stack" });
 const recentToolsSchema = z.array(z.string());
 const subscribeToHydration = (): (() => void) => () => undefined;
+const emptySearchCatalog: LibraryCatalog = {
+  selfOnly: true,
+  entries: [],
+  jobs: [],
+};
 
 type StatsFilter = NonNullable<HelpGetRequestInput["statsFilter"]>;
 
@@ -308,117 +309,6 @@ function RestoringTool({
       </Div>
     </Div>
   );
-}
-
-// ─── Sidebar collapsed state (persisted per storageId) ──────────────────────
-
-const _sidebarRegistry = new Map<
-  string,
-  {
-    collapsed: boolean;
-    initialized: boolean;
-    listeners: Set<(v: boolean) => void>;
-  }
->();
-
-function _getOrCreateSidebarEntry(storageId: string): {
-  collapsed: boolean;
-  initialized: boolean;
-  listeners: Set<(v: boolean) => void>;
-} {
-  const existing = _sidebarRegistry.get(storageId);
-  if (existing) {
-    return existing;
-  }
-  const entry = {
-    collapsed: false,
-    initialized: false,
-    listeners: new Set<(v: boolean) => void>(),
-  };
-  _sidebarRegistry.set(storageId, entry);
-  return entry;
-}
-
-/**
- * Subscribe to a sidebar entry. Loads the persisted value once per storageId.
- * Returns the unsubscribe function.
- */
-function _subscribeSidebarEntry(
-  storageId: string,
-  listener: (v: boolean) => void,
-  logger: ReturnType<typeof useLogger>,
-): () => void {
-  const entry = _getOrCreateSidebarEntry(storageId);
-  entry.listeners.add(listener);
-  if (!entry.initialized) {
-    entry.initialized = true;
-    void storage.getItem(storageId, logger).then((stored) => {
-      let v = getScreenWidth(logger) < 930;
-      if (stored !== null) {
-        try {
-          v = JSON.parse(stored) as boolean;
-        } catch (error) {
-          logger.warn("[storage] help sidebar state unparseable", {
-            key: storageId,
-            valueLength: stored.length,
-            errorMessage:
-              error instanceof Error ? error.message : String(error),
-          });
-        }
-      }
-      entry.collapsed = v;
-      for (const l of entry.listeners) {
-        l(v);
-      }
-      return undefined;
-    });
-  }
-  return (): void => {
-    entry.listeners.delete(listener);
-  };
-}
-
-/** Write a sidebar entry's collapsed value, persist it, and notify listeners. */
-function _setSidebarEntryCollapsed(
-  storageId: string,
-  value: boolean,
-  logger: ReturnType<typeof useLogger>,
-): void {
-  const entry = _getOrCreateSidebarEntry(storageId);
-  entry.collapsed = value;
-  void storage.setItem(storageId, JSON.stringify(value), logger);
-  for (const l of entry.listeners) {
-    l(value);
-  }
-}
-
-function useSidebarCollapsed(
-  storageId: string,
-): [boolean, (collapsed: boolean) => void] {
-  const [collapsed, setLocalCollapsed] = useState(
-    () => _getOrCreateSidebarEntry(storageId).collapsed,
-  );
-  const logger = useLogger();
-
-  useEffect(
-    () =>
-      _subscribeSidebarEntry(
-        storageId,
-        (v: boolean): void => setLocalCollapsed(v),
-        logger,
-      ),
-    [storageId, logger],
-  );
-
-  const setCollapsed = useCallback(
-    (value: boolean): void => {
-      setLocalCollapsed(value);
-      _setSidebarEntryCollapsed(storageId, value, logger);
-    },
-    [storageId, logger],
-  );
-
-  return [collapsed, setCollapsed];
 }
 
 // ─── Label helpers ──────────────────────────────────────────────────────────
@@ -556,17 +446,21 @@ export function HelpToolsWidget(): JSX.Element {
     );
   };
   const triggerRefetchRef = useRef<() => void>(() => undefined);
-  // Two-pane sidebar mode when on /tools path.
-  // Disabled if this widget is nested inside another HelpToolsWidget's admin layout
-  // (prevents infinite recursive nesting).
   const inChatToolPicker = useContext(ChatToolNavigationContext);
   const isInsideAdminLayout = useContext(AdminRecordContext) !== null;
+  const toolPath = useContext(ToolsShellPageContext);
   const pathname = usePathname();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const isAdminLayout =
+    platform === Platform.NEXT_PAGE &&
+    toolPath !== null &&
     !inChatToolPicker &&
-    !isInsideAdminLayout &&
-    pathname.split("/")[2] === ADMIN_ENDPOINTS_PATH;
+    !isInsideAdminLayout;
+  const [shellState, setShellState] = useState(() =>
+    parseToolsShellState(searchParams),
+  );
+  const [returnsToPalette, setReturnsToPalette] = useState(false);
   const startViewStorageId =
     isAdminLayout && isAdminUser && !user.isPublic
       ? `admin-start-view:${user.id}`
@@ -576,9 +470,10 @@ export function HelpToolsWidget(): JSX.Element {
     view: AdminStartView;
   }>();
   const adminStartView =
-    savedStartView && savedStartView.key === startViewStorageId
+    (startViewStorageId && shellState.lens) ||
+    (savedStartView && savedStartView.key === startViewStorageId
       ? savedStartView.view
-      : "all";
+      : "all");
   useEffect(() => {
     if (!startViewStorageId) {
       return;
@@ -602,14 +497,10 @@ export function HelpToolsWidget(): JSX.Element {
       active = false;
     };
   }, [startViewStorageId, logger]);
-  const selectStartView = (view: AdminStartView): void => {
-    if (startViewStorageId) {
-      setSavedStartView({ key: startViewStorageId, view });
-      setLocalItem(startViewStorageId, view, logger);
-    }
-  };
   const response = useWidgetValue<typeof definition.GET>();
   const endpointResponse = useWidgetResponse();
+  const shellUser = resolveEffectiveUser(user, activeViewAsRole);
+  const accountOnly = isSelfCatalogActor(shellUser);
   const visibleScope = toolNavigationScope({
     viewAsRole: activeViewAsRole,
     instanceId: activeInstanceId,
@@ -630,11 +521,14 @@ export function HelpToolsWidget(): JSX.Element {
       return (
         !values.instanceId &&
         (!isAdminLayout ||
-          (catalogDestinations !== undefined &&
+          (!user.isPublic &&
+            values.viewAsRole !== UserPermissionRole.PUBLIC &&
+            catalogDestinations !== undefined &&
             Object.hasOwn(
               catalogDestinations,
               endpointToUrlSegment(endpoint),
-            ))) &&
+            ) &&
+            (!accountOnly || resolveUiMeta(endpoint).scope === "self"))) &&
         (!values.includeProdOnly ||
           !endpoint.allowedRoles.includes(PlatformMarker.PRODUCTION_OFF)) &&
         permissionsRegistry.validateEndpointAccess(
@@ -647,14 +541,22 @@ export function HelpToolsWidget(): JSX.Element {
         ).allowed
       );
     },
-    [catalogDestinations, form, isAdminLayout, isAdminUser, platform, user],
+    [
+      accountOnly,
+      catalogDestinations,
+      form,
+      isAdminLayout,
+      isAdminUser,
+      platform,
+      user,
+    ],
   );
 
   const [selectedAdminEndpoint, setSelectedAdminEndpointState] =
     useState<CreateApiEndpointAny | null>(null);
   const [unavailableSelection, setUnavailableSelection] = useState(false);
-  const [isRestoringTool, setIsRestoringTool] = useState(
-    () => !!toolAliasFromPathname(pathname),
+  const [isRestoringTool, setIsRestoringTool] = useState(() =>
+    Boolean(toolPath ?? toolAliasFromPathname(pathname)),
   );
   const [selectedToolInputs, setSelectedToolInputs] = useState<
     ReturnType<typeof splitToolInputs>
@@ -677,31 +579,90 @@ export function HelpToolsWidget(): JSX.Element {
   // Search: ?cat=&sub=&nav=&q=&sf=...  → all state in search params
   // Path:   /tools/<alias>   → base endpoint
 
-  const silentHistory = useSilentHistory();
+  const { pushState: pushSilentHistory, replaceState: replaceSilentHistory } =
+    useSilentHistory();
 
   // Router state can lag silent writes. Track the effective browser location explicitly.
   const routerSearch = searchParams.toString();
-  const effectivePathnameRef = useRef(pathname);
+  const effectivePathnameRef = useRef(
+    toolPath === null
+      ? pathname
+      : `/${locale}/${ADMIN_ENDPOINTS_PATH}${toolPath ? `/${toolPath}` : ""}`,
+  );
   const effectiveSearchRef = useRef(new URLSearchParams(routerSearch));
 
   // Single point for all silent URL writes — keeps effective refs in sync.
-  const writeSilentUrl = useCallback(
-    (newPath: string, newSearch: URLSearchParams, push = false): void => {
-      effectivePathnameRef.current = newPath;
-      effectiveSearchRef.current = newSearch;
-      const url =
-        newPath + (newSearch.toString() ? `?${newSearch.toString()}` : "");
-      if (push) {
-        silentHistory.pushState(url);
-      } else {
-        silentHistory.replaceState(url);
-      }
-    },
-    [silentHistory],
+  const writeNextUrl = (
+    newPath: string,
+    newSearch: URLSearchParams,
+    push = false,
+    originState = "",
+  ): void => {
+    effectivePathnameRef.current = newPath;
+    effectiveSearchRef.current = newSearch;
+    setShellState(parseToolsShellState(newSearch));
+    const query = newSearch.toString();
+    const url = query ? `${newPath}?${query}` : newPath;
+    if (push) {
+      setReturnsToPalette(originState === PALETTE_RETURN_STATE);
+      pushSilentHistory(url, originState);
+    } else {
+      replaceSilentHistory(url, getHistoryNavState() ?? "");
+    }
+  };
+  const writeNextUrlRef = useRef(writeNextUrl);
+  useLayoutEffect(() => {
+    writeNextUrlRef.current = writeNextUrl;
+  });
+  const writeSilentUrl = useCallback<typeof writeNextUrl>(
+    (...args) => writeNextUrlRef.current(...args),
+    [],
   );
 
-  // Admin launcher sidebar navigation: path of [catKey] or [catKey, subKey]
-  // Initialized from URL search params so state survives reload and back/forward.
+  const selectStartView = (view: AdminStartView): void => {
+    if (startViewStorageId) {
+      setSavedStartView({ key: startViewStorageId, view });
+      setLocalItem(startViewStorageId, view, logger);
+      const search = new URLSearchParams(effectiveSearchRef.current);
+      search.set("lens", view);
+      writeSilentUrl(effectivePathnameRef.current, search);
+    }
+  };
+  const setPaletteOpen = (open: boolean): void => {
+    if (!isAdminLayout || user.isPublic) {
+      return;
+    }
+    const search = new URLSearchParams(effectiveSearchRef.current);
+    if (open) {
+      search.set("palette", "1");
+    } else {
+      clearToolsPalette(search);
+    }
+    writeSilentUrl(effectivePathnameRef.current, search);
+  };
+  const setPaletteQuery = (query: string): void => {
+    const search = new URLSearchParams(effectiveSearchRef.current);
+    if (search.get("palette") === "1") {
+      search.set("paletteQuery", query);
+      writeSilentUrl(effectivePathnameRef.current, search);
+    }
+  };
+  const openPaletteFromShortcut = useEffectEvent((): void => {
+    setPaletteOpen(true);
+  });
+  useEffect(() => {
+    if (!isAdminLayout || user.isPublic) {
+      return;
+    }
+    return addWindowListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        openPaletteFromShortcut();
+      }
+    });
+  }, [isAdminLayout, user.isPublic]);
+
+  // Preserve legacy category URLs as content within the Library.
   const [sidebarPath, setSidebarPathRaw] = useState<string[]>(() =>
     isAdminLayout ? parseSidebarPathFromSearch(searchParams) : [],
   );
@@ -711,6 +672,7 @@ export function HelpToolsWidget(): JSX.Element {
   );
   const urlNavStackRef = useRef<ReturnType<typeof useUrlNavStack>>(undefined);
 
+  const workspaceCompanies = workspace?.companies;
   const restoreBaseTool = useCallback(async (): Promise<void> => {
     const revision = ++selectionRevision.current;
     const alias = toolAliasFromPathname(effectivePathnameRef.current);
@@ -733,8 +695,19 @@ export function HelpToolsWidget(): JSX.Element {
     if (revision !== selectionRevision.current) {
       return;
     }
-    if (endpointDef && canOpenLocalEndpoint(endpointDef)) {
-      const params = readEndpointSearchParams(effectiveSearchRef.current);
+    const params = readEndpointSearchParams(effectiveSearchRef.current);
+    const boundCompanyId = endpointDef
+      ? readWorkspaceCompanyOverride(
+          endpointDef,
+          splitToolInputs(endpointDef, params),
+        )
+      : undefined;
+    if (
+      endpointDef &&
+      canOpenLocalEndpoint(endpointDef) &&
+      (!boundCompanyId ||
+        workspaceCompanies?.some(({ id }) => id === boundCompanyId))
+    ) {
       setSelectedAdminEndpoint(endpointDef, params);
       if (endpointDef.method !== "GET" && Object.keys(params).length > 0) {
         urlNavStackRef.current?._seedStack({
@@ -748,13 +721,23 @@ export function HelpToolsWidget(): JSX.Element {
       setUnavailableSelection(true);
     }
     setIsRestoringTool(false);
-  }, [canOpenLocalEndpoint, logger, setSelectedAdminEndpoint]);
+  }, [
+    canOpenLocalEndpoint,
+    logger,
+    setSelectedAdminEndpoint,
+    workspaceCompanies,
+  ]);
 
-  const restoreCatalogFilters = useCallback((): void => {
+  const { getValues: getCatalogValues, setValue: setCatalogValue } = form;
+  const restoreCatalogFilters = (): void => {
     setShowDirectory(effectiveSearchRef.current.get("catalog") === "all");
     setSidebarPathRaw(parseSidebarPathFromSearch(effectiveSearchRef.current));
-    const filters = parseToolsInitialState(effectiveSearchRef.current);
-    const previous = form.getValues();
+    setShellState(parseToolsShellState(effectiveSearchRef.current));
+    const filters = parseToolsInitialState(
+      effectiveSearchRef.current,
+      isAdminUser,
+    );
+    const previous = getCatalogValues();
     const changed =
       previous.query !== filters.query ||
       previous.category !== filters.category ||
@@ -766,18 +749,18 @@ export function HelpToolsWidget(): JSX.Element {
       previous.includeProdOnly !== filters.includeProdOnly ||
       previous.viewAsRole !== filters.viewAsRole;
     if (changed) {
-      form.setValue("query", filters.query);
-      form.setValue("category", filters.category);
-      form.setValue("subCategory", filters.subCategory);
-      form.setValue("statsFilter", filters.statsFilter);
-      form.setValue("page", filters.page);
-      form.setValue("pageSize", filters.pageSize);
-      form.setValue("instanceId", filters.instanceId);
-      form.setValue("includeProdOnly", filters.includeProdOnly);
-      form.setValue("viewAsRole", filters.viewAsRole);
+      setCatalogValue("query", filters.query);
+      setCatalogValue("category", filters.category);
+      setCatalogValue("subCategory", filters.subCategory);
+      setCatalogValue("statsFilter", filters.statsFilter);
+      setCatalogValue("page", filters.page);
+      setCatalogValue("pageSize", filters.pageSize);
+      setCatalogValue("instanceId", filters.instanceId);
+      setCatalogValue("includeProdOnly", filters.includeProdOnly);
+      setCatalogValue("viewAsRole", filters.viewAsRole);
       setTimeout(triggerRefetchRef.current, 50);
     }
-  }, [form]);
+  };
 
   // ── Admin tool-pane navigation stack (URL-synced) ──────────────────────────
   // Each nav push/replace encodes the ACTIVE endpoint as:
@@ -791,52 +774,42 @@ export function HelpToolsWidget(): JSX.Element {
 
   // Build a URL for a nav stack entry. Also updates effectiveSearchRef when entry params
   // are applied, so subsequent reads see the new state.
-  const buildNavEntryUrl = useCallback(
-    (
-      entry: { alias: string; params: Record<string, string> } | null,
-    ): string => {
-      if (entry) {
-        const sp = withEndpointSearchParams(
-          effectiveSearchRef.current,
-          entry.params,
-        );
-        const path = `/${locale}/${ADMIN_ENDPOINTS_PATH}/${entry.alias}`;
-        // Update effective refs eagerly so other reads see the new state.
-        effectivePathnameRef.current = path;
-        effectiveSearchRef.current = sp;
-        return path + (sp.toString() ? `?${sp.toString()}` : "");
-      }
-      return (
-        effectivePathnameRef.current +
-        (effectiveSearchRef.current.size > 0
-          ? `?${effectiveSearchRef.current.toString()}`
-          : "")
+  const buildNavEntryUrl = (
+    entry: { alias: string; params: Record<string, string> } | null,
+  ): string => {
+    if (entry) {
+      const sp = withEndpointSearchParams(
+        effectiveSearchRef.current,
+        entry.params,
+        true,
       );
-    },
-    [locale, effectiveSearchRef, effectivePathnameRef],
-  );
+      const path = `/${locale}/${ADMIN_ENDPOINTS_PATH}/${entry.alias}`;
+      // Update effective refs eagerly so other reads see the new state.
+      effectivePathnameRef.current = path;
+      effectiveSearchRef.current = sp;
+      return path + (sp.toString() ? `?${sp.toString()}` : "");
+    }
+    return (
+      effectivePathnameRef.current +
+      (effectiveSearchRef.current.size > 0
+        ? `?${effectiveSearchRef.current.toString()}`
+        : "")
+    );
+  };
 
   // Read the active endpoint alias from the URL path segment after /tools/.
   // Returns null when there is no alias (base /tools page).
-  const readActiveEntry = useCallback((): {
+  const readActiveEntry = (): {
     alias: string;
     params: Record<string, string>;
   } | null => {
     const alias = toolAliasFromPathname(effectivePathnameRef.current);
-    if (!alias) {
+    if (!alias || getHistoryNavState() !== TOOL_STACK_STATE) {
       return null;
     }
     const params = readEndpointSearchParams(effectiveSearchRef.current);
-    const base = selectedAdminEndpointRef.current;
-    if (
-      !base ||
-      (alias === endpointToUrlSegment(base) &&
-        (base.method === "GET" || Object.keys(params).length === 0))
-    ) {
-      return null;
-    }
     return { alias, params };
-  }, []);
+  };
 
   // navHistory wraps writeSilentUrl so effectiveSearchRef stays in sync on push/replace.
   // back() uses window.history directly — popstate handler restores refs from the real URL.
@@ -845,30 +818,39 @@ export function HelpToolsWidget(): JSX.Element {
       const u = new URL(url, getCurrentOrigin());
       effectivePathnameRef.current = u.pathname;
       effectiveSearchRef.current = new URLSearchParams(u.search);
-      silentHistory.pushState(url);
+      setShellState(parseToolsShellState(effectiveSearchRef.current));
+      setReturnsToPalette(false);
+      pushSilentHistory(url, TOOL_STACK_STATE);
     },
     replaceState: (url: string): void => {
       const u = new URL(url, getCurrentOrigin());
       effectivePathnameRef.current = u.pathname;
       effectiveSearchRef.current = new URLSearchParams(u.search);
-      silentHistory.replaceState(url);
+      setShellState(parseToolsShellState(effectiveSearchRef.current));
+      const state = getHistoryNavState();
+      replaceSilentHistory(
+        url,
+        state === PALETTE_RETURN_STATE ? state : TOOL_STACK_STATE,
+      );
     },
     back: (): void => {
       historyBack();
     },
   };
 
-  const subscribePopState = useCallback((handler: () => void): (() => void) => {
+  const subscribePopState = (handler: () => void): (() => void) => {
     const wrappedHandler = (): void => {
       // Restore effective refs from the real browser URL on back/forward.
       effectivePathnameRef.current = getCurrentPathname();
       effectiveSearchRef.current = new URLSearchParams(getCurrentSearch());
+      setShellState(parseToolsShellState(effectiveSearchRef.current));
+      setReturnsToPalette(getHistoryNavState() === PALETTE_RETURN_STATE);
       selectionRevision.current += 1;
       setIsRestoringTool(!!toolAliasFromPathname(effectivePathnameRef.current));
       handler();
     };
     return addWindowListener("popstate", wrappedHandler);
-  }, []);
+  };
 
   const urlNavStack = useUrlNavStack({
     enabled: isAdminLayout,
@@ -876,34 +858,43 @@ export function HelpToolsWidget(): JSX.Element {
     buildUrl: buildNavEntryUrl,
     readActiveEntry,
     onPopState: subscribePopState,
-    onStackRestored: useCallback(
-      (restored: NavigationStackEntry | null): void => {
-        restoreCatalogFilters();
-        if (!restored) {
-          void restoreBaseTool();
-          return;
-        }
-        const allowed = canOpenLocalEndpoint(restored.endpoint);
-        if (!allowed) {
-          urlNavStackRef.current?._clearStack();
-          setSelectedAdminEndpoint(null);
-        }
-        setUnavailableSelection(!allowed);
-        setIsRestoringTool(false);
-      },
-      [
-        canOpenLocalEndpoint,
-        restoreBaseTool,
-        restoreCatalogFilters,
-        setSelectedAdminEndpoint,
-      ],
-    ),
+    onStackRestored: (restored: NavigationStackEntry | null): void => {
+      restoreCatalogFilters();
+      if (!restored) {
+        void restoreBaseTool();
+        return;
+      }
+      const companyId = readWorkspaceCompanyOverride(
+        restored.endpoint,
+        restored.params,
+      );
+      const allowed =
+        canOpenLocalEndpoint(restored.endpoint) &&
+        (!companyId || workspaceCompanies?.some(({ id }) => id === companyId));
+      if (!allowed) {
+        urlNavStackRef.current?._clearStack();
+        setSelectedAdminEndpoint(null);
+      }
+      setUnavailableSelection(!allowed);
+      setIsRestoringTool(false);
+    },
   });
   useEffect(() => {
     urlNavStackRef.current = urlNavStack;
   });
 
   const lastRouterLocation = useRef<string | undefined>(undefined);
+  const restoreToolFromEffect = (restoreFilters: boolean): void => {
+    urlNavStackRef.current?._clearStack();
+    if (restoreFilters) {
+      restoreCatalogFilters();
+    }
+    void restoreBaseTool();
+  };
+  const restoreEffectRef = useRef(restoreToolFromEffect);
+  useLayoutEffect(() => {
+    restoreEffectRef.current = restoreToolFromEffect;
+  });
   useEffect(() => {
     if (!isAdminLayout || catalogPending) {
       return;
@@ -914,9 +905,11 @@ export function HelpToolsWidget(): JSX.Element {
       return;
     }
     const browserSearch = new URLSearchParams(getCurrentSearch());
+    const browserPath = getCurrentPathname();
     if (
-      pathname !== getCurrentPathname() ||
-      routerSearch !== browserSearch.toString()
+      previous !== undefined &&
+      (toolAliasFromPathname(pathname) !== toolAliasFromPathname(browserPath) ||
+        routerSearch !== browserSearch.toString())
     ) {
       return;
     }
@@ -929,26 +922,28 @@ export function HelpToolsWidget(): JSX.Element {
       return;
     }
     // A loader or Link updated the router, independent of our silent history.
-    effectivePathnameRef.current = pathname;
+    effectivePathnameRef.current = browserPath;
     effectiveSearchRef.current = browserSearch;
-    urlNavStackRef.current?._clearStack();
-    restoreCatalogFilters();
-    void restoreBaseTool();
-  }, [
-    catalogPending,
-    isAdminLayout,
-    pathname,
-    restoreBaseTool,
-    restoreCatalogFilters,
-    routerSearch,
-  ]);
+    setReturnsToPalette(getHistoryNavState() === PALETTE_RETURN_STATE);
+    restoreEffectRef.current(true);
+  }, [catalogPending, isAdminLayout, pathname, routerSearch]);
 
-  const [desktopSidebarCollapsed, setDesktopSidebarCollapsed] =
-    useSidebarCollapsed("admin-endpoints-sidebar");
+  const restoredCatalogScope = useRef(visibleScope);
+  useEffect(() => {
+    if (
+      !isAdminLayout ||
+      catalogPending ||
+      restoredCatalogScope.current === visibleScope
+    ) {
+      return;
+    }
+    restoredCatalogScope.current = visibleScope;
+    if (toolAliasFromPathname(effectivePathnameRef.current)) {
+      restoreEffectRef.current(false);
+    }
+  }, [catalogPending, isAdminLayout, visibleScope]);
+
   const [localeDialogOpen, setLocaleDialogOpen] = useState(false);
-  const { width: windowWidth } = useWindowSize();
-  const isMobile = windowWidth < 930;
-  const [mobileSidebarCollapsed, setMobileSidebarCollapsed] = useState(true);
   const [showPickerNavigation, setShowPickerNavigation] = useState(false);
   const [savingToolPreference, setSavingToolPreference] = useState(false);
   const [toolPreferenceError, setToolPreferenceError] = useState(false);
@@ -989,9 +984,6 @@ export function HelpToolsWidget(): JSX.Element {
       cancelled = true;
     };
   }, [recentStorageId, logger]);
-  const setAdminSidebarCollapsed = isMobile
-    ? setMobileSidebarCollapsed
-    : setDesktopSidebarCollapsed;
 
   const openedTool =
     urlNavStack?.stack.findLast(({ renderInModal }) => !renderInModal)
@@ -1281,12 +1273,25 @@ export function HelpToolsWidget(): JSX.Element {
       path: string[],
       filter?: StatsFilter,
       mode: "home" | "directory" = "home",
+      library?: { job?: UiJobId; view?: string },
     ): void => {
       setSidebarPathRaw(path);
-      const sp = copyCatalogSearchParams(effectiveSearchRef.current);
+      const sp = copyToolDestinationSearchParams(effectiveSearchRef.current);
       sp.delete("cat");
       sp.delete("sub");
       sp.delete("p");
+      sp.delete("shell");
+      sp.delete("job");
+      sp.delete("jobView");
+      if (library) {
+        sp.set("shell", "library");
+        if (library.job) {
+          sp.set("job", library.job);
+          if (library.view) {
+            sp.set("jobView", library.view);
+          }
+        }
+      }
       setShowDirectory(mode === "directory");
       if (mode === "directory") {
         sp.set("catalog", "all");
@@ -1294,7 +1299,6 @@ export function HelpToolsWidget(): JSX.Element {
         sp.delete("catalog");
       }
       sp.delete("q");
-      form.setValue("query", undefined, { shouldDirty: true });
       if (path[0]) {
         sp.set("cat", path[0]);
       }
@@ -1302,7 +1306,15 @@ export function HelpToolsWidget(): JSX.Element {
         sp.set("sub", path[1]);
       }
       const nextFilter = filter ?? form.getValues("statsFilter") ?? "webPinned";
+      const previous = form.getValues();
+      const needsCatalogRead =
+        previous.category !== path[0] ||
+        previous.subCategory !== path[1] ||
+        previous.statsFilter !== nextFilter ||
+        previous.page !== undefined ||
+        Boolean(previous.query);
       writeCatalogFilter(sp, nextFilter);
+      form.setValue("query", undefined, { shouldDirty: true });
       form.setValue("category", path[0], { shouldDirty: true });
       form.setValue("subCategory", path[1], { shouldDirty: true });
       form.setValue("statsFilter", nextFilter, { shouldDirty: true });
@@ -1313,19 +1325,11 @@ export function HelpToolsWidget(): JSX.Element {
       setIsRestoringTool(false);
       urlNavStackRef.current?._clearStack();
       writeSilentUrl(`/${locale}/${ADMIN_ENDPOINTS_PATH}`, sp, true);
-      if (isMobile) {
-        setAdminSidebarCollapsed(true);
+      if (needsCatalogRead) {
+        setTimeout(triggerRefetchRef.current, 50);
       }
-      setTimeout(triggerRefetchRef.current, 50);
     },
-    [
-      form,
-      isMobile,
-      locale,
-      setAdminSidebarCollapsed,
-      setSelectedAdminEndpoint,
-      writeSilentUrl,
-    ],
+    [form, locale, setSelectedAdminEndpoint, writeSilentUrl],
   );
 
   // Browser Back/Forward is handled by useUrlNavStack hook.
@@ -1359,7 +1363,6 @@ export function HelpToolsWidget(): JSX.Element {
   const skillAllowedDefault: string[] | null =
     response?.skillAllowedDefault ?? null;
   const categories = response?.categories ?? [];
-  const webCategories = scopeMatches ? (response?.webCategories ?? []) : [];
   const hint = response?.hint;
 
   // Admin context from response
@@ -1829,107 +1832,118 @@ export function HelpToolsWidget(): JSX.Element {
     }
   };
 
-  const handleOpenTool = useCallback(
-    async (
-      toolName: string,
-      prefill?: { data: Record<string, string>; requireComplete?: true },
-    ): Promise<void> => {
-      const revision = ++selectionRevision.current;
-      // Remote tool: instanceId__toolName → embed via vibe-frame if possible
-      const sepIdx = toolName.indexOf("__");
-      if (sepIdx !== -1) {
-        const instanceId = toolName.slice(0, sepIdx);
+  const handleOpenTool = async (
+    toolName: string,
+    prefill?: {
+      data: Record<string, string>;
+      requireComplete?: true;
+      fromShell?: true;
+    },
+  ): Promise<void> => {
+    const revision = ++selectionRevision.current;
+    // Remote tool: instanceId__toolName → embed via vibe-frame if possible
+    const sepIdx = toolName.indexOf("__");
+    if (sepIdx !== -1) {
+      const instanceId = toolName.slice(0, sepIdx);
+      if (
+        form.getValues("instanceId") !== instanceId ||
+        form.getValues("viewAsRole")
+      ) {
+        return;
+      }
+      const bareToolName = toolName.slice(sepIdx + 2);
+      const conn = connectedInstances.find((c) => c.instanceId === instanceId);
+      const serverUrl = conn?.localUrl ?? conn?.remoteUrl;
+      if (serverUrl) {
+        setVibeFrame({ serverUrl, endpoint: bareToolName });
+        return;
+      }
+      // Fallback: no server URL known - navigate to execute-tool
+      const { getEndpoint } = await import("@/generated/endpoints/endpoint");
+      const executeTool = await getEndpoint(EXECUTE_TOOL_ALIAS);
+      if (executeTool) {
+        navigate(executeTool, { data: { toolName } });
+      }
+      return;
+    }
+
+    // Admin layout: show endpoint in main pane + push URL history entry
+    if (isAdminLayout) {
+      const endpointDef = await resolveCatalogEndpoint(toolName);
+      if (revision !== selectionRevision.current) {
+        return;
+      }
+      if (endpointDef && canOpenLocalEndpoint(endpointDef)) {
+        const supplied = prefill?.data;
+        const bound = supplied && splitToolInputs(endpointDef, supplied);
+        const scoped =
+          bound && prefill?.fromShell
+            ? applyWorkspaceCompany(
+                endpointDef,
+                bound,
+                supplied?.companyId ?? activeCompany?.id,
+              )
+            : bound;
+        const companyId =
+          scoped && readWorkspaceCompanyOverride(endpointDef, scoped);
+        const viewAsRole = form.getValues("viewAsRole");
+        const canPrefill = prefill?.fromShell
+          ? !viewAsRole || endpointDef.method === "GET"
+          : isAdminUser && !viewAsRole && endpointDef.method === "GET";
         if (
-          form.getValues("instanceId") !== instanceId ||
-          form.getValues("viewAsRole")
+          (companyId &&
+            !workspace?.companies.some(({ id }) => id === companyId)) ||
+          (supplied &&
+            (!canPrefill ||
+              (prefill?.requireComplete &&
+                !endpointDef.requestSchema.safeParse(supplied).success)))
         ) {
           return;
         }
-        const bareToolName = toolName.slice(sepIdx + 2);
-        const conn = connectedInstances.find(
-          (c) => c.instanceId === instanceId,
-        );
-        const serverUrl = conn?.localUrl ?? conn?.remoteUrl;
-        if (serverUrl) {
-          setVibeFrame({ serverUrl, endpoint: bareToolName });
+        const data =
+          scoped && scoped !== bound
+            ? {
+                ...serializeNavigationData(
+                  { ...scoped.urlPathParams, ...scoped.data },
+                  { preserveEmptyArrays: true },
+                ),
+                ...supplied,
+              }
+            : supplied;
+        const alias = endpointToUrlSegment(endpointDef);
+        const newPath = `/${locale}/${ADMIN_ENDPOINTS_PATH}/${alias}`;
+        if (
+          selectedAdminEndpointRef.current &&
+          effectivePathnameRef.current === newPath &&
+          !isRestoringTool &&
+          (!data || Object.keys(data).length === 0) &&
+          effectiveSearchRef.current.get("palette") !== "1" &&
+          !urlNavStack?.canGoBack
+        ) {
           return;
         }
-        // Fallback: no server URL known - navigate to execute-tool
-        const { getEndpoint } = await import("@/generated/endpoints/endpoint");
-        const executeTool = await getEndpoint(EXECUTE_TOOL_ALIAS);
-        if (executeTool) {
-          navigate(executeTool, { data: { toolName } });
-        }
-        return;
+        setUnavailableSelection(false);
+        setIsRestoringTool(false);
+        setSelectedAdminEndpoint(endpointDef, data);
+        urlNavStack?._clearStack();
+        const sp = data
+          ? withEndpointSearchParams(effectiveSearchRef.current, data, true)
+          : copyToolDestinationSearchParams(effectiveSearchRef.current);
+        const originState =
+          effectiveSearchRef.current.get("palette") === "1"
+            ? PALETTE_RETURN_STATE
+            : "";
+        writeSilentUrl(newPath, sp, true, originState);
+      } else {
+        setSelectedAdminEndpoint(null);
+        setUnavailableSelection(true);
+        setIsRestoringTool(false);
       }
+      return;
+    }
 
-      // Admin layout: show endpoint in main pane + push URL history entry
-      if (isAdminLayout) {
-        const endpointDef = await resolveCatalogEndpoint(toolName);
-        if (revision !== selectionRevision.current) {
-          return;
-        }
-        if (endpointDef && canOpenLocalEndpoint(endpointDef)) {
-          const data = prefill?.data;
-          if (
-            data &&
-            (!isAdminUser ||
-              form.getValues("viewAsRole") ||
-              endpointDef.method !== "GET" ||
-              (prefill?.requireComplete &&
-                !endpointDef.requestSchema.safeParse(data).success))
-          ) {
-            return;
-          }
-          const alias = endpointToUrlSegment(endpointDef);
-          const newPath = `/${locale}/${ADMIN_ENDPOINTS_PATH}/${alias}`;
-          if (isMobile) {
-            setAdminSidebarCollapsed(true);
-          }
-          if (
-            selectedAdminEndpointRef.current &&
-            effectivePathnameRef.current === newPath &&
-            !isRestoringTool &&
-            !data &&
-            !urlNavStack?.canGoBack
-          ) {
-            return;
-          }
-          setUnavailableSelection(false);
-          setIsRestoringTool(false);
-          setSelectedAdminEndpoint(endpointDef, data);
-          urlNavStack?._clearStack();
-          const sp = data
-            ? withEndpointSearchParams(effectiveSearchRef.current, data)
-            : copyCatalogSearchParams(effectiveSearchRef.current);
-          writeSilentUrl(newPath, sp, true);
-        } else {
-          setSelectedAdminEndpoint(null);
-          setUnavailableSelection(true);
-          setIsRestoringTool(false);
-        }
-        return;
-      }
-
-      await navigateToLocalTool(toolName, navigate);
-    },
-    [
-      connectedInstances,
-      canOpenLocalEndpoint,
-      form,
-      isAdminLayout,
-      isAdminUser,
-      isMobile,
-      isRestoringTool,
-      locale,
-      navigate,
-      setAdminSidebarCollapsed,
-      setSelectedAdminEndpoint,
-      setVibeFrame,
-      writeSilentUrl,
-      urlNavStack,
-    ],
-  );
+    await navigateToLocalTool(toolName, navigate);
+  };
 
   // ── Catalog overview drill-down ────────────────────────────────────────────
   // The overview report is embedded in the catalog root. Its drill-downs open
@@ -1961,7 +1975,11 @@ export function HelpToolsWidget(): JSX.Element {
         const newPath = `/${locale}/${ADMIN_ENDPOINTS_PATH}/${endpointToUrlSegment(endpointDef)}`;
         setSelectedAdminEndpoint(endpointDef, args);
         urlNavStack?._clearStack();
-        const sp = withEndpointSearchParams(effectiveSearchRef.current, args);
+        const sp = withEndpointSearchParams(
+          effectiveSearchRef.current,
+          args,
+          true,
+        );
         writeSilentUrl(newPath, sp, true);
       },
     }),
@@ -2008,6 +2026,18 @@ export function HelpToolsWidget(): JSX.Element {
     const queued = setTimeout(() => triggerRefetchRef.current(), 0);
     return (): void => clearTimeout(queued);
   }, [isFetching, triggerRefetch]);
+
+  const catalogCompanyId = activeCompany?.id;
+  useEffect(() => {
+    if (
+      !isAdminLayout ||
+      form.getValues("catalogCompanyId") === catalogCompanyId
+    ) {
+      return;
+    }
+    form.setValue("catalogCompanyId", catalogCompanyId, { shouldDirty: true });
+    triggerRefetchRef.current();
+  }, [catalogCompanyId, form, isAdminLayout]);
 
   // Write filter params to URL using the effective pathname (tracks silent pushes).
   // Called after any filter change so URL always reflects current state.
@@ -2056,7 +2086,6 @@ export function HelpToolsWidget(): JSX.Element {
   );
 
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const catalogInput = useRef<InputRefObject>(null);
   const setSearchQuery = useCallback(
     (value: string) => {
       form.setValue("query", value || undefined, { shouldDirty: true });
@@ -2087,7 +2116,7 @@ export function HelpToolsWidget(): JSX.Element {
         shouldTouch: true,
       });
       if (isAdminLayout) {
-        const sp = copyCatalogSearchParams(effectiveSearchRef.current);
+        const sp = copyToolDestinationSearchParams(effectiveSearchRef.current);
         if (instanceId) {
           sp.set("inst", instanceId);
         } else {
@@ -2097,6 +2126,9 @@ export function HelpToolsWidget(): JSX.Element {
         sp.delete("sub");
         sp.delete("p");
         sp.delete("catalog");
+        sp.delete("shell");
+        sp.delete("job");
+        sp.delete("jobView");
         writeCatalogFilter(sp, newFilter);
         setShowDirectory(false);
         form.setValue("category", undefined, { shouldDirty: true });
@@ -2567,8 +2599,8 @@ export function HelpToolsWidget(): JSX.Element {
         aria-hidden="true"
       />
       <Input
-        ref={catalogInput}
         value={searchQuery}
+        disabled={isAdminLayout && !hydrated}
         onChange={(event) => {
           const value = event.target.value;
           if (
@@ -2619,39 +2651,6 @@ export function HelpToolsWidget(): JSX.Element {
     syncFilterParamsToUrl({ page });
     triggerRefetch();
   };
-  const instanceControls = !activeViewAsRole &&
-    connectedInstances.length > 0 && (
-      <Div className="flex min-w-0 flex-wrap items-center gap-1">
-        <Button
-          type="button"
-          variant={activeInstanceId ? "outline" : "secondary"}
-          aria-pressed={!activeInstanceId}
-          size="sm"
-          onClick={() => handleInstanceChange(undefined)}
-        >
-          <Monitor className="size-4" />
-          {t("catalog.localInstance")}
-        </Button>
-        {connectedInstances.map((connection) => (
-          <Button
-            key={connection.instanceId}
-            type="button"
-            variant={
-              activeInstanceId === connection.instanceId
-                ? "secondary"
-                : "outline"
-            }
-            size="sm"
-            aria-pressed={activeInstanceId === connection.instanceId}
-            onClick={() => handleInstanceChange(connection.instanceId)}
-          >
-            <Globe className="size-4" />
-            {connection.instanceId}
-          </Button>
-        ))}
-      </Div>
-    );
-
   const remoteToolOverlay = vibeFrame && (
     <Div className="fixed inset-0 z-50 flex flex-col bg-background/95 backdrop-blur-sm">
       <Div className="flex items-center justify-between px-4 py-2 border-b shrink-0">
@@ -2678,22 +2677,44 @@ export function HelpToolsWidget(): JSX.Element {
     </Div>
   );
 
-  // Admin layout: two-pane sidebar browser
   if (isAdminLayout) {
+    const { t: shellT } = shellTranslation.scopedT(locale);
+    const { t: paletteT } = paletteTranslation.scopedT(locale);
     const selectedToolId = selectedAdminEndpoint
       ? endpointToUrlSegment(selectedAdminEndpoint)
       : null;
-
-    const isSearching = searchQuery.trim().length > 0;
-    const activeCatKey = sidebarPath[0];
-    const activeSubKey = sidebarPath[1];
-    const activeNavigationEntry = urlNavStack?.current;
-    const displayedEndpoint =
-      activeNavigationEntry?.endpoint ?? selectedAdminEndpoint;
-    const selectedCategory = displayedEndpoint
-      ? (catalogDestinations?.[endpointToUrlSegment(displayedEndpoint)]
-          ?.category ?? displayedEndpoint.category)
+    const selectedToolAllowed =
+      selectedAdminEndpoint &&
+      canOpenLocalEndpoint(selectedAdminEndpoint) &&
+      (!urlNavStack?.current ||
+        canOpenLocalEndpoint(urlNavStack.current.endpoint));
+    const activeNavigationEntry = selectedToolAllowed
+      ? urlNavStack?.current
       : undefined;
+    const displayedEndpoint = selectedToolAllowed
+      ? (activeNavigationEntry?.endpoint ?? selectedAdminEndpoint)
+      : undefined;
+    const selectedCategory = displayedEndpoint
+      ? catalogDestinations?.[endpointToUrlSegment(displayedEndpoint)]?.category
+      : undefined;
+    const libraryCatalog =
+      scopeMatches &&
+      (!response?.libraryCatalog?.companyId ||
+        response.libraryCatalog.companyId === activeCompany?.id)
+        ? response?.libraryCatalog
+        : undefined;
+    const showShellLibrary = shellState.library && !activeInstanceId;
+    const isSearching = searchQuery.trim().length > 0;
+    const requestedCategory = sidebarPath[0];
+    const activeCatKey =
+      !accountOnly ||
+      libraryCatalog?.entries.some(
+        ({ route }) =>
+          catalogDestinations?.[route]?.category === requestedCategory,
+      )
+        ? requestedCategory
+        : undefined;
+    const activeSubKey = activeCatKey ? sidebarPath[1] : undefined;
     const recordNavigationEntry = urlNavStack?.stack.findLast(
       (entry) => !entry.renderInModal,
     );
@@ -2720,78 +2741,57 @@ export function HelpToolsWidget(): JSX.Element {
           activeNavigationEntry?.params ?? selectedToolInputs,
         )
       : undefined;
-    const companyScopedEndpoint =
-      !!displayedEndpoint && hasWorkspaceCompanyInput(displayedEndpoint);
-    const boundRecord =
-      !!displayedEndpoint?.path.some(
-        (segment) => segment.startsWith("[") && segment !== "[companyId]",
-      ) ||
-      (displayedEndpoint?.category === "companies" &&
-        explicitCompanyId !== undefined);
-    const companyInToolbar =
-      explicitCompanyId === undefined
-        ? activeCompany
-        : workspace?.companies.find(({ id }) => id === explicitCompanyId);
-    // Restored browser state can affect whether the toolbar shows the switch.
-    const companySwitcherVisible =
-      hydrated &&
-      !isRestoringTool &&
-      !fixedRecordCompany &&
-      hasLocalWorkspace &&
-      workspace &&
-      workspace.companies.length > 0 &&
-      (companyScopedEndpoint ||
-        (!displayedEndpoint &&
-          isAdminUser &&
-          (!activeCatKey ||
-            categoryByKey.get(activeCatKey)?.group === "business"))) &&
-      (explicitCompanyId === undefined || companyInToolbar !== undefined);
+    const companyInToolbar = hasLocalWorkspace
+      ? fixedRecordCompany
+        ? companyOnRecord
+        : explicitCompanyId
+          ? workspace?.companies.find(({ id }) => id === explicitCompanyId)
+          : activeCompany
+      : undefined;
+    const companyFixed =
+      fixedRecordCompany ||
+      explicitCompanyId !== undefined ||
+      workspace?.companies.length === 1;
     const selectWorkspaceCompany = (id: string): void => {
-      if (id !== activeCompany?.id) {
-        setReportAction(undefined);
-      }
-      workspace?.select(id);
       if (
-        displayedEndpoint &&
-        Object.keys(readEndpointSearchParams(effectiveSearchRef.current))
-          .length > 0
+        id !== activeCompany?.id &&
+        workspace?.companies.some((company) => company.id === id)
       ) {
-        // Company-specific record filters in the link belong to the old company.
-        const search = copyCatalogSearchParams(effectiveSearchRef.current);
-        writeSilentUrl(effectivePathnameRef.current, search);
-        urlNavStack?._clearStack();
-        void restoreBaseTool();
+        setReportAction(undefined);
+        workspace.select(id);
       }
     };
     const privilegedCatalog = isAdminUser && hasLocalWorkspace;
     const isHome =
       !activeInstanceId &&
+      !showShellLibrary &&
       !showDirectory &&
       !activeCatKey &&
       !isSearching &&
       statsFilter === "webPinned";
     const canEditPreferences = canPin && !activeInstanceId && !activeViewAsRole;
-    const createActions = privilegedCatalog
-      ? [
-          ...new Map(
-            Object.values(
-              scopeMatches ? (response?.adminCategoryLandings ?? {}) : {},
-            )
-              .flatMap((landing) => landing.createActions)
-              .map((action) => [action.alias, action]),
-          ).values(),
-        ]
-      : [];
-    const createCompanyAction =
-      response?.adminCategoryLandings?.companies?.createActions[0];
-    const goHome = (): void =>
-      setSidebarPath([], activeInstanceId ? "all" : "webPinned");
+    const createCompanyAction = scopeMatches
+      ? response?.adminCategoryLandings?.companies?.createActions[0]
+      : undefined;
+    const goHome = (): void => {
+      if (activeInstanceId) {
+        handleInstanceChange(undefined);
+      } else {
+        setSidebarPath([], "webPinned");
+      }
+    };
+    const openLibrary = (job?: UiJobId, view?: string): void => {
+      setSidebarPath([], activeInstanceId ? "all" : "web", "home", {
+        job,
+        view,
+      });
+    };
     const browseDirectory = (category?: string): void => {
-      setSidebarPath(
-        category ? [category] : [],
-        activeInstanceId || category ? "all" : "web",
-        "directory",
-      );
+      if (!category && !activeInstanceId) {
+        openLibrary();
+      } else {
+        setSidebarPath(category ? [category] : [], "all", "directory");
+      }
     };
     const selectCategory = (category: string, subCategory?: string): void => {
       const advanced =
@@ -2803,44 +2803,17 @@ export function HelpToolsWidget(): JSX.Element {
       );
     };
     const browseTools = (): void => {
+      if (returnsToPalette) {
+        historyBack();
+        return;
+      }
       const category = selectedCategory ?? activeCatKey;
-      if (category) {
+      if (category && !shellState.library) {
         selectCategory(category);
       } else {
-        goHome();
+        openLibrary(shellState.job, shellState.jobView);
       }
     };
-    const fixedToolbarCompany =
-      companyOnRecord ??
-      (companySwitcherVisible &&
-      (boundRecord || workspace.companies.length === 1)
-        ? companyInToolbar
-        : undefined);
-    const companySwitch = fixedToolbarCompany ? (
-      <Span
-        title={fixedToolbarCompany.name}
-        className="inline-flex min-h-8 min-w-0 max-w-full items-center gap-2 rounded-md border bg-background px-2 py-1 text-sm sm:max-w-80"
-      >
-        <Building className="size-4 shrink-0" aria-hidden="true" />
-        <Span className="sr-only">
-          {t("erp.companySwitch.current", { name: fixedToolbarCompany.name })}
-        </Span>
-        <Span
-          aria-hidden="true"
-          className="line-clamp-2 min-w-0 [overflow-wrap:anywhere]"
-        >
-          {fixedToolbarCompany.name}
-        </Span>
-      </Span>
-    ) : companySwitcherVisible && companyInToolbar ? (
-      <ErpCompanySwitch
-        t={t}
-        activeCompany={companyInToolbar}
-        companies={workspace.companies}
-        onSelect={selectWorkspaceCompany}
-        onBrowse={isMobile && selectedAdminEndpoint ? browseTools : undefined}
-      />
-    ) : undefined;
     const scopeOptions: { value: StatsFilter; label: string }[] = [
       { value: "web", label: t("catalog.allTools") },
       { value: "webPinned", label: t("catalog.favorites") },
@@ -2872,78 +2845,6 @@ export function HelpToolsWidget(): JSX.Element {
       ? catalogDestinations?.[endpointToUrlSegment(displayedEndpoint)]
           ?.subCategory
       : activeSubKey;
-    const sidePanel = (
-      <ToolNavigation
-        id="platform-admin-navigation"
-        t={t}
-        locale={locale}
-        registry={categoryByKey}
-        summaries={
-          privilegedCatalog &&
-          showDirectory &&
-          statsFilter !== "web" &&
-          statsFilter !== "webPinned" &&
-          statsFilter !== "hidden"
-            ? scopeMatches
-              ? (response?.navigationCategories ?? [])
-              : []
-            : webCategories
-        }
-        activeCategory={navCategory}
-        activeSubCategory={navSubCategory}
-        homeActive={
-          isHome &&
-          !displayedEndpoint &&
-          !isRestoringTool &&
-          !unavailableSelection
-        }
-        shortcuts={
-          scopeMatches && !showDirectory ? response?.sidebarTools : undefined
-        }
-        selectedTool={
-          displayedEndpoint
-            ? endpointToUrlSegment(displayedEndpoint)
-            : undefined
-        }
-        onOpenTool={(alias) => {
-          void handleOpenTool(alias);
-        }}
-        onHome={goHome}
-        onSelectCategory={selectCategory}
-        instances={instanceControls}
-        controls={
-          !activeInstanceId && (
-            <Select<StatsFilter>
-              value={statsFilter}
-              onValueChange={(filter) =>
-                setSidebarPath([], filter, "directory")
-              }
-            >
-              <SelectTrigger className="bg-background">
-                <SelectValue placeholder={t("catalog.allTools")}>
-                  {
-                    scopeOptions.find(({ value }) => value === statsFilter)
-                      ?.label
-                  }
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent position="popper">
-                {scopeOptions.map(({ value, label }) => (
-                  <SelectItem key={value} value={value}>
-                    {label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )
-        }
-      />
-    );
-    const selectedToolAllowed =
-      selectedAdminEndpoint &&
-      canOpenLocalEndpoint(selectedAdminEndpoint) &&
-      (!urlNavStack?.current ||
-        canOpenLocalEndpoint(urlNavStack.current.endpoint));
     const companyId = activeCompany?.id;
     const toolInputs = selectedAdminEndpoint
       ? applyWorkspaceCompany(
@@ -2958,14 +2859,16 @@ export function HelpToolsWidget(): JSX.Element {
             applyWorkspaceCompanyToEntry(entry, companyId),
           )
         : undefined;
-    const navigationOverride =
-      scopedStack && urlNavStack
-        ? {
-            ...urlNavStack,
-            stack: scopedStack,
-            current: scopedStack.at(-1) ?? null,
-          }
-        : urlNavStack;
+    const navigationOverride = urlNavStack
+      ? {
+          ...urlNavStack,
+          canGoBack: urlNavStack.canGoBack || returnsToPalette,
+          stack: scopedStack ?? urlNavStack.stack,
+          current: scopedStack
+            ? (scopedStack.at(-1) ?? null)
+            : urlNavStack.current,
+        }
+      : undefined;
     // A picker can be scoped to a company without changing the page beneath it.
     const scopedEntry = navigationOverride?.stack.findLast(
       (entry) => !entry.renderInModal,
@@ -3105,16 +3008,14 @@ export function HelpToolsWidget(): JSX.Element {
           onReportAction={contextualActions ? updateReportAction : undefined}
           companyId={report.scope === "company" ? activeCompany?.id : undefined}
           queryKey={
-            home &&
-            report.scope === "company" &&
-            activeCompany &&
-            !user.isPublic
+            report.scope === "company" && activeCompany && !user.isPublic
               ? JSON.stringify([
-                  "admin-home",
+                  home ? "admin-home" : "admin-category",
                   report.alias,
                   user.id,
                   activeCompany.id,
                   locale,
+                  report.args,
                 ])
               : undefined
           }
@@ -3133,6 +3034,24 @@ export function HelpToolsWidget(): JSX.Element {
         : undefined;
     const openTool = (toolName: string): void => {
       void handleOpenTool(toolName);
+    };
+    const openShellTool = (
+      route: string,
+      args?: Record<string, string>,
+    ): void => {
+      void handleOpenTool(route, { data: args ?? {}, fromShell: true });
+    };
+    const openLibraryTool = (
+      route: string,
+      args?: Record<string, string>,
+    ): void => {
+      const query = paletteQueryForRoute(route);
+      if (query) {
+        setPaletteOpen(true);
+        setPaletteQuery(query);
+        return;
+      }
+      openShellTool(route, args);
     };
     const openTask = (task: AdminTask): void => {
       if (!privilegedCatalog || (task.scope === "company" && !activeCompany)) {
@@ -3155,6 +3074,9 @@ export function HelpToolsWidget(): JSX.Element {
     const recordBack = (
       endpoint: CreateApiEndpointAny,
     ): { label: string; onClick: () => void } | undefined => {
+      if (returnsToPalette) {
+        return { label: paletteT("backToSearch"), onClick: historyBack };
+      }
       const scope = catalogDestinations?.[endpointToUrlSegment(endpoint)];
       const parameter = endpoint.path.findIndex((segment) =>
         segment.startsWith("["),
@@ -3210,6 +3132,12 @@ export function HelpToolsWidget(): JSX.Element {
           displayedEndpoint.scopedTranslation
             ?.scopedT(locale)
             .t(displayedEndpoint.title)));
+    const shellLocation =
+      displayedEndpoint || isRestoringTool || unavailableSelection
+        ? "tool"
+        : isHome
+          ? "today"
+          : "library";
     const recents =
       !canEditPreferences || recentTools?.key !== recentStorageId
         ? []
@@ -3246,8 +3174,13 @@ export function HelpToolsWidget(): JSX.Element {
             aria-label={t("catalog.breadcrumbs")}
             className="flex min-w-0 flex-wrap items-center gap-0.5 border-b px-3 py-1 text-sm text-muted-foreground sm:px-7"
           >
-            <Button type="button" variant="ghost" size="sm" onClick={goHome}>
-              {t("erp.home")}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => openLibrary()}
+            >
+              {shellT("library")}
             </Button>
             <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />
             <Button
@@ -3351,6 +3284,8 @@ export function HelpToolsWidget(): JSX.Element {
           </Div>
         )}
         {isRestoringTool ||
+        (catalogPending &&
+          (selectedAdminEndpoint !== null || unavailableSelection)) ||
         (unavailableSelection &&
           !catalogDestinations &&
           endpointResponse?.success === false) ? (
@@ -3363,16 +3298,51 @@ export function HelpToolsWidget(): JSX.Element {
         ) : selectedToolAllowed ? null : unavailableSelection ||
           selectedAdminEndpoint ? (
           <ToolUnavailableState
-            reason={
-              selectedAdminEndpoint && !unavailableSelection
-                ? "permission"
-                : "unknown"
-            }
+            reason="unknown"
             locale={locale}
-            back={{ label: t("catalog.browse"), onClick: browseTools }}
+            back={{ label: shellT("library"), onClick: () => openLibrary() }}
           />
+        ) : showShellLibrary ? (
+          libraryCatalog ? (
+            <ToolsLibrary
+              catalog={libraryCatalog}
+              locale={locale}
+              job={shellState.job}
+              view={shellState.jobView}
+              onSelectJob={openLibrary}
+              onSelectView={(view) => openLibrary(shellState.job, view)}
+              onOpenTool={openLibraryTool}
+            />
+          ) : catalogLoading ? (
+            <LoadingBlock announce message={t("aiTools.modal.loading")} />
+          ) : (
+            <EmptyBlock
+              title={
+                catalogError ? t("catalog.loadError") : t("catalog.noTools")
+              }
+              action={
+                catalogError
+                  ? { label: t("catalog.retry"), onClick: triggerRefetch }
+                  : undefined
+              }
+            />
+          )
         ) : (
           <LandingCountsContext.Provider value={publishLandingCounts}>
+            {!isHome && (
+              <Div className="mx-auto flex w-full max-w-6xl items-center gap-2 px-4 pt-4 sm:px-8">
+                {searchBox}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={!hydrated}
+                  onClick={submitCatalogSearch}
+                >
+                  {t("catalog.searchAction")}
+                </Button>
+              </Div>
+            )}
             <AdminCatalog
               counts={landingCounts}
               t={t}
@@ -3493,262 +3463,197 @@ export function HelpToolsWidget(): JSX.Element {
       </Div>
     );
 
-    return (
+    const youMenu = (
       <>
-        <Div
-          className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background"
-          onKeyDown={(event) => {
-            if (
-              (event.ctrlKey || event.metaKey) &&
-              event.key.toLowerCase() === "k"
-            ) {
-              event.preventDefault();
-              catalogInput.current?.focus();
-            }
-          }}
+        {companyFixed && companyInToolbar && (
+          <DropdownMenuLabel>
+            {t("erp.companySwitch.current", { name: companyInToolbar.name })}
+          </DropdownMenuLabel>
+        )}
+        <DropdownMenuItem
+          onSelect={() => router.push(`/${locale}/user/settings`)}
         >
-          <LocalePickerDialog
-            locale={locale}
-            user={user}
-            open={localeDialogOpen}
-            onOpenChange={setLocaleDialogOpen}
-          />
-
-          <Div
-            id="admin-tools-toolbar"
-            data-admin-ready={hydrated ? "true" : undefined}
-            className="relative z-[310] flex shrink-0 flex-wrap items-center gap-1 border-b bg-background px-4 py-2"
-          >
-            <Div className="hidden min-[930px]:block">
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={() =>
-                  setDesktopSidebarCollapsed(!desktopSidebarCollapsed)
-                }
-                aria-label={t(
-                  desktopSidebarCollapsed
-                    ? "catalog.openSidebar"
-                    : "aiTools.modal.closeSidebar",
-                )}
-                aria-expanded={!desktopSidebarCollapsed}
-              >
-                <PanelLeft className="size-5" aria-hidden="true" />
-              </Button>
-            </Div>
-            <Div className="min-[930px]:hidden">
-              <Sheet
-                open={isMobile && !mobileSidebarCollapsed}
-                onOpenChange={(open) => setMobileSidebarCollapsed(!open)}
-              >
-                <SheetTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={t("catalog.openSidebar")}
-                  >
-                    <PanelLeft className="size-5" aria-hidden="true" />
-                  </Button>
-                </SheetTrigger>
-                <SheetContent
-                  side="left"
-                  className="flex w-[min(88vw,22rem)] flex-col gap-0 p-0"
-                >
-                  <SheetTitle className="border-b px-4 py-3">
-                    {t("catalog.title")}
-                  </SheetTitle>
-                  <SheetDescription className="sr-only">
-                    {t("catalog.navigation")}
-                  </SheetDescription>
-                  <Div className="min-h-0 flex-1">{sidePanel}</Div>
-                </SheetContent>
-              </Sheet>
-            </Div>
-
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="bg-card backdrop-blur-sm shadow-sm hover:bg-accent h-9 w-9"
-                  title={t("aiTools.modal.adminFilters")}
-                  suppressHydrationWarning
-                >
-                  <Settings className="h-5 w-5" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-56">
-                {/* Theme Toggle */}
-                <ThemeToggleDropdown locale={locale} />
-
-                {/* Locale Selector - Desktop: Sub-menu, Mobile: Dialog */}
-                <Div className="hidden md:block">
-                  <DropdownMenuSub>
-                    <DropdownMenuSubTrigger className="cursor-pointer">
-                      <Span className="mr-2">{localeLabel.flag}</Span>
-                      <Span>{localeLabel.text}</Span>
-                    </DropdownMenuSubTrigger>
-                    <DropdownMenuSubContent>
-                      <LocaleSelectorContent />
-                    </DropdownMenuSubContent>
-                  </DropdownMenuSub>
-                </Div>
-                <DropdownMenuItem
-                  className="cursor-pointer md:hidden flex items-center justify-between"
-                  onSelect={(e) => {
-                    e.preventDefault();
-                    setLocaleDialogOpen(true);
-                  }}
-                >
-                  <Div className="flex items-center">
-                    <Span className="mr-2">{localeLabel.flag}</Span>
-                    <Span>{localeLabel.text}</Span>
-                  </Div>
-                  <ChevronRight className="h-4 w-4 ml-auto" />
-                </DropdownMenuItem>
-
-                {/* Admin filters */}
-                {isAdminUser && (
-                  <>
-                    {/* View as role */}
-                    <Div className="px-2 py-1.5">
-                      <Select<string>
-                        value={activeViewAsRole ?? "admin"}
-                        onValueChange={handleViewAsRoleChange}
-                      >
-                        <SelectTrigger className="h-7 text-[11px]">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="admin">
-                            {t("get.fields.viewAsRole.options.admin")}
-                          </SelectItem>
-                          <SelectItem value={UserPermissionRole.CUSTOMER}>
-                            {t("get.fields.viewAsRole.options.customer")}
-                          </SelectItem>
-                          <SelectItem value={UserPermissionRole.PUBLIC}>
-                            {t("get.fields.viewAsRole.options.public")}
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </Div>
-                    {currentEnv === "development" && (
-                      <DropdownMenuItem
-                        onSelect={() => handleProdToggle(!prodOnly)}
-                      >
-                        {t("aiTools.modal.prodOnly")}
-                        {prodOnly ? " ✓" : ""}
-                      </DropdownMenuItem>
-                    )}
-                    {/* Reset pins */}
-                    {canPin &&
-                      !activeViewAsRole &&
-                      !activeInstanceId &&
-                      (webPinnedTools !== null ||
-                        settingsState.read?.data?.toolPreferences?.webPins) && (
-                        <Div className="px-2 py-1.5">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              setWebPinnedTools(null);
-                              setTimeout(triggerRefetchRef.current, 300);
-                            }}
-                            className="w-full h-7 text-[11px] text-muted-foreground hover:text-destructive"
-                          >
-                            <RotateCcw className="h-3 w-3 mr-1.5" />
-                            {t("aiTools.modal.resetPins")}
-                          </Button>
-                        </Div>
-                      )}
-                  </>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            {/* Logo */}
-            <Div
-              className={companySwitch ? "hidden min-[930px]:block" : undefined}
+          {shellT("account")}
+        </DropdownMenuItem>
+        {hasLocalWorkspace && workspace && workspace.companies.length > 0 && (
+          <>
+            <DropdownMenuLabel>{shellT("company")}</DropdownMenuLabel>
+            <DropdownMenuRadioGroup
+              value={activeCompany?.id}
+              onValueChange={selectWorkspaceCompany}
             >
-              <Logo locale={locale} size="h-8" />
-            </Div>
-            <Div className="order-last min-w-0 basis-full pt-1 sm:order-none sm:mx-2 sm:max-w-md sm:flex-1 sm:basis-auto sm:pt-0">
-              {searchBox}
-            </Div>
-            <Div className="ml-auto flex min-w-0 flex-1 basis-0 items-center justify-end gap-2 sm:flex-initial sm:basis-auto">
-              {companySwitch}
-              {privilegedCatalog && createActions.length > 0 && (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      type="button"
-                      size="sm"
-                      className="min-h-9 shrink-0 gap-1"
+              {workspace.companies.map(({ id, name }) => (
+                <DropdownMenuRadioItem
+                  key={id}
+                  value={id}
+                  className="break-words"
+                >
+                  {name}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </>
+        )}
+        {privilegedCatalog && (
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
+              {shellT("roleLens")}
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+              <DropdownMenuRadioGroup
+                value={adminStartView}
+                onValueChange={(value) => {
+                  const parsed = adminStartViewSchema.safeParse(value);
+                  if (parsed.success) {
+                    selectStartView(parsed.data);
+                  }
+                }}
+              >
+                {adminStartViewSchema.options.map((view) => (
+                  <DropdownMenuRadioItem key={view} value={view}>
+                    {t(`taskHome.${view}`)}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        )}
+        {isAdminUser && (
+          <>
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                {shellT("sessionPreview")}
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                <DropdownMenuRadioGroup
+                  value={activeViewAsRole ?? "admin"}
+                  onValueChange={handleViewAsRoleChange}
+                >
+                  <DropdownMenuRadioItem value="admin">
+                    {t("get.fields.viewAsRole.options.admin")}
+                  </DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value={UserPermissionRole.CUSTOMER}>
+                    {t("get.fields.viewAsRole.options.customer")}
+                  </DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value={UserPermissionRole.PUBLIC}>
+                    {t("get.fields.viewAsRole.options.public")}
+                  </DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+            {!activeViewAsRole && connectedInstances.length > 0 && (
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>
+                  {t("catalog.localInstance")}
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  <DropdownMenuItem
+                    onSelect={() => handleInstanceChange(undefined)}
+                  >
+                    {t("catalog.localInstance")}
+                  </DropdownMenuItem>
+                  {connectedInstances.map(({ instanceId }) => (
+                    <DropdownMenuItem
+                      key={instanceId}
+                      onSelect={() => handleInstanceChange(instanceId)}
                     >
-                      <Plus className="size-4 shrink-0" aria-hidden="true" />
-                      {t("admin.new")}
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    align="start"
-                    className="max-h-[60vh] w-64 max-w-[90vw] overflow-y-auto"
+                      {instanceId}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            )}
+            {currentEnv === "development" && (
+              <DropdownMenuItem onSelect={() => handleProdToggle(!prodOnly)}>
+                {t("aiTools.modal.prodOnly")}
+                {prodOnly ? " ✓" : ""}
+              </DropdownMenuItem>
+            )}
+          </>
+        )}
+        {privilegedCatalog && (
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
+              {t("aiTools.modal.adminFilters")}
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+              {scopeOptions.map(({ value, label }) => (
+                <DropdownMenuItem
+                  key={value}
+                  onSelect={() => setSidebarPath([], value, "directory")}
+                >
+                  {label}
+                </DropdownMenuItem>
+              ))}
+              {canEditPreferences &&
+                (webPinnedTools !== null ||
+                  settingsState.read?.data?.toolPreferences?.webPins) && (
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      setWebPinnedTools(null);
+                      setTimeout(triggerRefetchRef.current, 300);
+                    }}
                   >
-                    {createActions.map(({ alias, title }) => (
-                      <DropdownMenuItem
-                        key={alias}
-                        onSelect={() => void handleOpenTool(alias)}
-                      >
-                        {title}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )}
-            </Div>
-          </Div>
-
-          {/* ── Sidebar + Main Content ──────────────────────────────── */}
-          <Div className="relative flex min-h-0 w-full flex-1 flex-row">
-            <ResizableContainer
-              defaultWidth={252}
-              minWidth={200}
-              maxWidth="28rem"
-              storageId="admin-endpoints-sidebar"
-              className="bg-background z-10 max-[930px]:hidden"
-              collapsed={desktopSidebarCollapsed}
-            >
-              <AnimatePresence initial={false} mode="sync">
-                {!desktopSidebarCollapsed && (
-                  <MotionDiv
-                    key="sidebar"
-                    animate={{ width: "auto", opacity: 1 }}
-                    exit={{ width: 0, opacity: 0 }}
-                    transition={{ duration: 0.4, ease: "easeInOut" }}
-                    className="h-full"
-                  >
-                    <Div className="flex flex-col h-full w-full bg-background overflow-hidden border-r border-border">
-                      {sidePanel}
-                    </Div>
-                  </MotionDiv>
+                    {t("aiTools.modal.resetPins")}
+                  </DropdownMenuItem>
                 )}
-              </AnimatePresence>
-            </ResizableContainer>
-            {/* Keep the endpoint tree mounted when the sidebar changes modes. */}
-            <Div
-              className={cn(
-                "flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto",
-                isMobile ? "w-full" : "relative z-9",
-              )}
-            >
-              {mainContent}
-            </Div>
-          </Div>
-        </Div>
-        {remoteToolOverlay}
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        )}
+        <DropdownMenuSeparator />
+        <ThemeToggleDropdown locale={locale} />
+        <DropdownMenuItem onSelect={() => setLocaleDialogOpen(true)}>
+          {localeLabel.flag} {localeLabel.text}
+        </DropdownMenuItem>
       </>
+    );
+    return (
+      <ToolsShell
+        locale={locale}
+        location={shellLocation}
+        displayTitle={displayedTitle || undefined}
+        hydrated={hydrated}
+        accountOnly={accountOnly}
+        company={companyInToolbar}
+        companyLabel={
+          companyInToolbar
+            ? t("erp.companySwitch.current", { name: companyInToolbar.name })
+            : undefined
+        }
+        companyFixed={companyFixed}
+        searchOpen={shellState.paletteOpen}
+        onToday={goHome}
+        onLibrary={() => openLibrary()}
+        onSearch={() => setPaletteOpen(true)}
+        youMenu={youMenu}
+        overlay={
+          <>
+            <LocalePickerDialog
+              locale={locale}
+              user={user}
+              open={localeDialogOpen}
+              onOpenChange={setLocaleDialogOpen}
+            />
+            <SearchPalette
+              catalog={
+                shellUser.isPublic || catalogError
+                  ? emptySearchCatalog
+                  : libraryCatalog
+              }
+              locale={locale}
+              user={user}
+              open={shellState.paletteOpen}
+              query={shellState.paletteQuery}
+              onOpenChange={setPaletteOpen}
+              onQueryChange={setPaletteQuery}
+              onOpenTool={openShellTool}
+            />
+            {remoteToolOverlay}
+          </>
+        }
+      >
+        {mainContent}
+      </ToolsShell>
     );
   }
 

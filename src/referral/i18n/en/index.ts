@@ -345,6 +345,35 @@ export const translations = {
   // Admin payout management
   admin: {
     payouts: {
+      manual: {
+        title: "Record a manual referral payout",
+        submit: "Record payout",
+        description:
+          "Record a payment you already made. The amount comes out of the referrer’s available earnings.",
+        userId: "Referrer user ID",
+        amountCents: "Amount in US cents",
+        currency: "Payment method",
+        reference: "External reference",
+        referenceHelp:
+          "Use a transaction ID. If you only have a wallet address, add a unique payment identifier when you reuse it.",
+        paidOn: "Payment date",
+        paidOnHelp: "Use YYYY-MM-DD or leave blank for today.",
+        note: "Internal note",
+        allowBelowMinimum: "Allow payout below the minimum",
+        sendEmail: "Email the referrer",
+        payoutId: "Payout ID",
+        recorded: "Payout recorded.",
+        alreadyRecorded: "This payout was already recorded.",
+        minimum:
+          "Turn on the minimum override to record a payout below {{minimum}}.",
+        futureDate: "The payment date must be today or earlier.",
+        referenceConflict:
+          "This reference is already on a payout with a different amount or date.",
+        userNotFound: "No account matches this user ID.",
+        emailTitle: "Your referral payout is complete",
+        emailBody:
+          "We recorded your referral payout of {{amount}} via {{method}}. You can see it in your payout history.",
+      },
       get: {
         title: "Payout requests",
         titleShort: "Payout requests",
@@ -675,6 +704,7 @@ export const translations = {
       canceled: "Canceled",
     },
     payoutCurrency: {
+      paypal: "PayPal",
       usdc: "USDC",
       btc: "Bitcoin",
       credits: "Credits",

@@ -281,7 +281,7 @@ export interface ReferralEarningMetadata {
 
 export interface ReferralPayoutMetadata {
   payoutRequestId: string;
-  currency: "BTC" | "USDC" | "CREDITS";
+  currency: "BTC" | "USDC" | "CREDITS" | "PAYPAL";
   amountCents: number;
 }
 

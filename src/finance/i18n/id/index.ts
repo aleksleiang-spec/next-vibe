@@ -155,6 +155,21 @@ export const translations: typeof enTranslations = {
         "Perlu ditinjau. Catatan sumber saja belum cukup untuk memastikan penyelesaian pembayaran dalam mata uang domestik atau pajaknya.",
     },
   },
+  openUncensoredReconciliation: {
+    window: "OpenUncensored pada {{day}} UTC. {{outcome}}",
+    balanceGap: "Salah satu catatan saldo tengah malam UTC tidak tersedia.",
+    invalidBalance: "Salah satu catatan saldo tengah malam UTC tidak dapat divalidasi.",
+    credentialChanged: "Kunci API berubah di antara dua pencatatan saldo.",
+    fundingUnresolved: "Isi ulang dan penyesuaian saldo untuk periode ini belum dikonfirmasi.",
+    missingAttempts: "Data biaya percobaan tidak tersedia atau belum lengkap.",
+    withinLimit:
+      "Saldo berkurang {{actual}} karena pemakaian. Biaya percobaan yang tercatat {{recorded}}. Selisih {{drift}} masih dalam batas 5%.",
+    drift:
+      "Saldo berkurang {{actual}} karena pemakaian. Biaya percobaan yang tercatat {{recorded}}. Besar selisih {{drift}} melampaui 5%.",
+    zeroSpend:
+      "Tidak ada pemakaian yang mengurangi saldo. Biaya percobaan yang tercatat {{recorded}}.",
+    readFailed: "Data pencocokan biaya tidak dapat dibaca.",
+  },
   spendAlert: {
     explained: "Buku besar menjelaskan lonjakan pemakaian pada {{provider}}.",
     unexplained: "Kunci {{provider}} mungkin bocor.",

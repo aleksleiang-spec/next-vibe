@@ -2,7 +2,7 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s COMPANY_UUID FROM_DAY THROUGH_DAY [--prepare-sales | --supplier-bills FILE | --supplier-documents FILE --reviewer UUID] [--apply REVIEWED_PLAN_SHA256]\n' "$0" >&2
+  printf 'Usage: %s COMPANY_UUID FROM_DAY THROUGH_DAY [--prepare-sales | --correct-cash-revenue | --supplier-bills FILE | --supplier-documents FILE --reviewer UUID] [--apply REVIEWED_PLAN_SHA256]\n' "$0" >&2
   exit 2
 }
 
@@ -17,9 +17,9 @@ reviewer=
 prepare_sales=
 approved_digest=
 while [[ $# -gt 0 ]]; do
-  if [[ $1 == --prepare-sales ]]; then
+  if [[ $1 == --prepare-sales || $1 == --correct-cash-revenue ]]; then
     [[ -z "$prepare_sales" ]] || usage
-    prepare_sales=--prepare-sales
+    prepare_sales=$1
     shift
     continue
   fi
@@ -48,6 +48,9 @@ backfill+=("$company_id" "$from_day" "$through_day")
 app_container=${ERP_APP_CONTAINER:-next-vibe-app}
 pg_container=${ERP_PG_CONTAINER:-prod-postgres}
 docker exec "$app_container" test -r /app/scripts/erp-accounting-backfill.ts
+if [[ "$prepare_sales" == --correct-cash-revenue ]]; then
+  docker exec "$app_container" test -r /app/scripts/erp-accounting-cash-revenue.ts
+fi
 if [[ -n "$supplier_documents" ]]; then
   docker exec "$app_container" test -r /app/scripts/erp-accounting-supplier-import.ts
 fi

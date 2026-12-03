@@ -9,9 +9,7 @@ const MAX_PAGE = 100_000;
 const columnIdSchema = z.string().min(1).max(80);
 
 export const senseTableQuerySchema = z.object({
-  sort: z
-    .object({ column: columnIdSchema, direction: z.enum(["asc", "desc"]) })
-    .optional(),
+  sort: z.object({ column: columnIdSchema, direction: z.enum(["asc", "desc"]) }).optional(),
   search: z.string().max(SENSE_TABLE_SEARCH_MAX_LENGTH).optional(),
   columns: z.array(columnIdSchema).max(50).optional(),
   page: z.int().positive().max(MAX_PAGE).optional(),
@@ -52,11 +50,9 @@ export function normalizeSenseTableQuery(
 export function getSenseTablePage(
   total: number,
   requestedPage = 1,
+  pageSize = SENSE_TABLE_PAGE_SIZE,
 ): { page: number; pageCount: number; offset: number } {
-  const pageCount = Math.min(
-    MAX_PAGE,
-    Math.max(1, Math.ceil(total / SENSE_TABLE_PAGE_SIZE)),
-  );
+  const pageCount = Math.min(MAX_PAGE, Math.max(1, Math.ceil(total / pageSize)));
   const page = Math.max(1, Math.min(requestedPage, pageCount));
-  return { page, pageCount, offset: (page - 1) * SENSE_TABLE_PAGE_SIZE };
+  return { page, pageCount, offset: (page - 1) * pageSize };
 }

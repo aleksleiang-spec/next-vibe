@@ -10,6 +10,8 @@ import { AI_STREAM_ALIAS } from "./ai-stream/stream/constants";
 
 export const category: CategoryDefinition = {
   key: "ai",
+  job: "ai-media",
+  space: "ai",
   label: {
     "en-US": "AI Agent",
     "en-GLOBAL": "AI Agent",

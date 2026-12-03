@@ -59,6 +59,7 @@ export const {
   BTC: "enums.payoutCurrency.btc",
   USDC: "enums.payoutCurrency.usdc",
   CREDITS: "enums.payoutCurrency.credits",
+  PAYPAL: "enums.payoutCurrency.paypal",
 });
 
 /**
@@ -84,8 +85,13 @@ export const PayoutStatusDB = [
   PayoutStatus.FAILED,
 ] as const;
 
-export const PayoutCurrencyDB = [
+export const RequestedPayoutCurrencies = [
   PayoutCurrency.BTC,
   PayoutCurrency.USDC,
   PayoutCurrency.CREDITS,
+] as const;
+
+export const PayoutCurrencyDB = [
+  ...RequestedPayoutCurrencies,
+  PayoutCurrency.PAYPAL,
 ] as const;

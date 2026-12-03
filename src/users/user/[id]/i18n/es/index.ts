@@ -722,6 +722,8 @@ export const translations: typeof enTranslations = {
       },
     },
     widget: {
+      recordAnswer: "Esta cuenta tiene {{count}} créditos disponibles.",
+      recordTimeline: "Historial de la cuenta",
       userProfile: "Perfil de usuario",
       active: "Activa",
       inactive: "Inactivo",

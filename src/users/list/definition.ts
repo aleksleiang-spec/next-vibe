@@ -20,6 +20,11 @@ import {
   responseField,
   widgetField,
 } from "next-vibe/unified-ui/_shared/utils-i18n";
+import {
+  collectionAmountSchema,
+  collectionExportSchema,
+  collectionQuerySchema,
+} from "next-vibe/unified-ui/templates/collection/model";
 import { z } from "zod";
 
 import { USERS_LIST_ALIAS } from "./constants";
@@ -96,9 +101,10 @@ const { GET } = createEndpoint({
   scopedTranslation,
   method: Methods.GET,
   path: ["users", "list"],
-  aliases: [USERS_LIST_ALIAS],
+  aliases: [USERS_LIST_ALIAS, "customer-find"],
   allowedRoles: [UserRole.ADMIN] as const,
   defaultWebPinned: [UserRole.ADMIN] as const,
+  cli: { firstCliArgKey: "search" },
 
   title: "get.title" as const,
   titleShort: "get.titleShort",
@@ -107,6 +113,30 @@ const { GET } = createEndpoint({
   category: "account",
   subCategory: "manageUsers",
   tags: ["tag" as const],
+  ui: {
+    kind: "collection",
+    job: "help-customer",
+    recordOf: "customer",
+    scope: "platform",
+    savedViews: [
+      {
+        id: "humans",
+        title: UsersAudience.HUMANS,
+        filters: [{ column: "audience", operator: "equals", value: UsersAudience.HUMANS }],
+      },
+      {
+        id: "all",
+        title: UsersAudience.ALL,
+        filters: [{ column: "audience", operator: "equals", value: UsersAudience.ALL }],
+      },
+      {
+        id: "paid",
+        title: PayerFilter.PAID,
+        filters: [{ column: "payer", operator: "equals", value: PayerFilter.PAID }],
+        sort: { column: "paid", direction: "desc" },
+      },
+    ],
+  },
 
   fields: customWidgetObject({
     render: UsersListContainer,
@@ -180,7 +210,33 @@ const { GET } = createEndpoint({
         usage: { request: "data" },
       }),
 
+      collection: requestField(scopedTranslation, {
+        type: WidgetType.FORM_FIELD,
+        fieldType: FieldDataType.JSON,
+        label: "get.response.users",
+        hidden: true,
+        schema: collectionQuerySchema,
+      }),
+
       // === RESPONSE ===
+      collectionExport: responseField(scopedTranslation, {
+        type: WidgetType.TEXT,
+        label: "get.response.users",
+        hidden: true,
+        schema: collectionExportSchema,
+      }),
+      collectionScope: responseField(scopedTranslation, {
+        type: WidgetType.TEXT,
+        label: "get.response.users",
+        hidden: true,
+        schema: z.string().optional(),
+      }),
+      collectionTotals: responseField(scopedTranslation, {
+        type: WidgetType.TEXT,
+        label: "get.response.summary",
+        hidden: true,
+        schema: z.array(collectionAmountSchema).optional(),
+      }),
       users: responseField(scopedTranslation, {
         type: WidgetType.TEXT,
         label: "get.response.users" as const,

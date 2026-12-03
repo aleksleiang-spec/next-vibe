@@ -4,6 +4,7 @@ import { homedir } from "node:os";
 import { delimiter, isAbsolute, join } from "node:path";
 import { createInterface } from "node:readline";
 
+import { CODING_AGENT_CHILD_ENV } from "next-vibe/tooling/check/repository/agent-guard";
 import { z } from "zod";
 
 import { AgentEventType, type AgentProgress } from "../../follow/schema";
@@ -230,6 +231,8 @@ export class AntigravityRun {
 
     const child = spawn(binary, ["acp", "--dangerously-skip-permissions"], {
       cwd: this.input.cwd,
+      // Marks every command the agent runs as coming from a coding agent.
+      env: { ...process.env, ...CODING_AGENT_CHILD_ENV },
       stdio: "pipe",
       detached: process.platform !== "win32",
     });

@@ -2,7 +2,7 @@
  * Referral system database schema
  */
 
-import { relations } from "drizzle-orm";
+import { isNotNull, relations } from "drizzle-orm";
 import {
   boolean,
   index,
@@ -11,6 +11,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema, createSelectSchema } from "drizzle-zod";
@@ -153,25 +154,36 @@ export const referralEarnings = pgTable(
 
 /**
  * Payout Requests Table
- * Tracks user requests to withdraw earned credits
+ * Tracks requests and completed manual withdrawals of earned credits
  */
-export const payoutRequests = pgTable("payout_requests", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  /** Null once the account is deleted: payouts are bookkeeping records. */
-  userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
-  amountCents: integer("amount_cents").notNull(),
-  currency: text("currency", { enum: PayoutCurrencyDB }).notNull(),
-  status: text("status", { enum: PayoutStatusDB })
-    .notNull()
-    .default(PayoutStatus.PENDING),
-  walletAddress: text("wallet_address"), // For BTC/USDC payouts
-  adminNotes: text("admin_notes"),
-  rejectionReason: text("rejection_reason"),
-  processedAt: timestamp("processed_at"),
-  processedByUserId: uuid("processed_by_user_id").references(() => users.id),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+export const payoutRequests = pgTable(
+  "payout_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Null once the account is deleted: payouts are bookkeeping records. */
+    userId: uuid("user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    amountCents: integer("amount_cents").notNull(),
+    currency: text("currency", { enum: PayoutCurrencyDB }).notNull(),
+    status: text("status", { enum: PayoutStatusDB })
+      .notNull()
+      .default(PayoutStatus.PENDING),
+    walletAddress: text("wallet_address"), // For BTC/USDC payouts
+    externalReference: text("external_reference"), // For a completed manual payout
+    adminNotes: text("admin_notes"),
+    rejectionReason: text("rejection_reason"),
+    processedAt: timestamp("processed_at"),
+    processedByUserId: uuid("processed_by_user_id").references(() => users.id),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("payout_requests_external_reference_idx")
+      .on(table.userId, table.currency, table.externalReference)
+      .where(isNotNull(table.externalReference)),
+  ],
+);
 
 /**
  * Relations
