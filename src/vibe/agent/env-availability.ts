@@ -6,6 +6,11 @@ import { agentPublicFlags } from "./env";
 export interface AgentEnvAvailability {
   openRouter: boolean;
   claudeCode: boolean;
+  /**
+   * Native agent CLIs (Claude Code with its own tools, admin only). Optional so
+   * hand-built availability objects (tests, fixtures) default to "off".
+   */
+  nativeAgent?: boolean;
   voice: boolean;
   braveSearch: boolean;
   mojeekSearch: boolean;
@@ -57,6 +62,7 @@ const envAvailability: AgentEnvAvailability = (() => {
   return {
     openRouter: agentPublicFlags.NEXT_PUBLIC_AGENT_OPEN_ROUTER,
     claudeCode: agentPublicFlags.NEXT_PUBLIC_AGENT_CLAUDE_CODE,
+    nativeAgent: agentPublicFlags.NEXT_PUBLIC_AGENT_NATIVE_AGENT,
     voice: agentPublicFlags.NEXT_PUBLIC_AGENT_VOICE,
     braveSearch,
     mojeekSearch,
@@ -98,6 +104,11 @@ export const PROVIDER_SETUP_INSTRUCTIONS = {
     envKey: "CLAUDE_CODE_ENABLED",
     url: "https://claude.ai/code",
     label: "Claude Code",
+  },
+  nativeAgent: {
+    envKey: "NATIVE_AGENT_ENABLED",
+    url: "https://claude.ai/code",
+    label: "Native agent (Claude Code CLI)",
   },
   voice: {
     envKey: "EDEN_AI_API_KEY",

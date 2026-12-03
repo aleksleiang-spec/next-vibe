@@ -690,7 +690,8 @@ export function onStepFinish(
       stepResult.usage,
       stepResult.providerMetadata,
       modelConfig.providerModel.startsWith("anthropic/") ||
-        modelConfig.apiProvider === ApiProvider.CLAUDE_CODE,
+        modelConfig.apiProvider === ApiProvider.CLAUDE_CODE ||
+        modelConfig.apiProvider === ApiProvider.NATIVE_AGENT,
     );
   const totalTokens = stepResult.usage.totalTokens ?? 0;
 

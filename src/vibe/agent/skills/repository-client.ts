@@ -48,7 +48,7 @@ import {
 } from "../image-generation/models";
 import { getModelDisplayName } from "../models/all-models";
 import type { ModelOptionBase, ModelOptionTokenBased } from "../models/models";
-import { getModelPrice } from "../models/models";
+import { ApiProvider, getModelPrice } from "../models/models";
 import { isModelProviderAvailable, modelProviders } from "../models/models";
 import type { MusicGenModelSelection } from "../music-generation/models";
 import {
@@ -219,6 +219,10 @@ export class SkillsRepositoryClient {
       !user.isPublic && user.roles.includes(UserPermissionRole.ADMIN);
     const filtered = chatModelOptions.filter((model) => {
       if (model.adminOnly && !isAdmin) {
+        return false;
+      }
+      // Native agents run tools on the host: only an explicit pick selects one.
+      if (model.apiProvider === ApiProvider.NATIVE_AGENT) {
         return false;
       }
       if (!isModelProviderAvailable(model, availability)) {

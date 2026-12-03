@@ -59,6 +59,24 @@ const baseFields = {
     onboardingStep: 4,
     onboardingGroup: "ai",
   },
+  NATIVE_AGENT_ENABLED: {
+    schema: z
+      .string()
+      .optional()
+      .transform((v) => v === "true"),
+    example: "false",
+    comment:
+      "Native agent models (native-claude-*): run the Claude Code CLI with its own tools on this machine, inside a vibe thread. Admins only, never over a remote connection. Needs a logged-in `claude` CLI. Default false.",
+    commented: true,
+    fieldType: "boolean" as const,
+  },
+  NATIVE_AGENT_WORKSPACE_ROOT: {
+    schema: z.string().optional(),
+    example: "~/.cache/vibe-native-agent",
+    comment:
+      "Folder for native agent working directories (one scratch folder per thread). Default ~/.cache/vibe-native-agent.",
+    commented: true,
+  },
   VIBE_TEST_AI_MODEL: {
     schema: z
       .enum(ChatModelId)
@@ -481,6 +499,7 @@ export const {
 export const agentPublicFlags = {
   NEXT_PUBLIC_AGENT_OPEN_ROUTER: Boolean(agentEnv.OPENROUTER_API_KEY),
   NEXT_PUBLIC_AGENT_CLAUDE_CODE: agentEnv.CLAUDE_CODE_ENABLED,
+  NEXT_PUBLIC_AGENT_NATIVE_AGENT: agentEnv.NATIVE_AGENT_ENABLED,
   NEXT_PUBLIC_AGENT_VOICE: Boolean(agentEnv.EDEN_AI_API_KEY),
   NEXT_PUBLIC_AGENT_BRAVE_SEARCH: Boolean(agentEnv.BRAVE_SEARCH_API_KEY),
   NEXT_PUBLIC_AGENT_MOJEEK_SEARCH: Boolean(agentEnv.MOJEEK_API_KEY),

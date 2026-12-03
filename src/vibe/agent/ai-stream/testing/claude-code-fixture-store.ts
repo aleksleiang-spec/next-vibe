@@ -39,10 +39,10 @@ import {
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-interface PartsFixtureFile {
+interface PartsFixtureFile<Part> {
   type: "parts";
   modelId: string;
-  parts: LanguageModelV2StreamPart[];
+  parts: Part[];
 }
 
 // ── Public API ────────────────────────────────────────────────────────────────
@@ -52,11 +52,23 @@ interface PartsFixtureFile {
  * SAME ordinal engine as the HTTP fetch cache. Without a fixture prefix on the
  * stream's thread the producer runs directly unless replay-only mode is on.
  */
-export async function withClaudeCodeFixture(
+export function withClaudeCodeFixture(
   toolExecutionContext: ToolExecutionContext | undefined,
   modelId: string,
   producer: () => Promise<ReadableStream<LanguageModelV2StreamPart>>,
 ): Promise<ReadableStream<LanguageModelV2StreamPart>> {
+  return withPartsFixture(toolExecutionContext, modelId, producer);
+}
+
+/**
+ * Parts fixture for any provider that does not go through fetch (Claude Code
+ * Agent SDK, native agent CLIs). Same ordinal engine and file stem as HTTP.
+ */
+export async function withPartsFixture<Part>(
+  toolExecutionContext: ToolExecutionContext | undefined,
+  modelId: string,
+  producer: () => Promise<ReadableStream<Part>>,
+): Promise<ReadableStream<Part>> {
   const threadId =
     toolExecutionContext?.fixtureScopeId ?? toolExecutionContext?.threadId;
   const replayOnly = isFixtureReplayOnly(threadId);
@@ -81,7 +93,9 @@ export async function withClaudeCodeFixture(
 
   // ── Cache hit ────────────────────────────────────────────────────────────
   if (existsSync(fp)) {
-    const fixture = JSON.parse(readFileSync(fp, "utf-8")) as PartsFixtureFile;
+    const fixture = JSON.parse(
+      readFileSync(fp, "utf-8"),
+    ) as PartsFixtureFile<Part>;
     return replayFixture(fixture.parts);
   }
 
@@ -100,10 +114,8 @@ export async function withClaudeCodeFixture(
 
 // ── Internals ─────────────────────────────────────────────────────────────────
 
-function replayFixture(
-  parts: LanguageModelV2StreamPart[],
-): ReadableStream<LanguageModelV2StreamPart> {
-  return new ReadableStream<LanguageModelV2StreamPart>({
+function replayFixture<Part>(parts: Part[]): ReadableStream<Part> {
+  return new ReadableStream<Part>({
     start(controller) {
       for (const part of parts) {
         controller.enqueue(part);
@@ -117,17 +129,14 @@ function replayFixture(
  * Wrap the real stream with a passthrough that collects all parts and writes
  * the fixture file when the stream ends (in the TransformStream flush()).
  */
-function captureAndWrite(
-  source: ReadableStream<LanguageModelV2StreamPart>,
+function captureAndWrite<Part>(
+  source: ReadableStream<Part>,
   fp: string,
   modelId: string,
-): ReadableStream<LanguageModelV2StreamPart> {
-  const collected: LanguageModelV2StreamPart[] = [];
+): ReadableStream<Part> {
+  const collected: Part[] = [];
 
-  const transform = new TransformStream<
-    LanguageModelV2StreamPart,
-    LanguageModelV2StreamPart
-  >({
+  const transform = new TransformStream<Part, Part>({
     transform(part, controller): void {
       collected.push(part);
       controller.enqueue(part);
@@ -135,7 +144,7 @@ function captureAndWrite(
     flush(): void {
       const dir = fp.slice(0, fp.lastIndexOf("/"));
       mkdirSync(dir, { recursive: true });
-      const fixture: PartsFixtureFile = {
+      const fixture: PartsFixtureFile<Part> = {
         type: "parts",
         modelId,
         parts: collected,

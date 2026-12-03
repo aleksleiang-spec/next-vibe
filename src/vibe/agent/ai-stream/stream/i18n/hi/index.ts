@@ -216,6 +216,8 @@ export const translations: typeof enTranslations = {
     errors: {
       invalidJson: "रिक्वेस्ट बॉडी में JSON गलत है",
       invalidRequestData: "रिक्वेस्ट डेटा गलत है ({{issue}})",
+      nativeAgentLocalOnly:
+        "{{model}} सिर्फ़ इसी मशीन पर, सामान्य चैट में चलता है। इन्कॉग्निटो या रिमोट कनेक्शन से यह उपलब्ध नहीं है।",
       modelAdminOnly: "{{model}} आपके अकाउंट पर उपलब्ध नहीं है। कोई दूसरा मॉडल चुनें।",
       threadPostForbidden:
         "इस थ्रेड में पोस्ट करने का अधिकार नहीं है। जारी रखने के लिए नई चैट शुरू करें।",
@@ -694,11 +696,14 @@ export const translations: typeof enTranslations = {
     attachmentBridge:
       "{{model}} इन अटैचमेंट के लिखित विवरण से काम कर सकता है। मूल फ़ाइलें इस्तेमाल करने के लिए मॉडल बदलें।",
     attachmentUnsupported: "{{model}} इन अटैचमेंट को खोल नहीं सकता।",
-    imageTool: "{{model}} इमेज जनरेटर की मदद से तस्वीरें बना सकता है। चाहें तो सीधे इमेज मॉडल चुनें।",
-    imageUnsupported: "{{model}} यहाँ तस्वीरें नहीं बना सकता। आगे बढ़ने के लिए इमेज मॉडल चुनें।",
+    imageTool:
+      "{{model}} इमेज जनरेटर की मदद से तस्वीरें बना सकता है। चाहें तो सीधे इमेज मॉडल चुनें।",
+    imageUnsupported:
+      "{{model}} यहाँ तस्वीरें नहीं बना सकता। आगे बढ़ने के लिए इमेज मॉडल चुनें।",
     switchModel: "{{model}} पर जाएँ",
     openImageGenerator: "इमेज जनरेटर खोलें",
-    providerMediaUnsupported: "प्रदाता इस मॉडल को अटैचमेंट नहीं भेज सका। मॉडल बदलकर फिर कोशिश करें।",
+    providerMediaUnsupported:
+      "प्रदाता इस मॉडल को अटैचमेंट नहीं भेज सका। मॉडल बदलकर फिर कोशिश करें।",
   },
   input: {
     placeholder: "मैसेज भेजें...",

@@ -87,6 +87,7 @@ export type AnyModelId =
 export enum ApiProvider {
   OPENROUTER = "openrouter",
   CLAUDE_CODE = "claude-code",
+  NATIVE_AGENT = "native-agent",
   GAB_AI = "gab-ai",
   FREEDOMGPT = "freedomgpt",
   UNCENSORED_AI = "uncensored-ai",
@@ -111,6 +112,7 @@ export enum ApiProvider {
 export const apiProviderDisplayNames: Record<ApiProvider, string> = {
   [ApiProvider.OPENROUTER]: "OpenRouter",
   [ApiProvider.CLAUDE_CODE]: "Claude Code",
+  [ApiProvider.NATIVE_AGENT]: "Native agent",
   [ApiProvider.GAB_AI]: "Gab AI",
   [ApiProvider.FREEDOMGPT]: "FreedomGPT",
   [ApiProvider.UNCENSORED_AI]: "Uncensored.ai",
@@ -844,6 +846,8 @@ export function isApiProviderAvailable(
       return env.openRouter;
     case ApiProvider.CLAUDE_CODE:
       return env.claudeCode;
+    case ApiProvider.NATIVE_AGENT:
+      return env.nativeAgent === true;
     case ApiProvider.UNCENSORED_AI:
       return env.uncensoredAI;
     case ApiProvider.FREEDOMGPT:

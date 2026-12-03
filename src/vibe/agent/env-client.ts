@@ -33,6 +33,15 @@ export const {
     value: process.env.NEXT_PUBLIC_AGENT_CLAUDE_CODE,
     example: false,
   },
+  NEXT_PUBLIC_AGENT_NATIVE_AGENT: {
+    schema: z
+      .string()
+      .optional()
+      .default("false")
+      .transform((v) => v === "true"),
+    value: process.env.NEXT_PUBLIC_AGENT_NATIVE_AGENT,
+    example: false,
+  },
   NEXT_PUBLIC_AGENT_VOICE: {
     schema: z
       .string()

@@ -242,7 +242,12 @@ export async function runRelayBranch(
   const modelIsUnbottled =
     relayModelInfo?.apiProvider === ApiProvider.UNBOTTLED;
 
-  if (!remoteTarget && (modelIsUnbottled || !isIncognito)) {
+  // A native agent runs on the machine that has the CLI: never hand it to the
+  // inference-provider fallback.
+  const modelIsNative =
+    relayModelInfo?.apiProvider === ApiProvider.NATIVE_AGENT;
+
+  if (!remoteTarget && !modelIsNative && (modelIsUnbottled || !isIncognito)) {
     const inferenceTarget = await ExecuteToolRouting.resolveInferenceProvider({
       userId,
       modelProvider: relayModelInfo?.apiProvider,

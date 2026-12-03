@@ -506,6 +506,8 @@ export const translations: typeof enTranslations = {
     errors: {
       invalidJson: "Nieprawidłowy JSON w treści żądania",
       invalidRequestData: "Nieprawidłowe dane żądania ({{issue}})",
+      nativeAgentLocalOnly:
+        "{{model}} działa tylko na tym komputerze, w zwykłym czacie. Nie zadziała w trybie incognito ani przez połączenie zdalne.",
       modelAdminOnly:
         "{{model}} nie jest dostępny na Twoim koncie. Wybierz inny model.",
       threadPostForbidden:
@@ -703,7 +705,8 @@ export const translations: typeof enTranslations = {
     attachmentUnsupported: "{{model}} nie otworzy tych załączników.",
     imageTool:
       "{{model}} może tworzyć obrazy za pomocą generatora. Możesz też przełączyć się na model graficzny.",
-    imageUnsupported: "{{model}} nie może tutaj tworzyć obrazów. Przełącz się na model graficzny.",
+    imageUnsupported:
+      "{{model}} nie może tutaj tworzyć obrazów. Przełącz się na model graficzny.",
     switchModel: "Przełącz na {{model}}",
     openImageGenerator: "Otwórz generator obrazów",
     providerMediaUnsupported:

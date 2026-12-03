@@ -222,6 +222,8 @@ export const translations: typeof enTranslations = {
     errors: {
       invalidJson: "JSON inválido no corpo da solicitação",
       invalidRequestData: "Dados inválidos na solicitação ({{issue}})",
+      nativeAgentLocalOnly:
+        "{{model}} só roda nesta máquina, em um chat normal. Não funciona no modo anônimo nem por conexão remota.",
       modelAdminOnly:
         "{{model}} não está disponível na sua conta. Escolha outro modelo.",
       threadPostForbidden:

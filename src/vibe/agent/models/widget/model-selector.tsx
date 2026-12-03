@@ -979,6 +979,10 @@ function getSetupRequiredMessage(
       return availability.claudeCode
         ? null
         : `${t("selector.addEnvKey")}: CLAUDE_CODE_ENABLED=true (install claude CLI)`;
+    case ApiProvider.NATIVE_AGENT:
+      return availability.nativeAgent === true
+        ? null
+        : `${t("selector.addEnvKey")}: NATIVE_AGENT_ENABLED=true (install claude CLI)`;
     case ApiProvider.OPENAI_IMAGES:
       return availability.openAiImages
         ? null

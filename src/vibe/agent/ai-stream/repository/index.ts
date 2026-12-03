@@ -62,6 +62,7 @@ import {
 import { ThreadsRepository } from "../../chat/threads/repository";
 import { getEnvAvailability } from "../../env-availability";
 import type { ImageGenModelSelection } from "../../image-generation/models";
+import { ApiProvider } from "../../models/models";
 import { UncensoredConsentRepository } from "../../models/uncensored-consent/repository";
 import type { MusicGenModelSelection } from "../../music-generation/models";
 import {
@@ -84,6 +85,7 @@ import type {
 import type { AiStreamT } from "../stream/i18n";
 import { buildSystemPrompt } from "../system-prompt/builder";
 import { CompactingHandler } from "./compacting/pre-stream";
+import { resolveCompactingModel } from "./compacting/summarizer-model";
 import { rebuildWithCompactedHistory } from "./context/history";
 import {
   estimateLatestUserMessageTokens,
@@ -1799,6 +1801,15 @@ export class AiStreamRepository {
             const compactingMessageCreatedAt = new Date(
               userMessageCreatedAt.getTime() - 1,
             );
+            const compactingModel = resolveCompactingModel({
+              modelConfig,
+              threadProviderModel: () =>
+                provider.chat(modelConfig.providerModel),
+              user,
+              availability: streamAvailability,
+              logger,
+              toolExecutionContext,
+            });
             const compactingResult = await CompactingHandler.executeCompacting({
               messagesToCompact: compactingCheck.messagesToCompact,
               branchMessages: compactingCheck.branchMessages,
@@ -1811,10 +1822,10 @@ export class AiStreamRepository {
               userId,
               user,
               model: data.model,
-              modelConfig,
+              modelConfig: compactingModel.modelConfig,
               creditBalance,
               skill: data.skill,
-              providerModel: provider.chat(modelConfig.providerModel),
+              providerModel: compactingModel.providerModel,
               abortSignal: streamAbortController.signal,
               logger,
               timezone: data.timezone,
@@ -1973,7 +1984,8 @@ export class AiStreamRepository {
               },
             );
             const contextTooLong =
-              latestUserFarOverBudget && userMessageMetadata?.attachments?.length
+              latestUserFarOverBudget &&
+              userMessageMetadata?.attachments?.length
                 ? aiStreamT("errors.providerRequestTooLarge")
                 : aiStreamT("errors.contextTooLong");
             await ctx.dbWriter.emitErrorMessage({
@@ -2067,7 +2079,12 @@ export class AiStreamRepository {
             imageQuality: data.imageQuality ?? undefined,
             musicDuration: data.musicDuration ?? undefined,
             systemPromptParams,
-            midStreamCompactingThreshold: tools ? effectiveCompactTrigger : 0,
+            // A native turn is one step: mid-stream compaction would call the
+            // native model for a summary, so it stays off.
+            midStreamCompactingThreshold:
+              tools && modelConfig.apiProvider !== ApiProvider.NATIVE_AGENT
+                ? effectiveCompactTrigger
+                : 0,
             midStreamCompactingParams: {
               model: data.model,
               skill: data.skill,

@@ -46,6 +46,8 @@ interface StructuredPorts {
   onEvent?: NativeEventSink;
   /** Wall-clock limit of the turn; null runs until the process ends. Default 30 minutes. */
   timeoutMs?: number | null;
+  /** Written to the CLI's stdin, then closed (prompts too long for argv). */
+  stdin?: string;
 }
 
 /** One headless Claude Code or OpenCode turn. Only normalized tool names enter the feed. */
@@ -90,10 +92,19 @@ export class StructuredRun {
       cwd: this.input.cwd,
       // The marker tells tools (e.g. `vibe check`) a coding agent is calling.
       env: { ...process.env, CLAUDECODE: undefined, ...CODING_AGENT_CHILD_ENV },
-      stdio: ["ignore", "pipe", "ignore"],
+      stdio: [
+        this.ports.stdin === undefined ? "ignore" : "pipe",
+        "pipe",
+        "ignore",
+      ],
       detached: process.platform !== "win32",
     });
     this.child = child;
+    if (this.ports.stdin !== undefined && child.stdin) {
+      // The CLI may exit before reading everything; its exit code tells why.
+      child.stdin.on("error", () => undefined);
+      child.stdin.end(this.ports.stdin);
+    }
     process.once("exit", this.onExit);
     const timeoutMs =
       this.ports.timeoutMs === undefined
@@ -106,7 +117,14 @@ export class StructuredRun {
       }, timeoutMs);
     }
 
-    const reader = createInterface({ input: child.stdout });
+    const stdout = child.stdout;
+    if (!stdout) {
+      this.failure ??= "Cannot read the agent's output.";
+      child.once("close", (code) => this.end(code));
+      this.stop();
+      return;
+    }
+    const reader = createInterface({ input: stdout });
     reader.on("line", (line) => {
       try {
         this.receive(line);

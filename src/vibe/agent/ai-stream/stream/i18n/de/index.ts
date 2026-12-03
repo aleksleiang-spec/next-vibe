@@ -513,6 +513,8 @@ export const translations: typeof enTranslations = {
     errors: {
       invalidJson: "Ungültiges JSON im Anforderungstext",
       invalidRequestData: "Ungültige Anforderungsdaten ({{issue}})",
+      nativeAgentLocalOnly:
+        "{{model}} läuft nur auf diesem Rechner und nur in normalen Chats. Im Inkognito-Modus und über eine Remote-Verbindung ist es gesperrt.",
       modelAdminOnly:
         "{{model}} ist für dein Konto nicht freigeschaltet. Wähle ein anderes Modell.",
       threadPostForbidden:
@@ -711,7 +713,8 @@ export const translations: typeof enTranslations = {
     attachmentUnsupported: "{{model}} kann diese Anhänge nicht öffnen.",
     imageTool:
       "{{model}} kann Bilder mit dem Bildgenerator erstellen. Du kannst auch direkt zu einem Bildmodell wechseln.",
-    imageUnsupported: "{{model}} kann hier keine Bilder erstellen. Wechsle zu einem Bildmodell.",
+    imageUnsupported:
+      "{{model}} kann hier keine Bilder erstellen. Wechsle zu einem Bildmodell.",
     switchModel: "Zu {{model}} wechseln",
     openImageGenerator: "Bildgenerator öffnen",
     providerMediaUnsupported:

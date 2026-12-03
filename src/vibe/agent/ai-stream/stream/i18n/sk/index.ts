@@ -222,6 +222,8 @@ export const translations: typeof enTranslations = {
     errors: {
       invalidJson: "Neplatný JSON v tele požiadavky",
       invalidRequestData: "Neplatné údaje požiadavky ({{issue}})",
+      nativeAgentLocalOnly:
+        "{{model}} beží iba na tomto počítači, v bežnom chate. V režime inkognito ani cez vzdialené pripojenie ho nespustíš.",
       modelAdminOnly:
         "Model {{model}} nie je dostupný pre tvoj účet. Vyber iný model.",
       threadPostForbidden:
@@ -715,7 +717,8 @@ export const translations: typeof enTranslations = {
     attachmentUnsupported: "{{model}} nevie otvoriť tieto prílohy.",
     imageTool:
       "{{model}} vie vytvárať obrázky pomocou generátora. Môžeš tiež prejsť na model na tvorbu obrázkov.",
-    imageUnsupported: "{{model}} tu nevie vytvárať obrázky. Prejdi na model na tvorbu obrázkov.",
+    imageUnsupported:
+      "{{model}} tu nevie vytvárať obrázky. Prejdi na model na tvorbu obrázkov.",
     switchModel: "Prejsť na {{model}}",
     openImageGenerator: "Otvoriť generátor obrázkov",
     providerMediaUnsupported:

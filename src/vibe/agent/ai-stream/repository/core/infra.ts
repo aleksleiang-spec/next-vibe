@@ -19,6 +19,8 @@ import { createClaudeCode } from "../../providers/claude-code";
 import { createFreedomGPT } from "../../providers/freedomgpt";
 import { createGabAI } from "../../providers/gab-ai";
 import { createNanoGPT } from "../../providers/nano-gpt";
+import { createNativeAgent } from "../../providers/native-agent/provider";
+import { nativeWorkspaceRoot } from "../../providers/native-agent/workspace";
 import {
   fetchWithGarbledGuard,
   GARBLED_REPLACE_HEADER,
@@ -57,6 +59,8 @@ export class ProviderFactory {
     /** API clients control their own cache boundaries. The SDK omits tool markers. */
     clientCache?: ClientPromptCache,
     mode?: "chat-stream",
+    /** Native agent turn spend cap in USD (from the caller's credits); null = none. */
+    nativeBudgetUsd: number | null = null,
   ):
     | ReturnType<
         | typeof createUncensoredAI
@@ -77,6 +81,14 @@ export class ProviderFactory {
     switch (modelOption.apiProvider) {
       case ApiProvider.CLAUDE_CODE:
         return createClaudeCode(logger, undefined, toolExecutionContext);
+
+      case ApiProvider.NATIVE_AGENT:
+        return createNativeAgent(logger, toolExecutionContext, {
+          budgetUsd: nativeBudgetUsd,
+          workspaceRoot: nativeWorkspaceRoot(
+            agentEnv.NATIVE_AGENT_WORKSPACE_ROOT,
+          ),
+        });
 
       case ApiProvider.UNCENSORED_AI:
         return createUncensoredAI(logger, fetchImpl, modelOption);

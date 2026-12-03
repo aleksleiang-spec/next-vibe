@@ -98,6 +98,7 @@ const UPSTREAM_COST_PROVIDERS: ReadonlySet<ApiProvider> = new Set([
   ApiProvider.OPENUNCENSORED,
   ApiProvider.UNCENSORED_AI,
   ApiProvider.CLAUDE_CODE,
+  ApiProvider.NATIVE_AGENT,
 ]);
 
 /** Model shapes the actual-cost rules bill (chat + vision bridge models). */

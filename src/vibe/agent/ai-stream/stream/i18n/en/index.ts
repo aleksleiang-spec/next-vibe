@@ -217,6 +217,8 @@ export const translations = {
     errors: {
       invalidJson: "Invalid JSON in request body",
       invalidRequestData: "Invalid request data ({{issue}})",
+      nativeAgentLocalOnly:
+        "{{model}} runs only on this machine, in a regular chat. It is not available in incognito or over a remote connection.",
       modelAdminOnly:
         "{{model}} is not available on your account. Pick another model.",
       threadPostForbidden:
@@ -710,7 +712,8 @@ export const translations = {
     attachmentUnsupported: "{{model}} can’t open these attachments.",
     imageTool:
       "{{model}} can create images through the image tool. You can also switch to an image model.",
-    imageUnsupported: "{{model}} can’t create images here. Use an image model to keep going.",
+    imageUnsupported:
+      "{{model}} can’t create images here. Use an image model to keep going.",
     switchModel: "Switch to {{model}}",
     openImageGenerator: "Open the image generator",
     providerMediaUnsupported:

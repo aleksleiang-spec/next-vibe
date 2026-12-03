@@ -40,6 +40,7 @@ import {
   formatBridgedAttachmentText,
 } from "./bridged-attachment";
 import { resolveImageMediaType } from "./image-media-type";
+import { isNativeToolCall, nativeToolCallText } from "./native-tool-text";
 import { buildToolResultOutput } from "./tool-output";
 
 // ─── Stage: convert (single-message, tool grouping, ladder, dedup/remap) ───
@@ -722,6 +723,21 @@ export async function toAiSdkMessages(
   for (let i = 0; i < messages.length; i++) {
     const msg = messages[i];
 
+    // A native agent's built-in tool (its own Bash, Edit...): bounded text,
+    // never a tool pair the next model would try to call.
+    if (
+      msg?.role === ChatMessageRole.TOOL &&
+      "metadata" in msg &&
+      msg.metadata?.toolCall &&
+      isNativeToolCall(msg.metadata.toolCall)
+    ) {
+      result.push({
+        role: "assistant",
+        content: nativeToolCallText(msg.metadata.toolCall),
+      });
+      continue;
+    }
+
     // Check if this is the start of a TOOL message sequence (multiple consecutive tool calls)
     if (
       msg.role === ChatMessageRole.TOOL &&
@@ -742,7 +758,8 @@ export async function toAiSdkMessages(
         if (
           next?.role === ChatMessageRole.TOOL &&
           "metadata" in next &&
-          next.metadata?.toolCall
+          next.metadata?.toolCall &&
+          !isNativeToolCall(next.metadata.toolCall)
         ) {
           // Another tool message - add to group
           toolMessages.push(next);

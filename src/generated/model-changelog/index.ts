@@ -4,7 +4,7 @@
  *
  * command: vibe gen
  * source: git history of the model registry files since 5ea48c1386
- * events: 290
+ * events: 289
  */
 
 import type { ModelChangelogEvent } from "next-vibe/agent/models/model-changelog/types";
@@ -14,18 +14,6 @@ export const MODEL_CHANGELOG_TRACKING_START = "2026-07-13";
 
 /** Newest first. */
 export const MODEL_CHANGELOG_EVENTS: readonly ModelChangelogEvent[] = [
-  {
-    date: "2026-12-03",
-    commit: "d0a06df07b",
-    type: "repriced",
-    modelId: "hailuo-2-3-fast-i2v",
-    modelType: "video",
-    name: "Hailuo 2.3 Fast I2V",
-    content: "open",
-    priceChanges: [
-      { metric: "second", from: 3.8, to: 24 },
-    ],
-  },
   {
     date: "2026-12-03",
     commit: "69d94cad46",

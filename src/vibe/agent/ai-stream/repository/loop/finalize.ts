@@ -159,27 +159,28 @@ export async function billCompletedSteps(
     return null;
   }
   ctx.tokensBilled = true;
-  const deduct = (): Promise<void> => ctx.dbWriter.deductAndEmitCredits({
-    user,
-    amount: creditCost,
-    feature: model,
-    type: "model",
-    model,
-    tokenUsage: wireCharge?.tokenUsage ?? tokens,
-    upstreamCost,
-    apiProvider: modelConfig.apiProvider,
-    turnBudget: {
-      startingCredits: state.p.creditBalance,
-      trackedModelSteps: wireCharge?.requestCount ?? ctx.tokenStepCount,
-      settlement: "ended-early",
-      lastStepOutputTokenLimit: ctx.creditBudgetOutputTokens,
-      totalInputTokens: tokens.inputTokens,
-      totalOutputTokens: tokens.outputTokens,
-    },
-    settlesTurnHolds: true,
-    providerJob:
-      wireCharge?.providerJob ?? mergeProviderJobIds(ctx.providerJobIds),
-  });
+  const deduct = (): Promise<void> =>
+    ctx.dbWriter.deductAndEmitCredits({
+      user,
+      amount: creditCost,
+      feature: model,
+      type: "model",
+      model,
+      tokenUsage: wireCharge?.tokenUsage ?? tokens,
+      upstreamCost,
+      apiProvider: modelConfig.apiProvider,
+      turnBudget: {
+        startingCredits: state.p.creditBalance,
+        trackedModelSteps: wireCharge?.requestCount ?? ctx.tokenStepCount,
+        settlement: "ended-early",
+        lastStepOutputTokenLimit: ctx.creditBudgetOutputTokens,
+        totalInputTokens: tokens.inputTokens,
+        totalOutputTokens: tokens.outputTokens,
+      },
+      settlesTurnHolds: true,
+      providerJob:
+        wireCharge?.providerJob ?? mergeProviderJobIds(ctx.providerJobIds),
+    });
   if (wireCharge) {
     await deduct();
   }
@@ -273,7 +274,8 @@ export async function complete(
     usageData,
     providerMeta,
     modelConfig.providerModel.startsWith("anthropic/") ||
-      modelConfig.apiProvider === ApiProvider.CLAUDE_CODE,
+      modelConfig.apiProvider === ApiProvider.CLAUDE_CODE ||
+      modelConfig.apiProvider === ApiProvider.NATIVE_AGENT,
   );
   const sdkTotals = {
     inputTokens: usageData.inputTokens ?? 0,
@@ -357,9 +359,10 @@ export async function complete(
     !state.p.ctx.turnHasAnswerText &&
     !producedMedia &&
     endLoopNeedsAnswerStep(state.p.toolExecutionContext);
-  const actualCreditCost = isEmptyAnswer && !wireCharge
-    ? creditsWithoutPlatformMarkup(fullCreditCost)
-    : fullCreditCost;
+  const actualCreditCost =
+    isEmptyAnswer && !wireCharge
+      ? creditsWithoutPlatformMarkup(fullCreditCost)
+      : fullCreditCost;
   const completedAt = Date.now();
   const turnTotalDurationMs =
     state.p.ctx.requestStartTime !== null
@@ -565,7 +568,8 @@ export async function complete(
             : null,
         inputTokens: filterUsage?.inputTokens ?? null,
         outputTokens: filterUsage?.outputTokens ?? null,
-        reasoningTokens: filterUsage?.outputTokenDetails?.reasoningTokens ?? null,
+        reasoningTokens:
+          filterUsage?.outputTokenDetails?.reasoningTokens ?? null,
         rawUsagePresent:
           filterUsage?.raw !== undefined && filterUsage.raw !== null,
       },
@@ -783,7 +787,9 @@ export async function complete(
       const errorMessageId = crypto.randomUUID();
       if (isEmptyAnswer) {
         const [rawFinishReason, toolCalls] = await Promise.all([
-          completion ? completion.rawFinishReason : streamResult.rawFinishReason,
+          completion
+            ? completion.rawFinishReason
+            : streamResult.rawFinishReason,
           completion ? completion.toolCalls : streamResult.toolCalls,
         ]);
         logger.warn("[AI Stream] Turn ended without answer text", {

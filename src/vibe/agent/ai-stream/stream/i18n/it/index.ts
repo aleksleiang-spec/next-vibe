@@ -222,6 +222,8 @@ export const translations: typeof enTranslations = {
     errors: {
       invalidJson: "Invalid JSON nel corpo di richiesta",
       invalidRequestData: "Dati di richiesta non validi ({{issue}})",
+      nativeAgentLocalOnly:
+        "{{model}} gira solo su questo computer, in una chat normale. Non è disponibile in incognito né tramite una connessione remota.",
       modelAdminOnly:
         "{{model}} non è disponibile sul tuo account. Scegli un altro modello.",
       threadPostForbidden:
@@ -729,7 +731,8 @@ export const translations: typeof enTranslations = {
     attachmentUnsupported: "{{model}} non può aprire questi allegati.",
     imageTool:
       "{{model}} può creare immagini con il generatore. Puoi anche passare a un modello per immagini.",
-    imageUnsupported: "{{model}} non può creare immagini qui. Passa a un modello per immagini.",
+    imageUnsupported:
+      "{{model}} non può creare immagini qui. Passa a un modello per immagini.",
     switchModel: "Passa a {{model}}",
     openImageGenerator: "Apri il generatore di immagini",
     providerMediaUnsupported:

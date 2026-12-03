@@ -93,7 +93,11 @@ import {
   type BridgeContext,
   ModalityResolver,
 } from "../core/modality-resolver";
-import { canFundCompaction, computeOutputCap } from "../core/output-cost-cap";
+import {
+  canFundCompaction,
+  computeOutputCap,
+  upstreamBudgetUsd,
+} from "../core/output-cost-cap";
 import { AbortControllerSetup } from "../core/stream";
 import { StreamControl } from "../core/stream-control";
 import { transitionStreamingState } from "../core/streaming-state";
@@ -835,6 +839,7 @@ async function prepareAiStream(
     leadId,
     ipAddress,
     isIncognito,
+    relayReceiver: params.relayReceiver === true,
     locale,
     logger,
     aiStreamT,
@@ -1466,6 +1471,11 @@ async function prepareAiStream(
     toolExecutionContext,
     undefined,
     "chat-stream",
+    // A native turn is one SDK request with many hidden model requests: the
+    // CLI's own budget flag caps it at what the wallet can pay.
+    modelConfig.apiProvider === ApiProvider.NATIVE_AGENT
+      ? upstreamBudgetUsd(creditBalance)
+      : null,
   );
 
   // Register tool executors for Agent SDK provider (uses CoreTool execute functions)
