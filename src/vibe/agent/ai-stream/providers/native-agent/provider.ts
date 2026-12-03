@@ -57,7 +57,9 @@ export function parseNativeModel(
 
 export function claudeNativeArgs(params: {
   model: string;
+  /** New session id, or the session to resume (slice 3b, see sync-plan.ts). */
   sessionId: string;
+  resume?: boolean;
   systemPromptFile: string;
   budgetUsd: number | null;
 }): string[] {
@@ -67,8 +69,9 @@ export function claudeNativeArgs(params: {
     "stream-json",
     "--verbose",
     "--include-partial-messages",
-    "--session-id",
-    params.sessionId,
+    ...(params.resume
+      ? ["--resume", params.sessionId]
+      : ["--session-id", params.sessionId]),
     "--model",
     params.model,
     "--append-system-prompt-file",
