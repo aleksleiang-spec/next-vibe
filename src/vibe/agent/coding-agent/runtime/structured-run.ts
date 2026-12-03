@@ -7,8 +7,10 @@ import { z } from "zod";
 
 import { AgentStatus, CodingAgentProvider } from "../enum";
 import { AgentEventType, type AgentProgress } from "../follow/schema";
+import { ClaudeNativeMapper } from "../providers/claude-code/native-mapper";
 import type { RunInput } from "../providers/codex/run";
 import { AgentError, type RunResult } from "../types";
+import type { NativeEventSink } from "./native-events";
 import { agentDir } from "./paths";
 
 const blockSchema = z.object({
@@ -39,6 +41,10 @@ interface StructuredPorts {
   progress: AgentProgress;
   dir?: string;
   onThread?(threadId: string): void;
+  /** Receives Claude Code turns as typed native events. Needs `--output-format stream-json`. */
+  onEvent?: NativeEventSink;
+  /** Wall-clock limit of the turn; null runs until the process ends. Default 30 minutes. */
+  timeoutMs?: number | null;
 }
 
 /** One headless Claude Code or OpenCode turn. Only normalized tool names enter the feed. */
@@ -54,6 +60,7 @@ export class StructuredRun {
   private killTimer?: ReturnType<typeof setTimeout>;
   private timeout?: ReturnType<typeof setTimeout>;
   private onExit = (): void => this.signal("SIGKILL");
+  private mapper?: ClaudeNativeMapper;
 
   constructor(
     private readonly ports: StructuredPorts,
@@ -72,6 +79,12 @@ export class StructuredRun {
     if (this.ports.dir) {
       this.transcript(`## orchestrator\n\n${this.input.prompt}\n`);
     }
+    if (
+      this.ports.onEvent &&
+      this.ports.provider === CodingAgentProvider.CLAUDE_CODE
+    ) {
+      this.mapper = new ClaudeNativeMapper();
+    }
     const child = spawn(this.ports.bin, this.ports.args, {
       cwd: this.input.cwd,
       env: { ...process.env, CLAUDECODE: undefined },
@@ -80,13 +93,16 @@ export class StructuredRun {
     });
     this.child = child;
     process.once("exit", this.onExit);
-    this.timeout = setTimeout(
-      () => {
+    const timeoutMs =
+      this.ports.timeoutMs === undefined
+        ? 30 * 60 * 1000
+        : this.ports.timeoutMs;
+    if (timeoutMs !== null) {
+      this.timeout = setTimeout(() => {
         this.failure ??= "Agent process timed out.";
         this.stop();
-      },
-      30 * 60 * 1000,
-    );
+      }, timeoutMs);
+    }
 
     const reader = createInterface({ input: child.stdout });
     reader.on("line", (line) => {
@@ -148,6 +164,9 @@ export class StructuredRun {
   }
 
   private receive(line: string): void {
+    if (this.mapper && this.ports.onEvent) {
+      this.mapper.push(line).forEach(this.ports.onEvent);
+    }
     let frame: z.ZodSafeParseResult<z.infer<typeof frameSchema>>;
     try {
       frame = frameSchema.safeParse(JSON.parse(line));
@@ -244,6 +263,17 @@ export class StructuredRun {
       : code === 0 && !this.failure
         ? AgentStatus.COMPLETED
         : AgentStatus.FAILED;
+    if (this.mapper && this.ports.onEvent) {
+      this.mapper
+        .close(
+          status,
+          status === AgentStatus.FAILED
+            ? (this.failure ??
+                `${this.ports.bin} exited with code ${code ?? "unknown"}.`)
+            : undefined,
+        )
+        .forEach(this.ports.onEvent);
+    }
     const message =
       this.ports.provider === CodingAgentProvider.CLAUDE_CODE
         ? this.final || this.messages.at(-1) || ""

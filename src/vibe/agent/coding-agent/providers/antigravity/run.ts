@@ -7,11 +7,13 @@ import { createInterface } from "node:readline";
 import { z } from "zod";
 
 import { AgentEventType, type AgentProgress } from "../../follow/schema";
+import type { NativeEventSink } from "../../runtime/native-events";
 import { agentDir } from "../../runtime/paths";
 import { AgentError, type RunResult } from "../../types";
 import { oneLine } from "../codex/events";
 import { type Json, type JsonObject, jsonSchema } from "../codex/protocol";
 import type { RunInput } from "../codex/run";
+import { AntigravityNativeMapper } from "./native-mapper";
 
 export const DEFAULT_ANTIGRAVITY_MODEL = "gemini-4-neon-high";
 
@@ -196,6 +198,7 @@ export class AntigravityRun {
   private readonly finished = Promise.withResolvers<RunResult>();
   private readonly transcript: string;
   private readonly usageFile: string;
+  private readonly mapper = new AntigravityNativeMapper();
 
   constructor(
     dir: string,
@@ -203,6 +206,8 @@ export class AntigravityRun {
     private readonly onThread: (thread: string) => void,
     private readonly preamble = "",
     private readonly progress?: AgentProgress,
+    /** Receives the turn as typed native events. */
+    private readonly onEvent?: NativeEventSink,
   ) {
     const folder = agentDir(dir, input.name);
     this.transcript = join(folder, "transcript.md");
@@ -310,6 +315,7 @@ export class AntigravityRun {
       }
 
       this.onThread(this.threadId);
+      this.emit(this.mapper.session(this.threadId));
 
       await this.rpcRequest(
         "session/set_model",
@@ -525,8 +531,10 @@ export class AntigravityRun {
     }
     // Superseded by a newer mid-turn `say()` prompt: keep the run alive for the newer turn.
     if (seq !== this.promptSeq || this.ended) {
+      this.emit(this.mapper.usage(rawResult));
       return;
     }
+    this.emit(this.mapper.finish(rawResult, this.interrupted));
     const stopReason = parsed.success ? parsed.data.stopReason : undefined;
     if (this.interrupted || stopReason === "cancelled") {
       this.end("interrupted");
@@ -662,6 +670,7 @@ export class AntigravityRun {
     if (sessionId && this.threadId && sessionId !== this.threadId) {
       return;
     }
+    this.emit(this.mapper.push(method, params));
     if (!update) {
       return;
     }
@@ -750,6 +759,12 @@ export class AntigravityRun {
     this.pending.clear();
   }
 
+  private emit(events: ReturnType<AntigravityNativeMapper["close"]>): void {
+    if (this.onEvent) {
+      events.forEach(this.onEvent);
+    }
+  }
+
   private append(text: string): void {
     appendFileSync(this.transcript, text, { mode: 0o600 });
   }
@@ -760,6 +775,7 @@ export class AntigravityRun {
     }
     this.ended = true;
     this.activePrompt = undefined;
+    this.emit(this.mapper.close(error ?? `Turn ended: ${status}.`));
     this.finished.resolve({
       name: this.input.name,
       threadId: this.threadId,

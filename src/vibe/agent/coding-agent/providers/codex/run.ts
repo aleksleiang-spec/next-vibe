@@ -2,9 +2,11 @@ import { appendFileSync, mkdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 import { AgentEventType, type AgentProgress } from "../../follow/schema";
+import type { NativeEventSink } from "../../runtime/native-events";
 import { agentDir, transcriptTail } from "../../runtime/paths";
 import { AgentError, type RunResult, type Sandbox } from "../../types";
 import { isFinalAnswer, toolSummary, transcriptEntry } from "./events";
+import { CodexNativeMapper } from "./native-mapper";
 import {
   errorNotificationSchema,
   itemCompletedSchema,
@@ -28,6 +30,8 @@ export interface RunPorts {
   config?(): JsonObject | undefined;
   onThread?(threadId: string): void;
   progress?: AgentProgress;
+  /** Receives the turn as typed native events (text and reasoning deltas, tools, usage). */
+  onEvent?: NativeEventSink;
 }
 
 export interface RunInput {
@@ -59,6 +63,7 @@ export class AgentRun {
   private lastText = "";
   private finalText = "";
   private lastError?: string | undefined;
+  private readonly mapper = new CodexNativeMapper();
   private readonly finished = Promise.withResolvers<RunResult>();
   private ended = false;
 
@@ -149,6 +154,7 @@ export class AgentRun {
           );
       this.threadId = opened.thread.id;
       this.ports.onThread?.(this.threadId);
+      this.ports.onEvent?.({ type: "session", sessionId: this.threadId });
       this.transcript(`## orchestrator\n\n${input.prompt}\n`);
       const turn = await rpc.requestAs(
         "turn/start",
@@ -253,6 +259,15 @@ export class AgentRun {
     if (this.ended) {
       return;
     }
+    const onEvent = this.ports.onEvent;
+    const threadId = params["threadId"];
+    if (
+      onEvent &&
+      method !== "thread/started" &&
+      (typeof threadId !== "string" || this.isOurs(threadId))
+    ) {
+      this.mapper.push(method, params).forEach(onEvent);
+    }
     switch (method) {
       case "turn/started": {
         const parsed = turnStartedSchema.safeParse(params);
@@ -354,6 +369,12 @@ export class AgentRun {
     }
     this.ended = true;
     this.turnId = undefined;
+    if (this.ports.onEvent) {
+      // A turn that ended without `turn/completed` (the server died or failed to start) still ends the feed.
+      this.mapper
+        .close(error ?? `Turn ended: ${status}.`)
+        .forEach(this.ports.onEvent);
+    }
     this.finished.resolve({
       name: this.input.name,
       threadId: this.threadId,
