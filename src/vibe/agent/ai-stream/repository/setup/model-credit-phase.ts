@@ -225,7 +225,8 @@ export async function runModelCreditPhase(params: {
   // caller's loop, and not in incognito (session files and the scratch folder
   // would outlive the chat).
   if (
-    modelConfig.apiProvider === ApiProvider.NATIVE_AGENT &&
+    (modelConfig.apiProvider === ApiProvider.NATIVE_AGENT ||
+      modelConfig.apiProvider === ApiProvider.CLAUDE_CODE) &&
     (isIncognito || relayReceiver)
   ) {
     logger.warn("[Setup] Native agent refused outside a local private chat", {

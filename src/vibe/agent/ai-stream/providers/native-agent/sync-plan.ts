@@ -16,7 +16,7 @@ export interface NativeSessionRow {
   workspace: string;
   /** Last vibe message the native session saw. */
   headMessageId: string;
-  compactionGeneration: number;
+  compactionGeneration: string | null;
   status: NativeSessionStatus;
 }
 
@@ -43,7 +43,8 @@ export function planNativeSync(params: {
   cli: string;
   model: string;
   workspace: string;
-  compactionGeneration: number;
+  compactionGeneration: string | null;
+  supportsModelChange?: boolean;
 }): NativeSyncPlan {
   const { row, chainMessageIds } = params;
   if (!row) {
@@ -54,7 +55,7 @@ export function planNativeSync(params: {
   }
   if (
     row.cli !== params.cli ||
-    row.model !== params.model ||
+    (!params.supportsModelChange && row.model !== params.model) ||
     row.workspace !== params.workspace
   ) {
     return { kind: "seed", reason: "switched" };

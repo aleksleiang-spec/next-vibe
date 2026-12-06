@@ -1,0 +1,65 @@
+{
+  "type": "parts",
+  "modelId": "claude:claude-haiku-5-5",
+  "parts": [
+    {
+      "type": "stream-start",
+      "warnings": []
+    },
+    {
+      "type": "text-start",
+      "id": "1:0"
+    },
+    {
+      "type": "text-delta",
+      "id": "1:0",
+      "delta": "CLAUDE_R"
+    },
+    {
+      "type": "text-delta",
+      "id": "1:0",
+      "delta": "ETURN"
+    },
+    {
+      "type": "text-end",
+      "id": "1:0"
+    },
+    {
+      "type": "finish",
+      "usage": {
+        "inputTokens": {
+          "total": 33187,
+          "noCache": 2,
+          "cacheRead": 12010,
+          "cacheWrite": 21175
+        },
+        "outputTokens": {
+          "total": 13
+        },
+        "raw": {
+          "input_tokens": 2,
+          "output_tokens": 13,
+          "cache_read_input_tokens": 12010,
+          "cache_creation_input_tokens": 21175,
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 21175
+          }
+        }
+      },
+      "finishReason": {
+        "unified": "stop",
+        "raw": "completed"
+      },
+      "providerMetadata": {
+        "native-agent": {
+          "cli": "claude",
+          "sessionId": "00000000-0000-4000-8000-000000000001",
+          "cursor": "00000000-0000-4000-8000-000000000004",
+          "usage": {
+            "cost": 0.0043618
+          }
+        }
+      }
+    }
+  ]
+}

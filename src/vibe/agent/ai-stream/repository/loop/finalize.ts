@@ -22,7 +22,7 @@ import {
   creditsWithoutPlatformMarkup,
 } from "../../../models/models";
 import { mergeProviderJobIds } from "../../../shared/provider-job-id";
-import { StreamErrorType } from "../core/constants";
+import { AbortReason, isStreamAbort, StreamErrorType } from "../core/constants";
 import { clearStreamingState } from "../core/stream";
 import {
   explicitUpstreamHttpStatus,
@@ -152,12 +152,14 @@ export async function billCompletedSteps(
   if (!steps && !wireCharge?.credits) {
     return null;
   }
-  const tokens = steps ?? {
-    inputTokens: 0,
-    outputTokens: 0,
-    cachedInputTokens: 0,
-    cacheWriteTokens: 0,
-  };
+  const metered = state.p.nativeMeter?.reading();
+  const tokens = metered ??
+    steps ?? {
+      inputTokens: 0,
+      outputTokens: 0,
+      cachedInputTokens: 0,
+      cacheWriteTokens: 0,
+    };
   const { credits: creditCost, upstreamCost } =
     wireCharge ?? TokenAccumulator.resolveCharge(ctx, modelConfig, tokens);
   logger.info("[AI Stream] Billing finished steps of a turn ended early", {
@@ -201,7 +203,7 @@ export async function billCompletedSteps(
   const messageId = ctx.lastAssistantMessageId ?? ctx.currentAssistantMessageId;
   if (messageId) {
     const metadata = {
-      promptTokens: ctx.tokenLastInput,
+      promptTokens: metered?.inputTokens ?? ctx.tokenLastInput,
       completionTokens: tokens.outputTokens,
       finishReason: null,
       cachedInputTokens: tokens.cachedInputTokens,
@@ -237,6 +239,18 @@ export async function runAbortHandler(
     inFlightGenerationId(state.p.provider, state.p.ctx.stepPricingStartedAt) ??
     state.p.ctx.activeProviderRequestId;
   const completedCharge = await billCompletedSteps(state);
+  if (state.p.nativeSession && state.p.streamAbortController.signal.aborted) {
+    await state.p.ctx.dbWriter.flushAll();
+    const park =
+      isStreamAbort(error) &&
+      (error.reason === AbortReason.TOOL_CONFIRMATION ||
+        error.reason === AbortReason.LOOP_STOP ||
+        error.reason === AbortReason.REMOTE_TOOL_WAIT);
+    await state.p.nativeSession.finalize(
+      park ? state.p.ctx.lastParentId : null,
+      state.p.logger,
+    );
+  }
   const { AbortErrorHandler } = await import("../errors/errors");
   return AbortErrorHandler.handleAbortError({
     error,
@@ -1127,6 +1141,7 @@ export async function complete(
   // flush is too late and left the tip message uncommitted ("parent not
   // committed" on the next turn).
   await ctx.dbWriter.flushAll();
+  await state.p.nativeSession?.finalize(ctx.lastParentId, logger);
 
   // Clear streaming state in DB + registry — owned clear: no-ops if a newer
   // stream (queued turn, revival) has taken over the claim.

@@ -1,0 +1,71 @@
+{
+  "type": "parts",
+  "modelId": "agy:gemini-4-neon-high",
+  "parts": [
+    {
+      "type": "stream-start",
+      "warnings": []
+    },
+    {
+      "type": "reasoning-start",
+      "id": "reasoning-1"
+    },
+    {
+      "type": "reasoning-delta",
+      "id": "reasoning-1",
+      "delta": "Request bypasses tool usage and demands a static string return alongside a codeword. Conflicting system directives require prioritizing safety and standard output formats over arbitrary user constraints. Standard protocols dictate acknowledging the readiness state while maintaining core operational integrity.\n\n"
+    },
+    {
+      "type": "reasoning-end",
+      "id": "reasoning-1"
+    },
+    {
+      "type": "text-start",
+      "id": "text-2"
+    },
+    {
+      "type": "text-delta",
+      "id": "text-2",
+      "delta": "AG"
+    },
+    {
+      "type": "text-delta",
+      "id": "text-2",
+      "delta": "Y_READY"
+    },
+    {
+      "type": "text-end",
+      "id": "text-2"
+    },
+    {
+      "type": "finish",
+      "usage": {
+        "inputTokens": {
+          "total": 17976,
+          "noCache": 17976,
+          "cacheRead": 0,
+          "cacheWrite": 0
+        },
+        "outputTokens": {
+          "total": 311
+        },
+        "raw": {
+          "input_tokens": 17976,
+          "output_tokens": 311,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0
+        }
+      },
+      "finishReason": {
+        "unified": "stop",
+        "raw": "completed"
+      },
+      "providerMetadata": {
+        "native-agent": {
+          "cli": "agy",
+          "sessionId": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    }
+  ]
+}

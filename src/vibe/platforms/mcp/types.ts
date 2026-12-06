@@ -3,6 +3,7 @@
  * Based on MCP Specification v1.0
  */
 
+import type { JSONSchema7 } from "ai";
 import type { z } from "zod";
 
 import type { Methods } from "../../core/definition/enums";
@@ -100,25 +101,10 @@ export interface MCPInitializeResult {
 /**
  * MCP Tool Definition
  */
-/**
- * MCP Schema property value type
- */
-interface MCPSchemaPropertyValue {
-  [key: string]: string | number | boolean | null | MCPSchemaPropertyValue;
-}
-
 export interface MCPTool {
   name: string;
   description: string;
-  inputSchema: {
-    type: "object";
-    properties?: Record<
-      string,
-      Record<string, string | number | boolean | null | MCPSchemaPropertyValue>
-    >;
-    required?: string[];
-    additionalProperties?: boolean;
-  };
+  inputSchema: JSONSchema7 & { type: "object" };
 }
 
 export interface MCPToolsListResult {

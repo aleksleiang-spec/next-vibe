@@ -1773,6 +1773,20 @@
       "when": 1796591789407,
       "tag": "20261206211629_custom_voices",
       "breakpoints": true
+    },
+    {
+      "idx": 253,
+      "version": "7",
+      "when": 1796598581923,
+      "tag": "20261206230941_foamy_riptide",
+      "breakpoints": true
+    },
+    {
+      "idx": 254,
+      "version": "7",
+      "when": 1796600540407,
+      "tag": "20261206234220_cuddly_johnny_blaze",
+      "breakpoints": true
     }
   ]
 }

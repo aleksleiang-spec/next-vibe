@@ -224,6 +224,8 @@ export const translations: typeof enTranslations = {
       invalidRequestData: "Neplatné údaje požiadavky ({{issue}})",
       nativeAgentLocalOnly:
         "{{model}} beží iba na tomto počítači, v bežnom chate. V režime inkognito ani cez vzdialené pripojenie ho nespustíš.",
+      nativeAgentQuotaExhausted:
+        "Limit tvojho predplatného pre {{model}} je vyčerpaný do {{resetsAt}}. Vyber iný model alebo počkaj na obnovenie.",
       modelAdminOnly:
         "Model {{model}} nie je dostupný pre tvoj účet. Vyber iný model.",
       threadPostForbidden:

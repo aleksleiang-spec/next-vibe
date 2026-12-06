@@ -1,0 +1,14 @@
+[
+  {
+    "operation": "thread/start",
+    "session": "session-1",
+    "prompt": "Remember the codeword SOLUMBER. Do not use any tools. Reply exactly CODEX_READY.",
+    "history": []
+  },
+  {
+    "operation": "thread/resume",
+    "session": "session-1",
+    "prompt": "Do not use any tools. Reply exactly with the codeword I gave you on the first turn.",
+    "history": []
+  }
+]

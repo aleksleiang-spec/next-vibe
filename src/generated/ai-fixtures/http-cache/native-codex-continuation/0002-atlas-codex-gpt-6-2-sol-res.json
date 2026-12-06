@@ -1,0 +1,90 @@
+{
+  "type": "parts",
+  "modelId": "codex:gpt-6.2-sol",
+  "parts": [
+    {
+      "type": "stream-start",
+      "warnings": []
+    },
+    {
+      "type": "tool-call",
+      "toolName": "execute-tool",
+      "toolCallId": "37eb485b-70f8-49a9-890b-aae11e69d193:1",
+      "input": "{\"toolName\":\"tool-help\",\"input\":{\"toolName\":\"rename-thread\"}}",
+      "providerExecuted": true
+    },
+    {
+      "type": "tool-result",
+      "result": null,
+      "toolName": "execute-tool",
+      "toolCallId": "37eb485b-70f8-49a9-890b-aae11e69d193:1"
+    },
+    {
+      "type": "tool-call",
+      "toolName": "execute-tool",
+      "toolCallId": "37eb485b-70f8-49a9-890b-aae11e69d193:2",
+      "input": "{\"toolName\":\"rename-thread\",\"input\":{\"title\":\"Codeword Recall\",\"description\":\"The user supplied a codeword and asked for it to be repeated exactly.\"}}",
+      "providerExecuted": true
+    },
+    {
+      "type": "tool-result",
+      "result": null,
+      "toolName": "execute-tool",
+      "toolCallId": "37eb485b-70f8-49a9-890b-aae11e69d193:2"
+    },
+    {
+      "type": "text-start",
+      "id": "msg_084c4e12ab78e93f016b15f0bc72ac87d2a89f80fad68ffc76"
+    },
+    {
+      "type": "text-delta",
+      "id": "msg_084c4e12ab78e93f016b15f0bc72ac87d2a89f80fad68ffc76",
+      "delta": "S"
+    },
+    {
+      "type": "text-delta",
+      "id": "msg_084c4e12ab78e93f016b15f0bc72ac87d2a89f80fad68ffc76",
+      "delta": "OLUM"
+    },
+    {
+      "type": "text-delta",
+      "id": "msg_084c4e12ab78e93f016b15f0bc72ac87d2a89f80fad68ffc76",
+      "delta": "BER"
+    },
+    {
+      "type": "text-end",
+      "id": "msg_084c4e12ab78e93f016b15f0bc72ac87d2a89f80fad68ffc76"
+    },
+    {
+      "type": "finish",
+      "usage": {
+        "inputTokens": {
+          "total": 93157,
+          "noCache": 741,
+          "cacheRead": 92416,
+          "cacheWrite": 0
+        },
+        "outputTokens": {
+          "total": 174
+        },
+        "raw": {
+          "input_tokens": 741,
+          "output_tokens": 174,
+          "cache_read_input_tokens": 92416,
+          "cache_creation_input_tokens": 0
+        }
+      },
+      "finishReason": {
+        "unified": "stop",
+        "raw": "completed"
+      },
+      "providerMetadata": {
+        "native-agent": {
+          "cli": "codex",
+          "sessionId": "00000000-0000-4000-8000-000000000001",
+          "cursor": "00000000-0000-4000-8000-000000000002"
+        }
+      }
+    }
+  ]
+}

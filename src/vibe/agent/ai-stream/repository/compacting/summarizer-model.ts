@@ -32,7 +32,10 @@ export function resolveCompactingModel(params: {
   logger: EndpointLogger;
   toolExecutionContext: ToolExecutionContext;
 }): CompactingModel {
-  if (params.modelConfig.apiProvider !== ApiProvider.NATIVE_AGENT) {
+  if (
+    params.modelConfig.apiProvider !== ApiProvider.NATIVE_AGENT &&
+    params.modelConfig.apiProvider !== ApiProvider.CLAUDE_CODE
+  ) {
     return {
       modelConfig: params.modelConfig,
       providerModel: params.threadProviderModel(),

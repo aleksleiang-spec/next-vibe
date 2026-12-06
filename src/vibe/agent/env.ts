@@ -79,6 +79,13 @@ const baseFields = {
       "Folder for native agent working directories (one scratch folder per thread). Default ~/.cache/vibe-native-agent.",
     commented: true,
   },
+  NATIVE_AGENT_REPO_SCOPES: {
+    schema: z.string().optional(),
+    example: "thread:<thread-id>,skill:<skill-id>",
+    comment:
+      "Admin opt-in to use this installation's repository as a native agent workspace. Comma-separated thread:<id> or skill:<id> entries. Empty uses private scratch directories.",
+    commented: true,
+  },
   VIBE_TEST_AI_MODEL: {
     schema: z
       .enum(ChatModelId)

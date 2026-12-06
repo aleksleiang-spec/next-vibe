@@ -1,6 +1,8 @@
 import { appendFileSync, mkdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
+import { z } from "zod";
+
 import { AgentEventType, type AgentProgress } from "../../follow/schema";
 import type { NativeEventSink } from "../../runtime/native-events";
 import { agentDir, transcriptTail } from "../../runtime/paths";
@@ -11,13 +13,14 @@ import {
   errorNotificationSchema,
   itemCompletedSchema,
   type JsonObject,
+  jsonObjectSchema,
   threadOpenedSchema,
   turnCompletedSchema,
   type TurnResult,
   turnStartedResultSchema,
   turnStartedSchema,
 } from "./protocol";
-import { JsonRpcClient, type RpcTransport } from "./rpc";
+import { JsonRpcClient, RpcError, type RpcTransport } from "./rpc";
 
 export interface RunPorts {
   /** The state directory. */
@@ -28,6 +31,10 @@ export interface RunPorts {
   preamble(): string;
   /** Extra Codex configuration for the thread, such as the approval mode of the MCP servers. */
   config?(): JsonObject | undefined;
+  /** Disable inherited MCP servers when opening an application-owned session. */
+  isolateMcp?: boolean;
+  /** Use no request deadline for a native chat turn and its setup. */
+  requestTimeoutMs?: number | null;
   onThread?(threadId: string): void;
   progress?: AgentProgress;
   /** Receives the turn as typed native events (text and reasoning deltas, tools, usage). */
@@ -43,7 +50,13 @@ export interface RunInput {
   sandbox: Sandbox;
   /** A saved provider conversation to continue. */
   resume?: string | undefined;
+  /** Last completed turn ID recorded by the caller when it saved this session. */
+  resumeCursor?: string | null | undefined;
+  /** Conversation messages the native session has yet to see, before the current prompt. */
+  history?: readonly RunHistoryMessage[] | undefined;
 }
+
+export type RunHistoryMessage = { role: "user" | "assistant"; content: string };
 
 const text = (value: string): JsonObject[] => [
   { type: "text", text: value, text_elements: [] },
@@ -51,6 +64,29 @@ const text = (value: string): JsonObject[] => [
 
 /** Opening a thread waits for the required MCP servers, which may take up to their `startup_timeout_sec` (120 s). */
 const THREAD_OPEN_TIMEOUT_MS = 180_000;
+
+const mcpConfigSchema = z.object({
+  config: z.object({ mcp_servers: jsonObjectSchema.nullish() }),
+});
+const cursorTurnSchema = z.object({ id: z.string(), status: z.string() });
+const threadReadSchema = z.object({
+  thread: z.object({
+    id: z.string(),
+    historyMode: z.string().optional(),
+    turns: z.array(cursorTurnSchema).optional(),
+  }),
+});
+const threadTurnsListSchema = z.object({ data: z.array(cursorTurnSchema) });
+
+/** No turn was started. The caller can seed a fresh thread with full history. */
+export class CodexResumeMismatchError extends AgentError {
+  constructor() {
+    super(
+      "conflict",
+      "The Codex session no longer matches its saved checkpoint.",
+    );
+  }
+}
 
 /**
  * One Codex sub-agent: its own `codex app-server`, one thread, one turn. Lives as long as the command that runs it, so
@@ -66,6 +102,7 @@ export class AgentRun {
   private readonly mapper = new CodexNativeMapper();
   private readonly finished = Promise.withResolvers<RunResult>();
   private ended = false;
+  private turnRequested = false;
 
   constructor(
     private readonly ports: RunPorts,
@@ -99,19 +136,24 @@ export class AgentRun {
     if (transport instanceof AgentError) {
       return Promise.reject(transport);
     }
-    const rpc = new JsonRpcClient(transport, {
-      onNotification: (method, params): void => {
-        try {
-          this.onNotification(method, params);
-        } catch (error) {
-          this.end(
-            "failed",
-            `Cannot record the agent's output: ${error instanceof Error ? error.message : String(error)}`,
-          );
-        }
+    const rpc = new JsonRpcClient(
+      transport,
+      {
+        onNotification: (method, params): void => {
+          try {
+            this.onNotification(method, params);
+          } catch (error) {
+            this.end(
+              "failed",
+              `Cannot record the agent's output: ${error instanceof Error ? error.message : String(error)}`,
+            );
+          }
+        },
+        onRequest: (method): Promise<JsonObject> =>
+          this.onServerRequest(method),
       },
-      onRequest: (method): Promise<JsonObject> => this.onServerRequest(method),
-    });
+      this.ports.requestTimeoutMs,
+    );
     this.rpc = rpc;
     transport.onClose((reason) =>
       this.end("failed", `app-server exited: ${reason}`),
@@ -125,13 +167,27 @@ export class AgentRun {
         },
       });
       rpc.notify("initialized");
+      if (input.resume && input.resumeCursor !== undefined) {
+        const matches =
+          input.resumeCursor !== null &&
+          (await this.checkCursor(rpc, input.resume, input.resumeCursor));
+        if (!matches) {
+          return this.failStart(new CodexResumeMismatchError());
+        }
+      }
+      const config = this.ports.config?.();
+      const mcpOverrides = this.ports.isolateMcp
+        ? await this.isolateMcp(rpc, config)
+        : {};
       const common: JsonObject = {
         cwd: input.cwd,
         model: input.model,
         sandbox: input.sandbox,
         approvalPolicy: "never",
+        developerInstructions: this.ports.preamble(),
         config: {
-          ...this.ports.config?.(),
+          ...config,
+          ...mcpOverrides,
           ...(input.effort && { model_reasoning_effort: input.effort }),
         },
       };
@@ -140,22 +196,41 @@ export class AgentRun {
             "thread/resume",
             { threadId: input.resume, excludeTurns: true, ...common },
             threadOpenedSchema,
-            THREAD_OPEN_TIMEOUT_MS,
+            this.ports.requestTimeoutMs === null
+              ? null
+              : THREAD_OPEN_TIMEOUT_MS,
           )
         : await rpc.requestAs(
             "thread/start",
             {
               ...common,
-              developerInstructions: this.ports.preamble(),
               serviceName: "vibe-coding-agent",
             },
             threadOpenedSchema,
-            THREAD_OPEN_TIMEOUT_MS,
+            this.ports.requestTimeoutMs === null
+              ? null
+              : THREAD_OPEN_TIMEOUT_MS,
           );
       this.threadId = opened.thread.id;
       this.ports.onThread?.(this.threadId);
       this.ports.onEvent?.({ type: "session", sessionId: this.threadId });
+      if (input.history?.length) {
+        await rpc.request("thread/inject_items", {
+          threadId: this.threadId,
+          items: input.history.map(({ role, content }) => ({
+            type: "message",
+            role,
+            content: [
+              {
+                type: role === "user" ? "input_text" : "output_text",
+                text: content,
+              },
+            ],
+          })),
+        });
+      }
       this.transcript(`## orchestrator\n\n${input.prompt}\n`);
+      this.turnRequested = true;
       const turn = await rpc.requestAs(
         "turn/start",
         {
@@ -175,12 +250,11 @@ export class AgentRun {
       if (this.ended) {
         return;
       }
-      await this.close();
       const hint =
         input.resume && !this.threadId
           ? ` (continuing thread ${input.resume}; --fresh starts a new conversation)`
           : "";
-      return Promise.reject(
+      return this.failStart(
         new AgentError(
           "unavailable",
           `Cannot start the agent: ${error instanceof Error ? error.message : String(error)}${hint}`,
@@ -191,6 +265,93 @@ export class AgentRun {
 
   result(): Promise<RunResult> {
     return this.finished.promise;
+  }
+
+  private async failStart(error: AgentError): Promise<never> {
+    this.end(
+      "failed",
+      error.message,
+      !(error instanceof CodexResumeMismatchError),
+    );
+    await this.close();
+    return Promise.reject(error);
+  }
+
+  private async checkCursor(
+    rpc: JsonRpcClient,
+    threadId: string,
+    cursor: string,
+  ): Promise<boolean> {
+    try {
+      return await this.readCursor(rpc, threadId, cursor);
+    } catch (error) {
+      // The app server reports a missing local thread as a JSON-RPC Invalid Request.
+      if (
+        error instanceof RpcError &&
+        error.code === -32600 &&
+        error.message === `thread not loaded: ${threadId}`
+      ) {
+        return false;
+      }
+      return Promise.reject(error);
+    }
+  }
+
+  private async readCursor(
+    rpc: JsonRpcClient,
+    threadId: string,
+    cursor: string,
+  ): Promise<boolean> {
+    const { thread } = await rpc.requestAs(
+      "thread/read",
+      { threadId },
+      threadReadSchema,
+    );
+    if (thread.id !== threadId) {
+      return false;
+    }
+    const latest =
+      thread.historyMode === "paginated"
+        ? (
+            await rpc.requestAs(
+              "thread/turns/list",
+              { threadId, limit: 1, sortDirection: "desc" },
+              threadTurnsListSchema,
+            )
+          ).data[0]
+        : (
+            await rpc.requestAs(
+              "thread/read",
+              { threadId, includeTurns: true },
+              threadReadSchema,
+            )
+          ).thread.turns?.at(-1);
+    return latest?.id === cursor && latest.status === "completed";
+  }
+
+  private async isolateMcp(
+    rpc: JsonRpcClient,
+    config: JsonObject | undefined,
+  ): Promise<JsonObject> {
+    const existing = await rpc.requestAs(
+      "config/read",
+      { cwd: this.input.cwd },
+      mcpConfigSchema,
+    );
+    const overrides = jsonObjectSchema.safeParse(config?.["mcp_servers"]);
+    // The app server merges thread settings onto user and project settings.
+    const disabled = Object.fromEntries(
+      Object.keys(existing.config.mcp_servers ?? {}).map((name) => [
+        name,
+        { enabled: false },
+      ]),
+    );
+    return {
+      mcp_servers: {
+        ...disabled,
+        ...(overrides.success ? overrides.data : {}),
+      },
+    };
   }
 
   /** Puts a message into the running turn. */
@@ -224,8 +385,12 @@ export class AgentRun {
   }
 
   async interrupt(): Promise<boolean> {
-    if (this.ended || !this.rpc || !this.turnId) {
+    if (this.ended || !this.rpc) {
       return false;
+    }
+    if (!this.turnId) {
+      this.cancel();
+      return true;
     }
     await this.rpc.request("turn/interrupt", {
       threadId: this.threadId,
@@ -256,7 +421,7 @@ export class AgentRun {
   }
 
   private onNotification(method: string, params: JsonObject): void {
-    if (this.ended) {
+    if (this.ended || !this.turnRequested) {
       return;
     }
     const onEvent = this.ports.onEvent;
@@ -363,16 +528,20 @@ export class AgentRun {
     );
   }
 
-  private end(status: RunResult["status"], error?: string): void {
+  private end(
+    status: RunResult["status"],
+    error?: string,
+    emitTerminal = true,
+  ): void {
     if (this.ended) {
       return;
     }
     this.ended = true;
     this.turnId = undefined;
-    if (this.ports.onEvent) {
+    if (emitTerminal && this.ports.onEvent) {
       // A turn that ended without `turn/completed` (the server died or failed to start) still ends the feed.
       this.mapper
-        .close(error ?? `Turn ended: ${status}.`)
+        .close(error ?? `Turn ended: ${status}.`, status)
         .forEach(this.ports.onEvent);
     }
     this.finished.resolve({

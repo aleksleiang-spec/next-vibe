@@ -59,6 +59,7 @@ import { formatCreditAmount } from "@/products/credit-money";
 import { DEFAULT_TURN_STEP_LIMIT } from "../../../chat/settings/constants";
 import { findTrailingRepetitionLoop } from "../../../chat/threads/[threadId]/messages/repetition-loop";
 import { ApiProvider, calculateCreditCost } from "../../../models/models";
+import { NativeGatewayPump } from "../../providers/native-agent/gateway-pump";
 import {
   GARBLED_REPLACE_HEADER,
   GARBLED_RETRY_MARKER_KEY,
@@ -72,6 +73,7 @@ import {
   takeOpenUncensoredCharge,
 } from "../../providers/openuncensored";
 import { openCancellableStreamReader } from "../../providers/shared/cancellable-reader";
+import { hasActiveFixtureReplay } from "../../testing/fetch-cache";
 import { liveExecuteToolOutput } from "../context/tool-output";
 import {
   boundToolResultForModel,
@@ -83,6 +85,8 @@ import {
   StreamErrorType,
 } from "../core/constants";
 import type { InlineThinkEvent } from "../core/inline-think-splitter";
+import { checkNativeQuota } from "../core/native-quota";
+import { takeNativeWireCharge } from "../core/native-run-meter";
 import { computeOutputCap, type OutputCap } from "../core/output-cost-cap";
 import {
   claimResultToolCallId,
@@ -102,7 +106,11 @@ import {
   formatPendingToolLabel,
   trackActiveLoop,
 } from "./active-loops";
-import { type RequestHoldOutcome, TurnCreditHolds } from "./credit-holds";
+import {
+  type NativeGrantStop,
+  type RequestHoldOutcome,
+  TurnCreditHolds,
+} from "./credit-holds";
 import { modelDispatchControls } from "./execute-tool-args";
 import {
   abortReasonAsError,
@@ -216,17 +224,25 @@ export class StreamLoop implements StreamLoopState {
   private wireCharge?: Promise<OpenUncensoredCharge | null>;
 
   takeWireCharge(): Promise<OpenUncensoredCharge | null> {
+    const { toolExecutionContext, nativeMeter } = this.p;
+    const requestType = toolExecutionContext.cronTaskId
+      ? "cron-turn"
+      : toolExecutionContext.headless
+        ? "headless-turn"
+        : "chat-turn";
+    if (nativeMeter) {
+      // A native turn bills what its CLI measured, finished or not.
+      this.wireCharge ??= nativeMeter
+        .waitForLiveTurn()
+        .then(() => takeNativeWireCharge(nativeMeter, requestType));
+      return this.wireCharge;
+    }
     if (!this.wireBillingModel) {
       return Promise.resolve(null);
     }
-    const { toolExecutionContext } = this.p;
     this.wireCharge ??= takeOpenUncensoredCharge(
       this.wireBillingModel,
-      toolExecutionContext.cronTaskId
-        ? "cron-turn"
-        : toolExecutionContext.headless
-          ? "headless-turn"
-          : "chat-turn",
+      requestType,
     );
     return this.wireCharge;
   }
@@ -526,7 +542,10 @@ export class StreamLoop implements StreamLoopState {
         } finally {
           setPhase("settling");
           try {
-            if (this.wireBillingModel && !ctx.tokensBilled) {
+            if (
+              (this.wireBillingModel || this.p.nativeMeter) &&
+              !ctx.tokensBilled
+            ) {
               await billCompletedSteps(this);
             }
           } finally {
@@ -577,10 +596,30 @@ export class StreamLoop implements StreamLoopState {
     let poolRefusal:
       | Extract<RequestHoldOutcome, { kind: "refused" }>
       | undefined;
+    const { nativeMeter } = this.p;
+    if (nativeMeter) {
+      const quotaRefusal = await this.checkNativeQuota();
+      if (quotaRefusal) {
+        return quotaRefusal;
+      }
+    }
     if (cap.kind !== "unaffordable") {
       // The first request reserves like every later one (TurnCreditHolds).
+      // A native turn hides many requests in one: a turn-wide grant instead.
       const endHold = this.p.timing?.phase("initialCreditHold");
-      const held = await this.creditHolds.reserve({ inputTokens, cap });
+      const held = nativeMeter
+        ? await this.creditHolds.reserveNativeRun({
+            meter: nativeMeter,
+            inputTokens,
+            ceilingCredits: Math.min(
+              remainingCredits,
+              this.p.turnCreditLimit
+                ? Math.max(0, this.p.turnCreditLimit - this.turnCreditsUsed())
+                : remainingCredits,
+            ),
+            onStop: (stop) => this.stopNativeRun(stop, inputTokens),
+          })
+        : await this.creditHolds.reserve({ inputTokens, cap });
       endHold?.();
       if (held.kind === "failed") {
         const error = fail({
@@ -737,6 +776,84 @@ export class StreamLoop implements StreamLoopState {
     );
   }
 
+  /**
+   * A native turn spends the admin's CLI subscription: a used-up window that
+   * has not reset fails the turn before any hold or CLI launch.
+   */
+  private async checkNativeQuota(): Promise<ErrorResponseType | null> {
+    const { modelConfig, ctx, threadId, user, locale, t, logger } = this.p;
+    // Replay launches no CLI: the host's own quota must not fail a fixture test.
+    if (await hasActiveFixtureReplay(this.p.toolExecutionContext)) {
+      return null;
+    }
+    const exhausted = await checkNativeQuota(modelConfig.providerModel);
+    if (!exhausted) {
+      return null;
+    }
+    logger.info("[AI Stream] Native agent subscription quota used up", {
+      model: modelConfig.id,
+      threadId,
+      quotaProvider: exhausted.provider,
+      window: exhausted.window,
+      resetsAt: exhausted.resetsAt,
+    });
+    const message = t("route.errors.nativeAgentQuotaExhausted", {
+      model: modelConfig.name,
+      resetsAt: new Date(exhausted.resetsAt).toLocaleString(locale, {
+        dateStyle: "medium",
+        timeStyle: "short",
+      }),
+    });
+    const error = fail({
+      message,
+      errorType: ErrorResponseTypes.PAYMENT_REQUIRED,
+    });
+    await ctx.dbWriter.emitErrorMessage({
+      threadId,
+      user,
+      content: message,
+      error,
+      errorType: StreamErrorType.STREAM_ERROR,
+      parentId: ctx.lastParentId,
+      sequenceId: ctx.lastSequenceId,
+    });
+    return error;
+  }
+
+  /**
+   * The native run grant cannot pay another hidden request: record the budget
+   * stop (finalize shows it like a stopped tool loop) and end the CLI run.
+   * The meter's signal asks the provider to interrupt; an overrun past the
+   * turn's ceiling also aborts the stream, so a CLI that ignores the signal
+   * cannot keep spending. Either way the measured usage is billed.
+   */
+  private stopNativeRun(stop: NativeGrantStop, inputTokens: number): void {
+    const { ctx, logger, modelConfig, threadId, streamAbortController } =
+      this.p;
+    ctx.creditBudgetStopped = true;
+    ctx.creditBudgetNextStep = {
+      inputTokens,
+      requiredCredits:
+        stop.kind === "overrun" ? stop.ceilingCredits : stop.requiredCredits,
+      remainingCredits:
+        stop.kind === "refused"
+          ? stop.availableCredits
+          : stop.kind === "ceiling"
+            ? stop.remainingCredits
+            : 0,
+    };
+    logger.info("[AI Stream] Native run credits exhausted - stopping the CLI", {
+      model: modelConfig.id,
+      threadId,
+      ...stop,
+    });
+    if (stop.kind === "overrun" && !streamAbortController.signal.aborted) {
+      streamAbortController.abort(
+        new StreamAbortError(AbortReason.BUDGET_EXCEEDED),
+      );
+    }
+  }
+
   private async runInner(
     messages: ModelMessage[],
     initialMaxOutputTokens: number | undefined,
@@ -869,6 +986,20 @@ export class StreamLoop implements StreamLoopState {
       providerOptions[ApiProvider.OPENUNCENSORED] = { reasoningEffort: "high" };
     }
     ctx.creditBudgetOutputTokens = initialMaxOutputTokens ?? null;
+    const { nativeSession, tools: nativeTools, activeToolNames } = this.p;
+    if (nativeSession && nativeTools) {
+      const offeredTools = Object.fromEntries(
+        Object.entries(nativeTools).filter(
+          ([name]) => !activeToolNames || activeToolNames.has(name),
+        ),
+      );
+      nativeSession.gateway = new NativeGatewayPump(
+        offeredTools,
+        messages,
+        ctx.sequenceId,
+        this.p.t,
+      );
+    }
     const languageModel = provider.chat(modelConfig.providerModel);
     if (modelConfig.apiProvider === ApiProvider.OPENUNCENSORED) {
       this.wireBillingModel = languageModel;
@@ -968,6 +1099,14 @@ export class StreamLoop implements StreamLoopState {
           },
         );
         if (!tools) {
+          const { usage } = stepResult;
+          this.p.nativeMeter?.observeStepUsage({
+            inputTokens: usage.inputTokens ?? 0,
+            outputTokens: usage.outputTokens ?? 0,
+            cachedInputTokens: usage.inputTokenDetails.cacheReadTokens ?? 0,
+            cacheWriteTokens: usage.inputTokenDetails.cacheWriteTokens ?? 0,
+            hourWriteTokens: 0,
+          });
           return;
         }
         // Read here (SDK-typed) so steps.ts stays free of the SDK's
@@ -1521,6 +1660,10 @@ export class StreamLoop implements StreamLoopState {
           effectiveToolCallId,
           result.pendingToolMessage,
         );
+        this.p.nativeSession?.gateway?.acknowledgeCall(
+          effectiveToolCallId,
+          result.requiresConfirmation,
+        );
 
         // APPROVE: mark that this stream has approve tools - abort deferred to finish-step.
         // stepHasToolsAwaitingConfirmation persists across steps so sequential tool calls
@@ -1573,6 +1716,10 @@ export class StreamLoop implements StreamLoopState {
           }
           ctx.pendingToolMessages.delete(effectiveToolCallId);
         }
+        this.p.nativeSession?.gateway?.acknowledgeResult(
+          effectiveToolCallId,
+          false,
+        );
       }
 
       return { shouldAbort: false };
@@ -1608,6 +1755,12 @@ export class StreamLoop implements StreamLoopState {
         pending,
       );
       endPersistence?.();
+      const gatewayResult = this.p.nativeSession?.gateway?.acknowledgeResult(
+        effectiveToolCallId,
+        ctx.stepHasToolsAwaitingConfirmation ||
+          ctx.shouldStopLoop ||
+          Boolean(toolExecutionContext.waitingForRemoteResult),
+      );
       if (result) {
         // The chain tip already advanced when the tool-call created its
         // message. Re-assigning from the result would REWIND the tip when a
@@ -1647,6 +1800,7 @@ export class StreamLoop implements StreamLoopState {
         // Waiting for finish-step would hold the thread (and keep billing)
         // until the provider closes the stream on its own.
         if (
+          !gatewayResult &&
           ctx.stepHasToolsAwaitingConfirmation &&
           ctx.pendingToolMessages.size === 0 &&
           !toolExecutionContext.waitingForRemoteResult

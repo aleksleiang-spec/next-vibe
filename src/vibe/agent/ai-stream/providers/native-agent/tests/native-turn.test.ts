@@ -2,7 +2,7 @@
  * One real native Claude turn through the whole loop, recorded once as a parts
  * fixture (`http-cache/native-claude-turn/`) and replayed from then on: no CLI
  * process, no network, no quota. Asserts the turn's answer, the native
- * built-in tool row (`native:claude:Write`) and the CLI-reported cost.
+ * built-in tool row (`native:claude:Write`) and a metered charge.
  *
  * Re-record (paid, needs `claude` logged in + NATIVE_AGENT_ENABLED=true): delete
  * ONLY the ordinal's `-res.json` pair and run without VIBE_FIXTURE_REPLAY_ONLY.
@@ -105,6 +105,7 @@ it("runs one native Claude turn with a built-in tool and replays it", async () =
     (message) => message.role === ChatMessageRole.ASSISTANT,
   );
   expect(assistant.length).toBeGreaterThan(0);
-  // Billed from the CLI's own cost report.
+  // Billed by the native meter at the token price list (replay: the step's
+  // finish usage; live: every hidden request), never from the CLI's cost.
   expect(sumGroupCreditCost(messages) ?? 0).toBeGreaterThan(0);
 }, 300_000);

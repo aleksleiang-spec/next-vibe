@@ -1,5 +1,5 @@
 /**
- * Claude Code Fixture Store
+ * Native CLI Fixture Store
  *
  * Deterministic test replay for the Claude Code provider, which uses the
  * Agent SDK's query() and does NOT go through fetch — so the HTTP fixture
@@ -12,7 +12,7 @@
  * is order-driven, never content-hashed.
  *
  *   - Thread has a fixture prefix + fixture exists → replayed as a
- *     ReadableStream of the recorded LanguageModelV2StreamPart events.
+ *     ReadableStream of the recorded stream events.
  *   - Thread has a fixture prefix + no fixture     → real Agent SDK call, parts
  *     collected and written on stream end (unless STRICT).
  *   - Thread has no fixture prefix                 → producer runs directly unless STRICT.
@@ -24,8 +24,6 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-
-import type { LanguageModelV2StreamPart } from "@ai-sdk/provider";
 
 import type { ToolExecutionContext } from "../../../core/execution-context";
 import {
@@ -46,19 +44,6 @@ interface PartsFixtureFile<Part> {
 }
 
 // ── Public API ────────────────────────────────────────────────────────────────
-
-/**
- * Wrap a real stream-producing function with fixture replay, routed through the
- * SAME ordinal engine as the HTTP fetch cache. Without a fixture prefix on the
- * stream's thread the producer runs directly unless replay-only mode is on.
- */
-export function withClaudeCodeFixture(
-  toolExecutionContext: ToolExecutionContext | undefined,
-  modelId: string,
-  producer: () => Promise<ReadableStream<LanguageModelV2StreamPart>>,
-): Promise<ReadableStream<LanguageModelV2StreamPart>> {
-  return withPartsFixture(toolExecutionContext, modelId, producer);
-}
 
 /**
  * Parts fixture for any provider that does not go through fetch (Claude Code

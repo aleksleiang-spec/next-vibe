@@ -224,6 +224,8 @@ export const translations: typeof enTranslations = {
       invalidRequestData: "Data permintaan tidak valid ({{issue}})",
       nativeAgentLocalOnly:
         "{{model}} hanya berjalan di mesin ini, dalam chat biasa. Tidak tersedia di mode penyamaran atau lewat koneksi jarak jauh.",
+      nativeAgentQuotaExhausted:
+        "Kuota langganan untuk {{model}} sudah habis sampai {{resetsAt}}. Pilih model lain atau tunggu sampai kuota pulih.",
       modelAdminOnly:
         "{{model}} tidak tersedia untuk akun Anda. Pilih model lain.",
       threadPostForbidden:

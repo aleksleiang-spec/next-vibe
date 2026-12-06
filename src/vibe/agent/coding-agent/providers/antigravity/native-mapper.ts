@@ -8,7 +8,11 @@
 
 import { z } from "zod";
 
-import type { NativeEvent, NativeUsage } from "../../runtime/native-events";
+import type {
+  NativeEvent,
+  NativeTurnStatus,
+  NativeUsage,
+} from "../../runtime/native-events";
 import {
   type Json,
   type JsonObject,
@@ -221,7 +225,7 @@ export class AntigravityNativeMapper {
   }
 
   /** The ACP process went away before the prompt response. */
-  close(error: string): NativeEvent[] {
+  close(error: string, status: NativeTurnStatus = "failed"): NativeEvent[] {
     if (this.ended) {
       return [];
     }
@@ -231,9 +235,9 @@ export class AntigravityNativeMapper {
       ...this.closeReasoning(),
       {
         type: "turn-end",
-        status: "failed",
+        status,
         finalText: this.text || this.lastText,
-        error,
+        ...(status === "failed" ? { error } : {}),
       },
     ];
   }

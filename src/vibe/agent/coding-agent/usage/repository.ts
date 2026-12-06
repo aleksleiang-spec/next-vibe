@@ -226,69 +226,80 @@ export function recommendProvider(
   return recommend;
 }
 
+/** Where each provider's windows live inside its saved snapshot. */
+const WINDOW_KEYS: Record<
+  (typeof QuotaProvider)[keyof typeof QuotaProvider],
+  { weekly: string; fiveHour: string }
+> = {
+  [QuotaProvider.CLAUDE_CODE]: { weekly: "seven_day", fiveHour: "five_hour" },
+  [QuotaProvider.CODEX]: { weekly: "seven_day", fiveHour: "five_hour" },
+  [QuotaProvider.ANTIGRAVITY_GOOGLE]: {
+    weekly: "gemini-weekly",
+    fiveHour: "gemini-5h",
+  },
+  [QuotaProvider.ANTIGRAVITY_CLAUDE]: {
+    weekly: "3p-weekly",
+    fiveHour: "3p-5h",
+  },
+};
+
+function providerEntry(
+  provider: (typeof QuotaProvider)[keyof typeof QuotaProvider],
+  snapshot: Snapshot | undefined,
+  now: number,
+): UsageResponse["providers"][number] {
+  const keys = WINDOW_KEYS[provider];
+  // Claude Code and Codex save `rate_limits`, agy saves `windows`.
+  const windows = snapshot?.rate_limits ?? snapshot?.windows;
+  return {
+    provider,
+    capturedAt: asIso(snapshotTime(snapshot)),
+    weekly: normalizeWindow(windows?.[keys.weekly], WEEKLY_MINUTES, now),
+    fiveHour: normalizeWindow(windows?.[keys.fiveHour], FIVE_HOUR_MINUTES, now),
+  };
+}
+
+function claudeUsage(): Promise<Snapshot | undefined> {
+  return readFile(join(homedir(), ".claude", "usage-limits.json"));
+}
+
+/**
+ * One provider's quota windows from saved snapshots only: never spawns a CLI
+ * (the native agent provider checks this before every turn).
+ */
+export async function readSavedQuota(
+  provider: (typeof QuotaProvider)[keyof typeof QuotaProvider],
+): Promise<UsageResponse["providers"][number]> {
+  const snapshot =
+    provider === QuotaProvider.CLAUDE_CODE
+      ? await claudeUsage()
+      : provider === QuotaProvider.CODEX
+        ? await codexUsage(false, new AbortController().signal)
+        : newest(
+            cachedQuota("antigravity"),
+            await readFile(
+              process.env.AGY_USAGE_LIMITS_FILE ||
+                join(homedir(), ".claude", "agy-usage-limits.json"),
+            ),
+          );
+  return providerEntry(provider, snapshot, Date.now() / 1000);
+}
+
 export async function getCodingAgentUsage(
   data: UsageRequest,
   signal: AbortSignal,
 ): Promise<ResponseType<UsageResponse>> {
   const [claude, codex, agy] = await Promise.all([
-    readFile(join(homedir(), ".claude", "usage-limits.json")),
+    claudeUsage(),
     codexUsage(data.refresh ?? false, signal),
     agyUsage(data.refresh ?? false, signal),
   ]);
   const now = Date.now() / 1000;
   const providers: UsageResponse["providers"] = [
-    {
-      provider: QuotaProvider.CLAUDE_CODE,
-      capturedAt: asIso(snapshotTime(claude)),
-      weekly: normalizeWindow(
-        claude?.rate_limits?.seven_day,
-        WEEKLY_MINUTES,
-        now,
-      ),
-      fiveHour: normalizeWindow(
-        claude?.rate_limits?.five_hour,
-        FIVE_HOUR_MINUTES,
-        now,
-      ),
-    },
-    {
-      provider: QuotaProvider.CODEX,
-      capturedAt: asIso(snapshotTime(codex)),
-      weekly: normalizeWindow(
-        codex?.rate_limits?.seven_day,
-        WEEKLY_MINUTES,
-        now,
-      ),
-      fiveHour: normalizeWindow(
-        codex?.rate_limits?.five_hour,
-        FIVE_HOUR_MINUTES,
-        now,
-      ),
-    },
-    {
-      provider: QuotaProvider.ANTIGRAVITY_GOOGLE,
-      capturedAt: asIso(snapshotTime(agy)),
-      weekly: normalizeWindow(
-        agy?.windows?.["gemini-weekly"],
-        WEEKLY_MINUTES,
-        now,
-      ),
-      fiveHour: normalizeWindow(
-        agy?.windows?.["gemini-5h"],
-        FIVE_HOUR_MINUTES,
-        now,
-      ),
-    },
-    {
-      provider: QuotaProvider.ANTIGRAVITY_CLAUDE,
-      capturedAt: asIso(snapshotTime(agy)),
-      weekly: normalizeWindow(agy?.windows?.["3p-weekly"], WEEKLY_MINUTES, now),
-      fiveHour: normalizeWindow(
-        agy?.windows?.["3p-5h"],
-        FIVE_HOUR_MINUTES,
-        now,
-      ),
-    },
+    providerEntry(QuotaProvider.CLAUDE_CODE, claude, now),
+    providerEntry(QuotaProvider.CODEX, codex, now),
+    providerEntry(QuotaProvider.ANTIGRAVITY_GOOGLE, agy, now),
+    providerEntry(QuotaProvider.ANTIGRAVITY_CLAUDE, agy, now),
   ];
   return success({ providers, recommend: recommendProvider(providers, now) });
 }

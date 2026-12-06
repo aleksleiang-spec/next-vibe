@@ -92,6 +92,8 @@ export interface TurnCharge {
  * `ou.cost_usd` or final usage at the serving host's tariff) and Uncensored.ai
  * (reported cost if present, otherwise its verified flat request / token
  * tariff). Providers surface it as metadata `{ <apiProvider>: { usage: { cost } } }`.
+ * Native agent turns are NOT here: they bill their metered requests at the
+ * token price list (core/native-run-meter.ts); the CLI's own cost is evidence.
  */
 const UPSTREAM_COST_PROVIDERS: ReadonlySet<ApiProvider> = new Set([
   ApiProvider.OPENROUTER,
@@ -99,8 +101,6 @@ const UPSTREAM_COST_PROVIDERS: ReadonlySet<ApiProvider> = new Set([
   ApiProvider.VENICE_AI,
   ApiProvider.OPENUNCENSORED,
   ApiProvider.UNCENSORED_AI,
-  ApiProvider.CLAUDE_CODE,
-  ApiProvider.NATIVE_AGENT,
 ]);
 
 /** Model shapes the actual-cost rules bill (chat + vision bridge models). */

@@ -31,6 +31,10 @@ import {
 import type { ChatModelOption } from "../../models";
 import { worstCaseInputCredits } from "../core/input-cost-gate";
 import {
+  NATIVE_OVERHEAD_INPUT_TOKENS,
+  type NativeRunMeter,
+} from "../core/native-run-meter";
+import {
   computeOutputCap,
   minAffordableOutputTokens,
   type OutputCap,
@@ -112,6 +116,203 @@ export type RequestHoldOutcome =
   /** The hold could not be read or written (fail closed). */
   | { kind: "failed"; message: TranslatedKeyType };
 
+/**
+ * A native run renews its grant in chunks of at least this many credits, so
+ * a long agent turn takes a few pool locks instead of one per usage report.
+ */
+export const NATIVE_GRANT_CHUNK_CREDITS = 20;
+
+/**
+ * Smallest grant a native turn starts (or keeps running) with: ONE hidden
+ * request at worst case: the prompt plus the CLI's own system prompt and
+ * tools, uncached, and the model's minimum output.
+ */
+export function nativeRequestMinimumCredits(
+  model: ChatModelOption,
+  modelCost: number,
+  inputTokens: number,
+): number {
+  if (modelCost === 0) {
+    return 0;
+  }
+  const prompt = inputTokens + NATIVE_OVERHEAD_INPUT_TOKENS;
+  return ceilTenth(
+    worstCaseInputCredits(model, prompt) +
+      worstCaseOutputCredits(model, minAffordableOutputTokens(model), prompt),
+  );
+}
+
+/** Outcome of a native run grant check after a usage update. */
+export type NativeGrantStop =
+  /** The pool refused (or failed) the renewal the next request needs. */
+  | { kind: "refused"; requiredCredits: number; availableCredits: number }
+  /** The turn's own credit ceiling cannot pay another request. */
+  | { kind: "ceiling"; requiredCredits: number; remainingCredits: number }
+  /** Measured spend passed the ceiling: the CLI did not stop in time. */
+  | { kind: "overrun"; spentCredits: number; ceilingCredits: number };
+
+/** One reservation attempt of a native run grant. */
+export type NativeChunkResult =
+  | { kind: "granted"; granted: number }
+  | {
+      kind: "refused";
+      outcome: Exclude<RequestHoldOutcome, { kind: "granted" }>;
+    };
+
+/** What the grant reads from the run's meter. */
+export interface NativeGrantMeter {
+  liveCredits(): number;
+  onUpdate(listener: () => void): void;
+  stop(): void;
+}
+
+/**
+ * Turn-wide credit grant of a native agent run: a first chunk before the CLI
+ * starts, renewed (pool lock, reserveModelRequest) as the meter reports
+ * spend, never above `ceiling` (the turn budget). When no grant can pay the
+ * next hidden request, the run stops: `meter.stop()` asks the provider to
+ * interrupt the CLI and `onStop` records the budget stop. The turn's charge
+ * settles every hold (settlesTurnHolds); releaseAll frees the rest.
+ */
+export class NativeRunGrant {
+  /** Credits held by this run (sum of its grants). */
+  private held = 0;
+  private readonly chunk: number;
+  private renewing: Promise<void> | null = null;
+  private stopped = false;
+
+  constructor(
+    private readonly deps: {
+      meter: NativeGrantMeter;
+      ceiling: number;
+      /** One hidden request at worst case. */
+      minimum: number;
+      reserve: (desired: number, minimum: number) => Promise<NativeChunkResult>;
+      onStop: (stop: NativeGrantStop) => void;
+    },
+  ) {
+    this.chunk = Math.max(NATIVE_GRANT_CHUNK_CREDITS, 4 * deps.minimum);
+  }
+
+  /** Reserve the first chunk; refused = the CLI never starts. */
+  async start(): Promise<RequestHoldOutcome> {
+    const { ceiling, minimum, meter } = this.deps;
+    if (ceiling + 1e-9 < minimum) {
+      return {
+        kind: "refused",
+        reservationDecision: "no-hold",
+        requiredCredits: minimum,
+        availableCredits: ceiling,
+        spendable: ceiling,
+        reserved: 0,
+        holders: [],
+      };
+    }
+    const first = await this.deps.reserve(
+      Math.min(ceiling, this.chunk),
+      minimum,
+    );
+    if (first.kind !== "granted") {
+      return first.outcome;
+    }
+    this.held = first.granted;
+    meter.onUpdate(() => this.check());
+    return { kind: "granted", cap: { kind: "uncapped" } };
+  }
+
+  /** Credits currently held by the run. */
+  heldCredits(): number {
+    return this.held;
+  }
+
+  /** Wait for a renewal in flight; no renewal starts afterwards. */
+  async close(): Promise<void> {
+    this.stopped = true;
+    await this.renewing;
+  }
+
+  /**
+   * After every usage update: renew while the headroom is below one request
+   * plus half a chunk; stop when nothing can pay the next request.
+   * Synchronous (called from the CLI event sink); renewals run one at a time.
+   */
+  check(): void {
+    if (this.stopped) {
+      return;
+    }
+    const { ceiling, minimum } = this.deps;
+    const spent = this.deps.meter.liveCredits();
+    if (spent > ceiling + 1e-9) {
+      this.stop({
+        kind: "overrun",
+        spentCredits: spent,
+        ceilingCredits: ceiling,
+      });
+      return;
+    }
+    if (this.held - spent + 1e-9 >= minimum + this.chunk / 2) {
+      return;
+    }
+    const roomToCeiling = ceiling - this.held;
+    if (roomToCeiling <= 1e-9) {
+      if (ceiling - spent + 1e-9 < minimum) {
+        this.stop({
+          kind: "ceiling",
+          requiredCredits: minimum,
+          remainingCredits: Math.max(0, ceiling - spent),
+        });
+      }
+      return;
+    }
+    if (this.renewing) {
+      return;
+    }
+    this.renewing = this.renew(spent, roomToCeiling).finally(() => {
+      this.renewing = null;
+      // Usage that arrived while the renewal ran (a refused optional renewal
+      // retries on the next update, never in a loop).
+      if (this.deps.meter.liveCredits() > spent + 1e-9) {
+        this.check();
+      }
+    });
+  }
+
+  private async renew(spent: number, roomToCeiling: number): Promise<void> {
+    // Without this much more, the run may not have room for its next request.
+    const needed = Math.max(0, this.deps.minimum - (this.held - spent));
+    const renewal = await this.deps.reserve(
+      Math.min(roomToCeiling, this.chunk),
+      // Never an empty hold: at least a tenth of a credit (invoice rounding).
+      Math.min(roomToCeiling, Math.max(needed, 0.1)),
+    );
+    if (renewal.kind === "granted") {
+      this.held += renewal.granted;
+      return;
+    }
+    if (needed <= 1e-9 || this.stopped) {
+      // The current grant still pays the next request: retry on the next update.
+      return;
+    }
+    this.stop({
+      kind: "refused",
+      requiredCredits: needed,
+      availableCredits:
+        renewal.outcome.kind === "refused"
+          ? renewal.outcome.availableCredits
+          : 0,
+    });
+  }
+
+  private stop(stop: NativeGrantStop): void {
+    if (this.stopped) {
+      return;
+    }
+    this.stopped = true;
+    this.deps.meter.stop();
+    this.deps.onStop(stop);
+  }
+}
+
 /** The holds of one StreamLoop run (ids live on the turn's db writer). */
 export class TurnCreditHolds {
   /** Hold of the request in flight, and the turn's model charge before it. */
@@ -129,6 +330,8 @@ export class TurnCreditHolds {
   private pendingShrink: Promise<void> | null = null;
   /** Re-extends the turn's live holds while the loop runs (releaseAll stops it). */
   private keepAliveTimer: ReturnType<typeof setInterval> | null = null;
+  /** Native run grant: one turn-wide reservation renewed as the meter climbs. */
+  private native: NativeRunGrant | null = null;
 
   constructor(private readonly state: StreamLoopState) {}
 
@@ -236,6 +439,86 @@ export class TurnCreditHolds {
     return { kind: "granted", cap };
   }
 
+  /**
+   * Reserve a native agent turn (one SDK request with many hidden requests)
+   * as a turn-wide grant: a first chunk now, renewed under the pool lock as
+   * the meter reports spend, never above `ceilingCredits` (the turn budget).
+   * A renewal the pool refuses, or a ceiling that cannot pay another request,
+   * stops the run through `onStop` (the loop interrupts the CLI). Billing is
+   * the meter's measured usage, settled by the turn charge (settlesTurnHolds).
+   */
+  async reserveNativeRun(params: {
+    meter: NativeRunMeter;
+    inputTokens: number;
+    ceilingCredits: number;
+    onStop: (stop: NativeGrantStop) => void;
+  }): Promise<RequestHoldOutcome> {
+    const { meter, inputTokens, onStop } = params;
+    const { modelConfig, modelCost } = this.state.p;
+    if (modelCost === 0) {
+      return { kind: "granted", cap: { kind: "uncapped" } };
+    }
+    const ceiling = Math.max(0, params.ceilingCredits);
+    meter.setSpendCap(ceiling);
+    const grant = new NativeRunGrant({
+      meter,
+      ceiling,
+      minimum: nativeRequestMinimumCredits(modelConfig, modelCost, inputTokens),
+      reserve: (desired, minimum): Promise<NativeChunkResult> =>
+        this.reserveNativeChunk(desired, minimum),
+      onStop,
+    });
+    const outcome = await grant.start();
+    if (outcome.kind === "granted") {
+      this.native = grant;
+    }
+    return outcome;
+  }
+
+  private async reserveNativeChunk(
+    desired: number,
+    minimum: number,
+  ): Promise<NativeChunkResult> {
+    const { ctx, model, user, locale, logger } = this.state.p;
+    const holds = ctx.dbWriter.creditHoldIds;
+    const result = await CreditRepository.reserveModelRequest(
+      { user, model, desired, minimum, keepAlive: [...holds] },
+      logger,
+      ctx.dbWriter.deps.creditsT,
+      locale,
+    );
+    if (!result.success) {
+      return {
+        kind: "refused",
+        outcome: { kind: "failed", message: result.message },
+      };
+    }
+    const { holdId, granted, available, spendable, reserved } = result.data;
+    if (holdId === null) {
+      return {
+        kind: "refused",
+        outcome: {
+          kind: "refused",
+          reservationDecision: "no-hold",
+          requiredCredits: minimum,
+          availableCredits: available,
+          spendable,
+          reserved,
+          activeHolderCount: result.data.activeHolderCount,
+          holders: result.data.holders ?? [],
+        },
+      };
+    }
+    holds.push(holdId);
+    this.startKeepAlive();
+    logger.debug("[AI Stream] Native run credit grant", {
+      model,
+      desiredCredits: desired,
+      grantedCredits: granted,
+    });
+    return { kind: "granted", granted };
+  }
+
   /** Output characters (text, reasoning, tool input) of the request in flight. */
   noteOutput(chars: number): void {
     if (this.current) {
@@ -305,6 +588,11 @@ export class TurnCreditHolds {
     await this.pendingShrink;
     this.pendingShrink = null;
     this.current = null;
+    if (this.native) {
+      // A renewal still in flight must not leave a hold behind.
+      await this.native.close();
+      this.native = null;
+    }
     await CreditRepository.releaseCreditHolds(
       ctx.dbWriter.creditHoldIds.splice(0),
       logger,

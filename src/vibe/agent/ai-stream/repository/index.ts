@@ -41,6 +41,7 @@ import {
   makeHeadlessContext,
 } from "../../../core/execution-context";
 import { remoteConnections } from "../../../remote-connection/db";
+import { RemoteConnectionRepository } from "../../../remote-connection/repository";
 import type { ToolCall } from "../../chat/db";
 import {
   ChatMessageRole,
@@ -64,6 +65,7 @@ import {
   createThreadsPostEmitter,
 } from "../../chat/threads/emitter";
 import { ThreadsRepository } from "../../chat/threads/repository";
+import { agentEnv } from "../../env";
 import { getEnvAvailability } from "../../env-availability";
 import type { ImageGenModelSelection } from "../../image-generation/models";
 import { ApiProvider } from "../../models/models";
@@ -77,6 +79,8 @@ import {
 import { SkillsRepository } from "../../skills/repository";
 import type { VideoGenModelSelection } from "../../video-generation/models";
 import { getChatModelById } from "../models";
+import { NativeTurnSession } from "../providers/native-agent/session";
+import { resolveNativeRepository } from "../providers/native-agent/workspace";
 import { hasAiRunModelSource } from "../run/constants";
 import type {
   AiStreamRunPostRequestOutput,
@@ -103,6 +107,7 @@ import {
   StreamErrorType,
 } from "./core/constants";
 import type { SetupCreditRefusal } from "./core/credit-validator-handler";
+import { ProviderFactory } from "./core/infra";
 import { LocalStreamRuns } from "./core/local-stream-runs";
 import { resolveModelSkill } from "./core/modality-resolver";
 import {
@@ -111,7 +116,11 @@ import {
   setStreamingStateWaiting,
 } from "./core/stream";
 import { estimateModelMessageTokens } from "./core/token-estimator";
-import { findLatestThreadMessage, walkToLeafMessage } from "./core/tree-walk";
+import {
+  fetchAncestorBranch,
+  findLatestThreadMessage,
+  walkToLeafMessage,
+} from "./core/tree-walk";
 import { TurnTiming } from "./core/turn-timing";
 import {
   emitSetupError,
@@ -1431,6 +1440,7 @@ export class AiStreamRepository {
     // Set to true when prepareStep injects a queued message mid-stream.
     // Used by the interactive finally block to skip processNextQueuedMessage.
     let capturedQueueInjected = false;
+    let nativeSession: NativeTurnSession | undefined;
     // Captured wakeUp payloads - queue written by the signal handler, processed in finally for deferred insertion + revival.
     // Array supports parallel wakeUp tools: each completion pushes its payload; all are processed sequentially.
     const capturedWakeUpPayloads: WakeUpPayload[] = [];
@@ -2158,8 +2168,51 @@ export class AiStreamRepository {
             modelId: data.model,
           });
 
+          const nativeModel =
+            modelConfig.apiProvider === ApiProvider.NATIVE_AGENT ||
+            modelConfig.apiProvider === ApiProvider.CLAUDE_CODE;
+          let streamProvider = provider;
+          const streamRunId = toolExecutionContext.streamRunId;
+          if (nativeModel && streamRunId) {
+            // Read the final branch after compaction and confirmed tool writes.
+            const chain = await fetchAncestorBranch(
+              threadResultThreadId,
+              ctx.currentParentId,
+              logger,
+            );
+            nativeSession = new NativeTurnSession({
+              threadId: threadResultThreadId,
+              instanceId:
+                RemoteConnectionRepository.deriveDefaultSelfInstanceId(),
+              runId: streamRunId,
+              chain,
+              compactionGeneration:
+                chain.findLast(
+                  (message) =>
+                    message.metadata?.isCompacting &&
+                    !message.metadata.compactingFailed,
+                )?.id ?? null,
+            });
+            streamProvider = ProviderFactory.getProviderForModel(
+              modelConfig,
+              logger,
+              toolExecutionContext,
+              undefined,
+              "chat-stream",
+              timing,
+              setupResult.data.nativeMeter,
+              nativeSession,
+              resolveNativeRepository({
+                scopes: agentEnv.NATIVE_AGENT_REPO_SCOPES,
+                threadId: threadResultThreadId,
+                skillId: data.skill,
+              }),
+            );
+          }
+
           const refusal = await new StreamLoop({
-            provider,
+            provider: streamProvider,
+            nativeSession,
             modelConfig,
             messages,
             streamAbortController,
@@ -2184,6 +2237,7 @@ export class AiStreamRepository {
             toolExecutionContext,
             creditBalance,
             freeTierReservationId: setupResult.data.freeTierReservationId,
+            nativeMeter: setupResult.data.nativeMeter,
             dailyLimitMessage,
             modelCost,
             maxToolCalls,
@@ -2196,9 +2250,7 @@ export class AiStreamRepository {
             // A native turn is one step: mid-stream compaction would call the
             // native model for a summary, so it stays off.
             midStreamCompactingThreshold:
-              tools && modelConfig.apiProvider !== ApiProvider.NATIVE_AGENT
-                ? effectiveCompactTrigger
-                : 0,
+              tools && !nativeModel ? effectiveCompactTrigger : 0,
             midStreamCompactingParams: {
               model: data.model,
               skill: data.skill,

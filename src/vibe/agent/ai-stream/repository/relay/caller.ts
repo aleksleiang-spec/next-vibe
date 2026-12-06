@@ -253,7 +253,8 @@ export async function runRelayBranch(
   // A native agent runs on the machine that has the CLI: never hand it to the
   // inference-provider fallback.
   const modelIsNative =
-    relayModelInfo?.apiProvider === ApiProvider.NATIVE_AGENT;
+    relayModelInfo?.apiProvider === ApiProvider.NATIVE_AGENT ||
+    relayModelInfo?.apiProvider === ApiProvider.CLAUDE_CODE;
 
   if (!remoteTarget && !modelIsNative && (modelIsUnbottled || !isIncognito)) {
     const inferenceTarget = await ExecuteToolRouting.resolveInferenceProvider({
@@ -612,7 +613,10 @@ export async function runRelayBranch(
       const localUserDeleteCompleted = await db
         .delete(chatMessages)
         .where(eq(chatMessages.id, localUserMessageId))
-        .then(() => true, () => false);
+        .then(
+          () => true,
+          () => false,
+        );
       const localThreadResetCompleted = await db
         .update(chatThreads)
         .set({
@@ -620,7 +624,10 @@ export async function runRelayBranch(
           streamingState: ThreadStreamingState.IDLE,
         })
         .where(eq(chatThreads.id, localThreadId))
-        .then(() => true, () => false);
+        .then(
+          () => true,
+          () => false,
+        );
       logger.warn(
         "[Relay] remote host has no provider key — running the loop locally",
         {

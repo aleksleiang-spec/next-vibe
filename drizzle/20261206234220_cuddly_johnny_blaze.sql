@@ -1,0 +1,1 @@
+ALTER TABLE "native_agent_sessions" ADD COLUMN "history_digest" text;

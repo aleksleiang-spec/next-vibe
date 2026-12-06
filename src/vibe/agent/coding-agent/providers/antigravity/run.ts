@@ -1,5 +1,11 @@
 import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
-import { accessSync, appendFileSync, constants, statSync } from "node:fs";
+import {
+  accessSync,
+  appendFileSync,
+  constants,
+  mkdirSync,
+  statSync,
+} from "node:fs";
 import { homedir } from "node:os";
 import { delimiter, isAbsolute, join } from "node:path";
 import { createInterface } from "node:readline";
@@ -37,6 +43,71 @@ const acpIncomingSchema = z.object({
 const sessionOpenedSchema = z.object({
   sessionId: z.string(),
 });
+
+const initializeSchema = z.object({
+  agentCapabilities: z
+    .object({
+      promptCapabilities: z
+        .object({ embeddedContext: z.boolean().optional() })
+        .optional(),
+      sessionCapabilities: z
+        .object({ systemPrompt: z.object({}).optional() })
+        .optional(),
+      _meta: z
+        .object({
+          antigravity: z
+            .object({
+              systemPrompt: z
+                .object({ append: z.boolean().optional() })
+                .optional(),
+            })
+            .optional(),
+        })
+        .optional(),
+    })
+    .optional(),
+});
+
+export type StdioMcpServer = {
+  name: string;
+  command: string;
+  args: string[];
+  env: { name: string; value: string }[];
+};
+
+/** ACP could not load a saved session. No model turn started. */
+export class AntigravityResumeMismatchError extends AgentError {
+  constructor() {
+    super("conflict", "Antigravity could not load its saved session.");
+  }
+}
+
+export interface AntigravitySessionOptions {
+  systemContext?: string;
+  historyContext?: string;
+  mcpServers?: readonly StdioMcpServer[];
+  /** Use terminal sandboxing and decline tool requests that require explicit approval. */
+  sandboxed?: boolean;
+  bin?: string;
+  env?: NodeJS.ProcessEnv;
+}
+
+function systemPromptParams(initialized: Json, text: string): JsonObject {
+  const parsed = initializeSchema.safeParse(initialized);
+  if (!parsed.success || !text) {
+    return {};
+  }
+  const capabilities = parsed.data.agentCapabilities;
+  if (capabilities?.sessionCapabilities?.systemPrompt) {
+    return {
+      systemPrompt: { mode: "append", content: [{ type: "text", text }] },
+    };
+  }
+  if (capabilities?._meta?.antigravity?.systemPrompt?.append) {
+    return { _meta: { antigravity: { systemPrompt: { append: text } } } };
+  }
+  return {};
+}
 
 const usageSchema = z.object({
   inputTokens: z.number().int().nonnegative().optional(),
@@ -209,8 +280,10 @@ export class AntigravityRun {
     private readonly progress?: AgentProgress,
     /** Receives the turn as typed native events. */
     private readonly onEvent?: NativeEventSink,
+    private readonly options: AntigravitySessionOptions = {},
   ) {
     const folder = agentDir(dir, input.name);
+    mkdirSync(folder, { recursive: true, mode: 0o700 });
     this.transcript = join(folder, "transcript.md");
     this.usageFile = join(folder, "agy-usage.jsonl");
   }
@@ -224,15 +297,23 @@ export class AntigravityRun {
       this.end("interrupted");
       return;
     }
-    const binary = resolveAgyBinary();
+    const binary = this.options.bin ?? resolveAgyBinary();
     if (binary instanceof AgentError) {
       return Promise.reject(binary);
     }
 
-    const child = spawn(binary, ["acp", "--dangerously-skip-permissions"], {
+    const args = this.options.sandboxed
+      ? [
+          "acp",
+          "--sandbox",
+          "--disable-telemetry",
+          "--include-default-customizations=false",
+        ]
+      : ["acp", "--dangerously-skip-permissions"];
+    const child = spawn(binary, args, {
       cwd: this.input.cwd,
       // Marks every command the agent runs as coming from a coding agent.
-      env: { ...process.env, ...CODING_AGENT_CHILD_ENV },
+      env: { ...(this.options.env ?? process.env), ...CODING_AGENT_CHILD_ENV },
       stdio: "pipe",
       detached: process.platform !== "win32",
     });
@@ -279,25 +360,56 @@ export class AntigravityRun {
       .on("line", (line) => this.onLine(line));
 
     try {
-      await this.rpcRequest(
+      const initialized = await this.rpcRequest(
         "initialize",
         {
           protocolVersion: 1,
           clientCapabilities: {},
           clientInfo: { name: "vibe-coding-agent", version: "0.2.0" },
         },
-        INIT_TIMEOUT_MS,
+        this.options.sandboxed ? undefined : INIT_TIMEOUT_MS,
       );
+
+      const history = this.options.historyContext;
+      const capabilities =
+        initializeSchema.safeParse(initialized).data?.agentCapabilities;
+      if (history && !capabilities?.promptCapabilities?.embeddedContext) {
+        this.end(
+          "failed",
+          "Antigravity does not support embedded conversation context.",
+        );
+        await this.close();
+        return;
+      }
+      const historyResource = history
+        ? {
+            type: "resource",
+            resource: {
+              uri: "vibe://history/previous-turns.json",
+              mimeType: "application/json",
+              text: history,
+            },
+          }
+        : undefined;
+      const systemContext = this.options.systemContext?.trim() ?? "";
+      const systemPrompt = systemPromptParams(initialized, systemContext);
+      const sessionParams: JsonObject = {
+        cwd: this.input.cwd,
+        mcpServers: [...(this.options.mcpServers ?? [])],
+        ...systemPrompt,
+      };
+      const openTimeout = this.options.sandboxed
+        ? undefined
+        : SESSION_OPEN_TIMEOUT_MS;
 
       if (this.input.resume) {
         const resumed = await this.rpcRequest(
           "session/resume",
           {
             sessionId: this.input.resume,
-            cwd: this.input.cwd,
-            mcpServers: [],
+            ...sessionParams,
           },
-          SESSION_OPEN_TIMEOUT_MS,
+          openTimeout,
         );
         const parsed = sessionOpenedSchema.safeParse(resumed);
         this.threadId = parsed.success
@@ -305,14 +417,7 @@ export class AntigravityRun {
           : this.input.resume;
       } else {
         const opened = sessionOpenedSchema.parse(
-          await this.rpcRequest(
-            "session/new",
-            {
-              cwd: this.input.cwd,
-              mcpServers: [],
-            },
-            SESSION_OPEN_TIMEOUT_MS,
-          ),
+          await this.rpcRequest("session/new", sessionParams, openTimeout),
         );
         this.threadId = opened.sessionId;
       }
@@ -326,7 +431,7 @@ export class AntigravityRun {
           sessionId: this.threadId,
           modelId: this.input.model ?? DEFAULT_ANTIGRAVITY_MODEL,
         },
-        CONFIG_TIMEOUT_MS,
+        this.options.sandboxed ? undefined : CONFIG_TIMEOUT_MS,
       );
 
       if (this.input.effort) {
@@ -337,7 +442,7 @@ export class AntigravityRun {
             configId: "thought_level",
             value: this.input.effort,
           },
-          CONFIG_TIMEOUT_MS,
+          this.options.sandboxed ? undefined : CONFIG_TIMEOUT_MS,
         );
       }
 
@@ -351,17 +456,28 @@ export class AntigravityRun {
       );
       this.needsResponseHeading = false;
 
-      const content =
-        this.input.resume || !this.preamble.trim()
-          ? this.input.prompt
-          : `${this.preamble.trimEnd()}\n\n## Task\n\n${this.input.prompt}`;
-      this.launchPrompt(content);
+      this.launchPrompt(
+        this.promptContent(systemContext, systemPrompt),
+        historyResource,
+      );
     } catch (error) {
       if (this.ended) {
         return;
       }
-      await this.close();
       const raw = error instanceof Error ? error.message : String(error);
+      if (
+        this.options.sandboxed &&
+        !this.threadId &&
+        this.input.resume &&
+        raw ===
+          `Failed to read session ${this.input.resume}; retry, or load it with session/load`
+      ) {
+        const mismatch = new AntigravityResumeMismatchError();
+        this.end("failed", mismatch.message, false);
+        await this.close();
+        return Promise.reject(mismatch);
+      }
+      await this.close();
       const hint =
         this.input.resume && !this.threadId
           ? ` (continuing session ${this.input.resume}; --fresh starts a new conversation)`
@@ -374,6 +490,19 @@ export class AntigravityRun {
 
   result(): Promise<RunResult> {
     return this.finished.promise;
+  }
+
+  private promptContent(
+    systemContext: string,
+    systemPrompt: JsonObject,
+  ): string {
+    if (systemContext && Object.keys(systemPrompt).length === 0) {
+      const tag = this.input.resume ? "vibe-context-update" : "vibe-context";
+      return `<${tag}>\n${systemContext}\n</${tag}>\n\n${this.input.prompt}`;
+    }
+    return this.input.resume || !this.preamble.trim()
+      ? this.input.prompt
+      : `${this.preamble.trimEnd()}\n\n## Task\n\n${this.input.prompt}`;
   }
 
   /**
@@ -483,7 +612,10 @@ export class AntigravityRun {
     await this.closing;
   }
 
-  private launchPrompt(content: string): ActivePrompt {
+  private launchPrompt(
+    content: string,
+    historyResource?: JsonObject,
+  ): ActivePrompt {
     const seq = ++this.promptSeq;
     const settled = Promise.withResolvers<void>();
     const failed = Promise.withResolvers<never>();
@@ -494,7 +626,10 @@ export class AntigravityRun {
       "session/prompt",
       {
         sessionId: this.threadId,
-        prompt: [{ type: "text", text: content }],
+        prompt: [
+          ...(historyResource ? [historyResource] : []),
+          { type: "text", text: content },
+        ],
       },
       undefined,
     );
@@ -662,7 +797,7 @@ export class AntigravityRun {
   }
 
   private onNotification(method: string, params: JsonObject): void {
-    if (this.ended || method !== "session/update") {
+    if (this.ended || !this.activePrompt || method !== "session/update") {
       return;
     }
     const parsed = sessionUpdateSchema.safeParse(params);
@@ -740,7 +875,9 @@ export class AntigravityRun {
       this.writeJson({
         jsonrpc: "2.0",
         id,
-        result: selectPermissionOption(params),
+        result: this.options.sandboxed
+          ? { outcome: { outcome: "cancelled" } }
+          : selectPermissionOption(params),
       });
       return;
     }
@@ -772,13 +909,19 @@ export class AntigravityRun {
     appendFileSync(this.transcript, text, { mode: 0o600 });
   }
 
-  private end(status: RunResult["status"], error?: string): void {
+  private end(
+    status: RunResult["status"],
+    error?: string,
+    emitTerminal = true,
+  ): void {
     if (this.ended) {
       return;
     }
     this.ended = true;
     this.activePrompt = undefined;
-    this.emit(this.mapper.close(error ?? `Turn ended: ${status}.`));
+    if (emitTerminal) {
+      this.emit(this.mapper.close(error ?? `Turn ended: ${status}.`, status));
+    }
     this.finished.resolve({
       name: this.input.name,
       threadId: this.threadId,

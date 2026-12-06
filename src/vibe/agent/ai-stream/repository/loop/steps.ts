@@ -807,6 +807,15 @@ export function onStepFinish(
         modelConfig.apiProvider === ApiProvider.NATIVE_AGENT,
     );
   const totalTokens = stepResult.usage.totalTokens ?? 0;
+  // Fixture replay has no native events: the step's finish usage is the
+  // meter's only report (a live run already metered every request).
+  state.p.nativeMeter?.observeStepUsage({
+    inputTokens,
+    outputTokens,
+    cachedInputTokens,
+    cacheWriteTokens,
+    hourWriteTokens,
+  });
 
   // Track full prompt size for mid-stream compacting threshold.
   // Only update when API reported tokens — some providers (e.g. kimi-k2.6)

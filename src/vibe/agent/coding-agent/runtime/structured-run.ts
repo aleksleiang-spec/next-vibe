@@ -46,6 +46,7 @@ interface StructuredPorts {
   onEvent?: NativeEventSink;
   /** Written to the CLI's stdin, then closed (prompts too long for argv). */
   stdin?: string;
+  env?: NodeJS.ProcessEnv;
 }
 
 /** One headless Claude Code or OpenCode turn. Only normalized tool names enter the feed. */
@@ -88,7 +89,11 @@ export class StructuredRun {
     const child = spawn(this.ports.bin, this.ports.args, {
       cwd: this.input.cwd,
       // The marker tells tools (e.g. `vibe check`) a coding agent is calling.
-      env: { ...process.env, CLAUDECODE: undefined, ...CODING_AGENT_CHILD_ENV },
+      env: {
+        ...(this.ports.env ?? process.env),
+        CLAUDECODE: undefined,
+        ...CODING_AGENT_CHILD_ENV,
+      },
       stdio: [
         this.ports.stdin === undefined ? "ignore" : "pipe",
         "pipe",

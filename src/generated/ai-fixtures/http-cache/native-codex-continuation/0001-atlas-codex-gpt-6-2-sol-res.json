@@ -1,0 +1,64 @@
+{
+  "type": "parts",
+  "modelId": "codex:gpt-6.2-sol",
+  "parts": [
+    {
+      "type": "stream-start",
+      "warnings": []
+    },
+    {
+      "type": "text-start",
+      "id": "msg_0b2099bd5291c3de016b15f0b0df9887d29efcbd7ec2a0d6d8"
+    },
+    {
+      "type": "text-delta",
+      "id": "msg_0b2099bd5291c3de016b15f0b0df9887d29efcbd7ec2a0d6d8",
+      "delta": "CODE"
+    },
+    {
+      "type": "text-delta",
+      "id": "msg_0b2099bd5291c3de016b15f0b0df9887d29efcbd7ec2a0d6d8",
+      "delta": "X"
+    },
+    {
+      "type": "text-delta",
+      "id": "msg_0b2099bd5291c3de016b15f0b0df9887d29efcbd7ec2a0d6d8",
+      "delta": "_READY"
+    },
+    {
+      "type": "text-end",
+      "id": "msg_0b2099bd5291c3de016b15f0b0df9887d29efcbd7ec2a0d6d8"
+    },
+    {
+      "type": "finish",
+      "usage": {
+        "inputTokens": {
+          "total": 22951,
+          "noCache": 9511,
+          "cacheRead": 13440,
+          "cacheWrite": 0
+        },
+        "outputTokens": {
+          "total": 7
+        },
+        "raw": {
+          "input_tokens": 9511,
+          "output_tokens": 7,
+          "cache_read_input_tokens": 13440,
+          "cache_creation_input_tokens": 0
+        }
+      },
+      "finishReason": {
+        "unified": "stop",
+        "raw": "completed"
+      },
+      "providerMetadata": {
+        "native-agent": {
+          "cli": "codex",
+          "sessionId": "00000000-0000-4000-8000-000000000001",
+          "cursor": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    }
+  ]
+}

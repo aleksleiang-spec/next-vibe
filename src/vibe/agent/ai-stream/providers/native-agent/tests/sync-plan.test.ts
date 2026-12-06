@@ -17,7 +17,7 @@ const row: NativeSessionRow = {
   model: "claude-sonnet-5-5",
   workspace: "/ws/t1",
   headMessageId: "m2",
-  compactionGeneration: 0,
+  compactionGeneration: null,
   status: "idle",
 };
 const base = {
@@ -25,7 +25,7 @@ const base = {
   cli: "claude",
   model: "claude-sonnet-5-5",
   workspace: "/ws/t1",
-  compactionGeneration: 0,
+  compactionGeneration: null,
 };
 
 describe("planNativeSync", () => {
@@ -38,13 +38,17 @@ describe("planNativeSync", () => {
   });
 
   it("seeds on every mismatch", () => {
-    const cases: [Partial<NativeSessionRow> | null, Partial<typeof base>, NativeSeedReason][] = [
+    const cases: [
+      Partial<NativeSessionRow> | null,
+      Partial<typeof base>,
+      NativeSeedReason,
+    ][] = [
       [null, {}, "no-session"],
       [{ status: "dirty" }, {}, "dirty"],
       [{ status: "running" }, {}, "dirty"],
       [{ model: "claude-opus-5-5" }, {}, "switched"],
       [{ workspace: "/repo" }, {}, "switched"],
-      [{ compactionGeneration: 1 }, {}, "compacted"],
+      [{ compactionGeneration: "compacted-m1" }, {}, "compacted"],
       [{ headMessageId: "other" }, {}, "branched"],
       [{ headMessageId: "m4" }, {}, "branched"],
     ];
@@ -71,10 +75,12 @@ describe("claudeNativeArgs", () => {
   it("starts or resumes a session and keeps the prompt system-level", () => {
     expect(claudeNativeArgs(args)).toContain("--session-id");
     const resumed = claudeNativeArgs({ ...args, resume: true });
-    expect(resumed.slice(resumed.indexOf("--resume"), resumed.indexOf("--resume") + 2)).toEqual([
-      "--resume",
-      "s1",
-    ]);
+    expect(
+      resumed.slice(
+        resumed.indexOf("--resume"),
+        resumed.indexOf("--resume") + 2,
+      ),
+    ).toEqual(["--resume", "s1"]);
     expect(resumed).not.toContain("--session-id");
     expect(resumed).toContain("--append-system-prompt-file");
     expect(resumed).not.toContain("--max-budget-usd");

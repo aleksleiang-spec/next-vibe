@@ -1,0 +1,81 @@
+{
+  "type": "parts",
+  "modelId": "claude:claude-haiku-5-5",
+  "parts": [
+    {
+      "type": "stream-start",
+      "warnings": []
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01FLbqge8xDT7BdGNv4bvMVB",
+      "toolName": "native:claude:Write",
+      "input": "{\"file_path\":\"/home/user/.cache/vibe-native-agent/threads/00000000-0000-4000-8000-000000000000/native-switch.txt\",\"content\":\"SAPPHIRE\"}",
+      "providerExecuted": true,
+      "dynamic": true
+    },
+    {
+      "type": "tool-result",
+      "toolCallId": "toolu_01FLbqge8xDT7BdGNv4bvMVB",
+      "toolName": "native:claude:Write",
+      "result": "File created successfully at: /home/user/.cache/vibe-native-agent/threads/00000000-0000-4000-8000-000000000000/native-switch.txt (file state is current in your context — no need to Read it back)",
+      "isError": false,
+      "dynamic": true
+    },
+    {
+      "type": "text-start",
+      "id": "2:1"
+    },
+    {
+      "type": "text-delta",
+      "id": "2:1",
+      "delta": "CLAUD"
+    },
+    {
+      "type": "text-delta",
+      "id": "2:1",
+      "delta": "E_START"
+    },
+    {
+      "type": "text-end",
+      "id": "2:1"
+    },
+    {
+      "type": "finish",
+      "usage": {
+        "inputTokens": {
+          "total": 62494,
+          "noCache": 4,
+          "cacheRead": 43103,
+          "cacheWrite": 19387
+        },
+        "outputTokens": {
+          "total": 464
+        },
+        "raw": {
+          "input_tokens": 4,
+          "output_tokens": 464,
+          "cache_read_input_tokens": 43103,
+          "cache_creation_input_tokens": 19387,
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 19387
+          }
+        }
+      },
+      "finishReason": {
+        "unified": "stop",
+        "raw": "completed"
+      },
+      "providerMetadata": {
+        "native-agent": {
+          "cli": "claude",
+          "sessionId": "00000000-0000-4000-8000-000000000001",
+          "cursor": "00000000-0000-4000-8000-000000000001",
+          "usage": {
+            "cost": 0.00454083
+          }
+        }
+      }
+    }
+  ]
+}

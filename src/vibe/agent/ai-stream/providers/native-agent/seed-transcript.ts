@@ -92,10 +92,10 @@ function filePartText(
  * Builds the seed. A thread that is just one user message is sent as that message; anything longer becomes
  * `<vibe-history>` plus the latest user message (or a continue line when the thread ends on the assistant).
  */
-export function buildNativeSeed(
+export function nativePromptTurns(
   prompt: LanguageModelV4Prompt,
   saveAttachment: (attachment: SeedAttachment) => string,
-): NativeSeed {
+): { system: string; blocks: { role: "user" | "assistant"; text: string }[] } {
   const system: string[] = [];
   const blocks: { role: "user" | "assistant"; text: string }[] = [];
 
@@ -144,7 +144,17 @@ export function buildNativeSeed(
     }
   }
 
-  const systemText = [...system, NATIVE_AGENT_NOTE].join("\n\n");
+  return { system: [...system, NATIVE_AGENT_NOTE].join("\n\n"), blocks };
+}
+
+export function buildNativeSeed(
+  prompt: LanguageModelV4Prompt,
+  saveAttachment: (attachment: SeedAttachment) => string,
+): NativeSeed {
+  const { system: systemText, blocks } = nativePromptTurns(
+    prompt,
+    saveAttachment,
+  );
   const last = blocks.at(-1);
   if (blocks.length === 1 && last?.role === "user") {
     return { system: systemText, prompt: last.text };

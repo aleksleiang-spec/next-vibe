@@ -32,7 +32,7 @@ export class RpcError extends Error {
 interface Waiter {
   resolve(value: Json): void;
   reject(error: Error): void;
-  timer: ReturnType<typeof setTimeout>;
+  timer: ReturnType<typeof setTimeout> | undefined;
 }
 
 export class JsonRpcClient {
@@ -43,7 +43,7 @@ export class JsonRpcClient {
   constructor(
     private readonly transport: RpcTransport,
     private readonly handlers: RpcHandlers,
-    private readonly requestTimeoutMs = 30_000,
+    private readonly requestTimeoutMs: number | null = 30_000,
   ) {
     transport.onLine((line) => this.receive(line));
     transport.onClose((reason) => this.fail(reason));
@@ -59,14 +59,17 @@ export class JsonRpcClient {
     }
     const id = this.nextId++;
     return new Promise<Json>((resolve, reject) => {
-      const timer = setTimeout(() => {
-        this.pending.delete(id);
-        reject(
-          new RpcError(
-            `${method}: app-server did not answer within ${timeoutMs}ms`,
-          ),
-        );
-      }, timeoutMs);
+      const timer =
+        timeoutMs === null
+          ? undefined
+          : setTimeout(() => {
+              this.pending.delete(id);
+              reject(
+                new RpcError(
+                  `${method}: app-server did not answer within ${timeoutMs}ms`,
+                ),
+              );
+            }, timeoutMs);
       this.pending.set(id, { resolve, reject, timer });
       try {
         this.transport.write(JSON.stringify({ id, method, params }));
@@ -83,7 +86,7 @@ export class JsonRpcClient {
     method: string,
     params: JsonObject,
     schema: z.ZodType<T>,
-    timeoutMs?: number,
+    timeoutMs?: number | null,
   ): Promise<T> {
     const parsed = schema.safeParse(
       await this.request(method, params, timeoutMs),

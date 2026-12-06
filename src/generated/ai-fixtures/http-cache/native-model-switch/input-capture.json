@@ -1,0 +1,74 @@
+[
+  {
+    "operation": "--session-id",
+    "session": "session-1",
+    "prompt": "Remember the codeword SAPPHIRE. Use Write to create native-switch.txt with the single word SAPPHIRE. Then reply exactly CLAUDE_START.",
+    "history": []
+  },
+  {
+    "operation": "--resume",
+    "session": "session-1",
+    "prompt": "Do not use any tools. Reply exactly CLAUDE_RETURN.",
+    "history": [
+      {
+        "role": "user",
+        "content": "Do not use any tools. Reply exactly GLM_MIDDLE."
+      },
+      {
+        "role": "assistant",
+        "content": "[Tool call execute-tool]"
+      },
+      {
+        "role": "user",
+        "content": "[Tool result execute-tool]"
+      },
+      {
+        "role": "assistant",
+        "content": "GLM_MIDDLE"
+      }
+    ]
+  },
+  {
+    "operation": "thread/start",
+    "session": "session-1",
+    "prompt": "Do not use any tools. Which codeword did I share in the first user message? Answer with the codeword only.",
+    "history": [
+      {
+        "role": "user",
+        "content": "Remember the codeword SAPPHIRE. Use Write to create native-switch.txt with the single word SAPPHIRE. Then reply exactly CLAUDE_START."
+      },
+      {
+        "role": "assistant",
+        "content": "[Native agent tool claude:Write]"
+      },
+      {
+        "role": "assistant",
+        "content": "CLAUDE_START"
+      },
+      {
+        "role": "user",
+        "content": "Do not use any tools. Reply exactly GLM_MIDDLE."
+      },
+      {
+        "role": "assistant",
+        "content": "[Tool call execute-tool]"
+      },
+      {
+        "role": "user",
+        "content": "[Tool result execute-tool]"
+      },
+      {
+        "role": "assistant",
+        "content": "GLM_MIDDLE"
+      },
+      {
+        "role": "user",
+        "content": "Do not use any tools. Reply exactly CLAUDE_RETURN."
+      },
+      {
+        "role": "assistant",
+        "content": "CLAUDE_RETURN"
+      }
+    ]
+  }
+]

@@ -5,9 +5,11 @@ import { after, describe, it } from "node:test";
 
 import {
   AntigravityRun,
+  type AntigravitySessionOptions,
   DEFAULT_ANTIGRAVITY_MODEL,
 } from "../providers/antigravity/run";
 import type { RunInput } from "../providers/codex/run";
+import type { NativeEventSink } from "../runtime/native-events";
 import { agentDir, transcriptTail } from "../runtime/paths";
 import { removeTestDirs, testDir } from "./test-paths.fixture";
 
@@ -45,6 +47,8 @@ interface ProbeEntry {
       modelId?: string;
       configId?: string;
       value?: string;
+      _meta?: { antigravity: { systemPrompt: { append: string } } };
+      mcpServers?: AntigravitySessionOptions["mcpServers"];
       prompt?: Array<{ text?: string }>;
     };
   };
@@ -58,7 +62,11 @@ function readProbe(file: string): ProbeEntry[] {
     .map((line) => JSON.parse(line) as ProbeEntry);
 }
 
-function fixture(options: Partial<RunInput> = {}): {
+function fixture(
+  options: Partial<RunInput> = {},
+  sessionOptions?: AntigravitySessionOptions,
+  onEvent?: NativeEventSink,
+): {
   dir: string;
   probeFile: string;
   run: AntigravityRun;
@@ -88,6 +96,9 @@ function fixture(options: Partial<RunInput> = {}): {
       threads.push(value);
     },
     "Standard brief instructions.",
+    undefined,
+    onEvent,
+    sessionOptions,
   );
   return { dir, probeFile, run, threads };
 }
@@ -178,6 +189,64 @@ describe(
         await run.close();
       }
     });
+
+    for (const append of [true, false]) {
+      it(`resumes with ${append ? "appended system instructions" : "a tagged fallback"} and sends only the delta`, async () => {
+        const mcpServers = [
+          { name: "vibe", command: "/bin/bridge", args: [], env: [] },
+        ];
+        const seen: string[] = [];
+        const { run, probeFile } = fixture(
+          { resume: "saved", prompt: "only the new message" },
+          {
+            sandboxed: true,
+            get env() {
+              return {
+                ...process.env,
+                AGY_FIXTURE_APPEND: append ? "1" : "0",
+                AGY_FIXTURE_RESTORE: "1",
+              };
+            },
+            systemContext: "Updated context.",
+            mcpServers,
+          },
+          (event) => {
+            if (event.type === "text-delta") {
+              seen.push(event.text);
+            }
+          },
+        );
+        try {
+          await run.start();
+          assert.equal((await run.result()).status, "completed");
+          const probe = readProbe(probeFile);
+          assert.ok(probe[0]?.argv?.includes("--sandbox"));
+          assert.ok(
+            !probe[0]?.argv?.includes("--dangerously-skip-permissions"),
+          );
+          const open = probe.find(
+            (entry) => entry.message?.method === "session/resume",
+          )?.message?.params;
+          assert.deepEqual(open?.mcpServers, mcpServers);
+          assert.equal(
+            open?._meta?.antigravity.systemPrompt.append,
+            append ? "Updated context." : undefined,
+          );
+          const prompt = probe.find(
+            (entry) => entry.message?.method === "session/prompt",
+          )?.message?.params?.prompt?.[0]?.text;
+          assert.equal(
+            prompt,
+            append
+              ? "only the new message"
+              : "<vibe-context-update>\nUpdated context.\n</vibe-context-update>\n\nonly the new message",
+          );
+          assert.doesNotMatch(seen.join(""), /restored history/);
+        } finally {
+          await run.close();
+        }
+      });
+    }
 
     it("steers a running turn mid-flight via concurrent session/prompt", async () => {
       const { dir, probeFile, run } = fixture({ prompt: "HOLD" });

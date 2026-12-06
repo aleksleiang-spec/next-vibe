@@ -219,6 +219,8 @@ export const translations = {
       invalidRequestData: "Invalid request data ({{issue}})",
       nativeAgentLocalOnly:
         "{{model}} runs only on this machine, in a regular chat. It is not available in incognito or over a remote connection.",
+      nativeAgentQuotaExhausted:
+        "{{model}} runs on your own subscription, and its limit is used up until {{resetsAt}}. Pick another model or wait for the reset.",
       modelAdminOnly:
         "{{model}} is not available on your account. Pick another model.",
       threadPostForbidden:

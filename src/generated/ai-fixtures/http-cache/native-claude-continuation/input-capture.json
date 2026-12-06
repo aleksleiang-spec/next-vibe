@@ -1,0 +1,20 @@
+[
+  {
+    "operation": "--session-id",
+    "session": "session-1",
+    "prompt": "Remember the codeword SAPPHIRE. Do not use any tools. Reply exactly ACK_ONE.",
+    "history": []
+  },
+  {
+    "operation": "--resume",
+    "session": "session-1",
+    "prompt": "Do not use any tools. Reply exactly with the codeword I gave you on the first turn.",
+    "history": []
+  },
+  {
+    "operation": "--resume",
+    "session": "session-1",
+    "prompt": "Do not use any tools. Reply exactly with the codeword followed by _THREE.",
+    "history": []
+  }
+]

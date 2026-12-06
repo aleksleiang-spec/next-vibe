@@ -1932,6 +1932,8 @@ export const translations: typeof enTranslations = {
           "Model andalan Mistral AI dari pengembang Eropa. Andal untuk pemrograman dan analisis. Bisa membaca gambar dan memanggil alat, dengan konteks 1M dan harga menengah. Penyaringan konten arus utama berlaku. Jika butuh penalaran lebih mendalam, DeepSeek V4 Pro berharga sedikit lebih tinggi.",
         gemini4Hydrogen:
           "Gemini 4 versi cepat dari Google. Dirancang untuk tugas agen berulang, pemrograman, dan analisis cepat. Hasil uji kinerjanya masuk kelas teratas dan prosesnya sekitar 2.5 kali lebih cepat dari Gemini 3.8 Flash. Menerima teks, gambar, video, dan audio serta bisa memanggil alat, dengan konteks 1M. Penyaringan konten arus utama berlaku. Untuk penalaran panjang dan mendalam, pilih Gemini 4 Carbon atau Argon. Harganya seperempat lebih murah dari Argon, dan hampir dua kali Gemini 3.8 Flash.",
+        gemini4NeonNative:
+          "Gemini 4 Neon berjalan lewat CLI Antigravity di perangkatmu. Model ini bisa membaca dan mengedit file di folder kerja percakapan, dengan konteks hingga 512 ribu token.",
         gemini4Carbon:
           "Gemini paling andal dari Google, dan salah satu model terbaik saat ini. Untuk pemrograman tersulit, sesi agen panjang, dan penalaran kompleks. Menerima teks, gambar, video, dan audio serta bisa memanggil alat. Konteks 1M dengan penyaringan konten arus utama. Menggunakan lebih banyak token per tugas dari Argon, sehingga biaya praktiknya lebih tinggi. Harga peluncuran setara Argon, Claude Sonnet 5.5, dan GPT-6.1 Sol sampai 30 November, lalu menjadi dua kali lipat, setara Claude Opus 5.5.",
         minimaxM31Flash:

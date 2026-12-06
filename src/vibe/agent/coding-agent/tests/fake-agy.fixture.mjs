@@ -116,6 +116,9 @@ createInterface({ input: process.stdin }).on("line", (raw) => {
         agentCapabilities: {
           loadSession: true,
           sessionCapabilities: { resume: {} },
+          ...(process.env.AGY_FIXTURE_APPEND === "1" && {
+            _meta: { antigravity: { systemPrompt: { append: true } } },
+          }),
         },
       });
       break;
@@ -127,6 +130,9 @@ createInterface({ input: process.stdin }).on("line", (raw) => {
     case "session/resume":
       sessionId = message.params.sessionId;
       resumed = true;
+      if (process.env.AGY_FIXTURE_RESTORE === "1") {
+        emitChunk("restored history");
+      }
       reply({ sessionId });
       break;
     case "session/set_model":

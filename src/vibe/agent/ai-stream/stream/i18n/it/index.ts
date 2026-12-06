@@ -224,6 +224,8 @@ export const translations: typeof enTranslations = {
       invalidRequestData: "Dati di richiesta non validi ({{issue}})",
       nativeAgentLocalOnly:
         "{{model}} gira solo su questo computer, in una chat normale. Non è disponibile in incognito né tramite una connessione remota.",
+      nativeAgentQuotaExhausted:
+        "Il limite del tuo abbonamento per {{model}} è esaurito fino a {{resetsAt}}. Scegli un altro modello o aspetta il ripristino.",
       modelAdminOnly:
         "{{model}} non è disponibile sul tuo account. Scegli un altro modello.",
       threadPostForbidden:

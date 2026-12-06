@@ -19,10 +19,12 @@ import type { CoreTool } from "next-vibe/platforms/ai/tools-loader";
 
 import type { ToolExecutionContext } from "../../../../core/execution-context";
 import type { ChatModelId, ChatModelOption } from "../../models";
+import type { NativeTurnSession } from "../../providers/native-agent/session";
 import type { OpenUncensoredCharge } from "../../providers/openuncensored";
 import type { AiStreamT } from "../../stream/i18n";
 import type { SystemPromptParams } from "../../system-prompt/builder";
 import type { ProviderFactory } from "../core/infra";
+import type { NativeRunMeter } from "../core/native-run-meter";
 import type { ToolExecutionContextImpl } from "../core/stream";
 import type { StreamingTTSHandler } from "../core/streaming-tts";
 import type { TurnTiming } from "../core/turn-timing";
@@ -31,6 +33,7 @@ import type { TurnTiming } from "../core/turn-timing";
 export interface StreamLoopParams {
   provider: ReturnType<typeof ProviderFactory.getProviderForModel>;
   modelConfig: ChatModelOption;
+  nativeSession?: NativeTurnSession | undefined;
   messages: ModelMessage[];
   streamAbortController: AbortController;
   systemPrompt: string;
@@ -66,6 +69,12 @@ export interface StreamLoopParams {
   dailyLimitMessage?: TranslatedKeyType;
   /** Flat pre-check cost of the model (0 = free model: never capped). */
   modelCost: number;
+  /**
+   * Usage meter of a native agent turn (core/native-run-meter.ts): the same
+   * object the provider reports to. Its measured usage is the turn's model
+   * charge and sizes the turn-wide credit grant. Absent for other models.
+   */
+  nativeMeter?: NativeRunMeter | null;
   /** Saved chat limit on tool-call rounds. */
   turnStepLimit?: number;
   /** Saved chat limit on credits one turn may spend (undefined or 0 = no limit). */

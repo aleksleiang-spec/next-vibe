@@ -74,7 +74,15 @@ function model(budgetUsd: number | null, workspaceRoot: string) {
   return createNativeAgent(
     logger,
     rootlessToolExecutionContext(),
-    { budgetUsd, workspaceRoot },
+    {
+      meter: {
+        budgetUsd: () => budgetUsd,
+        signal: new AbortController().signal,
+        observe: () => undefined,
+        noteSeedChars: () => undefined,
+      },
+      workspaceRoot,
+    },
     { claudeBin: fakeBin() },
   ).chat("claude:claude-sonnet-5-5");
 }
@@ -85,7 +93,10 @@ describe("parseNativeModel", () => {
       cli: "claude",
       model: "claude-opus-5-5",
     });
-    expect(parseNativeModel("codex:gpt")).toBeNull();
+    expect(parseNativeModel("codex:gpt")).toEqual({
+      cli: "codex",
+      model: "gpt",
+    });
     expect(parseNativeModel("claude:")).toBeNull();
   });
 });
@@ -140,10 +151,8 @@ describe.skipIf(process.platform === "win32")("native agent provider", () => {
     );
     expect(seen.args[seen.args.indexOf("--max-budget-usd") + 1]).toBe("1.5000");
     expect(seen.system).toStartWith("You are Thea.");
-    expect(seen.system).toContain("native coding agent");
-    expect(seen.prompt).toContain("<vibe-history>");
-    expect(seen.prompt).toContain("[Tool result web-search] result text");
-    expect(seen.prompt).toEndWith("List files");
+    expect(seen.args).toContain("--resume");
+    expect(seen.prompt).toBe("List files");
     expect(seen.cwd.startsWith(join(root, "threads"))).toBe(true);
     // Per-run files are gone, the thread workspace stays.
     expect(readdirSync(join(root, "runs"))).toEqual([]);
@@ -177,7 +186,12 @@ describe.skipIf(process.platform === "win32")("native agent provider", () => {
       type: "finish",
       finishReason: { unified: "stop", raw: "completed" },
       usage: {
-        inputTokens: { total: 140, noCache: 20, cacheRead: 100, cacheWrite: 20 },
+        inputTokens: {
+          total: 140,
+          noCache: 20,
+          cacheRead: 100,
+          cacheWrite: 20,
+        },
         outputTokens: { total: 10 },
       },
       providerMetadata: {
@@ -192,7 +206,9 @@ describe.skipIf(process.platform === "win32")("native agent provider", () => {
 
   it("reports a failed turn as an error and closes open work", async () => {
     const { stream } = await model(null, join(base, "ws-fail")).doStream(
-      callOptions([{ role: "user", content: [{ type: "text", text: "FAIL" }] }]),
+      callOptions([
+        { role: "user", content: [{ type: "text", text: "FAIL" }] },
+      ]),
     );
     const parts = await collect(stream);
     const error = parts.find((part) => part.type === "error");
@@ -233,12 +249,14 @@ describe.skipIf(process.platform === "win32")("native agent provider", () => {
     const { stream } = await createNativeAgent(
       logger,
       rootlessToolExecutionContext(),
-      { budgetUsd: null, workspaceRoot: join(base, "ws-missing") },
+      { workspaceRoot: join(base, "ws-missing") },
       { claudeBin: join(base, "no-such-claude") },
     )
       .chat("claude:claude-haiku-5-5")
       .doStream(
-        callOptions([{ role: "user", content: [{ type: "text", text: "hi" }] }]),
+        callOptions([
+          { role: "user", content: [{ type: "text", text: "hi" }] },
+        ]),
       );
     const parts = await collect(stream);
     expect(parts.some((part) => part.type === "error")).toBe(true);

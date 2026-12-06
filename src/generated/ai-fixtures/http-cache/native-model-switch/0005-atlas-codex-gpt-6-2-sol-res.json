@@ -1,0 +1,69 @@
+{
+  "type": "parts",
+  "modelId": "codex:gpt-6.2-sol",
+  "parts": [
+    {
+      "type": "stream-start",
+      "warnings": []
+    },
+    {
+      "type": "text-start",
+      "id": "msg_0ab9335a7fb2e42b016b15ef7ac10c87d2b96524699d80f779"
+    },
+    {
+      "type": "text-delta",
+      "id": "msg_0ab9335a7fb2e42b016b15ef7ac10c87d2b96524699d80f779",
+      "delta": "S"
+    },
+    {
+      "type": "text-delta",
+      "id": "msg_0ab9335a7fb2e42b016b15ef7ac10c87d2b96524699d80f779",
+      "delta": "APP"
+    },
+    {
+      "type": "text-delta",
+      "id": "msg_0ab9335a7fb2e42b016b15ef7ac10c87d2b96524699d80f779",
+      "delta": "H"
+    },
+    {
+      "type": "text-delta",
+      "id": "msg_0ab9335a7fb2e42b016b15ef7ac10c87d2b96524699d80f779",
+      "delta": "IRE"
+    },
+    {
+      "type": "text-end",
+      "id": "msg_0ab9335a7fb2e42b016b15ef7ac10c87d2b96524699d80f779"
+    },
+    {
+      "type": "finish",
+      "usage": {
+        "inputTokens": {
+          "total": 24304,
+          "noCache": 10864,
+          "cacheRead": 13440,
+          "cacheWrite": 0
+        },
+        "outputTokens": {
+          "total": 8
+        },
+        "raw": {
+          "input_tokens": 10864,
+          "output_tokens": 8,
+          "cache_read_input_tokens": 13440,
+          "cache_creation_input_tokens": 0
+        }
+      },
+      "finishReason": {
+        "unified": "stop",
+        "raw": "completed"
+      },
+      "providerMetadata": {
+        "native-agent": {
+          "cli": "codex",
+          "sessionId": "00000000-0000-4000-8000-000000000001",
+          "cursor": "00000000-0000-4000-8000-000000000005"
+        }
+      }
+    }
+  ]
+}

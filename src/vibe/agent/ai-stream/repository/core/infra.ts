@@ -16,11 +16,11 @@ import type { ToolExecutionContext } from "../../../../core/execution-context";
 import { agentEnv } from "../../../env";
 import { ApiProvider, type ModelOptionBase } from "../../../models/models";
 import { createDbGenerationAttemptRecorder } from "../../provider-costs/recorder";
-import { createClaudeCode } from "../../providers/claude-code";
 import { createFreedomGPT } from "../../providers/freedomgpt";
 import { createGabAI } from "../../providers/gab-ai";
 import { createNanoGPT } from "../../providers/nano-gpt";
 import { createNativeAgent } from "../../providers/native-agent/provider";
+import type { NativeTurnSession } from "../../providers/native-agent/session";
 import { nativeWorkspaceRoot } from "../../providers/native-agent/workspace";
 import {
   fetchWithGarbledGuard,
@@ -48,6 +48,7 @@ import { createUncensoredAI } from "../../providers/uncensored-ai";
 import { createVeniceAI } from "../../providers/venice-ai";
 import { createFixtureFetch } from "../../testing/fetch-cache";
 import { sortObjectKeysPreservingStrings } from "../loop/helpers";
+import type { NativeRunMeterPort } from "./native-run-meter";
 import type { TurnTiming } from "./turn-timing";
 
 export class ProviderFactory {
@@ -63,8 +64,10 @@ export class ProviderFactory {
     clientCache?: ClientPromptCache,
     mode?: "chat-stream",
     timing?: TurnTiming,
-    /** Native agent turn spend cap in USD (from the caller's credits); null = none. */
-    nativeBudgetUsd: number | null = null,
+    /** Native agent turn: the loop's usage meter (grant, billing, stop). */
+    nativeMeter: NativeRunMeterPort | null = null,
+    nativeSession?: NativeTurnSession,
+    nativeRepository?: string,
   ):
     | ReturnType<
         | typeof createUncensoredAI
@@ -74,7 +77,7 @@ export class ProviderFactory {
         | typeof createNanoGPT
         | typeof createOpenUncensored
         | typeof createRefuseless
-        | typeof createClaudeCode
+        | typeof createNativeAgent
       >
     | {
         chat: (modelId: string) => LanguageModelV4;
@@ -88,11 +91,11 @@ export class ProviderFactory {
         : rawFetchImpl;
     switch (modelOption.apiProvider) {
       case ApiProvider.CLAUDE_CODE:
-        return createClaudeCode(logger, undefined, toolExecutionContext);
-
       case ApiProvider.NATIVE_AGENT:
         return createNativeAgent(logger, toolExecutionContext, {
-          budgetUsd: nativeBudgetUsd,
+          meter: nativeMeter,
+          session: nativeSession,
+          repository: nativeRepository,
           workspaceRoot: nativeWorkspaceRoot(
             agentEnv.NATIVE_AGENT_WORKSPACE_ROOT,
           ),

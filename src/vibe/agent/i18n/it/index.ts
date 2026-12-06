@@ -1939,6 +1939,8 @@ export const translations: typeof enTranslations = {
           "L’ammiraglia di Mistral AI, da un laboratorio europeo. Brava nel codice e nell’analisi, legge immagini, usa strumenti, contesto da 1M, a un prezzo moderato. Filtri mainstream. Non è al vertice: DeepSeek V4 Pro costa poco di più e ragiona più a fondo.",
         gemini4Hydrogen:
           "Il Gemini 4 veloce di Google. Pensato per cicli da agente, codice e analisi rapide, nei benchmark arriva ai vertici pur girando circa 2,5 volte più veloce di Gemini 3.8 Flash. Accetta testo, immagini, video e audio, usa strumenti, contesto da 1M. Filtri mainstream. Le lunghe catene di ragionamento lasciale a Gemini 4 Carbon o Argon. Costa un quarto in meno di Argon e quasi il doppio di Gemini 3.8 Flash.",
+        gemini4NeonNative:
+          "Gemini 4 Neon usa la CLI Antigravity locale. Legge e modifica i file nella cartella di lavoro della conversazione e gestisce fino a 512.000 token di contesto.",
         gemini4Carbon:
           "Il Gemini più forte di Google e oggi uno dei migliori modelli in assoluto. Fatto per il codice più difficile, le lunghe sessioni da agente e il ragionamento complesso, con input di testo, immagini, video e audio. Usa strumenti, contesto da 1M. Filtri mainstream. Consuma più token di Argon per ogni compito, quindi in pratica costa di più. Il prezzo di lancio è pari ad Argon, Claude Sonnet 5.5 e GPT-6.1 Sol fino al 30 novembre, poi raddoppia al livello di Claude Opus 5.5.",
         minimaxM31Flash:

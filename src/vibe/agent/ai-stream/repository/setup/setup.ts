@@ -52,7 +52,6 @@ import {
   getBestImageGenModel,
   type ImageGenModelSelection,
 } from "../../../image-generation/models";
-import { ApiProvider } from "../../../models/models";
 import {
   getBestMusicGenModel,
   type MusicGenModelSelection,
@@ -100,10 +99,10 @@ import {
   ModalityResolver,
 } from "../core/modality-resolver";
 import {
-  canFundCompaction,
-  computeOutputCap,
-  upstreamBudgetUsd,
-} from "../core/output-cost-cap";
+  createNativeRunMeter,
+  type NativeRunMeter,
+} from "../core/native-run-meter";
+import { canFundCompaction, computeOutputCap } from "../core/output-cost-cap";
 import { AbortControllerSetup } from "../core/stream";
 import { StreamControl } from "../core/stream-control";
 import { transitionStreamingState } from "../core/streaming-state";
@@ -556,6 +555,8 @@ export interface StreamSetupResult {
   effectiveCompactTrigger: number;
   /** Provider for AI streaming */
   provider: ReturnType<typeof ProviderFactoryClass.getProviderForModel>;
+  /** Native agent turns: the usage meter shared by provider and loop. */
+  nativeMeter: NativeRunMeter | null;
   /** Abort controller for stream timeout and cancellation */
   streamAbortController: AbortController;
   /** Tear down the stream-control pub/sub subscription — called on cleanup. */
@@ -1558,6 +1559,9 @@ async function prepareAiStream(
     });
   }
 
+  // A native turn is one SDK request with many hidden model requests: the
+  // meter measures them (billing) and the loop's turn-wide grant bounds them.
+  const nativeMeter = createNativeRunMeter(modelConfig);
   const provider = ProviderFactoryClass.getProviderForModel(
     modelConfig,
     logger,
@@ -1565,21 +1569,8 @@ async function prepareAiStream(
     undefined,
     "chat-stream",
     timing,
-    // A native turn is one SDK request with many hidden model requests: the
-    // CLI's own budget flag caps it at what the wallet can pay.
-    modelConfig.apiProvider === ApiProvider.NATIVE_AGENT
-      ? upstreamBudgetUsd(creditBalance)
-      : null,
+    nativeMeter,
   );
-
-  // Register tool executors for Agent SDK provider (uses CoreTool execute functions)
-  if (
-    modelConfig.apiProvider === ApiProvider.CLAUDE_CODE &&
-    tools &&
-    "toolExecutors" in provider
-  ) {
-    provider.toolExecutors.registerTools(tools, logger);
-  }
 
   logger.debug("[AI Stream] Starting stream", {
     model: data.model,
@@ -1718,6 +1709,7 @@ async function prepareAiStream(
       toolsConfig,
       activeToolNames,
       provider,
+      nativeMeter,
       streamAbortController,
       cancelStreamControlSub: streamControlSub.cancel,
       effectiveCompactTrigger,

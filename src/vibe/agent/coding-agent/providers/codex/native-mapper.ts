@@ -8,7 +8,11 @@
 
 import { z } from "zod";
 
-import type { NativeEvent, NativeUsage } from "../../runtime/native-events";
+import type {
+  NativeEvent,
+  NativeTurnStatus,
+  NativeUsage,
+} from "../../runtime/native-events";
 import { type JsonObject, jsonObjectSchema, jsonSchema } from "./protocol";
 
 const itemSchema = z.object({
@@ -176,7 +180,7 @@ export class CodexNativeMapper {
   }
 
   /** The app-server went away before `turn/completed`. */
-  close(error: string): NativeEvent[] {
+  close(error: string, status: NativeTurnStatus = "failed"): NativeEvent[] {
     if (this.ended) {
       return [];
     }
@@ -184,9 +188,9 @@ export class CodexNativeMapper {
     return [
       {
         type: "turn-end",
-        status: "failed",
+        status,
         finalText: this.finalText || this.lastText,
-        error,
+        ...(status === "failed" ? { error } : {}),
       },
     ];
   }

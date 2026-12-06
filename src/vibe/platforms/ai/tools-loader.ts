@@ -347,7 +347,12 @@ export function createToolFromEndpoint(
 
       // Race tool execution against the abort signal so cancellation
       // kills even long-running tool calls immediately.
-      const abortSignal = context.toolExecutionContext.abortSignal;
+      const streamSignal = context.toolExecutionContext.abortSignal;
+      const callSignal = options?.abortSignal;
+      const abortSignal =
+        streamSignal && callSignal
+          ? AbortSignal.any([streamSignal, callSignal])
+          : (streamSignal ?? callSignal);
       const executeToolInline = async (): Promise<WidgetData> => {
         // Detach and wakeUp need task creation + backfill + resume-stream scheduling.
         // Route through RouteExecuteRepository which handles both modes.
@@ -487,6 +492,7 @@ export function createToolFromEndpoint(
         const perCalltoolExecutionContext = context.toolExecutionContext
           ? {
               ...context.toolExecutionContext,
+              abortSignal,
               waitingForRemoteResult: false as boolean | undefined,
               // Effective (possibly de-duplicated) id, not the raw SDK id -
               // nested lookups (local.ts, remote.ts, guards.ts) read this

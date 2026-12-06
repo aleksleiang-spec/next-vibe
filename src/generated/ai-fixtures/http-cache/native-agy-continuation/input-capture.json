@@ -1,0 +1,14 @@
+[
+  {
+    "operation": "session/new",
+    "session": "session-1",
+    "prompt": "Remember the codeword NEONFROST. Do not use any tools. Reply exactly AGY_READY.",
+    "history": []
+  },
+  {
+    "operation": "session/resume",
+    "session": "session-1",
+    "prompt": "Do not use any tools. Reply exactly with the codeword I gave you on the first turn.",
+    "history": []
+  }
+]
