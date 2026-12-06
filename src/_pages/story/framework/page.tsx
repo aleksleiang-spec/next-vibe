@@ -77,6 +77,7 @@ import {
 } from "@/api-keys/constants";
 import { GITHUB_REPO_URL } from "@/env/constants";
 import { configScopedTranslation } from "@/env/i18n";
+import { formatCreditUnitPrice } from "@/products/credit-money";
 
 import { CodeTabs } from "../../docs/api/_components/code-tabs";
 import {
@@ -1003,6 +1004,7 @@ export function TanstackPage({
                   <Span className="min-w-0">
                     {t(`pricing.facts.${key}`, {
                       maxKeys: API_KEY_MAX_ACTIVE,
+                      creditValue: formatCreditUnitPrice(locale),
                     })}
                   </Span>
                 </Div>

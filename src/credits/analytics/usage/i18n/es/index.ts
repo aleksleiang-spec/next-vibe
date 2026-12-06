@@ -141,7 +141,7 @@ export const translations: typeof enTranslations = {
       markup: "Beneficio bruto (coste conocido)",
       markupPct: "Margen",
       markupPctHint:
-        "Lo que queda tras el coste del proveedor, a valor de lista (0,01 $/crédito), no caja",
+        "Lo que queda tras el coste del proveedor, a valor de lista ({{creditValue}}/crédito), no caja",
       kindNote2:
         "Los créditos de paquete combinan compras, suscripciones y asignaciones de admin; el consumo no registra cuáles.",
       modelNotRecorded: "modelo sin registrar",
@@ -165,7 +165,7 @@ export const translations: typeof enTranslations = {
       activeSpenders: "Consumidores activos",
     },
     hint: {
-      spendUsd: "Valor de lista a $0.01 por crédito, no cobrado",
+      spendUsd: "Valor de lista a {{creditValue}} por crédito, no cobrado",
       guestShare: "Gastado por visitantes sin cuenta",
       freeShare: "Pagado con el cupo mensual gratis",
       upstreamCostUsd: "Registrado en {{coverage}} del gasto",

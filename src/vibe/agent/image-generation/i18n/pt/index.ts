@@ -211,32 +211,6 @@ export const translations: typeof enTranslations = {
       noSearchResults: 'Nenhum modelo encontrado para "{{query}}"',
       searchExtrasGroup: "Fora dos filtros atuais",
     },
-    tiers: {
-      intelligence: {
-        quick: "Rápido",
-        smart: "Inteligente",
-        brilliant: "Brilhante",
-        quickDesc: "Rápido e eficiente",
-        smartDesc: "Qualidade equilibrada",
-        brilliantDesc: "Raciocínio aprofundado",
-      },
-      price: {
-        cheap: "Econômico",
-        standard: "Padrão",
-        premium: "Premium",
-        cheapDesc: "0-3 créditos por mensagem",
-        standardDesc: "3-9 créditos por mensagem",
-        premiumDesc: "9+ créditos por mensagem",
-      },
-      content: {
-        mainstream: "Convencional",
-        open: "Aberto",
-        uncensored: "Sem censura",
-        mainstreamDesc: "Proteções padrão",
-        openDesc: "Menos restrições",
-        uncensoredDesc: "Sem restrições",
-      },
-    },
     sort: { intelligence: "Inteligência", price: "Preço", content: "Conteúdo" },
     ranges: {
       intelligenceRange: {

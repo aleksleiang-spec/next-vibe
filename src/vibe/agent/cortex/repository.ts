@@ -4,7 +4,7 @@ import "server-only";
  * Cortex Shared Repository
  * Path utilities and common operations for the virtual filesystem
  */
-import { and, eq, inArray, like, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
 import { db } from "next-vibe/database";
 
@@ -217,13 +217,22 @@ export function getPathValidationError(path: string): string | null {
     if (/[\u0000-\u001F\u007F]/.test(seg)) {
       return "control-character";
     }
-    // No SQL LIKE wildcards in path segments
-    if (/[%_]/.test(seg)) {
+    // Reject % in path segments (URL-encoding/wildcard ambiguity); _ is valid
+    // because Cortex LIKE prefix queries escape SQL LIKE wildcards.
+    if (seg.includes("%")) {
       return "sql-like-wildcard";
     }
   }
 
   return null;
+}
+
+/**
+ * Escape SQL LIKE wildcards (`\`, `%`, `_`) so paths match literally with
+ * `ESCAPE '\'`.
+ */
+export function escapeLikePattern(value: string): string {
+  return value.replaceAll(/([%_\\])/g, "\\$1");
 }
 
 export function isValidPath(path: string): boolean {
@@ -438,7 +447,9 @@ export async function listChildren(
       and(
         eq(cortexNodes.userId, userId),
         eq(cortexNodes.isDeleted, false),
-        dirPath === "/" ? sql`true` : like(cortexNodes.path, `${prefix}%`),
+        dirPath === "/"
+          ? sql`true`
+          : sql`${cortexNodes.path} LIKE ${`${escapeLikePattern(prefix)}%`} ESCAPE ${"\\"}`,
         // Filter to exact depth in SQL (count slashes = target depth)
         sql`(LENGTH(${cortexNodes.path}) - LENGTH(REPLACE(${cortexNodes.path}, '/', ''))) = ${targetDepth}`,
       ),

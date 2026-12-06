@@ -665,6 +665,7 @@ async function vectorSearch(opts: VectorSearchOpts): Promise<RelevantNode[]> {
     const { CortexNodeType } = await import("./enum");
     const { ChatMessageRole } = await import("../chat/enum");
     const { sql } = await import("drizzle-orm");
+    const { escapeLikePattern } = await import("./repository");
 
     // PGlite has no pgvector extension — migrations already downgrade the
     // `vector(1024)` column to plain `text` (see migrate/repository.ts), so
@@ -694,17 +695,23 @@ async function vectorSearch(opts: VectorSearchOpts): Promise<RelevantNode[]> {
     // Path filters as raw SQL fragments (fed into the single statement below).
     const pathFilter =
       pathPrefix !== undefined
-        ? sql`AND n.path LIKE ${`${pathPrefix}/%`}`
+        ? sql`AND n.path LIKE ${`${escapeLikePattern(pathPrefix)}/%`} ESCAPE ${"\\"}`
         : pathPrefixes && pathPrefixes.length > 0
           ? sql`AND (${sql.join(
-              pathPrefixes.map((p) => sql`n.path LIKE ${`${p}/%`}`),
+              pathPrefixes.map(
+                (p) =>
+                  sql`n.path LIKE ${`${escapeLikePattern(p)}/%`} ESCAPE ${"\\"}`,
+              ),
               sql` OR `,
             )})`
           : sql``;
     const excludeFilter =
       excludePrefixes.length > 0
         ? sql`AND ${sql.join(
-            excludePrefixes.map((p) => sql`n.path NOT LIKE ${`${p}/%`}`),
+            excludePrefixes.map(
+              (p) =>
+                sql`n.path NOT LIKE ${`${escapeLikePattern(p)}/%`} ESCAPE ${"\\"}`,
+            ),
             sql` AND `,
           )}`
         : sql``;
@@ -950,7 +957,8 @@ async function loadMemoryContext(
   const { db } = await import("next-vibe/database");
   const { cortexNodes } = await import("./db");
   const { CortexNodeType } = await import("./enum");
-  const { eq, and, like, sql } = await import("drizzle-orm");
+  const { eq, and, sql } = await import("drizzle-orm");
+  const { escapeLikePattern } = await import("./repository");
 
   const allFiles = await db
     .select({
@@ -965,7 +973,7 @@ async function loadMemoryContext(
       and(
         eq(cortexNodes.userId, userId),
         eq(cortexNodes.nodeType, CortexNodeType.FILE),
-        like(cortexNodes.path, `${memoriesPath}/%`),
+        sql`${cortexNodes.path} LIKE ${`${escapeLikePattern(memoriesPath)}/%`} ESCAPE ${"\\"}`,
       ),
     )
     .orderBy(sql`${cortexNodes.updatedAt} DESC`);

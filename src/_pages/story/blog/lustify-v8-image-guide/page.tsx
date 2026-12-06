@@ -6,7 +6,7 @@
  *
  * Price, tier and inputs come from the image model registry
  * (src/vibe/agent/image-generation/models.ts) with the billing rounding
- * (chargeForProviderCredits). The five pixel sizes mirror VENICE_SIZES in
+ * (chargeForRouteCredits). The five pixel sizes mirror VENICE_SIZES in
  * src/vibe/agent/image-generation/providers/venice.ts. Third-party facts
  * (base model, prompt limit, steps, versions) were checked on 2026-12-03
  * against the sources listed in SOURCES.
@@ -23,7 +23,7 @@ import {
 } from "next-vibe/agent/image-generation/models";
 import { CommercialUse } from "next-vibe/agent/models/commercial-use/enum";
 import {
-  chargeForProviderCredits,
+  chargeForRouteCredits,
   isModelOptionImageBased,
 } from "next-vibe/agent/models/models";
 import { ContentLevel } from "next-vibe/agent/skills/enum";
@@ -225,7 +225,7 @@ function buildRows(
       ) {
         return [];
       }
-      const credits = chargeForProviderCredits(option.creditCostPerImage);
+      const credits = chargeForRouteCredits(option, option.creditCostPerImage);
       if (credits <= 0) {
         return [];
       }

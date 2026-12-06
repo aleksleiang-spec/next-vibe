@@ -85,12 +85,13 @@ const ALTERNATIVES: readonly PlatformKey[] = [
 
 const FAQ_KEYS: readonly (
   | "best"
+  | "like"
   | "free"
   | "private"
   | "api"
   | "same"
   | "account"
-)[] = ["best", "free", "private", "api", "same", "account"];
+)[] = ["best", "like", "free", "private", "api", "same", "account"];
 
 export interface VeniceAlternativesPageData {
   locale: CountryLanguage;
@@ -180,7 +181,8 @@ export function TanstackPage({
 
       <ArticleBody>
         <Div className="flex flex-col gap-5">
-          <ArticleLead>{t("intro.lead")}</ArticleLead>
+          <ArticleLead>{t("intro.answer", stats)}</ArticleLead>
+          <ArticleP>{t("intro.lead")}</ArticleP>
           <ArticleP>{t("intro.p2", stats)}</ArticleP>
         </Div>
 

@@ -8,12 +8,12 @@ export const translations = {
   hub: {
     metaTitle: "Uncensored AI Media Studio: Image, Video, Voice & Music",
     metaDescription:
-      "Create AI images, video clips, music, speech and transcripts in one studio. Compare uncensored and mainstream models with pay-per-result credits, no lock-in.",
+      "Create AI images, video clips, music, sound effects, speech and transcripts in one studio. Compare uncensored and mainstream models with pay-per-result credits, no lock-in.",
     keywords:
       "AI media studio, uncensored AI image generator, AI video generator, AI music generator, text to speech, speech to text",
     title: "Media Studio",
     subtitle:
-      "Five tools. Every major model, uncensored ones included. Pay per result, keep everything you make.",
+      "{{count}} tools. Every major model, uncensored ones included. Pay per result, keep everything you make.",
     from: "From {{price}}",
     free: "Free",
     models: "{{count}} models",
@@ -21,7 +21,7 @@ export const translations = {
     open: "Open",
   },
   asyncProgress:
-    "Running. Video and music often take one to three minutes. Progress also shows in your history.",
+    "Running. Video, music and sound effects often take one to three minutes. Progress also shows in your history.",
   ooc: {
     title: "Not enough free credits",
     need: "This run needs {{amount}} credits.",
@@ -44,7 +44,9 @@ export const translations = {
   file: "Audio file",
   language: "Recording language",
   languageAuto: "Detect automatically",
+  needsImage: "Needs an input image",
   commercialUse: {
+    compare: "All models by license",
     title: "Commercial use by model",
     intro:
       "Each model's license decides what you may do with its output, for example in an ad or a client project. Check the status before you publish.",
@@ -65,6 +67,20 @@ export const translations = {
   submitImage: "Generate image",
   submitVideo: "Generate video",
   submitMusic: "Generate music",
+  submitSound: "Generate sound",
+  submitEdit: "Edit image",
+  submitUpscale: "Upscale image",
+  imageModes: {
+    label: "Image tools",
+    generate: "Create",
+    edit: "Edit",
+    upscale: "Upscale",
+  },
+  editSource: "Image to edit",
+  upscaleSource: "Image to upscale",
+  sourceHint:
+    "Paste a direct link to a PNG, JPEG or WebP file, or open a result in your history and tap Edit or Upscale.",
+  noEditModels: "No image editing model is available right now.",
   submitSpeech: "Generate speech",
   submitTranscribe: "Transcribe audio",
   meteredCost: "The final charge uses the provider’s reported usage.",
@@ -74,6 +90,7 @@ export const translations = {
     image: "{{amount}} credits / image",
     video: "{{amount}} credits / sec",
     music: "{{amount}} credits / track",
+    sound: "{{amount}} credits / sec",
     speech: "{{amount}} credits / 1,000 characters",
     transcribe: "{{amount}} credits / min",
     tokenImage: "≈ {{amount}} credits / image",
@@ -83,13 +100,13 @@ export const translations = {
       label: "Image",
       tab: "Image",
       pitch:
-        "Text to image, or edit a reference. Photoreal, anime, art, anything you describe.",
+        "Text to image, edit a photo or upscale it 4x. Photoreal, anime, art, anything you describe.",
       title: "Create an image",
       metaTitle: "Uncensored AI Image Generator | {{appName}}",
       metaDescription:
         "Generate images from text or edit photos with uncensored, open, and mainstream AI models side by side. Pay per image with free guest credits.",
       description:
-        "Generate images from text or edit a reference photo across uncensored, open, and mainstream models on one credit balance.",
+        "Generate images from text, edit a photo or upscale it across uncensored, open, and mainstream models on one credit balance.",
       keywords: "uncensored AI image generator, AI art, text to image",
     },
     video: {
@@ -116,6 +133,19 @@ export const translations = {
         "Generate a full track from a prompt: mood, genre, instruments and length. Several music models in one studio. Pay per result.",
       description: "Describe the mood, instruments and length of your track.",
       keywords: "AI music generator, text to music, AI song",
+    },
+    sound: {
+      label: "Sound",
+      tab: "Sound",
+      pitch:
+        "Footsteps, rain, explosions, UI clicks. Describe a sound, get a clip.",
+      title: "Make a sound effect",
+      metaTitle: "AI Sound Effect Generator | {{appName}}",
+      metaDescription:
+        "Describe a sound and get a clip back in seconds: foley, ambience, impacts, UI clicks. ElevenLabs and open models side by side. Pay per second of audio.",
+      description: "Describe the sound, pick a length, download the clip.",
+      keywords:
+        "AI sound effect generator, text to sound effect, SFX generator, foley",
     },
     speech: {
       label: "Speech",

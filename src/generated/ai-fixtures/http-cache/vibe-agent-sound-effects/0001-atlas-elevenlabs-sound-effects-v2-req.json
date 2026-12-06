@@ -1,0 +1,13 @@
+{
+  "url": "https://api.venice.ai/api/v1/audio/queue",
+  "method": "POST",
+  "headers": {
+    "Authorization": "[redacted]",
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "model": "elevenlabs-sound-effects-v2",
+    "prompt": "A single wooden door knock",
+    "duration_seconds": 2
+  }
+}

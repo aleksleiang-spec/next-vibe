@@ -6,7 +6,7 @@ export const translations: typeof enTranslations = {
     title: "Visites du site par les leads",
     titleShort: "Visites du site",
     description:
-      "Nombre d'événements de visite du site par intervalle de temps",
+      "Visiteurs humains uniques par intervalle, issus du journal des visites côté serveur. Même chiffre que les visiteurs du rapport d'acquisition.",
     fields: {
       resolution: { label: "Résolution", description: "Période de calcul" },
       range: { label: "Plage", description: "Plage temporelle à interroger" },

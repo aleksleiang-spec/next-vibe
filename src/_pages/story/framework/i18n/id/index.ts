@@ -117,7 +117,7 @@ export const translations: typeof enTranslations = {
     topup:
       "Butuh lebih? Pelanggan bisa isi ulang dengan paket kredit mulai {{packPrice}}. Kredit paket tidak pernah kedaluwarsa.",
     facts: {
-      credit: "1 kredit = 1 sen dolar AS",
+      credit: "1 kredit = {{creditValue}}",
       rate: "Tanpa batas rate tetap (ditagih per request)",
       keys: "Hingga {{maxKeys}} key per akun",
       preflight: "Kredit kurang: 402 sebelum apa pun dijalankan",

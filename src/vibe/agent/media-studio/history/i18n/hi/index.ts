@@ -9,12 +9,12 @@ export const translations: typeof enTranslations = {
     title: "आपके बनाए नतीजे",
     titleShort: "जनरेशन",
     description:
-      "स्टूडियो में, चैट में या API से आपके बनाए इमेज, वीडियो, म्यूज़िक, स्पीच और ट्रांसक्रिप्ट। सबसे नए पहले।",
+      "स्टूडियो में, चैट में या API से आपके बनाए इमेज, वीडियो, म्यूज़िक, साउंड इफ़ेक्ट, स्पीच और ट्रांसक्रिप्ट। सबसे नए पहले।",
     fields: {
       kind: {
         label: "टाइप",
         description:
-          "image, video, music, speech या transcribe। सब कुछ देखने के लिए खाली छोड़ें।",
+          "image, video, music, sound, speech या transcribe। सब कुछ देखने के लिए खाली छोड़ें।",
       },
       cursor: {
         label: "पेज कर्सर",
@@ -106,6 +106,7 @@ export const translations: typeof enTranslations = {
       image: "आपकी इमेज",
       video: "आपके वीडियो",
       music: "आपके ट्रैक",
+      sound: "आपके साउंड इफ़ेक्ट",
       speech: "आपके वॉइसओवर",
       transcribe: "आपके ट्रांसक्रिप्ट",
     },
@@ -121,6 +122,9 @@ export const translations: typeof enTranslations = {
     emptyHint: "आप जो भी बनाते हैं वह यहाँ आता है, डाउनलोड के लिए तैयार।",
     emptyKindHint: "आपका पहला नतीजा पूरा होते ही यहाँ दिखेगा।",
     runAgain: "दोबारा चलाएँ",
+    editImage: "यह इमेज एडिट करें",
+    upscaleImage: "यह इमेज अपस्केल करें",
+    upscaled: "{{title}} अपस्केल की गई",
     download: "डाउनलोड करें",
     copyPrompt: "प्रॉम्प्ट कॉपी करें",
     copied: "कॉपी हुआ",
@@ -147,6 +151,7 @@ export const translations: typeof enTranslations = {
       image: "इमेज",
       video: "वीडियो",
       music: "म्यूज़िक",
+      sound: "साउंड",
       speech: "स्पीच",
       transcribe: "ट्रांसक्रिप्ट",
     },

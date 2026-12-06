@@ -135,7 +135,7 @@ export const translations: typeof enTranslations = {
       markup: "सकल मुनाफ़ा (लागत वाला)",
       markupPct: "मार्जिन",
       markupPctHint:
-        "प्रोवाइडर लागत के बाद बचा, लिस्ट मूल्य ($0.01/क्रेडिट) पर, नकद नहीं",
+        "प्रोवाइडर लागत के बाद बचा, लिस्ट मूल्य ({{creditValue}}/क्रेडिट) पर, नकद नहीं",
       kindNote2:
         "पैक क्रेडिट में खरीद, सब्सक्रिप्शन और एडमिन ग्रांट शामिल हैं; इस्तेमाल यह दर्ज नहीं करता कि कौन सा।",
       modelNotRecorded: "मॉडल दर्ज नहीं",
@@ -159,7 +159,7 @@ export const translations: typeof enTranslations = {
       activeSpenders: "सक्रिय खर्च करने वाले",
     },
     hint: {
-      spendUsd: "लिस्ट मूल्य $0.01 प्रति क्रेडिट पर, मिला हुआ नकद नहीं",
+      spendUsd: "लिस्ट मूल्य {{creditValue}} प्रति क्रेडिट पर, मिला हुआ नकद नहीं",
       guestShare: "बिना अकाउंट वाले विज़िटर का खर्च",
       freeShare: "मासिक फ़्री कोटे से चुकाया गया",
       upstreamCostUsd: "खर्च के {{coverage}} पर दर्ज",

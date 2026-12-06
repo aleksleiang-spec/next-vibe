@@ -16,6 +16,7 @@ import {
   LineType,
 } from "@/chart-of-accounts/enum";
 
+import { FINANCE_CONFIG } from "../config";
 import { groupProviderCostUsd, PAID_FUNDING } from "../consumption";
 import { ConsumptionRepository } from "../consumption-repository";
 import { FLAT_RATE_PROVIDERS } from "../cost-providers";
@@ -176,5 +177,8 @@ export async function getMonthlyModelEstimates(
   const prices = await ConsumptionRepository.packPrices([...packIds], {
     exactUsdCheckoutOnly: true,
   });
-  return aggregateModelCosts(attributedGroups, prices).slice(0, 20);
+  return aggregateModelCosts(attributedGroups, prices).slice(
+    0,
+    FINANCE_CONFIG.supplierModelCostLimit,
+  );
 }

@@ -3,6 +3,7 @@ import "server-only";
 import { z } from "zod";
 
 import { extractHeaderRequestId } from "../../../shared/provider-job-id";
+import { wireToolValidationReceipts } from "../../repository/core/tool-validation-delivery";
 import type { TurnTiming } from "../../repository/core/turn-timing";
 
 const streamingRequest = z.looseObject({ stream: z.literal(true) });
@@ -27,16 +28,17 @@ export function waitForProviderStream(
       ) {
         return fetchImpl(input, init);
       }
-      let isStream: boolean;
+      let receipts: string[];
       try {
-        isStream = streamingRequest.safeParse(JSON.parse(init.body)).success;
+        const request = streamingRequest.safeParse(JSON.parse(init.body));
+        if (!request.success) {
+          return fetchImpl(input, init);
+        }
+        receipts = timing ? wireToolValidationReceipts(request.data) : [];
       } catch {
         return fetchImpl(input, init);
       }
-      if (!isStream) {
-        return fetchImpl(input, init);
-      }
-      const attempt = timing?.startAttempt();
+      const attempt = timing?.startAttempt(receipts);
       const response = fetchImpl(input, { ...init, timeout: false });
       if (!attempt) {
         return response;

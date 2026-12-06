@@ -223,6 +223,19 @@ export async function processNextQueuedMessage(
   rootFolderId: DefaultFolderId,
   subAgentDepth: number,
 ): Promise<boolean> {
+  // A queued message the user already replied under is no longer waiting:
+  // the conversation moved on below it. Starting a turn for it would answer
+  // an old message nobody just sent and branch the thread off it (prod
+  // 2026-12-06: two such ghost turns minutes after a stop). Release those
+  // first, then take the oldest message that is still truly queued.
+  await releaseQueuedMessages({
+    threadId,
+    logger,
+    user,
+    rootFolderId,
+    reason: "replied-under",
+  });
+
   // Find the oldest queued message in this thread
   const [queuedMessage] = await db
     .select(CHAT_MESSAGE_COLUMNS)
@@ -416,4 +429,97 @@ export async function processNextQueuedMessage(
   });
 
   return true;
+}
+
+/**
+ * Turn still-queued user messages of a thread into plain user messages, in
+ * place: the row, its text and its parent stay, only the queue flag goes.
+ *
+ * - "turn-ended": the turn they waited for was stopped (user stop, error,
+ *   loop guard). Without this they stayed queued and the NEXT turn that
+ *   ended naturally, minutes later and on whatever branch was live, started
+ *   an AI turn for each of them: answers to messages nobody had just sent,
+ *   and the stale row re-parented under the live tip with every reply the
+ *   user had written below it (prod 2026-12-06, thread 1ef47656). Released,
+ *   the message is part of the conversation the user's next send continues.
+ * - "replied-under": the user already wrote below a queued message, so the
+ *   conversation went on without it being answered on its own.
+ *
+ * The client cache deep-merges message rows, so the event carries an
+ * explicit `isQueued: false` to clear the flag.
+ */
+export async function releaseQueuedMessages(params: {
+  threadId: string;
+  logger: EndpointLogger;
+  user: JwtPayloadType;
+  rootFolderId: DefaultFolderId;
+  reason: "turn-ended" | "replied-under";
+}): Promise<number> {
+  const { threadId, logger, user, rootFolderId, reason } = params;
+  const now = new Date();
+  const released = await db
+    .update(chatMessages)
+    .set({
+      metadata: sql`(${chatMessages.metadata} - 'isQueued' - 'queuedSettings')`,
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(chatMessages.threadId, threadId),
+        eq(chatMessages.role, ChatMessageRole.USER),
+        sql`${chatMessages.metadata}->>'isQueued' = 'true'`,
+        reason === "replied-under"
+          ? sql`EXISTS (SELECT 1 FROM chat_messages reply WHERE reply.parent_id = ${chatMessages.id})`
+          : undefined,
+      ),
+    )
+    .returning({
+      id: chatMessages.id,
+      parentId: chatMessages.parentId,
+      content: chatMessages.content,
+      metadata: chatMessages.metadata,
+      createdAt: chatMessages.createdAt,
+    });
+  if (released.length === 0) {
+    return 0;
+  }
+
+  logger.info("[Queue] Released queued messages without starting a turn", {
+    threadId,
+    reason,
+    messageIds: released.map((row) => row.id),
+  });
+
+  // message-created also sets the thread's streaming state on the client:
+  // carry the real one (a remote wait keeps its stop button).
+  const [thread] = await db
+    .select({ streamingState: chatThreads.streamingState })
+    .from(chatThreads)
+    .where(eq(chatThreads.id, threadId))
+    .limit(1);
+  const streamingState = thread?.streamingState ?? ThreadStreamingState.IDLE;
+  const wsEmit = createMessagesEmitter(logger, user, {
+    threadId,
+    rootFolderId,
+  });
+  for (const row of released) {
+    wsEmit("message-created", {
+      responseData: {
+        streamingState,
+        messages: [
+          buildSseMessageRow({
+            id: row.id,
+            threadId,
+            role: ChatMessageRole.USER,
+            content: row.content,
+            parentId: row.parentId,
+            metadata: { ...row.metadata, isQueued: false },
+            createdAt: row.createdAt,
+            updatedAt: now,
+          }),
+        ],
+      },
+    });
+  }
+  return released.length;
 }

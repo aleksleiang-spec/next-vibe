@@ -16,6 +16,7 @@ import { DefaultFolderId } from "../../../../core/execution-context";
 import type { ChatMessage } from "../../../chat/db";
 import { ThreadStatus, ThreadStreamingState } from "../../../chat/enum";
 import folderContentsDefinition from "../../../chat/folder-contents/[rootFolderId]/definition";
+import { useChatStore } from "../../../chat/hooks/store";
 import { scopedTranslation as chatScopedTranslation } from "../../../chat/i18n";
 import messagesDefinition from "../../../chat/threads/[threadId]/messages/definition";
 import pathDefinitions from "../../../chat/threads/[threadId]/messages/path/definition";
@@ -28,6 +29,7 @@ import { getAudioQueue } from "./audio-queue";
 import { resolveSendParentId } from "./send-parent";
 import type { StartStreamFn } from "./shared";
 import { createAndSendUserMessage } from "./shared";
+import { selectIncognitoBranchHistory } from "./upload-limit";
 import type { StreamFailure } from "./use-ai-stream";
 
 export interface SendMessageParams {
@@ -110,6 +112,7 @@ export async function sendMessage(
   // send's credit refusal (rollback logging reads it).
   let failure: StreamFailure | undefined;
   let sendStage = "prepare-thread";
+  let createdThreadIdForNewThread: string | null = null;
   if (settings.ttsAutoplay) {
     getAudioQueue(logger).primeForGesture();
   }
@@ -183,14 +186,13 @@ export async function sendMessage(
       });
 
       // Server threads: never send messageHistory - server fetches from DB.
-      // Incognito: send full message history.
+      // Incognito: send only the active branch from the latest compaction onward
+      // (excluding local error bubbles and abandoned branches).
       messageHistory =
         currentRootFolderId === DefaultFolderId.INCOGNITO
-          ? threadMessages
+          ? selectIncognitoBranchHistory(threadMessages, parentMessageId)
           : null;
     }
-
-    let createdThreadIdForNewThread: string | null = null;
 
     // Ensure thread ID (create for new threads)
     if (!threadIdToUse) {
@@ -199,7 +201,11 @@ export async function sendMessage(
 
       // Pre-seed both caches with empty data so queries find existing cache
       // entries on mount and staleTime prevents an immediate refetch.
+      // Also mark the provisional thread pending-create until the server confirms
+      // it (WS event or POST 200), so tab-resume/WS-gap resyncs do not GET a
+      // non-existent thread and overwrite the optimistic cache with 404.
       if (currentRootFolderId !== DefaultFolderId.INCOGNITO) {
+        useChatStore.getState().markThreadPendingCreate(newThreadId);
         apiClient.updateEndpointData(
           messagesDefinition.GET,
           logger,
@@ -485,6 +491,11 @@ export async function sendMessage(
       if (preNavigationUrl && getCurrentUrl() === optimisticNavigationUrl) {
         silentReplaceState(preNavigationUrl);
       }
+      if (!onThreadCreated) {
+        useChatStore
+          .getState()
+          .clearThreadPendingCreate(createdThreadIdForNewThread);
+      }
       return {
         success: false,
         createdThreadId: createdThreadIdForNewThread,
@@ -492,11 +503,22 @@ export async function sendMessage(
       };
     }
 
+    if (streamStarted && createdThreadIdForNewThread) {
+      useChatStore
+        .getState()
+        .clearThreadPendingCreate(createdThreadIdForNewThread);
+    }
+
     return {
       success: streamStarted,
       createdThreadId: createdThreadIdForNewThread,
     };
   } catch (error) {
+    if (createdThreadIdForNewThread) {
+      useChatStore
+        .getState()
+        .clearThreadPendingCreate(createdThreadIdForNewThread);
+    }
     logger.error("Failed to send message", parseError(error), {
       sendStage,
       rootFolderId: currentRootFolderId,

@@ -452,6 +452,10 @@ export function TanstackPage({
               label={t("faq.noSignUpLink")}
             />
             <CardLink
+              href={`/${locale}/story/blog/uncensored-models-what-each-is-good-at`}
+              label={t("faq.modelsGuideLink")}
+            />
+            <CardLink
               href={`/${locale}/story/blog/abliterated-vs-uncensored-models`}
               label={t("faq.kindsLink")}
             />

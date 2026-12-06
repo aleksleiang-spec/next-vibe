@@ -8,6 +8,7 @@
  */
 
 import type { AgentEnvAvailability } from "next-vibe/agent/env-availability";
+import { allModelDefinitions } from "next-vibe/agent/models/all-models";
 import type {
   ModelChangelogContent,
   ModelChangelogEvent,
@@ -15,6 +16,7 @@ import type {
   ModelChangelogModelType,
   ModelChangelogPriceChange,
 } from "next-vibe/agent/models/model-changelog/types";
+import type { ModelRetirement } from "next-vibe/agent/models/models";
 import {
   ContentLevel,
   type ContentLevelValue,
@@ -40,6 +42,16 @@ export {
   MODEL_CHANGELOG_FEED_PATH,
   MODEL_CHANGELOG_PATH,
 } from "./model-changelog-paths";
+
+/** Recorded retirement reasons by model id, from the current catalog. */
+const RETIREMENTS: ReadonlyMap<string, ModelRetirement> = new Map(
+  allModelDefinitions.flatMap((def): [string, ModelRetirement][] => {
+    const id = def.providers[0]?.id;
+    return def.retirement === undefined || id === undefined
+      ? []
+      : [[id, def.retirement]];
+  }),
+);
 
 /** Entries a model page shows before linking to the full changelog. */
 export const MODEL_HISTORY_LIMIT = 8;
@@ -198,8 +210,16 @@ function toEntryView(
     case "added":
       summary = t("summary.added", { tier: tierName(content, locale) });
       break;
-    case "legacy":
-      summary = t("summary.legacy");
+    case "legacy": {
+      // The reason lives in today's catalog: the retirement is often verified
+      // after the commit that moved the model to legacy.
+      const retirement = RETIREMENTS.get(event.modelId);
+      summary =
+        retirement?.reason === "providerRetired"
+          ? t("summary.retiredProvider", {
+              date: formatChangelogDate(retirement.checkedOn, locale),
+            })
+          : t("summary.legacy");
       if (
         event.successorId !== undefined &&
         event.successorName !== undefined
@@ -211,6 +231,7 @@ function toEntryView(
         };
       }
       break;
+    }
     case "restored":
       summary = t("summary.restored");
       break;

@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Unzensierter KI-Bildgenerator: Preise | {{appName}}",
+    title: "Unzensierter KI-Bildgenerator: gratis testen, Preis je Bild",
     description:
-      "{{uncensoredCount}} unzensierte KI-Bildmodelle neben Flux, Seedream, GPT Image und Recraft: {{modelCount}} Modelle, echter Preis pro Bild, kein Weichzeichner.",
+      "{{uncensoredCount}} unzensierte Bildmodelle, auch für Fotobearbeitung. Nichts verpixelt, Preis pro Bild vorab sichtbar, Gratis-Credits zum Start. Alle {{modelCount}} im Vergleich.",
     category: "Modellvergleich",
     imageAlt: "{{appName}}: unzensierte KI-Bildgeneratoren im Vergleich",
     keywords:
@@ -14,13 +14,13 @@ export const translations: typeof enTranslations = {
     backToBlog: "Zurück zum Blog",
     category: "Modellvergleich",
     readTime: "8 Min. Lesezeit",
-    title: "Unzensierter KI-Bildgenerator: Live-Modelle und Preise",
+    title: "Unzensierter KI-Bildgenerator: nichts verpixelt, Live-Preise",
     subtitle:
       "{{modelCount}} Bildmodelle von {{labCount}} Anbietern auf einem Guthaben, {{uncensoredCount}} davon unzensiert. Was jedes kann, was ein Bild kostet und wo die Grenzen liegen.",
   },
   intro: {
     lead: "{{appName}} betreibt {{uncensoredCount}} unzensierte KI-Bildmodelle neben {{openCount}} offenen und {{mainstreamCount}} Mainstream-Modellen, ab {{uncensoredPrice}} pro unzensiertem Bild. Kein Weichzeichner. Teste sie im Browser mit {{guestCredits}} Gratis-Credits im Monat, ganz ohne Anmeldung, oder nutze dieselben Modelle über die /v1-Bild-API, mit jedem Plan ab {{subPrice}} im Monat. Im Chat laufen auf demselben Guthaben abliterierte Modelle und UncensoredLM, trainiert mit Büchern und Dokumenten, die im Mainstream-Internet verbannt sind.",
-    p2: "Weiter unten: welche Bildmodelle wirklich unzensiert sind, alle Live-Modelle im direkten Vergleich mit Filterstufe und echtem Preis pro Bild, die Empfehlung je Aufgabe und wie du ein Bild im Chat oder auf der Seite des Bildgenerators erzeugst oder bearbeitest.",
+    p2: "Welchen solltest du nehmen? Chroma für unzensierte Bilder in jedem Kunststil, Lustify für fotorealistische Körper, Qwen Edit Uncensored, um ein vorhandenes Foto zu ändern. Weiter unten: alle Live-Modelle im direkten Vergleich mit Filterstufe und echtem Preis pro Bild, die Empfehlung je Aufgabe und wie du ein Bild im Chat oder auf der Seite des Bildgenerators erzeugst oder bearbeitest.",
   },
   exists: {
     title: "Gibt es einen KI-Bildgenerator ohne Zensur?",
@@ -130,7 +130,7 @@ export const translations: typeof enTranslations = {
     title: "Was ein KI-Bild hier kostet",
     intro: "Credits pro Bild. Ein Guthaben für alle Modelle.",
     perImage:
-      "Jedes Modell hat einen Preis pro Bild: Anbieterpreis plus {{markup}} % Aufschlag, aufgerundet auf ein Zehntel Credit. 1 Credit = {{creditValue}}.",
+      "Jedes Modell hat einen Preis pro Bild: was der Anbieter uns berechnet, plus unser Aufschlag, aufgerundet auf ein Zehntel Credit. 1 Credit = {{creditValue}}.",
     range:
       "Aktuell am günstigsten: {{cheapestName}} für {{cheapestPrice}}. Günstigstes unzensiertes Modell: {{uncensoredName}} für {{uncensoredPrice}}. Am teuersten: {{priciestName}} für {{priciestPrice}}.",
     failed:
@@ -160,6 +160,10 @@ export const translations: typeof enTranslations = {
     exists: {
       q: "Gibt es einen KI-Bildgenerator ohne Einschränkungen?",
       a: "Ja. {{appName}} betreibt {{uncensoredCount}} unzensierte Bildmodelle auf unserer Live-Modellseite: Chroma und Lustify erzeugen Bilder aus Text, Qwen Edit Uncensored und FireRed bearbeiten deine eigenen Bilder. Du wählst die Filterstufe pro Bild; Mainstream-Modelle behalten ihre eigenen Filter. Eine einmalige 18+-Bestätigung schaltet die unzensierte Stufe frei.",
+    },
+    best: {
+      q: "Welches unzensierte Bildmodell ist das beste?",
+      a: "Kommt aufs Bild an. Chroma deckt die meisten Stile ab und kommt mit langen Prompts klar. Lustify ist für fotorealistische Körper gebaut. Zum Bearbeiten eigener Fotos Qwen Edit Uncensored, für präzise Änderungen FireRed. Am günstigsten ist gerade {{uncensoredName}} mit {{uncensoredPrice}} pro Bild.",
     },
     free: {
       q: "Gibt es einen kostenlosen KI-Bildgenerator ohne Zensur?",

@@ -148,7 +148,7 @@ export const translations: typeof enTranslations = {
         loading: "Wczytywanie limitów…",
         empty: {
           title: "Brak limitów",
-          hint: "Obowiązują wartości domyślne: 100 kredytów na uruchomienie, 1000 na dzień, 500 na cel.",
+          hint: "Obowiązują wartości domyślne: {{perTask}} kredytów na uruchomienie, {{perDay}} na dzień, {{perGoal}} na cel.",
           cta: "Ustaw pierwszy limit",
         },
         spentToday: "{{spent}} kredytów wydanych dziś",

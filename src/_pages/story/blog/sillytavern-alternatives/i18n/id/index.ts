@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Alternatif SillyTavern tanpa sensor, tanpa setup (2026)",
+    title: "Alternatif SillyTavern: Online, Tanpa Instal, Tanpa Sensor",
     description:
-      "SillyTavern butuh Node.js, backend API, tanpa aplikasi iPhone. Bandingkan alternatif tanpa sensor: {{appName}}, RisuAI, Agnaistic, KoboldCpp, Janitor AI.",
+      "Alternatif SillyTavern yang jalan online tanpa instalasi, plus frontend lokal lebih simpel: {{appName}}, RisuAI, KoboldCpp, dan Janitor AI dibandingkan.",
     category: "Perbandingan",
     imageAlt: "Perbandingan alternatif SillyTavern, hosted dan lokal",
     keywords:
@@ -14,11 +14,13 @@ export const translations: typeof enTranslations = {
     backToBlog: "Kembali ke blog",
     category: "Perbandingan",
     readTime: "9 menit baca",
-    title: "Alternatif SillyTavern tanpa repot setup",
+    title: "Alternatif SillyTavern: online dan tanpa instalasi",
     subtitle:
       "{{count}} alternatif plus {{appName}}, dari frontend open source lain hingga chat yang di-hosting. Dicek di halaman masing-masing pada {{date}}.",
   },
   intro: {
+    answer:
+      "Alternatif SillyTavern online yang paling mudah adalah chat hosted dengan model yang sudah tersedia: {{appName}} jalan di browser apa pun, termasuk iPhone, tanpa perlu menempel API key. Klon open source yang paling mirip adalah RisuAI, dan untuk model lokal dengan setup lebih ringan ada KoboldCpp atau LM Studio. Di bawah, semua {{count}} opsi dibandingkan.",
     lead: "SillyTavern adalah alat andalan roleplay AI. Gratis, open source, bisa dikonfigurasi tanpa habis. Tapi ia juga butuh Node.js, backend model, file konfigurasi dan, di ponsel, Termux.",
     p2: "Sebagian orang menyukainya. Yang lain hanya ingin menulis. Berikut alternatifnya, dari klon open source dengan kartu yang sama hingga aplikasi hosted tanpa instalasi, dicek pada {{date}}.",
   },
@@ -60,7 +62,7 @@ export const translations: typeof enTranslations = {
     title: "Semuanya dalam satu tabel",
   },
   us: {
-    title: "{{appName}}: tanpa instalasi, model sudah termasuk",
+    title: "{{appName}}: alternatif SillyTavern online, model sudah termasuk",
     intro:
       "Buka browser di perangkat apa pun, termasuk iPhone. {{modelCount}} model sudah tersambung, jadi tidak ada API key yang perlu ditempel.",
     models:
@@ -76,7 +78,7 @@ export const translations: typeof enTranslations = {
     skillLink: "Mulai skill roleplay",
   },
   list: {
-    title: "Alternatif yang terdokumentasi, satu per satu",
+    title: "Alternatif SillyTavern yang terdokumentasi, satu per satu",
     intro:
       "Platform dengan profil lengkap di data perbandingan kami, dicek di halaman masing-masing. Frontend open source ada di tabel di atas.",
     heading: "{{number}}. {{name}}: {{kind}}",
@@ -100,6 +102,10 @@ export const translations: typeof enTranslations = {
   },
   faq: {
     title: "FAQ",
+    easy: {
+      q: "Apa alternatif SillyTavern yang paling mudah?",
+      a: "Chat hosted. {{appName}} tidak perlu instalasi, API key, atau akun untuk mulai: buka browser lalu jalankan skill Roleplay. Kalau Anda mau model lokal, LM Studio cukup satu aplikasi desktop dan KoboldCpp cuma satu file, jauh lebih ringan daripada SillyTavern plus backend.",
+    },
     best: {
       q: "Apa alternatif SillyTavern terbaik?",
       a: "Klon paling mirip: RisuAI, open source dengan lorebook, chat grup dan versi web. Lokal dan sederhana: KoboldCpp atau LM Studio. Perpustakaan karakter hosted: Janitor AI atau Chub. Tanpa instalasi dengan model sudah termasuk: {{appName}}.",
@@ -117,7 +123,7 @@ export const translations: typeof enTranslations = {
       a: "Tidak sepenuhnya. Model lokal menyimpan semuanya di mesin Anda. Model hosted selalu melihat prompt yang dijawabnya. Mode incognito {{appName}} menyimpan riwayat di browser Anda, bukan di server.",
     },
     move: {
-      q: "Bisakah SillyTavern dipakai di iPhone?",
+      q: "Apakah ada SillyTavern untuk iPhone?",
       a: "Tidak secara langsung. Anda meng-host-nya di PC atau server lalu membukanya di Safari, yang berarti harus menyiapkan akses jarak jauh. Aplikasi web seperti {{appName}} atau Janitor AI jalan di iPhone tanpa langkah itu.",
     },
   },

@@ -188,6 +188,8 @@ export const translations: typeof enTranslations = {
     },
     guideLink: "Ratgeber zu allen unzensierten Modellen",
     chatgptLink: "Eine unzensierte ChatGPT-Alternative",
+    sillyTavernLink:
+      "Einfache Alternativen zu SillyTavern, online ohne Installation",
   },
   partners: {
     body: "Du betreibst eine Rollenspiel-Community, einen Discord oder einen Kanal über KI-Figuren? Das Partnerprogramm von {{appName}} zahlt dir einen wiederkehrenden Anteil an jeder vermittelten Zahlung.",

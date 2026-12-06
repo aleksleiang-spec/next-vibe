@@ -5,7 +5,8 @@ export const translations: typeof enTranslations = {
   post: {
     title: "Visitas de leads ao site",
     titleShort: "Visitas ao site",
-    description: "Número de visitas ao site registradas em cada intervalo",
+    description:
+      "Visitantes humanos únicos por intervalo, a partir do registro de visitas do servidor. O mesmo número de visitantes do relatório de aquisição.",
     fields: {
       resolution: { label: "Resolução", description: "Intervalo de cálculo" },
       range: { label: "Período", description: "Período da consulta" },

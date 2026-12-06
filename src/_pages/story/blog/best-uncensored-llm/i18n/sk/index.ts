@@ -122,7 +122,8 @@ export const translations: typeof enTranslations = {
     abliterated:
       "Abliterované a doladené verzie vznikajú menšou úpravou bežného alebo otvoreného modelu. Úprava potláča odmietanie otázok. Pôvodný tréning a spôsob nazerania na svet zostávajú.",
     own: "{{ownModel}} trénovali na knihách a dokumentoch zakázaných v hlavnom prúde internetu, preto ponúka aj politické názory mimo neho.",
-    explainerLink: "Čo je abliterácia a ako sa líši od iných metód",
+    explainerLink:
+      "Abliterovaný LLM vysvetlený: abliterácia verzus doladenie bez cenzúry",
     tourLink: "Modely bez cenzúry jeden po druhom",
   },
   local: {
@@ -174,7 +175,7 @@ export const translations: typeof enTranslations = {
       a: "Áno. Každý textový model z tohto výberu funguje cez koncové body kompatibilné s OpenAI a Anthropic. Kľúče API sa sprístupnia po ľubovoľnom nákupe.",
     },
     writerLink: "Najlepšia AI bez cenzúry na písanie prózy",
-    directoryLink: "Všetky abliterované modely dostupné online",
+    directoryLink: "Abliterovaný AI čet zadarmo, online",
     platformsLink: "Porovnanie platforiem AI bez cenzúry",
   },
   cta: {

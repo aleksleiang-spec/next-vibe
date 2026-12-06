@@ -6,7 +6,7 @@ export const translations: typeof enTranslations = {
     title: "Comissões de indicação (USD)",
     titleShort: "Comissões",
     description:
-      "Comissões de indicação acumuladas por intervalo em USD (1 crédito acumulado = $0.01), todos os níveis, excluindo as canceladas",
+      "Comissões de indicação acumuladas por intervalo em USD pelo valor de tabela do crédito, todos os níveis, excluindo as canceladas",
     fields: {
       resolution: { label: "Resolução", description: "Período de cálculo" },
       range: {

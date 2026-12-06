@@ -4,6 +4,7 @@ import { ErrorResponseTypes } from "../../core/route/response.schema";
 import {
   callApiReportsFailure,
   isContentBlockedWebVitalsResponse,
+  isHiddenTelemetryUnloadedWithoutReturn,
   serverLoggedPublicRefusal,
 } from "./call-api-report-policy";
 
@@ -124,6 +125,47 @@ describe("client failure report policy", () => {
       isContentBlockedWebVitalsResponse({
         ...blocked,
         endpointPath: "vibe/agent/ai-stream/stream",
+      }),
+    ).toBe(false);
+  });
+
+  it("counts hidden keepalive telemetry unloaded without returning visible, keeping offline/visible/non-telemetry as errors", () => {
+    const base = {
+      isTelemetryBeacon: true,
+      isKeepaliveFetchLoss: true,
+      onlineAtFailure: true,
+      pageUnloaded: true,
+      sawVisibleBeforeUnload: false,
+    };
+    expect(isHiddenTelemetryUnloadedWithoutReturn(base)).toBe(true);
+    expect(
+      isHiddenTelemetryUnloadedWithoutReturn({
+        ...base,
+        isTelemetryBeacon: false,
+      }),
+    ).toBe(false);
+    expect(
+      isHiddenTelemetryUnloadedWithoutReturn({
+        ...base,
+        isKeepaliveFetchLoss: false,
+      }),
+    ).toBe(false);
+    expect(
+      isHiddenTelemetryUnloadedWithoutReturn({
+        ...base,
+        onlineAtFailure: false,
+      }),
+    ).toBe(false);
+    expect(
+      isHiddenTelemetryUnloadedWithoutReturn({
+        ...base,
+        pageUnloaded: false,
+      }),
+    ).toBe(false);
+    expect(
+      isHiddenTelemetryUnloadedWithoutReturn({
+        ...base,
+        sawVisibleBeforeUnload: true,
       }),
     ).toBe(false);
   });

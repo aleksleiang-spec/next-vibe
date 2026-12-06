@@ -17,13 +17,12 @@ import { db } from "next-vibe/database";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
-import { ApiProvider } from "../../models/models";
 import { cortexNodes } from "../db";
 import type { CortexCreditFeatureValue } from "../enum";
 import { CORTEX_CREDIT_FEATURE, CortexCreditFeature } from "../enum";
 import {
   computeEmbeddingHash,
-  EMBEDDING_MODEL,
+  embeddingAttribution,
   embeddingCreditsForCost,
   type EmbeddingResult,
   embeddingUpstreamCost,
@@ -164,7 +163,7 @@ export async function deductEmbeddingCredits(
   options: EmbedOptions,
   result: Pick<
     EmbeddingResult,
-    "costUsd" | "reportedCostUsd" | "fallbackCostUsd"
+    "costUsd" | "reportedCostUsd" | "fallbackCostUsd" | "providerJobIds"
   >,
 ): Promise<void> {
   try {
@@ -182,10 +181,7 @@ export async function deductEmbeddingCredits(
       options.logger!,
       tCredits,
       options.locale!,
-      {
-        modelId: EMBEDDING_MODEL,
-        apiProvider: ApiProvider.OPENROUTER,
-      },
+      embeddingAttribution(result),
       embeddingUpstreamCost(result),
     );
   } catch (error) {

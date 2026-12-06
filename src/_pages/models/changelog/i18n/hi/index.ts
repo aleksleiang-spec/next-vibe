@@ -29,7 +29,7 @@ export const translations: typeof enTranslations = {
     since: "ट्रैकिंग कब से",
   },
   badge: {
-    replaces: "उत्तराधिकारी",
+    replaces: "चैट संभालता है",
     added: "नया",
     legacy: "पुराना",
     restored: "वापस",
@@ -48,8 +48,10 @@ export const translations: typeof enTranslations = {
   summary: {
     added: "{{tier}} टियर में नया मॉडल।",
     legacy: "पुराना किया गया। मॉडल पिकर से छिपा दिया गया।",
-    replacedBy: "इसकी जगह",
-    replaces: "इसकी जगह ली",
+    retiredProvider:
+      "बंद: प्रोवाइडर अब इसे उपलब्ध नहीं कराता ({{date}} को जांचा गया)। मॉडल पिकर में छिपा है।",
+    replacedBy: "इसे इस्तेमाल करने वाली चैट अब इसके साथ चलती हैं:",
+    replaces: "अब इन चैट को आगे चलाता है:",
     restored: "एक्टिव कैटलॉग में वापस।",
     tier: "{{from}} टियर से {{to}} में गया।",
     removed: "अब उपलब्ध नहीं।",

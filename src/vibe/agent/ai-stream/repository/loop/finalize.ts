@@ -21,10 +21,7 @@ import {
   ApiProvider,
   creditsWithoutPlatformMarkup,
 } from "../../../models/models";
-import {
-  extractLanguageModelRequestId,
-  mergeProviderJobIds,
-} from "../../../shared/provider-job-id";
+import { mergeProviderJobIds } from "../../../shared/provider-job-id";
 import { StreamErrorType } from "../core/constants";
 import { clearStreamingState } from "../core/stream";
 import {
@@ -33,6 +30,10 @@ import {
 } from "../errors/provider-error-key";
 import { endLoopNeedsAnswerStep } from "./helpers";
 import { summarizePromptImages } from "./prompt-size";
+import {
+  inFlightGenerationId,
+  recordBilledProviderRequestIds,
+} from "./provider-request-ids";
 import type { StreamLoopState } from "./state";
 import {
   producedImageFile,
@@ -229,6 +230,12 @@ export async function runAbortHandler(
   state: StreamLoopState,
   error: Error,
 ): Promise<{ wasHandled: boolean }> {
+  // The cut request's generation id from its response headers: known even
+  // when no chunk arrived, and it names a guard resend, not the attempt it
+  // replaced (a cut-off step is priced from that generation's stats).
+  state.p.ctx.activeProviderRequestId =
+    inFlightGenerationId(state.p.provider, state.p.ctx.stepPricingStartedAt) ??
+    state.p.ctx.activeProviderRequestId;
   const completedCharge = await billCompletedSteps(state);
   const { AbortErrorHandler } = await import("../errors/errors");
   return AbortErrorHandler.handleAbortError({
@@ -269,13 +276,12 @@ export async function complete(
       completion ? completion.response : streamResult.response,
       completion ? completion.finishReason : streamResult.finishReason,
     ]);
-  const aggregateProviderJobId = extractLanguageModelRequestId(responseMeta);
-  if (
-    aggregateProviderJobId &&
-    !state.p.ctx.providerJobIds.includes(aggregateProviderJobId)
-  ) {
-    state.p.ctx.providerJobIds.push(aggregateProviderJobId);
-  }
+  const aggregateProviderJobId = recordBilledProviderRequestIds(
+    state.p.provider,
+    responseMeta,
+    state.p.ctx.providerJobIds,
+    true,
+  );
 
   // For reasoning tokens we still read from the SDK's aggregate (output-only, not re-sent).
   const reasoningTokens = usageData.outputTokenDetails?.reasoningTokens ?? 0;

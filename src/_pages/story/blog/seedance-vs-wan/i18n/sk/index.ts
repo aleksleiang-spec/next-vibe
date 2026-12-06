@@ -161,6 +161,8 @@ export const translations: typeof enTranslations = {
       a: "Naše stránky modelov označujú komerčné použitie všetkých troch ako nejasné, pretože podmienky nie sú potvrdené alebo ich obmedzuje hostiteľ. Pred predajom diel z nich si prečítajte podmienky poskytovateľov.",
     },
     wanLink: "Sprievodca Wan 3.0: od storyboardu k videu",
+    imageLink:
+      "Generátor obrázkov AI bez cenzúry: všetky modely a cena za obrázok",
     allLink: "Všetky videomodely v porovnaní, s cenami",
     faqLink: "Časté otázky o necenzurovanej AI: jasné odpovede",
   },

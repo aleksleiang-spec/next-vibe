@@ -223,6 +223,7 @@ export function useEndpoint<
     read?.cacheKey,
     user,
     locale,
+    readQueryEnabled !== false,
   );
 
   // Use the appropriate operation based on endpoint type

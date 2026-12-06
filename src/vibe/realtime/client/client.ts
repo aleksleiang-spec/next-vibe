@@ -200,6 +200,12 @@ const BACKGROUND_PARK_CLOSE_REASON = "background-park";
  */
 const HIDDEN_NETWORK_BLOCK_HANDSHAKE_MS = 250;
 const HIDDEN_NETWORK_BLOCK_CONSECUTIVE_FAILURES = 2;
+/**
+ * Background tab timer throttling (e.g. Android Chrome clamping hidden timers
+ * to >=1 Hz while suspending background sockets) causes hidden 4003 handshake
+ * timeouts to overrun their scheduled reconnect/handshake deadlines by >=500ms.
+ */
+const HIDDEN_TIMER_THROTTLE_OVERRUN_MS = 500;
 
 declare global {
   /** Page Lifecycle API (Chromium): fired when a page is frozen / runs again. */
@@ -336,6 +342,7 @@ interface DropInfo {
   backgroundRetrySuspendedMs: number;
   backgroundNetworkBlocked: boolean;
   foregroundWakeRecoveryGranted: boolean;
+  sawOfflineDuringDrop: boolean;
   socketErrorPhase: "handshake" | "connected" | null;
   lastValidFrame:
     | "event"
@@ -490,13 +497,22 @@ function dropWallStartedAt(drop: DropInfo): number {
 }
 
 function isHiddenNetworkBlockedRetry(retry: FailedRetry): boolean {
-  return (
-    !retry.visibleAtStart &&
+  if (retry.visibleAtStart) {
+    return false;
+  }
+  const rapidLocalAbort =
     !retry.timedOut &&
     retry.closeCode === WS_ABNORMAL_CLOSE_CODE &&
     retry.socketErrorPhase === "handshake" &&
-    retry.durationMs < HIDDEN_NETWORK_BLOCK_HANDSHAKE_MS
-  );
+    retry.durationMs < HIDDEN_NETWORK_BLOCK_HANDSHAKE_MS;
+  const throttledBackgroundTimeout =
+    retry.timedOut &&
+    retry.closeCode === 4003 &&
+    retry.closeSource === "handshake-deadline" &&
+    (maxReconnectTimerOverrunMs >= HIDDEN_TIMER_THROTTLE_OVERRUN_MS ||
+      retry.durationMs >=
+        FIRST_WAKE_HANDSHAKE_MS + HIDDEN_TIMER_THROTTLE_OVERRUN_MS);
+  return rapidLocalAbort || throttledBackgroundTimeout;
 }
 
 function isBackgroundNetworkBlocked(): boolean {
@@ -518,6 +534,11 @@ function hasOnlyHiddenFailedRetries(): boolean {
 
 function usesVisibleDropClock(): boolean {
   const drop = pendingDrop;
+  if (drop !== null && (!drop.online || drop.sawOfflineDuringDrop)) {
+    // Offline time cannot recover the socket; count only visible+online time
+    // so returning online grants the full recovery budget (prod 1-C1bOyhFP3vY6Wb).
+    return true;
+  }
   if (drop?.hiddenAtClose && drop.firstBackgroundRetryAt === null) {
     // Background timers may never run before the user returns. The first
     // foreground upgrade still needs its budget when that happens.
@@ -1431,6 +1452,7 @@ function connect(logger: EndpointLogger): void {
         backgroundRetrySuspendedMs: 0,
         backgroundNetworkBlocked: false,
         foregroundWakeRecoveryGranted: false,
+        sawOfflineDuringDrop: !onlineAtClose,
         channelCount: channels.size,
         connectedForMs:
           socketOpenedAt === null ? null : closedAt - socketOpenedAt,
@@ -1978,6 +2000,9 @@ if (typeof document !== "undefined") {
   addWindowListener("offline", () => {
     awayEvidence = "offline";
     lastNetworkChangeAt = Date.now();
+    if (pendingDrop !== null) {
+      pendingDrop.sawOfflineDuringDrop = true;
+    }
     updateDropVisibility();
     refreshHandshakeDeadline();
   });

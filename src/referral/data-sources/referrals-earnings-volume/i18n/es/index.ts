@@ -6,7 +6,7 @@ export const translations: typeof enTranslations = {
     title: "Comisiones de referidos (USD)",
     titleShort: "Comisiones",
     description:
-      "Comisiones de referidos generadas por intervalo en USD (1 crédito = 0,01 $), todos los niveles, sin las canceladas",
+      "Comisiones de referidos generadas por intervalo en USD a valor de lista del crédito, todos los niveles, sin las canceladas",
     fields: {
       resolution: { label: "Resolución", description: "Plazo de cálculo" },
       range: {

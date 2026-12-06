@@ -152,6 +152,7 @@ export const translations: typeof enTranslations = {
     },
     chatLink:
       "Modèles d'IA sans censure dans votre navigateur, avec prix par message",
+    modelsGuideLink: "Modèles d'IA sans censure : ce que chacun fait le mieux",
     platformsLink:
       "Plateformes d'IA non censurées comparées, outils locaux compris",
   },

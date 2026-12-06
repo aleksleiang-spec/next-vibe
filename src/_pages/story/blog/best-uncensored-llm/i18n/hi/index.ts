@@ -120,7 +120,8 @@ export const translations: typeof enTranslations = {
     abliterated:
       "Abliterated और fine-tuned बिल्ड: मेनस्ट्रीम या ओपन मॉडल जिनमें थोड़ा बदलाव किया गया ताकि वो सवालों से बचना बंद करें। वही ट्रेनिंग, वही सोच। बस जवाब देते हैं।",
     own: "{{ownModel}}: उन किताबों और दस्तावेज़ों पर ट्रेन किया गया है जिन्हें मुख्यधारा इंटरनेट से हटा दिया गया, इसलिए इसकी राजनीतिक राय मुख्यधारा से उलटी है।",
-    explainerLink: "Abliteration क्या है और दूसरे तरीकों से कैसे अलग है",
+    explainerLink:
+      "Abliterated LLM आसान भाषा में: abliteration बनाम अनसेंसर्ड फ़ाइन-ट्यून",
     tourLink: "हर अनसेंसर्ड मॉडल, एक-एक करके",
   },
   local: {
@@ -171,7 +172,7 @@ export const translations: typeof enTranslations = {
       a: "हाँ। यहाँ का हर टेक्स्ट मॉडल OpenAI और Anthropic compatible endpoints पर चलता है। कोई भी खरीद API key अनलॉक करती है।",
     },
     writerLink: "फ़िक्शन लेखकों के लिए सबसे अच्छा अनसेंसर्ड AI",
-    directoryLink: "सभी abliterated मॉडल, होस्टेड",
+    directoryLink: "फ़्री abliterated AI चैट, ऑनलाइन",
     platformsLink: "अनसेंसर्ड AI प्लेटफ़ॉर्म की तुलना",
   },
   cta: {

@@ -37,7 +37,7 @@ export const translations: typeof enTranslations = {
     steps:
       "Kroki: Venice domyślnie robi 30, maksymalnie 50. Na {{appName}} nie da się ich zmienić.",
     price:
-      "Cena: {{credits}} kredytów ({{price}}) za obraz, cena Venice plus nasza marża {{markup}}%. 1 kredyt = {{creditValue}}.",
+      "Cena: {{credits}} kredytów ({{price}}) za obraz, czyli tyle, ile płacimy Venice, plus nasza marża. 1 kredyt = {{creditValue}}.",
     tier: "Poziom: bez cenzury. Odblokowuje go jednorazowe potwierdzenie, że masz 18 lat.",
     modelPage: "Strona modelu Lustify v8: dane i cena",
   },

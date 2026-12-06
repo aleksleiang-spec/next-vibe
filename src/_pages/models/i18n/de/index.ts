@@ -40,6 +40,8 @@ export const translations: typeof enTranslations = {
         "Unzensierter KI-Chat mit {{model}} im Browser, ohne Installation, oder per API: ~{{credits}} Credits ({{money}}) pro Nachricht, {{context}} Kontext. {{hook}}",
       descriptionLegacy:
         "Nutze {{successor}} (Nachfolger von {{lab}} {{model}}) online auf {{appName}}: {{context}} Kontext, ~{{credits}} Credits/Nachricht und unzensierte KI-Modelle.",
+      descriptionLegacyNamed:
+        "Nutze {{successor}} (Nachfolger von {{model}}) online auf {{appName}}: {{context}} Kontext, ~{{credits}} Credits/Nachricht und unzensierte KI-Modelle.",
       descriptionLegacyNoSuccessor:
         "{{model}} von {{lab}} ist veraltet. {{context}} Kontext, ~{{credits}} Credits pro Nachricht. Daten, Preis und aktuelle Alternativen.",
       titleUncensoredNamed:

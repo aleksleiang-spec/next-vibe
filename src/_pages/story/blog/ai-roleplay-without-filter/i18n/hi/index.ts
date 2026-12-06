@@ -187,6 +187,7 @@ export const translations: typeof enTranslations = {
     },
     guideLink: "हर अनसेंसर्ड मॉडल की गाइड पढ़ें",
     chatgptLink: "अनसेंसर्ड ChatGPT विकल्प",
+    sillyTavernLink: "SillyTavern के ऑनलाइन विकल्प, बिना इंस्टॉल",
   },
   partners: {
     body: "रोलप्ले कम्युनिटी, Discord या AI किरदारों पर चैनल चलाते हैं? {{appName}} का पार्टनर प्रोग्राम आपके रेफ़र किए हर पेमेंट का एक हिस्सा हर बार देता है।",

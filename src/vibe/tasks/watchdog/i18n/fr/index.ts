@@ -150,7 +150,7 @@ export const translations: typeof enTranslations = {
         loading: "Chargement des plafonds…",
         empty: {
           title: "Aucun plafond défini",
-          hint: "Valeurs par défaut : 100 crédits par exécution, 1 000 par jour, 500 par objectif.",
+          hint: "Valeurs par défaut : {{perTask}} crédits par exécution, {{perDay}} par jour, {{perGoal}} par objectif.",
           cta: "Définir le premier plafond",
         },
         spentToday: "{{spent}} crédits dépensés aujourd'hui",

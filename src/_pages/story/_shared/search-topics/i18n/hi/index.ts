@@ -129,5 +129,41 @@ export const translations: typeof enTranslations = {
         "Anthropic का फ़्रंटियर रीज़निंग मॉडल, जो गहरे विश्लेषण और लंबी अवधि की प्लानिंग के लिए बना है। {{appName}} पर यह Fable 5.1 की जगह ले चुका है: Fable 5.1 या Fable 5 चुनने वाली चैट और API कॉल अब 5.2 पर चलती हैं। यह टेक्स्ट और इमेज पढ़ता है, टूल कॉल करता है और 1M टोकन का कॉन्टेक्स्ट संभालता है। इसकी API ID claude-fable-5.2 है। इसमें Anthropic के फ़िल्टर लागू रहते हैं; खुलकर जवाब चाहिए तो कोई अनसेंसर्ड मॉडल चुनें।",
       link: "Claude Fable 5.2: स्पेसिफ़िकेशन और कीमत",
     },
+    deepseekR1: {
+      title: "DeepSeek R1: स्पेक्स, इसकी जगह कौन और ऑनलाइन चैट",
+      description:
+        "DeepSeek R1 जनवरी 2025 का ओपन-वेट रीज़निंग मॉडल है। स्पेक्स देखें, जानें कि {{appName}} पर आज R1 की रिक्वेस्ट कौन-सा मॉडल चलाता है और V4 Pro कब चुनें।",
+      heading: "DeepSeek R1 क्या है, और इसकी जगह क्या आया?",
+      answer:
+        "DeepSeek का जनवरी 2025 का ओपन-वेट रीज़निंग मॉडल: 671B पैरामीटर, 164K टोकन का कॉन्टेक्स्ट, सिर्फ़ टेक्स्ट। {{appName}} पर यह लेगेसी मॉडल है: R1 वाली चैट और API कॉल अब DeepSeek V4.1 Flash पर चलती हैं, जो रोज़ के काम के लिए सस्ता विकल्प है। लंबी रीज़निंग के लिए 1M टोकन कॉन्टेक्स्ट वाला DeepSeek V4 Pro चुनें। बिना इनकार वाले जवाबों के लिए DeepSeek V4.1 Flash Uncensored चुनें।",
+      link: "DeepSeek R1: स्पेक्स और उसकी जगह आया मॉडल",
+    },
+    deepseekV4Pro: {
+      title: "DeepSeek V4 Pro ऑनलाइन: 1M कॉन्टेक्स्ट, deepseek-v4-pro",
+      description:
+        "DeepSeek V4 Pro से ऑनलाइन चैट करें या API में deepseek-v4-pro से बुलाएँ: 1.6T पैरामीटर वाला MoE, 1M कॉन्टेक्स्ट, टूल कॉल। DeepSeek का मौजूदा Pro मॉडल।",
+      heading: "क्या DeepSeek V4.1 Pro या अनसेंसर्ड V4 Pro मौजूद है?",
+      answer:
+        "दोनों नहीं। V4 Pro ही DeepSeek का मौजूदा Pro मॉडल है: 1.6T पैरामीटर वाला mixture-of-experts, MIT लाइसेंस, 1M टोकन कॉन्टेक्स्ट, टूल कॉल, सिर्फ़ टेक्स्ट। यह हमारे ओपन टियर में है: हम कोई फ़िल्टर नहीं जोड़ते, पर DeepSeek की ट्रेनिंग कुछ जवाबों पर अब भी असर डालती है। V4 Pro का कोई अनसेंसर्ड वर्शन नहीं है; बिना इनकार वाले जवाबों के लिए DeepSeek V4.1 Flash Uncensored चुनें।",
+      link: "DeepSeek V4 Pro: 1M कॉन्टेक्स्ट और API",
+    },
+    deepseekFlashUncensored: {
+      title: "DeepSeek V4.1 Flash Uncensored: एब्लिटरेटेड, ऑनलाइन",
+      description:
+        "DeepSeek V4.1 Flash Uncensored से ऑनलाइन चैट करें: एब्लिटरेटेड DeepSeek, 1M कॉन्टेक्स्ट, इमेज इनपुट और API ID venice-deepseek-v4.1-flash-uncensored।",
+      heading: "DeepSeek V4.1 Flash Uncensored क्या है?",
+      answer:
+        "Venice.ai का DeepSeek V4.1 Flash का एब्लिटरेटेड वर्शन: मेनस्ट्रीम मॉडल में हल्का बदलाव, ताकि वह सवाल टाले नहीं। ट्रेनिंग और नज़रिया वही है: राजनीतिक जवाबों पर DeepSeek की सोच अब भी दिखती है। यह इमेज पढ़ता है, टूल कॉल करता है और 1M टोकन कॉन्टेक्स्ट संभालता है। API ID: venice-deepseek-v4.1-flash-uncensored। एक बार पुष्टि करें कि आपकी उम्र 18 साल या उससे ज़्यादा है। सस्ता अनसेंसर्ड विकल्प GLM 5.3 Flash Uncensored है।",
+      link: "DeepSeek V4.1 Flash Uncensored ब्राउज़र में",
+    },
+    glmFlashUncensored: {
+      title: "GLM 5.3 Flash Uncensored: एब्लिटरेटेड GLM, चैट और API",
+      description:
+        "GLM 5.3 Flash Uncensored, Z.AI का GLM है जिससे इनकार हटा दिए गए हैं: 320B MoE, 1M कॉन्टेक्स्ट, इमेज पढ़ता है, टूल कॉल करता है। चैट करें या API से बुलाएँ।",
+      heading: "GLM 5.3 Flash Uncensored क्या है?",
+      answer:
+        "Z.AI का GLM 5.3 Flash, एब्लिटरेटेड: इनकार हटा दिए गए, ट्रेनिंग और नज़रिया वही, राजनीति समेत। 320B पैरामीटर वाला mixture-of-experts, जो इमेज पढ़ता है, टूल कॉल करता है और 1M टोकन कॉन्टेक्स्ट संभालता है; इसे Venice.ai, NanoGPT और दूसरे होस्ट चलाते हैं। API ID: glm-5.3-flash-uncensored। एक बार पुष्टि करें कि आपकी उम्र 18 साल या उससे ज़्यादा है। सबसे कठिन रीज़निंग के लिए GLM 5.3 Uncensored पर जाएँ।",
+      link: "GLM 5.3 Flash Uncensored: चैट और API",
+    },
   },
 };

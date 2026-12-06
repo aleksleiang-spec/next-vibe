@@ -29,7 +29,7 @@ export const translations: typeof enTranslations = {
     since: "Sledujeme od",
   },
   badge: {
-    replaces: "Nástupca",
+    replaces: "Preberá chaty",
     added: "Novinka",
     legacy: "Archív",
     restored: "Obnovený",
@@ -48,8 +48,10 @@ export const translations: typeof enTranslations = {
   summary: {
     added: "Nový model v kategórii {{tier}}.",
     legacy: "Model je v archíve a už sa nezobrazuje vo výbere modelov.",
-    replacedBy: "Nahrádza ho",
-    replaces: "Nahradil",
+    retiredProvider:
+      "Vyradený: poskytovateľ ho už neponúka (overené {{date}}). Skrytý vo výbere modelov.",
+    replacedBy: "Chaty s týmto modelom teraz pokračujú s",
+    replaces: "Teraz pokračuje v chatoch s modelom",
     restored: "Model je späť v aktívnom katalógu.",
     tier: "Presun z kategórie {{from}} do kategórie {{to}}.",
     removed: "Model už neponúkame.",

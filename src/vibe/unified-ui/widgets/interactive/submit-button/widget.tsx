@@ -36,6 +36,7 @@ export function SubmitButtonWidget<
   field,
   label: labelOverride,
   variant: variantOverride,
+  isSubmitting: isSubmittingOverride,
 }: ReactStaticWidgetProps<
   TEndpoint,
   TUsage,
@@ -54,13 +55,16 @@ export function SubmitButtonWidget<
   label?: string;
   /** Per-render variant, e.g. "destructive" while a reject/delete is chosen. */
   variant?: SubmitButtonWidgetConfig<string, TUsage, TSchemaType>["variant"];
+  /** Keep the button disabled in loading state (e.g. during post-submit redirect). */
+  isSubmitting?: boolean;
 }): JSX.Element | null {
   const locale = useWidgetLocale();
   const { t: tField, endpoint } = useWidgetContext();
   const isDisabled = useWidgetDisabled();
   const form = useWidgetForm();
   const onSubmit = useWidgetOnSubmit();
-  const isSubmitting = useWidgetIsSubmitting();
+  const widgetIsSubmitting = useWidgetIsSubmitting();
+  const isSubmitting = isSubmittingOverride ?? widgetIsSubmitting;
   const platform = useWidgetPlatform();
   const isCli = platform === Platform.CLI || platform === Platform.MCP;
   const { t: globalT } = unifiedInterfaceScopedTranslation.scopedT(locale);

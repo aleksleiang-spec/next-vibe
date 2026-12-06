@@ -65,7 +65,7 @@ it.each([models.VideoGenModelId.SORA_2, models.VideoGenModelId.SORA_2_PRO])(
   },
 );
 
-it("prices omitted Veo guide durations at eight seconds and rejects an explicit four before billing", async () => {
+it("prices omitted Veo guide durations at eight seconds, snaps an AI four and rejects a typed four before billing", async () => {
   const model = models.videoGenModelOptions.find(
     (option) =>
       option.id === models.VideoGenModelId.VEO_3_1_FAST &&
@@ -84,6 +84,7 @@ it("prices omitted Veo guide durations at eight seconds and rejects an explicit 
     role: "reference" | "first" | "last" | undefined,
     duration?: number,
     url = "https://example.test/frame.png",
+    platform: Platform = Platform.AI,
   ): ReturnType<typeof VideoGenerationRepository.generateVideo> =>
     VideoGenerationRepository.generateVideo(
       definition.POST.requestSchema.parse({
@@ -101,12 +102,22 @@ it("prices omitted Veo guide durations at eight seconds and rejects an explicit 
       createEndpointLogger(false, "en-US"),
       t,
       rootlessToolExecutionContext(),
-      Platform.AI,
+      platform,
     );
-  expect(await generate("reference", 4)).toMatchObject({
+  // A person who picked 4 s corrects it before spending.
+  expect(
+    await generate("reference", 4, undefined, Platform.NEXT_API),
+  ).toMatchObject({
     success: false,
     errorType: ErrorResponseTypes.BAD_REQUEST,
   });
+  expect(balance).not.toHaveBeenCalled();
+  // A model's 4 s snaps to the only supported length.
+  await generate("reference", 4);
+  expect(balance.mock.lastCall?.[1]).toBe(
+    models.videoClipCredits(model, 8, undefined),
+  );
+  balance.mockClear();
   const clip =
     "/api/en-US/agent/chat/threads/files/eb3a8c4c-de39-4d30-baad-fa32f10d555e/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee.mp4";
   for (const [role, url] of [

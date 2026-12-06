@@ -36,7 +36,10 @@ import { FormAlertWidget } from "next-vibe/unified-ui/widgets/interactive/form-a
 import { SubmitButtonWidget } from "next-vibe/unified-ui/widgets/interactive/submit-button/widget";
 import type { JSX } from "react";
 
+import { TASK_WATCHDOG_CONFIG } from "../config";
 import type definition from "./definition";
+
+const BUDGET_DEFAULTS = TASK_WATCHDOG_CONFIG.budgetDefaults;
 
 export function BudgetCapsWidget(): JSX.Element {
   const data = useWidgetValue<typeof definition.GET>();
@@ -122,7 +125,11 @@ export function BudgetCapsWidget(): JSX.Element {
               <EmptyBlock
                 icon={<Wallet className="h-8 w-8 text-muted-foreground" />}
                 title={t("budgetCaps.get.widget.empty.title")}
-                message={t("budgetCaps.get.widget.empty.hint")}
+                message={t("budgetCaps.get.widget.empty.hint", {
+                  perTask: numberFormat.format(BUDGET_DEFAULTS.perTaskCredits),
+                  perDay: numberFormat.format(BUDGET_DEFAULTS.perDayCredits),
+                  perGoal: numberFormat.format(BUDGET_DEFAULTS.perGoalCredits),
+                })}
                 action={{
                   label: t("budgetCaps.get.widget.empty.cta"),
                   onClick: openSet,

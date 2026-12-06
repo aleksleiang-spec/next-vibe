@@ -123,7 +123,8 @@ export const translations: typeof enTranslations = {
     abliterated:
       "Wersje abliterowane i dostrojone: modele z głównego nurtu albo otwarte, lekko zmienione, żeby przestały unikać pytań. Ten sam trening, ten sam światopogląd. Po prostu odpowiadają.",
     own: "{{ownModel}}: trenowany na książkach i dokumentach zakazanych w mainstreamowym internecie. Efekt to model z przeciwnymi poglądami politycznymi.",
-    explainerLink: "Czym jest abliteracja i czym różni się od innych metod",
+    explainerLink:
+      "Abliterowany LLM wyjaśniony: abliteracja a fine-tune’y bez cenzury",
     tourLink: "Każdy nieocenzurowany model, jeden po drugim",
   },
   local: {
@@ -175,7 +176,7 @@ export const translations: typeof enTranslations = {
       a: "Tak. Każdy model tekstowy tutaj działa przez endpointy zgodne z OpenAI i Anthropic. Klucze API odblokowuje każdy zakup.",
     },
     writerLink: "Najlepsza AI bez cenzury dla pisarzy",
-    directoryLink: "Wszystkie abliterowane modele w hostingu",
+    directoryLink: "Darmowy czat z abliterowaną AI online",
     platformsLink: "Porównanie platform AI bez cenzury",
   },
   cta: {

@@ -135,7 +135,7 @@ export const translations: typeof enTranslations = {
     intro:
       "Credits pro Sekunde mal Sekunden. Das ist die ganze Formel. Ein Guthaben bezahlt jedes Modell.",
     perSecond:
-      "Jedes Modell hat einen Satz pro Sekunde: Anbieterpreis plus unsere Marge von {{markup}} %, aufgerundet auf ein Zehntel Credit. 1 Credit = {{creditValue}}.",
+      "Jedes Modell hat einen Satz pro Sekunde: was der Anbieter uns berechnet, plus unsere Marge, aufgerundet auf ein Zehntel Credit. 1 Credit = {{creditValue}}.",
     cheapest:
       "Günstigster Chat-Clip gerade: {{cheapestClipName}}, {{cheapestClipCredits}} Credits ({{cheapestClipPrice}}). Niedrigster Satz: {{cheapestName}} mit {{minRate}} Credits pro Sekunde.",
     priciest:
@@ -196,7 +196,7 @@ export const translations: typeof enTranslations = {
     },
     cost: {
       q: "Was kostet KI-Videogenerierung?",
-      a: "Gerade {{cheapestClipPrice}} bis {{priciestClipPrice}} pro Chat-Clip, je nach Modell. Jedes Modell hat einen Satz pro Sekunde: Anbieterpreis plus {{markup}} % Marge. 1 Credit = {{creditValue}}. Fehlgeschlagene Jobs kosten nichts.",
+      a: "Gerade {{cheapestClipPrice}} bis {{priciestClipPrice}} pro Chat-Clip, je nach Modell. Jedes Modell hat einen Satz pro Sekunde: was der Anbieter uns berechnet, plus unsere Marge. 1 Credit = {{creditValue}}. Fehlgeschlagene Jobs kosten nichts.",
     },
     free: {
       q: "Kann ich KI-Videos kostenlos erstellen?",

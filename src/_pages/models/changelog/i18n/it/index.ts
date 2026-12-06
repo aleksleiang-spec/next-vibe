@@ -29,7 +29,7 @@ export const translations: typeof enTranslations = {
     since: "Tracciato dal",
   },
   badge: {
-    replaces: "Successore",
+    replaces: "Riprende le chat",
     added: "Nuovo",
     legacy: "Legacy",
     restored: "Ritorno",
@@ -48,8 +48,10 @@ export const translations: typeof enTranslations = {
   summary: {
     added: "Nuovo modello nel livello {{tier}}.",
     legacy: "Passato a legacy. Non più nel selettore dei modelli.",
-    replacedBy: "Sostituito da",
-    replaces: "Prende il posto di",
+    retiredProvider:
+      "Ritirato: il fornitore non lo offre più (verificato il {{date}}). Nascosto dal selettore dei modelli.",
+    replacedBy: "Le chat che lo usavano ora continuano con",
+    replaces: "Ora porta avanti le chat che usavano",
     restored: "Di nuovo nel catalogo attivo.",
     tier: "Passa dal livello {{from}} al livello {{to}}.",
     removed: "Non più disponibile.",

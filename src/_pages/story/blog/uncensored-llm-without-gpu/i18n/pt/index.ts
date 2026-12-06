@@ -151,6 +151,7 @@ export const translations: typeof enTranslations = {
       a: "Eles param de recusar, mas mantêm o treino e a visão de mundo do modelo de base. O {{ownModel}} é diferente: é treinado com livros e documentos banidos da internet convencional, o que resulta num modelo com opiniões políticas contrárias.",
     },
     chatLink: "Modelos de IA sem censura no navegador, com preço por mensagem",
+    modelsGuideLink: "Modelos de IA sem censura: no que cada um é bom",
     platformsLink:
       "Plataformas de IA sem censura comparadas, incluindo execução local",
   },

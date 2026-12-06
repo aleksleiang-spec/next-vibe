@@ -18,7 +18,10 @@ import {
   filterUserPermissionRoles,
   UserPermissionRole,
 } from "../../identity/roles/enum";
+import { OperationalOutcome } from "../../logger/operational-outcomes";
 import {
+  httpCallerForLogger,
+  markHttpRefusalReported,
   setHttpRefusalIdentity,
   withHttpFailureSource,
 } from "../../logger/security-event";
@@ -264,6 +267,20 @@ function makeTimeoutRace<T>(promise: Promise<T>, ms: number): Promise<T> {
       },
     );
   });
+}
+
+/**
+ * Node/Bun timers are objects with unref(). Taken as a parameter so the union
+ * survives regardless of which setInterval overload the active lib picked.
+ */
+function unrefTimer(handle: number | { unref?: () => void }): void {
+  if (typeof handle === "object") {
+    handle.unref?.();
+  }
+}
+
+async function noopReleaseHold(): Promise<void> {
+  // No credit hold was acquired for this endpoint invocation.
 }
 
 export function createGenericHandler<T extends CreateApiEndpointAny>(
@@ -523,36 +540,65 @@ export function createGenericHandler<T extends CreateApiEndpointAny>(
       }
     }
 
-    // 4. Credit-priced endpoints: check the balance up front, but bill only
-    // after the handler succeeded. A failed search or fetch (every provider
-    // down, timeout, thrown handler) never costs the caller credits.
+    // 4. Credit-priced endpoints: reserve the endpoint price under the pool's
+    // credit-hold lock up front so concurrent tool calls (e.g. parallel
+    // web-search invocations) cannot race past the balance or eat into an
+    // active turn's hold, and bill only after the handler succeeded. A failed
+    // search or fetch (every provider down, timeout, thrown handler) releases
+    // the hold in finally and never costs the caller credits.
     const endpointCredits =
       endpoint.credits && endpoint.credits > 0 ? endpoint.credits : 0;
+    const feature = endpointCredits > 0 ? getPreferredToolName(endpoint) : "";
+    let endpointHoldId: string | undefined;
+    let releaseEndpointHold: (settled?: boolean) => Promise<void> =
+      noopReleaseHold;
     if (endpointCredits > 0) {
-      const { CreditRepository } = await import("@/credits/repository");
-      const hasSufficient = await CreditRepository.hasSufficientCredits(
-        user,
-        endpointCredits,
+      const { CREDIT_HOLD_KEEPALIVE_MS, CreditRepository } =
+        await import("@/credits/repository");
+      const { resolveToolChargeAttribution, toolChargeRequestSchema } =
+        await import("@/credits/tool-charge-attribution");
+      const chargeRequest = toolChargeRequestSchema.safeParse(
+        validationResult.data.requestData,
+      );
+      const attribution = resolveToolChargeAttribution(
+        feature,
+        chargeRequest.data,
+      );
+      const reservation = await CreditRepository.reserveModelRequest(
+        {
+          user,
+          model: attribution?.modelId,
+          desired: endpointCredits,
+          minimum: endpointCredits,
+        },
         logger,
         tCredits,
         locale,
       );
+      if (!reservation.success) {
+        return withHttpFailureSource(logger, reservation, "credit-precheck");
+      }
 
-      if (!hasSufficient) {
-        logger.warn("Insufficient credits for endpoint", {
+      if (!reservation.data.holdId) {
+        const refusalMeta = {
           routePath: `${endpoint.path.join("/")}/${endpoint.method}`,
           userId: user.isPublic ? "public" : user.id,
           cost: endpointCredits,
           walletKind: user.isPublic ? "lead" : "account",
-          checkStage: "balance-precheck",
+          checkStage: "credit-hold-precheck",
+          spendableCredits: reservation.data.spendable,
+          reservedCredits: reservation.data.reserved,
+          availableCredits: reservation.data.available,
+          activeHolderCount: reservation.data.activeHolderCount ?? 0,
           refusalDetail: {
             platform,
             hasCronTask: cronTaskId !== undefined,
-            hasParentToolCall: toolExecutionContext?.callerToolCallId !== undefined,
+            hasParentToolCall:
+              toolExecutionContext?.callerToolCallId !== undefined,
             transport: request ? "http" : "in-process",
           },
-        });
-        return withHttpFailureSource(
+        };
+        const refusal = withHttpFailureSource(
           logger,
           fail({
             message: tCredits("errors.insufficientCredits", {
@@ -562,17 +608,48 @@ export function createGenericHandler<T extends CreateApiEndpointAny>(
           }),
           "credit-precheck",
         );
+        if (cronTaskId !== undefined) {
+          logger.warn("Insufficient credits for endpoint", refusalMeta);
+        } else {
+          logger.info(OperationalOutcome.ENDPOINT_CREDIT_REFUSED, refusalMeta);
+          if (
+            httpCallerForLogger(logger)?.requestContext?.fetchSite ===
+            "same-origin"
+          ) {
+            markHttpRefusalReported(refusal);
+          }
+        }
+        return refusal;
       }
+
+      const holdId = reservation.data.holdId;
+      endpointHoldId = holdId;
+      const keepAliveTimer = setInterval(() => {
+        void CreditRepository.extendCreditHolds([holdId], logger);
+      }, CREDIT_HOLD_KEEPALIVE_MS);
+      unrefTimer(keepAliveTimer);
+      let holdReleased = false;
+      releaseEndpointHold = async (settled = false): Promise<void> => {
+        if (holdReleased) {
+          return;
+        }
+        holdReleased = true;
+        clearInterval(keepAliveTimer);
+        if (!settled) {
+          await CreditRepository.releaseCreditHolds([holdId], logger);
+        }
+      };
     }
 
     /** Bills the endpoint's credit price; called only on a successful result. */
     const chargeEndpointCredits = async (): Promise<
       ResponseType<{ messageId: string | undefined; feature: string }>
     > => {
+      const { creditPolicyReason } =
+        await import("@/credits/anti-farming/reason");
       const { CreditRepository } = await import("@/credits/repository");
       // Ledger stores the endpoint's stable tool name; reports translate it
       // into the viewer's locale when shown (credits/feature-label.ts).
-      const feature = getPreferredToolName(endpoint);
       const {
         resolveToolChargeAttribution,
         resolveToolChargeCost,
@@ -594,9 +671,10 @@ export function createGenericHandler<T extends CreateApiEndpointAny>(
         locale,
         attribution,
         resolveToolChargeCost(attribution, endpointCredits),
+        endpointHoldId ? [endpointHoldId] : undefined,
       );
       if (!deductResult.success) {
-        logger.error("Failed to deduct credits for endpoint", {
+        const failureMeta = {
           routePath: `${endpoint.path.join("/")}/${endpoint.method}`,
           userId: user.isPublic ? "public" : user.id,
           cost: endpointCredits,
@@ -604,9 +682,20 @@ export function createGenericHandler<T extends CreateApiEndpointAny>(
           chargeFeature: feature,
           chargeErrorKey: deductResult.errorType.errorKey,
           reason: deductResult.message,
-        });
+        };
+        if (deductResult.errorType.errorCode >= 500) {
+          logger.error("Failed to deduct credits for endpoint", failureMeta);
+        } else if (creditPolicyReason(deductResult.errorType.errorKey)) {
+          logger.debug(
+            "Credit deduction refused by policy for endpoint",
+            failureMeta,
+          );
+        } else {
+          logger.warn("Credit deduction refused for endpoint", failureMeta);
+        }
         return withHttpFailureSource(logger, deductResult, "credit-settlement");
       }
+      await releaseEndpointHold(true);
       return success({ messageId: deductResult.data.messageId, feature });
     };
 
@@ -615,159 +704,165 @@ export function createGenericHandler<T extends CreateApiEndpointAny>(
         ? null // explicit 0 = no timeout
         : (endpoint.timeoutMs ?? DEFAULT_ENDPOINT_TIMEOUT_MS);
 
-    const handlerStartedAt = performance.now();
-    const handlerPromise: Promise<
-      HandlerResponse<T["types"]["ResponseOutput"]>
-    > = Promise.resolve().then(() =>
-      handler({
-        data: validationResult.data.requestData as T["types"]["RequestOutput"],
-        urlPathParams: validationResult.data
-          .urlPathParams as T["types"]["UrlVariablesOutput"],
-        user,
-        t,
-        locale: validationResult.data.locale,
-        logger,
-        request,
-        platform,
-        cronTaskId,
-        toolExecutionContext,
-      }),
-    );
-
-    const raced =
-      effectiveTimeoutMs !== null
-        ? makeTimeoutRace(handlerPromise, effectiveTimeoutMs)
-        : handlerPromise;
-
-    const result = await raced.catch((err: Error) => {
-      const error = parseError(err);
-      const timedOut = err instanceof HandlerTimeoutError;
-      logger.error("[Generic Handler] Handler timed out or threw", {
-        routePath: `${endpoint.path.join("/")}/${endpoint.method}`,
-        timeoutMs: effectiveTimeoutMs,
-        elapsedMs: Math.round(performance.now() - handlerStartedAt),
-        failureStage: timedOut ? "deadline" : "handler",
-        errorName: error.name,
-        platform,
-        error: error.message,
-        refusalDetail: {
-          timeoutSource: endpoint.timeoutMs === undefined ? "default" : "endpoint",
-          requestAborted: request?.signal.aborted ?? null,
-          toolAborted: toolExecutionContext?.abortSignal.aborted ?? null,
-          hasCronTask: cronTaskId !== undefined,
-          streamRunId: toolExecutionContext?.streamRunId ?? null,
-        },
-      });
-      return withHttpFailureSource(
-        logger,
-        fail({
-          message: sharedScopedTranslation
-            .scopedT(validationResult.data.locale)
-            .t("errorTypes.internal_error"),
-          errorType: ErrorResponseTypes.INTERNAL_ERROR,
-        }),
-        timedOut ? "handler-deadline" : "handler-exception",
-      );
-    });
-
-    // 5. File, streaming and content responses are delivered results: bill
-    // them before handing them out.
-    if (
-      endpointCredits > 0 &&
-      (isFileResponse(result) ||
-        isStreamingResponse(result) ||
-        isContentResponse(result))
-    ) {
-      const charge = await chargeEndpointCredits();
-      if (!charge.success) {
-        return charge;
-      }
-    }
-
-    // 5a. Handle file responses - return immediately without email/SMS processing
-    if (isFileResponse(result)) {
-      logger.debug("File response detected - returning immediately");
-      return result;
-    }
-
-    // 6. Handle streaming responses - return immediately without email/SMS processing
-    if (isStreamingResponse(result)) {
-      logger.debug("Streaming response detected - returning immediately");
-      return result;
-    }
-
-    // 6b. Handle content responses - return immediately without email/SMS processing
-    if (isContentResponse(result)) {
-      logger.debug("Content response detected - returning immediately");
-      return result;
-    }
-
-    // 7. Return errors without validation (errors are already validated)
-    if (!result.success) {
-      return withHttpFailureSource(logger, result, "handler-result");
-    }
-
-    // 7. Validate response data using request validator
-    const responseValidation = validateResponseData<
-      T["types"]["ResponseOutput"]
-    >(
-      result.data,
-      endpoint.responseSchema,
-      logger,
-      locale,
-      platform,
-      `${endpoint.path.join("/")}/${endpoint.method}`,
-    );
-
-    if (!responseValidation.success) {
-      return withHttpFailureSource(
-        logger,
-        responseValidation,
-        "response-validation",
-      );
-    }
-
-    // 7b. Bill a validated success (an error-shaped success is not billed).
-    if (endpointCredits > 0 && !result.isErrorResponse) {
-      const charge = await chargeEndpointCredits();
-      if (!charge.success) {
-        return charge;
-      }
-      if (charge.data.messageId) {
-        const { reattributeSearchChargeFromResponse } =
-          await import("@/credits/tool-charge-attribution");
-        await reattributeSearchChargeFromResponse(
-          charge.data.feature,
-          charge.data.messageId,
-          responseValidation.data,
+    try {
+      const handlerStartedAt = performance.now();
+      const handlerPromise: Promise<
+        HandlerResponse<T["types"]["ResponseOutput"]>
+      > = Promise.resolve().then(() =>
+        handler({
+          data: validationResult.data
+            .requestData as T["types"]["RequestOutput"],
+          urlPathParams: validationResult.data
+            .urlPathParams as T["types"]["UrlVariablesOutput"],
+          user,
+          t,
+          locale: validationResult.data.locale,
           logger,
+          request,
+          platform,
+          cronTaskId,
+          toolExecutionContext,
+        }),
+      );
+
+      const raced =
+        effectiveTimeoutMs !== null
+          ? makeTimeoutRace(handlerPromise, effectiveTimeoutMs)
+          : handlerPromise;
+
+      const result = await raced.catch((err: Error) => {
+        const error = parseError(err);
+        const timedOut = err instanceof HandlerTimeoutError;
+        logger.error("[Generic Handler] Handler timed out or threw", {
+          routePath: `${endpoint.path.join("/")}/${endpoint.method}`,
+          timeoutMs: effectiveTimeoutMs,
+          elapsedMs: Math.round(performance.now() - handlerStartedAt),
+          failureStage: timedOut ? "deadline" : "handler",
+          errorName: error.name,
+          platform,
+          error: error.message,
+          refusalDetail: {
+            timeoutSource:
+              endpoint.timeoutMs === undefined ? "default" : "endpoint",
+            requestAborted: request?.signal.aborted ?? null,
+            toolAborted: toolExecutionContext?.abortSignal.aborted ?? null,
+            hasCronTask: cronTaskId !== undefined,
+            streamRunId: toolExecutionContext?.streamRunId ?? null,
+          },
+        });
+        return withHttpFailureSource(
+          logger,
+          fail({
+            message: sharedScopedTranslation
+              .scopedT(validationResult.data.locale)
+              .t("errorTypes.internal_error"),
+            errorType: ErrorResponseTypes.INTERNAL_ERROR,
+          }),
+          timedOut ? "handler-deadline" : "handler-exception",
+        );
+      });
+
+      // 5. File, streaming and content responses are delivered results: bill
+      // them before handing them out.
+      if (
+        endpointCredits > 0 &&
+        (isFileResponse(result) ||
+          isStreamingResponse(result) ||
+          isContentResponse(result))
+      ) {
+        const charge = await chargeEndpointCredits();
+        if (!charge.success) {
+          return charge;
+        }
+      }
+
+      // 5a. Handle file responses - return immediately without email/SMS processing
+      if (isFileResponse(result)) {
+        logger.debug("File response detected - returning immediately");
+        return result;
+      }
+
+      // 6. Handle streaming responses - return immediately without email/SMS processing
+      if (isStreamingResponse(result)) {
+        logger.debug("Streaming response detected - returning immediately");
+        return result;
+      }
+
+      // 6b. Handle content responses - return immediately without email/SMS processing
+      if (isContentResponse(result)) {
+        logger.debug("Content response detected - returning immediately");
+        return result;
+      }
+
+      // 7. Return errors without validation (errors are already validated)
+      if (!result.success) {
+        return withHttpFailureSource(logger, result, "handler-result");
+      }
+
+      // 7. Validate response data using request validator
+      const responseValidation = validateResponseData<
+        T["types"]["ResponseOutput"]
+      >(
+        result.data,
+        endpoint.responseSchema,
+        logger,
+        locale,
+        platform,
+        `${endpoint.path.join("/")}/${endpoint.method}`,
+      );
+
+      if (!responseValidation.success) {
+        return withHttpFailureSource(
+          logger,
+          responseValidation,
+          "response-validation",
         );
       }
+
+      // 7b. Bill a validated success (an error-shaped success is not billed).
+      if (endpointCredits > 0 && !result.isErrorResponse) {
+        const charge = await chargeEndpointCredits();
+        if (!charge.success) {
+          return charge;
+        }
+        if (charge.data.messageId) {
+          const { reattributeSearchChargeFromResponse } =
+            await import("@/credits/tool-charge-attribution");
+          await reattributeSearchChargeFromResponse(
+            charge.data.feature,
+            charge.data.messageId,
+            responseValidation.data,
+            logger,
+          );
+        }
+      }
+
+      await runAfterHandlerMessaging<T>(
+        options,
+        {
+          responseData: responseValidation.data as T["types"]["ResponseOutput"],
+          urlPathParams: validationResult.data
+            .urlPathParams as T["types"]["UrlVariablesOutput"],
+          requestData: validationResult.data
+            .requestData as T["types"]["RequestOutput"],
+          t,
+          locale: validationResult.data.locale,
+          user,
+        },
+        logger,
+      );
+
+      // Preserve response metadata from the handler result
+      return {
+        success: true,
+        data: responseValidation.data as T["types"]["ResponseOutput"],
+        ...(result.isErrorResponse && { isErrorResponse: true as const }),
+        ...(result.performance && { performance: result.performance }),
+        ...(result.headers && { headers: result.headers }),
+      };
+    } finally {
+      await releaseEndpointHold();
     }
-
-    await runAfterHandlerMessaging<T>(
-      options,
-      {
-        responseData: responseValidation.data as T["types"]["ResponseOutput"],
-        urlPathParams: validationResult.data
-          .urlPathParams as T["types"]["UrlVariablesOutput"],
-        requestData: validationResult.data
-          .requestData as T["types"]["RequestOutput"],
-        t,
-        locale: validationResult.data.locale,
-        user,
-      },
-      logger,
-    );
-
-    // Preserve response metadata from the handler result
-    return {
-      success: true,
-      data: responseValidation.data as T["types"]["ResponseOutput"],
-      ...(result.isErrorResponse && { isErrorResponse: true as const }),
-      ...(result.performance && { performance: result.performance }),
-      ...(result.headers && { headers: result.headers }),
-    };
   };
 
   if (requestDefaults) {

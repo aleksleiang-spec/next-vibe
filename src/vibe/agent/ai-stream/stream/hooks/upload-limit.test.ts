@@ -7,7 +7,12 @@ import {
 
 import type { ChatMessage } from "../../../chat/db";
 import { ChatMessageRole } from "../../../chat/enum";
-import { getStreamBodyLimitFailure } from "./upload-limit";
+import { ChatModelId } from "../../models";
+import {
+  fitIncognitoMessageHistoryToBodyLimit,
+  getStreamBodyLimitFailure,
+  selectIncognitoBranchHistory,
+} from "./upload-limit";
 
 const MB = 1024 * 1024;
 
@@ -152,5 +157,228 @@ describe("stream upload size guard", () => {
     expect(isContentLengthTooLarge(String(MAX_REQUEST_BODY_BYTES))).toBe(false);
     expect(isContentLengthTooLarge("47489432")).toBe(true);
     expect(isContentLengthTooLarge("138159436")).toBe(true);
+  });
+
+  it("selects only the active incognito branch from the last successful compaction and drops local error bubbles", () => {
+    const m1: ChatMessage = { ...historyMessage, id: "m1", parentId: null };
+    const compactOk: ChatMessage = {
+      ...historyMessage,
+      id: "compact-ok",
+      parentId: "m1",
+      role: ChatMessageRole.ASSISTANT,
+      metadata: { isCompacting: true },
+    };
+    const sideBranch: ChatMessage = {
+      ...historyMessage,
+      id: "side",
+      parentId: "compact-ok",
+      content: "abandoned branch with huge attachment",
+    };
+    const m2: ChatMessage = {
+      ...historyMessage,
+      id: "m2",
+      parentId: "compact-ok",
+      content: "active turn",
+    };
+    const errBubble: ChatMessage = {
+      ...historyMessage,
+      id: "err",
+      parentId: "m2",
+      role: ChatMessageRole.ERROR,
+      metadata: { isLocalOnly: true },
+    };
+    const compactFailed: ChatMessage = {
+      ...historyMessage,
+      id: "compact-failed",
+      parentId: "err",
+      role: ChatMessageRole.ASSISTANT,
+      metadata: { isCompacting: true, compactingFailed: true },
+    };
+    const m3: ChatMessage = {
+      ...historyMessage,
+      id: "m3",
+      parentId: "compact-failed",
+      role: ChatMessageRole.ASSISTANT,
+    };
+
+    const selected = selectIncognitoBranchHistory(
+      [m1, compactOk, sideBranch, m2, errBubble, compactFailed, m3],
+      "m3",
+    );
+    expect(selected.map((msg) => msg.id)).toEqual([
+      "compact-ok",
+      "m2",
+      "compact-failed",
+      "m3",
+    ]);
+  });
+
+  it("strips older inline incognito attachment data to fit the body limit without mutating stored messages", () => {
+    const cachedDescMsg: ChatMessage = {
+      ...historyMessage,
+      id: "msg-cached-desc",
+      metadata: {
+        variants: [
+          {
+            modality: "text",
+            content: "Cached description of the attached file.",
+            modelId: ChatModelId.GEMINI_4_CARBON,
+            createdAt: "2026-12-06T18:50:00Z",
+          },
+        ],
+        attachments: [
+          {
+            id: "att-1",
+            filename: "large.pdf",
+            url: "",
+            mimeType: "application/pdf",
+            size: 4 * MB,
+            data: "A".repeat(6 * MB),
+          },
+        ],
+      },
+    };
+    const rawOnlyMsg: ChatMessage = {
+      ...historyMessage,
+      id: "msg-raw-only",
+      metadata: {
+        attachments: [
+          {
+            id: "att-2",
+            filename: "huge.png",
+            url: "",
+            mimeType: "image/png",
+            size: 24 * MB,
+            data: "B".repeat(31 * MB),
+          },
+        ],
+      },
+    };
+    const recentMsg: ChatMessage = {
+      ...historyMessage,
+      id: "msg-recent",
+      metadata: {
+        attachments: [
+          {
+            id: "att-3",
+            filename: "thumb.png",
+            url: "",
+            mimeType: "image/png",
+            size: 500,
+            data: "C".repeat(1_000),
+          },
+        ],
+      },
+    };
+
+    const fitted = fitIncognitoMessageHistoryToBodyLimit({
+      content: "continue",
+      messageHistory: [rawOnlyMsg, cachedDescMsg, recentMsg],
+    });
+
+    expect(fitted.trimmedInlineAttachments).toBe(2);
+    expect(fitted.trimmedBytes).toBeGreaterThan(36 * MB);
+    expect(
+      getStreamBodyLimitFailure(
+        { content: "continue", messageHistory: fitted.messageHistory },
+        "en-GLOBAL",
+      ),
+    ).toBeNull();
+    // Recent small attachment stays intact; original stored messages are never mutated.
+    expect(
+      fitted.messageHistory[2]?.metadata?.attachments?.[0]?.data,
+    ).toBe("C".repeat(1_000));
+    expect(
+      fitted.messageHistory[0]?.metadata?.attachments?.[0]?.data,
+    ).toBeUndefined();
+    expect(
+      fitted.messageHistory[0]?.metadata?.attachments?.[0]?.filename,
+    ).toBe("huge.png");
+    expect(rawOnlyMsg.metadata?.attachments?.[0]?.data).toBe("B".repeat(31 * MB));
+    expect(cachedDescMsg.metadata?.attachments?.[0]?.data).toBe("A".repeat(6 * MB));
+  });
+
+  it("prefers stripping attachments that already have a cached text variant before stripping newer raw attachments", () => {
+    const rawMsg: ChatMessage = {
+      ...historyMessage,
+      id: "raw-msg",
+      metadata: {
+        attachments: [
+          {
+            id: "att-raw",
+            filename: "photo.png",
+            url: "",
+            mimeType: "image/png",
+            size: 10 * MB,
+            data: "R".repeat(20 * MB),
+          },
+        ],
+      },
+    };
+    const describedMsg: ChatMessage = {
+      ...historyMessage,
+      id: "described-msg",
+      metadata: {
+        variants: [
+          {
+            modality: "text",
+            content: "Already bridged",
+            modelId: ChatModelId.GEMINI_4_CARBON,
+            createdAt: "2026-12-06T18:50:00Z",
+          },
+        ],
+        attachments: [
+          {
+            id: "att-described",
+            filename: "doc.pdf",
+            url: "",
+            mimeType: "application/pdf",
+            size: 10 * MB,
+            data: "D".repeat(15 * MB),
+          },
+        ],
+      },
+    };
+
+    const fitted = fitIncognitoMessageHistoryToBodyLimit({
+      content: "next question",
+      messageHistory: [rawMsg, describedMsg],
+    });
+
+    expect(fitted.trimmedInlineAttachments).toBe(1);
+    expect(
+      fitted.messageHistory[0]?.metadata?.attachments?.[0]?.data,
+    ).toBe("R".repeat(20 * MB));
+    expect(
+      fitted.messageHistory[1]?.metadata?.attachments?.[0]?.data,
+    ).toBeUndefined();
+  });
+
+  it("does not trim history when the current new attachment already exceeds the upload limit", () => {
+    const oldMsg: ChatMessage = {
+      ...historyMessage,
+      id: "old-msg",
+      metadata: {
+        attachments: [
+          {
+            id: "att-old",
+            filename: "old.png",
+            url: "",
+            mimeType: "image/png",
+            size: 1 * MB,
+            data: "O".repeat(2 * MB),
+          },
+        ],
+      },
+    };
+
+    const fitted = fitIncognitoMessageHistoryToBodyLimit({
+      attachments: [{ size: MAX_UPLOAD_BYTES + 1 }],
+      messageHistory: [oldMsg],
+    });
+    expect(fitted.trimmedInlineAttachments).toBe(0);
+    expect(
+      fitted.messageHistory[0]?.metadata?.attachments?.[0]?.data,
+    ).toBe("O".repeat(2 * MB));
   });
 });

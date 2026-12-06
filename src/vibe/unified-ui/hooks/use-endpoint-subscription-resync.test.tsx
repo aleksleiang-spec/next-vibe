@@ -16,14 +16,31 @@ import type { JSX } from "react";
  * once when the fresh data shows they happened.
  */
 
-const resyncHandlers: Array<() => void> = [];
+const resyncHandlers: Array<{
+  handler: () => void;
+  canReadServerSnapshot: () => boolean;
+}> = [];
+let subscribeCount = 0;
 
 void mock.module("../../realtime/client/client", () => ({
-  subscribeToChannel: (): (() => void) => (): void => undefined,
-  getChannelCursor: (): number | null => null,
-  onChannelResync: (_channel: string, handler: () => void): (() => void) => {
-    resyncHandlers.push(handler);
+  subscribeToChannel: (): (() => void) => {
+    subscribeCount++;
     return (): void => undefined;
+  },
+  getChannelCursor: (): number | null => null,
+  onChannelResync: (
+    _channel: string,
+    handler: () => void,
+    canReadServerSnapshot: () => boolean = () => true,
+  ): (() => void) => {
+    const entry = { handler, canReadServerSnapshot };
+    resyncHandlers.push(entry);
+    return (): void => {
+      const idx = resyncHandlers.indexOf(entry);
+      if (idx !== -1) {
+        resyncHandlers.splice(idx, 1);
+      }
+    };
   },
 }));
 void mock.module("../../realtime/core/channel", () => ({
@@ -76,7 +93,10 @@ const logger: EndpointLogger = {
 const CACHE_KEY = "messages-thread-resync";
 const THREAD_ID = "thread-resync";
 
-async function mountSubscription(): Promise<() => Promise<void>> {
+async function mountSubscription(initialReadEnabled = true): Promise<{
+  setReadEnabled: (next: boolean) => Promise<void>;
+  unmount: () => Promise<void>;
+}> {
   const { act } = await import("react");
   const { createRoot } = await import("react-dom/client");
   const { useEndpointSubscription } = await import(
@@ -85,7 +105,11 @@ async function mountSubscription(): Promise<() => Promise<void>> {
   const { default: messagesDefinition } = await import(
     "../../agent/chat/threads/[threadId]/messages/definition"
   );
-  function Subscriber(): JSX.Element | null {
+  function Subscriber({
+    readEnabled,
+  }: {
+    readEnabled: boolean;
+  }): JSX.Element | null {
     useEndpointSubscription(
       messagesDefinition.GET,
       true,
@@ -95,23 +119,31 @@ async function mountSubscription(): Promise<() => Promise<void>> {
       CACHE_KEY,
       user,
       "en-US",
+      readEnabled,
     );
     return null;
   }
   const container = dom.window.document.createElement("div");
   const root = createRoot(container);
   await act(async () => {
-    root.render(<Subscriber />);
+    root.render(<Subscriber readEnabled={initialReadEnabled} />);
   });
-  return async (): Promise<void> => {
-    await act(async () => {
-      root.unmount();
-    });
+  return {
+    setReadEnabled: async (next: boolean): Promise<void> => {
+      await act(async () => {
+        root.render(<Subscriber readEnabled={next} />);
+      });
+    },
+    unmount: async (): Promise<void> => {
+      await act(async () => {
+        root.unmount();
+      });
+    },
   };
 }
 
 async function resync(): Promise<void> {
-  for (const handler of resyncHandlers) {
+  for (const { handler } of resyncHandlers) {
     handler();
   }
   // Microtask coalescing, the invalidation and the async onEvent.
@@ -131,7 +163,7 @@ describe("useEndpointSubscription resync replays missed side effects", () => {
       data: { streamingState, backgroundTasks: [], messages: [] },
     });
     const store = useAIStreamStore.getState();
-    const unmount = await mountSubscription();
+    const { unmount } = await mountSubscription();
     let streamingState = "streaming";
     let failRefetch = true;
     const observer = new QueryObserver(queryClient, {
@@ -164,6 +196,51 @@ describe("useEndpointSubscription resync replays missed side effects", () => {
       await resync();
       expect(store.isAborting(THREAD_ID)).toBe(false);
       expect(store.isPending(THREAD_ID)).toBe(false);
+    } finally {
+      stopObserving();
+      await unmount();
+      queryClient.removeQueries({ queryKey: [CACHE_KEY], exact: true });
+    }
+  });
+
+  it("skips server snapshot resyncs while readEnabled is false and enables them without re-subscribing", async () => {
+    const { queryClient } = await import("./store");
+    const response = {
+      success: true,
+      data: { streamingState: "idle", backgroundTasks: [], messages: [] },
+    };
+    subscribeCount = 0;
+    const { setReadEnabled, unmount } = await mountSubscription(false);
+    const initialSubscribes = subscribeCount;
+    const queryFn = mock(() => Promise.resolve(response));
+    const observer = new QueryObserver(queryClient, {
+      queryKey: [CACHE_KEY],
+      queryFn,
+      retry: false,
+      staleTime: Infinity,
+    });
+    queryClient.setQueryData([CACHE_KEY], response);
+    const stopObserving = observer.subscribe(() => undefined);
+    try {
+      expect(resyncHandlers.length).toBeGreaterThan(0);
+      expect(
+        resyncHandlers.every((entry) => entry.canReadServerSnapshot() === false),
+      ).toBe(true);
+
+      // Provisional thread: tab resume or replay gap must not GET the server yet.
+      await resync();
+      expect(queryFn).not.toHaveBeenCalled();
+
+      // Once the server confirms the thread, snapshot reads re-enable in place
+      // without tearing down or re-subscribing the WS channels.
+      await setReadEnabled(true);
+      expect(subscribeCount).toBe(initialSubscribes);
+      expect(
+        resyncHandlers.every((entry) => entry.canReadServerSnapshot() === true),
+      ).toBe(true);
+
+      await resync();
+      expect(queryFn).toHaveBeenCalledTimes(1);
     } finally {
       stopObserving();
       await unmount();

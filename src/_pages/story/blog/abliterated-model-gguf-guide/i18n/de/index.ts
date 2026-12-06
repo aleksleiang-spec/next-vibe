@@ -138,10 +138,9 @@ export const translations: typeof enTranslations = {
     intro: "Jeder beantwortet eine andere Frage.",
     ollama: "Ein unzensiertes Modell in Ollama betreiben: Tags, Kontext, Setup",
     heretic: "GLM 4.7 Flash Heretic: gehosteter Checkpoint gegen lokales GGUF",
-    methods:
-      "Abliteriert, nachtrainiert oder eigenes Weltbild: wie sich unzensierte Modelle unterscheiden",
+    methods: "Abliteriert vs. unzensiert: was Abliteration an einem LLM ändert",
     hosted:
-      "Abliterierte Modelle gehostet, mit Kontext und Preis pro Nachricht",
+      "Abliterierte KI gratis online chatten: Modelle mit Kontext und Preis",
   },
   faq: {
     title: "FAQ",

@@ -23,6 +23,7 @@ import {
   useWidgetIsSubmitting,
   useWidgetLocale,
   useWidgetLogger,
+  useWidgetUser,
   useWidgetValue,
 } from "next-vibe/unified-ui/_shared/use-widget-context";
 import { TextareaFieldWidget } from "next-vibe/unified-ui/widgets/form-fields/textarea-field/widget";
@@ -55,6 +56,7 @@ import {
   type TtsModelOption,
   ttsModelOptions,
 } from "./models";
+import { useMyVoices } from "./voices/hooks";
 
 const TIER_DOT: Record<typeof ContentLevelValue, string> = {
   [ContentLevel.MAINSTREAM]: "bg-primary",
@@ -126,9 +128,13 @@ export function TextToSpeechContainer({
     [availability],
   );
 
+  const user = useWidgetUser();
+  const { voices: myVoices } = useMyVoices(user, logger);
+
   const language = form?.watch("language");
   const currentText = form?.watch("text") ?? "";
   const currentVoiceId = form?.watch("voiceId") ?? DEFAULT_TTS_VOICE_ID;
+  const currentCustomVoiceId = form?.watch("customVoiceId");
 
   // Audio player state
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -321,6 +327,37 @@ export function TextToSpeechContainer({
             {t("post.voice.label")}
           </Span>
           <Div className="flex flex-col gap-3">
+            {myVoices.length > 0 && (
+              <Div className="flex flex-col gap-1.5" data-tier="custom">
+                <Span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  {t("post.customVoice.group")}
+                </Span>
+                <Div className="grid grid-cols-3 gap-1.5">
+                  {myVoices.map((voice) => {
+                    const isSelected = currentCustomVoiceId === voice.id;
+                    return (
+                      <Button
+                        key={voice.id}
+                        type="button"
+                        variant={isSelected ? "default" : "outline"}
+                        size="sm"
+                        className="h-auto py-2 px-2 flex flex-col gap-0.5 items-center"
+                        disabled={isDisabled}
+                        onClick={() =>
+                          form?.setValue("customVoiceId", voice.id, {
+                            shouldDirty: true,
+                          })
+                        }
+                      >
+                        <Span className="text-xs font-semibold truncate max-w-full">
+                          {voice.name}
+                        </Span>
+                      </Button>
+                    );
+                  })}
+                </Div>
+              </Div>
+            )}
             {voiceGroups.map((group) => (
               <Div
                 key={group.tier}
@@ -338,7 +375,8 @@ export function TextToSpeechContainer({
                 <Div className="grid grid-cols-3 gap-1.5">
                   {group.voices.map((voice) => {
                     const voiceId = voice.id;
-                    const isSelected = currentVoiceId === voiceId;
+                    const isSelected =
+                      !currentCustomVoiceId && currentVoiceId === voiceId;
                     const meta = voice.voiceMeta;
                     return (
                       <Button
@@ -348,11 +386,14 @@ export function TextToSpeechContainer({
                         size="sm"
                         className="h-auto py-2 px-2 flex flex-col gap-0.5 items-center"
                         disabled={isDisabled}
-                        onClick={() =>
+                        onClick={() => {
                           form?.setValue("voiceId", voiceId, {
                             shouldDirty: true,
-                          })
-                        }
+                          });
+                          form?.setValue("customVoiceId", undefined, {
+                            shouldDirty: true,
+                          });
+                        }}
                       >
                         <Span className="text-xs font-semibold">
                           {voice.name}
@@ -462,12 +503,19 @@ export function TextToSpeechContainer({
 
             {/* Meta row */}
             <Div className="flex items-center gap-2 flex-wrap">
-              {resolvedModel && (
+              {result?.clonedVoiceId ? (
                 <Badge variant="secondary" className="text-[10px] gap-1">
-                  {resolvedModel.name}
+                  {myVoices.find((voice) => voice.id === result.clonedVoiceId)
+                    ?.name ?? t("post.customVoice.cloned")}
                 </Badge>
+              ) : (
+                resolvedModel && (
+                  <Badge variant="secondary" className="text-[10px] gap-1">
+                    {resolvedModel.name}
+                  </Badge>
+                )
               )}
-              {resolvedModel?.voiceMeta?.gender && (
+              {!result?.clonedVoiceId && resolvedModel?.voiceMeta?.gender && (
                 <Badge variant="outline" className="text-[10px]">
                   {genderIcon(resolvedModel.voiceMeta.gender)}{" "}
                   {resolvedModel.voiceMeta.style ??

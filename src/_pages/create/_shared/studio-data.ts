@@ -15,7 +15,12 @@ import { Platform } from "next-vibe/platforms/platforms";
 import type { CommercialUseRow } from "./commercial-use-overview";
 import { CREATE_KINDS, type CreateKind } from "./create-kinds";
 import { HUB_HISTORY_PAGE_SIZE } from "./studio-constants";
-import { studioModelLists, studioModels } from "./studio-models";
+import {
+  studioModelLists,
+  studioModels,
+  studioModelSuccessors,
+  studioUpscaler,
+} from "./studio-models";
 import type { StudioModel } from "./studio-types";
 
 export interface StudioPageData {
@@ -27,6 +32,10 @@ export interface StudioPageData {
   models: StudioModel[];
   /** License status of this tool's models, for the commercial-use overview. */
   commercialUse: CommercialUseRow[];
+  /** Model ids this tool no longer offers -> offered successor. */
+  successors: Record<string, string>;
+  /** Image page only: the Upscale mode route (null elsewhere or unconfigured). */
+  upscaler: StudioModel | null;
 }
 
 /** Cheapest model and model count per tool, for the hub cards. */
@@ -76,7 +85,7 @@ export async function studioData(
 ): Promise<StudioPageData> {
   const { user, logger } = await loadUser(locale);
   const { t } = historyTranslation.scopedT(locale);
-  const [history, models] = await Promise.all([
+  const [history, models, upscaler] = await Promise.all([
     MediaHistoryRepository.list(
       {
         kind,
@@ -90,6 +99,7 @@ export async function studioData(
       t,
     ),
     kind ? studioModels(user, kind) : [],
+    kind === "image" ? studioUpscaler() : null,
   ]);
   return {
     user,
@@ -97,6 +107,8 @@ export async function studioData(
     history: history.success ? history.data : undefined,
     models,
     commercialUse: kind ? commercialUseRows(locale, kind, models) : [],
+    successors: kind ? studioModelSuccessors(kind, models) : {},
+    upscaler,
     platform: Platform.NEXT_PAGE,
   };
 }

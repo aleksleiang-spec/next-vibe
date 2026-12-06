@@ -148,8 +148,8 @@ export const translations: typeof enTranslations = {
     gguf: "Como escolher uma quantização GGUF e ler um model card",
     ollama: "Rodando um modelo sem censura no Ollama, passo a passo",
     methods:
-      "Abliterado, fine-tune ou visão de mundo própria: como os modelos sem censura diferem",
-    hosted: "Todos os modelos abliterados que hospedamos, com contexto e preço",
+      "Modelos abliterados vs sem censura: o que a abliteração muda em um LLM",
+    hosted: "Chat de IA abliterada grátis online: modelos com contexto e preço",
   },
   faq: {
     title: "Perguntas frequentes",

@@ -162,6 +162,7 @@ export const translations: typeof enTranslations = {
       a: "Unsere Modellseiten führen die kommerzielle Nutzung bei allen drei als unklar, weil die Bedingungen nicht bestätigt sind oder der Host sie einschränkt. Lies die Bedingungen der Anbieter, bevor du damit erstellte Arbeiten verkaufst.",
     },
     wanLink: "Guide zu Wan 3.0: vom Storyboard zum Video",
+    imageLink: "Unzensierter KI-Bildgenerator: alle Modelle mit Preis pro Bild",
     allLink: "Alle Videomodelle im Vergleich, mit Preisen",
     faqLink: "FAQ zu unzensierter KI: klare Antworten",
   },

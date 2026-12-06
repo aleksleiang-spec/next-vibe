@@ -20,7 +20,7 @@ import {
   ImageGenModelId,
 } from "next-vibe/agent/image-generation/models";
 import {
-  chargeForProviderCredits,
+  chargeForRouteCredits,
   isModelOptionImageBased,
 } from "next-vibe/agent/models/models";
 import {
@@ -210,13 +210,23 @@ const CHAT_STEPS: readonly ("ask" | "model" | "edit" | "result")[] = [
 
 const FAQ_KEYS: readonly (
   | "exists"
+  | "best"
   | "free"
   | "cheapest"
   | "edit"
   | "consent"
   | "watermark"
   | "api"
-)[] = ["exists", "free", "cheapest", "edit", "consent", "watermark", "api"];
+)[] = [
+  "exists",
+  "best",
+  "free",
+  "cheapest",
+  "edit",
+  "consent",
+  "watermark",
+  "api",
+];
 
 /** Uncensored first, then open, then mainstream. */
 const TIER_RANK: Record<typeof ContentLevelValue, number> = {
@@ -248,7 +258,7 @@ function buildRows(
       ) {
         return [];
       }
-      const credits = chargeForProviderCredits(option.creditCostPerImage);
+      const credits = chargeForRouteCredits(option, option.creditCostPerImage);
       if (credits <= 0) {
         return [];
       }

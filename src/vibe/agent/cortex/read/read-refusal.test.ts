@@ -20,7 +20,7 @@ const user: JwtPrivatePayloadType = {
 
 it("reports the rejected path class or directory lookup without storing the path", async () => {
   const directory = "/documents/private-fixture";
-  const rejected = "/documents/private_fixture";
+  const rejected = "/documents/private%fixture";
   const timestamp = new Date();
   const getNode = spyOn(cortexRepository, "getNode").mockResolvedValue({
     id: "00000000-0000-4000-8000-000000000003",
@@ -70,6 +70,58 @@ it("reports the rejected path class or directory lookup without storing the path
       ],
       ["Cortex read rejected a directory", { endpoint: "cortex-read" }],
     ]);
+  } finally {
+    getNode.mockRestore();
+    warn.mockRestore();
+  }
+});
+
+it("accepts underscores in read paths without logging a path validation warning", async () => {
+  const path = "/documents/private_fixture.md";
+  const content = "Underscore path content";
+  const timestamp = new Date();
+  const getNode = spyOn(cortexRepository, "getNode").mockResolvedValue({
+    id: crypto.randomUUID(),
+    userId: user.id,
+    path,
+    nodeType: CortexNodeType.FILE,
+    content,
+    size: Buffer.byteLength(content, "utf8"),
+    viewType: null,
+    icon: null,
+    frontmatter: {},
+    tags: [],
+    sortOrder: 0,
+    embedding: null,
+    contentHash: null,
+    syncPolicy: null,
+    syncId: null,
+    isDeleted: false,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  });
+  const logger = createEndpointLogger(false, defaultLocale);
+  const warn = spyOn(logger, "warn").mockImplementation(() => undefined);
+  const { t } = scopedTranslation.scopedT(defaultLocale);
+  try {
+    expect(
+      await CortexReadRepository.readFile({
+        user,
+        userId: user.id,
+        path,
+        locale: defaultLocale,
+        logger,
+        t,
+      }),
+    ).toMatchObject({
+      success: true,
+      data: {
+        content,
+        size: Buffer.byteLength(content, "utf8"),
+      },
+    });
+    expect(getNode).toHaveBeenCalledWith(user.id, path);
+    expect(warn).not.toHaveBeenCalled();
   } finally {
     getNode.mockRestore();
     warn.mockRestore();

@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Generator obrazów AI bez cenzury i ceny | {{appName}}",
+    title: "Generator obrazów AI bez cenzury: zero rozmycia, test gratis",
     description:
-      "{{uncensoredCount}} modeli obrazów AI bez cenzury obok Flux, Seedream, GPT Image i Recraft: {{modelCount}} modeli, realna cena za obraz, bez rozmycia.",
+      "Modele obrazów AI bez cenzury ({{uncensoredCount}}) i edycja zdjęć bez cenzury. Zero rozmycia, cena za obraz widoczna od razu, darmowe kredyty na start.",
     category: "Porównanie modeli",
     imageAlt: "{{appName}}: generatory obrazów AI bez cenzury w porównaniu",
     keywords:
@@ -14,13 +14,13 @@ export const translations: typeof enTranslations = {
     backToBlog: "Wróć do bloga",
     category: "Porównanie modeli",
     readTime: "8 min czytania",
-    title: "Generator obrazów AI bez cenzury: modele i ceny na żywo",
+    title: "Generator obrazów AI bez cenzury: zero rozmycia, ceny na żywo",
     subtitle:
       "Modele obrazu z {{labCount}} laboratoriów na jednym saldzie. Łącznie: {{modelCount}}, bez cenzury: {{uncensoredCount}}. Co potrafi każdy, ile kosztuje jeden obraz i gdzie kończą się jego możliwości.",
   },
   intro: {
     lead: "{{appName}} ma {{uncensoredCount}} modeli obrazów AI bez cenzury obok {{openCount}} otwartych i {{mainstreamCount}} mainstreamowych, od {{uncensoredPrice}} za obraz bez cenzury. Bez rozmycia. Wypróbuj je w przeglądarce z {{guestCredits}} darmowymi kredytami gościa miesięcznie, bez rejestracji, albo korzystaj z tych samych modeli przez API obrazów /v1 w dowolnym planie od {{subPrice}} miesięcznie. Na czacie to samo saldo obsługuje modele abliterowane i UncensoredLM, trenowany na książkach i dokumentach zakazanych w mainstreamowym internecie.",
-    p2: "Poniżej: które modele obrazów są naprawdę bez cenzury, wszystkie modele obok siebie z poziomem filtra i realną ceną za obraz, wybór do każdego zadania oraz jak stworzyć lub edytować obraz w czacie albo na stronie generatora obrazów.",
+    p2: "Który wybrać? Chroma do obrazów bez cenzury w dowolnym stylu, Lustify do fotorealistycznych ciał, Qwen Edit Uncensored do zmian w zdjęciu, które już masz. Poniżej: wszystkie modele obok siebie z poziomem filtra i realną ceną za obraz, wybór do każdego zadania oraz jak stworzyć lub edytować obraz w czacie albo na stronie generatora obrazów.",
   },
   exists: {
     title: "Czy istnieje generator obrazów AI bez cenzury?",
@@ -130,7 +130,7 @@ export const translations: typeof enTranslations = {
     title: "Ile kosztuje tu obraz AI",
     intro: "Kredyty za obraz. Jedno saldo na wszystkie modele.",
     perImage:
-      "Każdy model ma cenę za obraz: cena dostawcy plus nasza marża {{markup}}%, zaokrąglona w górę do dziesiątej części kredytu. 1 kredyt = {{creditValue}}.",
+      "Każdy model ma cenę za obraz: tyle, ile płacimy dostawcy, plus nasza marża, zaokrąglona w górę do dziesiątej części kredytu. 1 kredyt = {{creditValue}}.",
     range:
       "Teraz najtańszy: {{cheapestName}} za {{cheapestPrice}}. Najtańszy bez cenzury: {{uncensoredName}} za {{uncensoredPrice}}. Najdroższy: {{priciestName}} za {{priciestPrice}}.",
     failed:
@@ -160,6 +160,10 @@ export const translations: typeof enTranslations = {
     exists: {
       q: "Czy jest generator obrazów AI bez ograniczeń?",
       a: "Tak. {{appName}} udostępnia modele obrazu bez cenzury (obecnie: {{uncensoredCount}}) na naszej stronie z listą modeli na żywo: Chroma i Lustify tworzą z tekstu, a Qwen Edit Uncensored i FireRed edytują twoje własne obrazy. Poziom filtrowania wybierasz dla każdego obrazu; modele mainstreamowe zachowują własne filtry. Poziom bez cenzury odblokowuje jednorazowe potwierdzenie pełnoletności.",
+    },
+    best: {
+      q: "Jaki jest najlepszy model obrazów bez cenzury?",
+      a: "Zależy od obrazu. Chroma obsłuży najwięcej stylów i radzi sobie z długimi promptami. Lustify powstał z myślą o fotorealistycznych ciałach. Do edycji własnego zdjęcia Qwen Edit Uncensored, a do precyzyjnych poprawek FireRed. Najtańszy model bez cenzury to teraz {{uncensoredName}}: {{uncensoredPrice}} za obraz.",
     },
     free: {
       q: "Czy jest darmowy generator obrazów AI bez cenzury?",

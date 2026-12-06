@@ -162,6 +162,8 @@ export const translations: typeof enTranslations = {
       a: "Nasze strony modeli oznaczają użycie komercyjne wszystkich trzech jako niejasne, bo warunki nie są potwierdzone albo ogranicza je host. Przeczytaj warunki dostawców, zanim sprzedasz prace z nich zrobione.",
     },
     wanLink: "Przewodnik po Wan 3.0: od storyboardu do wideo",
+    imageLink:
+      "Generator obrazów AI bez cenzury: wszystkie modele i ceny za obraz",
     allLink: "Wszystkie modele wideo w porównaniu, z cenami",
     faqLink: "FAQ o AI bez cenzury: konkretne odpowiedzi",
   },

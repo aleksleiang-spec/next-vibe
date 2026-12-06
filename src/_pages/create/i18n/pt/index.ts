@@ -10,12 +10,12 @@ export const translations: typeof enTranslations = {
   hub: {
     metaTitle: "Estúdio de IA sem censura: imagem, vídeo, voz e música",
     metaDescription:
-      "Crie imagens, vídeos, músicas, voz e transcrições com IA em um só estúdio. Modelos sem censura e populares lado a lado. Pague por resultado.",
+      "Crie imagens, vídeos, músicas, efeitos sonoros, voz e transcrições com IA em um só estúdio. Modelos sem censura e populares lado a lado. Pague por resultado.",
     keywords:
       "estúdio de mídia com IA, gerador de imagens com IA sem censura, gerador de vídeo com IA, gerador de música com IA, texto para fala, fala para texto",
     title: "Estúdio de mídia",
     subtitle:
-      "Cinco ferramentas. Todos os grandes modelos, inclusive os sem censura. Pague por resultado e fique com tudo o que criar.",
+      "{{count}} ferramentas. Todos os grandes modelos, inclusive os sem censura. Pague por resultado e fique com tudo o que criar.",
     from: "A partir de {{price}}",
     free: "Grátis",
     models: "{{count}} modelos",
@@ -23,7 +23,7 @@ export const translations: typeof enTranslations = {
     open: "Abrir",
   },
   asyncProgress:
-    "Gerando. Vídeo e música costumam levar de um a três minutos. O progresso também aparece no seu histórico.",
+    "Gerando. Vídeo, música e efeitos sonoros costumam levar de um a três minutos. O progresso também aparece no seu histórico.",
   ooc: {
     title: "Créditos grátis insuficientes",
     need: "Esta geração precisa de {{amount}} créditos.",
@@ -47,7 +47,9 @@ export const translations: typeof enTranslations = {
   file: "Arquivo de áudio",
   language: "Idioma da gravação",
   languageAuto: "Detectar automaticamente",
+  needsImage: "Precisa de uma imagem de entrada",
   commercialUse: {
+    compare: "Todos os modelos por licença",
     title: "Uso comercial por modelo",
     intro:
       "A licença de cada modelo define o que você pode fazer com o resultado, por exemplo em um anúncio ou num projeto para cliente. Confira o status antes de publicar.",
@@ -68,6 +70,20 @@ export const translations: typeof enTranslations = {
   submitImage: "Gerar imagem",
   submitVideo: "Gerar vídeo",
   submitMusic: "Gerar música",
+  submitSound: "Gerar som",
+  submitEdit: "Editar imagem",
+  submitUpscale: "Ampliar imagem",
+  imageModes: {
+    label: "Ferramentas de imagem",
+    generate: "Criar",
+    edit: "Editar",
+    upscale: "Ampliar",
+  },
+  editSource: "Imagem para editar",
+  upscaleSource: "Imagem para ampliar",
+  sourceHint:
+    "Cole um link direto para um arquivo PNG, JPEG ou WebP, ou abra um resultado no seu histórico e toque em Editar ou Ampliar.",
+  noEditModels: "Nenhum modelo de edição de imagem está disponível agora.",
   submitSpeech: "Gerar voz",
   submitTranscribe: "Transcrever áudio",
   meteredCost: "A cobrança final usa o consumo informado pelo provedor.",
@@ -77,6 +93,7 @@ export const translations: typeof enTranslations = {
     image: "{{amount}} créditos / imagem",
     video: "{{amount}} créditos / s",
     music: "{{amount}} créditos / faixa",
+    sound: "{{amount}} créditos / s",
     speech: "{{amount}} créditos / 1.000 caracteres",
     transcribe: "{{amount}} créditos / min",
     tokenImage: "≈ {{amount}} créditos / imagem",
@@ -86,13 +103,13 @@ export const translations: typeof enTranslations = {
       label: "Imagem",
       tab: "Imagem",
       pitch:
-        "Texto para imagem ou edição de uma referência. Foto realista, anime, arte, o que você descrever.",
+        "Texto para imagem, edição de foto ou ampliação em 4x. Foto realista, anime, arte, o que você descrever.",
       title: "Criar uma imagem",
       metaTitle: "Gerador de imagens com IA sem censura | {{appName}}",
       metaDescription:
         "Gere imagens a partir de texto ou edite fotos com modelos de IA sem censura, abertos e populares lado a lado. Pague por imagem, com créditos grátis.",
       description:
-        "Gere imagens a partir de texto ou edite uma foto de referência com modelos sem censura, abertos e populares, tudo no mesmo saldo de créditos.",
+        "Gere imagens a partir de texto, edite uma foto ou amplie com modelos sem censura, abertos e populares, tudo no mesmo saldo de créditos.",
       keywords:
         "gerador de imagens com IA sem censura, arte com IA, texto para imagem",
     },
@@ -122,6 +139,19 @@ export const translations: typeof enTranslations = {
       description:
         "Descreva o clima, os instrumentos e a duração da sua faixa.",
       keywords: "gerador de música com IA, texto para música, música com IA",
+    },
+    sound: {
+      label: "Som",
+      tab: "Som",
+      pitch:
+        "Passos, chuva, explosões, cliques de interface. Descreva um som e receba o clipe.",
+      title: "Criar um efeito sonoro",
+      metaTitle: "Gerador de efeitos sonoros com IA | {{appName}}",
+      metaDescription:
+        "Descreva um som e receba o clipe em segundos: foley, ambientes, impactos, cliques de interface. ElevenLabs e modelos abertos lado a lado. Pague por segundo de áudio.",
+      description: "Descreva o som, escolha a duração e baixe o clipe.",
+      keywords:
+        "gerador de efeitos sonoros com IA, texto para efeito sonoro, gerador de SFX, foley",
     },
     speech: {
       label: "Voz",

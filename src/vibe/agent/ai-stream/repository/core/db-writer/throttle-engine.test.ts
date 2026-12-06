@@ -35,6 +35,8 @@ describe("ThrottleEngine.advanceQueuedMessages", () => {
     replyUnderQueued: crypto.randomUUID(),
     frontier: crypto.randomUUID(),
     queuedPlain: crypto.randomUUID(),
+    queuedOtherBranch: crypto.randomUUID(),
+    replyOtherBranch: crypto.randomUUID(),
   };
 
   beforeAll(async () => {
@@ -107,6 +109,27 @@ describe("ThrottleEngine.advanceQueuedMessages", () => {
         createdAt: at(6),
         updatedAt: at(6),
       },
+      {
+        // Queued on ANOTHER branch, replied under there (prod 2026-12-06,
+        // thread 1ef47656): moving it carried the reply subtree over here.
+        id: ids.queuedOtherBranch,
+        threadId,
+        role: ChatMessageRole.USER,
+        content: "queued on another branch",
+        parentId: ids.root,
+        metadata: { isQueued: true },
+        createdAt: at(7),
+        updatedAt: at(7),
+      },
+      {
+        id: ids.replyOtherBranch,
+        threadId,
+        role: ChatMessageRole.USER,
+        content: "reply on the other branch",
+        parentId: ids.queuedOtherBranch,
+        createdAt: at(8),
+        updatedAt: at(8),
+      },
     ]);
   }, 60_000);
 
@@ -117,7 +140,7 @@ describe("ThrottleEngine.advanceQueuedMessages", () => {
     await db.delete(chatThreads).where(eq(chatThreads.id, threadId));
   });
 
-  it("skips queued ancestors of the frontier and advances the rest", async () => {
+  it("skips queued ancestors of the frontier and replied-under rows, advances the rest", async () => {
     const engine = new ThrottleEngine({
       isIncognito: false,
       logger,
@@ -139,7 +162,11 @@ describe("ThrottleEngine.advanceQueuedMessages", () => {
         .select({ id: chatMessages.id, parentId: chatMessages.parentId })
         .from(chatMessages)
         .where(
-          inArray(chatMessages.id, [ids.queuedPlain, ids.queuedWithReply]),
+          inArray(chatMessages.id, [
+            ids.queuedPlain,
+            ids.queuedWithReply,
+            ids.queuedOtherBranch,
+          ]),
         );
       parents = new Map(rows.map((r) => [r.id, r.parentId]));
       if (parents.get(ids.queuedPlain) === ids.frontier) {
@@ -151,5 +178,7 @@ describe("ThrottleEngine.advanceQueuedMessages", () => {
     expect(parents.get(ids.queuedPlain)).toBe(ids.frontier);
     // Moving it under the frontier would close the cycle.
     expect(parents.get(ids.queuedWithReply)).toBe(ids.firstAnswer);
+    // Replied under on its own branch: stays where the user left it.
+    expect(parents.get(ids.queuedOtherBranch)).toBe(ids.root);
   });
 });

@@ -148,7 +148,7 @@ export const translations: typeof enTranslations = {
         loading: "Carregando limites…",
         empty: {
           title: "Nenhum limite definido",
-          hint: "Valem os limites padrão: 100 créditos por execução, 1000 por dia e 500 por meta.",
+          hint: "Valem os limites padrão: {{perTask}} créditos por execução, {{perDay}} por dia e {{perGoal}} por meta.",
           cta: "Definir o primeiro limite",
         },
         spentToday: "{{spent}} créditos consumidos hoje",

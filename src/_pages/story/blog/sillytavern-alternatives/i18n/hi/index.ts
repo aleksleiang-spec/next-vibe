@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "बिना सेटअप अनसेंसर्ड SillyTavern विकल्प (2026)",
+    title: "SillyTavern के विकल्प: ऑनलाइन, बिना इंस्टॉल, अनसेंसर्ड",
     description:
-      "SillyTavern को Node.js और API बैकएंड चाहिए और iPhone ऐप नहीं है। अनसेंसर्ड विकल्पों की तुलना करें: {{appName}}, RisuAI, Agnaistic, KoboldCpp और Janitor AI।",
+      "SillyTavern के ऐसे विकल्प जो बिना इंस्टॉल ऑनलाइन चलते हैं, और आसान लोकल फ़्रंटएंड भी: {{appName}}, RisuAI, Agnaistic, KoboldCpp और Janitor AI की तुलना।",
     category: "तुलना",
     imageAlt: "SillyTavern के विकल्प, होस्टेड और लोकल, तुलना",
     keywords:
@@ -14,11 +14,13 @@ export const translations: typeof enTranslations = {
     backToBlog: "ब्लॉग पर वापस",
     category: "तुलना",
     readTime: "9 मिनट का पढ़ना",
-    title: "बिना सेटअप वाले SillyTavern के विकल्प",
+    title: "SillyTavern के विकल्प: ऑनलाइन और बिना इंस्टॉल",
     subtitle:
       "{{count}} विकल्प और {{appName}}, दूसरे ओपन-सोर्स फ्रंटएंड से लेकर होस्टेड चैट तक। हर एक उनके अपने पेज पर {{date}} को जाँचा गया।",
   },
   intro: {
+    answer:
+      "SillyTavern का सबसे आसान ऑनलाइन विकल्प एक होस्टेड चैट है जिसमें मॉडल पहले से जुड़े हों: {{appName}} किसी भी ब्राउज़र में चलता है, iPhone पर भी, और कोई API key डालनी नहीं पड़ती। सबसे करीबी ओपन-सोर्स क्लोन RisuAI है, और कम सेटअप में लोकल मॉडल के लिए KoboldCpp या LM Studio। नीचे सभी {{count}} विकल्पों की तुलना है।",
     lead: "SillyTavern AI रोलप्ले का पावर टूल है। फ़्री, ओपन सोर्स, जितना चाहें कॉन्फ़िगर करें। पर इसे Node.js, एक मॉडल बैकएंड, एक कॉन्फ़िग फ़ाइल चाहिए, और फ़ोन पर Termux भी।",
     p2: "कुछ लोगों को यही पसंद है। बाकी बस लिखना चाहते हैं। यहाँ विकल्प हैं: उन्हीं कार्ड वाले ओपन-सोर्स क्लोन से लेकर बिना कुछ इंस्टॉल किए चलने वाले होस्टेड ऐप तक। {{date}} को जाँचे गए।",
   },
@@ -57,7 +59,7 @@ export const translations: typeof enTranslations = {
     title: "सब एक साथ, आमने-सामने",
   },
   us: {
-    title: "{{appName}}: न इंस्टॉल, मॉडल शामिल",
+    title: "{{appName}}: ऑनलाइन SillyTavern विकल्प, मॉडल शामिल",
     intro:
       "किसी भी डिवाइस पर ब्राउज़र खोलें, iPhone पर भी। {{modelCount}} मॉडल पहले से जुड़े हैं, इसलिए कोई API key पेस्ट नहीं करनी।",
     models:
@@ -73,7 +75,7 @@ export const translations: typeof enTranslations = {
     skillLink: "रोलप्ले स्किल शुरू करें",
   },
   list: {
-    title: "दर्ज विकल्प, एक-एक करके",
+    title: "SillyTavern के दर्ज विकल्प, एक-एक करके",
     intro:
       "वे प्लेटफ़ॉर्म जिनकी पूरी प्रोफ़ाइल हमारे तुलना डेटा में है, उनके अपने पेज पर जाँची हुई। ओपन-सोर्स फ्रंटएंड ऊपर की टेबल में हैं।",
     heading: "{{number}}. {{name}}: {{kind}}",
@@ -97,6 +99,10 @@ export const translations: typeof enTranslations = {
   },
   faq: {
     title: "अक्सर पूछे जाने वाले सवाल",
+    easy: {
+      q: "SillyTavern का सबसे आसान विकल्प कौन सा है?",
+      a: "एक होस्टेड चैट। {{appName}} के लिए न इंस्टॉल चाहिए, न API key, और शुरू करने के लिए अकाउंट भी नहीं: ब्राउज़र खोलें और रोलप्ले स्किल शुरू करें। लोकल मॉडल चाहिए तो LM Studio एक डेस्कटॉप ऐप है और KoboldCpp एक ही फ़ाइल, दोनों में SillyTavern और बैकएंड से कहीं कम झंझट।",
+    },
     best: {
       q: "SillyTavern का सबसे अच्छा विकल्प कौन सा है?",
       a: "सबसे करीबी क्लोन: RisuAI, ओपन सोर्स, लोरबुक, ग्रुप चैट और वेब वर्ज़न के साथ। लोकल और सरल: KoboldCpp या LM Studio। होस्टेड करैक्टर लाइब्रेरी: Janitor AI या Chub। बिना इंस्टॉल, मॉडल शामिल: {{appName}}।",
@@ -114,7 +120,7 @@ export const translations: typeof enTranslations = {
       a: "पूरी तरह नहीं। लोकल मॉडल सब कुछ आपकी मशीन पर रखता है। होस्टेड मॉडल जिस प्रॉम्प्ट का जवाब देता है उसे देखता ज़रूर है। {{appName}} इनकॉग्निटो हिस्ट्री को सर्वर पर नहीं, आपके ब्राउज़र में रखता है।",
     },
     move: {
-      q: "क्या मैं iPhone पर SillyTavern चला सकता हूँ?",
+      q: "क्या iPhone के लिए SillyTavern है?",
       a: "सीधे नहीं। आप उसे PC या सर्वर पर होस्ट करके Safari में खोलते हैं, यानी रिमोट-एक्सेस सेटअप। {{appName}} या Janitor AI जैसा वेब ऐप iPhone पर बिना इस कदम के चलता है।",
     },
   },

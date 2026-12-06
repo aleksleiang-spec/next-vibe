@@ -5,7 +5,8 @@ export const translations: typeof enTranslations = {
   post: {
     title: "Website-Besuche von Leads",
     titleShort: "Website-Besuche",
-    description: "Anzahl der Website-Besuche-Ereignisse pro Zeitfenster",
+    description:
+      "Eindeutige menschliche Besucher pro Zeitfenster aus dem serverseitigen Besuchsprotokoll. Gleiche Zahl wie die Besucher im Akquise-Bericht.",
     fields: {
       resolution: { label: "Auflösung", description: "Berechnungszeitrahmen" },
       range: { label: "Bereich", description: "Abzufragender Zeitraum" },

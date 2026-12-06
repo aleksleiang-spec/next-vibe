@@ -137,7 +137,7 @@ export const translations: typeof enTranslations = {
       markup: "Laba kotor berdasarkan biaya tercatat",
       markupPct: "Margin",
       markupPctHint:
-        "Porsi nilai katalog ($0.01/credit) yang tersisa setelah dikurangi biaya penyedia. Angka ini tidak menunjukkan penerimaan kas",
+        "Porsi nilai katalog ({{creditValue}}/credit) yang tersisa setelah dikurangi biaya penyedia. Angka ini tidak menunjukkan penerimaan kas",
       kindNote2:
         "Kredit paket mencakup pembelian, langganan, dan kredit pemberian admin. Data pemakaian tidak merinci sumbernya.",
       modelNotRecorded: "model tidak tercatat",
@@ -162,7 +162,7 @@ export const translations: typeof enTranslations = {
     },
     hint: {
       spendUsd:
-        "Nilai katalog sebesar $0.01 per kredit. Angka ini tidak menunjukkan penerimaan kas",
+        "Nilai katalog sebesar {{creditValue}} per kredit. Angka ini tidak menunjukkan penerimaan kas",
       guestShare: "Dipakai oleh pengunjung tanpa akun",
       freeShare: "Dipotong dari kuota gratis bulanan",
       upstreamCostUsd: "Tercatat untuk {{coverage}} dari pemakaian",

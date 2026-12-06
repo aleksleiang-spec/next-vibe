@@ -34,7 +34,7 @@ export const translations: typeof enTranslations = {
     openLedger: "Lihat entri pembukuan",
     noAccounts: "Belum ada mutasi.",
     estimatesHint:
-      "Perkiraan dalam USD berdasarkan pemakaian hingga 20 model dari penyedia yang terhubung. Tampilan ini tidak mencakup paket tetap atau biaya tanpa catatan pemakaian.",
+      "Perkiraan dalam USD berdasarkan pemakaian hingga {{limit}} model dari penyedia yang terhubung. Tampilan ini tidak mencakup paket tetap atau biaya tanpa catatan pemakaian.",
     estimatesEmpty: "Belum ada perkiraan pemakaian model untuk pilihan ini.",
     unknownModel: "Model tidak teridentifikasi",
     paid: "Kredit berbayar: {{amount}}",
@@ -70,7 +70,7 @@ export const translations: typeof enTranslations = {
     ledgerPrepaid: "Saldo prabayar tercatat",
     estimates: "Perkiraan biaya model",
     estimatesHint:
-      "20 perkiraan biaya terbesar berdasarkan pemakaian penyedia yang terhubung. Tampilan ini tidak mencakup langganan tetap atau biaya tanpa catatan pemakaian.",
+      "{{limit}} perkiraan biaya terbesar berdasarkan pemakaian penyedia yang terhubung. Tampilan ini tidak mencakup langganan tetap atau biaya tanpa catatan pemakaian.",
     month: "Bulan (YYYY-MM)",
     monthly: "Beban bulanan yang dibukukan",
     noMonthly: "Belum ada biaya yang dibukukan bulan ini.",
@@ -190,6 +190,8 @@ export const translations: typeof enTranslations = {
       "Debit dompet pada {{day}} UTC berjumlah {{spend}}, {{ratio}} kali rata-rata harian {{baseline}} dari {{days}} hari dengan data (batas {{limit}} kali).",
     ledgerCost:
       "Buku besar mencatat biaya penyedia sebesar {{cost}} untuk periode ini.",
+    absorbedCost:
+      "{{cost}} di antaranya ditagih penyedia untuk percobaan yang tidak dibebankan ke pengguna mana pun (kami tanggung).",
     topWallets: "Dompet dengan pemakaian kredit tertinggi: {{wallets}}.",
   },
   category: "Keuangan",
@@ -365,10 +367,10 @@ export const translations: typeof enTranslations = {
     title: "Penjaga Margin Penyedia",
     titleShort: "Penjaga Margin",
     description:
-      "Pemeriksaan harian 24 jam terakhir: belanja dompet tiap penyedia dibanding buku besar kami, dan biaya tercatat tiap model media dibanding kredit yang ditagih. Mengirim email ke hi@ dan thea@ saat ada yang turun di bawah margin bersih 30%.",
+      "Pemeriksaan harian hari UTC terakhir yang sudah selesai: belanja dompet tiap penyedia dibanding buku besar kami ditambah biaya percobaan yang kami tanggung, dan biaya tercatat tiap model dibanding kredit yang ditagih. Mengirim email ke hi@ dan thea@ saat ada yang turun di bawah margin bersih 30%.",
     taskName: "Penjaga Margin Penyedia",
     taskDescription:
-      "Harian: menandai tiap penyedia dan model media di bawah margin bersih 30% dalam 24 jam terakhir.",
+      "Harian: menandai tiap penyedia dan model di bawah margin bersih 30% pada hari UTC terakhir yang sudah selesai.",
     fields: {
       dryRun: {
         label: "Uji coba",
@@ -379,14 +381,14 @@ export const translations: typeof enTranslations = {
       windowFrom: "Awal periode (UTC)",
       windowTo: "Akhir periode (UTC)",
       providersChecked: "Penyedia diperiksa",
-      modelsChecked: "Model media diperiksa",
+      modelsChecked: "Model diperiksa",
       belowTarget: "Di bawah 30% bersih",
+      reconcile: "Rekonsiliasi dompet dan biaya yang kami tanggung",
       alertsSent: "Peringatan terkirim",
     },
     success: {
       title: "Pemeriksaan margin selesai",
-      description:
-        "Penyedia dan model media diperiksa terhadap target bersih 30%",
+      description: "Penyedia dan model diperiksa terhadap target bersih 30%",
     },
   },
   ingest: {

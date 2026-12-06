@@ -182,7 +182,7 @@ describe("per-request credit holds", () => {
     await deleteTestUser(spender.user.id);
   });
 
-  it("reports all active holds when the refusal sample is capped", async () => {
+  it("reports every hold of a multi-step reply with the refusal", async () => {
     const total = await unheld();
     const amount = Math.floor((total / 6) * 1_000_000) / 1_000_000;
     const grants = await Promise.all(
@@ -195,7 +195,9 @@ describe("per-request credit holds", () => {
       expect(refusal.holdId).toBeNull();
       expect(refusal.reserved).toBeCloseTo(amount * 6, 6);
       expect(refusal.activeHolderCount).toBe(6);
-      expect(refusal.holders).toHaveLength(5);
+      // One running reply keeps one hold per model step: all six are listed,
+      // so the chat loop can prove each is fresh.
+      expect(refusal.holders).toHaveLength(6);
     } finally {
       await CreditRepository.releaseCreditHolds(ids, logger);
     }

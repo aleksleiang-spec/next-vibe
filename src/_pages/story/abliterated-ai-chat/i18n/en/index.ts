@@ -1,16 +1,16 @@
 export const translations = {
-  title: "Abliterated models online: try them in your browser",
-  metaTitle: "Abliterated Models Online: Try Free | {{appName}}",
+  title: "Free abliterated AI chat online, right in your browser",
+  metaTitle: "Free Abliterated AI Chat Online, No Sign-Up | {{appName}}",
   description:
-    "Try abliterated models online in your browser with no GPU and no sign-up. Compare context, price per turn, and UncensoredLM, then test with free credits.",
+    "Free abliterated AI chat online: talk to abliterated LLMs in your browser, no GPU and no sign-up. Compare price per turn, then start on free credits.",
   keywords:
-    "abliterated models online, abliterated AI, abliterated LLM, uncensored LLM, AI model without refusals, abliteration, open-source AI without censorship",
+    "free abliterated AI chat, abliterated AI chat online, abliterated AI free, abliterated models online, abliterated AI, abliterated LLM, uncensored LLM, AI model without refusals, abliteration, open-source AI without censorship",
   intro:
-    "Run {{count}} abliterated models online in your browser on {{appName}}. No GPU, no sign-up. Guests get {{guestCredits}} free credits a month, paid plans start at {{subPrice}} a month. Two kinds of uncensored: mainstream models with the refusals cut out, and UncensoredLM, trained on books and documents banned from the mainstream internet.",
+    "Chat with {{count}} abliterated AI models online for free, right here in your browser on {{appName}}: no GPU, no sign-up. Guests get {{guestCredits}} free credits a month, paid plans start at {{subPrice}} a month. Two kinds of uncensored: mainstream models with the refusals cut out, and UncensoredLM, trained on books and documents banned from the mainstream internet.",
   introFallback:
-    "Run abliterated models online in your browser on {{appName}}. No GPU, no sign-up. Guests get {{guestCredits}} free credits a month, paid plans start at {{subPrice}} a month. Two kinds of uncensored: mainstream models with the refusals cut out, and UncensoredLM, trained on books and documents banned from the mainstream internet.",
+    "Chat with abliterated AI models online for free, right here in your browser on {{appName}}: no GPU, no sign-up. Guests get {{guestCredits}} free credits a month, paid plans start at {{subPrice}} a month. Two kinds of uncensored: mainstream models with the refusals cut out, and UncensoredLM, trained on books and documents banned from the mainstream internet.",
   compareTableCta: "Compare models and prices",
-  models: "Live abliterated models compared",
+  models: "Abliterated AI models you can chat with online",
   estimate:
     "Every row comes from our live model registry, cheapest first, with UncensoredLM below for contrast. Estimates use {{input}} input and {{output}} output tokens on the cheapest route.",
   empty: "No abliterated chat models are currently available here.",
@@ -69,8 +69,8 @@ export const translations = {
       a: "An abliterated model keeps its training and its worldview. It just stops dodging. {{model}} from uncensored.ai is trained on books and documents banned from the mainstream internet. The result is a model with contrary political opinions.",
     },
     access: {
-      q: "Can I try abliterated models online without an account?",
-      a: "Yes. Guests can use up to {{credits}} free credits per month with no sign-up. Before using an uncensored model, confirm once that you are 18 or older and accept uncensored replies.",
+      q: "Is there a free abliterated AI chat?",
+      a: "Yes, this one. Guests chat with abliterated models online for free with up to {{credits}} credits a month and no sign-up, and a free account raises that to {{freeCredits}}. Before your first uncensored model, confirm once that you are 18 or older and accept uncensored replies.",
     },
     refusals: {
       q: "Can an abliterated model still refuse a prompt?",

@@ -20,7 +20,7 @@ export const translations: typeof enTranslations = {
       "Kling vs Seedance, Veo vs Sora, Wan, Hailuo, Grok Imagine y Gemini Omni. Estado real de los filtros, precio por segundo al día, duración de los clips, control de fotogramas y sonido.",
   },
   intro: {
-    lead: "{{appName}} tiene dos modelos de vídeo sin censura: Seedance 2.5 Uncensored y Seedance 2.5 Flash Uncensored. Tras confirmar una sola vez que eres mayor de 18, muestran desnudos y escenas sensuales; el sexo explícito sigue saliendo suavizado. El resto de modelos de vídeo de {{labCount}} laboratorios están en nuestro nivel abierto, tras los filtros de sus proveedores. {{modelCount}} modelos de vídeo en total, clips desde {{cheapestClipPrice}}, sin marca de agua nuestra. Para generación totalmente explícita con el mismo saldo tienes {{uncensoredImageCount}} modelos de imagen sin censura y {{uncensoredChatCount}} modelos de chat sin censura, entre ellos modelos abliterados y UncensoredLM, entrenado con libros y documentos vetados en el internet convencional.",
+    lead: "{{appName}} tiene dos modelos de vídeo sin censura: Seedance 2.5 Uncensored y Seedance 2.5 Flash Uncensored. Tras confirmar una sola vez que eres mayor de 18, muestran desnudos y escenas sensuales; el sexo explícito sigue saliendo suavizado. El resto de modelos de vídeo de {{labCount}} laboratorios están en nuestro nivel abierto, tras los filtros de sus proveedores. {{modelCount}} modelos de vídeo en total, clips desde {{cheapestClipPrice}}, sin marca de agua nuestra. Para generación totalmente explícita con el mismo saldo tienes {{uncensoredImageCount}} modelos de imagen sin censura y {{uncensoredChatCount}} modelos de chat sin censura, entre ellos modelos abliterados y UncensoredLM, entrenado con libros y documentos prohibidos en el internet convencional.",
     p2: "Abajo: todos los modelos de vídeo disponibles lado a lado, desde nuestro registro (entradas, control de fotogramas, duración, resolución, audio y precio real por segundo), la mejor opción para cada tarea, comparativas cara a cara, cómo crear un clip desde un chat o desde la página del generador de vídeo, y los límites reales.",
   },
   table: {
@@ -135,7 +135,7 @@ export const translations: typeof enTranslations = {
     intro:
       "Créditos por segundo multiplicados por segundos. Esa es toda la fórmula. Un solo saldo paga todos los modelos.",
     perSecond:
-      "Cada modelo tiene una tarifa por segundo: el precio del proveedor más nuestro margen del {{markup}} %, redondeado hacia arriba a la décima de crédito. 1 crédito = {{creditValue}}.",
+      "Cada modelo tiene una tarifa por segundo: lo que nos cobra el proveedor más nuestro margen, redondeado hacia arriba a la décima de crédito. 1 crédito = {{creditValue}}.",
     cheapest:
       "El clip desde el chat más barato ahora mismo: {{cheapestClipName}}, {{cheapestClipCredits}} créditos ({{cheapestClipPrice}}). La tarifa más baja: {{cheapestName}}, a {{minRate}} créditos por segundo.",
     priciest:
@@ -196,7 +196,7 @@ export const translations: typeof enTranslations = {
     },
     cost: {
       q: "¿Cuánto cuesta generar vídeo con IA?",
-      a: "Ahora mismo, de {{cheapestClipPrice}} a {{priciestClipPrice}} por clip desde el chat, según el modelo. Cada modelo tiene una tarifa por segundo: precio del proveedor más un margen del {{markup}} %. 1 crédito = {{creditValue}}. Los trabajos fallidos no cuestan nada.",
+      a: "Ahora mismo, de {{cheapestClipPrice}} a {{priciestClipPrice}} por clip desde el chat, según el modelo. Cada modelo tiene una tarifa por segundo: lo que nos cobra el proveedor más nuestro margen. 1 crédito = {{creditValue}}. Los trabajos fallidos no cuestan nada.",
     },
     free: {
       q: "¿Puedo crear vídeos con IA gratis?",

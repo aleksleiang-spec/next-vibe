@@ -18,16 +18,26 @@ import {
   createE2ECreditUser,
   type E2ECreditUser,
 } from "next-vibe/agent/ai-stream/testing/e2e-credit-user";
+import { providerGenerationAttempts } from "next-vibe/agent/ai-stream/provider-costs/db";
 import { cacheDir } from "next-vibe/agent/ai-stream/testing/fetch-cache";
 import { seedFixtureThread } from "next-vibe/agent/ai-stream/testing/fixture-seed";
 import { fixtures } from "next-vibe/agent/ai-stream/testing/fixtures.db";
 import { getStorageAdapter } from "next-vibe/agent/chat/storage/index";
+import { parseStorageFileRef } from "next-vibe/agent/chat/storage/storage-url";
 import { agentEnv } from "next-vibe/agent/env";
 import { ImageGenModelId } from "next-vibe/agent/image-generation/models";
 import { ApiProvider, resolveMediaCharge } from "next-vibe/agent/models/models";
 import { scopedTranslation as consentScopedTranslation } from "next-vibe/agent/models/uncensored-consent/i18n";
 import { UncensoredConsentRepository } from "next-vibe/agent/models/uncensored-consent/repository";
 import { MusicGenModelId } from "next-vibe/agent/music-generation/models";
+import { TtsSynthesis } from "next-vibe/agent/text-to-speech/synthesis";
+import { PRIMARY_VOICE_CLONE_ROUTE } from "next-vibe/agent/text-to-speech/voices/clone-models";
+import {
+  customVoices,
+  voiceCloneConsents,
+} from "next-vibe/agent/text-to-speech/voices/db";
+import { scopedTranslation as voicesScopedTranslation } from "next-vibe/agent/text-to-speech/voices/i18n";
+import { VoicesRepository } from "next-vibe/agent/text-to-speech/voices/repository";
 import { VideoGenModelId } from "next-vibe/agent/video-generation/models";
 import {
   makeHeadlessContext,
@@ -199,6 +209,47 @@ async function errorOf(response: Response): Promise<z.infer<typeof errorSchema>>
 }
 
 /** Usage ledger rows of `user` since `since` (negative amounts). */
+/**
+ * The OpenRouter attempt recorded for `modelId` since `since` (generation id
+ * + reported cost), and whether a ledger row since then carries its id: the
+ * settle task marks it ledgered, so it is never counted as absorbed.
+ */
+async function recordedAttempt(
+  modelId: string,
+  since: Date,
+): Promise<{ generationId: string | null; reportedCostUsd: number | null; ledgered: boolean }> {
+  const [attempt] = await db
+    .select({
+      generationId: providerGenerationAttempts.generationId,
+      reportedCostUsd: providerGenerationAttempts.reportedCostUsd,
+    })
+    .from(providerGenerationAttempts)
+    .where(
+      and(
+        eq(providerGenerationAttempts.modelId, modelId),
+        gte(providerGenerationAttempts.startedAt, since),
+      ),
+    )
+    .orderBy(desc(providerGenerationAttempts.startedAt))
+    .limit(1);
+  const ledger = attempt?.generationId
+    ? await db
+        .select({ id: creditTransactions.id })
+        .from(creditTransactions)
+        .where(
+          and(
+            eq(creditTransactions.providerJobId, attempt.generationId),
+            gte(creditTransactions.createdAt, since),
+          ),
+        )
+    : [];
+  return {
+    generationId: attempt?.generationId ?? null,
+    reportedCostUsd: attempt?.reportedCostUsd ?? null,
+    ledgered: ledger.length > 0,
+  };
+}
+
 async function chargedSince(user: JwtPrivatePayloadType, since: Date): Promise<number> {
   // The account's pool: its user wallet AND every linked lead wallet. The free
   // allowance lives on the lead wallets and is spent first (one free pool per
@@ -534,6 +585,80 @@ describe("OpenAI-compatible media API", () => {
       expect(video.response.status).toBe(404);
     });
 
+    it("audio/speech: a cloned voice id speaks for the key's owner only", async () => {
+      const { t: voicesT } = voicesScopedTranslation.scopedT(defaultLocale);
+      const saved = await VoicesRepository.upload(
+        {
+          name: "Alice voice",
+          fileUpload: {
+            files: [
+              new File(
+                [readFileSync(join(process.cwd(), "src/generated/ai-fixtures/media/test-voice-clone.mp3"))],
+                "alice.mp3",
+                { type: "audio/mpeg" },
+              ),
+            ],
+          },
+          sampleSeconds: 5.9,
+          consent: true,
+        },
+        alice.user,
+        defaultLocale,
+        undefined,
+        logger,
+        voicesT,
+      );
+      expect(saved.success).toBe(true);
+      const voiceId = saved.success ? saved.data.id : "";
+      // No provider call: the cloned route answers a tiny mp3.
+      const clone = vi.spyOn(TtsSynthesis, "runClone").mockResolvedValue(
+        success({
+          audioUrl: "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA",
+          route: PRIMARY_VOICE_CLONE_ROUTE,
+        }),
+      );
+      try {
+        const own = await V1AudioSpeechRepository.speak({
+          ...(await call("/audio/speech", aliceKey)),
+          data: { model: "tts-1", voice: voiceId, input: "Hello there." },
+        });
+        expect(own.response.status).toBe(200);
+        expect(own.response.headers.get("x-voice")).toBe(voiceId);
+        expect(clone).toHaveBeenCalledTimes(1);
+        const foreign = await V1AudioSpeechRepository.speak({
+          ...(await call("/audio/speech", bobKey)),
+          data: { model: "tts-1", voice: voiceId, input: "Hello there." },
+        });
+        expect(foreign.response.status).toBe(404);
+        const unknown = await V1AudioSpeechRepository.speak({
+          ...(await call("/audio/speech", bobKey)),
+          data: { model: "tts-1", voice: crypto.randomUUID(), input: "Hi." },
+        });
+        const foreignError = await errorOf(foreign.response);
+        const unknownError = await errorOf(unknown.response);
+        expect(foreignError.error.code).toBe("model_not_found");
+        expect(unknownError.error.code).toBe(foreignError.error.code);
+        expect(clone).toHaveBeenCalledTimes(1);
+      } finally {
+        clone.mockRestore();
+        const [row] = await db
+          .select({ url: customVoices.sampleUrl })
+          .from(customVoices)
+          .where(eq(customVoices.id, voiceId));
+        const ref = parseStorageFileRef(row?.url ?? "");
+        if (ref) {
+          await getStorageAdapter().deleteFile(
+            ref.filename.replace(/\.[^.]+$/, ""),
+            ref.threadId,
+          );
+        }
+        await db.delete(customVoices).where(eq(customVoices.id, voiceId));
+        await db
+          .delete(voiceCloneConsents)
+          .where(eq(voiceCloneConsents.userId, alice.user.id));
+      }
+    });
+
     it("400 for a bad size, a mask, a missing image, and image input on a text-only model", async () => {
       const badSize = await V1ImagesRepository.generate({
         ...(await call("/images/generations", aliceKey)),
@@ -764,6 +889,12 @@ describe("OpenAI-compatible media API", () => {
       expect(cost).toBeGreaterThan(0);
       expect(body.credits_charged).toBe(resolveMediaCharge(cost, 0, ApiProvider.OPENROUTER).credits);
       expect(await chargedSince(alice.user, since)).toBe(body.credits_charged);
+      // The billed call was recorded as an attempt and its ledger row carries its id.
+      expect(await recordedAttempt(ImageGenModelId.FLUX_3_KLEIN, since)).toMatchObject({
+        generationId: expect.stringMatching(/^gen-img-/),
+        reportedCostUsd: cost,
+        ledgered: true,
+      });
 
       // The signed URL serves the stored image.
       const signed = new URL(first && "url" in first ? first.url : "http://x/");
@@ -912,6 +1043,14 @@ describe("OpenAI-compatible media API", () => {
       expect(job.status, JSON.stringify(job.error)).toBe("completed");
       expect(job.credits_charged).toBeGreaterThan(0);
       expect(await chargedSince(alice.user, since)).toBe(job.credits_charged);
+      // Submit and terminal poll make one attempt with the job's id and cost.
+      expect(
+        await recordedAttempt(VideoGenModelId.GROK_IMAGINE_VIDEO_1_5_LITE, since),
+      ).toEqual({
+        generationId: "gen-vid-1794921311-YcqxGYRHWCZ2BRm6yg90",
+        reportedCostUsd: 0.03,
+        ledgered: true,
+      });
       const content = await V1VideosRepository.content({
         ...(await call(`/videos/${queued.id}/content`, aliceKey)),
         id: queued.id,

@@ -516,4 +516,68 @@ describe("echoed stored call rows (prod 2026-11-30, thread 117f0875)", () => {
     const { toolCalls } = parse(raw);
     expect(toolCalls).toBeNull();
   });
+
+  it("parses a closed block missing its opening array bracket", async () => {
+    // Prod 2026-12-06 (xQHjjAWZPOknaEUJ / Tx3XQ4qZHXZMoHYL): UncensoredLM
+    // emitted `{"name":...,"arguments":{...}}]` inside `<tool_calls>` with
+    // startsWithArray=false, endsWithArray=true, openContainers=0,
+    // unmatchedClosingDelimiters=1.
+    const single =
+      'Listo.<tool_calls>{"name": "rename-thread", "arguments": {"title": "Titulo", "description": "Resumen corto."}}]</tool_calls>';
+    const parsedSingle = parse(single);
+    expect(parsedSingle.textContent).toBe("Listo.");
+    expect(parsedSingle.toolCalls).toEqual([
+      {
+        name: "rename-thread",
+        arguments: { title: "Titulo", description: "Resumen corto." },
+      },
+    ]);
+
+    const multi =
+      '<tool_calls>{"name": "web-search", "arguments": {"query": "uno"}}, {"name": "rename-thread", "arguments": {"title": "Dos", "description": "Tres"}}]</tool_calls>';
+    expect(parse(multi).toolCalls).toEqual([
+      { name: "web-search", arguments: { query: "uno" } },
+      { name: "rename-thread", arguments: { title: "Dos", description: "Tres" } },
+    ]);
+
+    const withLeadingPrefix =
+      '<tool_calls>({"name": "rename-thread", "arguments": {"title": "Titulo", "description": "Resumen corto."}}]</tool_calls>';
+    expect(parse(withLeadingPrefix).toolCalls).toEqual([
+      {
+        name: "rename-thread",
+        arguments: { title: "Titulo", description: "Resumen corto." },
+      },
+    ]);
+
+    const missingOpeningWrapper =
+      '<tool_calls>"name": "rename-thread", "arguments": {"title": "Titulo", "description": "Resumen corto."}]</tool_calls>';
+    expect(parse(missingOpeningWrapper).toolCalls).toEqual([
+      {
+        name: "rename-thread",
+        arguments: { title: "Titulo", description: "Resumen corto." },
+      },
+    ]);
+
+    const withRawNewline =
+      '<tool_calls>{"name": "rename-thread", "arguments": {"title": "Line1\nLine2", "description": "Desc"}}]</tool_calls>';
+    expect(parse(withRawNewline).toolCalls).toEqual([
+      {
+        name: "rename-thread",
+        arguments: { title: "Line1\nLine2", description: "Desc" },
+      },
+    ]);
+
+    const streamed = await stream([single]);
+    expect(streamed.text).toBe("Listo.");
+    expect(streamed.calls).toEqual([
+      {
+        name: "rename-thread",
+        arguments: JSON.stringify({
+          title: "Titulo",
+          description: "Resumen corto.",
+        }),
+      },
+    ]);
+    expect(streamed.finishReason).toBe("tool_calls");
+  });
 });

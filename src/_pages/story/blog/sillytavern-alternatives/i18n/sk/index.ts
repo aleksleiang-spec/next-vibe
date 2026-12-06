@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Alternatívy bez cenzúry k SillyTavern bez inštalácie",
+    title: "Alternatívy k SillyTavern: online a bez cenzúry",
     description:
-      "SillyTavern vyžaduje Node.js, API backend a chýba mu iPhone appka. Porovnaj alternatívy bez cenzúry: {{appName}}, RisuAI, Agnaistic, KoboldCpp a Janitor AI.",
+      "Alternatívy k SillyTavern, ktoré bežia online bez inštalácie, aj jednoduchšie lokálne rozhrania: {{appName}}, RisuAI, KoboldCpp a Janitor AI v porovnaní.",
     category: "Porovnanie",
     imageAlt: "Porovnanie online a lokálnych alternatív k SillyTavern",
     keywords:
@@ -14,11 +14,13 @@ export const translations: typeof enTranslations = {
     backToBlog: "Späť na blog",
     category: "Porovnanie",
     readTime: "9 min čítania",
-    title: "Alternatívy k SillyTavern bez nastavovania",
+    title: "Alternatívy k SillyTavern: online a bez inštalácie",
     subtitle:
       "{{appName}} a ďalšie alternatívy ({{count}}), od otvorených rozhraní po webové čety. Údaje sme overili na ich stránkach {{date}}.",
   },
   intro: {
+    answer:
+      "Najjednoduchšia alternatíva k SillyTavern online je hostovaný čet s pripojenými modelmi: {{appName}} beží v každom prehliadači, aj na iPhone, a nemusíš vkladať žiadny API kľúč. Najbližší open-source klon je RisuAI. Ak chceš lokálne modely s menším nastavovaním, siahni po KoboldCpp alebo LM Studio. Nižšie porovnávame všetkých {{count}} možností.",
     lead: "SillyTavern je nástroj na hranie rolí s AI pre náročných. Je zadarmo, má otvorený kód a môžeš si ho podrobne nastaviť. Potrebuješ však Node.js, backend pre model, konfiguračný súbor a na Androide aj Termux.",
     p2: "Niekomu taká voľnosť vyhovuje. Iný sa chce rovno pustiť do písania. Alternatívy sme overili {{date}}. Nájdeš medzi nimi otvorené nástroje, ktoré používajú rovnaké karty, aj online aplikácie bez inštalácie.",
   },
@@ -60,7 +62,7 @@ export const translations: typeof enTranslations = {
     title: "Porovnanie všetkých možností",
   },
   us: {
-    title: "{{appName}}: modely pripravené bez inštalácie",
+    title: "{{appName}}: alternatíva k SillyTavern online s hotovými modelmi",
     intro:
       "Otvor prehliadač na ľubovoľnom zariadení vrátane iPhonu. Modely ({{modelCount}}) sú už pripojené, takže kľúč API nepotrebuješ.",
     models:
@@ -76,7 +78,7 @@ export const translations: typeof enTranslations = {
     skillLink: "Spustiť zručnosť na hranie rolí",
   },
   list: {
-    title: "Podrobné porovnanie alternatív",
+    title: "Podrobné porovnanie alternatív k SillyTavern",
     intro:
       "Podrobné profily platforiem sme overili na ich vlastných stránkach. Rozhrania s otvoreným kódom nájdeš v tabuľke vyššie.",
     heading: "{{number}}. {{name}}: {{kind}}",
@@ -100,6 +102,10 @@ export const translations: typeof enTranslations = {
   },
   faq: {
     title: "Časté otázky",
+    easy: {
+      q: "Ktorá alternatíva k SillyTavern je najjednoduchšia?",
+      a: "Hostovaný čet. {{appName}} nepotrebuje inštaláciu, API kľúč ani účet na začiatok: otvoríš prehliadač a spustíš zručnosť Hranie rolí. Ak chceš lokálne modely, LM Studio je jedna desktopová aplikácia a KoboldCpp jeden súbor. Oboje je oveľa menej práce než SillyTavern s backendom.",
+    },
     best: {
       q: "Ktorá alternatíva k SillyTavern je najlepšia?",
       a: "Najbližšie má RisuAI, otvorený nástroj s lorebookmi, skupinovými četmi a webovou verziou. Na jednoduché lokálne použitie skús KoboldCpp alebo LM Studio. Knižnicu postáv online majú Janitor AI a Chub. Modely pripravené bez inštalácie nájdeš na {{appName}}.",
@@ -117,7 +123,7 @@ export const translations: typeof enTranslations = {
       a: "Lokálny model spracúva všetko na tvojom počítači. Model na serveri poskytovateľa vidí zadanie, na ktoré odpovedá. V inkognito režime na {{appName}} ostáva história len v prehliadači.",
     },
     move: {
-      q: "Môžem používať SillyTavern na iPhone?",
+      q: "Existuje SillyTavern pre iPhone?",
       a: "SillyTavern môžeš spustiť na počítači alebo serveri a otvoriť v Safari. Potrebuješ však nastaviť vzdialený prístup. Webové aplikácie ako {{appName}} alebo Janitor AI na iPhone fungujú aj bez tohto kroku.",
     },
   },

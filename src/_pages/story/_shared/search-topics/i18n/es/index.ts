@@ -129,5 +129,41 @@ export const translations: typeof enTranslations = {
         "El modelo de razonamiento puntero de Anthropic, pensado para síntesis profunda y planificación a largo plazo. Sustituye a Fable 5.1 en {{appName}}: los chats y las llamadas a la API que piden Fable 5.1 o Fable 5 se ejecutan en 5.2. Lee texto e imágenes, llama a herramientas y maneja 1M tokens de contexto. Su ID de API es claude-fable-5.2. Mantiene los filtros de Anthropic; elige un modelo sin censura si quieres respuestas sin ellos.",
       link: "Claude Fable 5.2: ficha y precio",
     },
+    deepseekR1: {
+      title: "DeepSeek R1: ficha, sustituto y chat online",
+      description:
+        "DeepSeek R1 es el modelo de razonamiento abierto de enero de 2025. Mira su ficha, qué modelo responde hoy a R1 en {{appName}} y cuándo conviene V4 Pro.",
+      heading: "¿Qué es DeepSeek R1 y qué lo sustituyó?",
+      answer:
+        "El modelo de razonamiento de pesos abiertos que DeepSeek lanzó en enero de 2025: 671.000 millones de parámetros, 164.000 tokens de contexto, solo texto. En {{appName}} es un modelo heredado: los chats y llamadas a la API que piden R1 pasan a DeepSeek V4.1 Flash, la opción barata para el día a día. Para razonamientos largos, elige DeepSeek V4 Pro con 1 millón de tokens de contexto. Para respuestas sin negativas, DeepSeek V4.1 Flash Uncensored.",
+      link: "DeepSeek R1: ficha y sustituto",
+    },
+    deepseekV4Pro: {
+      title: "DeepSeek V4 Pro online: 1M de contexto, API deepseek-v4-pro",
+      description:
+        "Usa DeepSeek V4 Pro online o llámalo como deepseek-v4-pro: MoE de 1,6 billones de parámetros, 1M de contexto y herramientas. El Pro actual de DeepSeek.",
+      heading: "¿Existe DeepSeek V4.1 Pro o un V4 Pro sin censura?",
+      answer:
+        "No, ninguno de los dos. V4 Pro es el modelo Pro actual de DeepSeek: un mixture-of-experts de 1,6 billones de parámetros con licencia MIT, 1 millón de tokens de contexto, llamadas a herramientas y solo texto. Está en nuestro nivel Abiertos: no añadimos filtros, pero el entrenamiento de DeepSeek sigue marcando algunas respuestas. No hay versión sin censura de V4 Pro; para respuestas sin negativas, usa DeepSeek V4.1 Flash Uncensored.",
+      link: "DeepSeek V4 Pro: 1M de contexto y API",
+    },
+    deepseekFlashUncensored: {
+      title: "DeepSeek V4.1 Flash Uncensored: abliterado y online",
+      description:
+        "Chatea online con DeepSeek V4.1 Flash Uncensored: DeepSeek abliterado, 1M de contexto, lee imágenes, ID de API venice-deepseek-v4.1-flash-uncensored.",
+      heading: "¿Qué es DeepSeek V4.1 Flash Uncensored?",
+      answer:
+        "La versión abliterada de DeepSeek V4.1 Flash que ofrece Venice.ai: el modelo convencional, ligeramente modificado para que deje de esquivar preguntas. Mismo entrenamiento y misma visión del mundo: el enfoque de DeepSeek sigue marcando las respuestas políticas. Lee imágenes, llama herramientas y admite 1 millón de tokens de contexto. ID de API: venice-deepseek-v4.1-flash-uncensored. Confirmas una sola vez que tienes 18 años o más. La alternativa sin censura más barata es GLM 5.3 Flash Uncensored.",
+      link: "DeepSeek V4.1 Flash Uncensored en el navegador",
+    },
+    glmFlashUncensored: {
+      title: "GLM 5.3 Flash Uncensored: GLM abliterado, chat y API",
+      description:
+        "GLM 5.3 Flash Uncensored es el GLM de Z.AI sin negativas: MoE de 320.000 millones, 1M de contexto, lee imágenes y usa herramientas. Chat online o por API.",
+      heading: "¿Qué es GLM 5.3 Flash Uncensored?",
+      answer:
+        "El GLM 5.3 Flash de Z.AI, abliterado: sin negativas, con el mismo entrenamiento y la misma visión del mundo, también en política. Es un mixture-of-experts de 320.000 millones de parámetros que lee imágenes, llama herramientas y admite 1 millón de tokens de contexto, servido por Venice.ai, NanoGPT y otros proveedores. ID de API: glm-5.3-flash-uncensored. Confirmas una sola vez que tienes 18 años o más. Para el razonamiento más exigente, sube a GLM 5.3 Uncensored.",
+      link: "GLM 5.3 Flash Uncensored: chat y API",
+    },
   },
 };

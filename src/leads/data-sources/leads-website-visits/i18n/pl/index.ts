@@ -5,7 +5,8 @@ export const translations: typeof enTranslations = {
   post: {
     title: "Wizyty na stronie (leady)",
     titleShort: "Wizyty na stronie",
-    description: "Liczba zdarzeń wizyty na stronie na przedział czasowy",
+    description:
+      "Unikalni odwiedzający (ludzie) na przedział czasu, z serwerowego dziennika wizyt. Ta sama liczba co odwiedzający w raporcie pozyskania.",
     fields: {
       resolution: {
         label: "Rozdzielczość",

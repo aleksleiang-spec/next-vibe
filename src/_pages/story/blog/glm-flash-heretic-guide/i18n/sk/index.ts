@@ -144,9 +144,8 @@ export const translations: typeof enTranslations = {
     intro: "Každý odpovedá na inú otázku.",
     gguf: "Výber kvantizácie GGUF a kontrola karty modelu",
     ollama: "Model bez cenzúry v Ollama krok za krokom",
-    methods:
-      "Abliterovaný, dotrénovaný alebo s vlastným svetonázorom: čím sa líšia modely bez cenzúry",
-    hosted: "Všetky abliterované modely, ktoré hostujeme, s kontextom a cenou",
+    methods: "Abliterované modely vs bez cenzúry: čo abliterácia zmení v LLM",
+    hosted: "Abliterovaný AI čet zadarmo online: modely s kontextom a cenou",
   },
   faq: {
     title: "Časté otázky",

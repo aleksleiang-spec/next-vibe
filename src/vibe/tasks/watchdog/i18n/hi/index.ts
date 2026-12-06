@@ -148,7 +148,7 @@ export const translations: typeof enTranslations = {
         loading: "सीमाएँ लोड हो रही हैं…",
         empty: {
           title: "कोई सीमा सेट नहीं",
-          hint: "डिफ़ॉल्ट लागू हैं: हर टास्क रन पर 100 क्रेडिट, हर दिन 1000, हर गोल पर 500।",
+          hint: "डिफ़ॉल्ट लागू हैं: हर टास्क रन पर {{perTask}} क्रेडिट, हर दिन {{perDay}}, हर गोल पर {{perGoal}}।",
           cta: "पहली सीमा सेट करें",
         },
         spentToday: "आज {{spent}} क्रेडिट खर्च हुए",

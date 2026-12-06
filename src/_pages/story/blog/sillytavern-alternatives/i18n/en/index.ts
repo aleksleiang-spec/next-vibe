@@ -1,8 +1,8 @@
 export const translations = {
   meta: {
-    title: "Uncensored SillyTavern Alternatives: No Setup (2026)",
+    title: "SillyTavern Alternatives: Online, No Install, Uncensored",
     description:
-      "SillyTavern needs Node.js, an API backend and has no iPhone app. Compare uncensored alternatives: {{appName}}, RisuAI, Agnaistic, KoboldCpp and Janitor AI.",
+      "SillyTavern alternatives that run online with no install, plus simpler local frontends: {{appName}}, RisuAI, Agnaistic, KoboldCpp and Janitor AI compared.",
     category: "Comparison",
     imageAlt: "SillyTavern alternatives, hosted and local, compared",
     keywords:
@@ -12,11 +12,13 @@ export const translations = {
     backToBlog: "Back to Blog",
     category: "Comparison",
     readTime: "9 min read",
-    title: "SillyTavern alternatives without the setup",
+    title: "SillyTavern alternatives: online, no install",
     subtitle:
       "{{count}} alternatives and {{appName}}, from other open-source frontends to hosted chat. Checked on their own pages on {{date}}.",
   },
   intro: {
+    answer:
+      "The easiest SillyTavern alternative online is a hosted chat with models included: {{appName}} runs in any browser, iPhone too, with no API key to paste. The closest open-source clone is RisuAI, and for local models with less setup try KoboldCpp or LM Studio. All {{count}} options are compared below.",
     lead: "SillyTavern is the power tool of AI roleplay. Free, open source, endlessly configurable. It also wants Node.js, a model backend, a config file and, on a phone, Termux.",
     p2: "Some people love that. Others just want to write. Here are the alternatives, from open-source clones with the same cards to hosted apps with nothing to install, checked on {{date}}.",
   },
@@ -57,7 +59,7 @@ export const translations = {
     title: "All of them, side by side",
   },
   us: {
-    title: "{{appName}}: no install, models included",
+    title: "{{appName}}: a SillyTavern alternative online, models included",
     intro:
       "Open a browser on any device, iPhone included. {{modelCount}} models are already connected, so there is no API key to paste.",
     models:
@@ -73,7 +75,7 @@ export const translations = {
     skillLink: "Start the roleplay skill",
   },
   list: {
-    title: "The documented alternatives, one by one",
+    title: "The documented SillyTavern alternatives, one by one",
     intro:
       "The platforms with a full profile in our comparison data, checked on their own pages. The open-source frontends are in the table above.",
     heading: "{{number}}. {{name}}: {{kind}}",
@@ -97,6 +99,10 @@ export const translations = {
   },
   faq: {
     title: "FAQ",
+    easy: {
+      q: "What is the easiest SillyTavern alternative?",
+      a: "A hosted chat. {{appName}} needs no install, no API key and no account to start: open a browser and start the roleplay skill. For local models, LM Studio is one desktop app and KoboldCpp a single file, both far less setup than SillyTavern plus a backend.",
+    },
     best: {
       q: "What is the best SillyTavern alternative?",
       a: "Closest clone: RisuAI, open source with lorebooks, group chats and a web version. Local and simple: KoboldCpp or LM Studio. Hosted character library: Janitor AI or Chub. Nothing to install with models included: {{appName}}.",
@@ -114,7 +120,7 @@ export const translations = {
       a: "Not quite. A local model keeps everything on your machine. A hosted model always sees the prompt it answers. {{appName}} incognito keeps the history in your browser instead of on a server.",
     },
     move: {
-      q: "Can I use SillyTavern on iPhone?",
+      q: "Is there SillyTavern for iPhone?",
       a: "Not directly. You host it on a PC or server and open it in Safari, which means remote-access setup. A web app such as {{appName}} or Janitor AI works on iPhone without that step.",
     },
   },

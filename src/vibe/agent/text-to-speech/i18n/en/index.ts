@@ -35,6 +35,13 @@ export const translations = {
       description:
         "Voice model id. Use the models tool (modelType=audio) to browse available voices and their ids.",
     },
+    customVoice: {
+      label: "Your voice",
+      description:
+        "Id of one of your cloned voices (voices tool). When set, it replaces voiceId and the text is spoken in that voice.",
+      group: "Your voices",
+      cloned: "Cloned voice",
+    },
     download: "Download",
     response: {
       title: "Audio Result",
@@ -42,6 +49,7 @@ export const translations = {
       success: "Success",
       audioUrl: "Audio URL",
       creditCost: "Credits used",
+      clonedVoiceId: "Cloned voice used",
     },
     submitButton: {
       label: "Speak it",
@@ -180,6 +188,34 @@ export const translations = {
         "Gemini Zephyr - Bright female voice, 100+ languages, delivery instructions.",
       geminiPuck:
         "Gemini Puck - Upbeat male voice, 100+ languages, delivery instructions.",
+      elevenlabsV4Voice:
+        "ElevenLabs v4 voice. Studio-grade speech with natural breathing and emotion in 70+ languages.",
+      elevenlabsV4TurboVoice:
+        "ElevenLabs v4 Turbo voice. Same natural sound as v4, faster replies, half the price.",
+      elevenlabsV3Voice:
+        "ElevenLabs v3 voice for stories. Audio tags like [whispers], [sighs] or [laughs] steer the emotion, in 70+ languages.",
+      minimaxSpeechVoice:
+        "MiniMax Speech 2.8 HD character voice. Expressive delivery for narration, audiobooks and roleplay.",
+      maiVoice:
+        "Microsoft MAI-Voice 2.1 native-speaker voice. Studio quality, steady over long texts, reads its own language.",
+      geminiVoice:
+        "Gemini voice. Reads 100+ languages and follows delivery instructions.",
+      openaiMiniVoice:
+        "OpenAI GPT-4o mini TTS voice. Natural tone, multilingual, low price per character.",
+      kokoroVoice:
+        "Kokoro voice. Open-weight 82M model with the lowest price per character. Uncensored.",
+      xaiVoice:
+        "xAI voice. Expressive speech in 20+ languages with inline emotion controls.",
+      orpheusVoice:
+        "Orpheus voice. Open 3B model with natural English pacing and vocal cues like laughs and sighs.",
+      qwen3Voice:
+        "Qwen3 TTS voice. Open model that reads 10 languages, including German.",
+      deepgramAuraVoice:
+        "Deepgram Aura-2 voice. Clear speech with fast replies, built for real-time chat. Reads in its own language.",
+      inworldMaxVoice:
+        "Inworld TTS 1.5 Max voice. Inworld's top model: natural, expressive delivery in the voice's own language.",
+      voxtralVoice:
+        "Mistral Voxtral voice with one fixed mood, named in the title. Neutral for long texts, the others for scenes and dialogue.",
     },
     names: modelTranslations.names,
   },

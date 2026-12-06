@@ -33,7 +33,7 @@ export const translations: typeof enTranslations = {
     openLedger: "Zobraziť účtovné zápisy",
     noAccounts: "Žiadne pohyby.",
     estimatesHint:
-      "Odhady v USD podľa spotreby najviac 20 modelov u priradených poskytovateľov. Prehľad vynecháva paušály a náklady bez údajov o spotrebe.",
+      "Odhady v USD podľa spotreby najviac {{limit}} modelov u priradených poskytovateľov. Prehľad vynecháva paušály a náklady bez údajov o spotrebe.",
     estimatesEmpty:
       "Pre tento výber nie sú k dispozícii odhady nákladov na modely.",
     unknownModel: "Neidentifikovaný model",
@@ -70,7 +70,7 @@ export const translations: typeof enTranslations = {
     ledgerPrepaid: "Zaúčtovaný zostatok predplatieb",
     estimates: "Odhadované náklady na modely",
     estimatesHint:
-      "20 najvyšších odhadov podľa spotreby u priradených poskytovateľov. Prehľad vynecháva paušály a náklady bez údajov o spotrebe.",
+      "{{limit}} najvyšších odhadov podľa spotreby u priradených poskytovateľov. Prehľad vynecháva paušály a náklady bez údajov o spotrebe.",
     month: "Mesiac (RRRR-MM)",
     monthly: "Zaúčtované mesačné náklady",
     noMonthly: "Za tento mesiac nie sú zaúčtované žiadne náklady.",
@@ -191,6 +191,8 @@ export const translations: typeof enTranslations = {
       "Z peňaženky sa {{day}} (UTC) odpísalo {{spend}}. To je {{ratio}}-násobok denného priemeru {{baseline}} z {{days}} dní s dostupnými údajmi. Limit je {{limit}}-násobok.",
     ledgerCost:
       "Evidované náklady na poskytovateľov za toto obdobie: {{cost}}.",
+    absorbedCost:
+      "Z toho {{cost}} pripadá na pokusy, ktoré poskytovateľ vyúčtoval, no žiadnemu používateľovi sme ich neúčtovali (náklad nesieme sami).",
     topWallets: "Peňaženky s najvyššou spotrebou kreditov: {{wallets}}.",
   },
   category: "Financie",
@@ -370,10 +372,10 @@ export const translations: typeof enTranslations = {
     title: "Strážca marže poskytovateľov",
     titleShort: "Strážca marže",
     description:
-      "Denná kontrola posledných 24 hodín: výdavky z peňaženky každého poskytovateľa oproti našej evidencii a zaznamenaný náklad každého mediálneho modelu oproti účtovaným kreditom. Pošle e-mail na hi@ a thea@, keď niečo klesne pod 30 % čistej marže.",
+      "Denná kontrola posledného uzavretého dňa UTC: výdavky z peňaženky každého poskytovateľa oproti našej evidencii plus pokusy na naše náklady a zaznamenaný náklad každého modelu oproti účtovaným kreditom. Pošle e-mail na hi@ a thea@, keď niečo klesne pod 30 % čistej marže.",
     taskName: "Strážca marže poskytovateľov",
     taskDescription:
-      "Denne: označí každého poskytovateľa a mediálny model pod 30 % čistej marže za posledných 24 hodín.",
+      "Denne: označí každého poskytovateľa a model pod 30 % čistej marže za posledný uzavretý deň UTC.",
     fields: {
       dryRun: {
         label: "Skúšobný beh",
@@ -384,14 +386,15 @@ export const translations: typeof enTranslations = {
       windowFrom: "Začiatok obdobia (UTC)",
       windowTo: "Koniec obdobia (UTC)",
       providersChecked: "Skontrolovaní poskytovatelia",
-      modelsChecked: "Skontrolované mediálne modely",
+      modelsChecked: "Skontrolované modely",
       belowTarget: "Pod 30 % netto",
+      reconcile: "Zosúladenie peňaženky a náklady, ktoré nesieme sami",
       alertsSent: "Odoslané upozornenia",
     },
     success: {
       title: "Kontrola marže hotová",
       description:
-        "Poskytovatelia a mediálne modely skontrolované voči cieľu 30 % netto",
+        "Poskytovatelia a modely skontrolované voči cieľu 30 % netto",
     },
   },
   ingest: {

@@ -44,6 +44,7 @@ function model(id: VideoVisionModelId): (typeof videoVisionModelOptions)[number]
 const gemini = model(VideoVisionModelId.GEMINI_3_5_FLASH_LITE);
 const mimo = model(VideoVisionModelId.MIMO_V2_6_FLASH);
 const glm = model(VideoVisionModelId.GLM_5_3_FLASH);
+const minimax = model(VideoVisionModelId.MINIMAX_M3_1_FLASH);
 
 function okOutcome(): BridgeAttemptOutcome {
   const partial: Pick<GenerateResult, "text" | "finishReason"> = {
@@ -98,8 +99,64 @@ describe("runBridgeChain", () => {
     expect(error).not.toHaveBeenCalled();
   });
 
-  test("a retry that recovers is ONE warn row carrying both attempts", async () => {
-    const { logger, warn, error } = loggerSpies();
+  test("recovery after content-refusal-only fallbacks is counted at info without warning", async () => {
+    const { logger, info, warn, error } = loggerSpies();
+    const fallbacks = [mimo, glm];
+    let calls = 0;
+    const chain = await runBridgeChain({
+      ...base,
+      logger,
+      model: gemini,
+      resolveFallback: () => fallbacks.shift() ?? null,
+      attempt: async (m, attempts) => {
+        calls++;
+        if (calls <= 2) {
+          attempts.push({
+            modelId: m.id,
+            apiProvider: m.apiProvider,
+            attempt: 1,
+            stage: "refusal-reply",
+            durationMs: 900,
+            deadlineMs: 150_000,
+            error: "model refused: I cannot",
+          });
+          return {
+            kind: "fail",
+            reason: "model refused: I cannot",
+            failureClass: "content-refusal",
+          };
+        }
+        attempts.push({
+          modelId: m.id,
+          apiProvider: m.apiProvider,
+          attempt: 1,
+          stage: "ok",
+          durationMs: 1200,
+          deadlineMs: 150_000,
+        });
+        return okOutcome();
+      },
+    });
+    expect(chain.kind === "ok" && chain.model.id).toBe(glm.id);
+    expect(error).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
+    expect(info).toHaveBeenCalledTimes(1);
+    expect(info).toHaveBeenCalledWith(
+      OperationalOutcome.GAP_FILL_BRIDGE_REFUSAL_FALLBACK_RECOVERED,
+      expect.objectContaining({
+        outcome: "recovered",
+        modelId: glm.id,
+        attemptStages: [
+          `${gemini.id}:refusal-reply`,
+          `${mimo.id}:refusal-reply`,
+          `${glm.id}:ok`,
+        ],
+      }),
+    );
+  });
+
+  test("recovery after a provider error is ONE warn row carrying both attempts", async () => {
+    const { logger, info, warn, error } = loggerSpies();
     let calls = 0;
     const chain = await runBridgeChain({
       ...base,
@@ -109,42 +166,163 @@ describe("runBridgeChain", () => {
       attempt: async (m, attempts) => {
         calls++;
         if (calls === 1) {
-          attempts.push({ modelId: m.id, apiProvider: m.apiProvider, attempt: 1, stage: "refusal-reply", durationMs: 900, deadlineMs: 150_000, error: "model refused: I cannot" });
-          return { kind: "fail", reason: "model refused: I cannot", failureClass: "content-refusal" };
+          attempts.push({
+            modelId: m.id,
+            apiProvider: m.apiProvider,
+            attempt: 1,
+            stage: "request-error",
+            durationMs: 900,
+            deadlineMs: 150_000,
+            error: "upstream 502",
+          });
+          return {
+            kind: "fail",
+            reason: "upstream 502",
+            failureClass: "provider-error",
+          };
         }
-        attempts.push({ modelId: m.id, apiProvider: m.apiProvider, attempt: 1, stage: "ok", durationMs: 1200, deadlineMs: 150_000 });
+        attempts.push({
+          modelId: m.id,
+          apiProvider: m.apiProvider,
+          attempt: 1,
+          stage: "ok",
+          durationMs: 1200,
+          deadlineMs: 150_000,
+        });
         return okOutcome();
       },
     });
     expect(chain.kind === "ok" && chain.model.id).toBe(mimo.id);
     expect(error).not.toHaveBeenCalled();
+    expect(info).not.toHaveBeenCalled();
     expect(warn).toHaveBeenCalledTimes(1);
     const [message, meta] = warn.mock.calls[0] ?? [];
-    expect(message).toBe("[GapFill] Video vision bridge recovered after failed attempts");
+    expect(message).toBe(
+      "[GapFill] Video vision bridge recovered after failed attempts",
+    );
     expect(meta).toMatchObject({
       outcome: "recovered",
-      attemptStages: [`${gemini.id}:refusal-reply`, `${mimo.id}:ok`],
+      attemptStages: [`${gemini.id}:request-error`, `${mimo.id}:ok`],
     });
   });
 
-  test("refusals on every model are ONE error row, after three models", async () => {
-    const { logger, warn, error } = loggerSpies();
-    const chain = [mimo, glm];
+  test("explicit content refusals on every model try four models and count at info without error", async () => {
+    const { logger, info, warn, error } = loggerSpies();
+    const chain = [mimo, glm, minimax];
     const chainResult = await runBridgeChain({
       ...base,
       logger,
       model: gemini,
       resolveFallback: () => chain.shift() ?? null,
       attempt: async (m, attempts) => {
-        attempts.push({ modelId: m.id, apiProvider: m.apiProvider, attempt: 1, stage: "provider-moderation", durationMs: 300, deadlineMs: 150_000 });
-        return { kind: "fail", reason: "refused by provider moderation", failureClass: "content-refusal" };
+        attempts.push({
+          modelId: m.id,
+          apiProvider: m.apiProvider,
+          attempt: 1,
+          stage: "provider-moderation",
+          durationMs: 300,
+          deadlineMs: 150_000,
+        });
+        return {
+          kind: "fail",
+          reason: "refused by provider moderation",
+          failureClass: "content-refusal",
+        };
       },
     });
     expect(chainResult.kind).toBe("fail");
     expect(warn).not.toHaveBeenCalled();
-    expect(error).toHaveBeenCalledTimes(1);
-    expect(error.mock.calls[0]?.[1]).toMatchObject({
-      outcome: "refused",
+    expect(error).not.toHaveBeenCalled();
+    expect(info).toHaveBeenCalledTimes(1);
+    expect(info).toHaveBeenCalledWith(
+      OperationalOutcome.GAP_FILL_BRIDGE_CONTENT_REFUSED,
+      expect.objectContaining({
+        outcome: "refused",
+        modelsTried: 4,
+      }),
+    );
+  });
+
+  test("empty-output or mixed provider-error chains keep logging an error", async () => {
+    const emptyRun = loggerSpies();
+    const emptyFallbacks = [mimo, glm, minimax];
+    const emptyResult = await runBridgeChain({
+      ...base,
+      logger: emptyRun.logger,
+      model: gemini,
+      resolveFallback: () => emptyFallbacks.shift() ?? null,
+      attempt: async (m, attempts) => {
+        attempts.push({
+          modelId: m.id,
+          apiProvider: m.apiProvider,
+          attempt: 1,
+          stage: m.id === gemini.id ? "refusal-reply" : "empty-output",
+          durationMs: 300,
+          deadlineMs: 150_000,
+          error: "empty description",
+        });
+        return {
+          kind: "fail",
+          reason: "empty description",
+          failureClass: "content-refusal",
+        };
+      },
+    });
+    expect(emptyResult.kind).toBe("fail");
+    expect(emptyRun.info).not.toHaveBeenCalled();
+    expect(emptyRun.warn).not.toHaveBeenCalled();
+    expect(emptyRun.error).toHaveBeenCalledTimes(1);
+    expect(emptyRun.error.mock.calls[0]?.[0]).toBe(
+      "[GapFill] Video vision bridge failed",
+    );
+
+    const mixedRun = loggerSpies();
+    const mixedFallbacks = [mimo, glm];
+    let mixedCalls = 0;
+    const mixedResult = await runBridgeChain({
+      ...base,
+      logger: mixedRun.logger,
+      model: gemini,
+      resolveFallback: () => mixedFallbacks.shift() ?? null,
+      attempt: async (m, attempts) => {
+        mixedCalls++;
+        if (mixedCalls === 1) {
+          attempts.push({
+            modelId: m.id,
+            apiProvider: m.apiProvider,
+            attempt: 1,
+            stage: "refusal-reply",
+            durationMs: 300,
+            deadlineMs: 150_000,
+            error: "model refused",
+          });
+          return {
+            kind: "fail",
+            reason: "model refused",
+            failureClass: "content-refusal",
+          };
+        }
+        attempts.push({
+          modelId: m.id,
+          apiProvider: m.apiProvider,
+          attempt: 1,
+          stage: "request-error",
+          durationMs: 1000,
+          deadlineMs: 150_000,
+          error: "upstream 502",
+        });
+        return {
+          kind: "fail",
+          reason: "upstream 502",
+          failureClass: "provider-error",
+        };
+      },
+    });
+    expect(mixedResult.kind).toBe("fail");
+    expect(mixedRun.info).not.toHaveBeenCalled();
+    expect(mixedRun.error).toHaveBeenCalledTimes(1);
+    expect(mixedRun.error.mock.calls[0]?.[1]).toMatchObject({
+      outcome: "failed",
       modelsTried: 3,
     });
   });

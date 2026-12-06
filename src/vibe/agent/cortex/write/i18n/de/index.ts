@@ -43,8 +43,9 @@ export const translations: typeof enTranslations = {
     errors: {
       invalidFilePath:
         "Verwende einen kurzen Dateipfad mit benannten Ordnern. Vermeide aufeinanderfolgende Punkte und Steuerzeichen.",
-      pathWildcards: "Ersetze % und _ im Dateipfad durch Bindestriche.",
-      pathNeedsFileName: "Ergänze den Ordnerpfad um einen Dateinamen wie notizen.md.",
+      pathWildcards: "Ersetze % im Dateipfad durch Bindestriche.",
+      pathNeedsFileName:
+        "Ergänze den Ordnerpfad um einen Dateinamen wie notizen.md.",
       validation: {
         title: "Ungültige Eingabe",
         description: "Pfad und Inhalt prüfen",

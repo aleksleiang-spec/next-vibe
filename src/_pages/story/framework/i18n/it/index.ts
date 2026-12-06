@@ -117,7 +117,7 @@ export const translations: typeof enTranslations = {
     topup:
       "Ne vuoi di più? Gli abbonati ricaricano con pacchetti di crediti da {{packPrice}}. I crediti dei pacchetti non scadono mai.",
     facts: {
-      credit: "1 credito = 1 centesimo di dollaro",
+      credit: "1 credito = {{creditValue}}",
       rate: "Nessun limite fisso (tariffazione a richiesta)",
       keys: "Fino a {{maxKeys}} chiavi per account",
       preflight: "Crediti insufficienti: 402 prima che parta qualsiasi cosa",

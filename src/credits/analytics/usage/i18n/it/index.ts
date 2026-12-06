@@ -140,7 +140,7 @@ export const translations: typeof enTranslations = {
       markup: "Utile lordo (costo noto)",
       markupPct: "Margine",
       markupPctHint:
-        "Resta dopo il costo fornitore, a valore di listino (0,01 $/credito), non cassa",
+        "Resta dopo il costo fornitore, a valore di listino ({{creditValue}}/credito), non cassa",
       kindNote2:
         "I crediti dei pacchetti uniscono acquisti, abbonamenti e assegnazioni admin; il consumo non registra quali.",
       modelNotRecorded: "modello non registrato",
@@ -164,7 +164,8 @@ export const translations: typeof enTranslations = {
       activeSpenders: "Consumatori attivi",
     },
     hint: {
-      spendUsd: "Valore di listino a $0.01 per credito, non incassato",
+      spendUsd:
+        "Valore di listino a {{creditValue}} per credito, non incassato",
       guestShare: "Speso da visitatori senza account",
       freeShare: "Pagato con la quota mensile gratuita",
       upstreamCostUsd: "Registrato su {{coverage}} della spesa",

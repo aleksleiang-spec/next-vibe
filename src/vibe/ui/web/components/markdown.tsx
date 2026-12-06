@@ -248,6 +248,15 @@ export const Markdown = memo(function Markdown({
         p: memo(({ children }: { children: React.ReactNode }) => (
           <div className="mb-2 last:mb-0">{children}</div>
         )),
+        // Route thinking-block images through MarkdownImage too so model-written
+        // placeholders like `![alt](url)` or `![alt](/uploads/...)` never mount
+        // raw `<img>` tags that fire 404s (prod h2AhPNfn0Q3epg72, OyegpwNUFEzZN_QL).
+        img: memo(({ src, alt }: { src?: string; alt?: string }) => (
+          <MarkdownImage
+            src={typeof src === "string" ? src : undefined}
+            alt={alt}
+          />
+        )),
       }) as Partial<Components>,
     [],
   );

@@ -35,6 +35,13 @@ export const translations: typeof enTranslations = {
       description:
         "वॉइस मॉडल की id। उपलब्ध वॉइस और उनकी id देखने के लिए models टूल (modelType=audio) इस्तेमाल करें।",
     },
+    customVoice: {
+      label: "आपकी आवाज़",
+      description:
+        "आपकी क्लोन की गई किसी आवाज़ की id (voices टूल)। सेट करने पर यह voiceId की जगह लेती है और टेक्स्ट उसी आवाज़ में बोला जाता है।",
+      group: "आपकी आवाज़ें",
+      cloned: "क्लोन की गई आवाज़",
+    },
     download: "डाउनलोड करें",
     response: {
       title: "ऑडियो का नतीजा",
@@ -42,6 +49,7 @@ export const translations: typeof enTranslations = {
       success: "सफल",
       audioUrl: "ऑडियो URL",
       creditCost: "खर्च हुए क्रेडिट",
+      clonedVoiceId: "इस्तेमाल हुई क्लोन आवाज़",
     },
     submitButton: {
       label: "बोलकर सुनाएँ",
@@ -170,6 +178,33 @@ export const translations: typeof enTranslations = {
         "Gemini Zephyr: चमकती हुई महिला आवाज़, 100+ भाषाएँ, बोलने के अंदाज़ के निर्देश।",
       geminiPuck:
         "Gemini Puck: जोशीली पुरुष आवाज़, 100+ भाषाएँ, बोलने के अंदाज़ के निर्देश।",
+      elevenlabsV4Voice:
+        "ElevenLabs v4 आवाज़। स्टूडियो जैसी क्वालिटी, सहज साँस और असली भावनाएँ, 70+ भाषाओं में।",
+      elevenlabsV4TurboVoice:
+        "ElevenLabs v4 Turbo आवाज़। v4 जितनी सहज, जवाब तेज़ और कीमत आधी।",
+      elevenlabsV3Voice:
+        "कहानियाँ सुनाने के लिए ElevenLabs v3 आवाज़। [whispers], [sighs] या [laughs] जैसे ऑडियो टैग से भाव तय करें, 70+ भाषाओं में।",
+      minimaxSpeechVoice:
+        "MiniMax Speech 2.8 HD की किरदार वाली आवाज़। कथा, ऑडियोबुक और रोलप्ले के लिए भावपूर्ण अंदाज़।",
+      maiVoice:
+        "Microsoft MAI-Voice 2.1 की मूल वक्ता वाली आवाज़। स्टूडियो क्वालिटी, लंबे टेक्स्ट में भी एक जैसी, अपनी ही भाषा पढ़ती है।",
+      geminiVoice:
+        "Gemini आवाज़। 100+ भाषाएँ पढ़ती है और बोलने के अंदाज़ के निर्देश मानती है।",
+      openaiMiniVoice:
+        "OpenAI GPT-4o mini TTS आवाज़। सहज लहजा, कई भाषाएँ, प्रति अक्षर कम कीमत।",
+      kokoroVoice:
+        "Kokoro आवाज़। खुला 82M मॉडल, प्रति अक्षर सबसे कम कीमत। बिना सेंसर।",
+      xaiVoice: "xAI आवाज़। 20+ भाषाओं में भावपूर्ण बोली, टेक्स्ट के अंदर टैग से भाव तय करें।",
+      orpheusVoice:
+        "Orpheus आवाज़। खुला 3B मॉडल, अंग्रेज़ी में सहज रफ़्तार और हँसी, आह जैसे असर।",
+      qwen3Voice:
+        "Qwen3 TTS आवाज़। खुला मॉडल जो 10 भाषाएँ पढ़ता है, जिनमें अंग्रेज़ी और जर्मन शामिल हैं।",
+      deepgramAuraVoice:
+        "Deepgram Aura-2 आवाज़। साफ़ उच्चारण और तुरंत जवाब, रियल-टाइम बातचीत के लिए बनी। अपनी ही भाषा में पढ़ती है।",
+      inworldMaxVoice:
+        "Inworld TTS 1.5 Max आवाज़। Inworld का सबसे अच्छा मॉडल: अपनी भाषा में सहज और भावपूर्ण आवाज़।",
+      voxtralVoice:
+        "Mistral Voxtral आवाज़, एक तय मूड के साथ जो नाम में लिखा है। लंबे टेक्स्ट के लिए तटस्थ, सीन और संवाद के लिए बाकी।",
     },
     names: modelTranslations.names,
   },

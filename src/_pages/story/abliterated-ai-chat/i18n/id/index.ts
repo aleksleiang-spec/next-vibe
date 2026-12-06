@@ -1,18 +1,18 @@
 import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
-  title: "Model abliterated online: coba langsung di browser",
-  metaTitle: "Model Abliterated Online: Coba Gratis | {{appName}}",
+  title: "Chat AI abliterated gratis online, langsung di browser",
+  metaTitle: "Chat AI Abliterated Gratis Online | {{appName}}",
   description:
-    "Coba model abliterated online di browser, tanpa GPU dan tanpa daftar. Bandingkan konteks, harga per giliran, dan UncensoredLM, lalu uji dengan kredit gratis.",
+    "Chat AI abliterated gratis online: ngobrol dengan model abliterated di browser, tanpa GPU, tanpa daftar. Bandingkan harga, lalu mulai dengan kredit gratis.",
   keywords:
-    "abliterated models online, model abliterated online, AI abliterated, LLM abliterated, LLM tanpa sensor, model AI tanpa penolakan, abliteration, AI open source tanpa sensor",
+    "chat AI abliterated gratis, AI abliterated online gratis, abliterated AI chat, abliterated models online, model abliterated online, AI abliterated, LLM abliterated, LLM tanpa sensor, model AI tanpa penolakan, abliteration, AI open source tanpa sensor",
   intro:
-    "Jalankan {{count}} model abliterated online di browser lewat {{appName}}. Tanpa GPU, tanpa daftar. Tamu dapat {{guestCredits}} kredit gratis per bulan, paket berbayar mulai {{subPrice}} per bulan. Ada dua jenis tanpa sensor: model mainstream yang penolakannya dipangkas, dan UncensoredLM, yang dilatih dengan buku dan dokumen yang dilarang di internet mainstream.",
+    "Chat gratis secara online dengan {{count}} model AI abliterated langsung di browser lewat {{appName}}: tanpa GPU, tanpa daftar. Tamu dapat {{guestCredits}} kredit gratis per bulan, paket berbayar mulai {{subPrice}} per bulan. Ada dua jenis tanpa sensor: model mainstream yang penolakannya dipangkas, dan UncensoredLM, yang dilatih dengan buku dan dokumen yang dilarang di internet mainstream.",
   introFallback:
-    "Jalankan model abliterated online di browser lewat {{appName}}. Tanpa GPU, tanpa daftar. Tamu dapat {{guestCredits}} kredit gratis per bulan, paket berbayar mulai {{subPrice}} per bulan. Ada dua jenis tanpa sensor: model mainstream yang penolakannya dipangkas, dan UncensoredLM, yang dilatih dengan buku dan dokumen yang dilarang di internet mainstream.",
+    "Chat gratis secara online dengan model AI abliterated langsung di browser lewat {{appName}}: tanpa GPU, tanpa daftar. Tamu dapat {{guestCredits}} kredit gratis per bulan, paket berbayar mulai {{subPrice}} per bulan. Ada dua jenis tanpa sensor: model mainstream yang penolakannya dipangkas, dan UncensoredLM, yang dilatih dengan buku dan dokumen yang dilarang di internet mainstream.",
   compareTableCta: "Bandingkan model dan harga",
-  models: "Perbandingan model abliterated yang aktif",
+  models: "Model AI abliterated untuk chat online, dibandingkan",
   estimate:
     "Setiap baris diambil dari katalog model kami yang aktif, termurah di atas, dengan UncensoredLM di bawah sebagai pembanding. Perkiraan memakai {{input}} token input dan {{output}} token output di rute termurah.",
   empty: "Saat ini belum ada model chat abliterated yang tersedia di sini.",
@@ -71,8 +71,8 @@ export const translations: typeof enTranslations = {
       a: "Model abliterated tetap membawa data latih dan cara pandangnya. Ia hanya berhenti mengelak. {{model}} dari uncensored.ai dilatih dengan buku dan dokumen yang dilarang di internet mainstream. Hasilnya, model dengan opini politik yang berlawanan.",
     },
     access: {
-      q: "Bisakah saya mencoba model abliterated online tanpa akun?",
-      a: "Bisa. Tamu dapat memakai hingga {{credits}} kredit gratis per bulan tanpa daftar. Sebelum memakai model tanpa sensor, konfirmasi sekali bahwa Anda berusia 18 tahun ke atas dan menerima jawaban tanpa sensor.",
+      q: "Adakah chat AI abliterated yang gratis?",
+      a: "Ada, yang ini. Tamu bisa chat gratis secara online dengan model abliterated, hingga {{credits}} kredit per bulan tanpa daftar. Dengan akun gratis jadi {{freeCredits}}. Sebelum memakai model tanpa sensor pertama kali, konfirmasi sekali bahwa Anda berusia 18 tahun ke atas dan menerima jawaban tanpa sensor.",
     },
     refusals: {
       q: "Apakah model abliterated masih bisa menolak prompt?",

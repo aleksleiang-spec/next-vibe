@@ -138,7 +138,7 @@ export const translations: typeof enTranslations = {
       markup: "Zysk brutto (znany koszt)",
       markupPct: "Marża",
       markupPctHint:
-        "Zostaje po koszcie dostawcy, w wartości katalogowej (0,01 $/kredyt), nie gotówka",
+        "Zostaje po koszcie dostawcy, w wartości katalogowej ({{creditValue}}/kredyt), nie gotówka",
       kindNote2:
         "Kredyty z pakietów łączą zakupy, subskrypcje i przyznania admina; zużycie nie zapisuje, które z nich.",
       modelNotRecorded: "model nieznany",
@@ -162,7 +162,7 @@ export const translations: typeof enTranslations = {
       activeSpenders: "Aktywni wydający",
     },
     hint: {
-      spendUsd: "Wartość katalogowa $0.01 za kredyt, nie wpływy",
+      spendUsd: "Wartość katalogowa {{creditValue}} za kredyt, nie wpływy",
       guestShare: "Wydane przez odwiedzających bez konta",
       freeShare: "Opłacone z darmowego limitu miesięcznego",
       upstreamCostUsd: "Zapisany dla {{coverage}} wydatków",

@@ -19,7 +19,7 @@ export const translations: typeof enTranslations = {
       "Kling vs Seedance, Veo vs Sora, Wan, Hailuo, Grok Imagine i Gemini Omni. Uczciwy status filtrów, realna cena za sekundę, długości klipów, klatki i dźwięk.",
   },
   intro: {
-    lead: "Na {{appName}} działają dwa modele wideo bez cenzury: Seedance 2.5 Uncensored i Seedance 2.5 Flash Uncensored. Po jednorazowym potwierdzeniu, że masz 18 lat, pokazują nagość i zmysłowe sceny; dosadny seks nadal wychodzi złagodzony. Pozostałe modele wideo od {{labCount}} laboratoriów są na poziomie open, za filtrami swoich dostawców. Łącznie {{modelCount}} modeli wideo, klipy od {{cheapestClipPrice}}, bez naszego znaku wodnego. Do w pełni dosadnych treści na tym samym saldzie masz {{uncensoredImageCount}} modeli obrazów bez cenzury i {{uncensoredChatCount}} modeli czatu bez cenzury, w tym modele abliterowane i UncensoredLM, wytrenowany na książkach i dokumentach usuniętych z głównego nurtu internetu.",
+    lead: "Na {{appName}} działają dwa modele wideo bez cenzury: Seedance 2.5 Uncensored i Seedance 2.5 Flash Uncensored. Po jednorazowym potwierdzeniu, że masz 18 lat, pokazują nagość i zmysłowe sceny; dosadny seks nadal wychodzi złagodzony. Pozostałe modele wideo od {{labCount}} laboratoriów są na poziomie open, za filtrami swoich dostawców. Łącznie {{modelCount}} modeli wideo, klipy od {{cheapestClipPrice}}, bez naszego znaku wodnego. Do w pełni dosadnych treści na tym samym saldzie masz {{uncensoredImageCount}} modeli obrazów bez cenzury i {{uncensoredChatCount}} modeli czatu bez cenzury, w tym modele abliterowane i UncensoredLM, trenowany na książkach i dokumentach zakazanych w mainstreamowym internecie.",
     p2: "Poniżej: wszystkie modele wideo obok siebie, prosto z naszego rejestru (wejścia, kontrola klatek, długość, rozdzielczość, dźwięk i prawdziwa cena za sekundę), wybór pod zadania, pojedynki, jak zrobić klip w czacie albo na stronie generatora wideo oraz uczciwe ograniczenia.",
   },
   table: {
@@ -134,7 +134,7 @@ export const translations: typeof enTranslations = {
     intro:
       "Kredyty za sekundę razy liczba sekund. Cały wzór. Jedno saldo płaci za każdy model.",
     perSecond:
-      "Każdy model ma stawkę za sekundę: cena dostawcy plus nasza marża {{markup}}%, zaokrąglona w górę do jednej dziesiątej kredytu. 1 kredyt = {{creditValue}}.",
+      "Każdy model ma stawkę za sekundę: tyle, ile płacimy dostawcy, plus nasza marża, zaokrąglona w górę do jednej dziesiątej kredytu. 1 kredyt = {{creditValue}}.",
     cheapest:
       "Najtańszy klip z czatu teraz: {{cheapestClipName}}, kredyty: {{cheapestClipCredits}} ({{cheapestClipPrice}}). Najniższa stawka: {{cheapestName}}, {{minRate}} kr. za sekundę.",
     priciest:
@@ -195,7 +195,7 @@ export const translations: typeof enTranslations = {
     },
     cost: {
       q: "Ile kosztuje generowanie wideo AI?",
-      a: "Obecnie od {{cheapestClipPrice}} do {{priciestClipPrice}} za klip z czatu, zależnie od modelu. Każdy model ma stawkę za sekundę: cena dostawcy plus marża {{markup}}%. 1 kredyt = {{creditValue}}. Nieudane zadania nic nie kosztują.",
+      a: "Obecnie od {{cheapestClipPrice}} do {{priciestClipPrice}} za klip z czatu, zależnie od modelu. Każdy model ma stawkę za sekundę: tyle, ile płacimy dostawcy, plus nasza marża. 1 kredyt = {{creditValue}}. Nieudane zadania nic nie kosztują.",
     },
     free: {
       q: "Czy mogę robić wideo AI za darmo?",

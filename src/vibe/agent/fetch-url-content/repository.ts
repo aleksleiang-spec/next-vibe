@@ -151,6 +151,10 @@ export interface ScrapeAttempt extends ScrapeResponseEvidence {
   deadlineMs: number;
   deadlineFired: boolean;
   deadlineAbortMs?: number;
+  /** Stopped because the other lane of a quiet-browser hedge answered. */
+  cancelledByHedge?: boolean;
+  /** This attempt was the request lane started beside a quiet browser. */
+  hedgeStartedAtMs?: number;
   otherAttemptsAtStart?: number;
   otherAttemptsAtFinish?: number;
   providerStepEvidence?: {
@@ -451,6 +455,19 @@ class FetchUrlService {
   readonly REQUEST_MODE_DEADLINE_MS = 25_000;
   /** Worst case of both attempts, still under the 90 s tool timeout. */
   readonly TIMEOUT = this.BROWSER_DEADLINE_MS + this.REQUEST_MODE_DEADLINE_MS;
+  /**
+   * A browser run with no answer after this long is quiet: request mode then
+   * starts beside it and the first verified answer wins (orchestrator
+   * 2026-12-06). Prod 2026-12-05/06: browser successes answered in
+   * 9.5-27.8 s (median ~13 s), while quiet browser runs on first-visit hosts
+   * sat until the 50 s deadline and request mode then returned the page in
+   * 2.8-4 s (kHcXkgXx1GUp5HH9 slow turns). Nothing is aborted on this mark;
+   * it only starts the second lane. Hosts where request mode failed and the
+   * browser answered skip the hedge for REQUEST_MODE_PREFERENCE_MS.
+   */
+  readonly BROWSER_QUIET_HEDGE_MS = 12_000;
+  /** Hosts where request mode failed while the browser answered. */
+  private readonly browserOnlyHostUntil = new Map<string, number>();
   private readonly SCRAPPEY_API_URL = "https://publisher.scrappey.com/api/v1";
   private readonly REQUEST_MODE_PREFERENCE_MS = 30 * 60 * 1000;
   private readonly MAX_REQUEST_MODE_PREFERENCES = 256;
@@ -817,6 +834,15 @@ class FetchUrlService {
     const requestFirst =
       preferRequest || URL.parse(url)?.hostname === "raw.githubusercontent.com";
     const attempts: ScrapeAttempt[] = [];
+    const host = URL.parse(url)?.hostname;
+    if (!requestFirst && host && !this.isBrowserOnlyHost(host)) {
+      return await this.hedgedScrappeyAttempts(
+        url,
+        host,
+        fetchImpl,
+        allowTargetErrorHtml,
+      );
+    }
     const first = await this.timedScrappeyAttempt(
       url,
       requestFirst ? "request" : "browser",
@@ -837,12 +863,136 @@ class FetchUrlService {
     return { ...second, scraperAttempts: attempts };
   }
 
+  private isBrowserOnlyHost(host: string): boolean {
+    const until = this.browserOnlyHostUntil.get(host);
+    if (until === undefined) {
+      return false;
+    }
+    if (until <= Date.now()) {
+      this.browserOnlyHostUntil.delete(host);
+      return false;
+    }
+    return true;
+  }
+
+  private rememberBrowserOnlyHost(host: string): void {
+    this.browserOnlyHostUntil.delete(host);
+    this.browserOnlyHostUntil.set(
+      host,
+      Date.now() + this.REQUEST_MODE_PREFERENCE_MS,
+    );
+    if (this.browserOnlyHostUntil.size > this.MAX_REQUEST_MODE_PREFERENCES) {
+      const oldest = this.browserOnlyHostUntil.keys().next().value;
+      if (oldest !== undefined) {
+        this.browserOnlyHostUntil.delete(oldest);
+      }
+    }
+  }
+
+  /**
+   * Browser first; when it stays quiet past BROWSER_QUIET_HEDGE_MS, request
+   * mode starts beside it and the first successful lane wins (the other is
+   * cancelled). Without a hedge this is the plain browser-then-request
+   * fallback. Attempts are reported browser first, request second.
+   */
+  private async hedgedScrappeyAttempts(
+    url: string,
+    host: string,
+    fetchImpl: typeof globalThis.fetch,
+    allowTargetErrorHtml: boolean,
+  ): Promise<FetchResult<ScrappeyResponse>> {
+    const browserAttempts: ScrapeAttempt[] = [];
+    const requestAttempts: ScrapeAttempt[] = [];
+    const ordered = (): ScrapeAttempt[] => [
+      ...browserAttempts,
+      ...requestAttempts,
+    ];
+    const browserCancel = new AbortController();
+    const startedAt = performance.now();
+    const browserRun = this.timedScrappeyAttempt(
+      url,
+      "browser",
+      fetchImpl,
+      allowTargetErrorHtml,
+      browserAttempts,
+      browserCancel.signal,
+    );
+    let quietTimer: ReturnType<typeof setTimeout> | undefined;
+    const quiet = new Promise<"quiet">((resolve) => {
+      quietTimer = setTimeout(
+        () => resolve("quiet"),
+        this.BROWSER_QUIET_HEDGE_MS,
+      );
+    });
+    const early = await Promise.race([browserRun, quiet]);
+    clearTimeout(quietTimer);
+    if (early !== "quiet") {
+      if (early.ok || !shouldRetryScrapeMode(early)) {
+        return { ...early, scraperAttempts: ordered() };
+      }
+      const fallback = await this.timedScrappeyAttempt(
+        url,
+        "request",
+        fetchImpl,
+        allowTargetErrorHtml,
+        requestAttempts,
+      );
+      return { ...fallback, scraperAttempts: ordered() };
+    }
+
+    const requestCancel = new AbortController();
+    const hedgeStartedAtMs = Math.round(performance.now() - startedAt);
+    const requestRun = this.timedScrappeyAttempt(
+      url,
+      "request",
+      fetchImpl,
+      allowTargetErrorHtml,
+      requestAttempts,
+      requestCancel.signal,
+      hedgeStartedAtMs,
+    );
+    const first = await Promise.race([
+      browserRun.then((result) => ({ lane: "browser" as const, result })),
+      requestRun.then((result) => ({ lane: "request" as const, result })),
+    ]);
+    if (
+      first.result.ok ||
+      (!first.result.ok &&
+        first.result.solutionVerified === true &&
+        first.result.failureStage === "target-status" &&
+        (first.result.targetStatusCode === 404 ||
+          first.result.targetStatusCode === 410))
+    ) {
+      (first.lane === "browser" ? requestCancel : browserCancel).abort();
+      await (first.lane === "browser" ? requestRun : browserRun);
+      return { ...first.result, scraperAttempts: ordered() };
+    }
+    const [browser, request] =
+      first.lane === "browser"
+        ? [first.result, await requestRun]
+        : [await browserRun, first.result];
+    if (browser.ok) {
+      // Request mode cannot serve this host: later first visits skip the hedge.
+      this.rememberBrowserOnlyHost(host);
+      return { ...browser, scraperAttempts: ordered() };
+    }
+    if (request.ok) {
+      return { ...request, scraperAttempts: ordered() };
+    }
+    // Same final result as the sequential fallback: a browser failure that
+    // the other mode cannot recover stays the reported one.
+    const final = shouldRetryScrapeMode(browser) ? request : browser;
+    return { ...final, scraperAttempts: ordered() };
+  }
+
   private async timedScrappeyAttempt(
     url: string,
     mode: ScrapeMode,
     fetchImpl: typeof globalThis.fetch,
     allowTargetErrorHtml: boolean,
     attempts: ScrapeAttempt[],
+    cancel?: AbortSignal,
+    hedgeStartedAtMs?: number,
   ): Promise<FetchResult<ScrappeyResponse>> {
     const deadlineMs =
       mode === "browser"
@@ -850,14 +1000,15 @@ class FetchUrlService {
         : this.REQUEST_MODE_DEADLINE_MS;
     const startedAt = performance.now();
     const startedAtUtc = new Date().toISOString();
-    const signal = AbortSignal.timeout(deadlineMs);
+    const deadline = AbortSignal.timeout(deadlineMs);
+    const signal = cancel ? AbortSignal.any([deadline, cancel]) : deadline;
     const headersAtStart = { ...this.scraperHeadersReceived };
     // Measure callback delivery separately from when the fetch settles.
     let deadlineAbortMs: number | undefined;
     const recordAbortTime = (): void => {
       deadlineAbortMs = Math.round(performance.now() - startedAt);
     };
-    signal.addEventListener("abort", recordAbortTime, { once: true });
+    deadline.addEventListener("abort", recordAbortTime, { once: true });
     const otherAttemptsAtStart = this.activeScrappeyAttempts++;
     let result: ScrappeyAttemptResult;
     try {
@@ -870,8 +1021,9 @@ class FetchUrlService {
       );
     } finally {
       this.activeScrappeyAttempts--;
-      signal.removeEventListener("abort", recordAbortTime);
+      deadline.removeEventListener("abort", recordAbortTime);
     }
+    const cancelledByHedge = cancel?.aborted === true && !deadline.aborted;
     // Other responses show whether this process received scraper headers
     // during the gap. A response here cannot establish this attempt's phase.
     const peerHeadersDuringAttempt =
@@ -889,8 +1041,12 @@ class FetchUrlService {
       startedAt: startedAtUtc,
       elapsedMs: Math.round(performance.now() - startedAt),
       deadlineMs,
-      deadlineFired: (!result.ok && result.deadlineFired) || signal.aborted,
+      deadlineFired:
+        !cancelledByHedge &&
+        ((!result.ok && result.deadlineFired === true) || deadline.aborted),
       deadlineAbortMs,
+      ...(cancelledByHedge ? { cancelledByHedge } : {}),
+      ...(hedgeStartedAtMs === undefined ? {} : { hedgeStartedAtMs }),
       otherAttemptsAtStart,
       otherAttemptsAtFinish: this.activeScrappeyAttempts,
       providerStepEvidence: result.ok
@@ -1380,7 +1536,8 @@ export class FetchUrlContentRepository {
           logger.error("Fetch URL error", { ...evidence, siteRefusal });
         } else if (
           phases.length > 1 &&
-          firstAttempt?.failureStage?.startsWith("proxy-")
+          firstAttempt?.failureStage?.startsWith("proxy-") &&
+          !firstAttempt.cancelledByHedge
         ) {
           const timedOut =
             firstAttempt.deadlineFired ||
@@ -1473,11 +1630,13 @@ export class FetchUrlContentRepository {
           targetHost,
           requestedPathTag,
           requestedUrlTag,
-          failureKind: scraperFailureKind(
-            recoveredFrom,
-            recoveredFrom.deadlineFired ||
-              recoveredFrom.transportErrorName === "TimeoutError",
-          ),
+          failureKind: recoveredFrom.cancelledByHedge
+            ? "hedge-cancelled"
+            : scraperFailureKind(
+                recoveredFrom,
+                recoveredFrom.deadlineFired ||
+                  recoveredFrom.transportErrorName === "TimeoutError",
+              ),
           ...(browserFailed
             ? {
                 browserFailureStage: recoveredFrom.failureStage ?? null,

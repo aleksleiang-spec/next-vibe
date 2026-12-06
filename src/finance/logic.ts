@@ -588,6 +588,12 @@ export interface LedgerUsageBreakdown {
   upstreamCostUsd: number;
   /** Portion of upstreamCostUsd derived from fallback rates or billed credits. */
   estimatedUpstreamCostUsd?: number;
+  /**
+   * Recorded generation attempts the provider billed in the window that no
+   * ledger row charged (absorbed). Not part of upstreamCostUsd: it explains
+   * the wallet's gap to the ledger.
+   */
+  absorbedCostUsd?: number;
   /** Part of billedCredits paid from packs (purchased, subscription, earned, bonus). */
   packCredits: number;
   /** Part of billedCredits paid from the free allowance. */
@@ -680,6 +686,7 @@ const providerSpendAlertMetadata = z.object({
   ledgerUnderRecorded: z.boolean().optional(),
   ledgerUpstreamCostUsd: z.number().nullable(),
   ledgerEstimatedUpstreamCostUsd: z.number().optional(),
+  ledgerAbsorbedCostUsd: z.number().optional(),
   ledgerShortfallUsd: z.number().optional(),
   topWallets: z.string(),
   spendUsd: z.number(),
@@ -763,6 +770,10 @@ function providerSpendAlertMessage(
     facts.ledgerUpstreamCostUsd === null
       ? ""
       : ` ${t("spendAlert.ledgerCost", { cost: money(facts.ledgerUpstreamCostUsd) })}`;
+  const absorbed =
+    facts.ledgerAbsorbedCostUsd !== undefined && facts.ledgerAbsorbedCostUsd > 0
+      ? ` ${t("spendAlert.absorbedCost", { cost: money(facts.ledgerAbsorbedCostUsd) })}`
+      : "";
   const estimate =
     facts.ledgerUnderRecorded &&
     facts.ledgerShortfallUsd !== undefined &&
@@ -776,7 +787,7 @@ function providerSpendAlertMessage(
     facts.ledgerExplained && facts.topWallets
       ? ` ${t("spendAlert.topWallets", { wallets: facts.topWallets })}`
       : "";
-  return `${lead} ${detail}${ledger}${estimate}${wallets}`;
+  return `${lead} ${detail}${ledger}${absorbed}${estimate}${wallets}`;
 }
 
 /**
@@ -830,14 +841,20 @@ export function detectProviderAnomalies(input: {
         })
       : null;
   const ledgerCost = input.ledgerUsage?.upstreamCostUsd ?? null;
+  // Attempts the provider billed but no user was charged for are part of
+  // the wallet debits: the reconcile counts them next to the ledger.
+  const absorbedCost = input.ledgerUsage?.absorbedCostUsd ?? 0;
+  const explainedCost = ledgerCost === null ? null : ledgerCost + absorbedCost;
   const ledgerExplained =
+    explainedCost !== null &&
     ledgerCost !== null &&
     ledgerCost > 0 &&
-    ledgerCost >=
+    explainedCost >=
       input.spendUsd * (1 - FINANCE_CONFIG.providerLedgerTolerance) &&
-    ledgerCost <= input.spendUsd * (1 + FINANCE_CONFIG.providerLedgerTolerance);
+    explainedCost <=
+      input.spendUsd * (1 + FINANCE_CONFIG.providerLedgerTolerance);
   const estimatedCost = input.ledgerUsage?.estimatedUpstreamCostUsd ?? 0;
-  const ledgerShortfall = input.spendUsd - (ledgerCost ?? 0);
+  const ledgerShortfall = input.spendUsd - (explainedCost ?? 0);
   // A small amount of estimated traffic cannot explain an arbitrarily large drain.
   const ledgerUnderRecorded =
     !ledgerExplained &&
@@ -867,6 +884,9 @@ export function detectProviderAnomalies(input: {
     ledgerUnderRecorded,
     ledgerUpstreamCostUsd: ledgerCost,
     ledgerEstimatedUpstreamCostUsd: round2(estimatedCost),
+    ...(absorbedCost > 0
+      ? { ledgerAbsorbedCostUsd: round2(absorbedCost) }
+      : {}),
     ledgerShortfallUsd: round2(Math.max(0, ledgerShortfall)),
     topWallets: input.ledgerUsage ? describeTopWallets(input.ledgerUsage) : "",
     hourlySpendCapUsd: th.hourlySpendCapUsd,

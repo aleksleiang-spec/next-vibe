@@ -118,7 +118,7 @@ export const translations: typeof enTranslations = {
     topup:
       "Potrzebujesz więcej? Subskrybenci doładowują pakietami kredytów od {{packPrice}}. Kredyty z pakietów nigdy nie wygasają.",
     facts: {
-      credit: "1 kredyt = 1 cent amerykański",
+      credit: "1 kredyt = {{creditValue}}",
       rate: "Brak sztywnego limitu (płatność za zapytanie)",
       keys: "Do {{maxKeys}} kluczy na konto",
       preflight: "Za mało kredytów: 402, zanim cokolwiek się uruchomi",

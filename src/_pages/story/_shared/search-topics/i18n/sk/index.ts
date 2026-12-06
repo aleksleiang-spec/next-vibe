@@ -129,5 +129,41 @@ export const translations: typeof enTranslations = {
         "Špičkový model Anthropic na uvažovanie, stavaný na hĺbkovú syntézu a plánovanie na mnoho krokov dopredu. Na {{appName}} nahrádza Fable 5.1: čety a volania API, ktoré uvádzajú Fable 5.1 alebo Fable 5, bežia na 5.2. Číta text aj obrázky, volá nástroje a zvládne 1M tokenov kontextu. Jeho ID v API je claude-fable-5.2. Filtre Anthropic si ponecháva; ak chcete odpovede bez nich, zvoľte model bez cenzúry.",
       link: "Claude Fable 5.2: parametre a cena",
     },
+    deepseekR1: {
+      title: "DeepSeek R1: parametre, nástupca a čet online",
+      description:
+        "DeepSeek R1 je otvorený model na uvažovanie z januára 2025. Jeho parametre, ktorý model dnes na {{appName}} vybavuje dopyty na R1 a kedy zvoliť V4 Pro.",
+      heading: "Čo je DeepSeek R1 a čo ho nahradilo?",
+      answer:
+        "Otvorený model DeepSeek na uvažovanie z januára 2025: 671 miliárd parametrov, kontext 164 000 tokenov, len text. Na {{appName}} je to vyradený model: čety a volania API s R1 spracúva DeepSeek V4.1 Flash, lacná voľba na každý deň. Na dlhé uvažovanie zvoľte DeepSeek V4 Pro s kontextom 1 milión tokenov. Odpovede bez odmietania vám dá DeepSeek V4.1 Flash Uncensored.",
+      link: "DeepSeek R1: parametre a nástupca",
+    },
+    deepseekV4Pro: {
+      title: "DeepSeek V4 Pro online: kontext 1M, API ID deepseek-v4-pro",
+      description:
+        "Četujte s DeepSeek V4 Pro online alebo ho volajte ako deepseek-v4-pro: MoE s 1,6 bilióna parametrov, kontext 1M, nástroje. Aktuálny Pro model DeepSeek.",
+      heading: "Existuje DeepSeek V4.1 Pro alebo V4 Pro bez cenzúry?",
+      answer:
+        "Ani jedno. V4 Pro je aktuálny Pro model DeepSeek: mixture-of-experts s 1,6 bilióna parametrov pod licenciou MIT, kontext 1 milión tokenov, volanie nástrojov, len text. Patrí do našej úrovne Otvorené: nepridávame žiadny filter, tréning DeepSeek však stále ovplyvňuje časť odpovedí. Verzia V4 Pro bez cenzúry neexistuje; odpovede bez odmietania vám dá DeepSeek V4.1 Flash Uncensored.",
+      link: "DeepSeek V4 Pro: kontext 1M a API",
+    },
+    deepseekFlashUncensored: {
+      title: "DeepSeek V4.1 Flash Uncensored: abliterovaný, online",
+      description:
+        "Četujte online s DeepSeek V4.1 Flash Uncensored: abliterovaný DeepSeek s kontextom 1M, vstupom obrázkov a API ID venice-deepseek-v4.1-flash-uncensored.",
+      heading: "Čo je DeepSeek V4.1 Flash Uncensored?",
+      answer:
+        "Abliterovaná verzia DeepSeek V4.1 Flash od Venice.ai: bežný model, mierne upravený tak, aby sa prestal vyhýbať odpovediam. Rovnaký tréning aj pohľad na svet: rámec DeepSeek stále formuje politické odpovede. Číta obrázky, volá nástroje a zvládne kontext 1 milión tokenov. API ID: venice-deepseek-v4.1-flash-uncensored. Raz potvrdíte, že máte aspoň 18 rokov. Lacnejšia alternatíva bez cenzúry je GLM 5.3 Flash Uncensored.",
+      link: "DeepSeek V4.1 Flash Uncensored v prehliadači",
+    },
+    glmFlashUncensored: {
+      title: "GLM 5.3 Flash Uncensored: abliterovaný GLM, čet a API",
+      description:
+        "GLM 5.3 Flash Uncensored je GLM od Z.AI bez odmietania: MoE s 320 miliardami parametrov, kontext 1M, číta obrázky, volá nástroje. Čet online aj API.",
+      heading: "Čo je GLM 5.3 Flash Uncensored?",
+      answer:
+        "GLM 5.3 Flash od Z.AI po abliterácii: odmietanie je preč, tréning aj pohľad na svet zostávajú, vrátane politiky. Mixture-of-experts s 320 miliardami parametrov číta obrázky, volá nástroje a zvládne kontext 1 milión tokenov; poskytujú ho Venice.ai, NanoGPT a ďalší hostitelia. API ID: glm-5.3-flash-uncensored. Raz potvrdíte, že máte aspoň 18 rokov. Na najťažšie uvažovanie prejdite na GLM 5.3 Uncensored.",
+      link: "GLM 5.3 Flash Uncensored: čet a API",
+    },
   },
 };

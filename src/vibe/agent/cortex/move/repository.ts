@@ -26,6 +26,7 @@ import { cortexNodes } from "../db";
 import { CortexCreditFeature, CortexNodeType } from "../enum";
 import {
   ensureParentDirs,
+  escapeLikePattern,
   getMountPrefix,
   getNode,
   getVirtualTemplateEntries,
@@ -182,7 +183,7 @@ export class CortexMoveRepository {
           and(
             eq(cortexNodes.userId, userId),
             eq(cortexNodes.isDeleted, true),
-            sql`(${cortexNodes.path} = ${to} OR ${cortexNodes.path} LIKE ${`${to}/%`})`,
+            sql`(${cortexNodes.path} = ${to} OR ${cortexNodes.path} LIKE ${`${escapeLikePattern(to)}/%`} ESCAPE ${"\\"})`,
           ),
         );
 
@@ -207,7 +208,7 @@ export class CortexMoveRepository {
           and(
             eq(cortexNodes.userId, userId),
             eq(cortexNodes.isDeleted, false),
-            sql`(${cortexNodes.path} = ${from} OR ${cortexNodes.path} LIKE ${`${from}/%`})`,
+            sql`(${cortexNodes.path} = ${from} OR ${cortexNodes.path} LIKE ${`${escapeLikePattern(from)}/%`} ESCAPE ${"\\"})`,
           ),
         );
 

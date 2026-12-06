@@ -137,6 +137,31 @@ export function isIdempotentReadUnloadedDuringTeardown(params: {
 }
 
 /**
+ * Hidden keepalive telemetry beacons (`analytics/web-vitals/POST`,
+ * `leads/tracking/POST`) are deferred until the tab returns visible + online
+ * whenever the browser suspends background networking (`eXKyDMbZgcowkIs_`).
+ * If the user closes that hidden tab (`pagehide`, `persisted: false`) without
+ * ever returning to it, no visible retry opportunity existed and no user action
+ * failed — count the outcome instead of logging an error. Offline failures,
+ * tabs that returned visible before unload, and non-telemetry writes stay errors.
+ */
+export function isHiddenTelemetryUnloadedWithoutReturn(params: {
+  isTelemetryBeacon: boolean;
+  isKeepaliveFetchLoss: boolean;
+  onlineAtFailure: boolean;
+  pageUnloaded: boolean;
+  sawVisibleBeforeUnload: boolean;
+}): boolean {
+  return (
+    params.isTelemetryBeacon &&
+    params.isKeepaliveFetchLoss &&
+    params.onlineAtFailure &&
+    params.pageUnloaded &&
+    !params.sawVisibleBeforeUnload
+  );
+}
+
+/**
  * Captive Wi-Fi portals and transparent network proxies (e.g. `lighttpd/1.4.19`
  * over `http/1.0`, prod `ja7BM0n7-PWgkDgT` / `mf-Y6PhorEuXnKou` /
  * `Q2TUyzO5T8gPRtIR` / `H-F-18A9dUtYr5gf`) intercept `/api/...` calls and

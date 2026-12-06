@@ -2713,6 +2713,34 @@ export const translations: typeof enTranslations = {
           "Gemini Zephyr, voz feminina animada, com mais de 100 idiomas e instruções para o estilo de leitura.",
         geminiPuck:
           "Gemini Puck, voz masculina animada, com mais de 100 idiomas e instruções para o estilo de leitura.",
+        elevenlabsV4Voice:
+          "Voz ElevenLabs v4. Qualidade de estúdio com respiração natural e emoção em mais de 70 idiomas.",
+        elevenlabsV4TurboVoice:
+          "Voz ElevenLabs v4 Turbo. Tão natural quanto a v4, responde mais rápido e custa metade.",
+        elevenlabsV3Voice:
+          "Voz ElevenLabs v3 para contar histórias. Tags de áudio como [whispers], [sighs] ou [laughs] controlam a emoção em mais de 70 idiomas.",
+        minimaxSpeechVoice:
+          "Voz de personagem MiniMax Speech 2.8 HD. Interpretação expressiva para narração, audiolivros e roleplay.",
+        maiVoice:
+          "Voz nativa Microsoft MAI-Voice 2.1. Qualidade de estúdio, estável em textos longos, lê no próprio idioma.",
+        geminiVoice:
+          "Voz Gemini. Lê mais de 100 idiomas e segue instruções de interpretação.",
+        openaiMiniVoice:
+          "Voz OpenAI GPT-4o mini TTS. Timbre natural, multilíngue, preço baixo por caractere.",
+        kokoroVoice:
+          "Voz Kokoro. Modelo aberto de 82M com o menor preço por caractere. Sem censura.",
+        xaiVoice:
+          "Voz xAI. Fala expressiva em mais de 20 idiomas, com emoções controladas no próprio texto.",
+        orpheusVoice:
+          "Voz Orpheus. Modelo aberto de 3B com ritmo natural em inglês e efeitos como risadas e suspiros.",
+        qwen3Voice:
+          "Voz Qwen3 TTS. Modelo aberto que lê 10 idiomas, incluindo português.",
+        deepgramAuraVoice:
+          "Voz Deepgram Aura-2. Fala clara e resposta rápida, feita para tempo real. Lê no idioma da própria voz.",
+        inworldMaxVoice:
+          "Voz Inworld TTS 1.5 Max. O melhor modelo da Inworld: entonação natural e expressiva, no idioma da própria voz.",
+        voxtralVoice:
+          "Voz Mistral Voxtral com um humor fixo, indicado no nome. A neutra para textos longos, as outras para cenas e diálogos.",
       },
     },
   },

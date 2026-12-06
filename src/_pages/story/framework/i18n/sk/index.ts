@@ -118,7 +118,7 @@ export const translations: typeof enTranslations = {
     topup:
       "Potrebuješ viac kreditov? Predplatitelia si môžu dokúpiť balíky od {{packPrice}}. Kredity z balíkov nemajú obmedzenú platnosť.",
     facts: {
-      credit: "1 kredit = 1 americký cent",
+      credit: "1 kredit = {{creditValue}}",
       rate: "Bez pevného limitu (účtovanie za požiadavku)",
       keys: "Maximum kľúčov na účet: {{maxKeys}}",
       preflight: "Pri nedostatku kreditov sa vráti 402 ešte pred vykonaním",

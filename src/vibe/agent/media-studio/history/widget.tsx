@@ -11,6 +11,7 @@ import {
   mediaDownloadName,
 } from "next-vibe/agent/chat/storage/download-name";
 import { resolveMediaSrc } from "next-vibe/agent/chat/storage/media-src";
+import { IMAGE_UPSCALER } from "next-vibe/agent/image-upscale/models";
 import { Audio } from "next-vibe/ui/components/audio";
 import { Button, buttonVariants } from "next-vibe/ui/components/button";
 import { Div } from "next-vibe/ui/components/div";
@@ -24,12 +25,15 @@ import { Film } from "next-vibe/ui/components/icons/Film";
 import { Image as ImageIcon } from "next-vibe/ui/components/icons/Image";
 import { Layers } from "next-vibe/ui/components/icons/Layers";
 import { Loader2 } from "next-vibe/ui/components/icons/Loader2";
+import { Maximize } from "next-vibe/ui/components/icons/Maximize";
 import { MessageSquare } from "next-vibe/ui/components/icons/MessageSquare";
 import { Mic } from "next-vibe/ui/components/icons/Mic";
 import { Music } from "next-vibe/ui/components/icons/Music";
+import { Pencil } from "next-vibe/ui/components/icons/Pencil";
 import { Play } from "next-vibe/ui/components/icons/Play";
 import { RefreshCw } from "next-vibe/ui/components/icons/RefreshCw";
 import { RotateCcw } from "next-vibe/ui/components/icons/RotateCcw";
+import { Volume2 } from "next-vibe/ui/components/icons/Volume2";
 import { Image } from "next-vibe/ui/components/image";
 import { ExternalLink, Link } from "next-vibe/ui/components/link";
 import { Skeleton } from "next-vibe/ui/components/skeleton";
@@ -56,6 +60,7 @@ import {
   CREATE_KINDS,
   createHref,
   type CreateKind,
+  imageToolHref,
   rerunHref,
 } from "@/_pages/create/_shared/create-kinds";
 import { formatCreditAmount } from "@/products/credit-money";
@@ -70,9 +75,15 @@ const KIND_ICONS = {
   image: ImageIcon,
   video: Film,
   music: Music,
+  sound: Volume2,
   speech: Mic,
   transcribe: FileText,
 };
+
+/** Audio kinds play inline instead of showing a picture. */
+function isAudioKind(kind: CreateKind): boolean {
+  return kind === "music" || kind === "speech" || kind === "sound";
+}
 
 /** Generations still running poll every few seconds until they settle. */
 const POLL_MS = 4000;
@@ -198,7 +209,7 @@ export function StudioMedia({
           className="max-h-[28rem] w-full rounded-lg bg-black"
         />
       )}
-      {(kind === "speech" || kind === "music") && src && (
+      {isAudioKind(kind) && src && (
         <Audio
           src={src}
           controls
@@ -309,7 +320,7 @@ function Preview({ item }: { item: MediaHistoryItem }): JSX.Element {
       </>
     );
   }
-  if ((item.kind === "music" || item.kind === "speech") && src) {
+  if (isAudioKind(item.kind) && src) {
     return (
       <>
         <KindTile kind={item.kind} />
@@ -387,8 +398,10 @@ function HistoryCard({
   const download = item.transcript
     ? `data:text/plain;charset=utf-8,${encodeURIComponent(item.transcript)}`
     : src && mediaDownloadHref(src, downloadName);
-  const prompt =
-    typeof item.settings?.prompt === "string"
+  const upscaled = item.model === IMAGE_UPSCALER.id;
+  const prompt = upscaled
+    ? t("widget.upscaled", { title: item.title })
+    : typeof item.settings?.prompt === "string"
       ? item.settings.prompt
       : typeof item.settings?.text === "string"
         ? item.settings.text
@@ -401,8 +414,20 @@ function HistoryCard({
             t("widget.chatPrompt", { url: absolute ?? "", prompt }),
         )}`;
   const rerun = item.settings
-    ? rerunHref(locale, item.kind, item.settings)
+    ? rerunHref(
+        locale,
+        item.kind,
+        item.settings,
+        upscaled
+          ? "upscale"
+          : item.kind === "image" &&
+              typeof item.settings.inputMediaUrl === "string"
+            ? "edit"
+            : undefined,
+      )
     : createHref(locale, item.kind, item.model ?? undefined);
+  const imageSource =
+    done && item.kind === "image" && absolute ? absolute : undefined;
   const date = new Intl.DateTimeFormat(locale.split("-")[0], {
     dateStyle: "medium",
     timeStyle: "short",
@@ -421,7 +446,7 @@ function HistoryCard({
             {item.transcript}
           </P>
         )}
-        {done && src && (item.kind === "music" || item.kind === "speech") && (
+        {done && src && isAudioKind(item.kind) && (
           <Audio
             src={src}
             controls
@@ -491,6 +516,28 @@ function HistoryCard({
               </Span>
             )}
           </Button>
+          {imageSource && (
+            <>
+              <Link
+                href={imageToolHref(locale, "edit", imageSource)}
+                className={tileButton}
+                title={t("widget.editImage")}
+                aria-label={t("widget.editImage")}
+              >
+                <Pencil className="size-4" />
+              </Link>
+              {!upscaled && (
+                <Link
+                  href={imageToolHref(locale, "upscale", imageSource)}
+                  className={tileButton}
+                  title={t("widget.upscaleImage")}
+                  aria-label={t("widget.upscaleImage")}
+                >
+                  <Maximize className="size-4" />
+                </Link>
+              )}
+            </>
+          )}
           {done && download && (
             <ExternalLink
               href={download}
@@ -680,16 +727,30 @@ export function MediaHistoryWidget(): JSX.Element {
   const running = firstPage.some(
     (item) => item.status !== "completed" && item.status !== "failed",
   );
-  // Polling, not data loading: async jobs (video, music) report progress
-  // only through the stored row, so the list re-reads until they settle.
+  // Polling, not data loading: async jobs (video, music, sound) report
+  // progress only through the stored row, so the list re-reads until they
+  // settle. The next read starts only after the last one answered: a fixed
+  // interval cancelled every in-flight read once the server took longer
+  // than POLL_MS, so a finished card stayed "Generating" until reload.
   useEffect(() => {
     if (!running || !refetch) {
       return;
     }
-    const timer = setInterval(() => {
-      void refetch();
-    }, POLL_MS);
-    return (): void => clearInterval(timer);
+    const loop: {
+      stopped: boolean;
+      timer?: ReturnType<typeof setTimeout>;
+    } = { stopped: false };
+    const poll = async (): Promise<void> => {
+      await refetch();
+      if (!loop.stopped) {
+        loop.timer = setTimeout(() => void poll(), POLL_MS);
+      }
+    };
+    loop.timer = setTimeout(() => void poll(), POLL_MS);
+    return (): void => {
+      loop.stopped = true;
+      clearTimeout(loop.timer);
+    };
   }, [running, refetch]);
 
   if (responseOnly) {
@@ -706,7 +767,8 @@ export function MediaHistoryWidget(): JSX.Element {
   const failed = response?.success === false && !value;
   return (
     <Div className="@container flex min-w-0 flex-col gap-4">
-      <Div className="flex items-center justify-between gap-3">
+      {/* Inside a bounded studio panel the header stays on top while the list scrolls */}
+      <Div className="flex items-center justify-between gap-3 [.studio-history-panel_&]:sticky [.studio-history-panel_&]:top-0 [.studio-history-panel_&]:z-10 [.studio-history-panel_&]:-mx-1 [.studio-history-panel_&]:bg-card [.studio-history-panel_&]:px-1 [.studio-history-panel_&]:pb-3 [.studio-history-panel_&]:pt-4 sm:[.studio-history-panel_&]:pt-6">
         <Div className="flex min-w-0 items-baseline gap-2">
           <H2 className="m-0 border-0 pb-0 text-lg font-semibold tracking-tight">
             {kind ? t(`widget.titles.${kind}`) : t("widget.title")}

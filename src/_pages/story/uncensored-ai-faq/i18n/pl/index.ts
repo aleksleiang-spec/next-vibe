@@ -106,7 +106,7 @@ export const translations: typeof enTranslations = {
     colContext: "Kontekst",
     colCredits: "Kredyty za wiadomość",
     footnote:
-      "Kredyty za wiadomość obejmują {{input}} tokenów wejścia i {{output}} tokenów wyjścia na najtańszej trasie. 1 kredyt = 0,01 $.",
+      "Kredyty za wiadomość obejmują {{input}} tokenów wejścia i {{output}} tokenów wyjścia na najtańszej trasie. 1 kredyt = {{creditValue}}.",
     link: "Wszystkie modele bez cenzury z czatem na żywo",
   },
   free: {
@@ -121,7 +121,7 @@ export const translations: typeof enTranslations = {
   },
   price: {
     q: "Ile kosztuje czat AI bez cenzury?",
-    a: "Plany zaczynają się od {{subPrice}} miesięcznie: {{planList}}. 1 kredyt jest wart 0,01 $, a każda strona modelu podaje cenę za wiadomość. Subskrybenci mogą dokupić pakiety kredytów ({{packPrice}} za {{packCredits}} kredytów), które nigdy nie wygasają.",
+    a: "Plany zaczynają się od {{subPrice}} miesięcznie: {{planList}}. 1 kredyt jest wart {{creditValue}}, a każda strona modelu podaje cenę za wiadomość. Subskrybenci mogą dokupić pakiety kredytów ({{packPrice}} za {{packCredits}} kredytów), które nigdy nie wygasają.",
     colPlan: "Plan",
     colPrice: "Cena",
     colCredits: "Kredyty",

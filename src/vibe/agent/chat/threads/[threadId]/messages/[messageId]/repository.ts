@@ -369,6 +369,14 @@ export class MessageRepository {
         .where(eq(chatMessages.id, urlPathParams.messageId))
         .returning();
 
+      // Drop a deleted queued message from the in-memory queue so a running
+      // stream on this node does not wake another step for a vanished row.
+      if (deletedMessage?.metadata?.isQueued === true) {
+        const { QueueRegistry } =
+          await import("../../../../../ai-stream/repository/core/stream");
+        QueueRegistry.remove(urlPathParams.threadId, urlPathParams.messageId);
+      }
+
       // Clean up materialized cortex index rows derived from this message so
       // search never surfaces orphaned embeddings. /searches and /gens paths
       // embed the messageId; /uploads paths embed the threadId (attachments may

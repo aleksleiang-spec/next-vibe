@@ -25,6 +25,7 @@ import {
 import type { EndpointLogger } from "next-vibe/logger/types";
 import { Platform } from "next-vibe/platforms/platforms";
 
+import { trackOpenRouterFetch } from "../ai-stream/provider-costs/recorder";
 import { createFixtureFetch } from "../ai-stream/testing/fetch-cache";
 import { getStorageAdapter } from "../chat/storage/index";
 import {
@@ -38,7 +39,7 @@ import {
   type StudioProgress,
 } from "../media-studio/repository";
 import { toStudioSettings } from "../media-studio/settings";
-import { ApiProvider } from "../models/models";
+import { ApiProvider, getRouteFailedJobFactor } from "../models/models";
 import { UncensoredConsentRepository } from "../models/uncensored-consent/repository";
 import {
   type MediaDownload,
@@ -65,7 +66,6 @@ import {
   resolveVideoClipSeconds,
   resolveVideoGenRouteForImageInput,
   videoClipCredits,
-  videoFailedJobCostFactor,
   videoGenModelDefinitions,
   videoGenModelRequiresImage,
   type VideoGenModelSelection,
@@ -342,8 +342,12 @@ export class VideoGenerationRepository {
       data.frameReferences?.some(
         (frame) => frame.role === undefined || frame.role === "reference",
       );
+    // AI and MCP callers get the nearest supported length (here: 8) instead
+    // of a refusal; only a person who picked the length corrects it first.
+    const snapsDuration = platform === Platform.AI || platform === Platform.MCP;
     if (
       requiresEightSeconds &&
+      !snapsDuration &&
       data.duration !== undefined &&
       data.duration !== 8
     ) {
@@ -356,9 +360,9 @@ export class VideoGenerationRepository {
         errorType: ErrorResponseTypes.BAD_REQUEST,
       });
     }
-    const rawDuration =
-      data.duration ??
-      (requiresEightSeconds ? 8 : DEFAULT_VIDEO_DURATION_SECONDS);
+    const rawDuration = requiresEightSeconds
+      ? 8
+      : (data.duration ?? DEFAULT_VIDEO_DURATION_SECONDS);
 
     // Clamp to the route's range, then snap to its listed durations.
     const durationSeconds = resolveVideoClipSeconds(videoModel, rawDuration);
@@ -586,7 +590,13 @@ export class VideoGenerationRepository {
             onProviderJobId,
             logger,
             locale,
-            fetchImpl,
+            // Records the job from submit to its terminal poll (id + cost).
+            fetchImpl: trackOpenRouterFetch(fetchImpl, {
+              logger,
+              modelId: videoModel.id,
+              threadId: toolExecutionContext.threadId,
+              messageId: toolExecutionContext.aiMessageId,
+            }),
           });
           if (!result.success) {
             generationResult = result;
@@ -742,8 +752,7 @@ export class VideoGenerationRepository {
           upstreamCostUsd:
             generated.upstreamCostUsd === undefined
               ? undefined
-              : generated.upstreamCostUsd *
-                videoFailedJobCostFactor(videoModel),
+              : generated.upstreamCostUsd * getRouteFailedJobFactor(videoModel),
           listedCredits: creditCost,
           reportsUpstreamCost:
             videoModel.apiProvider === ApiProvider.OPENROUTER ||

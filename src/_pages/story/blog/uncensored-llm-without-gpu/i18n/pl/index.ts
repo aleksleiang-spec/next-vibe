@@ -152,6 +152,7 @@ export const translations: typeof enTranslations = {
       a: "Przestają odmawiać, ale zachowują trening i światopogląd modelu bazowego. {{ownModel}} jest inny: trenowany na książkach i dokumentach zakazanych w mainstreamowym internecie. Efekt to model z przeciwnymi poglądami politycznymi.",
     },
     chatLink: "Modele AI bez cenzury w przeglądarce, z ceną za wiadomość",
+    modelsGuideLink: "Modele AI bez cenzury: do czego nadaje się każdy",
     platformsLink:
       "Porównanie platform AI bez cenzury, z narzędziami lokalnymi",
   },

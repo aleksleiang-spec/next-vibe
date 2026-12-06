@@ -2,29 +2,31 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Model Tanpa Sensor vs Abliterated: Mana Lebih Bebas?",
+    title: "LLM Abliterated: Apa yang Diubah Abliteration pada Model",
     description:
-      "Model tanpa sensor vs bobot abliterated: lihat mana yang paling jarang menolak, bedanya UncensoredLM, lalu uji keduanya gratis di browser tanpa daftar.",
+      "LLM abliterated dijelaskan: apa yang dihapus abliteration, apakah kualitas turun, apakah aman, dan cara mencobanya gratis secara online tanpa daftar.",
     category: "Panduan model",
     imageAlt: "Tiga jenis model AI tanpa sensor, dijelaskan",
     keywords:
-      "abliterated vs tanpa sensor, apa itu model abliterated, abliteration dijelaskan, LLM abliterated, model AI tanpa sensor, fine-tune tanpa sensor, GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Kimi K3.1 Pro Uncensored, UncensoredLM, {{appName}}",
+      "model abliterated, abliteration LLM, AI abliterated, apakah model abliterated aman, abliterated vs tanpa sensor, apa itu model abliterated, abliteration dijelaskan, LLM abliterated, model AI tanpa sensor, fine-tune tanpa sensor, GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Kimi K3.1 Pro Uncensored, UncensoredLM, {{appName}}",
   },
   hero: {
     backToBlog: "Kembali ke blog",
     category: "Panduan model",
     readTime: "8 menit baca",
-    title: "Model abliterated vs tanpa sensor: apa bedanya?",
+    title:
+      "LLM abliterated vs model tanpa sensor: apa yang diubah abliteration",
     subtitle:
       "Lihat apa yang terjadi pada penolakan, gaya tulisan, dan akurasi saat bobot model diubah. Bandingkan abliteration, fine-tuning, dan pendekatan di balik {{ownName}}.",
   },
   intro: {
-    lead: "Abliterated adalah salah satu cara membuat model tanpa sensor. Abliteration mengedit bobot model mainstream untuk menghapus arah yang memicu penolakan, sehingga pengetahuan, gaya tulisan, dan pandangan dunianya tetap terasa akrab. Tanpa sensor adalah istilah payungnya: termasuk juga fine-tune yang dilatih untuk menjawab bebas dan model yang dilatih dengan materi berbeda.",
+    lead: "LLM abliterated adalah model bahasa mainstream yang bobotnya diedit untuk menghapus arah pemicu penolakan: model ini menjawab hal yang dihindari versi aslinya, dengan pengetahuan dan gaya tulisan yang sama. Abliteration adalah salah satu cara membuat model tanpa sensor. Tanpa sensor adalah istilah payungnya: termasuk juga fine-tune yang dilatih untuk menjawab bebas dan model yang dilatih dengan materi berbeda.",
     p2: "Jenis ketiga itu adalah {{ownName}}. UncensoredLM dilatih dengan buku dan dokumen yang dilarang di internet mainstream, sehingga menghasilkan model dengan opini politik yang berlawanan.",
   },
   online: {
     title: "Coba model abliterated secara online",
-    directoryLink: "Jelajahi model abliterated untuk chat di browser",
+    directoryLink:
+      "Chat AI abliterated gratis online: semua model beserta harga",
     guideLink: "Jelajahi chat dan model AI tanpa sensor",
     compare:
       "Di {{appName}}, buka halaman model untuk melihat context window, fitur, dan perkiraan biayanya sebelum mulai chat. Bandingkan model abliterated dengan versi dasarnya jika keduanya tersedia.",
@@ -35,7 +37,7 @@ export const translations: typeof enTranslations = {
     p2: "Metodenya penting karena menentukan apa lagi yang berubah. Apakah hanya penolakannya yang hilang, atau gaya tulisannya juga? Apakah pandangan dunia model bergeser, atau hanya kesediaannya untuk berbagi? Jawabannya menentukan model mana yang cocok untuk pekerjaan Anda.",
   },
   methods: {
-    title: "Tiga metodenya",
+    title: "Apa yang dilakukan abliteration pada LLM, dan dua metode lain",
     intro: "Dari perubahan terkecil sampai terbesar.",
     abliterated: {
       title: "1. Abliterated: penolakan dipotong dari bobot",
@@ -137,7 +139,7 @@ export const translations: typeof enTranslations = {
       "Tetap cek faktanya. Menghapus penolakan tidak menambah akurasi, dan model dengan pandangan dunia berbeda menyatakan klaim yang diperdebatkan sama lugasnya dengan fakta yang sudah pasti.",
   },
   tradeoffs: {
-    title: "Harga yang dibayar tiap metode",
+    title: "Apakah abliteration menurunkan kualitas? Harga tiap metode",
     intro: "Tidak ada metode yang gratis.",
     abliterated:
       "Abliterated: bisa kehilangan sedikit akurasi. Tulisan yang memopulerkan metode ini mencatat penurunan skor benchmark setelah abliteration dan memulihkan sebagian besarnya dengan satu putaran pelatihan tambahan. Sebagai gantinya, kemampuan model dasar tetap ada, termasuk tool.",
@@ -165,6 +167,10 @@ export const translations: typeof enTranslations = {
       q: "Apa itu model abliterated?",
       a: "Model abliterated adalah model bahasa yang sudah ada lalu diedit agar lebih jarang menolak prompt. Perubahannya menyasar bobot model.",
     },
+    abliteration: {
+      q: "Apa yang dilakukan abliteration pada LLM?",
+      a: "Abliteration mencari arah di aktivasi internal model yang dilalui penolakan, lalu menghapusnya dari bobot. Setelah itu model menjawab prompt yang dulu ditolaknya, sementara pengetahuan, gaya, dan pemakaian tool sebagian besar tetap sama. Akurasi bisa turun sedikit, jadi uji varian yang persis sama pada tugas Anda sendiri.",
+    },
     difference: {
       q: "Apa bedanya abliterated dan tanpa sensor?",
       a: "Tanpa sensor adalah perilakunya: model menjawab. Abliterated adalah salah satu cara mencapainya. Cara lain adalah fine-tune penghapus sensor, atau pelatihan dengan materi berbeda, seperti {{ownName}}. Di {{appName}}, {{abliteratedCount}} model tanpa sensor adalah abliterated dan {{fineTunedCount}} adalah fine-tuned.",
@@ -176,6 +182,10 @@ export const translations: typeof enTranslations = {
     worse: {
       q: "Bisakah abliteration memengaruhi kualitas model?",
       a: "Bisa. Abliteration mengubah bobot, jadi bisa memengaruhi akurasi, gaya, atau kemampuan lain. Bandingkan varian tertentu dengan model dasarnya pada tugas yang sama.",
+    },
+    safe: {
+      q: "Apakah model abliterated aman?",
+      a: "Sebagai perangkat lunak, ya: model abliterated hanyalah kumpulan bobot biasa dan berjalan seperti model dasarnya. Yang berubah adalah perilakunya: model ini juga menjawab hal yang ditolak model dasar, dan jawaban seperti itu bisa salah atau merugikan. Periksa faktanya dan tanggung sendiri apa yang Anda lakukan dengan hasilnya. Di {{appName}}, model ini terbuka setelah konfirmasi 18+ satu kali, dan hukum di tempat Anda tinggal tetap berlaku.",
     },
     truly: {
       q: "Apakah {{ownName}} model abliterated?",

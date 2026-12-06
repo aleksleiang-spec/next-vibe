@@ -10,12 +10,12 @@ export const translations: typeof enTranslations = {
   hub: {
     metaTitle: "Studio AI bez cenzury: obrazy, wideo, głos i muzyka",
     metaDescription:
-      "Twórz obrazy AI, wideo, muzykę, lektora i transkrypcje w jednym studiu. Porównuj modele bez cenzury i mainstreamowe, płacąc tylko za gotowy wynik.",
+      "Twórz obrazy AI, wideo, muzykę, efekty dźwiękowe, lektora i transkrypcje w jednym studiu. Porównuj modele bez cenzury i mainstreamowe, płacąc tylko za gotowy wynik.",
     keywords:
       "studio mediów AI, nieocenzurowany generator obrazów AI, generator wideo AI, generator muzyki AI, tekst na mowę, mowa na tekst",
     title: "Studio mediów",
     subtitle:
-      "Pięć narzędzi. Wszystkie ważne modele, także nieocenzurowane. Płacisz za wynik, a wszystko, co stworzysz, zostaje u Ciebie.",
+      "Narzędzia: {{count}}. Wszystkie ważne modele, także nieocenzurowane. Płacisz za wynik, a wszystko, co stworzysz, zostaje u Ciebie.",
     from: "Od {{price}}",
     free: "Za darmo",
     models: "Modele: {{count}}",
@@ -23,7 +23,7 @@ export const translations: typeof enTranslations = {
     open: "Otwórz",
   },
   asyncProgress:
-    "Trwa generowanie. Wideo i muzyka zwykle zajmują od jednej do trzech minut. Postęp widać też w Twojej historii.",
+    "Trwa generowanie. Wideo, muzyka i efekty dźwiękowe zwykle zajmują od jednej do trzech minut. Postęp widać też w Twojej historii.",
   ooc: {
     title: "Za mało darmowych kredytów",
     need: "To uruchomienie kosztuje {{amount}} kredytów.",
@@ -46,7 +46,9 @@ export const translations: typeof enTranslations = {
   file: "Plik audio",
   language: "Język nagrania",
   languageAuto: "Wykryj automatycznie",
+  needsImage: "Wymaga obrazu wejściowego",
   commercialUse: {
+    compare: "Wszystkie modele według licencji",
     title: "Użycie komercyjne według modelu",
     intro:
       "Licencja modelu decyduje, co możesz zrobić z wynikiem, na przykład w reklamie albo projekcie dla klienta. Sprawdź status, zanim opublikujesz.",
@@ -67,6 +69,20 @@ export const translations: typeof enTranslations = {
   submitImage: "Utwórz obraz",
   submitVideo: "Utwórz wideo",
   submitMusic: "Utwórz muzykę",
+  submitSound: "Utwórz dźwięk",
+  submitEdit: "Edytuj obraz",
+  submitUpscale: "Powiększ obraz",
+  imageModes: {
+    label: "Narzędzia obrazu",
+    generate: "Twórz",
+    edit: "Edytuj",
+    upscale: "Powiększ",
+  },
+  editSource: "Obraz do edycji",
+  upscaleSource: "Obraz do powiększenia",
+  sourceHint:
+    "Wklej bezpośredni link do pliku PNG, JPEG lub WebP albo otwórz wynik w historii i stuknij Edytuj lub Powiększ.",
+  noEditModels: "Żaden model do edycji obrazów nie jest teraz dostępny.",
   submitSpeech: "Utwórz nagranie",
   submitTranscribe: "Transkrybuj nagranie",
   meteredCost: "Ostateczny koszt zależy od zużycia podanego przez dostawcę.",
@@ -76,6 +92,7 @@ export const translations: typeof enTranslations = {
     image: "{{amount}} kred. / obraz",
     video: "{{amount}} kred. / s",
     music: "{{amount}} kred. / utwór",
+    sound: "{{amount}} kred. / s",
     speech: "{{amount}} kred. / 1000 znaków",
     transcribe: "{{amount}} kred. / min",
     tokenImage: "≈ {{amount}} kred. / obraz",
@@ -85,13 +102,13 @@ export const translations: typeof enTranslations = {
       label: "Obraz",
       tab: "Obraz",
       pitch:
-        "Tekst na obraz albo edycja zdjęcia. Fotorealizm, anime, sztuka, cokolwiek opiszesz.",
+        "Tekst na obraz, edycja zdjęcia albo powiększenie 4x. Fotorealizm, anime, sztuka, cokolwiek opiszesz.",
       title: "Stwórz obraz",
       metaTitle: "Generator obrazów AI bez cenzury | {{appName}}",
       metaDescription:
         "Twórz obrazy z tekstu albo edytuj zdjęcia. Modele bez cenzury, otwarte i mainstreamowe na jednym saldzie. Płacisz za obraz, na start darmowe kredyty.",
       description:
-        "Twórz obrazy z tekstu albo edytuj zdjęcie referencyjne. Modele bez cenzury, otwarte i mainstreamowe, wszystkie na jednym saldzie kredytów.",
+        "Twórz obrazy z tekstu, edytuj zdjęcia albo je powiększaj. Modele bez cenzury, otwarte i mainstreamowe, wszystkie na jednym saldzie kredytów.",
       keywords: "generator obrazów AI bez cenzury, grafika AI, tekst na obraz",
     },
     video: {
@@ -119,6 +136,19 @@ export const translations: typeof enTranslations = {
         "Cały utwór z jednego promptu: nastrój, gatunek, instrumenty i długość. Kilka modeli muzycznych w jednym studiu. Płacisz za wynik.",
       description: "Dobierz nastrój, instrumenty i długość utworu.",
       keywords: "generator muzyki AI, tekst na muzykę, piosenka AI",
+    },
+    sound: {
+      label: "Dźwięk",
+      tab: "Dźwięk",
+      pitch:
+        "Kroki, deszcz, wybuchy, kliknięcia w interfejsie. Opisz dźwięk, a dostaniesz gotowy klip.",
+      title: "Stwórz efekt dźwiękowy",
+      metaTitle: "Generator efektów dźwiękowych AI | {{appName}}",
+      metaDescription:
+        "Opisz dźwięk, a klip dostaniesz w kilka sekund: foley, tła, uderzenia, kliknięcia w interfejsie. ElevenLabs i otwarte modele obok siebie. Płacisz za sekundę audio.",
+      description: "Opisz dźwięk, wybierz długość, pobierz klip.",
+      keywords:
+        "generator efektów dźwiękowych AI, tekst na efekt dźwiękowy, generator SFX, foley",
     },
     speech: {
       label: "Głos",
@@ -182,7 +212,7 @@ export const translations: typeof enTranslations = {
     },
     video: {
       heading: "Czy jest tu generator wideo AI bez cenzury?",
-      lead: "Tak, jeśli chodzi o nagość i zmysłowe sceny. Seedance 2.5 Uncensored i jego szybsza wersja Flash pokazują to, czego popularne modele wideo odmawiają, po jednorazowym potwierdzeniu, że masz 18 lat. Dosadny seks nadal wychodzi złagodzony. Wszystkie pozostałe modele wideo działają za filtrami swoich laboratoriów i dostawców. Wideo kosztuje od {{cheapestPrice}} za sekundę w {{cheapestName}}, bez naszego znaku wodnego. Do w pełni dosadnych treści na tym samym saldzie użyj modeli obrazów bez cenzury albo czatu bez cenzury: modeli abliterowanych i UncensoredLM, wytrenowanego na książkach i dokumentach usuniętych z głównego nurtu internetu.",
+      lead: "Tak, jeśli chodzi o nagość i zmysłowe sceny. Seedance 2.5 Uncensored i jego szybsza wersja Flash pokazują to, czego popularne modele wideo odmawiają, po jednorazowym potwierdzeniu, że masz 18 lat. Dosadny seks nadal wychodzi złagodzony. Wszystkie pozostałe modele wideo działają za filtrami swoich laboratoriów i dostawców. Wideo kosztuje od {{cheapestPrice}} za sekundę w {{cheapestName}}, bez naszego znaku wodnego. Do w pełni dosadnych treści na tym samym saldzie użyj modeli obrazów bez cenzury albo czatu bez cenzury: modeli abliterowanych i UncensoredLM, który jest trenowany na książkach i dokumentach zakazanych w mainstreamowym internecie.",
       tableTitle: "Wszystkie {{modelCount}} modeli wideo na żywo",
       guideLink:
         "Pełne porównanie generatorów wideo AI: długość klipów, dźwięk i klatki",

@@ -35,16 +35,22 @@ live_limits() {
     else
       read -r limit < /sys/fs/cgroup/memory/memory.limit_in_bytes
       read -r combined < /sys/fs/cgroup/memory/memory.memsw.limit_in_bytes
-      echo "$limit $((combined - limit))"
+      if [ "$combined" = "$limit" ]; then
+        echo "$limit 0"
+      else
+        echo "$limit memsw=$combined"
+      fi
     fi
   '
 }
-limits=$(docker inspect -f '{{.HostConfig.Memory}} {{.HostConfig.MemorySwap}}' "$container")
 live=$(live_limits) || live=unreadable
-if [[ $limits != "$limit_bytes $limit_bytes" || $live != "$limit_bytes 0" ]]; then
-  # Docker can skip rewriting values that equal HostConfig. Step the swap
-  # ceiling up by 1 MiB and back so the kernel files are written again.
-  docker update --memory "$limit_bytes" --memory-swap "$((limit_bytes + 1048576))" "$container" >/dev/null
+limits=$(docker inspect -f '{{.HostConfig.Memory}} {{.HostConfig.MemorySwap}}' "$container" 2>/dev/null) || limits=unreadable
+if [[ $live != "$limit_bytes 0" || $limits != "$limit_bytes $limit_bytes" ]]; then
+  # Docker can skip rewriting kernel cgroup files for fields that already equal
+  # HostConfig. Step BOTH memory (+1 MiB) and memory-swap (+2 MiB, keeping
+  # memory-swap >= memory) up and back to limit_bytes so both memory.max and
+  # memory.swap.max are rewritten.
+  docker update --memory "$((limit_bytes + 1048576))" --memory-swap "$((limit_bytes + 2097152))" "$container" >/dev/null
   docker update --memory "$limit_bytes" --memory-swap "$limit_bytes" "$container" >/dev/null
   live=$(live_limits) || live=unreadable
   if [[ $live != "$limit_bytes 0" ]]; then

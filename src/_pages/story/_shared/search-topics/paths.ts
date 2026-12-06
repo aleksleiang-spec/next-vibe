@@ -13,6 +13,10 @@ export const SEARCH_TOPIC_PATHS = {
   "/models/freedomgpt-liberty": "liberty",
   "/models/gab-ai-arya": "arya",
   "/models/claude-fable-5-2": "fable52",
+  "/models/deepseek-r1": "deepseekR1",
+  "/models/deepseek-v4-pro": "deepseekV4Pro",
+  "/models/venice-deepseek-v4-1-flash-uncensored": "deepseekFlashUncensored",
+  "/models/glm-5-3-flash-uncensored": "glmFlashUncensored",
 } as const;
 
 export type SearchTopicPath = keyof typeof SEARCH_TOPIC_PATHS;
@@ -47,12 +51,34 @@ export const SEARCH_TOPIC_LINKS: Partial<
   "/story/blog/deepseek-uncensored-api-quickstart": [
     "/story/blog/uncensored-llm-api",
     "/models/compare/deepseek-r1/deepseek-v4-pro",
+    "/models/venice-deepseek-v4-1-flash-uncensored",
   ],
   "/story/blog/deepseek-r1-guide": [
+    "/models/deepseek-r1",
+    "/models/deepseek-v4-pro",
     "/models/compare/deepseek-r1/deepseek-v4-pro",
   ],
+  "/story/blog/deepseek-uncensored": [
+    "/models/venice-deepseek-v4-1-flash-uncensored",
+    "/models/deepseek-v4-pro",
+    "/models/deepseek-r1",
+  ],
   "/story/blog/glm-flash-vs-deepseek-flash": [
+    "/models/glm-5-3-flash-uncensored",
+    "/models/venice-deepseek-v4-1-flash-uncensored",
     "/models/compare/deepseek-r1/deepseek-v4-pro",
+  ],
+  "/story/blog/glm-uncensored-model-guide": [
+    "/models/glm-5-3-flash-uncensored",
+  ],
+  "/story/blog/glm-flash-heretic-guide": ["/models/glm-5-3-flash-uncensored"],
+  "/story/blog/best-uncensored-llm": [
+    "/models/glm-5-3-flash-uncensored",
+    "/models/venice-deepseek-v4-1-flash-uncensored",
+  ],
+  "/story/blog/abliterated-vs-uncensored-models": [
+    "/models/venice-deepseek-v4-1-flash-uncensored",
+    "/models/glm-5-3-flash-uncensored",
   ],
   "/story/blog/gemini-4-vs-gpt-6-2": ["/models/gpt-5"],
   "/story/blog/chatgpt-alternative-without-filters": [
@@ -112,8 +138,29 @@ export const SEARCH_TOPIC_LINKS: Partial<
     "/story/blog/uncensored-llm-api",
   ],
   "/models/gpt-6-2-sol": ["/models/gpt-5"],
-  "/models/deepseek-r1": ["/models/compare/deepseek-r1/deepseek-v4-pro"],
-  "/models/deepseek-v4-pro": ["/models/compare/deepseek-r1/deepseek-v4-pro"],
+  "/models/deepseek-r1": [
+    "/models/deepseek-v4-pro",
+    "/models/venice-deepseek-v4-1-flash-uncensored",
+    "/models/compare/deepseek-r1/deepseek-v4-pro",
+  ],
+  "/models/deepseek-v4-pro": [
+    "/models/deepseek-r1",
+    "/models/venice-deepseek-v4-1-flash-uncensored",
+    "/models/compare/deepseek-r1/deepseek-v4-pro",
+  ],
+  "/models/deepseek-v4-1-flash": [
+    "/models/deepseek-r1",
+    "/models/venice-deepseek-v4-1-flash-uncensored",
+  ],
+  "/models/venice-deepseek-v4-1-flash-uncensored": [
+    "/models/glm-5-3-flash-uncensored",
+    "/models/deepseek-v4-pro",
+  ],
+  "/models/glm-5-3-flash-uncensored": [
+    "/models/venice-deepseek-v4-1-flash-uncensored",
+  ],
+  "/models/glm-5-3-flash": ["/models/glm-5-3-flash-uncensored"],
+  "/models/glm-5-3-uncensored": ["/models/glm-5-3-flash-uncensored"],
   "/models/venice-uncensored-roleplay": ["/models/venice-uncensored"],
   "/models/wan-3-0": ["/models/seedance-2-5-flash"],
   "/models/seedance-2-5-flash": ["/models/wan-3-0"],

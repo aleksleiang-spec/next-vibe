@@ -5,7 +5,7 @@ import "server-only";
  * Hybrid search: FTS (keyword) + vector (semantic) with score-based ranking.
  * Falls back to FTS-only when embeddings are unavailable.
  */
-import { and, eq, isNotNull, like, sql } from "drizzle-orm";
+import { and, eq, isNotNull, sql } from "drizzle-orm";
 import type { ToolExecutionContext } from "next-vibe/core/execution-context";
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
 import {
@@ -19,7 +19,6 @@ import { db, supportsAdvancedSql } from "next-vibe/database";
 import type { JwtPrivatePayloadType } from "next-vibe/identity/auth/types";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
-import { ApiProvider } from "../../models/models";
 import { truncateContent } from "../_shared/text-utils";
 import { cosineSimilarity } from "../_shared/vector-utils";
 import { cortexNodes } from "../db";
@@ -29,6 +28,7 @@ import {
   CortexNodeType,
 } from "../enum";
 import {
+  escapeLikePattern,
   getRemovedTemplatePaths,
   isValidPath,
   normalizePath,
@@ -179,7 +179,9 @@ async function runFtsSearch(
   ];
 
   if (path !== "/") {
-    conditions.push(like(cortexNodes.path, `${path}%`));
+    conditions.push(
+      sql`${cortexNodes.path} LIKE ${`${escapeLikePattern(path)}%`} ESCAPE ${"\\"}`,
+    );
   }
 
   const rows = await db
@@ -229,7 +231,7 @@ async function runVectorSearch(
 > {
   // Generate embedding for the query
   const {
-    EMBEDDING_MODEL,
+    embeddingAttribution,
     embeddingCreditsForCost,
     embeddingUpstreamCost,
     generateEmbeddingWithCost,
@@ -259,10 +261,7 @@ async function runVectorSearch(
       logger,
       tCredits,
       locale,
-      {
-        modelId: EMBEDDING_MODEL,
-        apiProvider: ApiProvider.OPENROUTER,
-      },
+      embeddingAttribution(queryResult),
       embeddingUpstreamCost(queryResult),
     );
   } catch {
@@ -279,7 +278,9 @@ async function runVectorSearch(
   ];
 
   if (path !== "/") {
-    conditions.push(like(cortexNodes.path, `${path}%`));
+    conditions.push(
+      sql`${cortexNodes.path} LIKE ${`${escapeLikePattern(path)}%`} ESCAPE ${"\\"}`,
+    );
   }
 
   // PGlite has no pgvector `<=>` operator (the column is plain text there):

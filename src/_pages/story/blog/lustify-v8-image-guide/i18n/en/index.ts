@@ -35,7 +35,7 @@ export const translations = {
     steps:
       "Steps: Venice runs 30 by default, 50 at most. Steps are not adjustable on {{appName}}.",
     price:
-      "Price: {{credits}} credits ({{price}}) per image, Venice's price plus our {{markup}}% markup. 1 credit = {{creditValue}}.",
+      "Price: {{credits}} credits ({{price}}) per image, what Venice charges us plus our margin. 1 credit = {{creditValue}}.",
     tier: "Tier: Uncensored. A one-time 18+ confirmation gives you access.",
     modelPage: "Lustify v8 model page: specs and price",
   },

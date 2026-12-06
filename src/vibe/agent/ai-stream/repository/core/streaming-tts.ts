@@ -41,6 +41,14 @@ import {
   TtsSynthesis,
   type TtsSynthesizedAudio,
 } from "../../../text-to-speech/synthesis";
+import {
+  calculateVoiceCloneCredits,
+  PRIMARY_VOICE_CLONE_ROUTE,
+  VOICE_CLONE_ROUTES,
+  type VoiceCloneRoute,
+} from "../../../text-to-speech/voices/clone-models";
+import { VoicesRepository } from "../../../text-to-speech/voices/repository";
+import type { VoiceForSynthesis } from "../../../text-to-speech/voices/types";
 import { createFixtureFetch } from "../../testing/fetch-cache";
 import { serializeError } from "../errors/error-utils";
 import { findTtsChunkBoundary } from "./streaming-tts-boundary";
@@ -54,6 +62,11 @@ import { toStoredAudioUrl } from "./streaming-tts-storage";
  * the next chunk's TTS is already being generated in parallel so it's ready
  * the moment the client finishes playing the current one.
  */
+/** A synthesized chunk: a stock voice or the caller's cloned voice route. */
+type StreamingTtsAudio = Omit<TtsSynthesizedAudio, "model"> & {
+  model: TtsSynthesizedAudio["model"] | VoiceCloneRoute;
+};
+
 export class StreamingTTSHandler {
   private buffer = "";
   private chunkIndex = 0;
@@ -86,6 +99,12 @@ export class StreamingTTSHandler {
    * Resolved once on first TTS attempt to avoid per-chunk resolution overhead.
    */
   private resolvedTtsModel: TtsModelOption | null | false = false;
+  /**
+   * The caller's own cloned voice for this reply (picked in their skill or
+   * favorite, or their read-aloud voice). `false` = not yet resolved,
+   * `null` = none usable: the stock voice of the selection speaks.
+   */
+  private clonedVoice: VoiceForSynthesis | null | false = false;
   private totalSkillsProcessed = 0;
   /**
    * Bills each chunk at the voice's own rate (or the provider's real cost),
@@ -449,7 +468,18 @@ export class StreamingTTSHandler {
     signal: AbortSignal,
     audioSignal: AbortSignal,
     chunkIndex: number,
-  ): Promise<TtsSynthesizedAudio | null> {
+  ): Promise<StreamingTtsAudio | null> {
+    if (this.clonedVoice === false) {
+      this.clonedVoice = await VoicesRepository.resolveChatVoice(
+        this.user,
+        this.voiceModelSelection,
+        this.locale,
+        this.logger,
+      );
+    }
+    if (this.clonedVoice) {
+      return this.generateClonedTTS(text, this.clonedVoice, signal);
+    }
     // Resolve model once and cache. Emit WS error only on first failed resolution.
     if (this.resolvedTtsModel === false) {
       const languagePreference =
@@ -573,6 +603,54 @@ export class StreamingTTSHandler {
     // The remaining chunks keep the working voice unless its route also fails.
     this.resolvedTtsModel = generated.data.model;
     return generated.data;
+  }
+
+  /** One chunk in the caller's own cloned voice (Fish Audio via OpenRouter). */
+  private async generateClonedTTS(
+    text: string,
+    voice: VoiceForSynthesis,
+    signal: AbortSignal,
+  ): Promise<StreamingTtsAudio | null> {
+    if (
+      protectionEnv.FREE_MODEL_MODE === "enforce" ||
+      protectionEnv.FREE_CLUSTER_MODE === "enforce"
+    ) {
+      const gate = await checkMediaBalance(
+        this.user,
+        calculateVoiceCloneCredits(text.length),
+        this.locale,
+        this.logger,
+        PRIMARY_VOICE_CLONE_ROUTE.id,
+      );
+      if (!gate.success) {
+        this.emitVoiceError(serializeError(gate), gate.errorType.errorKey);
+        this.isEnabled = false;
+        return null;
+      }
+    }
+    const { t } = ttsTranslation.scopedT(this.locale);
+    const generated = await TtsSynthesis.runClone({
+      text,
+      voice,
+      routes: VOICE_CLONE_ROUTES,
+      logger: this.logger,
+      t,
+      fetchImpl: this.fetchImpl,
+      output: {},
+      signal,
+    });
+    if (!generated.success) {
+      if (!signal.aborted) {
+        this.emitVoiceError(
+          generated.message,
+          ErrorResponseTypes.EXTERNAL_SERVICE_ERROR.errorKey,
+        );
+        this.isEnabled = false;
+      }
+      return null;
+    }
+    const { route, ...audio } = generated.data;
+    return { ...audio, model: route };
   }
 
   /**

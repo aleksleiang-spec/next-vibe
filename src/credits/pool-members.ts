@@ -61,6 +61,7 @@ export function userPoolLeadIdsSql(
     )
   )`;
   return sql`
+    /* credit-account-pool */
     WITH RECURSIVE seed_leads(lead_id) AS MATERIALIZED (
       SELECT ull.lead_id FROM ${userLeadLinks} ull
       WHERE ull.user_id = ${userId}::uuid
@@ -114,6 +115,7 @@ export function guestPoolLeadIdsSql(
   leadId: string | SQL | ReturnType<typeof sql.placeholder>,
 ): SQL {
   return sql`
+    /* credit-guest-pool */
     WITH RECURSIVE guest_leads(lead_id) AS (
       SELECT ${leadId}::uuid
       UNION

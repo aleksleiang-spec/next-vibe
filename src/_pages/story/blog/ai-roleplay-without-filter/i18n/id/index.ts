@@ -187,6 +187,7 @@ export const translations: typeof enTranslations = {
     },
     guideLink: "Baca panduan semua model tanpa sensor",
     chatgptLink: "Alternatif ChatGPT tanpa sensor",
+    sillyTavernLink: "Alternatif SillyTavern online, tanpa instal",
   },
   partners: {
     body: "Mengelola komunitas roleplay, server Discord, atau channel tentang karakter AI? Program partner {{appName}} membayar bagian berulang dari setiap pembayaran yang Anda rujuk.",

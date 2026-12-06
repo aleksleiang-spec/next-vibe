@@ -5,7 +5,8 @@ export const translations: typeof enTranslations = {
   post: {
     title: "Návštevy webu",
     titleShort: "Návštevy webu",
-    description: "Počet zaznamenaných návštev webu za časový interval",
+    description:
+      "Jedineční ľudskí návštevníci za časový interval zo serverového záznamu návštev. Rovnaké číslo ako návštevníci v prehľade akvizície.",
     fields: {
       resolution: {
         label: "Časové rozlíšenie",

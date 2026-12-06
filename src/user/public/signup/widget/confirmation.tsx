@@ -101,6 +101,7 @@ export function SignupConfirmationStep({
         !data.resend &&
         !data.newEmail;
       const generation = ++revision.current;
+      let redirecting = false;
       if (!background) {
         busyRef.current = true;
         setBusy(true);
@@ -171,6 +172,10 @@ export function SignupConfirmationStep({
         if (response.data.redirectTo) {
           broadcastAuthChange("signup", logger);
           if (platform !== Platform.CLI && platform !== Platform.MCP) {
+            redirecting = true;
+            unavailableRef.current = true;
+            busyRef.current = true;
+            setBusy(true);
             replaceUrl(response.data.redirectTo);
           }
         } else if (!background) {
@@ -179,7 +184,7 @@ export function SignupConfirmationStep({
           setNow(Date.now());
         }
       } finally {
-        if (!background) {
+        if (!background && !redirecting) {
           busyRef.current = false;
           setBusy(false);
         }

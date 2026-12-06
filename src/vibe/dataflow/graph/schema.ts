@@ -42,6 +42,11 @@ const graphNodeSchema = z.object({
     .optional(),
   outputField: z.string().optional(),
   persist: persistModeSchema.optional(),
+  /**
+   * Evaluators only: log an error when the newest closed bucket fires, so the
+   * error monitor raises it instead of the signal sitting unread.
+   */
+  alert: z.boolean().optional(),
   ...displayFields,
 });
 

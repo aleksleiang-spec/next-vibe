@@ -19,12 +19,12 @@ import {
   ApiProvider,
   type ModelProviderConfig,
   type ModelProviderConfigVideoBased,
-  roundMediaCost,
 } from "next-vibe/agent/models/models";
 import { DEFAULT_VIDEO_DURATION_SECONDS } from "next-vibe/agent/video-generation/constants";
 import {
   getVideoGenModelById,
   resolveVideoClipSeconds,
+  videoClipCredits,
   videoGenModelDefinitions,
   VideoGenModelId,
 } from "next-vibe/agent/video-generation/models";
@@ -53,7 +53,6 @@ import { buildFaqStructuredData } from "@/_pages/_components/faq-structured-data
 import { createHref } from "@/_pages/create/_shared/create-kinds";
 import { listMediaFacts } from "@/_pages/models/_shared/model-media-facts";
 import { configScopedTranslation } from "@/env/i18n";
-import { STANDARD_MARKUP_PERCENTAGE } from "@/products/constants";
 import { getCreditUnitPrice } from "@/products/credit-money";
 
 import {
@@ -218,9 +217,7 @@ function buildRow(
     !listed && option.maxDurationSeconds === undefined
       ? clipSeconds
       : resolveVideoClipSeconds(option, Number.MAX_SAFE_INTEGER);
-  const clipCredits = roundMediaCost(
-    option.creditCostPerSecond * (1 + STANDARD_MARKUP_PERCENTAGE) * clipSeconds,
-  );
+  const clipCredits = videoClipCredits(option, clipSeconds, undefined);
   return {
     id,
     slug: facts.slug,

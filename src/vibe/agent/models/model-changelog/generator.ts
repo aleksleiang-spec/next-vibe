@@ -1,9 +1,11 @@
 /**
  * Model Changelog generator (`vibe gen`).
  *
- * Walks the committed git history of the model registry files and writes
+ * Walks the committed git history of the model registry files and the price
+ * factor files (markup, funding, settlement and failed-job factors) and writes
  * src/generated/model-changelog/index.ts: every dated added / legacy /
- * restored / repriced / tier / removed event. The public /models/changelog
+ * restored / repriced / tier / removed event. Repricings compare the USER
+ * price, so a factor edit produces entries like a list price change. The public /models/changelog
  * page, the model pages and the RSS feed read that file at runtime.
  *
  * Inputs include the git ref files, so every new commit re-runs it. Without
@@ -26,9 +28,9 @@ import {
 import { GENERATED_DIR, getProjectRoot } from "@/env/paths";
 
 import {
+  changelogSourceFiles,
   collectModelChangelogFromGit,
   gitRefInputs,
-  MODEL_REGISTRY_FILES,
   TRACKING_START_COMMIT,
 } from "./git-history";
 import type { ModelChangelogEvent } from "./types";
@@ -80,7 +82,7 @@ function renderFile(
     "model-changelog generator (src/vibe/agent/models/model-changelog/generator.ts)",
     {
       command: "vibe gen",
-      source: `git history of the model registry files since ${TRACKING_START_COMMIT}`,
+      source: `git history of the model registry and price factor files since ${TRACKING_START_COMMIT}`,
       events: events.length,
     },
   );
@@ -113,7 +115,7 @@ export const generator: GeneratorDefinition = {
       join(ownDir, "generator.ts"),
       join(ownDir, "git-history.ts"),
       join(ownDir, "extract.ts"),
-      ...MODEL_REGISTRY_FILES.map(([path]) => join(root, path)),
+      ...changelogSourceFiles().map((path) => join(root, path)),
       ...gitRefInputs(root),
     ];
   },

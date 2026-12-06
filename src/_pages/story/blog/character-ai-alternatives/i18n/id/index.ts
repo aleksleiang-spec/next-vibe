@@ -289,6 +289,7 @@ export const translations: typeof enTranslations = {
     },
     roleplayLink: "Roleplay AI tanpa sensor",
     kindsLink: "Beda jenis model AI tanpa sensor",
+    sillyTavernLink: "Alternatif SillyTavern online, tanpa instal",
   },
   partners: {
     body: "Mengelola komunitas roleplay? Program partner {{appName}} membayar {{referralPercent}}% dari setiap pembayaran yang Anda rujuk.",

@@ -169,6 +169,47 @@ export function getProviderFundingFactor(
     : (PROVIDER_FUNDING_FACTORS.get(apiProvider) ?? 1);
 }
 
+/**
+ * Rejected jobs a provider still bills, carried by the delivered output of the
+ * same route (users are never charged for a failed job). Keyed by provider,
+ * then providerModel prefix. Applied to every listed media price of the route
+ * (model pages, blog tables, /v1 catalog, pre-flight and charge) through
+ * {@link routeRetailCredits}; the model changelog diffs it like a list price.
+ * - OpenRouter xAI Grok Imagine Video: OpenRouter /generation reports
+ *   content_filter jobs at full price (12 jobs $3.43 on 1.5 Lite, 2 jobs $0.82
+ *   on 1.5, 2026-12-01..12-04) against $7.94 billed for 31 delivered 1.5 Lite
+ *   clips (2026-11-29..12-06): 1.43x, plus 4 later rejections whose model the
+ *   merged error log no longer names. Veo, Wan 3.0, Flux 3 and Seedance
+ *   rejections return 404 on /generation: OpenRouter bills them nothing.
+ * Checked 2026-12-06; the finance-margin-guard cron re-measures daily.
+ */
+export const PROVIDER_FAILED_JOB_FACTORS: Readonly<
+  Partial<Record<ApiProvider, Readonly<Record<string, number>>>>
+> = {
+  [ApiProvider.OPENROUTER]: {
+    "x-ai/grok-imagine-video": 1.5,
+  },
+};
+
+/** Failed-job cost factor of one route (1 when its failures are free). */
+export function getRouteFailedJobFactor(route: {
+  apiProvider?: ApiProvider;
+  providerModel?: string;
+}): number {
+  const { apiProvider, providerModel } = route;
+  if (apiProvider === undefined || !providerModel) {
+    return 1;
+  }
+  const factors = PROVIDER_FAILED_JOB_FACTORS[apiProvider];
+  if (factors === undefined) {
+    return 1;
+  }
+  const key = Object.keys(factors).find((prefix) =>
+    providerModel.startsWith(prefix),
+  );
+  return key === undefined ? 1 : (factors[key] ?? 1);
+}
+
 // eslint-disable-next-line i18next/no-literal-string -- API provider names are technical identifiers
 export const apiProviderDisplayNames: Record<ApiProvider, string> = {
   [ApiProvider.OPENROUTER]: "OpenRouter",
@@ -447,6 +488,20 @@ export interface ModelDefinition {
    * When true, always included in model options even if price data is unavailable.
    */
   enabledWithoutPrice?: boolean;
+  /**
+   * Why a legacy model left the catalog, when we know it. The public model
+   * changelog shows it next to the retirement entry.
+   */
+  retirement?: ModelRetirement;
+}
+
+/** Recorded reasons a model was retired (model changelog keys). */
+export type ModelRetirementReason = "providerRetired";
+
+export interface ModelRetirement {
+  reason: ModelRetirementReason;
+  /** YYYY-MM-DD the reason was verified against the provider. */
+  checkedOn: string;
 }
 
 // ============================================
@@ -816,6 +871,16 @@ export const modelProviders: Record<string, ModelProvider> = {
     name: "ElevenLabs",
     icon: "volume-2",
   },
+  sonilo: {
+    // eslint-disable-next-line i18next/no-literal-string -- Provider name is technical identifier
+    name: "Sonilo",
+    icon: "volume-2",
+  },
+  mmaudio: {
+    // eslint-disable-next-line i18next/no-literal-string -- Provider name is technical identifier
+    name: "MMAudio",
+    icon: "music",
+  },
   amazon: {
     // eslint-disable-next-line i18next/no-literal-string -- Provider name is technical identifier
     name: "Amazon",
@@ -1005,6 +1070,41 @@ export function chargeForProviderCredits(
   );
 }
 
+/** The fields that decide what a media route's listed price costs a user. */
+export interface RetailPriceRoute {
+  apiProvider?: ApiProvider;
+  providerModel?: string;
+}
+
+/**
+ * Unrounded retail credits for `providerCredits` of a media route's listed
+ * price (credits per image, clip, second or character, no markup): the
+ * route's failed-job factor, its provider's funding factor and the standard
+ * markup. The single source for displayed media rates ("credits per second"
+ * on model pages, blog tables and the /v1 catalog). Charges round it with
+ * {@link chargeForRouteCredits}.
+ */
+export function routeRetailCredits(
+  route: RetailPriceRoute,
+  providerCredits: number,
+): number {
+  return providerUsdToCredits(
+    providerCredits * CREDIT_VALUE_USD * getRouteFailedJobFactor(route),
+    route.apiProvider,
+  );
+}
+
+/**
+ * What a user pays for `providerCredits` of a media route's listed price:
+ * {@link routeRetailCredits} rounded UP to 0.1 credit like every media charge.
+ */
+export function chargeForRouteCredits(
+  route: RetailPriceRoute,
+  providerCredits: number,
+): number {
+  return roundMediaCost(routeRetailCredits(route, providerCredits));
+}
+
 /**
  * What a media call (image / video / music) is charged: the provider's REAL
  * reported USD cost x markup when it gave a finite cost > 0, otherwise the
@@ -1076,6 +1176,8 @@ export function calculateSttCreditCost(
  */
 interface CreditCostInput {
   apiProvider: ApiProvider;
+  /** Media routes: decides the failed-job factor (getRouteFailedJobFactor). */
+  providerModel?: string;
   longContextPricing?: LongContextPricing;
   pricingTiers?: readonly TokenTariff[];
   creditCostPerImage?: number;
@@ -1201,31 +1303,22 @@ export function calculateCreditCost(
   promptCountKnown = true,
 ): number {
   if (modelOption.creditCostPerImage !== undefined) {
-    return chargeForProviderCredits(
-      modelOption.creditCostPerImage,
-      modelOption.apiProvider,
-    );
+    return chargeForRouteCredits(modelOption, modelOption.creditCostPerImage);
   }
   if (modelOption.creditCostPerClip !== undefined) {
-    return chargeForProviderCredits(
-      modelOption.creditCostPerClip,
-      modelOption.apiProvider,
-    );
+    return chargeForRouteCredits(modelOption, modelOption.creditCostPerClip);
   }
   if (
     modelOption.creditCostPerSecond !== undefined &&
     modelOption.defaultDurationSeconds !== undefined
   ) {
-    return chargeForProviderCredits(
+    return chargeForRouteCredits(
+      modelOption,
       modelOption.creditCostPerSecond * modelOption.defaultDurationSeconds,
-      modelOption.apiProvider,
     );
   }
   if (modelOption.creditCostPerSecond !== undefined) {
-    return chargeForProviderCredits(
-      modelOption.creditCostPerSecond,
-      modelOption.apiProvider,
-    );
+    return chargeForRouteCredits(modelOption, modelOption.creditCostPerSecond);
   }
   if (modelOption.creditCostPerCharacter !== undefined) {
     return chargeForProviderCredits(
@@ -1387,9 +1480,9 @@ export const PRICE_REFERENCE_STT_SECONDS = 30; // typical voice message
 export function getModelPrice(model: CreditCostInput): number {
   // TTS: per-character billing → use reference message size
   if (model.creditCostPerCharacter !== undefined) {
-    return chargeForProviderCredits(
+    return chargeForRouteCredits(
+      model,
       model.creditCostPerCharacter * PRICE_REFERENCE_TTS_CHARS,
-      model.apiProvider,
     );
   }
   // STT: per-second billing without fixed duration → use reference recording length
@@ -1397,9 +1490,9 @@ export function getModelPrice(model: CreditCostInput): number {
     model.creditCostPerSecond !== undefined &&
     model.defaultDurationSeconds === undefined
   ) {
-    return chargeForProviderCredits(
+    return chargeForRouteCredits(
+      model,
       model.creditCostPerSecond * PRICE_REFERENCE_STT_SECONDS,
-      model.apiProvider,
     );
   }
   return estimateTurnCredits(
@@ -1474,11 +1567,20 @@ export function isProviderSellable(
 // GENERIC ROLE FILTER UTIL
 // ============================================================
 
-function getModelPriceLevel(creditCost: number): string {
-  if (creditCost <= 3) {
+/**
+ * Price tier bounds in credits per reference message ({@link getModelPrice}).
+ * The model selector's tier descriptions interpolate these, so a bound change
+ * updates the copy too.
+ */
+export const PRICE_TIER_CHEAP_MAX_CREDITS = 3;
+export const PRICE_TIER_STANDARD_MAX_CREDITS = 9;
+
+/** Price tier of a reference-message price (Budget / Standard / Premium). */
+export function getModelPriceLevel(creditCost: number): string {
+  if (creditCost <= PRICE_TIER_CHEAP_MAX_CREDITS) {
     return PriceLevel.CHEAP;
   }
-  if (creditCost <= 9) {
+  if (creditCost <= PRICE_TIER_STANDARD_MAX_CREDITS) {
     return PriceLevel.STANDARD;
   }
   return PriceLevel.PREMIUM;
@@ -1619,6 +1721,17 @@ export function filterRoleModels<
 }
 
 /**
+ * True for models flagged ModelUtility.LEGACY: hidden from every model picker
+ * (chat, skills, media studio), still callable by id. Stored picks of a legacy
+ * id move to its successor through the role's successor map.
+ */
+export function isLegacyModel(
+  model: Pick<ModelOptionBase, "utilities">,
+): boolean {
+  return model.utilities.includes(ModelUtility.LEGACY);
+}
+
+/**
  * Automatic picks (no selection / FILTERS) never land on a LEGACY model while a
  * current one qualifies. Legacy models stay resolvable by id (MANUAL) and are
  * only used here as a last resort when nothing current matches.
@@ -1626,9 +1739,7 @@ export function filterRoleModels<
 function preferCurrentModels<TOption extends ModelOptionBase>(
   options: TOption[],
 ): TOption[] {
-  const current = options.filter(
-    (m) => !m.utilities.includes(ModelUtility.LEGACY),
-  );
+  const current = options.filter((m) => !isLegacyModel(m));
   return current.length > 0 ? current : options;
 }
 

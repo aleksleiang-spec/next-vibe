@@ -7,8 +7,8 @@ import type { JSX } from "react";
 
 import {
   studioData,
-  type StudioKindSummary,
   studioHubModels,
+  type StudioKindSummary,
   type StudioPageData,
 } from "./_shared/studio-data";
 import { StudioHub } from "./hub-client";
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-export type StudioHubData = Omit<StudioPageData, "models"> & {
+export type StudioHubData = Omit<StudioPageData, "models" | "upscaler"> & {
   summaries: StudioKindSummary[];
 };
 
@@ -40,10 +40,7 @@ export async function tanstackLoader({
 }: Props): Promise<StudioHubData> {
   const { locale } = await params;
   const data = await studioData(locale);
-  const { summaries, commercialUse } = await studioHubModels(
-    data.user,
-    locale,
-  );
+  const { summaries, commercialUse } = await studioHubModels(data.user, locale);
   return {
     user: data.user,
     locale: data.locale,
@@ -51,6 +48,7 @@ export async function tanstackLoader({
     history: data.history,
     summaries,
     commercialUse,
+    successors: data.successors,
   };
 }
 

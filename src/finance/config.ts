@@ -19,6 +19,8 @@ export const FINANCE_CONFIG = {
   revenueWindowDays: 3,
   /** Trailing window the drain / cancellation baselines use. */
   baselineDays: 7,
+  /** Usage-based model cost estimates a supplier or month view lists (top N). */
+  supplierModelCostLimit: 20,
   /**
    * Minimum hours of gap-free snapshot coverage in the baseline window before a
    * trailing spend RATE can be formed. Snapshots are unreliable early on, so the
@@ -57,7 +59,10 @@ export const FINANCE_CONFIG = {
    * can add recipients from LOW_BALANCE_ALERT_EXTRA_TO. The platform SYSTEM
    * mailer sends from hi@unbottled.ai.
    */
-  alertRecipients: ["hi@unbottled.ai", "thea@unbottled.ai"] as readonly string[],
+  alertRecipients: [
+    "hi@unbottled.ai",
+    "thea@unbottled.ai",
+  ] as readonly string[],
 
   /** Native-credit balances reach critical at half the warning threshold. */
   creditLowBalanceCriticalFraction: 0.5,

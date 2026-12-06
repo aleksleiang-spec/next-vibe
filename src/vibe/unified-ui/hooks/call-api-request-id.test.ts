@@ -13,6 +13,7 @@ import {
   describe,
   expect,
   it,
+  jest,
   mock,
   spyOn,
 } from "bun:test";
@@ -2692,6 +2693,799 @@ describe("request id propagation", () => {
       expect(sentHeaders.length - beforeUnload).toBe(1);
     } finally {
       setConcurrentDropRetryDelaysForTests();
+      if (documentDescriptor) {
+        Object.defineProperty(globalThis, "document", documentDescriptor);
+      } else {
+        Reflect.deleteProperty(globalThis, "document");
+      }
+      if (windowDescriptor) {
+        Object.defineProperty(globalThis, "window", windowDescriptor);
+      } else {
+        Reflect.deleteProperty(globalThis, "window");
+      }
+      if (navigatorDescriptor) {
+        Object.defineProperty(navigator, "onLine", navigatorDescriptor);
+      }
+    }
+  });
+
+  it("waits for both visibility and online before retrying a hidden offline keepalive telemetry POST (prod eXKyDMbZgcowkIs_)", async () => {
+    const originalIsBrowser = platform.isBrowser;
+    platform.isBrowser = true;
+    const documentDescriptor = Object.getOwnPropertyDescriptor(
+      globalThis,
+      "document",
+    );
+    const windowDescriptor = Object.getOwnPropertyDescriptor(
+      globalThis,
+      "window",
+    );
+    const navigatorDescriptor = Object.getOwnPropertyDescriptor(
+      navigator,
+      "onLine",
+    );
+    const docEvents = new EventTarget();
+    const pageEvents = new EventTarget();
+    const waiting = Promise.withResolvers<void>();
+    let visibilityState: DocumentVisibilityState = "hidden";
+    let online = false;
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      value: {
+        get visibilityState(): DocumentVisibilityState {
+          return visibilityState;
+        },
+        addEventListener: (type: string, listener: EventListener): void => {
+          docEvents.addEventListener(type, listener);
+          if (type === "visibilitychange") {
+            waiting.resolve();
+          }
+        },
+        removeEventListener: docEvents.removeEventListener.bind(docEvents),
+      },
+    });
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: {
+        location: {
+          href: "https://unbottled.ai/en-GLOBAL/subscription/overview",
+          origin: "https://unbottled.ai",
+          pathname: "/en-GLOBAL/subscription/overview",
+        },
+        addEventListener: pageEvents.addEventListener.bind(pageEvents),
+        removeEventListener: pageEvents.removeEventListener.bind(pageEvents),
+      },
+    });
+    Object.defineProperty(navigator, "onLine", {
+      configurable: true,
+      get: () => online,
+    });
+
+    try {
+      const { callApi } = await import("./call-api");
+      const rows: LogRow[] = [];
+      const before = sentHeaders.length;
+      fetchFailures = 1;
+      queuedResponses.push(recordedResponse());
+
+      const pending = callApi<CreateApiEndpointAny>(
+        webVitalsDefinition.POST,
+        recordingLogger(rows),
+        {
+          isPublic: true,
+          leadId: "00000000-0000-4000-8000-000000000002",
+          roles: [],
+        },
+        "en-GLOBAL",
+        webVitalsDefinition.POST.examples.requests?.default,
+        undefined,
+      );
+
+      await waiting.promise;
+      // Page returns visible while the device is still offline: must keep waiting.
+      visibilityState = "visible";
+      docEvents.dispatchEvent(new Event("visibilitychange"));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 15);
+      });
+      expect(sentHeaders.length - before).toBe(1);
+      expect(
+        rows.filter((row) =>
+          row.message.startsWith("Endpoint transport failed"),
+        ),
+      ).toHaveLength(0);
+
+      // Device comes back online ~840 ms later: retry fires and recovers cleanly.
+      online = true;
+      pageEvents.dispatchEvent(new Event("online"));
+      expect((await pending).success).toBe(true);
+      expect(sentHeaders.length - before).toBe(2);
+      expect(
+        rows.filter((row) =>
+          row.message.startsWith("Endpoint transport failed"),
+        ),
+      ).toHaveLength(0);
+      expect(rows).toContainEqual(
+        expect.objectContaining({
+          level: "info",
+          message: "Endpoint request completed on retry",
+        }),
+      );
+    } finally {
+      platform.isBrowser = originalIsBrowser;
+      fetchFailures = 0;
+      queuedResponses.length = 0;
+      if (documentDescriptor) {
+        Object.defineProperty(globalThis, "document", documentDescriptor);
+      } else {
+        Reflect.deleteProperty(globalThis, "document");
+      }
+      if (windowDescriptor) {
+        Object.defineProperty(globalThis, "window", windowDescriptor);
+      } else {
+        Reflect.deleteProperty(globalThis, "window");
+      }
+      if (navigatorDescriptor) {
+        Object.defineProperty(navigator, "onLine", navigatorDescriptor);
+      }
+    }
+  });
+
+  it("notifies onTransportFailureReported when callApi logs a canonical 5xx Endpoint call failed error (prod FSXtwp72UB1zSOoB)", async () => {
+    const { callApi } = await import("./call-api");
+    const rows: LogRow[] = [];
+    const reportedIds: string[] = [];
+    let issuedId: string | undefined;
+    queuedResponses.push(
+      Response.json(
+        {
+          success: false,
+          message: "Service temporarily unavailable",
+          errorType: {
+            errorKey: "errorTypes.internal_error",
+            errorCode: 503,
+          },
+        },
+        { status: 503 },
+      ),
+    );
+    try {
+      const result = await callApi<CreateApiEndpointAny>(
+        webVitalsDefinition.POST,
+        recordingLogger(rows),
+        {
+          isPublic: true,
+          leadId: "00000000-0000-4000-8000-000000000002",
+          roles: [],
+        },
+        "en-GLOBAL",
+        {
+          path: "/en-GLOBAL/threads/private/new",
+          device: "enums.device.desktop",
+          metrics: [],
+        },
+        undefined,
+        (id) => {
+          issuedId = id;
+        },
+        {
+          onTransportFailureReported: (id) => {
+            reportedIds.push(id);
+          },
+        },
+      );
+      expect(result.success).toBe(false);
+      expect(issuedId).toBeDefined();
+      expect(reportedIds).toEqual(issuedId ? [issuedId] : []);
+      expect(rows).toContainEqual(
+        expect.objectContaining({
+          level: "error",
+          message: "Endpoint call failed: analytics/web-vitals/POST",
+        }),
+      );
+    } finally {
+      queuedResponses.length = 0;
+    }
+  });
+
+  it("logs caller-aborted requests at debug without retrying or emitting warnings (prod u1S3UPXklgqEioeR / 7mQjHuOLKyynwx73)", async () => {
+    const { callApi } = await import("./call-api");
+    const rows: LogRow[] = [];
+    const reportedIds: string[] = [];
+    const controller = new AbortController();
+    const originalFetch = globalThis.fetch;
+    let fetchCalls = 0;
+    globalThis.fetch = Object.assign(
+      (
+        _input: string | URL | Request,
+        init?: RequestInit,
+      ): Promise<Response> => {
+        fetchCalls++;
+        return new Promise<Response>((_resolve, reject) => {
+          const onAbort = (): void => {
+            reject(new DOMException("Aborted by user cancel", "AbortError"));
+          };
+          if (init?.signal?.aborted) {
+            onAbort();
+            return;
+          }
+          init?.signal?.addEventListener("abort", onAbort, { once: true });
+        });
+      },
+      { preconnect: originalFetch.preconnect },
+    );
+
+    try {
+      const pending = callApi<CreateApiEndpointAny>(
+        webVitalsDefinition.POST,
+        recordingLogger(rows),
+        {
+          isPublic: true,
+          leadId: "00000000-0000-4000-8000-000000000002",
+          roles: [],
+        },
+        "en-GLOBAL",
+        {
+          path: "/en-GLOBAL/threads/private/new",
+          device: "enums.device.desktop",
+          metrics: [],
+        },
+        undefined,
+        undefined,
+        {
+          signal: controller.signal,
+          onTransportFailureReported: (id) => {
+            reportedIds.push(id);
+          },
+        },
+      );
+      await new Promise((resolve) => {
+        setTimeout(resolve, 10);
+      });
+      controller.abort();
+      const result = await pending;
+      expect(result.success).toBe(false);
+      expect(fetchCalls).toBe(1);
+      expect(reportedIds).toHaveLength(0);
+      expect(
+        rows.filter((row) => row.level === "error" || row.level === "warn"),
+      ).toHaveLength(0);
+      expect(rows).toContainEqual(
+        expect.objectContaining({
+          level: "debug",
+          message: "callApi: request aborted by caller",
+        }),
+      );
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it("keeps waiting past 10 minutes for a hidden keepalive telemetry POST and recovers on visibility return (prod eXKyDMbZgcowkIs_)", async () => {
+    const originalIsBrowser = platform.isBrowser;
+    platform.isBrowser = true;
+    const documentDescriptor = Object.getOwnPropertyDescriptor(
+      globalThis,
+      "document",
+    );
+    const windowDescriptor = Object.getOwnPropertyDescriptor(
+      globalThis,
+      "window",
+    );
+    const navigatorDescriptor = Object.getOwnPropertyDescriptor(
+      navigator,
+      "onLine",
+    );
+    const docEvents = new EventTarget();
+    const pageEvents = new EventTarget();
+    const waiting = Promise.withResolvers<void>();
+    let visibilityState: DocumentVisibilityState = "hidden";
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      value: {
+        get visibilityState(): DocumentVisibilityState {
+          return visibilityState;
+        },
+        addEventListener: (type: string, listener: EventListener): void => {
+          docEvents.addEventListener(type, listener);
+          if (type === "visibilitychange") {
+            waiting.resolve();
+          }
+        },
+        removeEventListener: docEvents.removeEventListener.bind(docEvents),
+      },
+    });
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: {
+        location: {
+          href: "https://unbottled.ai/en-GLOBAL/threads/incognito/new",
+          origin: "https://unbottled.ai",
+          pathname: "/en-GLOBAL/threads/incognito/new",
+        },
+        addEventListener: pageEvents.addEventListener.bind(pageEvents),
+        removeEventListener: pageEvents.removeEventListener.bind(pageEvents),
+      },
+    });
+    Object.defineProperty(navigator, "onLine", {
+      configurable: true,
+      get: () => true,
+    });
+    jest.useFakeTimers();
+
+    try {
+      const { callApi } = await import("./call-api");
+      const rows: LogRow[] = [];
+      const before = sentHeaders.length;
+      fetchFailures = 1;
+      queuedResponses.push(recordedResponse());
+
+      const pending = callApi<CreateApiEndpointAny>(
+        webVitalsDefinition.POST,
+        recordingLogger(rows),
+        {
+          isPublic: true,
+          leadId: "00000000-0000-4000-8000-000000000002",
+          roles: [],
+        },
+        "en-GLOBAL",
+        webVitalsDefinition.POST.examples.requests?.default,
+        undefined,
+      );
+
+      await waiting.promise;
+      // Past the old 10-minute HIDDEN_FAILURE_WAIT_MS timer while still hidden:
+      // must stay parked instead of timing out into an error.
+      jest.advanceTimersByTime(15 * 60 * 1000);
+      await Promise.resolve();
+      expect(sentHeaders.length - before).toBe(1);
+      expect(
+        rows.filter((row) =>
+          row.message.startsWith("Endpoint transport failed"),
+        ),
+      ).toHaveLength(0);
+
+      visibilityState = "visible";
+      docEvents.dispatchEvent(new Event("visibilitychange"));
+      expect((await pending).success).toBe(true);
+      expect(sentHeaders.length - before).toBe(2);
+      expect(
+        rows.filter((row) =>
+          row.message.startsWith("Endpoint transport failed"),
+        ),
+      ).toHaveLength(0);
+      expect(rows).toContainEqual(
+        expect.objectContaining({
+          level: "info",
+          message: "Endpoint request completed on retry",
+        }),
+      );
+    } finally {
+      jest.useRealTimers();
+      platform.isBrowser = originalIsBrowser;
+      fetchFailures = 0;
+      queuedResponses.length = 0;
+      if (documentDescriptor) {
+        Object.defineProperty(globalThis, "document", documentDescriptor);
+      } else {
+        Reflect.deleteProperty(globalThis, "document");
+      }
+      if (windowDescriptor) {
+        Object.defineProperty(globalThis, "window", windowDescriptor);
+      } else {
+        Reflect.deleteProperty(globalThis, "window");
+      }
+      if (navigatorDescriptor) {
+        Object.defineProperty(navigator, "onLine", navigatorDescriptor);
+      }
+    }
+  });
+
+  it("counts hidden keepalive telemetry dropped before non-persisted pagehide without returning visible", async () => {
+    const { OperationalOutcome } =
+      await import("../../logger/operational-outcomes");
+    const originalIsBrowser = platform.isBrowser;
+    platform.isBrowser = true;
+    const documentDescriptor = Object.getOwnPropertyDescriptor(
+      globalThis,
+      "document",
+    );
+    const windowDescriptor = Object.getOwnPropertyDescriptor(
+      globalThis,
+      "window",
+    );
+    const navigatorDescriptor = Object.getOwnPropertyDescriptor(
+      navigator,
+      "onLine",
+    );
+    const docEvents = new EventTarget();
+    const pageEvents = new EventTarget();
+    const waiting = Promise.withResolvers<void>();
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      value: {
+        get visibilityState(): DocumentVisibilityState {
+          return "hidden";
+        },
+        addEventListener: (type: string, listener: EventListener): void => {
+          docEvents.addEventListener(type, listener);
+          if (type === "visibilitychange") {
+            waiting.resolve();
+          }
+        },
+        removeEventListener: docEvents.removeEventListener.bind(docEvents),
+      },
+    });
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: {
+        location: {
+          href: "https://unbottled.ai/en-GLOBAL/threads/incognito/new",
+          origin: "https://unbottled.ai",
+          pathname: "/en-GLOBAL/threads/incognito/new",
+        },
+        addEventListener: pageEvents.addEventListener.bind(pageEvents),
+        removeEventListener: pageEvents.removeEventListener.bind(pageEvents),
+      },
+    });
+    Object.defineProperty(navigator, "onLine", {
+      configurable: true,
+      get: () => true,
+    });
+
+    try {
+      const { callApi } = await import("./call-api");
+      const rows: LogRow[] = [];
+      fetchFailures = 1;
+
+      const pending = callApi<CreateApiEndpointAny>(
+        webVitalsDefinition.POST,
+        recordingLogger(rows),
+        {
+          isPublic: true,
+          leadId: "00000000-0000-4000-8000-000000000002",
+          roles: [],
+        },
+        "en-GLOBAL",
+        webVitalsDefinition.POST.examples.requests?.default,
+        undefined,
+      );
+
+      await waiting.promise;
+      pageEvents.dispatchEvent(
+        Object.assign(new Event("pagehide"), { persisted: false }),
+      );
+      expect((await pending).success).toBe(false);
+      expect(
+        rows.filter((row) =>
+          row.message.startsWith("Endpoint transport failed"),
+        ),
+      ).toHaveLength(0);
+      expect(rows).toContainEqual(
+        expect.objectContaining({
+          level: "info",
+          message: OperationalOutcome.HTTP_TELEMETRY_DROPPED_ON_HIDDEN_UNLOAD,
+        }),
+      );
+    } finally {
+      platform.isBrowser = originalIsBrowser;
+      fetchFailures = 0;
+      queuedResponses.length = 0;
+      if (documentDescriptor) {
+        Object.defineProperty(globalThis, "document", documentDescriptor);
+      } else {
+        Reflect.deleteProperty(globalThis, "document");
+      }
+      if (windowDescriptor) {
+        Object.defineProperty(globalThis, "window", windowDescriptor);
+      } else {
+        Reflect.deleteProperty(globalThis, "window");
+      }
+      if (navigatorDescriptor) {
+        Object.defineProperty(navigator, "onLine", navigatorDescriptor);
+      }
+    }
+  });
+
+  it("retries a visible online analytics/web-vitals transport drop once and keeps persistent drops as errors (prod alnFnL96Uy0GKg56)", async () => {
+    const originalIsBrowser = platform.isBrowser;
+    platform.isBrowser = true;
+    const documentDescriptor = Object.getOwnPropertyDescriptor(
+      globalThis,
+      "document",
+    );
+    const navigatorDescriptor = Object.getOwnPropertyDescriptor(
+      navigator,
+      "onLine",
+    );
+    const origin = spyOn(location, "getCurrentOrigin").mockReturnValue(
+      new URL(coreClientEnv.NEXT_PUBLIC_APP_URL).origin,
+    );
+    const path = spyOn(location, "getCurrentPathname").mockReturnValue(
+      "/en-DE/story/blog/payment-censorship",
+    );
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      value: {
+        get visibilityState(): DocumentVisibilityState {
+          return "visible";
+        },
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      },
+    });
+    Object.defineProperty(navigator, "onLine", {
+      configurable: true,
+      get: () => true,
+    });
+
+    try {
+      // Evict any recent websocket failures recorded by earlier tests in this
+      // file so this test exercises the single immediate retry path.
+      for (let i = 0; i < 8; i += 1) {
+        recordBrowserTransportFailure("websocket", `stale-ws-vitals-${i}`, 0);
+      }
+      const { callApi } = await import("./call-api");
+      const user = {
+        isPublic: true,
+        leadId: "00000000-0000-4000-8000-000000000002",
+        roles: [],
+      } satisfies JWTPublicPayloadType;
+
+      // Transient drop recovers on the single retry -> OperationalOutcome.HTTP_RETRY
+      const recoveredRows: LogRow[] = [];
+      const beforeRecovered = sentHeaders.length;
+      fetchFailures = 1;
+      queuedResponses.push(recordedResponse());
+      const recovered = await callApi<CreateApiEndpointAny>(
+        webVitalsDefinition.POST,
+        recordingLogger(recoveredRows),
+        user,
+        "en-DE",
+        webVitalsDefinition.POST.examples.requests?.default,
+        undefined,
+      );
+      expect(recovered.success).toBe(true);
+      expect(sentHeaders.length - beforeRecovered).toBe(2);
+      expect(
+        recoveredRows.filter((row) =>
+          row.message.startsWith("Endpoint transport failed"),
+        ),
+      ).toHaveLength(0);
+      expect(recoveredRows).toContainEqual(
+        expect.objectContaining({
+          level: "info",
+          message: "Endpoint request completed on retry",
+        }),
+      );
+
+      // Persistent failure still logs an error after the single retry fails.
+      const failedRows: LogRow[] = [];
+      const beforeFailed = sentHeaders.length;
+      fetchFailures = 2;
+      const failed = await callApi<CreateApiEndpointAny>(
+        webVitalsDefinition.POST,
+        recordingLogger(failedRows),
+        user,
+        "en-DE",
+        webVitalsDefinition.POST.examples.requests?.default,
+        undefined,
+      );
+      expect(failed.success).toBe(false);
+      expect(sentHeaders.length - beforeFailed).toBe(2);
+      expect(failedRows).toContainEqual(
+        expect.objectContaining({
+          level: "error",
+          message: "Endpoint transport failed: POST request",
+        }),
+      );
+    } finally {
+      origin.mockRestore();
+      path.mockRestore();
+      platform.isBrowser = originalIsBrowser;
+      fetchFailures = 0;
+      queuedResponses.length = 0;
+      if (documentDescriptor) {
+        Object.defineProperty(globalThis, "document", documentDescriptor);
+      } else {
+        Reflect.deleteProperty(globalThis, "document");
+      }
+      if (navigatorDescriptor) {
+        Object.defineProperty(navigator, "onLine", navigatorDescriptor);
+      }
+    }
+  });
+
+  it("retries a visible leads/tracking POST only when ResourceTiming proves no-request-start", async () => {
+    const originalIsBrowser = platform.isBrowser;
+    platform.isBrowser = true;
+    const documentDescriptor = Object.getOwnPropertyDescriptor(
+      globalThis,
+      "document",
+    );
+    const windowDescriptor = Object.getOwnPropertyDescriptor(
+      globalThis,
+      "window",
+    );
+    const navigatorDescriptor = Object.getOwnPropertyDescriptor(
+      navigator,
+      "onLine",
+    );
+    const prtDescriptor = Object.getOwnPropertyDescriptor(
+      globalThis,
+      "PerformanceResourceTiming",
+    );
+    const appOrigin = new URL(coreClientEnv.NEXT_PUBLIC_APP_URL).origin;
+    const pageHref = `${appOrigin}/en-DE/story/blog/payment-censorship`;
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: {
+        location: {
+          href: pageHref,
+          origin: appOrigin,
+          pathname: "/en-DE/story/blog/payment-censorship",
+        },
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      },
+    });
+
+    class FakeResourceTiming implements PerformanceResourceTiming {
+      readonly entryType = "resource";
+      readonly connectEnd = 0;
+      readonly connectStart = 0;
+      readonly decodedBodySize = 0;
+      readonly domainLookupEnd = 0;
+      readonly domainLookupStart = 0;
+      readonly duration = 100;
+      readonly encodedBodySize = 0;
+      readonly fetchStart: number;
+      readonly initiatorType = "fetch";
+      readonly name: string;
+      readonly nextHopProtocol = "";
+      readonly redirectEnd = 0;
+      readonly redirectStart = 0;
+      readonly requestStart: number;
+      readonly responseEnd: number;
+      readonly responseStart = 0;
+      readonly responseStatus = 0;
+      readonly secureConnectionStart = 0;
+      readonly serverTiming: ReadonlyArray<PerformanceServerTiming> = [];
+      readonly startTime: number;
+      readonly transferSize = 0;
+      readonly workerStart = 0;
+      constructor(url: string, startTime: number, requestStart: number) {
+        this.name = url;
+        this.startTime = startTime;
+        this.fetchStart = startTime;
+        this.requestStart = requestStart;
+        this.responseEnd = startTime + 100;
+      }
+      toJSON(): string {
+        return "";
+      }
+    }
+
+    let simulatedRequestStart = 0;
+    const trackingUrl = `${coreClientEnv.NEXT_PUBLIC_APP_URL}/api/en-DE/leads/tracking`;
+    const getEntriesByName = spyOn(
+      performance,
+      "getEntriesByName",
+    ).mockImplementation((name) =>
+      name === trackingUrl
+        ? [
+            new FakeResourceTiming(
+              trackingUrl,
+              performance.now() + 1,
+              simulatedRequestStart,
+            ),
+          ]
+        : [],
+    );
+
+    Object.defineProperty(globalThis, "PerformanceResourceTiming", {
+      configurable: true,
+      value: FakeResourceTiming,
+    });
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      value: {
+        get visibilityState(): DocumentVisibilityState {
+          return "visible";
+        },
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      },
+    });
+    Object.defineProperty(navigator, "onLine", {
+      configurable: true,
+      get: () => true,
+    });
+
+    try {
+      for (let i = 0; i < 8; i += 1) {
+        recordBrowserTransportFailure("websocket", `stale-ws-tracking-${i}`, 0);
+      }
+      const { callApi } = await import("./call-api");
+      const user = {
+        isPublic: true,
+        leadId: "00000000-0000-4000-8000-000000000003",
+        roles: [],
+      } satisfies JWTPublicPayloadType;
+      const body = {
+        engagementType: EngagementTypes.FORM_SUBMIT,
+        metadata: { source: "test" },
+      };
+
+      // requestStart === 0 (no-request-start): safe to retry once and recover.
+      simulatedRequestStart = 0;
+      const retryRows: LogRow[] = [];
+      const beforeRetry = sentHeaders.length;
+      fetchFailures = 1;
+      queuedResponses.push(
+        Response.json({
+          success: true,
+          data: trackingDefinition.POST.examples.responses?.default,
+        }),
+      );
+      const retried = await callApi<CreateApiEndpointAny>(
+        trackingDefinition.POST,
+        recordingLogger(retryRows),
+        user,
+        "en-DE",
+        body,
+        undefined,
+      );
+      expect(retried.success).toBe(true);
+      expect(sentHeaders.length - beforeRetry).toBe(2);
+      expect(retryRows).toContainEqual(
+        expect.objectContaining({
+          level: "info",
+          message: "Endpoint request completed on retry",
+        }),
+      );
+
+      // requestStart > 0 (bytes may have reached server): must NOT retry.
+      simulatedRequestStart = performance.now() + 5;
+      const noRetryRows: LogRow[] = [];
+      const beforeNoRetry = sentHeaders.length;
+      fetchFailures = 1;
+      queuedResponses.push(
+        Response.json({
+          success: true,
+          data: trackingDefinition.POST.examples.responses?.default,
+        }),
+      );
+      const notRetried = await callApi<CreateApiEndpointAny>(
+        trackingDefinition.POST,
+        recordingLogger(noRetryRows),
+        user,
+        "en-DE",
+        body,
+        undefined,
+      );
+      expect(notRetried.success).toBe(false);
+      expect(sentHeaders.length - beforeNoRetry).toBe(1);
+      expect(noRetryRows).toContainEqual(
+        expect.objectContaining({
+          level: "error",
+          message: "Endpoint transport failed: POST request",
+        }),
+      );
+    } finally {
+      getEntriesByName.mockRestore();
+      platform.isBrowser = originalIsBrowser;
+      fetchFailures = 0;
+      queuedResponses.length = 0;
+      if (prtDescriptor) {
+        Object.defineProperty(
+          globalThis,
+          "PerformanceResourceTiming",
+          prtDescriptor,
+        );
+      } else {
+        Reflect.deleteProperty(globalThis, "PerformanceResourceTiming");
+      }
       if (documentDescriptor) {
         Object.defineProperty(globalThis, "document", documentDescriptor);
       } else {

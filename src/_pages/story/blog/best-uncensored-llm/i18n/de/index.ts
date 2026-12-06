@@ -123,7 +123,7 @@ export const translations: typeof enTranslations = {
       "Abliterierte und nachtrainierte Versionen: Mainstream- oder offene Modelle, leicht verändert, damit sie Fragen nicht mehr ausweichen. Gleiches Training, gleiches Weltbild. Sie antworten einfach.",
     own: "{{ownModel}}: trainiert mit Büchern und Dokumenten, die im Mainstream-Internet verbannt sind. Das Ergebnis ist ein Modell mit politischen Gegenpositionen.",
     explainerLink:
-      "Was Abliteration ist und wie sie sich von anderen Methoden unterscheidet",
+      "Abliterierte LLMs erklärt: Abliteration vs. unzensierte Fine-Tunes",
     tourLink: "Jedes unzensierte Modell, eins nach dem anderen",
   },
   local: {
@@ -175,7 +175,7 @@ export const translations: typeof enTranslations = {
       a: "Ja. Jedes Textmodell hier funktioniert über OpenAI- und Anthropic-kompatible Endpunkte. API-Schlüssel werden mit jedem Kauf freigeschaltet.",
     },
     writerLink: "Die beste unzensierte KI für Autorinnen und Autoren",
-    directoryLink: "Alle abliterierten Modelle, gehostet",
+    directoryLink: "Abliterierte KI gratis online chatten",
     platformsLink: "Unzensierte KI-Plattformen im Vergleich",
   },
   cta: {

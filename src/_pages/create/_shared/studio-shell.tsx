@@ -6,6 +6,7 @@ import { Film } from "next-vibe/ui/components/icons/Film";
 import { Image as ImageIcon } from "next-vibe/ui/components/icons/Image";
 import { Mic } from "next-vibe/ui/components/icons/Mic";
 import { Music } from "next-vibe/ui/components/icons/Music";
+import { Volume2 } from "next-vibe/ui/components/icons/Volume2";
 import { Link } from "next-vibe/ui/components/link";
 import { Nav } from "next-vibe/ui/components/nav";
 import { Span } from "next-vibe/ui/components/span";
@@ -19,6 +20,7 @@ export const STUDIO_ICONS = {
   image: ImageIcon,
   video: Film,
   music: Music,
+  sound: Volume2,
   speech: Mic,
   transcribe: FileText,
 };
@@ -29,6 +31,7 @@ export const STUDIO_PALETTES = {
     "bg-indigo-100 text-indigo-900 dark:bg-indigo-950 dark:text-indigo-200",
   music:
     "bg-fuchsia-100 text-fuchsia-900 dark:bg-fuchsia-950 dark:text-fuchsia-200",
+  sound: "bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-200",
   speech: "bg-teal-100 text-teal-900 dark:bg-teal-950 dark:text-teal-200",
   transcribe: "bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200",
 };
@@ -68,10 +71,12 @@ export function StudioShell({
         </H1>
       </Div>
       <P className="mb-6 mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground">
-        {kind ? t(`kinds.${kind}.description`) : t("hub.subtitle")}
+        {kind
+          ? t(`kinds.${kind}.description`)
+          : t("hub.subtitle", { count: CREATE_KINDS.length })}
       </P>
       {kind && (
-        <Nav className="mb-5 grid grid-cols-5 gap-1 rounded-xl border bg-muted/40 p-1 sm:mb-6 sm:flex sm:w-fit sm:gap-1.5">
+        <Nav className="mb-5 grid grid-cols-6 gap-1 rounded-xl border bg-muted/40 p-1 sm:mb-6 sm:flex sm:w-fit sm:gap-1.5">
           {CREATE_KINDS.map((item) => {
             const Icon = STUDIO_ICONS[item];
             return (

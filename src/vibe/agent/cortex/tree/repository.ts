@@ -4,7 +4,7 @@ import "server-only";
  * Cortex Tree Repository
  * Builds a compact directory tree representation
  */
-import { and, asc, eq, like } from "drizzle-orm";
+import { and, asc, eq, like, sql } from "drizzle-orm";
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
 import {
   ErrorResponseTypes,
@@ -23,6 +23,7 @@ import { CortexNodeType } from "../enum";
 import {
   basename,
   DOCUMENTS_PREFIX,
+  escapeLikePattern,
   getPathValidationError,
   getRemovedTemplatePaths,
   MEMORIES_PREFIX,
@@ -78,7 +79,7 @@ export class CortexTreeRepository {
             eq(cortexNodes.isDeleted, false),
             path === "/" || path === DOCUMENTS_PREFIX
               ? like(cortexNodes.path, `${DOCUMENTS_PREFIX}%`)
-              : like(cortexNodes.path, `${path}%`),
+              : sql`${cortexNodes.path} LIKE ${`${escapeLikePattern(path)}%`} ESCAPE ${"\\"}`,
           ),
         )
         .orderBy(cortexNodes.path);

@@ -39,6 +39,8 @@ export const translations: typeof enTranslations = {
         "AI čet bez cenzúry s {{model}} online, bez inštalácie, alebo cez API: asi {{credits}} kreditov ({{money}}) za správu, kontext {{context}}. {{hook}}",
       descriptionLegacy:
         "Použi {{successor}} (nástupca {{lab}} {{model}}) online na {{appName}}: kontext {{context}}, ~{{credits}} kreditov/správa plus modely AI bez cenzúry.",
+      descriptionLegacyNamed:
+        "Použi {{successor}} (nástupca {{model}}) online na {{appName}}: kontext {{context}}, ~{{credits}} kreditov/správa plus modely AI bez cenzúry.",
       descriptionLegacyNoSuccessor:
         "{{model}} od {{lab}} je v archíve. Kontext {{context}}, asi {{credits}} kreditov za správu. Parametre, cena a aktuálne alternatívy na jednom mieste.",
       titleUncensoredNamed:

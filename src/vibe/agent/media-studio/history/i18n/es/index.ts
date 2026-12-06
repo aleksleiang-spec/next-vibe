@@ -9,12 +9,12 @@ export const translations: typeof enTranslations = {
     title: "Tus creaciones",
     titleShort: "Creaciones",
     description:
-      "Imágenes, vídeos, música, voces y transcripciones creadas en el Studio, en el chat o con la API. Lo más reciente primero.",
+      "Imágenes, vídeos, música, efectos de sonido, voces y transcripciones creadas en el Studio, en el chat o con la API. Lo más reciente primero.",
     fields: {
       kind: {
         label: "Tipo",
         description:
-          "image, video, music, speech o transcribe. Déjalo vacío para verlo todo.",
+          "image, video, music, sound, speech o transcribe. Déjalo vacío para verlo todo.",
       },
       cursor: {
         label: "Cursor de página",
@@ -109,6 +109,7 @@ export const translations: typeof enTranslations = {
       image: "Tus imágenes",
       video: "Tus vídeos",
       music: "Tus pistas",
+      sound: "Tus efectos de sonido",
       speech: "Tus locuciones",
       transcribe: "Tus transcripciones",
     },
@@ -125,6 +126,9 @@ export const translations: typeof enTranslations = {
     emptyHint: "Cada resultado llega aquí, listo para descargar.",
     emptyKindHint: "Tu primer resultado aparece aquí en cuanto esté listo.",
     runAgain: "Repetir",
+    editImage: "Editar esta imagen",
+    upscaleImage: "Ampliar esta imagen",
+    upscaled: "Ampliación {{title}}",
     download: "Descargar",
     copyPrompt: "Copiar prompt",
     copied: "Copiado",
@@ -151,6 +155,7 @@ export const translations: typeof enTranslations = {
       image: "Imagen",
       video: "Vídeo",
       music: "Música",
+      sound: "Sonido",
       speech: "Voz",
       transcribe: "Transcripción",
     },

@@ -19,7 +19,7 @@ import {
   ApiProvider,
   type ModelProviderConfig,
   type ModelProviderConfigVideoBased,
-  roundMediaCost,
+  routeRetailCredits,
 } from "next-vibe/agent/models/models";
 import { ContentLevel, ModelSelectionType } from "next-vibe/agent/skills/enum";
 import {
@@ -30,6 +30,7 @@ import {
   getVideoGenModelById,
   resolveVideoClipSeconds,
   resolveVideoGenRouteForImageInput,
+  videoClipCredits,
   videoGenModelDefinitions,
   VideoGenModelId,
   type VideoGenModelOption,
@@ -280,11 +281,6 @@ function isVideoRoute(
   );
 }
 
-/** What the user is charged per second: provider rate plus the standard markup. */
-function chargedPerSecond(providerCredits: number): number {
-  return providerCredits * (1 + STANDARD_MARKUP_PERCENTAGE);
-}
-
 /**
  * Shortest and longest clip a request can actually get on this route: the
  * generator clamps then snaps every requested length (resolveVideoClipSeconds).
@@ -329,15 +325,13 @@ function buildRow(
   const imageRoute = resolveVideoGenRouteForImageInput(option);
   const imageCreditsPerSecond =
     imageRoute && imageRoute.id === id && imageRoute !== option
-      ? chargedPerSecond(imageRoute.creditCostPerSecond)
+      ? routeRetailCredits(imageRoute, imageRoute.creditCostPerSecond)
       : null;
   const clipSeconds = resolveVideoClipSeconds(
     option,
     DEFAULT_VIDEO_DURATION_SECONDS,
   );
-  const clipCredits = roundMediaCost(
-    chargedPerSecond(option.creditCostPerSecond) * clipSeconds,
-  );
+  const clipCredits = videoClipCredits(option, clipSeconds, undefined);
   const range = secondsRange(option, clipSeconds);
   return {
     id,
@@ -353,13 +347,13 @@ function buildRow(
     minSeconds: range.min,
     maxSeconds: range.max,
     resolutions: [...(option.supportedResolutions ?? [])],
-    creditsPerSecond: chargedPerSecond(option.creditCostPerSecond),
+    creditsPerSecond: routeRetailCredits(option, option.creditCostPerSecond),
     imageCreditsPerSecond,
     byResolution: Object.entries(option.pricingByResolution ?? {}).flatMap(
       ([resolution, credits]) =>
         credits === undefined
           ? []
-          : [{ resolution, credits: chargedPerSecond(credits) }],
+          : [{ resolution, credits: routeRetailCredits(option, credits) }],
     ),
     clipSeconds,
     clipCredits,

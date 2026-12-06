@@ -200,7 +200,7 @@ export const translations = {
       usd: "USD",
     },
     label: {
-      creditPack: "Credit pack (500)",
+      creditPack: "Credit pack ({{credits}})",
       creditPackLarge: "Credit pack (2,500)",
       pack: "Credit pack",
       newSubscription: "New subscription, plan not recorded",

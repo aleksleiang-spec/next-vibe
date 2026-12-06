@@ -2,29 +2,30 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Modèles sans censure vs ablitérés : qui refuse moins ?",
+    title: "Modèles ablitérés : ce que l'ablitération change à un LLM",
     description:
-      "Fine-tuning sans censure ou poids ablitérés : voyez quels modèles refusent le moins, ce qui distingue UncensoredLM et testez les deux sans inscription.",
+      "LLM ablitérés expliqués : ce que retire l'ablitération, si la qualité baisse, s'ils sont sûrs et comment les tester gratuitement en ligne sans inscription.",
     category: "Guide des modèles",
     imageAlt: "Les trois types de modèles d'IA non censurés, expliqués",
     keywords:
-      "modèle ablitéré, ablitéré vs non censuré, qu'est-ce qu'un modèle ablitéré, ablitération expliquée, LLM ablitéré, modèles d'IA non censurés, IA non censurée, fine-tune non censuré, IA sans censure, abliterated vs uncensored, uncensored AI models, GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Kimi K3.1 Pro Uncensored, UncensoredLM, {{appName}}",
+      "modèles ablitérés, LLM ablitéré, abliterated LLM, ablitération LLM, les modèles ablitérés sont-ils sûrs, modèle ablitéré, ablitéré vs non censuré, qu'est-ce qu'un modèle ablitéré, ablitération expliquée, modèles d'IA non censurés, IA non censurée, fine-tune non censuré, IA sans censure, abliterated vs uncensored, uncensored AI models, GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Kimi K3.1 Pro Uncensored, UncensoredLM, {{appName}}",
   },
   hero: {
     backToBlog: "Retour au blog",
     category: "Guide des modèles",
     readTime: "8 min de lecture",
-    title: "Modèles ablitérés vs sans censure : quelle différence ?",
+    title: "Modèles ablitérés vs sans censure : ce que change l'ablitération",
     subtitle:
       "Voyez comment la modification des poids peut agir sur les refus, le style et la précision. Comparez l’ablitération, le fine-tuning et l’approche suivie pour {{ownName}}.",
   },
   intro: {
-    lead: "L’ablitération est une façon de rendre un modèle sans censure. L’ablitération modifie les poids d’un modèle grand public pour supprimer la direction qui déclenche les refus : ses connaissances, son style et sa vision du monde restent familiers. Sans censure est le terme générique : il couvre aussi les modèles affinés pour répondre librement et ceux entraînés sur d’autres contenus.",
+    lead: "Un LLM ablitéré (abliterated) est un modèle de langage grand public dont on a modifié les poids pour supprimer la direction qui déclenche les refus : il répond à ce que l'original esquive, avec les mêmes connaissances et le même style. L'ablitération n'est qu'une façon d'obtenir un modèle sans censure. Sans censure est le terme générique : il couvre aussi les modèles affinés pour répondre librement et ceux entraînés sur d'autres contenus.",
     p2: "Cette troisième sorte, c’est {{ownName}}. UncensoredLM est entraîné sur des livres et des documents bannis de l’internet grand public, ce qui en fait un modèle aux opinions politiques à contre-courant.",
   },
   online: {
     title: "Essayer un modèle ablitéré en ligne",
-    directoryLink: "Voir les modèles ablitérés disponibles dans le chat",
+    directoryLink:
+      "Chat IA ablitérée gratuit en ligne : tous les modèles et leurs prix",
     guideLink: "Découvrir le chat IA et les modèles non censurés",
     compare:
       "Sur {{appName}}, la fiche de chaque modèle indique sa fenêtre de contexte, ses fonctions et le coût estimé avant de lancer le chat. Si le modèle d’origine est disponible, comparez les deux versions.",
@@ -35,7 +36,7 @@ export const translations: typeof enTranslations = {
     p2: "La méthode compte, parce qu'elle décide de ce qui a changé d'autre. Seuls les refus ont-ils disparu, ou le style d'écriture aussi ? La vision du monde du modèle a-t-elle bougé, ou seulement sa volonté de la partager ? Ces réponses décident du modèle qui convient à votre travail.",
   },
   methods: {
-    title: "Les trois méthodes",
+    title: "Ce que l'ablitération fait à un LLM, et deux autres méthodes",
     intro: "Du plus petit changement au plus grand.",
     abliterated: {
       title: "1. Ablitéré : le refus retiré des poids",
@@ -137,7 +138,8 @@ export const translations: typeof enTranslations = {
       "Vérifiez les faits dans tous les cas. Retirer les refus n'ajoute pas d'exactitude, et un modèle à la vision du monde différente énonce les affirmations contestées aussi franchement que les faits établis.",
   },
   tradeoffs: {
-    title: "Ce que chaque méthode vous coûte",
+    title:
+      "L'ablitération dégrade-t-elle le modèle ? Le prix de chaque méthode",
     intro: "Aucune méthode n'est gratuite.",
     abliterated:
       "Ablitéré : peut perdre un peu d'exactitude. L'article qui a popularisé la méthode a mesuré une baisse sur les benchmarks après l'ablitération, et en a récupéré l'essentiel avec une passe d'entraînement supplémentaire. En échange, vous gardez les compétences du modèle de base, outils compris.",
@@ -165,6 +167,10 @@ export const translations: typeof enTranslations = {
       q: "Qu'est-ce qu'un modèle ablitéré ?",
       a: "Un modèle ablitéré est un modèle de langage existant dont les poids ont été modifiés pour réduire les refus.",
     },
+    abliteration: {
+      q: "Que fait l'ablitération à un LLM ?",
+      a: "Elle repère, dans les activations internes du modèle, la direction par laquelle passent les refus, puis la retire des poids. Le modèle répond alors à des prompts qu'il rejetait, et ses connaissances, son style et son usage des outils changent peu. La précision peut légèrement baisser : testez la variante exacte sur votre propre tâche.",
+    },
     difference: {
       q: "Quelle différence entre ablitéré et non censuré ?",
       a: "Non censuré, c'est le comportement : le modèle répond. Ablitéré, c'est une façon d'y arriver. Les autres : un fine-tune de décensure, ou un entraînement sur un autre matériau, comme {{ownName}}. Sur {{appName}}, {{abliteratedCount}} modèles non censurés sont ablitérés et {{fineTunedCount}} sont fine-tunés.",
@@ -176,6 +182,10 @@ export const translations: typeof enTranslations = {
     worse: {
       q: "L’ablitération peut-elle modifier la qualité d’un modèle ?",
       a: "Oui. La modification des poids peut agir sur la précision, le style et d’autres capacités. Comparez la variante exacte au modèle d’origine sur la même tâche.",
+    },
+    safe: {
+      q: "Les modèles ablitérés sont-ils sûrs ?",
+      a: "En tant que logiciel, oui : un modèle ablitéré est un jeu de poids ordinaire qui tourne comme son modèle de base. C'est le comportement qui change : il répond aussi à ce que le modèle de base refuse, et ces réponses peuvent être fausses ou nuisibles. Vérifiez les faits et assumez l'usage que vous en faites. Sur {{appName}}, ils s'ouvrent après une confirmation unique de vos 18 ans, et la loi de votre pays continue de s'appliquer.",
     },
     truly: {
       q: "{{ownName}} est-il un modèle ablitéré ?",

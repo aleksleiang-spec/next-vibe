@@ -3,7 +3,7 @@ import {
   baseSpeechLanguage,
   elevenTtsLanguages,
 } from "../shared/speech-language";
-import { TtsModelId, type TtsModelOption } from "./models";
+import { ttsModelDefinitions, TtsModelId, type TtsModelOption } from "./models";
 
 const ELEVEN_LANGUAGES = new Set(elevenTtsLanguages);
 const INWORLD_LANGUAGES = new Set([
@@ -113,6 +113,102 @@ const OPENAI_LANGUAGES = new Set([
   "vi",
   "zh",
 ]);
+const GEMINI_LANGUAGES = new Set([...OPENAI_LANGUAGES, "bn", "yue"]);
+const ENGLISH_ONLY = new Set(["en"]);
+
+// MiniMax Speech 2.8: the 40 languages of its language_boost list.
+const MINIMAX_LANGUAGES = new Set([
+  "af",
+  "ar",
+  "bg",
+  "ca",
+  "cs",
+  "da",
+  "de",
+  "el",
+  "en",
+  "es",
+  "fa",
+  "fi",
+  "fil",
+  "fr",
+  "he",
+  "hi",
+  "hr",
+  "hu",
+  "id",
+  "it",
+  "ja",
+  "ko",
+  "ml",
+  "nl",
+  "nn",
+  "no",
+  "pl",
+  "pt",
+  "ro",
+  "ru",
+  "sk",
+  "sl",
+  "sv",
+  "ta",
+  "th",
+  "tr",
+  "uk",
+  "vi",
+  "yue",
+  "zh",
+]);
+
+/**
+ * The route whose upstream model decides the languages. A relay route
+ * (unbottled.ai) speaks like the voice's own upstream route.
+ */
+function languageRoute(
+  model: TtsModelOption,
+): Pick<TtsModelOption, "apiProvider" | "providerModel"> {
+  if (model.apiProvider !== ApiProvider.UNBOTTLED) {
+    return model;
+  }
+  return (
+    ttsModelDefinitions[model.id].providers.find(
+      (provider) => provider.apiProvider !== ApiProvider.UNBOTTLED,
+    ) ?? model
+  );
+}
+
+/** The model part of a gateway route ("model:voice"). */
+function ttsFamily(providerModel: string): string {
+  const separator = providerModel.indexOf(":");
+  return separator === -1 ? providerModel : providerModel.slice(0, separator);
+}
+
+/**
+ * Languages per gateway model. "voice" = the voice reads only its own
+ * language (Kokoro, Deepgram Aura-2, Inworld Max and Voxtral voices and the
+ * per-locale MAI-Voice speakers).
+ */
+const TTS_FAMILY_LANGUAGES: Partial<
+  Record<string, ReadonlySet<string> | "voice">
+> = {
+  "elevenlabs/eleven-v4": ELEVEN_LANGUAGES,
+  "elevenlabs/eleven-v4-turbo": ELEVEN_LANGUAGES,
+  "elevenlabs/eleven-v3": ELEVEN_LANGUAGES,
+  "minimax/speech-2.8-hd": MINIMAX_LANGUAGES,
+  "microsoft/mai-voice-2.1": "voice",
+  "Kokoro-82m": "voice",
+  "hexgrad/kokoro-82m": "voice",
+  "gpt-4o-mini-tts": OPENAI_LANGUAGES,
+  "google/gemini-3.8-flash-lite-tts": GEMINI_LANGUAGES,
+  "xai-tts": XAI_LANGUAGES,
+  "x-ai/grok-voice-tts-1.0": XAI_LANGUAGES,
+  "qwen/qwen3-tts-1.7b": QWEN_LANGUAGES,
+  "canopylabs/orpheus-3b-0.1-ft": ENGLISH_ONLY,
+  "deepgram/aura-2": "voice",
+  "inworld-tts-1.5-max": "voice",
+  "voxtral-mini-tts-3-0": "voice",
+  "mistralai/voxtral-mini-tts-3-0": "voice",
+};
 
 /** Use the actual voice and model, since some voices are monolingual. */
 export function supportsTtsLanguage(
@@ -123,9 +219,10 @@ export function supportsTtsLanguage(
     return true;
   }
   const base = baseSpeechLanguage(language);
+  const route = languageRoute(model);
   if (
-    model.apiProvider === ApiProvider.OPENAI_TTS ||
-    model.apiProvider === ApiProvider.EDEN_AI_TTS
+    route.apiProvider === ApiProvider.OPENAI_TTS ||
+    route.apiProvider === ApiProvider.EDEN_AI_TTS
   ) {
     if (
       model.id === TtsModelId.POLLY_INES ||
@@ -135,8 +232,18 @@ export function supportsTtsLanguage(
     }
     return OPENAI_LANGUAGES.has(base);
   }
-  if (model.apiProvider === ApiProvider.ELEVENLABS) {
+  if (route.apiProvider === ApiProvider.ELEVENLABS) {
     return ELEVEN_LANGUAGES.has(base);
+  }
+  const familyRule = TTS_FAMILY_LANGUAGES[ttsFamily(route.providerModel)];
+  if (familyRule === "voice") {
+    const voiceLanguage = model.voiceMeta?.language;
+    return (
+      voiceLanguage !== undefined && baseSpeechLanguage(voiceLanguage) === base
+    );
+  }
+  if (familyRule !== undefined) {
+    return familyRule.has(base);
   }
   switch (model.id) {
     case TtsModelId.INWORLD_MINI_MAITE:
@@ -144,13 +251,6 @@ export function supportsTtsLanguage(
     case TtsModelId.INWORLD_MINI_ASHLEY:
     case TtsModelId.INWORLD_MINI_CRAIG:
       return INWORLD_LANGUAGES.has(base);
-    case TtsModelId.GEMINI_PUCK:
-    case TtsModelId.GEMINI_ZEPHYR:
-      return OPENAI_LANGUAGES.has(base) || base === "bn" || base === "yue";
-    case TtsModelId.XAI_EVE:
-      return XAI_LANGUAGES.has(base);
-    case TtsModelId.QWEN3_TTS_RYAN:
-      return QWEN_LANGUAGES.has(base);
     default:
       return base === "en";
   }

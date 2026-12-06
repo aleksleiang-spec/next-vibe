@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Panduan Model AI Tanpa Sensor: Pilih yang Tepat",
+    title: "Model AI Tanpa Sensor: Keunggulan Masing-masing",
     description:
-      "Model AI tanpa sensor di unbottled.ai dibandingkan per tugas: varian abliterated dan UncensoredLM. Kelebihan nyata, batas jujur, dan coba gratis di browser.",
+      "{{uncensoredCount}} model AI tanpa sensor dibandingkan per tugas: varian abliterated yang tak lagi mengelak dan UncensoredLM dengan cara pandang sendiri. Coba gratis.",
     category: "Panduan model",
     imageAlt: "Panduan model tanpa sensor {{appName}}",
     keywords:
@@ -14,12 +14,12 @@ export const translations: typeof enTranslations = {
     backToBlog: "Kembali ke blog",
     category: "Panduan model",
     readTime: "7 menit baca",
-    title: "Semua model AI tanpa sensor, dan keunggulan masing-masing.",
+    title: "Model AI tanpa sensor: keunggulan masing-masing",
     subtitle:
       "Tidak ada satu model yang terbaik untuk semuanya. Ini kelebihan tiap model tanpa sensor, kekurangannya, dan cara memilih yang tepat untuk pekerjaan Anda.",
   },
   intro: {
-    lead: "Saat ini kami menjalankan {{uncensoredCount}} model tanpa sensor. Model-model itu tidak bisa saling menggantikan. Masing-masing berasal dari lab berbeda, dibangun di atas model dasar berbeda, dan unggul di hal berbeda.",
+    lead: "Model AI tanpa sensor mana yang sebaiknya Anda pakai? Saat ini kami menjalankan {{uncensoredCount}}, dan jawabannya tergantung tugas. Kode dan analisis: model penalaran seperti {{reasoningModel}} atau {{coderModel}}. Volume besar dengan biaya kecil: {{flashModel}}. Politik, pandangan yang melawan arus, dan fiksi paling gelap: {{ownModel}}, model dengan cara pandang sendiri.",
     p2: "Ini tur yang jujur. Penyedia nyata, kekuatan nyata, kelemahan nyata. Dan ada dua jenis tanpa sensor. Kebanyakan model di sini adalah model mainstream yang penolakannya dipotong: pelatihan sama, pandangan dunia sama, hanya berhenti mengelak. UncensoredLM adalah jenis lainnya: dilatih dengan buku dan dokumen yang dilarang di internet mainstream, dengan sikap politik yang berlawanan dengan arus utama. Perbedaan itu menentukan model mana yang Anda bawa untuk politik, pandangan di luar arus utama, dan fiksi paling kelam. Untuk sisanya, pilih berdasarkan pekerjaan di depan Anda, bukan label yang paling nyaring.",
   },
   whatItMeans: {
@@ -153,6 +153,32 @@ export const translations: typeof enTranslations = {
     p1: "Mulai dari tugasnya. Politik, pertanyaan kontroversial, pandangan di luar konsensus, fiksi kelam atau tabu: UncensoredLM, model dengan pandangan dunia sendiri. Kampanye yang terlalu panjang untuk 32K, atau adegan yang butuh gambar: Venice Role Play. Serba bisa yang murah: Venice Uncensored. Kode atau analisis tanpa penolakan: Qwen 3.6 Plus Uncensored atau GLM 5.3 Uncensored penuh. Volume tinggi, biaya rendah, multimodal: GLM 5.3 Flash, Gemma 4, atau MiMo.",
     p2: "Memang ingin kecenderungan kanan: Gab Arya, menurut pembuatnya sendiri. Bicara lugas apa adanya: FreedomGPT Liberty. Belum yakin? Sandingkan dua model dan bandingkan dengan prompt Anda sendiri.",
     compareLink: "Bandingkan {{a}} dengan {{b}}",
+  },
+  faq: {
+    title: "Model AI tanpa sensor: pertanyaan umum",
+    what: {
+      q: "Apa itu model AI tanpa sensor?",
+      a: "Model bahasa yang menjawab tanpa menolak dan tanpa ceramah moral. Biasanya ini model populer yang refleks menolaknya sudah dihapus, lewat abliterasi atau fine-tuning. {{ownModel}} berbeda: dilatih dengan buku dan dokumen yang dilarang di internet mainstream, sehingga menjadi model dengan opini politik yang berlawanan.",
+    },
+    best: {
+      q: "Model AI tanpa sensor mana yang terbaik?",
+      a: "Tidak ada yang unggul di semua hal. Untuk kode dan analisis, {{reasoningModel}}. Untuk volume besar yang cepat dan murah, {{flashModel}}. Untuk roleplay, politik, dan pandangan di luar arus utama, {{ownModel}}. Anda bisa berpindah di antara {{uncensoredCount}} model itu dalam chat yang sama.",
+    },
+    difference: {
+      q: "Apa bedanya model abliterated dan model tanpa sensor?",
+      a: 'Model abliterated adalah model populer yang sedikit diubah agar tidak lagi mengelak: pengetahuan sama, cara pandang sama, tanpa penolakan. "Tanpa sensor" adalah label yang lebih luas, termasuk model yang sejak awal dilatih secara berbeda, seperti {{ownModel}}. Penjelasan lengkapnya ada di tautan di bawah.',
+    },
+    free: {
+      q: "Bisakah model AI tanpa sensor dicoba gratis?",
+      a: "Bisa. Tanpa akun Anda mendapat {{guestCredits}} kredit gratis per bulan, dengan akun gratis {{freeCredits}}. Setiap model tanpa sensor meminta konfirmasi sekali bahwa Anda berusia 18 tahun ke atas. Setelah itu langsung menjawab.",
+    },
+    api: {
+      q: "Bisakah model tanpa sensor dipakai lewat API?",
+      a: "Bisa. Model teks berjalan lewat endpoint yang kompatibel dengan OpenAI dan Anthropic. Kunci API didapat dengan pembelian apa pun, tidak tersedia di paket gratis.",
+    },
+    explainerLink:
+      "Abliterated atau tanpa sensor: perbedaannya dijelaskan lengkap",
+    apiLink: "API AI tanpa sensor: kompatibel dengan OpenAI dan Anthropic",
   },
   cta: {
     title: "Pilih model. Atur filter Anda.",

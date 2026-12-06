@@ -17,7 +17,7 @@ import type React from "react";
 
 import { DEFAULT_TTS_VOICE_ID } from "../../../../../text-to-speech/constants";
 import { useTTSAudio } from "../../../../../text-to-speech/hooks";
-import { estimateReadAloudCredits } from "../../../../../text-to-speech/models";
+import { useReadAloudEstimate } from "../../../../../text-to-speech/voices/hooks";
 import type { ChatMessage } from "../../../../db";
 import { scopedTranslation } from "../i18n";
 import { CopyButton } from "./copy-button";
@@ -51,8 +51,14 @@ export function UserMessageActions({
   const { push: navigate } = useWidgetNavigation();
 
   const ttsText = message.content ?? "";
-  // useTTSAudio below reads with the default voice: price it at that rate.
-  const ttsCreditCost = estimateReadAloudCredits(ttsText, DEFAULT_TTS_VOICE_ID);
+  // useTTSAudio below reads with the default voice (or the account's cloned
+  // read-aloud voice): price it at that rate.
+  const ttsCreditCost = useReadAloudEstimate(
+    ttsText,
+    DEFAULT_TTS_VOICE_ID,
+    user,
+    logger,
+  );
 
   const {
     isLoading,

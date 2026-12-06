@@ -317,6 +317,39 @@ it.each([Platform.AI, Platform.NEXT_API])(
   },
 );
 
+it("returns the no-charge refusal when Grok Imagine moderation rejects the video", async () => {
+  const logger = createEndpointLogger(false, "en-US");
+  const error = spyOn(logger, "error").mockImplementation(() => undefined);
+  const fetchFixture = mock(async (input: RequestInfo | URL) =>
+    String(input).endsWith("/videos")
+      ? Response.json(
+          { id: "gen-vid-fixture", status: "pending" },
+          { status: 202, headers: { "x-vibe-fixture-replay": "true" } },
+        )
+      : Response.json(
+          {
+            id: "gen-vid-fixture",
+            status: "failed",
+            error: { message: "Generated video rejected by content moderation." },
+          },
+          { headers: { "x-request-id": "fixture-poll" } },
+        ),
+  );
+  const result = await generateVideoWithOpenRouter({
+    providerModel: "x-ai/grok-imagine-video-1.5-lite",
+    prompt: "Animate the lighthouse",
+    fetchImpl: Object.assign(fetchFixture, { preconnect: fetch.preconnect }),
+    logger,
+    locale: "en-US",
+  });
+
+  expect(result).toMatchObject({
+    success: true,
+    data: { policyRefused: true, stage: "poll", httpStatus: 200 },
+  });
+  expect(error).not.toHaveBeenCalled();
+});
+
 it("retains the error when a failed policy job reports a charge", async () => {
   const logger = createEndpointLogger(false, "en-US");
   const error = spyOn(logger, "error").mockImplementation(() => undefined);

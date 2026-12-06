@@ -33,7 +33,7 @@ export const translations: typeof enTranslations = {
     openLedger: "Zobacz zapisy",
     noAccounts: "Brak obrotów.",
     estimatesHint:
-      "Szacunki w USD na podstawie użycia. Obejmują do 20 modeli przypisanych usługodawców. Zestawienie pomija ryczałty i koszty bez danych o użyciu.",
+      "Szacunki w USD na podstawie użycia. Obejmują do {{limit}} modeli przypisanych usługodawców. Zestawienie pomija ryczałty i koszty bez danych o użyciu.",
     estimatesEmpty: "Dla tego wyboru nie ma szacunków kosztów modeli.",
     unknownModel: "Niezidentyfikowany model",
     paid: "Płatne kredyty: {{amount}}",
@@ -67,7 +67,7 @@ export const translations: typeof enTranslations = {
     ledgerPrepaid: "Zaksięgowane saldo przedpłat",
     estimates: "Szacowane koszty modeli",
     estimatesHint:
-      "20 najwyższych szacunków na podstawie użycia u przypisanych usługodawców. Zestawienie pomija abonamenty ryczałtowe i koszty bez danych o użyciu.",
+      "{{limit}} najwyższych szacunków na podstawie użycia u przypisanych usługodawców. Zestawienie pomija abonamenty ryczałtowe i koszty bez danych o użyciu.",
     month: "Miesiąc (RRRR-MM)",
     monthly: "Zaksięgowane koszty miesięczne",
     noMonthly: "W tym miesiącu nie zaksięgowano kosztów.",
@@ -184,6 +184,8 @@ export const translations: typeof enTranslations = {
     dailyDrain:
       "W dniu {{day}} (UTC) z portfela pobrano {{spend}}. To {{ratio}}-krotność średniego dziennego obciążenia {{baseline}} z {{days}} dni pomiaru (limit {{limit}}×).",
     ledgerCost: "Rejestr wykazuje {{cost}} kosztów dostawcy w tym okresie.",
+    absorbedCost:
+      "Z tego {{cost}} to próby rozliczone przez dostawcę, za które nie obciążono żadnego użytkownika (pokrywamy je sami).",
     topWallets: "Portfele o największym zużyciu kredytów: {{wallets}}.",
   },
   category: "Finanse",
@@ -357,10 +359,10 @@ export const translations: typeof enTranslations = {
     title: "Strażnik marży dostawców",
     titleShort: "Strażnik marży",
     description:
-      "Codzienna kontrola ostatnich 24 godzin: wydatki z portfela każdego dostawcy względem naszego rejestru oraz zapisany koszt każdego modelu mediów względem pobranych kredytów. Wysyła maila na hi@ i thea@, gdy coś spadnie poniżej 30% marży netto.",
+      "Codzienna kontrola ostatniej zamkniętej doby UTC: wydatki z portfela każdego dostawcy względem naszego rejestru plus próby pokryte przez nas oraz zapisany koszt każdego modelu względem pobranych kredytów. Wysyła maila na hi@ i thea@, gdy coś spadnie poniżej 30% marży netto.",
     taskName: "Strażnik marży dostawców",
     taskDescription:
-      "Codziennie: wskazuje każdego dostawcę i model mediów poniżej 30% marży netto z ostatnich 24 godzin.",
+      "Codziennie: wskazuje każdego dostawcę i model poniżej 30% marży netto z ostatniej zamkniętej doby UTC.",
     fields: {
       dryRun: {
         label: "Próba",
@@ -371,14 +373,14 @@ export const translations: typeof enTranslations = {
       windowFrom: "Początek okresu (UTC)",
       windowTo: "Koniec okresu (UTC)",
       providersChecked: "Sprawdzeni dostawcy",
-      modelsChecked: "Sprawdzone modele mediów",
+      modelsChecked: "Sprawdzone modele",
       belowTarget: "Poniżej 30% netto",
+      reconcile: "Uzgodnienie portfela i koszty pokryte przez nas",
       alertsSent: "Wysłane alerty",
     },
     success: {
       title: "Kontrola marży gotowa",
-      description:
-        "Dostawcy i modele mediów sprawdzone względem celu 30% netto",
+      description: "Dostawcy i modele sprawdzone względem celu 30% netto",
     },
   },
   ingest: {

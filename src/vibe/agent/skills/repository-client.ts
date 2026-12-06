@@ -48,7 +48,7 @@ import {
 } from "../image-generation/models";
 import { getModelDisplayName } from "../models/all-models";
 import type { ModelOptionBase, ModelOptionTokenBased } from "../models/models";
-import { ApiProvider, getModelPrice } from "../models/models";
+import { ApiProvider, getModelPrice, getModelPriceLevel } from "../models/models";
 import { isModelProviderAvailable, modelProviders } from "../models/models";
 import type { MusicGenModelSelection } from "../music-generation/models";
 import {
@@ -71,7 +71,6 @@ import {
   ModelSelectionType,
   ModelSortDirection,
   ModelSortField,
-  PriceLevel,
   PriceLevelDB,
   type SkillCategoryValue,
   type SkillOwnershipTypeValue,
@@ -142,19 +141,6 @@ export class SkillsRepositoryClient {
       isDefault: isDefault ?? false,
       ...modelRow,
     };
-  }
-
-  /**
-   * Convert model credit cost to price level
-   */
-  private static getModelPriceLevel(creditCost: number): string {
-    if (creditCost <= 3) {
-      return PriceLevel.CHEAP;
-    }
-    if (creditCost <= 9) {
-      return PriceLevel.STANDARD;
-    }
-    return PriceLevel.PREMIUM;
   }
 
   /**
@@ -229,7 +215,7 @@ export class SkillsRepositoryClient {
         return false;
       }
 
-      const modelPrice = this.getModelPriceLevel(getModelPrice(model));
+      const modelPrice = getModelPriceLevel(getModelPrice(model));
 
       return (
         this.meetsRangeConstraint(
@@ -543,7 +529,7 @@ export class SkillsRepositoryClient {
       if (!isModelProviderAvailable(m, availability)) {
         return false;
       }
-      const modelPrice = this.getModelPriceLevel(getModelPrice(m));
+      const modelPrice = getModelPriceLevel(getModelPrice(m));
       return (
         this.meetsRangeConstraint(
           m.intelligence,

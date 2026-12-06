@@ -151,6 +151,7 @@ export const translations: typeof enTranslations = {
       a: "Model itu berhenti menolak, tetapi tetap membawa pelatihan dan pandangan dunia model dasarnya. {{ownModel}} berbeda: dilatih dengan buku dan dokumen yang dilarang di internet mainstream, sehingga menjadi model dengan opini politik yang berlawanan.",
     },
     chatLink: "Model AI tanpa sensor di browser Anda, dengan harga per pesan",
+    modelsGuideLink: "Model AI tanpa sensor: keunggulan masing-masing",
     platformsLink:
       "Platform AI tanpa sensor dibandingkan, termasuk runner lokal",
   },

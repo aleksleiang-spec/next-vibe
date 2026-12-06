@@ -191,7 +191,7 @@ export const translations: typeof enTranslations = {
   pricing: {
     title: "Cuánto cuestan aquí la música y la voz con IA",
     intro:
-      "Tres fórmulas, un saldo. Precio del proveedor más nuestro margen del {{markup}} %. 1 crédito = {{creditValue}}.",
+      "Tres fórmulas, un saldo. Cada precio es lo que nos cobra el proveedor más nuestro margen. 1 crédito = {{creditValue}}.",
     music:
       "Música: un precio fijo por clip. Desde {{cheapMusicCredits}} créditos ({{cheapMusicPrice}}) en {{cheapMusicName}} hasta {{priceyMusicCredits}} créditos ({{priceyMusicPrice}}) en {{priceyMusicName}}.",
     voice:
@@ -258,7 +258,10 @@ export const translations: typeof enTranslations = {
       a: "Sí. {{uncensoredVoiceCount}} voces de Kokoro están en nuestro nivel sin censura: un modelo open-weight sin censura que lee los guiones tal cual se escriben. La mayoría de los modelos de música y el resto de voces operan detrás de los filtros de sus proveedores.",
     },
     modelsLink: "Ver todos los modelos con especificaciones y precios",
-    videoLink: "¿También necesitas vídeo? Generadores de vídeo con IA comparados",
+    imageLink:
+      "Generador de imágenes IA sin censura: todos los modelos y su precio por imagen",
+    videoLink:
+      "¿También necesitas vídeo? Generadores de vídeo con IA comparados",
     pricingLink: "Ver planes y precios",
   },
   partners: {

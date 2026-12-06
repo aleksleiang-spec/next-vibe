@@ -432,6 +432,10 @@ export function TanstackPage({
               href={`/${locale}/story/blog/abliterated-vs-uncensored-models`}
               label={t("faq.kindsLink")}
             />
+            <CardLink
+              href={`/${locale}/story/blog/sillytavern-alternatives`}
+              label={t("faq.sillyTavernLink")}
+            />
             {guideCards(locale, ["janitor-ai-alternatives"]).map((card) => (
               <CardLink
                 key={card.slug}

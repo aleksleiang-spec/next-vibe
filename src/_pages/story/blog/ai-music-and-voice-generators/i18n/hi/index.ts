@@ -189,7 +189,7 @@ export const translations: typeof enTranslations = {
   pricing: {
     title: "यहाँ AI म्यूज़िक और वॉइस की क्या कीमत है",
     intro:
-      "तीन फ़ॉर्मूले, एक बैलेंस। प्रोवाइडर की कीमत और हमारा {{markup}}% मार्कअप। 1 क्रेडिट = {{creditValue}}।",
+      "तीन फ़ॉर्मूले, एक बैलेंस। हर कीमत में वह रकम है जो प्रोवाइडर हमसे लेता है, ऊपर से हमारा मार्जिन। 1 क्रेडिट = {{creditValue}}।",
     music:
       "म्यूज़िक: हर क्लिप की एक तय कीमत। {{cheapMusicName}} पर {{cheapMusicCredits}} क्रेडिट ({{cheapMusicPrice}}) से लेकर {{priceyMusicName}} पर {{priceyMusicCredits}} क्रेडिट ({{priceyMusicPrice}}) तक।",
     voice:
@@ -256,6 +256,7 @@ export const translations: typeof enTranslations = {
       a: "हाँ। {{uncensoredVoiceCount}} Kokoro वॉइस हमारे अनसेंसर्ड टियर में हैं: एक अनसेंसर्ड ओपन-वेट मॉडल जो स्क्रिप्ट को जैसा लिखा है वैसा पढ़ता है। ज़्यादातर म्यूज़िक मॉडल और बाकी वॉइस अपने प्रोवाइडर के फ़िल्टर के पीछे चलती हैं।",
     },
     modelsLink: "स्पेक्स और कीमतों के साथ सभी मॉडल देखें",
+    imageLink: "अनसेंसर्ड AI इमेज जनरेटर: हर मॉडल और प्रति इमेज कीमत",
     videoLink: "वीडियो भी चाहिए? AI वीडियो जनरेटर की तुलना",
     pricingLink: "प्लान और प्राइसिंग देखें",
   },

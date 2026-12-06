@@ -108,3 +108,100 @@ it("counts audited credential-form refusals while preserving the response and re
     await guest.remove();
   }
 });
+
+it("counts audited browser login refusals for suspended accounts while warning on non-browser callers", async () => {
+  const guest = await createE2EFreeGuest("login-suspended-refusal");
+  const nonce = crypto.randomUUID();
+  const bannedEmail = `banned-${nonce}@example.invalid`;
+  const logger = createEndpointLogger(false, defaultLocale);
+  const info = spyOn(logger, "info").mockImplementation(() => undefined);
+  const warn = spyOn(logger, "warn").mockImplementation(() => undefined);
+  const { t } = scopedTranslation.scopedT(defaultLocale);
+
+  const loginWithRequest = async (request: NextRequest) => {
+    setHttpSecurityContext(logger, request.headers, undefined, request);
+    return LoginRepository.login(
+      {
+        email: bannedEmail,
+        password: "CorrectFixturePassword123",
+        rememberMe: false,
+      },
+      {
+        isPublic: true,
+        leadId: guest.leadId,
+        roles: [UserPermissionRole.PUBLIC],
+      },
+      defaultLocale,
+      request,
+      logger,
+      Platform.NEXT_API,
+      t,
+    );
+  };
+
+  try {
+    const storedHash = await hashPassword("CorrectFixturePassword123");
+    await db.insert(users).values({
+      email: bannedEmail,
+      password: storedHash,
+      privateName: "Fixture",
+      publicName: `banned-${nonce}`,
+      locale: defaultLocale,
+      emailVerified: true,
+      isBanned: true,
+      isActive: true,
+    });
+
+    const browserRequest = new NextRequest(
+      "https://example.test/api/en-US/user/public/login",
+      {
+        method: "POST",
+        headers: { accept: "application/json", "sec-fetch-site": "same-origin" },
+      },
+    );
+    const browserResponse = await loginWithRequest(browserRequest);
+    expect(browserResponse.success).toBe(false);
+    if (!browserResponse.success) {
+      expect(browserResponse.errorType).toEqual(ErrorResponseTypes.FORBIDDEN);
+      expect(browserResponse.message).toBe(t("errors.account_suspended"));
+      expect(hasReportedHttpRefusal(browserResponse)).toBe(true);
+    }
+    expect(info).toHaveBeenCalledWith(
+      OperationalOutcome.LOGIN_ACCOUNT_SUSPENDED_REFUSED,
+      { isBanned: true, isActive: true },
+    );
+    expect(warn).not.toHaveBeenCalled();
+
+    const scriptRequest = new NextRequest(
+      "https://example.test/api/en-US/user/public/login",
+      {
+        method: "POST",
+        headers: { accept: "*/*" },
+      },
+    );
+    const scriptResponse = await loginWithRequest(scriptRequest);
+    expect(scriptResponse.success).toBe(false);
+    if (!scriptResponse.success) {
+      expect(scriptResponse.errorType).toEqual(ErrorResponseTypes.FORBIDDEN);
+      expect(hasReportedHttpRefusal(scriptResponse)).toBe(false);
+    }
+    expect(warn).toHaveBeenCalledWith(
+      "Login refused: account suspended",
+      expect.objectContaining({
+        isBanned: true,
+        isActive: true,
+        platform: Platform.NEXT_API,
+      }),
+    );
+    const attempts = await db
+      .select()
+      .from(loginAttempts)
+      .where(eq(loginAttempts.email, bannedEmail));
+    expect(attempts).toHaveLength(2);
+  } finally {
+    mock.restore();
+    await clearLoginAttempts(bannedEmail);
+    await db.delete(users).where(eq(users.email, bannedEmail));
+    await guest.remove();
+  }
+});

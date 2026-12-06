@@ -11,10 +11,14 @@ import { imageGenModelOptions } from "../image-generation/models";
 import { musicGenModelOptions } from "../music-generation/models";
 import {
   videoClipCredits,
-  videoFailedJobCostFactor,
   videoGenModelOptions,
 } from "../video-generation/models";
-import { ApiProvider, calculateCreditCost } from "./models";
+import {
+  ApiProvider,
+  calculateCreditCost,
+  getModelPrice,
+  getRouteFailedJobFactor,
+} from "./models";
 import {
   MEDIA_MODEL_COST_EVIDENCE,
   type MediaModelCostEvidence,
@@ -118,14 +122,30 @@ describe("media model net margin guard", () => {
         option.id === "grok-imagine-video-1.5-lite" &&
         option.apiProvider === ApiProvider.OPENROUTER,
     );
-    expect(lite && videoFailedJobCostFactor(lite)).toBe(1.5);
+    expect(lite && getRouteFailedJobFactor(lite)).toBe(1.5);
     // Veo rejections are not billed by OpenRouter: no surcharge.
     const veo = videoGenModelOptions.find(
       (option) =>
         option.id === "veo-3-1-fast" &&
         option.apiProvider === ApiProvider.OPENROUTER,
     );
-    expect(veo && videoFailedJobCostFactor(veo)).toBe(1);
+    expect(veo && getRouteFailedJobFactor(veo)).toBe(1);
+  });
+
+  it("shows the Grok surcharge in the listed price, not only in the charge", () => {
+    const lite = videoGenModelOptions.find(
+      (option) =>
+        option.id === "grok-imagine-video-1.5-lite" &&
+        option.apiProvider === ApiProvider.OPENROUTER,
+    );
+    expect(lite).toBeDefined();
+    if (lite?.defaultDurationSeconds !== undefined) {
+      // Model pages, the selector and blog tables read getModelPrice; the
+      // pre-flight and the charge read videoClipCredits. They must agree.
+      expect(getModelPrice(lite)).toBe(
+        videoClipCredits(lite, lite.defaultDurationSeconds, undefined),
+      );
+    }
   });
 });
 

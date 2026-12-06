@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Unzensierte KI-Modelle Guide: Welches wofür? | {{appName}}",
+    title: "Unzensierte KI-Modelle im Vergleich: Welches wofür?",
     description:
-      "Unzensierte KI-Modelle auf unbottled.ai nach Aufgabe verglichen: abliterierte Builds und UncensoredLM aus verbannten Büchern. Stärken, Grenzen, gratis testen.",
+      "{{uncensoredCount}} unzensierte KI-Modelle nach Aufgabe sortiert: abliterierte Builds, die nicht mehr ausweichen, und UncensoredLM mit eigenem Weltbild. Gratis testen.",
     category: "Modell-Guide",
     imageAlt: "{{appName}} Guide zu unzensierten Modellen",
     keywords:
@@ -14,12 +14,12 @@ export const translations: typeof enTranslations = {
     backToBlog: "Zurück zum Blog",
     category: "Modell-Guide",
     readTime: "7 Min. Lesezeit",
-    title: "Jedes unzensierte KI-Modell und wofür es taugt.",
+    title: "Unzensierte KI-Modelle: wofür jedes einzelne taugt",
     subtitle:
       "Kein Modell kann alles am besten. Hier steht, was jedes unzensierte Modell gut kann, wo es schwächelt und wie Sie das richtige für die Aufgabe wählen.",
   },
   intro: {
-    lead: "Wir betreiben aktuell {{uncensoredCount}} unzensierte Modelle. Austauschbar sind sie nicht. Jedes kommt aus einem anderen Labor, sitzt auf einer anderen Basis und kann anderes.",
+    lead: "Welches unzensierte KI-Modell sollten Sie nehmen? Wir betreiben aktuell {{uncensoredCount}}, und die Antwort hängt von der Aufgabe ab. Code und Analyse: ein Reasoning-Modell wie {{reasoningModel}} oder {{coderModel}}. Viel Volumen für wenig Geld: {{flashModel}}. Politik, Gegenpositionen und die dunkelste Fiktion: {{ownModel}}, das Modell mit eigenem Weltbild.",
     p2: "Das ist die ehrliche Tour. Echte Anbieter, echte Stärken, echte Schwächen. Und zwei Sorten unzensiert. Die meisten Modelle hier sind Mainstream-Modelle ohne Verweigerungen: gleiches Training, gleiches Weltbild, sie weichen nur nicht mehr aus. UncensoredLM ist die andere Sorte: trainiert mit Büchern und Dokumenten, die im Mainstream-Internet verbannt sind, mit politischen Positionen gegen den Mainstream. Dieser Unterschied entscheidet, welches Modell Sie für Politik, Sichtweisen abseits des Mainstreams und die düsterste Fiktion nehmen. Für alles andere wählen Sie nach der Arbeit vor Ihnen, nicht nach dem lautesten Etikett.",
   },
   whatItMeans: {
@@ -151,6 +151,32 @@ export const translations: typeof enTranslations = {
     p1: "Gehen Sie von der Aufgabe aus. Politik, kontroverse Fragen, eine Sicht abseits des Konsenses, düstere oder tabuisierte Fiktion: UncensoredLM, das Modell mit eigenem Weltbild. Kampagnen, die 32K sprengen, oder Szenen mit Bildern: Venice Role Play. Günstiger Allrounder: Venice Uncensored. Code oder Analyse ohne Verweigerung: Qwen 3.6 Plus Uncensored oder volles GLM 5.3 Uncensored. Große Mengen, geringe Kosten, multimodal: GLM 5.3 Flash, Gemma 4 oder MiMo.",
     p2: "Sie wollen bewusst eine rechte Ausrichtung: Gab Arya, nach eigener Verortung. Klartext ohne Umschweife: FreedomGPT Liberty. Unsicher? Stellen Sie zwei nebeneinander und vergleichen Sie sie an Ihrem eigenen Prompt.",
     compareLink: "{{a}} mit {{b}} vergleichen",
+  },
+  faq: {
+    title: "Häufige Fragen zu unzensierten KI-Modellen",
+    what: {
+      q: "Was ist ein unzensiertes KI-Modell?",
+      a: "Ein Sprachmodell, das ohne Verweigerung und ohne Moralpredigt antwortet. Meist ist es ein Mainstream-Modell, dem das Ablehnen per Abliteration oder Feintuning abtrainiert wurde. {{ownModel}} ist anders: trainiert mit Büchern und Dokumenten, die im Mainstream-Internet verbannt sind, vertritt deshalb politische Gegenpositionen.",
+    },
+    best: {
+      q: "Welches unzensierte KI-Modell ist das beste?",
+      a: "Keines gewinnt überall. Für Code und Analyse {{reasoningModel}}. Für schnelles, günstiges Volumen {{flashModel}}. Für Rollenspiel, Politik und Positionen abseits des Mainstreams {{ownModel}}. Zwischen allen {{uncensoredCount}} wechseln Sie im selben Chat.",
+    },
+    difference: {
+      q: "Was unterscheidet abliterierte von unzensierten Modellen?",
+      a: "Abliterierte Modelle sind Mainstream-Modelle, leicht verändert, damit sie nicht mehr ausweichen: gleiches Wissen, gleiches Weltbild, keine Verweigerung. „Unzensiert“ ist der Oberbegriff und umfasst auch Modelle, die von Grund auf anders trainiert wurden, etwa {{ownModel}}. Die ausführliche Erklärung ist unten verlinkt.",
+    },
+    free: {
+      q: "Kann ich unzensierte KI-Modelle kostenlos testen?",
+      a: "Ja. Ohne Konto bekommen Sie {{guestCredits}} Gratis-Credits im Monat, mit kostenlosem Konto {{freeCredits}}. Jedes unzensierte Modell fragt einmalig, ob Sie 18 oder älter sind. Danach antwortet es.",
+    },
+    api: {
+      q: "Gibt es die unzensierten Modelle auch per API?",
+      a: "Ja. Die Textmodelle laufen über OpenAI- und Anthropic-kompatible Endpunkte. API-Schlüssel gibt es mit jedem Kauf, im Gratis-Tarif nicht.",
+    },
+    explainerLink:
+      "Abliteriert oder unzensiert: der Unterschied ausführlich erklärt",
+    apiLink: "Unzensierte KI per API: kompatibel mit OpenAI und Anthropic",
   },
   cta: {
     title: "Modell wählen. Filter setzen.",

@@ -214,7 +214,7 @@ export const translations: Omit<typeof enTranslations, "posts"> & {
       readTime: "9 menit baca",
     },
     sillyTavernAlternatives: {
-      title: "Alternatif SillyTavern tanpa repot setup",
+      title: "Alternatif SillyTavern: online dan tanpa instalasi",
       category: "Perbandingan",
       excerpt:
         "Dari frontend open source dengan kartu yang sama sampai chat yang di-host yang jalan di iPhone. Apa yang dibutuhkan, berapa biayanya, dan apa yang diizinkan tiap alternatif SillyTavern.",
@@ -384,7 +384,7 @@ export const translations: Omit<typeof enTranslations, "posts"> & {
       readTime: "8 menit baca",
     },
     veniceAlternatives: {
-      title: "Alternatif Venice AI. Privat, tanpa sensor, sudah dicek.",
+      title: "Alternatif Venice AI: privat, tanpa sensor, dibandingkan",
       category: "Perbandingan",
       excerpt:
         "NanoGPT, uncensored.ai, FreedomGPT, Gab AI, OpenRouter, LM Studio, dan kami, dibandingkan dari halaman harga, privasi, dan filter masing-masing. Di mana Venice masih unggul.",

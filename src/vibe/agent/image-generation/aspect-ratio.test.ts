@@ -8,6 +8,7 @@ import {
   snapAspectRatio,
 } from "./aspect-ratio";
 import { ImageSize } from "./enum";
+import { getImageGenModelById, ImageGenModelId } from "./models";
 
 describe("image aspect ratios", () => {
   it("parses W:H and rejects junk", () => {
@@ -40,6 +41,18 @@ describe("image aspect ratios", () => {
     expect(aspectRatioToImageSize("16:9", [ImageSize.SQUARE_1024])).toBe(
       ImageSize.SQUARE_1024,
     );
+  });
+
+  it("offers Chroma's 2:3 portrait preset and maps old 9:16 requests to it", () => {
+    const chroma = getImageGenModelById(ImageGenModelId.CHROMA);
+    const ratios =
+      chroma && "supportedAspectRatios" in chroma
+        ? chroma.supportedAspectRatios
+        : undefined;
+    expect(ratios).toContain("2:3");
+    expect(ratios).not.toContain("9:16");
+    expect(snapAspectRatio("9:16", ratios)).toBe("2:3");
+    expect(snapAspectRatio("16:9", ratios)).toBe("16:9");
   });
 
   it("describes real pixel sizes honestly", () => {

@@ -37,7 +37,7 @@ export const translations: typeof enTranslations = {
     steps:
       "स्टेप्स: Venice डिफ़ॉल्ट रूप से 30 चलाता है, ज़्यादा से ज़्यादा 50। {{appName}} पर इन्हें बदला नहीं जा सकता।",
     price:
-      "कीमत: {{credits}} क्रेडिट ({{price}}) प्रति इमेज, Venice की कीमत और हमारा {{markup}}% मार्कअप। 1 क्रेडिट = {{creditValue}}।",
+      "कीमत: {{credits}} क्रेडिट ({{price}}) प्रति इमेज, यानी Venice हमसे जितना लेता है, ऊपर से हमारा मार्जिन। 1 क्रेडिट = {{creditValue}}।",
     tier: "टियर: बिना सेंसर। एक बार 18+ की पुष्टि से यह खुल जाता है।",
     modelPage: "Lustify v8 मॉडल पेज: स्पेक्स और कीमत",
   },

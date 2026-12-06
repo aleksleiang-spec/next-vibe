@@ -10,12 +10,12 @@ export const translations: typeof enTranslations = {
   hub: {
     metaTitle: "AI Media Studio bez cenzúry: obraz, video, hlas a hudba",
     metaDescription:
-      "Vytváraj AI obrázky, videá, hudbu, hlas aj prepisy zvuku v jednom štúdiu. Porovnaj modely bez cenzúry a mainstreamové modely s platbou iba za výsledok.",
+      "Vytváraj AI obrázky, videá, hudbu, zvukové efekty, hlas aj prepisy zvuku v jednom štúdiu. Porovnaj modely bez cenzúry a mainstreamové modely s platbou iba za výsledok.",
     keywords:
       "multimediálne štúdio AI, necenzurovaný generátor obrázkov, generovanie videa pomocou AI, tvorba hudby s AI, prevod textu na reč, prepis reči",
     title: "Media Studio",
     subtitle:
-      "Päť nástrojov a všetky hlavné modely vrátane necenzurovaných. Platíš za výsledok. Všetko, čo vytvoríš, ti zostane.",
+      "Nástroje: {{count}}. Všetky hlavné modely vrátane necenzurovaných. Platíš za výsledok. Všetko, čo vytvoríš, ti zostane.",
     from: "Od {{price}}",
     free: "Zadarmo",
     models: "Počet modelov: {{count}}",
@@ -23,7 +23,7 @@ export const translations: typeof enTranslations = {
     open: "Otvoriť",
   },
   asyncProgress:
-    "Spracúva sa. Video a hudba zvyčajne trvajú jednu až tri minúty. Priebeh uvidíš aj v histórii.",
+    "Spracúva sa. Video, hudba a zvukové efekty zvyčajne trvajú jednu až tri minúty. Priebeh uvidíš aj v histórii.",
   ooc: {
     title: "Nedostatok bezplatných kreditov",
     need: "Kredity potrebné na túto úlohu: {{amount}}.",
@@ -47,7 +47,9 @@ export const translations: typeof enTranslations = {
   file: "Zvukový súbor",
   language: "Jazyk nahrávky",
   languageAuto: "Rozpoznať automaticky",
+  needsImage: "Potrebuje vstupný obrázok",
   commercialUse: {
+    compare: "Všetky modely podľa licencie",
     title: "Komerčné použitie podľa modelu",
     intro:
       "Licencia modelu určuje, čo smiete s výsledkom robiť, napríklad v reklame alebo v projekte pre klienta. Pred zverejnením si overte stav.",
@@ -68,6 +70,20 @@ export const translations: typeof enTranslations = {
   submitImage: "Vytvoriť obrázok",
   submitVideo: "Vytvoriť video",
   submitMusic: "Vytvoriť hudbu",
+  submitSound: "Vytvoriť zvuk",
+  submitEdit: "Upraviť obrázok",
+  submitUpscale: "Zväčšiť obrázok",
+  imageModes: {
+    label: "Nástroje pre obrázky",
+    generate: "Vytvoriť",
+    edit: "Upraviť",
+    upscale: "Zväčšiť",
+  },
+  editSource: "Obrázok na úpravu",
+  upscaleSource: "Obrázok na zväčšenie",
+  sourceHint:
+    "Vlož priamy odkaz na súbor PNG, JPEG alebo WebP, alebo otvor výsledok v histórii a ťukni na Upraviť či Zväčšiť.",
+  noEditModels: "Momentálne nie je dostupný žiadny model na úpravu obrázkov.",
   submitSpeech: "Vytvoriť hlasovú nahrávku",
   submitTranscribe: "Prepísať nahrávku",
   meteredCost: "Konečná cena vychádza zo spotreby, ktorú vykáže poskytovateľ.",
@@ -77,6 +93,7 @@ export const translations: typeof enTranslations = {
     image: "Kredity za obrázok: {{amount}}",
     video: "Kredity za sekundu: {{amount}}",
     music: "Kredity za skladbu: {{amount}}",
+    sound: "Kredity za sekundu: {{amount}}",
     speech: "Kredity za 1 000 znakov: {{amount}}",
     transcribe: "Kredity za minútu: {{amount}}",
     tokenImage: "Odhad kreditov za obrázok: {{amount}}",
@@ -86,13 +103,13 @@ export const translations: typeof enTranslations = {
       label: "Obrázok",
       tab: "Obrázok",
       pitch:
-        "Vytvor obrázok podľa zadania alebo uprav predlohu. Fotorealizmus, anime či umelecká ilustrácia podľa tvojho opisu.",
+        "Vytvor obrázok podľa zadania, uprav fotku alebo ju zväčši 4x. Fotorealizmus, anime či umelecká ilustrácia podľa tvojho opisu.",
       title: "Vytvoriť obrázok",
       metaTitle: "Generátor obrázkov AI bez cenzúry | {{appName}}",
       metaDescription:
         "Obrázky z textu aj úpravy fotiek. Modely bez cenzúry, otvorené aj bežné na jednom zostatku. Platíš za obrázok, na začiatok máš kredity zadarmo.",
       description:
-        "Vytváraj obrázky z textu alebo uprav referenčnú fotku. Modely bez cenzúry, otvorené aj bežné, všetky na jednom zostatku kreditov.",
+        "Vytváraj obrázky z textu, upravuj fotky alebo ich zväčšuj. Modely bez cenzúry, otvorené aj bežné, všetky na jednom zostatku kreditov.",
       keywords:
         "generátor obrázkov AI bez cenzúry, necenzurovaný generátor obrázkov AI, umenie s AI, obrázok z textu",
     },
@@ -121,6 +138,19 @@ export const translations: typeof enTranslations = {
         "Vytvor celú skladbu podľa nálady, žánru, nástrojov a dĺžky. V jednom štúdiu máš na výber viacero hudobných modelov. Platíš za výsledok.",
       description: "Opíš náladu, nástroje a dĺžku skladby.",
       keywords: "generátor hudby s AI, hudba z textu, skladba vytvorená AI",
+    },
+    sound: {
+      label: "Zvuk",
+      tab: "Zvuk",
+      pitch:
+        "Kroky, dážď, výbuchy, kliknutia v rozhraní. Opíš zvuk a dostaneš hotový klip.",
+      title: "Vytvoriť zvukový efekt",
+      metaTitle: "Generátor zvukových efektov AI | {{appName}}",
+      metaDescription:
+        "Opíš zvuk a klip máš za pár sekúnd: foley, atmosféry, nárazy, kliknutia v rozhraní. ElevenLabs a otvorené modely vedľa seba. Platíš za sekundu zvuku.",
+      description: "Opíš zvuk, zvoľ dĺžku a stiahni klip.",
+      keywords:
+        "generátor zvukových efektov AI, zvukový efekt z textu, generátor SFX, foley",
     },
     speech: {
       label: "Hlas",
@@ -187,7 +217,7 @@ export const translations: typeof enTranslations = {
     },
     video: {
       heading: "Je tu generátor videa AI bez cenzúry?",
-      lead: "Áno, pokiaľ ide o nahotu a zmyselné scény. Seedance 2.5 Uncensored a jeho rýchlejšia verzia Flash ukážu to, čo bežné video modely odmietnu, po jednorazovom potvrdení, že máte 18 rokov. Explicitný sex stále vychádza zjemnený. Všetky ostatné video modely bežia za filtrami svojich vývojárov a poskytovateľov. Video stojí od {{cheapestPrice}} za sekundu s {{cheapestName}}, bez nášho vodoznaku. Na úplne explicitný obsah z rovnakého zostatku použite obrázkové modely bez cenzúry alebo chat bez cenzúry: abliterované modely a UncensoredLM, trénovaný na knihách a dokumentoch zakázaných na bežnom internete.",
+      lead: "Áno, pokiaľ ide o nahotu a zmyselné scény. Seedance 2.5 Uncensored a jeho rýchlejšia verzia Flash ukážu to, čo bežné video modely odmietnu, po jednorazovom potvrdení, že máte 18 rokov. Explicitný sex stále vychádza zjemnený. Všetky ostatné video modely bežia za filtrami svojich vývojárov a poskytovateľov. Video stojí od {{cheapestPrice}} za sekundu s {{cheapestName}}, bez nášho vodoznaku. Na úplne explicitný obsah z rovnakého zostatku použite obrázkové modely bez cenzúry alebo chat bez cenzúry: abliterované modely a UncensoredLM, trénovaný na knihách a dokumentoch zakázaných na mainstreamovom internete.",
       tableTitle: "Porovnanie všetkých {{modelCount}} dostupných video modelov",
       guideLink:
         "Kompletné porovnanie generátorov videa AI: dĺžka klipu, zvuk a snímky",

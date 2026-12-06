@@ -931,7 +931,7 @@ function buildToolCatalog(
       );
     } else if (e.preferredName === VIDEO_GEN_ALIAS) {
       lines.push(
-        'For text-to-video, put the scene and motion in input.prompt. Example arguments: {"toolName":"generate_video","input":{"prompt":"A goldfinch takes off from a garden fence."}}. For image-to-video, include frameReferences inside input as an array of objects with url and role. Use role "first" for the starting image. Omit duration, aspectRatio and resolution. Video settings supply them.',
+        'For text-to-video, put the scene and motion in input.prompt. Example arguments: {"toolName":"generate_video","input":{"prompt":"A goldfinch takes off from a garden fence."}}. For image-to-video, include frameReferences inside input as an array of objects with url and role. Use role "first" for the starting image. Set input.duration in seconds only when the user asks for a length; it snaps to the nearest length the model supports. Omit aspectRatio and resolution. Video settings supply them.',
       );
     }
   }

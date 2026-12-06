@@ -43,7 +43,6 @@ describe("native event ports", { skip: process.platform === "win32" }, () => {
         args: ["-p", "hi", "--session-id", "s-9"],
         progress: () => undefined,
         onEvent: (event) => events.push(event),
-        timeoutMs: null,
       },
       { cwd: dir, name: "native", prompt: "hi" },
     );

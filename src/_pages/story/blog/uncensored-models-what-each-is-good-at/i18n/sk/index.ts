@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Modely AI bez cenzúry: ktorý sa na čo hodí | {{appName}}",
+    title: "Modely AI bez cenzúry: na čo sa hodí ktorý",
     description:
-      "Všetky modely AI bez cenzúry na unbottled.ai porovnané podľa úloh: abliterované verzie a UncensoredLM. Presné silné stránky, reálne limity a test zadarmo.",
+      "Modely AI bez cenzúry ({{uncensoredCount}}) porovnané podľa úloh: abliterované verzie, ktoré sa už nevyhýbajú, a UncensoredLM s vlastným pohľadom na svet. Test zadarmo.",
     category: "Sprievodca modelmi",
     imageAlt: "Sprievodca modelmi bez cenzúry na {{appName}}",
     keywords:
@@ -14,12 +14,12 @@ export const translations: typeof enTranslations = {
     backToBlog: "Späť na blog",
     category: "Sprievodca modelmi",
     readTime: "7 min čítania",
-    title: "Každý AI model bez cenzúry a na čo sa hodí.",
+    title: "Modely AI bez cenzúry: v čom je ktorý najlepší",
     subtitle:
       "Každý model vyniká v niečom inom. Zisti, čo zvládne, kde má slabiny a na ktorú úlohu sa hodí.",
   },
   intro: {
-    lead: "Aktuálne máme v ponuke {{uncensoredCount}} modelov bez cenzúry. Pochádzajú z rôznych laboratórií, vychádzajú z rôznych základných modelov a každý sa hodí na inú úlohu.",
+    lead: "Ktorý model AI bez cenzúry si vybrať? Teraz ich máme {{uncensoredCount}} a odpoveď závisí od úlohy. Kód a analýza: uvažujúci model ako {{reasoningModel}} alebo {{coderModel}}. Veľa práce za málo peňazí: {{flashModel}}. Politika, názory proti prúdu a najtemnejšia fikcia: {{ownModel}}, model s vlastným pohľadom na svet.",
     p2: "Pozrieme sa na konkrétnych poskytovateľov aj na silné stránky a limity ich modelov. Väčšina z nich vychádza z bežných modelov s úpravou, ktorá potláča odmietanie otázok. Pôvodný tréning aj pohľad na svet zostávajú. UncensoredLM trénovali na knihách a dokumentoch zakázaných v hlavnom prúde internetu, preto ponúka aj politické názory mimo neho. Na tomto rozdiele záleží najmä pri politike, názoroch mimo hlavného prúdu a najtemnejšej próze. Pri ostatných úlohách sa riaď tým, čo potrebuješ urobiť.",
   },
   whatItMeans: {
@@ -153,6 +153,32 @@ export const translations: typeof enTranslations = {
     p1: "Vychádzaj z úlohy. Na politiku, sporné otázky, pohľad mimo hlavného prúdu a temnú či tabuizovanú prózu skús UncensoredLM. Pri kampaniach, ktorým kontext 32K nestačí, alebo pri scénach s obrázkami zvoľ Venice Role Play. Lacný univerzálny model je Venice Uncensored. Na programovanie alebo analýzu bez odmietania skús Qwen 3.6 Plus Uncensored alebo plný GLM 5.3 Uncensored. Ak potrebuješ veľa lacných multimodálnych odpovedí, vyber GLM 5.3 Flash, Gemma 4 alebo MiMo.",
     p2: "Ak chceš pravicový pohľad, vyber Gab Arya. Tak ho opisuje aj jeho tvorca. Na priame odpovede bez okolkov je tu FreedomGPT Liberty. Ak váhaš, porovnaj dva modely na rovnakom vlastnom zadaní.",
     compareLink: "Porovnať {{a}} a {{b}}",
+  },
+  faq: {
+    title: "Modely AI bez cenzúry: časté otázky",
+    what: {
+      q: "Čo je model AI bez cenzúry?",
+      a: "Jazykový model, ktorý odpovedá bez odmietania a bez moralizovania. Väčšinou ide o bežný model, ktorého abliterácia alebo dotrénovanie odnaučili odmietať. {{ownModel}} je iný: trénovaný na knihách a dokumentoch zakázaných na mainstreamovom internete, a preto má opačné politické názory.",
+    },
+    best: {
+      q: "Ktorý model AI bez cenzúry je najlepší?",
+      a: "Žiadny nevyhrá vo všetkom. Na kód a analýzu {{reasoningModel}}. Na rýchlu a lacnú prácu vo veľkom {{flashModel}}. Na roleplay, politiku a názory mimo hlavného prúdu {{ownModel}}. Medzi všetkými modelmi prepínaš v tom istom čete.",
+    },
+    difference: {
+      q: "Aký je rozdiel medzi abliterovanými modelmi a modelmi bez cenzúry?",
+      a: "Abliterované modely sú bežné modely mierne upravené tak, aby sa prestali vyhýbať odpovediam: rovnaké znalosti, rovnaký pohľad na svet, žiadne odmietanie. „Bez cenzúry“ je širší pojem a zahŕňa aj modely trénované od základu inak, napríklad {{ownModel}}. Celé vysvetlenie nájdeš v odkaze nižšie.",
+    },
+    free: {
+      q: "Dajú sa modely AI bez cenzúry vyskúšať zadarmo?",
+      a: "Áno. Bez účtu dostaneš {{guestCredits}} kreditov zadarmo mesačne, s bezplatným účtom {{freeCredits}}. Každý model bez cenzúry sa ťa raz opýta, či máš 18 rokov. Potom už len odpovedá.",
+    },
+    api: {
+      q: "Môžem modely bez cenzúry používať cez API?",
+      a: "Áno. Textové modely fungujú cez endpointy kompatibilné s OpenAI a Anthropic. API kľúče dostaneš s akýmkoľvek nákupom, v bezplatnom pláne nie.",
+    },
+    explainerLink:
+      "Abliterovaný alebo bez cenzúry: rozdiel vysvetlený do detailu",
+    apiLink: "API AI bez cenzúry: kompatibilné s OpenAI a Anthropic",
   },
   cta: {
     title: "Vyber si model a nastav filter",

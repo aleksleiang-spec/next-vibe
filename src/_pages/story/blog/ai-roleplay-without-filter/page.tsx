@@ -643,6 +643,10 @@ export function TanstackPage({
               href={`/${locale}/story/blog/chatgpt-alternative-without-filters`}
               label={t("faq.chatgptLink")}
             />
+            <CardLink
+              href={`/${locale}/story/blog/sillytavern-alternatives`}
+              label={t("faq.sillyTavernLink")}
+            />
             <CompareInlineLinks
               locale={locale}
               versus={["characterAi", "janitorAi"]}

@@ -46,6 +46,7 @@ import { useToolCompanyId } from "@/companies/_shared/workspace-company-context"
 import bankBillDefinition from "@/payment/bill/[billId]/get/definition";
 import { scopedTranslation as paymentTranslation } from "@/payment/i18n";
 
+import { FINANCE_CONFIG } from "../config";
 import { formatObservedProviderBalance } from "../credit-liabilities/format-observed-balance";
 import { ReportMonthControl } from "../report-period-control";
 import type definition from "./definition";
@@ -142,8 +143,10 @@ export function SupplierEvidenceListWidget({
         </Div>
       )}
       <FormAlertWidget field={{}} />
-      {!data && response?.success !== false && interactive && (
-        companyId ? (
+      {!data &&
+        response?.success !== false &&
+        interactive &&
+        (companyId ? (
           <LoadingBlock message={t("suppliers.loading")} />
         ) : (
           <EmptyBlock
@@ -151,8 +154,7 @@ export function SupplierEvidenceListWidget({
             className="rounded-lg border border-dashed"
             title={t("suppliers.selectCompany")}
           />
-        )
-      )}
+        ))}
       {data && (
         <>
           <SectionGroup title={t("suppliers.balances")}>
@@ -303,7 +305,9 @@ export function SupplierEvidenceListWidget({
           {data.monthly.modelEstimates.length > 0 && (
             <SectionGroup title={t("suppliers.estimates")}>
               <P className="text-sm text-muted-foreground">
-                {t("suppliers.estimatesHint")}
+                {t("suppliers.estimatesHint", {
+                  limit: FINANCE_CONFIG.supplierModelCostLimit,
+                })}
               </P>
               {data.monthly.modelEstimates.map(
                 ({ provider, modelId, estimatedUsd }) => (

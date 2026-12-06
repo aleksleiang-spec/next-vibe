@@ -2706,6 +2706,34 @@ export const translations: typeof enTranslations = {
           "Gemini Zephyr. Jasný ženský hlas podporuje viac ako 100 jazykov a pokyny na prednes.",
         geminiPuck:
           "Gemini Puck. Veselý mužský hlas podporuje viac ako 100 jazykov a pokyny na prednes.",
+        elevenlabsV4Voice:
+          "Hlas ElevenLabs v4. Štúdiová kvalita, prirodzené dýchanie a emócie vo viac ako 70 jazykoch.",
+        elevenlabsV4TurboVoice:
+          "Hlas ElevenLabs v4 Turbo. Znie prirodzene ako v4, odpovedá rýchlejšie a stojí polovicu.",
+        elevenlabsV3Voice:
+          "Hlas ElevenLabs v3 na čítanie príbehov. Zvukové značky ako [whispers], [sighs] či [laughs] riadia emócie vo viac ako 70 jazykoch.",
+        minimaxSpeechVoice:
+          "Hlas postavy MiniMax Speech 2.8 HD. Výrazný prednes pre rozprávanie, audioknihy a hranie rolí.",
+        maiVoice:
+          "Hlas rodeného hovorcu z Microsoft MAI-Voice 2.1. Štúdiová kvalita, vyrovnaný aj pri dlhých textoch, číta vo svojom jazyku.",
+        geminiVoice:
+          "Hlas Gemini. Číta vo viac ako 100 jazykoch a riadi sa pokynmi k prednesu.",
+        openaiMiniVoice:
+          "Hlas OpenAI GPT-4o mini TTS. Prirodzený tón, viac jazykov, nízka cena za znak.",
+        kokoroVoice:
+          "Hlas Kokoro. Otvorený model 82M s najnižšou cenou za znak. Bez cenzúry.",
+        xaiVoice:
+          "Hlas xAI. Výrazná reč vo viac ako 20 jazykoch, emócie riadia značky priamo v texte.",
+        orpheusVoice:
+          "Hlas Orpheus. Otvorený model 3B s prirodzeným anglickým tempom a efektmi ako smiech či vzdych.",
+        qwen3Voice:
+          "Hlas Qwen3 TTS. Otvorený model, ktorý číta 10 jazykov vrátane nemčiny.",
+        deepgramAuraVoice:
+          "Hlas Deepgram Aura-2. Zreteľná reč a rýchla odozva, stavaný na odpovede v reálnom čase. Číta vo vlastnom jazyku.",
+        inworldMaxVoice:
+          "Hlas Inworld TTS 1.5 Max. Najlepší model od Inworld: prirodzený a výrazný prednes vo vlastnom jazyku hlasu.",
+        voxtralVoice:
+          "Hlas Mistral Voxtral s jednou pevnou náladou, ktorú nájdeš v názve. Neutrálny na dlhé texty, ostatné na scény a dialógy.",
       },
     },
   },

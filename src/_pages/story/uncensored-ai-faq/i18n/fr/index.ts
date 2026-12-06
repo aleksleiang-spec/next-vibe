@@ -108,7 +108,7 @@ export const translations: typeof enTranslations = {
     colContext: "Contexte",
     colCredits: "Crédits par message",
     footnote:
-      "Les crédits par message couvrent {{input}} tokens d'entrée et {{output}} tokens de sortie sur la route la moins chère. 1 crédit = 0,01 $.",
+      "Les crédits par message couvrent {{input}} tokens d'entrée et {{output}} tokens de sortie sur la route la moins chère. 1 crédit = {{creditValue}}.",
     link: "Tous les modèles sans censure, avec chat en direct",
   },
   free: {
@@ -123,7 +123,7 @@ export const translations: typeof enTranslations = {
   },
   price: {
     q: "Combien coûte un chat IA sans censure ?",
-    a: "Les formules démarrent à {{subPrice}} par mois : {{planList}}. 1 crédit vaut 0,01 $, et chaque page de modèle affiche son prix par message. Les abonnés peuvent recharger avec des packs de crédits ({{packPrice}} pour {{packCredits}} crédits) qui n'expirent jamais.",
+    a: "Les formules démarrent à {{subPrice}} par mois : {{planList}}. 1 crédit vaut {{creditValue}}, et chaque page de modèle affiche son prix par message. Les abonnés peuvent recharger avec des packs de crédits ({{packPrice}} pour {{packCredits}} crédits) qui n'expirent jamais.",
     colPlan: "Formule",
     colPrice: "Prix",
     colCredits: "Crédits",

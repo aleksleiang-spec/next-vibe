@@ -29,7 +29,7 @@ export const translations: typeof enTranslations = {
     since: "Dicatat sejak",
   },
   badge: {
-    replaces: "Penerus",
+    replaces: "Melanjutkan chat",
     added: "Baru",
     legacy: "Legacy",
     restored: "Kembali",
@@ -48,8 +48,10 @@ export const translations: typeof enTranslations = {
   summary: {
     added: "Model baru di tier {{tier}}.",
     legacy: "Dipindah ke legacy. Disembunyikan dari pemilih model.",
-    replacedBy: "Digantikan oleh",
-    replaces: "Menggantikan",
+    retiredProvider:
+      "Dihentikan: penyedia tidak lagi menyediakannya (dicek {{date}}). Disembunyikan dari pemilih model.",
+    replacedBy: "Chat yang memakainya sekarang berlanjut dengan",
+    replaces: "Sekarang melanjutkan chat yang memakai",
     restored: "Kembali ke katalog aktif.",
     tier: "Pindah dari tier {{from}} ke {{to}}.",
     removed: "Tidak lagi tersedia.",

@@ -32,7 +32,13 @@ import { ThreadStatus } from "../chat/enum";
 import { isDeletedMediaResult } from "../chat/storage/deleted-media";
 import { isStorageUrl } from "../chat/storage/storage-url";
 import { IMAGE_GEN_ALIAS } from "../image-generation/constants";
+import { UPSCALE_IMAGE_ALIAS } from "../image-upscale/constants";
+import {
+  DEFAULT_UPSCALE_FACTOR,
+  IMAGE_UPSCALER,
+} from "../image-upscale/models";
 import { MUSIC_GEN_ALIAS } from "../music-generation/constants";
+import { SOUND_EFFECT_ALIAS } from "../sound-effects/constants";
 import { TRANSCRIBE_AUDIO_ALIAS } from "../speech-to-text/constants";
 import { TEXT_TO_SPEECH_ALIAS } from "../text-to-speech/constants";
 import { VIDEO_GEN_ALIAS } from "../video-generation/constants";
@@ -67,12 +73,14 @@ export interface StudioHistoryPage {
   nextCursor: string | null;
 }
 
-const TOOL_NAMES = {
-  image: IMAGE_GEN_ALIAS,
-  video: VIDEO_GEN_ALIAS,
-  music: MUSIC_GEN_ALIAS,
-  speech: TEXT_TO_SPEECH_ALIAS,
-  transcribe: TRANSCRIBE_AUDIO_ALIAS,
+/** Chat tools whose results show up under each Studio kind. */
+const TOOL_NAMES: Readonly<Record<CreateKind, readonly string[]>> = {
+  image: [IMAGE_GEN_ALIAS, UPSCALE_IMAGE_ALIAS],
+  video: [VIDEO_GEN_ALIAS],
+  music: [MUSIC_GEN_ALIAS],
+  sound: [SOUND_EFFECT_ALIAS],
+  speech: [TEXT_TO_SPEECH_ALIAS],
+  transcribe: [TRANSCRIBE_AUDIO_ALIAS],
 };
 
 const storedResult = z.object({
@@ -118,6 +126,7 @@ const storedArgs = z.object({
   model: z.string().optional(),
   voiceId: z.string().optional(),
   modelId: z.string().optional(),
+  scale: z.number().optional(),
 });
 
 function ownsThread(user: JwtPayloadType): SQL | undefined {
@@ -130,7 +139,7 @@ export function chatFilter(
   user: JwtPayloadType,
   kind: CreateKind | undefined,
 ): SQL | undefined {
-  const tools = kind ? [TOOL_NAMES[kind]] : Object.values(TOOL_NAMES);
+  const tools = kind ? [...TOOL_NAMES[kind]] : Object.values(TOOL_NAMES).flat();
   return and(
     ownsThread(user),
     ne(chatThreads.status, ThreadStatus.DELETED),
@@ -287,7 +296,7 @@ async function chatHistory(
   const entries = rows.flatMap((row): StudioEntry[] => {
     const call = row.metadata?.toolCall;
     const mediaKind = CREATE_KINDS.find(
-      (k) => TOOL_NAMES[k] === call?.toolName,
+      (k) => call !== undefined && TOOL_NAMES[k].includes(call.toolName),
     );
     if (!call || !mediaKind) {
       return [];
@@ -299,22 +308,27 @@ async function chatHistory(
     const { url, transcript, creditCost } = result;
     const args = storedArgs.safeParse(call.args);
     const settings = studioSettingsSchema.safeParse(call.args);
+    // An upscale has no prompt: same stable title and model id as a Studio run.
+    const upscale = call.toolName === UPSCALE_IMAGE_ALIAS;
     return [
       {
         id: row.id,
         kind: mediaKind,
-        title: (args.data?.prompt ?? args.data?.text ?? row.title).slice(
-          0,
-          160,
-        ),
+        title: upscale
+          ? `${String(args.data?.scale ?? DEFAULT_UPSCALE_FACTOR)}x`
+          : (args.data?.prompt ?? args.data?.text ?? row.title).slice(0, 160),
         status: "completed",
         deletable: true,
         createdAt: row.createdAt.toISOString(),
         url,
         transcript,
         credits: creditCost ?? null,
-        model:
-          args.data?.model ?? args.data?.voiceId ?? args.data?.modelId ?? null,
+        model: upscale
+          ? IMAGE_UPSCALER.id
+          : (args.data?.model ??
+            args.data?.voiceId ??
+            args.data?.modelId ??
+            null),
         settings: settings.success ? settings.data : null,
         source: "chat",
         threadId: row.threadId,

@@ -191,7 +191,7 @@ export const translations: typeof enTranslations = {
   pricing: {
     title: "Biaya musik dan suara AI di sini",
     intro:
-      "Tiga rumus, satu saldo. Harga penyedia plus markup {{markup}}% kami. 1 kredit = {{creditValue}}.",
+      "Tiga rumus, satu saldo. Setiap harga terdiri dari tagihan penyedia ke kami plus margin kami. 1 kredit = {{creditValue}}.",
     music:
       "Musik: harga tetap per klip. Mulai {{cheapMusicCredits}} kredit ({{cheapMusicPrice}}) di {{cheapMusicName}} hingga {{priceyMusicCredits}} kredit ({{priceyMusicPrice}}) di {{priceyMusicName}}.",
     voice:
@@ -259,6 +259,8 @@ export const translations: typeof enTranslations = {
       a: "Ada. {{uncensoredVoiceCount}} suara Kokoro ada di kategori tanpa sensor kami: model open-weight tanpa sensor yang membaca naskah apa adanya. Sebagian besar model musik dan suara lainnya berjalan di balik filter penyedianya.",
     },
     modelsLink: "Lihat semua model beserta spesifikasi dan harga",
+    imageLink:
+      "Generator gambar AI tanpa sensor: semua model dan harga per gambar",
     videoLink: "Butuh video juga? Perbandingan generator video AI",
     pricingLink: "Lihat langganan dan harga",
   },

@@ -6,7 +6,7 @@ export const translations: typeof enTranslations = {
     title: "Provízie za odporúčania (USD)",
     titleShort: "Provízie",
     description:
-      "Provízie za odporúčania v USD za časový interval (1 získaný kredit = $0.01). Zahŕňa všetky úrovne a vylučuje zrušené provízie.",
+      "Provízie za odporúčania v USD za časový interval v cenníkovej hodnote kreditu. Zahŕňa všetky úrovne a vylučuje zrušené provízie.",
     fields: {
       resolution: { label: "Rozlíšenie", description: "Obdobie výpočtu" },
       range: { label: "Rozsah", description: "Časový rozsah dopytu" },

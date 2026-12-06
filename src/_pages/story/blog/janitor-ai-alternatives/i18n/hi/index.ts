@@ -127,6 +127,7 @@ export const translations: typeof enTranslations = {
   related: {
     character: "Character.AI के विकल्पों की तुलना करें",
     hub: "अनसेंसर्ड AI मॉडल देखें",
+    sillyTavern: "SillyTavern के ऑनलाइन विकल्प, बिना इंस्टॉल",
   },
   cta: {
     title: "Roleplay स्किल के साथ एक सीन आज़माएँ",

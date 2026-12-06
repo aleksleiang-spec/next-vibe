@@ -7,7 +7,7 @@ import {
   sttModelOptions,
 } from "../../../speech-to-text/models";
 import { CommercialUse } from "../../commercial-use/enum";
-import { ApiProvider } from "../../models";
+import { ApiProvider, routeRetailCredits } from "../../models";
 import { NanoGptPriceFetcher } from "./nano-gpt";
 
 describe("NanoGPT cache tariffs", () => {
@@ -97,10 +97,26 @@ describe("NanoGPT speech prices", () => {
       );
       expect(route?.creditCostPerSecond).toBe(0.000333);
       if (route) {
-        const chunks = [{ duration: 231.0001, providerCostUsd: undefined }];
+        // Just past a whole second that still bills 0.1 credit at the
+        // fractional rate: whole-second rounding pushes it to the next tenth.
+        // Derived from the live markup so a markup change keeps the boundary.
+        const retailPerSecond = routeRetailCredits(
+          route,
+          route.creditCostPerSecond,
+        );
+        const wholeSeconds = Math.floor(0.1 / retailPerSecond);
+        const chunks = [
+          { duration: wholeSeconds + 0.0001, providerCostUsd: undefined },
+        ];
         expect(calculateSttCharge(route, chunks).credits).toBe(0.2);
         expect(
-          calculateSttCharge({ creditCostPerSecond: route.creditCostPerSecond }, chunks)
+          calculateSttCharge(
+            {
+              apiProvider: route.apiProvider,
+              creditCostPerSecond: route.creditCostPerSecond,
+            },
+            chunks,
+          )
             .credits,
         ).toBe(0.1);
       }

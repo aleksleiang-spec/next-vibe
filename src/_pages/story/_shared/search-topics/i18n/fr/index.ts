@@ -129,5 +129,41 @@ export const translations: typeof enTranslations = {
         "Le modèle de raisonnement de pointe d’Anthropic, conçu pour la synthèse approfondie et la planification sur le long terme. Il remplace Fable 5.1 sur {{appName}} : les conversations et appels API qui demandent Fable 5.1 ou Fable 5 tournent sur 5.2. Il lit le texte et les images, appelle des outils et tient 1M de jetons de contexte. Son identifiant API est claude-fable-5.2. Il conserve les filtres d’Anthropic ; choisissez un modèle sans censure pour des réponses qui s’en passent.",
       link: "Claude Fable 5.2 : fiche et prix",
     },
+    deepseekR1: {
+      title: "DeepSeek R1 : fiche, remplaçant et chat en ligne",
+      description:
+        "DeepSeek R1 est le modèle de raisonnement ouvert de janvier 2025. Sa fiche, ce qui traite les requêtes R1 sur {{appName}} et quand prendre V4 Pro.",
+      heading: "Qu’est-ce que DeepSeek R1, et qui l’a remplacé ?",
+      answer:
+        "Le modèle de raisonnement à poids ouverts lancé par DeepSeek en janvier 2025 : 671 milliards de paramètres, 164 000 jetons de contexte, texte uniquement. Sur {{appName}}, c’est un modèle hérité : les conversations et appels API qui demandent R1 passent par DeepSeek V4.1 Flash, le choix économique du quotidien. Pour les longs raisonnements, prenez DeepSeek V4 Pro et son million de jetons de contexte. Pour des réponses sans refus, choisissez DeepSeek V4.1 Flash Uncensored.",
+      link: "DeepSeek R1 : fiche et remplaçant",
+    },
+    deepseekV4Pro: {
+      title: "DeepSeek V4 Pro en ligne : contexte 1M, ID deepseek-v4-pro",
+      description:
+        "Discutez avec DeepSeek V4 Pro en ligne ou appelez-le via deepseek-v4-pro : MoE de 1 600 milliards de paramètres, contexte 1M, outils. Le Pro actuel.",
+      heading: "Existe-t-il un DeepSeek V4.1 Pro ou un V4 Pro sans censure ?",
+      answer:
+        "Non, ni l’un ni l’autre. V4 Pro est le modèle Pro actuel de DeepSeek : un mixture-of-experts de 1 600 milliards de paramètres sous licence MIT, avec 1 million de jetons de contexte et des appels d’outils, texte uniquement. Il fait partie de notre niveau Ouvert : nous n’ajoutons aucun filtre, mais l’entraînement de DeepSeek influence encore certaines réponses. Il n’existe pas de V4 Pro sans censure ; pour des réponses sans refus, utilisez DeepSeek V4.1 Flash Uncensored.",
+      link: "DeepSeek V4 Pro : contexte 1M et API",
+    },
+    deepseekFlashUncensored: {
+      title: "DeepSeek V4.1 Flash Uncensored : abliteré, en ligne",
+      description:
+        "Discutez en ligne avec DeepSeek V4.1 Flash Uncensored : DeepSeek abliteré, contexte 1M, images et ID d’API venice-deepseek-v4.1-flash-uncensored.",
+      heading: "Qu’est-ce que DeepSeek V4.1 Flash Uncensored ?",
+      answer:
+        "La version abliterée de DeepSeek V4.1 Flash proposée par Venice.ai : le modèle grand public, légèrement modifié pour ne plus esquiver. Même entraînement, même vision du monde : le cadrage de DeepSeek marque toujours les réponses politiques. Il lit les images, appelle des outils et gère 1 million de jetons de contexte. ID d’API : venice-deepseek-v4.1-flash-uncensored. Vous confirmez une seule fois avoir 18 ans ou plus. Alternative sans censure moins chère : GLM 5.3 Flash Uncensored.",
+      link: "DeepSeek V4.1 Flash Uncensored dans le navigateur",
+    },
+    glmFlashUncensored: {
+      title: "GLM 5.3 Flash Uncensored : GLM sans censure, chat et API",
+      description:
+        "GLM 5.3 Flash Uncensored, le GLM de Z.AI non censuré : MoE de 320 milliards, 1M de contexte, lit les images, appelle des outils. Chat ou API.",
+      heading: "Qu’est-ce que GLM 5.3 Flash Uncensored ?",
+      answer:
+        "Le GLM 5.3 Flash de Z.AI, abliteré : les refus sont retirés, l’entraînement et la vision du monde restent, politique comprise. Un mixture-of-experts de 320 milliards de paramètres qui lit les images, appelle des outils et gère 1 million de jetons de contexte, servi par Venice.ai, NanoGPT et d’autres hébergeurs. ID d’API : glm-5.3-flash-uncensored. Vous confirmez une seule fois avoir 18 ans ou plus. Pour les raisonnements les plus durs, passez à GLM 5.3 Uncensored.",
+      link: "GLM 5.3 Flash Uncensored : chat et API",
+    },
   },
 };

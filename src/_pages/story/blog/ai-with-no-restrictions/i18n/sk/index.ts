@@ -148,6 +148,7 @@ export const translations: typeof enTranslations = {
       a: "Áno. Akýkoľvek nákup ti odomkne API kľúče pre endpointy kompatibilné s OpenAI a Anthropic s tými istými modelmi bez cenzúry.",
     },
     hubLink: "AI čet bez cenzúry: modely, ceny, začiatok",
+    modelsGuideLink: "Modely AI bez cenzúry: na čo sa hodí ktorý",
     freeLink: "AI bez cenzúry zadarmo: preverené bezplatné plány",
     faqLink: "Časté otázky o AI bez cenzúry: krátke odpovede",
   },

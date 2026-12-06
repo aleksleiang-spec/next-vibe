@@ -42,8 +42,9 @@ export const translations: typeof enTranslations = {
     errors: {
       invalidFilePath:
         "Użyj krótkiej ścieżki do pliku. Nadaj folderom nazwy i pomiń kolejne kropki oraz znaki sterujące.",
-      pathWildcards: "Zastąp znaki % i _ w ścieżce pliku myślnikami.",
-      pathNeedsFileName: "Dodaj nazwę pliku do ścieżki folderu, np. notatki.md.",
+      pathWildcards: "Zastąp znaki % w ścieżce pliku myślnikami.",
+      pathNeedsFileName:
+        "Dodaj nazwę pliku do ścieżki folderu, np. notatki.md.",
       validation: {
         title: "Błędne dane",
         description: "Sprawdź ścieżkę i treść",

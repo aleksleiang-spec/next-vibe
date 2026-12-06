@@ -37,7 +37,7 @@ export const translations: typeof enTranslations = {
     steps:
       "Étapes : Venice en fait 30 par défaut, 50 au maximum. Elles ne sont pas réglables sur {{appName}}.",
     price:
-      "Prix : {{credits}} crédits ({{price}}) par image, le prix de Venice plus notre marge de {{markup}} %. 1 crédit = {{creditValue}}.",
+      "Prix : {{credits}} crédits ({{price}}) par image, soit ce que Venice nous facture, plus notre marge. 1 crédit = {{creditValue}}.",
     tier: "Niveau : non censuré. Une confirmation unique de votre majorité le débloque.",
     modelPage: "Page du modèle Lustify v8 : fiche et prix",
   },

@@ -287,6 +287,7 @@ export const translations = {
     },
     roleplayLink: "Uncensored AI roleplay",
     kindsLink: "How uncensored AI models differ",
+    sillyTavernLink: "SillyTavern alternatives online, no install",
   },
   partners: {
     body: "Run a roleplay community? The {{appName}} partner program pays {{referralPercent}}% of each payment you refer.",

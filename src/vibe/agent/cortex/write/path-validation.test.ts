@@ -13,9 +13,9 @@ void mock.module("next-vibe/database", () => ({ db: { insert } }));
 
 it.each([
   {
-    path: "/documents/sample_private_name.md",
+    path: "/documents/sample%private%name.md",
     pathError: "sql-like-wildcard",
-    message: "Replace any % or _ characters in the file path with hyphens.",
+    message: "Replace any % characters in the file path with hyphens.",
   },
   {
     path: "/documents/ /notes.md",
@@ -71,4 +71,17 @@ it.each([
   } else {
     expect(warn).not.toHaveBeenCalled();
   }
+});
+
+it("accepts underscores in Cortex paths and escapes SQL LIKE wildcards", async () => {
+  const { escapeLikePattern, getPathValidationError, isValidPath } =
+    await import("../repository");
+  expect(getPathValidationError("/documents/sample_private_name.md")).toBeNull();
+  expect(isValidPath("/memories/user_profile/notes_01.md")).toBe(true);
+  expect(getPathValidationError("/documents/percent%20name.md")).toBe(
+    "sql-like-wildcard",
+  );
+  expect(escapeLikePattern("/documents/my_dir/a%b\\c")).toBe(
+    "/documents/my\\_dir/a\\%b\\\\c",
+  );
 });

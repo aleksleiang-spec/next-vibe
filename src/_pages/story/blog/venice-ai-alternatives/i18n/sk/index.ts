@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Alternatívy Venice AI bez cenzúry (2026): súkromie a ceny",
+    title: "Alternatívy k Venice AI: AI bez cenzúry ako Venice",
     description:
-      "Alternatívy k Venice AI bez cenzúry: {{appName}}, NanoGPT, OpenUncensored, NEAR AI Cloud, Proton Lumo a lokálne appky. Reálne ceny, API a súkromie.",
+      "Alternatívy k Venice AI porovnané podľa ceny, súkromia, filtra a API: {{appName}}, NanoGPT, LM Studio, FreedomGPT a ďalšie. Nájdi si svoju AI bez cenzúry.",
     category: "Porovnanie",
     imageAlt: "Porovnanie alternatív k Venice AI",
     keywords:
@@ -14,11 +14,13 @@ export const translations: typeof enTranslations = {
     backToBlog: "Späť na blog",
     category: "Porovnanie",
     readTime: "10 min čítania",
-    title: "Alternatívy k Venice AI na súkromný čet",
+    title: "Alternatívy k Venice AI: súkromne a bez cenzúry",
     subtitle:
       "{{appName}} a ďalšie alternatívy ({{count}}) podľa ich cenníkov, filtrov a zásad súkromia. Údaje overené {{date}}.",
   },
   intro: {
+    answer:
+      "Najlepšia alternatíva k Venice AI závisí od toho, prečo odchádzaš. NanoGPT, ak chceš platiť podľa spotreby a mať obrovský výber modelov. LM Studio, ak chceš úplné súkromie na vlastnom zariadení. {{appName}}, ak chceš modely bez cenzúry, otvorené aj bežné modely v jednom čete so spoločným zostatkom. Nižšie porovnávame všetkých {{count}} podľa ceny, súkromia, filtra a API.",
     lead: "Venice si vybudovalo meno na dvoch sľuboch: súkromie a čet bez cenzúry. Veľa z toho dodržiava. Bezplatný plán však dáva 10 textových zadaní denne, filter pre dospelých vyžaduje Pro a jeho API nemá natívny endpoint Anthropic.",
     p2: "Alternatívy sme porovnali podľa cien, zásad súkromia a filtrov, ktoré zverejňovali k {{date}}. S Venice spolupracujeme ako zákazník. {{appName}} cez Venice sprístupňuje {{veniceModels}} modelov, z toho {{veniceUncensored}} bez cenzúry. Uvádzame aj to, kde má Venice navrch.",
   },
@@ -70,7 +72,7 @@ export const translations: typeof enTranslations = {
     apiLink: "API LLM bez cenzúry: ID modelov, kód a limity",
   },
   list: {
-    title: "Alternatívy: {{count}} možností podrobne",
+    title: "AI ako Venice AI: {{count}} možností podrobne",
     intro:
       "Údaje zo stránok poskytovateľov overené k {{date}}. Pri každej službe uvádzame, čo ponúka, aké má modely, čo dovoľujú filtre a ako nakladá s četmi.",
     heading: "{{number}}. {{name}}: {{kind}}",
@@ -104,6 +106,10 @@ export const translations: typeof enTranslations = {
   },
   faq: {
     title: "Časté otázky",
+    like: {
+      q: "Aká AI je podobná Venice AI?",
+      a: "Každá služba, ktorá ponúka otvorené modely bez cenzúry a chráni súkromie tvojich četov. NanoGPT a režim inkognito v {{appName}} ukladajú históriu v tvojom prehliadači a obe služby majú modely od Venice. FreedomGPT začneš používať zadarmo a bez účtu. LM Studio spustí rovnaký typ otvorených modelov na tvojom zariadení.",
+    },
     best: {
       q: "Ktorá alternatíva k Venice AI je najlepšia?",
       a: "Záleží, prečo chceš prejsť inam. NanoGPT má veľa modelov a účtuje podľa spotreby. Najviac súkromia získaš s LM Studio na vlastnom zariadení. uncensored.ai ponúka jeden priamy model s vlastným svetonázorom. {{appName}} spája modely bez cenzúry, otvorené aj bežné modely s tvorbou médií v jednom čete a so spoločným zostatkom.",

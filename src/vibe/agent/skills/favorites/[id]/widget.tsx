@@ -105,6 +105,8 @@ import {
   type VoiceModelSelection,
   voiceModelSelectionSchema,
 } from "../../../text-to-speech/models";
+import { keepClonedVoice } from "../../../text-to-speech/voices/selection";
+import { ClonedVoiceSelectionPicker } from "../../../text-to-speech/voices/widget";
 import {
   type ToolEntry,
   ToolsConfigEdit,
@@ -661,7 +663,9 @@ export function FavoriteEditContainer({
                 .safeParse(sel);
               form.setValue(
                 "voiceModelSelection",
-                parsed.success ? parsed.data : null,
+                parsed.success
+                  ? keepClonedVoice(parsed.data, voiceModelSelection)
+                  : null,
                 { shouldDirty: true },
               );
             }}
@@ -669,7 +673,9 @@ export function FavoriteEditContainer({
               const parsed = voiceModelSelectionSchema
                 .nullable()
                 .safeParse(confirmed);
-              const value = parsed.success ? parsed.data : null;
+              const value = parsed.success
+                ? keepClonedVoice(parsed.data, voiceModelSelection)
+                : null;
               form.setValue("voiceModelSelection", value, {
                 shouldDirty: true,
               });
@@ -1160,6 +1166,14 @@ export function FavoriteEditContainer({
                       onClick={() => setActiveSelector("voice")}
                       locale={locale}
                       user={user}
+                    />
+                    <ClonedVoiceSelectionPicker
+                      selection={voiceModelSelection}
+                      onChange={(selection) =>
+                        form?.setValue("voiceModelSelection", selection, {
+                          shouldDirty: true,
+                        })
+                      }
                     />
                   </Div>
                   <Div className="flex flex-col gap-1">

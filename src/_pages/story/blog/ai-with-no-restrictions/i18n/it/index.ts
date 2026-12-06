@@ -153,6 +153,7 @@ export const translations: typeof enTranslations = {
       a: "Sì. Qualsiasi acquisto attiva le chiavi API per endpoint compatibili con OpenAI e Anthropic, con gli stessi modelli senza censura.",
     },
     hubLink: "Chat IA senza censura: modelli, prezzi, come iniziare",
+    modelsGuideLink: "Modelli IA senza censura: in cosa eccelle ciascuno",
     freeLink: "IA senza censura gratis: tutte le offerte gratuite verificate",
     faqLink: "FAQ sull'IA senza censura: risposte brevi",
   },

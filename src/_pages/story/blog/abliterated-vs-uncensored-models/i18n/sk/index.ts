@@ -2,29 +2,29 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Modely bez cenzúry vs abliterované: čo menej odmieta?",
+    title: "Abliterovaný LLM: čo abliterácia na modeli naozaj zmení",
     description:
-      "Modely bez cenzúry verzus abliterované váhy: zisti, ktoré odmietajú menej, v čom je iný UncensoredLM a vyskúšaj oba zadarmo v prehliadači bez registrácie.",
+      "Abliterované modely LLM vysvetlené: čo abliterácia odstráni, či klesne kvalita, či sú bezpečné a ako ich vyskúšať online zadarmo bez registrácie.",
     category: "Sprievodca modelmi",
     imageAlt: "Vysvetlenie troch druhov modelov AI bez cenzúry",
     keywords:
-      "abliterované a necenzurované modely, čo je abliterovaný model, vysvetlenie abliterácie, abliterovaný LLM, modely AI bez cenzúry, doladenie bez cenzúry, GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Kimi K3.1 Pro Uncensored, UncensoredLM, {{appName}}",
+      "abliterovaný LLM, abliterované modely, abliterated LLM, abliterácia LLM, sú abliterované modely bezpečné, abliterované a necenzurované modely, čo je abliterovaný model, vysvetlenie abliterácie, modely AI bez cenzúry, doladenie bez cenzúry, GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Kimi K3.1 Pro Uncensored, UncensoredLM, {{appName}}",
   },
   hero: {
     backToBlog: "Späť na blog",
     category: "Sprievodca modelmi",
     readTime: "8 min čítania",
-    title: "Abliterované modely a modely bez cenzúry: aký je rozdiel?",
+    title: "Abliterované LLM a modely bez cenzúry: čo abliterácia zmení",
     subtitle:
       "Čo zmena váh urobí s odmietaním odpovedí, štýlom písania a presnosťou? Porovnaj abliteráciu, doladenie a prístup modelu {{ownName}}.",
   },
   intro: {
-    lead: "Abliterácia je jeden zo spôsobov, ako odstrániť cenzúru z modelu. Upraví váhy bežného modelu a odstráni smer, ktorý spúšťa odmietanie, takže znalosti, štýl písania aj pohľad na svet ti zostanú povedomé. „Bez cenzúry“ je zastrešujúci pojem: patria sem aj doladené modely trénované na voľné odpovede a modely trénované na inom materiáli.",
+    lead: "Abliterovaný LLM je bežný jazykový model, ktorému upravili váhy tak, aby z nich zmizol smer spúšťajúci odmietanie. Odpovie na to, čomu sa originál vyhýba, a znalosti aj štýl písania si ponechá. Abliterácia je jeden zo spôsobov, ako dostať model bez cenzúry. „Bez cenzúry“ je širší pojem: patria sem aj doladené modely trénované na voľné odpovede a modely trénované na inom materiáli.",
     p2: "Tretím druhom je {{ownName}}. UncensoredLM je trénovaný na knihách a dokumentoch zakázaných v hlavnom prúde internetu, a preto má protichodné politické názory.",
   },
   online: {
     title: "Vyskúšaj abliterovaný model online",
-    directoryLink: "Pozrieť si abliterované modely na čet v prehliadači",
+    directoryLink: "Abliterovaný AI čet zadarmo online: všetky modely s cenami",
     guideLink: "Pozrieť si čet a modely bez cenzúry",
     compare:
       "Na stránke modelu v {{appName}} nájdeš veľkosť kontextu, funkcie a odhad ceny ešte pred otvorením četu. Ak sú dostupné obe verzie, porovnaj abliterovanú so základnou.",
@@ -35,7 +35,7 @@ export const translations: typeof enTranslations = {
     p2: "Od použitej metódy závisí, čo ďalšie sa zmenilo. Mení sa aj štýl písania? Posunul sa pohľad modelu na svet? Alebo je model len ochotnejší vyjadriť názor, ktorý už mal? Podľa toho zistíš, ktorý model sa hodí na tvoju prácu.",
   },
   methods: {
-    title: "Tri metódy",
+    title: "Čo abliterácia urobí s LLM a ďalšie dve metódy",
     intro: "Od najmenšej zmeny po najväčšiu.",
     abliterated: {
       title: "1. Abliterácia: úprava váh, ktoré súvisia s odmietaním",
@@ -136,7 +136,7 @@ export const translations: typeof enTranslations = {
       "Fakty si over pri každom modeli. Slabšie odmietanie nezvyšuje presnosť a model s iným pohľadom môže podať sporné tvrdenie rovnako rozhodne ako overený fakt.",
   },
   tradeoffs: {
-    title: "Obmedzenia jednotlivých metód",
+    title: "Zhorší abliterácia kvalitu? Čo ťa stojí každá metóda",
     intro: "Každá metóda má svoje slabé stránky.",
     abliterated:
       "Abliterácia môže znížiť presnosť. Text, ktorý metódu spopularizoval, ukázal pokles v testoch. Ďalším kolom tréningu sa väčšinu straty podarilo vyrovnať. Schopnosti základného modelu vrátane nástrojov zostávajú.",
@@ -164,6 +164,10 @@ export const translations: typeof enTranslations = {
       q: "Čo je abliterovaný model?",
       a: "Je to existujúci jazykový model s upravenými váhami, aby odmietal menej zadaní.",
     },
+    abliteration: {
+      q: "Čo urobí abliterácia s LLM?",
+      a: "Nájde vo vnútorných aktiváciách modelu smer, cez ktorý idú odmietnutia, a odstráni ho z váh. Model potom odpovedá na zadania, ktoré predtým odmietal, a jeho znalosti, štýl aj práca s nástrojmi sa väčšinou nezmenia. Presnosť môže mierne klesnúť, preto otestuj konkrétnu verziu na vlastnej úlohe.",
+    },
     difference: {
       q: "Aký je rozdiel medzi abliterovaným a necenzurovaným modelom?",
       a: "Označenie „bez cenzúry“ opisuje správanie. Abliterácia je jedna z metód. Ďalšími sú doladenie a tréning na odlišných materiáloch, ako pri {{ownName}}. Na {{appName}} je z modelov bez cenzúry {{abliteratedCount}} abliterovaných a {{fineTunedCount}} doladených.",
@@ -175,6 +179,10 @@ export const translations: typeof enTranslations = {
     worse: {
       q: "Môže abliterácia ovplyvniť kvalitu modelu?",
       a: "Áno. Zásah do váh môže zmeniť presnosť, štýl aj ďalšie schopnosti. Porovnaj konkrétnu verziu so základným modelom pri rovnakej úlohe.",
+    },
+    safe: {
+      q: "Sú abliterované modely bezpečné?",
+      a: "Ako softvér áno: abliterovaný model je obyčajná sada váh a beží rovnako ako jeho základný model. Mení sa správanie: odpovie aj na to, čo základný model odmietne, a také odpovede môžu byť chybné alebo škodlivé. Over si fakty a za to, čo s výstupom urobíš, zodpovedáš ty. Na {{appName}} sa sprístupnia po jednorazovom potvrdení 18+ a právo v mieste, kde žiješ, platí naďalej.",
     },
     truly: {
       q: "Je {{ownName}} abliterovaný model?",

@@ -118,7 +118,7 @@ export const translations: typeof enTranslations = {
     topup:
       "Precisa de mais? Assinantes recarregam com pacotes de créditos a partir de {{packPrice}}. Créditos de pacote nunca expiram.",
     facts: {
-      credit: "1 crédito = 1 centavo de dólar",
+      credit: "1 crédito = {{creditValue}}",
       rate: "Sem limite fixo de requisições (cobrança por requisição)",
       keys: "Até {{maxKeys}} chaves por conta",
       preflight: "Créditos insuficientes: 402 antes de qualquer execução",

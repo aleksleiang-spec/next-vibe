@@ -657,6 +657,13 @@ export function ChatInput({ className }: ChatInputProps): JSX.Element {
   // Submitting state - send clicked but stream hasn't confirmed start yet
   const isSubmitting = useChatInputStore((s) => s.isSubmitting);
 
+  const isPendingNewThread = useChatStore(
+    (s) =>
+      activeThreadId !== null &&
+      activeThreadId !== NEW_MESSAGE_ID &&
+      s.pendingNewThreadIds.has(activeThreadId),
+  );
+
   // Background tasks for this thread (wakeUp tasks still pending/running)
   const messagesQuery = useApiQuery({
     endpoint: messagesDefinition.GET,
@@ -667,7 +674,10 @@ export function ChatInput({ className }: ChatInputProps): JSX.Element {
     logger,
     user,
     options: {
-      enabled: !!activeThreadId && activeThreadId !== NEW_MESSAGE_ID,
+      enabled:
+        !!activeThreadId &&
+        activeThreadId !== NEW_MESSAGE_ID &&
+        !isPendingNewThread,
       // Must match the main messages query staleTime to prevent this independent
       // useApiQuery from refetching and overwriting optimistic cache data with a 404
       // (the thread doesn't exist in the DB yet during optimistic creation).

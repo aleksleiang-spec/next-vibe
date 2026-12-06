@@ -39,6 +39,8 @@ export const translations: typeof enTranslations = {
         "Chat de IA sin censura con {{model}} online, sin instalar nada, o por API: unos {{credits}} créditos ({{money}}) por mensaje, contexto de {{context}}. {{hook}}",
       descriptionLegacy:
         "Usa {{successor}} (sucesor de {{lab}} {{model}}) online en {{appName}}: contexto {{context}}, ~{{credits}} créditos/msg y modelos IA sin censura.",
+      descriptionLegacyNamed:
+        "Usa {{successor}} (sucesor de {{model}}) online en {{appName}}: contexto {{context}}, ~{{credits}} créditos/msg y modelos IA sin censura.",
       descriptionLegacyNoSuccessor:
         "{{model}} de {{lab}} es un modelo anterior. Contexto de {{context}} y unos {{credits}} créditos por mensaje. Especificaciones, precio y alternativas actuales.",
       titleUncensoredNamed:

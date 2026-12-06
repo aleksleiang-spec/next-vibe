@@ -19,7 +19,7 @@ export const translations: typeof enTranslations = {
       "Kling, Seedance, Veo, Sora, Wan, Hailuo, Grok Imagine a Gemini Omni. Úprimný stav filtrov, cena za sekundu, dĺžka klipu, snímky a zvuk.",
   },
   intro: {
-    lead: "Na {{appName}} bežia dva video modely bez cenzúry: Seedance 2.5 Uncensored a Seedance 2.5 Flash Uncensored. Po jednorazovom potvrdení, že máte 18 rokov, ukážu nahotu a zmyselné scény; explicitný sex stále vychádza zjemnený. Ostatné video modely od {{labCount}} vývojárov patria do našej otvorenej kategórie a bežia za filtrami svojich poskytovateľov. Spolu {{modelCount}} video modelov, klipy od {{cheapestClipPrice}}, bez nášho vodoznaku. Na úplne explicitné generovanie z rovnakého zostatku máme {{uncensoredImageCount}} obrázkových a {{uncensoredChatCount}} chatových modelov bez cenzúry, medzi nimi abliterované modely a UncensoredLM, trénovaný na knihách a dokumentoch zakázaných na bežnom internete.",
+    lead: "Na {{appName}} bežia dva video modely bez cenzúry: Seedance 2.5 Uncensored a Seedance 2.5 Flash Uncensored. Po jednorazovom potvrdení, že máte 18 rokov, ukážu nahotu a zmyselné scény; explicitný sex stále vychádza zjemnený. Ostatné video modely od {{labCount}} vývojárov patria do našej otvorenej kategórie a bežia za filtrami svojich poskytovateľov. Spolu {{modelCount}} video modelov, klipy od {{cheapestClipPrice}}, bez nášho vodoznaku. Na úplne explicitné generovanie z rovnakého zostatku máme {{uncensoredImageCount}} obrázkových a {{uncensoredChatCount}} chatových modelov bez cenzúry, medzi nimi abliterované modely a UncensoredLM, trénovaný na knihách a dokumentoch zakázaných na mainstreamovom internete.",
     p2: "Nižšie: všetky video modely z nášho katalógu vedľa seba (vstupy, prvá a posledná snímka, dĺžka, rozlíšenie, zvuk a skutočná cena za sekundu), výber podľa úlohy, priame porovnania, ako vytvoríš klip v čete alebo na stránke generátora videa a úprimné limity.",
   },
   table: {
@@ -134,7 +134,7 @@ export const translations: typeof enTranslations = {
     intro:
       "Vynásob sadzbu za sekundu dĺžkou videa v sekundách. Všetky modely čerpajú z rovnakých kreditov.",
     perSecond:
-      "Cenu za sekundu tvorí sadzba poskytovateľa a naša prirážka {{markup}} %. Výsledok sa zaokrúhli nahor na desatinu kreditu. Jeden kredit má hodnotu {{creditValue}}.",
+      "Cenu za sekundu tvorí to, čo nám účtuje poskytovateľ, a naša marža. Výsledok sa zaokrúhli nahor na desatinu kreditu. Jeden kredit má hodnotu {{creditValue}}.",
     cheapest:
       "Najlacnejšie video z četu aktuálne vytvorí {{cheapestClipName}} za {{cheapestClipCredits}} kred. ({{cheapestClipPrice}}). Najnižšiu sekundovú sadzbu má {{cheapestName}}: {{minRate}} kred.",
     priciest:
@@ -195,7 +195,7 @@ export const translations: typeof enTranslations = {
     },
     cost: {
       q: "Koľko stojí vytvorenie videa s AI?",
-      a: "Video z četu stojí podľa zvoleného modelu od {{cheapestClipPrice}} do {{priciestClipPrice}}. Každý model má sadzbu za sekundu s prirážkou {{markup}} % k cene poskytovateľa. Jeden kredit má hodnotu {{creditValue}}. Za neúspešné generovanie neplatíš.",
+      a: "Video z četu stojí podľa zvoleného modelu od {{cheapestClipPrice}} do {{priciestClipPrice}}. Sadzbu za sekundu tvorí pri každom modeli to, čo nám účtuje poskytovateľ, a naša marža. Jeden kredit má hodnotu {{creditValue}}. Za neúspešné generovanie neplatíš.",
     },
     free: {
       q: "Dá sa video vytvoriť aj zdarma?",

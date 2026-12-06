@@ -43,7 +43,7 @@ export const translations: typeof enTranslations = {
     errors: {
       invalidFilePath:
         "Use um caminho curto com pastas nomeadas. Evite pontos repetidos e caracteres de controle.",
-      pathWildcards: "Troque qualquer % ou _ no caminho do arquivo por hífen.",
+      pathWildcards: "Troque qualquer % no caminho do arquivo por hífen.",
       pathNeedsFileName:
         "Acrescente um nome de arquivo ao caminho da pasta, como notes.md.",
       validation: {

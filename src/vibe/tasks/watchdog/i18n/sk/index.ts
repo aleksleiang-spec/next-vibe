@@ -148,7 +148,7 @@ export const translations: typeof enTranslations = {
         loading: "Načítavajú sa limity…",
         empty: {
           title: "Žiadne vlastné limity",
-          hint: "Platia predvolené limity. 100 kreditov na jedno spustenie úlohy, 1 000 za deň a 500 na jeden cieľ.",
+          hint: "Platia predvolené limity: {{perTask}} kreditov na jedno spustenie úlohy, {{perDay}} za deň a {{perGoal}} na jeden cieľ.",
           cta: "Nastaviť prvý limit",
         },
         spentToday: "Dnešná spotreba kreditov: {{spent}}",

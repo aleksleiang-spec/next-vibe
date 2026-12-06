@@ -18,6 +18,12 @@ import { Image } from "next-vibe/ui/components/image";
 import { ExternalLink } from "next-vibe/ui/components/link";
 import { Span } from "next-vibe/ui/components/span";
 import { Video } from "next-vibe/ui/components/video";
+import {
+  addDocumentListener,
+  addWindowListener,
+  getVisibilityState,
+} from "next-vibe/ui/lib/dom";
+import { isOnline } from "next-vibe/ui/lib/media";
 import { cn } from "next-vibe/unified-ui/_shared/cn";
 import { useWidgetLogger } from "next-vibe/unified-ui/_shared/use-widget-context";
 import type { JSX } from "react";
@@ -198,6 +204,24 @@ function FileAttachmentItem({
   return <GenericAttachment attachment={attachment} displayUrl={displayUrl} />;
 }
 
+const MAX_IMAGE_ATTACHMENT_RETRIES = 1;
+const IMAGE_ATTACHMENT_RETRY_DELAY_MS = 500;
+
+/**
+ * Only retry network-fetched attachment URLs (root-relative or http/https).
+ * Local blob:/data: URLs cannot benefit from a network retry.
+ */
+export function canRetryAttachmentImageUrl(url: string | null): boolean {
+  if (!url) {
+    return false;
+  }
+  return (
+    url.startsWith("/") ||
+    url.startsWith("https://") ||
+    url.startsWith("http://")
+  );
+}
+
 function ImageAttachment({
   attachment,
   displayUrl,
@@ -205,6 +229,62 @@ function ImageAttachment({
   attachment: FileAttachment;
   displayUrl: string | null;
 }): JSX.Element {
+  const [retryState, setRetryState] = useState<{
+    url: string | null;
+    attempts: number;
+    pending: boolean;
+  }>({
+    url: displayUrl,
+    attempts: 0,
+    pending: false,
+  });
+
+  const attempts = retryState.url === displayUrl ? retryState.attempts : 0;
+  const retryPending = retryState.url === displayUrl && retryState.pending;
+
+  useEffect(() => {
+    if (!retryPending || !displayUrl) {
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleRetryWhenReady = (): void => {
+      if (getVisibilityState() !== "visible" || !isOnline()) {
+        return;
+      }
+      if (timer !== null) {
+        return;
+      }
+      timer = setTimeout(() => {
+        timer = null;
+        setRetryState((prev) => {
+          if (prev.url !== displayUrl || !prev.pending) {
+            return prev;
+          }
+          return {
+            url: displayUrl,
+            attempts: prev.attempts + 1,
+            pending: false,
+          };
+        });
+      }, IMAGE_ATTACHMENT_RETRY_DELAY_MS);
+    };
+
+    scheduleRetryWhenReady();
+    const removeVisibility = addDocumentListener(
+      "visibilitychange",
+      scheduleRetryWhenReady,
+    );
+    const removeOnline = addWindowListener("online", scheduleRetryWhenReady);
+
+    return (): void => {
+      if (timer !== null) {
+        clearTimeout(timer);
+      }
+      removeVisibility();
+      removeOnline();
+    };
+  }, [retryPending, displayUrl]);
+
   return (
     <Div className="rounded-xl overflow-hidden bg-muted/20 border border-border/50">
       <ExternalLink
@@ -214,12 +294,28 @@ function ImageAttachment({
         className="block"
       >
         <Image
+          key={`${displayUrl ?? ""}:${attempts}`}
           src={displayUrl ?? ""}
           alt={attachment.filename}
           width={800}
           height={600}
           unoptimized={true}
           className="w-full max-h-72 object-contain"
+          onLoad={(): void => {
+            if (retryPending) {
+              setRetryState({ url: displayUrl, attempts, pending: false });
+            }
+          }}
+          onError={(): void => {
+            if (
+              !canRetryAttachmentImageUrl(displayUrl) ||
+              attempts >= MAX_IMAGE_ATTACHMENT_RETRIES ||
+              retryPending
+            ) {
+              return;
+            }
+            setRetryState({ url: displayUrl, attempts, pending: true });
+          }}
         />
       </ExternalLink>
       <FileFooter attachment={attachment} displayUrl={displayUrl} />

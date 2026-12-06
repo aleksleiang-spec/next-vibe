@@ -9,12 +9,12 @@ export const translations: typeof enTranslations = {
     title: "Tvoja tvorba",
     titleShort: "Tvorba",
     description:
-      "Obrázky, videá, skladby, hlasové nahrávky a prepisy zo štúdia, chatu aj API. Najnovšie nájdeš navrchu.",
+      "Obrázky, videá, skladby, zvukové efekty, hlasové nahrávky a prepisy zo štúdia, chatu aj API. Najnovšie nájdeš navrchu.",
     fields: {
       kind: {
         label: "Typ",
         description:
-          "Povolené hodnoty: image, video, music, speech alebo transcribe. Prázdne pole zobrazí všetky typy.",
+          "Povolené hodnoty: image, video, music, sound, speech alebo transcribe. Prázdne pole zobrazí všetky typy.",
       },
       cursor: {
         label: "Kurzor stránky",
@@ -106,6 +106,7 @@ export const translations: typeof enTranslations = {
       image: "Tvoje obrázky",
       video: "Tvoje videá",
       music: "Tvoje skladby",
+      sound: "Tvoje zvukové efekty",
       speech: "Tvoje hlasové nahrávky",
       transcribe: "Tvoje prepisy",
     },
@@ -122,6 +123,9 @@ export const translations: typeof enTranslations = {
     emptyHint: "Tu nájdeš všetko, čo vytvoríš, a môžeš si to stiahnuť.",
     emptyKindHint: "Prvý výsledok sa tu zobrazí po dokončení.",
     runAgain: "Vytvoriť znova",
+    editImage: "Upraviť obrázok",
+    upscaleImage: "Zväčšiť obrázok",
+    upscaled: "Zväčšenie {{title}}",
     download: "Stiahnuť",
     copyPrompt: "Kopírovať zadanie",
     copied: "Skopírované",
@@ -148,6 +152,7 @@ export const translations: typeof enTranslations = {
       image: "Obrázok",
       video: "Video",
       music: "Hudba",
+      sound: "Zvuk",
       speech: "Reč",
       transcribe: "Prepis",
     },

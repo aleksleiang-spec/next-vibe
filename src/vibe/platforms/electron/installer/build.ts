@@ -191,6 +191,10 @@ export async function buildInstallerApp(
       ),
     ),
   ).version;
+  const macWithoutDeveloperId =
+    process.env.CSC_IDENTITY_AUTO_DISCOVERY === "false" &&
+    !process.env.CSC_LINK &&
+    !process.env.CSC_NAME;
   const builderConfig = {
     appId: "ai.unbottled.next-vibe.installer",
     productName: "unbottled.ai Installer",
@@ -213,8 +217,10 @@ export async function buildInstallerApp(
       target: [{ target: "dmg", arch: ["x64", "arm64"] }],
       category: "public.app-category.developer-tools",
       icon: "dist/assets/icon.png",
-      hardenedRuntime: true,
       gatekeeperAssess: false,
+      hardenedRuntime: !macWithoutDeveloperId,
+      // Ad-hoc signing lets the app run on Apple Silicon without a Developer ID.
+      ...(macWithoutDeveloperId && { identity: "-", notarize: false }),
     },
     win: {
       target: [{ target: "nsis", arch: ["x64"] }],
@@ -246,7 +252,7 @@ export async function buildInstallerApp(
       stage,
       ...PLATFORM_FLAGS[platform],
     ],
-    { cwd: root, stdio: "pipe", env: { ...process.env } },
+    { cwd: root, stdio: ["ignore", process.stderr, "inherit"] },
   );
   output.push(`   ✅ installer packaged → ${INSTALLER_RELEASE_DIR}/`);
 }

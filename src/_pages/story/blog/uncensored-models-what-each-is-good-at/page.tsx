@@ -24,11 +24,13 @@ import { ArrowRight } from "next-vibe/ui/components/icons/ArrowRight";
 import { MessageSquare } from "next-vibe/ui/components/icons/MessageSquare";
 import { Scale } from "next-vibe/ui/components/icons/Scale";
 import { Star } from "next-vibe/ui/components/icons/Star";
+import { JsonLd } from "next-vibe/ui/components/json-ld";
 import { Link } from "next-vibe/ui/components/link";
 import { Span } from "next-vibe/ui/components/span";
 import { P } from "next-vibe/ui/components/typography";
 import type { JSX } from "react";
 
+import { buildFaqStructuredData } from "@/_pages/_components/faq-structured-data";
 import { UNCENSORED_USE_CASE_PAIRS } from "@/_pages/models/_shared/editorial-comparison-pairs";
 import { toModelSlug } from "@/_pages/models/_shared/model-facts";
 import { isAvailableComparison } from "@/_pages/models/_shared/model-facts";
@@ -38,6 +40,7 @@ import { configScopedTranslation } from "@/env/i18n";
 import {
   ArticleBody,
   ArticleEnd,
+  ArticleH3,
   ArticleHeader,
   ArticleLead,
   ArticleP,
@@ -45,6 +48,7 @@ import {
 } from "../../_shared/article";
 import { Callout, CardLink, Cta } from "../../_shared/marketing";
 import { CompareInlineLinks } from "../../compare/_shared/compare-ui";
+import type { UsParams } from "../../compare/_shared/us-facts";
 import { scopedTranslation } from "./i18n";
 
 export const revalidate = 3600;
@@ -60,11 +64,16 @@ export const generateMetadata = async ({
   const { t } = scopedTranslation.scopedT(locale);
   const { t: configT } = configScopedTranslation.scopedT(locale);
   const appName = configT("appName");
+  const availability = await getEnvAvailability();
+  const uncensoredCount = getCurrentChatModelCountsByContentLevel(
+    false,
+    availability,
+  ).uncensored;
   return metadataGenerator(locale, {
     path: "story/blog/uncensored-models-what-each-is-good-at",
     title: t("meta.title", { appName }),
     category: t("meta.category"),
-    description: t("meta.description"),
+    description: t("meta.description", { appName, uncensoredCount }),
     imageAlt: t("meta.imageAlt", { appName }),
     keywords: [t("meta.keywords", { appName })],
   });
@@ -163,6 +172,15 @@ const GROUPS: readonly {
   { key: "fast", cards: ["glm53Flash", "gemma", "mimo"] },
 ];
 
+/** FAQ entries, rendered and mirrored into FAQPage JSON-LD. */
+const FAQ_KEYS: readonly ("what" | "best" | "difference" | "free" | "api")[] = [
+  "what",
+  "best",
+  "difference",
+  "free",
+  "api",
+];
+
 function modelName(id: ChatModelId): string {
   return chatModelDefinitions[id].name;
 }
@@ -171,15 +189,22 @@ export interface UncensoredGuidePageData {
   locale: CountryLanguage;
   counts: ModelCountsByContentLevel;
   comparisons: typeof UNCENSORED_USE_CASE_PAIRS;
+  us: UsParams;
 }
 
 export async function tanstackLoader({
   params,
 }: Props): Promise<UncensoredGuidePageData> {
   const { locale } = await params;
-  const availability = await getEnvAvailability();
+  const { loadUsFacts, usParams } =
+    await import("../../compare/_shared/us-facts");
+  const [availability, facts] = await Promise.all([
+    getEnvAvailability(),
+    loadUsFacts(locale),
+  ]);
   return {
     locale,
+    us: usParams(facts),
     counts: getCurrentChatModelCountsByContentLevel(false, availability),
     comparisons: UNCENSORED_USE_CASE_PAIRS.filter((pair) =>
       isAvailableComparison(pair, availability),
@@ -295,9 +320,23 @@ export function TanstackPage({
   locale,
   counts,
   comparisons,
+  us,
 }: UncensoredGuidePageData): JSX.Element {
   const { t } = scopedTranslation.scopedT(locale);
   const back = { href: `/${locale}/story/blog`, label: t("hero.backToBlog") };
+  const stats = {
+    ...us,
+    uncensoredCount: counts.uncensored,
+    ownModel: modelName(CARD_MODEL.uncensoredLm),
+    reasoningModel: modelName(CARD_MODEL.glm53),
+    coderModel: modelName(CARD_MODEL.qwen),
+    flashModel: modelName(CARD_MODEL.glm53Flash),
+  };
+  const faq = FAQ_KEYS.map((key) => ({
+    key,
+    question: t(`faq.${key}.q`, stats),
+    answer: t(`faq.${key}.a`, stats),
+  }));
 
   return (
     <Div className="min-h-screen bg-background">
@@ -312,9 +351,7 @@ export function TanstackPage({
 
       <ArticleBody>
         <Div className="flex flex-col gap-5">
-          <ArticleLead>
-            {t("intro.lead", { uncensoredCount: counts.uncensored })}
-          </ArticleLead>
+          <ArticleLead>{t("intro.lead", stats)}</ArticleLead>
           <ArticleP>{t("intro.p2")}</ArticleP>
         </Div>
 
@@ -377,6 +414,26 @@ export function TanstackPage({
             <CompareInlineLinks
               locale={locale}
               versus={["venice", "nanoGpt", "uncensoredAi"]}
+            />
+          </Div>
+        </ArticleSection>
+
+        <ArticleSection id="faq" title={t("faq.title")}>
+          <JsonLd id="faq-structured-data" data={buildFaqStructuredData(faq)} />
+          {faq.map(({ key, question, answer }) => (
+            <Div key={key} className="flex flex-col gap-2">
+              <ArticleH3>{question}</ArticleH3>
+              <ArticleP>{answer}</ArticleP>
+            </Div>
+          ))}
+          <Div className="flex flex-col">
+            <CardLink
+              href={`/${locale}/story/blog/abliterated-vs-uncensored-models`}
+              label={t("faq.explainerLink")}
+            />
+            <CardLink
+              href={`/${locale}/story/blog/uncensored-llm-api`}
+              label={t("faq.apiLink")}
             />
           </Div>
         </ArticleSection>

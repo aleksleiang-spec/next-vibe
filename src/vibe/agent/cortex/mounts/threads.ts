@@ -12,6 +12,7 @@ import { isDefaultFolderId } from "../../chat/config";
 import {
   CHAT_MESSAGE_COLUMNS,
   chatFolders,
+  type ChatMessage,
   chatMessages,
   chatThreads,
 } from "../../chat/db";
@@ -37,6 +38,72 @@ function slugify(title: string): string {
       .replaceAll(/^-|-$/g, "")
       .slice(0, 60) || "untitled"
   );
+}
+
+/** Messages a thread file shows: the newest ones. */
+export const THREAD_FILE_MESSAGE_LIMIT = 100;
+
+type ThreadFileMessage = Pick<
+  ChatMessage,
+  "role" | "content" | "model" | "metadata" | "createdAt"
+>;
+
+/**
+ * Markdown lines for a thread file. `messages` are the newest rows, oldest
+ * first; `total` is the thread's message count, so a cut is stated instead of
+ * looking like the end of the thread. Empty assistant placeholders (the row
+ * between sequential tool calls) are skipped: rendered, they were bare
+ * headers that read as phantom turns. Error rows (a stopped generation)
+ * are shown, so an interruption is visible in the log.
+ */
+export function renderThreadMessages(
+  messages: readonly ThreadFileMessage[],
+  total: number,
+): string[] {
+  const messageLines: string[] = [];
+  const omitted = total - messages.length;
+  if (omitted > 0) {
+    messageLines.push(
+      `\n*[${String(omitted)} earlier messages not shown. This file holds the latest ${String(messages.length)} of ${String(total)}.]*`,
+    );
+  }
+  for (const msg of messages) {
+    const timestamp = msg.createdAt
+      .toISOString()
+      .slice(0, 16)
+      .replace("T", " ");
+
+    if (msg.role === ChatMessageRole.USER) {
+      messageLines.push(`\n**User** (${timestamp}):\n${msg.content ?? ""}`);
+    } else if (msg.role === ChatMessageRole.ASSISTANT) {
+      const content = msg.content ?? "";
+      if (!content.trim()) {
+        continue;
+      }
+      const model = msg.model ? ` [${msg.model}]` : "";
+      messageLines.push(`\n**Assistant**${model} (${timestamp}):\n${content}`);
+    } else if (msg.role === ChatMessageRole.TOOL) {
+      const toolCall = msg.metadata?.toolCall;
+      if (toolCall) {
+        const argsStr = toolCall.args
+          ? JSON.stringify(toolCall.args, null, 2)
+          : "";
+        const resultStr = toolCall.result
+          ? typeof toolCall.result === "string"
+            ? toolCall.result
+            : JSON.stringify(toolCall.result, null, 2)
+          : "";
+        messageLines.push(
+          `\n**Tool** \`${toolCall.toolName ?? "unknown"}\` (${timestamp}):\n\`\`\`\n${argsStr}\n\`\`\`\nResult:\n\`\`\`\n${resultStr}\n\`\`\``,
+        );
+      }
+    } else if (msg.role === ChatMessageRole.SYSTEM) {
+      messageLines.push(`\n*[System]* (${timestamp}):\n${msg.content ?? ""}`);
+    } else if (msg.role === ChatMessageRole.ERROR && msg.content) {
+      messageLines.push(`\n*[Error]* (${timestamp}):\n${msg.content}`);
+    }
+  }
+  return messageLines;
 }
 
 /**
@@ -84,13 +151,24 @@ export async function readThreadPath(
     return null;
   }
 
-  // Fetch messages (most recent 100 for rendering)
-  const messages = await db
-    .select(CHAT_MESSAGE_COLUMNS)
-    .from(chatMessages)
-    .where(eq(chatMessages.threadId, threadId))
-    .orderBy(chatMessages.createdAt)
-    .limit(100);
+  // The NEWEST messages, rendered oldest first. Ordering ascending with a
+  // limit rendered the first 100 rows: on a long thread the file ended
+  // hours before the latest turn (prod 2026-12-06: the log stopped at
+  // 20:18 while the thread ran until 20:27, so the model "found" turns
+  // missing and blamed the loop).
+  const [newest, [totals]] = await Promise.all([
+    db
+      .select(CHAT_MESSAGE_COLUMNS)
+      .from(chatMessages)
+      .where(eq(chatMessages.threadId, threadId))
+      .orderBy(desc(chatMessages.createdAt))
+      .limit(THREAD_FILE_MESSAGE_LIMIT),
+    db
+      .select({ total: drizzleCount() })
+      .from(chatMessages)
+      .where(eq(chatMessages.threadId, threadId)),
+  ]);
+  const messages = newest.toReversed();
 
   // Build markdown
   const frontmatterLines = [
@@ -116,43 +194,7 @@ export async function readThreadPath(
     "---",
   );
 
-  const messageLines: string[] = [];
-  for (const msg of messages) {
-    if (!msg.content && !msg.metadata) {
-      continue;
-    }
-
-    const timestamp = msg.createdAt
-      .toISOString()
-      .slice(0, 16)
-      .replace("T", " ");
-
-    if (msg.role === ChatMessageRole.USER) {
-      messageLines.push(`\n**User** (${timestamp}):\n${msg.content ?? ""}`);
-    } else if (msg.role === ChatMessageRole.ASSISTANT) {
-      const model = msg.model ? ` [${msg.model}]` : "";
-      messageLines.push(
-        `\n**Assistant**${model} (${timestamp}):\n${msg.content ?? ""}`,
-      );
-    } else if (msg.role === ChatMessageRole.TOOL) {
-      const toolCall = msg.metadata?.toolCall;
-      if (toolCall) {
-        const argsStr = toolCall.args
-          ? JSON.stringify(toolCall.args, null, 2)
-          : "";
-        const resultStr = toolCall.result
-          ? typeof toolCall.result === "string"
-            ? toolCall.result
-            : JSON.stringify(toolCall.result, null, 2)
-          : "";
-        messageLines.push(
-          `\n**Tool** \`${toolCall.toolName ?? "unknown"}\` (${timestamp}):\n\`\`\`\n${argsStr}\n\`\`\`\nResult:\n\`\`\`\n${resultStr}\n\`\`\``,
-        );
-      }
-    } else if (msg.role === ChatMessageRole.SYSTEM) {
-      messageLines.push(`\n*[System]* (${timestamp}):\n${msg.content ?? ""}`);
-    }
-  }
+  const messageLines = renderThreadMessages(messages, totals?.total ?? 0);
 
   const content = `${frontmatterLines.join("\n")}\n${messageLines.join("\n")}`;
 

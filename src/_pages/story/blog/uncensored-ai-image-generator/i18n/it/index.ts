@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Generatore immagini IA senza censura: prezzi | {{appName}}",
+    title: "Generatore di immagini IA senza censura: prova gratis",
     description:
-      "{{uncensoredCount}} modelli di immagini IA senza censura accanto a Flux, Seedream, GPT Image e Recraft: {{modelCount}} modelli, prezzo reale, niente sfocature.",
+      "{{uncensoredCount}} modelli di immagini senza censura, anche per il fotoritocco. Niente sfocature, prezzo per immagine in chiaro, crediti gratis per iniziare.",
     category: "Confronto modelli",
     imageAlt:
       "{{appName}}: generatori di immagini IA senza censura a confronto",
@@ -15,13 +15,14 @@ export const translations: typeof enTranslations = {
     backToBlog: "Torna al blog",
     category: "Confronto modelli",
     readTime: "8 min di lettura",
-    title: "Generatore di immagini IA senza censura: modelli e prezzi",
+    title:
+      "Generatore di immagini IA senza censura: niente sfocature, prezzi live",
     subtitle:
       "{{modelCount}} modelli di immagini da {{labCount}} laboratori su un solo saldo, {{uncensoredCount}} senza censura. Cosa fa ognuno, quanto costa a immagine e dove non arriva.",
   },
   intro: {
     lead: "{{appName}} offre {{uncensoredCount}} modelli di immagini IA senza censura accanto a {{openCount}} aperti e {{mainstreamCount}} mainstream, da {{uncensoredPrice}} per immagine senza censura. Niente sfocature. Provali nel browser con {{guestCredits}} crediti ospite gratis al mese, senza registrazione, oppure usa gli stessi modelli tramite l'API immagini /v1 con qualsiasi piano da {{subPrice}} al mese. Per la chat, lo stesso saldo dà accesso a modelli abliterati e a UncensoredLM, addestrato su libri e documenti banditi dall'internet mainstream.",
-    p2: "Qui sotto: quali modelli di immagini sono davvero senza censura, tutti i modelli disponibili a confronto con livello di filtro e prezzo reale per immagine, le scelte per ogni lavoro e come creare o modificare un'immagine da una chat o dalla pagina del generatore di immagini.",
+    p2: "Quale usare? Chroma per immagini senza censura in qualsiasi stile, Lustify per corpi fotorealistici, Qwen Edit Uncensored per modificare una foto che hai già. Qui sotto: tutti i modelli disponibili a confronto con livello di filtro e prezzo reale per immagine, le scelte per ogni lavoro e come creare o modificare un'immagine da una chat o dalla pagina del generatore di immagini.",
   },
   exists: {
     title: "Esiste un generatore di immagini IA senza censura?",
@@ -131,7 +132,7 @@ export const translations: typeof enTranslations = {
     title: "Quanto costa qui un'immagine IA",
     intro: "Crediti per immagine. Un solo saldo paga tutti i modelli.",
     perImage:
-      "Ogni modello ha un prezzo per immagine: il prezzo del provider più il nostro ricarico del {{markup}}%, arrotondato per eccesso al decimo di credito. 1 credito = {{creditValue}}.",
+      "Ogni modello ha un prezzo per immagine: quanto ci fattura il provider più il nostro ricarico, arrotondato per eccesso al decimo di credito. 1 credito = {{creditValue}}.",
     range:
       "Il più economico al momento: {{cheapestName}} a {{cheapestPrice}}. Il senza censura più economico: {{uncensoredName}} a {{uncensoredPrice}}. Il più caro: {{priciestName}} a {{priciestPrice}}.",
     failed:
@@ -161,6 +162,10 @@ export const translations: typeof enTranslations = {
     exists: {
       q: "Esiste un generatore di immagini IA senza restrizioni?",
       a: "Sì. {{appName}} offre {{uncensoredCount}} modelli di immagini senza censura nella nostra pagina modelli dal vivo: Chroma e Lustify creano immagini dal testo, Qwen Edit Uncensored e FireRed modificano le tue immagini. Scegli tu il livello di filtro per ogni immagine; i modelli mainstream mantengono i propri filtri. Una conferma 18+ una tantum sblocca il livello senza censura.",
+    },
+    best: {
+      q: "Qual è il miglior modello di immagini senza censura?",
+      a: "Dipende dall'immagine. Chroma copre la gamma di stili più ampia e regge i prompt lunghi. Lustify è fatto per corpi fotorealistici. Per ritoccare una tua foto, Qwen Edit Uncensored, oppure FireRed per modifiche precise. Il più economico senza censura adesso: {{uncensoredName}}, a {{uncensoredPrice}} per immagine.",
     },
     free: {
       q: "Esiste un generatore di immagini IA senza censura gratis?",

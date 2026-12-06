@@ -14,7 +14,11 @@ import { z } from "zod";
 
 import { cortexNodes } from "./db";
 import { CortexNodeType, CortexSyncPolicy } from "./enum";
-import { DOCUMENTS_PREFIX, MEMORIES_PREFIX } from "./repository";
+import {
+  DOCUMENTS_PREFIX,
+  escapeLikePattern,
+  MEMORIES_PREFIX,
+} from "./repository";
 
 // ─── Wire Schema ─────────────────────────────────────────────────────────────
 
@@ -43,7 +47,7 @@ type SyncedNode = z.infer<typeof syncedNodeSchema>;
 function pathPrefixCondition(pathPrefix: string): ReturnType<typeof or> {
   return or(
     eq(cortexNodes.path, pathPrefix),
-    sql`${cortexNodes.path} LIKE ${`${pathPrefix}/%`}`,
+    sql`${cortexNodes.path} LIKE ${`${escapeLikePattern(pathPrefix)}/%`} ESCAPE ${"\\"}`,
   );
 }
 

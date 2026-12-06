@@ -152,6 +152,7 @@ export const translations: typeof enTranslations = {
       a: "Sie verweigern nicht mehr, behalten aber Training und Weltbild ihres Basismodells. {{ownModel}} ist anders: trainiert mit Büchern und Dokumenten, die im Mainstream-Internet verbannt sind. Das Ergebnis ist ein Modell mit politischen Gegenpositionen.",
     },
     chatLink: "Unzensierte KI-Modelle im Browser, mit Preis pro Nachricht",
+    modelsGuideLink: "Unzensierte KI-Modelle: wofür jedes einzelne taugt",
     platformsLink:
       "Unzensierte KI-Plattformen im Vergleich, lokale Tools inklusive",
   },

@@ -9,12 +9,12 @@ export const translations: typeof enTranslations = {
     title: "Karya Anda",
     titleShort: "Karya",
     description:
-      "Gambar, video, musik, suara, dan transkrip yang Anda buat di Studio, lewat chat, atau melalui API. Hasil terbaru tampil lebih dulu.",
+      "Gambar, video, musik, efek suara, sulih suara, dan transkrip yang Anda buat di Studio, lewat chat, atau melalui API. Hasil terbaru tampil lebih dulu.",
     fields: {
       kind: {
         label: "Jenis",
         description:
-          "image, video, music, speech, atau transcribe. Kosongkan untuk menampilkan semua jenis.",
+          "image, video, music, sound, speech, atau transcribe. Kosongkan untuk menampilkan semua jenis.",
       },
       cursor: {
         label: "Kursor halaman",
@@ -106,6 +106,7 @@ export const translations: typeof enTranslations = {
       image: "Gambar Anda",
       video: "Video Anda",
       music: "Musik Anda",
+      sound: "Efek suara Anda",
       speech: "Sulih suara Anda",
       transcribe: "Transkrip Anda",
     },
@@ -123,6 +124,9 @@ export const translations: typeof enTranslations = {
       "Semua hasil yang Anda buat akan muncul di sini dan siap diunduh.",
     emptyKindHint: "Hasil pertama akan muncul di sini begitu selesai.",
     runAgain: "Buat ulang",
+    editImage: "Edit gambar ini",
+    upscaleImage: "Perbesar gambar ini",
+    upscaled: "Diperbesar {{title}}",
     download: "Unduh",
     copyPrompt: "Salin prompt",
     copied: "Tersalin",
@@ -149,6 +153,7 @@ export const translations: typeof enTranslations = {
       image: "Gambar",
       video: "Video",
       music: "Musik",
+      sound: "Efek suara",
       speech: "Suara",
       transcribe: "Transkrip",
     },

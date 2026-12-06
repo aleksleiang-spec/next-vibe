@@ -107,7 +107,6 @@ import {
 import { type AnyModelOptionWithVision } from "../all-models";
 import { CommercialUseBadge } from "../commercial-use/widget/commercial-use-label";
 import type { Modality, ModelRole } from "../enum";
-import { ModelUtility } from "../enum";
 import { scopedTranslation } from "../i18n";
 import {
   type AnyModelId,
@@ -116,16 +115,22 @@ import {
   apiProviderDisplayNames,
   deduplicateCheapestPerModel,
   getModelPrice,
+  isLegacyModel,
   isModelProviderAvailable,
   modelMeetsFilterRanges,
   modelProviders,
   type ModelType,
+  PRICE_TIER_CHEAP_MAX_CREDITS,
+  PRICE_TIER_STANDARD_MAX_CREDITS,
 } from "../models";
 import type {
   AnyRoleModelSelection,
   FiltersModelSelection,
 } from "../selection";
 import { ModelCreditDisplay } from "./model-credit-display";
+import { ContentTierHelp, ModelRowContent } from "./model-row";
+
+export { ContentTierHelp } from "./model-row";
 
 /** Combine all role-specific model options into a single flat array. */
 function getAllModelOptions(): AnyModelOption[] {
@@ -419,64 +424,52 @@ export function ModelCard({
         setupRequired && "border-dashed border-muted-foreground/30 bg-muted/20",
       )}
     >
-      <Div
-        className={cn(
-          "w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors",
-          selected ? "bg-primary text-primary-foreground" : "bg-muted",
-        )}
-      >
-        <Icon icon={model.icon} className="h-4 w-4" />
-      </Div>
-
-      <Div className="flex-1 min-w-0">
-        <Div className="flex items-center gap-1.5">
-          <Span
-            className={cn(
-              "text-sm font-medium truncate",
-              selected && "text-primary",
-              nameClassName,
+      <ModelRowContent
+        icon={model.icon}
+        name={model.name}
+        nameSuffix={providerSuffix}
+        nameClassName={nameClassName}
+        selected={selected}
+        badges={
+          <>
+            {isBest && (
+              <Badge
+                variant="default"
+                className="text-[9px] h-4 px-1.5 shrink-0"
+              >
+                {t("selector.bestForFilter")}
+              </Badge>
             )}
-          >
-            {model.name}
-            {providerSuffix ? (
-              <Span className="text-muted-foreground font-normal">{` (${providerSuffix})`}</Span>
-            ) : null}
-          </Span>
-          {isBest && (
-            <Badge variant="default" className="text-[9px] h-4 px-1.5 shrink-0">
-              {t("selector.bestForFilter")}
-            </Badge>
-          )}
-          <CommercialUseBadge info={model.commercialUse} locale={locale} />
-        </Div>
-        <Span className="text-[11px] text-muted-foreground">
-          {modelProviders[model.provider]?.name ?? model.provider}
-        </Span>
-      </Div>
-
-      <Div className="flex items-center gap-1.5 shrink-0">
-        {setupRequired ? (
-          <Badge
-            variant="outline"
-            className="text-[9px] h-4 px-1.5 shrink-0 border-amber-400 text-amber-600"
-          >
-            {t("selector.setupRequired")}
-          </Badge>
-        ) : (
-          <ModelCreditDisplay
-            modelId={model.id}
-            modelOption={model}
-            variant="badge"
-            badgeVariant={selected ? "outline" : "secondary"}
-            className="text-[10px] h-5"
-            moneyClassName="hidden sm:inline"
-            locale={locale}
-          />
-        )}
-        {selected && !setupRequired && (
-          <Check className="h-4 w-4 text-primary" />
-        )}
-      </Div>
+            <CommercialUseBadge info={model.commercialUse} locale={locale} />
+          </>
+        }
+        subtitle={modelProviders[model.provider]?.name ?? model.provider}
+        trailing={
+          <>
+            {setupRequired ? (
+              <Badge
+                variant="outline"
+                className="text-[9px] h-4 px-1.5 shrink-0 border-amber-400 text-amber-600"
+              >
+                {t("selector.setupRequired")}
+              </Badge>
+            ) : (
+              <ModelCreditDisplay
+                modelId={model.id}
+                modelOption={model}
+                variant="badge"
+                badgeVariant={selected ? "outline" : "secondary"}
+                className="text-[10px] h-5"
+                moneyClassName="hidden sm:inline"
+                locale={locale}
+              />
+            )}
+            {selected && !setupRequired && (
+              <Check className="h-4 w-4 text-primary" />
+            )}
+          </>
+        }
+      />
     </Div>
   );
 
@@ -494,38 +487,6 @@ export function ModelCard({
         <P>{setupRequired}</P>
       </TooltipContent>
     </Tooltip>
-  );
-}
-
-export function ContentTierHelp({
-  t,
-  className,
-}: {
-  t: ReturnType<typeof scopedTranslation.scopedT>["t"];
-  className?: string;
-}): JSX.Element {
-  return (
-    <Div
-      className={cn(
-        "flex flex-col gap-1 rounded-md bg-muted/40 px-2.5 py-2",
-        className,
-      )}
-    >
-      {CONTENT_DISPLAY.map((tier) => (
-        <Div key={tier.value} className="flex items-start gap-2 text-[11px]">
-          <Icon
-            icon={tier.icon}
-            className="mt-0.5 h-3 w-3 shrink-0 text-muted-foreground"
-          />
-          <Span className="leading-snug text-muted-foreground">
-            <Span className="font-semibold text-foreground">
-              {t(tier.label)}
-            </Span>
-            {tier.help ? ` - ${t(tier.help)}` : null}
-          </Span>
-        </Div>
-      ))}
-    </Div>
   );
 }
 
@@ -2231,7 +2192,10 @@ export function ModelSelector({
                       ...opt,
                       label: t(opt.label),
                       description: opt.description
-                        ? t(opt.description)
+                        ? t(opt.description, {
+                            cheapMax: PRICE_TIER_CHEAP_MAX_CREDITS,
+                            standardMax: PRICE_TIER_STANDARD_MAX_CREDITS,
+                          })
                         : undefined,
                     }))}
                     minIndex={priceIndices.min}
@@ -2386,14 +2350,12 @@ export function ModelSelector({
                   // name, so a legacy provider alias (e.g. a Claude Code id)
                   // stays a chip on its live sibling's row instead of hiding.
                   const liveNames = new Set(
-                    models
-                      .filter((m) => !m.utilities.includes(ModelUtility.LEGACY))
-                      .map((m) => m.name),
+                    models.filter((m) => !isLegacyModel(m)).map((m) => m.name),
                   );
                   const isHiddenLegacy = (
                     model: AnyModelOptionWithVision,
                   ): boolean =>
-                    model.utilities.includes(ModelUtility.LEGACY) &&
+                    isLegacyModel(model) &&
                     (!isAdmin || !liveNames.has(model.name));
                   const nonLegacyModels = models.filter(
                     (model) => !isHiddenLegacy(model),

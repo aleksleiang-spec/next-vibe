@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Modelli IA senza censura: quale scegliere | {{appName}}",
+    title: "Modelli IA senza censura: a cosa serve ciascuno",
     description:
-      "Modelli IA senza censura su unbottled.ai confrontati per uso: versioni abliterate e UncensoredLM. Punti di forza, limiti reali e prova gratis nel browser.",
+      "{{uncensoredCount}} modelli IA senza censura confrontati per uso: versioni abliterate che non svicolano più e UncensoredLM, con una sua visione del mondo. Provali gratis.",
     category: "Guida ai modelli",
     imageAlt: "Guida di {{appName}} ai modelli senza censura",
     keywords:
@@ -14,12 +14,12 @@ export const translations: typeof enTranslations = {
     backToBlog: "Torna al blog",
     category: "Guida ai modelli",
     readTime: "7 min di lettura",
-    title: "Ogni modello IA senza censura, e cosa sa fare meglio.",
+    title: "Modelli IA senza censura: in cosa eccelle ciascuno",
     subtitle:
       "Ogni modello ha un punto forte. Scopri cosa fa bene, dove ha dei limiti e come scegliere quello giusto.",
   },
   intro: {
-    lead: "Oggi offriamo {{uncensoredCount}} modelli senza censura. Ognuno viene da un laboratorio, ha una base e sa fare cose diverse.",
+    lead: "Quale modello IA senza censura usare? Oggi ne offriamo {{uncensoredCount}} e la risposta dipende dal lavoro. Codice e analisi: un modello di ragionamento come {{reasoningModel}} o {{coderModel}}. Tanto volume a poco prezzo: {{flashModel}}. Politica, opinioni controcorrente e la narrativa più cupa: {{ownModel}}, il modello con una propria visione del mondo.",
     p2: "Ecco chi li offre, in cosa eccellono e dove si fermano. I modelli senza censura sono di due tipi. La maggior parte parte da un modello tradizionale a cui sono stati tolti i rifiuti. Stesso addestramento, stessa visione del mondo. Ora risponde. UncensoredLM appartiene all’altro tipo. È addestrato su libri e documenti banditi dall’Internet mainstream, da cui emergono posizioni politiche controcorrente. Questa differenza conta quando esplori politica, prospettive marginali e narrativa cupa. Per il resto, scegli in base al lavoro da fare.",
   },
   whatItMeans: {
@@ -154,6 +154,32 @@ export const translations: typeof enTranslations = {
     p1: "Parti dal compito. Politica, domande controverse, un punto di vista fuori dal consenso, narrativa cupa o tabù: UncensoredLM, quello con una visione del mondo propria. Campagne troppo lunghe per 32K, o scene che hanno bisogno di immagini: Venice Role Play. Tuttofare economico: Venice Uncensored. Codice o analisi senza rifiuti: Qwen 3.6 Plus Uncensored o il GLM 5.3 Uncensored completo. Grandi volumi, basso costo, multimodale: GLM 5.3 Flash, Gemma 4 o MiMo.",
     p2: "Vuoi proprio un'inclinazione a destra: Gab Arya, per dichiarazione del suo stesso creatore. Parole schiette: FreedomGPT Liberty. Non sei sicuro? Mettine due fianco a fianco e confrontali sul tuo prompt.",
     compareLink: "Confronta {{a}} con {{b}}",
+  },
+  faq: {
+    title: "Modelli IA senza censura: domande frequenti",
+    what: {
+      q: "Che cos'è un modello IA senza censura?",
+      a: "Un modello linguistico che risponde senza rifiuti e senza prediche. Di solito è un modello mainstream a cui è stato tolto il riflesso del rifiuto, con l'abliterazione o un fine-tuning. {{ownModel}} è diverso: addestrato su libri e documenti banditi dall'internet mainstream, con il risultato di un modello con opinioni politiche controcorrente.",
+    },
+    best: {
+      q: "Qual è il miglior modello IA senza censura?",
+      a: "Nessuno vince su tutto. Per codice e analisi, {{reasoningModel}}. Per tanto volume veloce ed economico, {{flashModel}}. Per giochi di ruolo, politica e opinioni fuori dal coro, {{ownModel}}. Passi da un modello all'altro nella stessa chat.",
+    },
+    difference: {
+      q: "Che differenza c'è tra modelli abliterati e modelli senza censura?",
+      a: "I modelli abliterati sono modelli mainstream leggermente modificati perché smettano di svicolare: stesse conoscenze, stessa visione del mondo, nessun rifiuto. «Senza censura» è l'etichetta più ampia e comprende anche modelli addestrati in modo diverso fin dall'inizio, come {{ownModel}}. La spiegazione completa è nel link qui sotto.",
+    },
+    free: {
+      q: "Posso provare gratis i modelli IA senza censura?",
+      a: "Sì. Senza account ricevi {{guestCredits}} crediti gratuiti al mese, {{freeCredits}} con un account gratuito. Ogni modello senza censura ti chiede una sola volta di confermare che hai almeno 18 anni. Poi risponde.",
+    },
+    api: {
+      q: "Posso usare i modelli senza censura via API?",
+      a: "Sì. I modelli di testo funzionano con endpoint compatibili con OpenAI e Anthropic. Le chiavi API arrivano con qualsiasi acquisto, non con il piano gratuito.",
+    },
+    explainerLink:
+      "Abliterato o senza censura: la differenza spiegata per bene",
+    apiLink: "API IA senza censura: compatibile con OpenAI e Anthropic",
   },
   cta: {
     title: "Scegli un modello. Imposta il tuo filtro.",

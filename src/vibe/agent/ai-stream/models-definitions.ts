@@ -6822,6 +6822,7 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
   // Uncensored models added 2026-11-13
   [ChatModelId.DRUMMER_ARTEMIS_31B]: {
     enabled: false, // NanoGPT confirmed model_retired on 2026-12-04.
+    retirement: { reason: "providerRetired", checkedOn: "2026-12-04" },
     // TheDrummer's Gemma 4 31B roleplay/fiction finetune. Probed 2026-11-13:
     // writes explicit adult and grimdark scenes without refusing, native tool
     // calls work. v1.1 kept over the newer v1.2 route (v1.2: 64K context, no
@@ -7042,6 +7043,7 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
   },
   [ChatModelId.SUPERGEMMA_4_26B]: {
     enabled: false, // retired: NanoGPT returns model_retired for "jiunsong/supergemma4-26b-uncensored" (verified 2026-12-01); page and stored picks resolve to the successor
+    retirement: { reason: "providerRetired", checkedOn: "2026-12-01" },
     name: "SuperGemma4 26B Uncensored",
     by: "jiunsong",
     description: "chat.models.descriptions.superGemma426b",

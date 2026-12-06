@@ -145,8 +145,9 @@ export const translations = {
     gguf: "Choosing a GGUF quantization and checking a model card",
     ollama: "Running an uncensored model in Ollama, step by step",
     methods:
-      "Abliterated, fine-tuned or own worldview: how uncensored models differ",
-    hosted: "Every abliterated model we host, with context and price",
+      "Abliterated vs uncensored models: what abliteration changes in an LLM",
+    hosted:
+      "Free abliterated AI chat online: hosted models with context and price",
   },
   faq: {
     title: "FAQ",

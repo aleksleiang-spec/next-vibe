@@ -51,7 +51,7 @@ export const translations = {
       readTime: "9 min read",
     },
     sillyTavernAlternatives: {
-      title: "SillyTavern alternatives without the setup",
+      title: "SillyTavern alternatives: online, no install",
       category: "Comparison",
       excerpt:
         "From open-source frontends with the same cards to hosted chat that works on iPhone. What each SillyTavern alternative needs, costs and allows.",
@@ -220,7 +220,7 @@ export const translations = {
       readTime: "8 min read",
     },
     veniceAlternatives: {
-      title: "Venice AI alternatives. Private, uncensored, checked.",
+      title: "Venice AI alternatives: private, uncensored, compared",
       category: "Comparison",
       excerpt:
         "NanoGPT, uncensored.ai, FreedomGPT, Gab AI, OpenRouter, LM Studio and us, compared on their own pricing, privacy and filter pages. Where Venice still wins.",

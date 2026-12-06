@@ -221,6 +221,10 @@ export function TanstackPage({
 
   const faq = [
     { question: t("faq.meaning.q"), answer: t("faq.meaning.a") },
+    {
+      question: t("faq.access.q"),
+      answer: t("faq.access.a", { credits: guestCredits, freeCredits }),
+    },
     { question: t("faq.spelling.q"), answer: t("faq.spelling.a") },
     ...(cheapest !== undefined
       ? [
@@ -241,10 +245,6 @@ export function TanstackPage({
           },
         ]
       : []),
-    {
-      question: t("faq.access.q"),
-      answer: t("faq.access.a", { credits: guestCredits }),
-    },
     { question: t("faq.refusals.q"), answer: t("faq.refusals.a") },
     { question: t("faq.gpu.q"), answer: t("faq.gpu.a") },
     { question: t("faq.quality.q"), answer: t("faq.quality.a") },

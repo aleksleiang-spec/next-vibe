@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 
-import { streamText, tool } from "ai";
+import { getErrorMessage } from "@ai-sdk/provider";
+import { stepCountIs, streamText, tool } from "ai";
 import { expect, it, type Mock, mock, spyOn } from "bun:test";
 import { defaultLocale } from "next-vibe/core/i18n/core/config";
 import { ErrorResponseTypes } from "next-vibe/core/route/response.schema";
@@ -8,6 +9,7 @@ import { createEndpointLogger } from "next-vibe/logger/server";
 import { z } from "zod";
 
 import { ChatModelId } from "../../models";
+import { toolValidationReceipt } from "../../repository/core/tool-validation-delivery";
 import { TurnTiming } from "../../repository/core/turn-timing";
 import { createOpenUncensored } from "../openuncensored";
 import { waitForProviderStream } from "./stream-transport";
@@ -616,5 +618,69 @@ it.each(["close", "reset", "upstream error"])(
     expect(sawError).toBe(true);
     expect(execute).not.toHaveBeenCalled();
     expect(fetcher).toHaveBeenCalledTimes(1);
+  },
+);
+
+it.each(["structured", "sdk", "stopped", "upstream failure"])(
+  "requires a successful follow-up with the exact validation tool result (%s)",
+  async (scenario) => {
+    const message = "Tool needs a body.";
+    const validationError = {
+      success: false,
+      message,
+      errorType: ErrorResponseTypes.VALIDATION_ERROR,
+    };
+    const first = new TextDecoder().decode(toolArgs(scenario === "sdk" ? "{}" : '{"body":"fixture"}')) +
+      'data: {"choices":[{"index":0,"delta":{},"finish_reason":"tool_calls"}]}\n\ndata: [DONE]\n\n';
+    const followup =
+      'data: {"choices":[{"index":0,"delta":{"content":"I will supply a body."},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n';
+    let attempts = 0;
+    const fetcher = fixtureFetch(async () => {
+      if (attempts++ === 0) {
+        return new Response(first, { headers: sseHeaders });
+      }
+      return scenario === "upstream failure"
+        ? new Response("Unavailable", { status: 503 })
+        : new Response(followup, { headers: sseHeaders });
+    });
+    const timing = new TurnTiming(performance.now());
+    const report = mock<(delivered: boolean) => void>(() => undefined);
+    const wrongCall = mock<(delivered: boolean) => void>(() => undefined);
+    const wrongResult = mock<(delivered: boolean) => void>(() => undefined);
+    const execute = mock(async () => validationError);
+    const model = ChatModelId.GLM_5_3_FLASH_UNCENSORED;
+    const result = streamText({
+      model: createOpenUncensored(logger, waitForProviderStream(fetcher, timing)).chat(model),
+      prompt: "fixture",
+      tools: { write: tool({ inputSchema: z.object({ body: z.string() }), execute }) },
+      maxRetries: 0,
+      stopWhen: stepCountIs(scenario === "stopped" ? 1 : 2),
+      onStepStart: ({ stepNumber }) => timing.startStep(stepNumber),
+      onStepEnd: (step) => {
+        timing.sdkStepEnded(step.stepNumber, 10, 10, {}, {
+          toolCalls: step.toolCalls,
+          content: step.content,
+          providerCompletion: { finishReason: step.finishReason, hasText: Boolean(step.text) },
+        });
+      },
+      onError: () => undefined,
+    });
+    await result.consumeStream();
+    const [firstStep] = await result.steps;
+    const call = firstStep?.toolCalls[0];
+    expect(call?.toolCallId).toBe("call-fixture");
+    const kind = scenario === "sdk" ? "sdk" : "result";
+    const correction = scenario === "sdk" ? getErrorMessage(call?.error) : message;
+    timing.reportToolValidation(toolValidationReceipt("call-fixture", kind, correction), report);
+    timing.reportToolValidation(toolValidationReceipt("another-call", kind, correction), wrongCall);
+    timing.reportToolValidation(toolValidationReceipt("call-fixture", kind, "Different error"), wrongResult);
+    expect(report).not.toHaveBeenCalled();
+    timing.log({ ...logger, info: mock(() => undefined) }, model, "openuncensored", undefined);
+    expect(attempts).toBe(scenario === "stopped" ? 1 : 2);
+    expect(execute).toHaveBeenCalledTimes(scenario === "sdk" ? 0 : 1);
+    expect(report).toHaveBeenCalledTimes(1);
+    expect(report).toHaveBeenCalledWith(scenario === "structured" || scenario === "sdk");
+    expect(wrongCall).toHaveBeenCalledWith(false);
+    expect(wrongResult).toHaveBeenCalledWith(false);
   },
 );

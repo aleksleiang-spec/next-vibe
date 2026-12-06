@@ -44,8 +44,6 @@ interface StructuredPorts {
   onThread?(threadId: string): void;
   /** Receives Claude Code turns as typed native events. Needs `--output-format stream-json`. */
   onEvent?: NativeEventSink;
-  /** Wall-clock limit of the turn; null runs until the process ends. Default 30 minutes. */
-  timeoutMs?: number | null;
   /** Written to the CLI's stdin, then closed (prompts too long for argv). */
   stdin?: string;
 }
@@ -61,7 +59,6 @@ export class StructuredRun {
   private readonly finished = Promise.withResolvers<RunResult>();
   private ended = false;
   private killTimer?: ReturnType<typeof setTimeout>;
-  private timeout?: ReturnType<typeof setTimeout>;
   private onExit = (): void => this.signal("SIGKILL");
   private mapper?: ClaudeNativeMapper;
 
@@ -106,16 +103,6 @@ export class StructuredRun {
       child.stdin.end(this.ports.stdin);
     }
     process.once("exit", this.onExit);
-    const timeoutMs =
-      this.ports.timeoutMs === undefined
-        ? 30 * 60 * 1000
-        : this.ports.timeoutMs;
-    if (timeoutMs !== null) {
-      this.timeout = setTimeout(() => {
-        this.failure ??= "Agent process timed out.";
-        this.stop();
-      }, timeoutMs);
-    }
 
     const stdout = child.stdout;
     if (!stdout) {
@@ -275,7 +262,6 @@ export class StructuredRun {
       return;
     }
     this.ended = true;
-    clearTimeout(this.timeout);
     clearTimeout(this.killTimer);
     process.removeListener("exit", this.onExit);
     const status = this.interrupted

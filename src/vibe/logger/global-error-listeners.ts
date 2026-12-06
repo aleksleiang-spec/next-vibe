@@ -784,6 +784,61 @@ export function isForeignCrossOriginScriptResource(details: {
   );
 }
 
+/**
+ * Mobile browsers (e.g. Android Chrome) can abort a slow same-origin image
+ * body mid-transfer when the tab goes hidden, firing `<img>` error after HTTP
+ * 200 from our edge even though the asset and page are healthy (prod
+ * `q-kQTvQms1zSwVHO`). Defer rechecking until the tab returns visible so
+ * components like `ImageLogo` can retry cleanly; keep visible failures,
+ * non-200 HTTP errors, and unrecovered visible retries at warning level.
+ */
+export function isHiddenAbortedEdgeImage(details: {
+  tag: string;
+  visibilityAtFailure: DocumentVisibilityState | null;
+  resourceOrigin: string | null;
+  responseSource: string | null;
+  responseStatus: number | null;
+  responseMediaType: string | null;
+  nearbyAssetEdgeTransfers?: number | null;
+  nearbyAssetHttpErrors?: number | null;
+}): boolean {
+  return (
+    details.tag === "img" &&
+    details.visibilityAtFailure === "hidden" &&
+    details.resourceOrigin === "same-origin" &&
+    details.responseSource === "edge" &&
+    details.responseStatus === 200 &&
+    details.responseMediaType === "image" &&
+    (details.nearbyAssetEdgeTransfers ?? 0) > 0 &&
+    details.nearbyAssetHttpErrors === 0
+  );
+}
+
+/**
+ * A same-origin image that received HTTP 200 from our edge, truncated mid-body
+ * on a transient HTTP/2 drop (prod `q-kQTvQms1zSwVHO`), and then demonstrably
+ * recovered via a retry (`recoveredLater === true`) is an expected transient
+ * transport recovery rather than a persistent broken asset. Unrecovered images,
+ * non-200 HTTP errors, and cross-origin failures stay at warning level.
+ */
+export function isRecoveredSameOriginEdgeImage(details: {
+  tag: string;
+  resourceOrigin: string | null;
+  responseSource: string | null;
+  responseStatus: number | null;
+  responseMediaType: string | null;
+  resourceFailureKind: string | null;
+}): boolean {
+  return (
+    details.tag === "img" &&
+    details.resourceOrigin === "same-origin" &&
+    details.responseSource === "edge" &&
+    details.responseStatus === 200 &&
+    details.responseMediaType === "image" &&
+    details.resourceFailureKind === "body-received"
+  );
+}
+
 function handleWindowError(logger: EndpointLogger, event: Event): void {
   // Resource load failure (script/img/link/media): fires on the element,
   // reaches window only in the capture phase, and is not an ErrorEvent.
@@ -821,6 +876,7 @@ function handleWindowError(logger: EndpointLogger, event: Event): void {
       const script = target instanceof HTMLScriptElement ? target : null;
       const scriptOrLink = script !== null || target instanceof HTMLLinkElement;
       const resourceFailedAt = Date.now();
+      const visibilityAtFailure = getVisibilityState();
       const resourceContext = scriptOrLink
         ? {
             ...(script
@@ -831,14 +887,16 @@ function handleWindowError(logger: EndpointLogger, event: Event): void {
                 }
               : {}),
             documentReadyStateAtFailure: getReadyState(),
-            visibilityAtFailure: getVisibilityState(),
+            visibilityAtFailure,
             nearbyHttpFailureAtFailure:
               nearbyBrowserTransportFailure("http", resourceFailedAt) ?? null,
             nearbyWebSocketFailureAtFailure:
               nearbyBrowserTransportFailure("websocket", resourceFailedAt) ??
               null,
           }
-        : undefined;
+        : image
+          ? { visibilityAtFailure }
+          : undefined;
       const media =
         track || target instanceof HTMLSourceElement
           ? target.parentElement
@@ -981,8 +1039,30 @@ function handleWindowError(logger: EndpointLogger, event: Event): void {
         });
         return;
       }
+      const hiddenAbortedEdgeImage = isHiddenAbortedEdgeImage({
+        tag,
+        visibilityAtFailure,
+        resourceOrigin: details.resourceOrigin,
+        responseSource: details.responseSource,
+        responseStatus: details.responseStatus,
+        responseMediaType: details.responseMediaType,
+        nearbyAssetEdgeTransfers: details.nearbyAssetEdgeTransfers,
+        nearbyAssetHttpErrors: details.nearbyAssetHttpErrors,
+      });
+      let reported = false;
+      let timer: ReturnType<typeof setTimeout> | null = null;
+      let removeVisibilityRecheck: (() => void) | null = null;
       const reportRecheck = (completed: boolean): void => {
-        clearTimeout(timer);
+        if (reported) {
+          return;
+        }
+        reported = true;
+        if (timer !== null) {
+          clearTimeout(timer);
+          timer = null;
+        }
+        removeVisibilityRecheck?.();
+        removeVisibilityRecheck = null;
         removePageHide();
         if (
           script &&
@@ -1022,10 +1102,6 @@ function handleWindowError(logger: EndpointLogger, event: Event): void {
           logger.info(OperationalOutcome.CRAWLER_IMAGE_SKIPPED);
           return;
         }
-        const log =
-          !completed && isPagehideCancelledResource(details)
-            ? logger.info.bind(logger)
-            : logger.warn.bind(logger);
         // Timing can be published after the element event. Exclude an old
         // load of this URL and any retry started after the failure.
         const failedTransferAtRecheck =
@@ -1033,6 +1109,27 @@ function handleWindowError(logger: EndpointLogger, event: Event): void {
             ? resourceTiming(src, undefined, failedAt)
             : null;
         const scriptEvidence = scriptLifecycleMetadata();
+        const recoveredLater = completed
+          ? applicationBundle && script
+            ? scriptEvidence.browserTransportDetail?.scriptLoadLifecycle
+                .elementLoad?.element === "failed-element"
+            : resourceRecovered(target, src, failedAt)
+          : false;
+        const log =
+          (!completed && isPagehideCancelledResource(details)) ||
+          (hiddenAbortedEdgeImage && (!completed || recoveredLater)) ||
+          (completed &&
+            recoveredLater &&
+            isRecoveredSameOriginEdgeImage({
+              tag,
+              resourceOrigin: details.resourceOrigin,
+              responseSource: details.responseSource,
+              responseStatus: details.responseStatus,
+              responseMediaType: details.responseMediaType,
+              resourceFailureKind: details.resourceFailureKind,
+            }))
+            ? logger.info.bind(logger)
+            : logger.warn.bind(logger);
         log(`Resource failed to load: <${tag}>`, {
           ...details,
           ...scriptEvidence,
@@ -1066,17 +1163,29 @@ function handleWindowError(logger: EndpointLogger, event: Event): void {
           },
           ...(completed
             ? {
-                recoveredLater:
-                  applicationBundle && script
-                    ? scriptEvidence.browserTransportDetail?.scriptLoadLifecycle
-                        .elementLoad?.element === "failed-element"
-                    : resourceRecovered(target, src, failedAt),
+                recoveredLater,
                 recheckAfterMs: RESOURCE_RECHECK_MS,
               }
             : { recheckInterruptedBy: "pagehide" }),
         });
       };
-      const timer = setTimeout(() => reportRecheck(true), RESOURCE_RECHECK_MS);
+      if (hiddenAbortedEdgeImage) {
+        removeVisibilityRecheck = addDocumentListener(
+          "visibilitychange",
+          () => {
+            if (getVisibilityState() === "visible" && timer === null) {
+              removeVisibilityRecheck?.();
+              removeVisibilityRecheck = null;
+              timer = setTimeout(
+                () => reportRecheck(true),
+                RESOURCE_RECHECK_MS,
+              );
+            }
+          },
+        );
+      } else {
+        timer = setTimeout(() => reportRecheck(true), RESOURCE_RECHECK_MS);
+      }
       const removePageHide = addWindowListener("pagehide", () =>
         reportRecheck(false),
       );

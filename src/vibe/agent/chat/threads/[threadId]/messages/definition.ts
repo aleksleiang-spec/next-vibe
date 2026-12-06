@@ -139,6 +139,8 @@ const { GET } = createEndpoint({
         // Clear pending state — stream has confirmed its first message, stop button
         // visibility is now driven by streamingState WS events instead.
         useAIStreamStore.getState().setPending(threadId, false);
+        const { useChatStore } = await import("../../../hooks/store");
+        useChatStore.getState().clearThreadPendingCreate(threadId);
 
         if (arrived.role === ChatMessageRole.USER) {
           const { useChatInputStore } =
@@ -523,6 +525,11 @@ const { GET } = createEndpoint({
           state === ThreadStreamingState.STREAMING ||
           state === ThreadStreamingState.IDLE
         ) {
+          const threadId = ctx.urlPathParams["threadId"] ?? "";
+          if (threadId) {
+            const { useChatStore } = await import("../../../hooks/store");
+            useChatStore.getState().clearThreadPendingCreate(threadId);
+          }
           const { useChatInputStore } =
             await import("../../../../ai-stream/stream/hooks/input-store");
           useChatInputStore.getState().setIsSubmitting(false);

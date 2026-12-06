@@ -278,6 +278,7 @@ export const translations: typeof enTranslations = {
     },
     roleplayLink: "अनसेंसर्ड AI रोलप्ले",
     kindsLink: "अनसेंसर्ड AI मॉडल में क्या फ़र्क है",
+    sillyTavernLink: "SillyTavern के ऑनलाइन विकल्प, बिना इंस्टॉल",
   },
   partners: {
     body: "रोलप्ले कम्युनिटी चलाते हैं? {{appName}} पार्टनर प्रोग्राम आपके रेफ़र किए हर पेमेंट का {{referralPercent}}% देता है।",

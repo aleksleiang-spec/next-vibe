@@ -118,7 +118,7 @@ export const translations: typeof enTranslations = {
     topup:
       "Brauchst du mehr? Abonnenten laden mit Credit-Paketen ab {{packPrice}} nach. Paket-Credits verfallen nie.",
     facts: {
-      credit: "1 Credit = 1 US-Cent",
+      credit: "1 Credit = {{creditValue}}",
       rate: "Kein festes Ratenlimit (Abrechnung pro Anfrage)",
       keys: "Bis zu {{maxKeys}} Schlüssel pro Konto",
       preflight: "Zu wenig Credits: 402, bevor etwas läuft",

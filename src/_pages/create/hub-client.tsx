@@ -113,7 +113,8 @@ export function StudioHub(data: StudioHubData): JSX.Element {
               key={summary.kind}
               summary={summary}
               locale={locale}
-              wide={index < 2}
+              // Two wide cards on top only when the rest fill rows of three.
+              wide={data.summaries.length % 3 === 2 && index < 2}
             />
           ))}
         </Div>

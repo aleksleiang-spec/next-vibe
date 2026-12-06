@@ -21,6 +21,8 @@ import type sttDefinitions from "next-vibe/agent/speech-to-text/definition";
 import { SttModelId } from "next-vibe/agent/speech-to-text/models";
 import ttsDefinitions from "next-vibe/agent/text-to-speech/definition";
 import { TtsModelId } from "next-vibe/agent/text-to-speech/models";
+import { calculateVoiceCloneCredits } from "next-vibe/agent/text-to-speech/voices/clone-models";
+import { ClonedVoicePicker } from "next-vibe/agent/text-to-speech/voices/widget";
 import { Div } from "next-vibe/ui/components/div";
 import { Input } from "next-vibe/ui/components/input";
 import { Label } from "next-vibe/ui/components/label";
@@ -159,22 +161,31 @@ export function StudioSpeech({
   const model = models.find((m) => m.id === id);
   const text = useWatch({ control: form?.control, name: "text" }) ?? "";
   const language = useWatch({ control: form?.control, name: "language" });
+  const customVoiceId = useWatch({
+    control: form?.control,
+    name: "customVoiceId",
+  });
   return (
     <StudioForm
       kind="speech"
       models={models}
       model={model}
       cost={
-        model?.providerApi && text.trim()
-          ? calculateTtsCreditCost(
-              {
-                apiProvider: model.providerApi,
-                creditCostPerCharacter: model.providerRate,
-              },
-              text.length,
-            )
-          : undefined
+        !text.trim()
+          ? undefined
+          : customVoiceId
+            ? calculateVoiceCloneCredits(text.length)
+            : model?.providerApi
+              ? calculateTtsCreditCost(
+                  {
+                    apiProvider: model.providerApi,
+                    creditCostPerCharacter: model.providerRate,
+                  },
+                  text.length,
+                )
+              : undefined
       }
+      rate={customVoiceId ? calculateVoiceCloneCredits(1000) : undefined}
       ready={!!text.trim()}
       onModel={(value) => {
         const next = Object.values(TtsModelId).find((v) => v === value);
@@ -195,6 +206,10 @@ export function StudioSpeech({
         kind="tts"
         language={language}
         onChange={(value) => form?.setValue("language", value, dirty)}
+      />
+      <ClonedVoicePicker
+        value={customVoiceId}
+        onChange={(value) => form?.setValue("customVoiceId", value, dirty)}
       />
       <TextareaFieldWidget
         fieldName="text"

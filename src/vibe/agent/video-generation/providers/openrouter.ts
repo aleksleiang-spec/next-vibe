@@ -537,13 +537,22 @@ export async function generateVideoWithOpenRouter(params: {
             "x-request-id",
             "cf-ray",
           ]) ?? null;
+        // The provider's moderation refused the prompt or the rendered video:
+        // no output, no cost. Veo names its Responsible AI policy; xAI Grok
+        // Imagine answers "Generated video rejected by content moderation."
+        // (prod 2026-12-06, XOeafx2Yh_e4hg56, 22 jobs, costReported false).
+        const moderationRefusal =
+          reason !== undefined &&
+          ((providerModel.startsWith("google/veo-") &&
+            /\bresponsible ai\b/i.test(reason) &&
+            /\bviolat(?:e[ds]?|ion|ing)\b/i.test(reason)) ||
+            /\b(?:rejected|blocked) by (?:the )?content moderation\b/i.test(
+              reason,
+            ));
         if (
           statusData.status === "failed" &&
           statusRes.ok &&
-          providerModel.startsWith("google/veo-") &&
-          reason &&
-          /\bresponsible ai\b/i.test(reason) &&
-          /\bviolat(?:e[ds]?|ion|ing)\b/i.test(reason) &&
+          moderationRefusal &&
           !statusData.unsigned_urls?.length &&
           (statusData.usage?.cost ?? 0) === 0
         ) {

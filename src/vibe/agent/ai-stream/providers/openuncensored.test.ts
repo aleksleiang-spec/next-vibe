@@ -25,8 +25,10 @@ import {
 import { isJsonRecord } from "./openrouter/routing";
 import {
   createOpenUncensored,
+  OU_KEYCHECK_THROTTLE_ATTEMPTS,
   takeOpenUncensoredCharge,
 } from "./openuncensored";
+import { clearRouteStalls, isRouteStalled } from "./route-stall-breaker";
 import { takeToolCallWireEvidence } from "./shared/tool-call-delta-buffer";
 import { readOpenUncensoredCostUsd } from "./shared/upstream-cost";
 
@@ -110,6 +112,174 @@ describe("readOpenUncensoredCostUsd", () => {
 });
 
 describe("OpenUncensored chat model", () => {
+  it("holds the route for new turns when the key-check throttle exhausts every retry", async () => {
+    clearRouteStalls();
+    const seen: SeenRequest[] = [];
+    const throttleLogger = createEndpointLogger(false, defaultLocale);
+    spyOn(throttleLogger, "error").mockImplementation(() => {
+      // The per-attempt 429 stays logged; keep the fixture quiet.
+    });
+    const throttled = (): Response =>
+      Response.json(
+        {
+          error: {
+            message:
+              "Too many requests with unrecognised API keys right now. Retry shortly.",
+            type: "rate_limit_error",
+            param: null,
+            code: "rate_limit_exceeded",
+          },
+        },
+        { status: 429, headers: { "retry-after-ms": "1" } },
+      );
+    const route = {
+      apiProvider: ApiProvider.OPENUNCENSORED,
+      providerModel: "keycheck-fixture",
+    };
+    try {
+      const provider = createOpenUncensored(
+        throttleLogger,
+        fakeFetch(seen, throttled),
+      );
+      await expect(
+        generateText({
+          model: provider.chat("keycheck-fixture"),
+          prompt: "fixture",
+        }),
+      ).rejects.toThrow();
+      expect(seen).toHaveLength(OU_KEYCHECK_THROTTLE_ATTEMPTS);
+      expect(isRouteStalled(route)).toBe(true);
+    } finally {
+      clearRouteStalls();
+    }
+  });
+
+  it("holds the route for new turns when the front proxy answers every retry with an empty 503", async () => {
+    clearRouteStalls();
+    const seen: SeenRequest[] = [];
+    const proxyLogger = createEndpointLogger(false, defaultLocale);
+    spyOn(proxyLogger, "error").mockImplementation(() => {
+      // The per-attempt 503 stays logged; keep the fixture quiet.
+    });
+    const route = {
+      apiProvider: ApiProvider.OPENUNCENSORED,
+      providerModel: "front-proxy-fixture",
+    };
+    try {
+      const provider = createOpenUncensored(
+        proxyLogger,
+        fakeFetch(
+          seen,
+          () =>
+            new Response(null, {
+              status: 503,
+              statusText: "Service Unavailable",
+              headers: { via: "1.1 fixture", "retry-after-ms": "1" },
+            }),
+        ),
+      );
+      await expect(
+        generateText({
+          model: provider.chat("front-proxy-fixture"),
+          prompt: "fixture",
+        }),
+      ).rejects.toThrow();
+      expect(seen).toHaveLength(OU_KEYCHECK_THROTTLE_ATTEMPTS);
+      expect(isRouteStalled(route)).toBe(true);
+    } finally {
+      clearRouteStalls();
+    }
+  });
+
+  it("does not hold the route for a 503 that carries an upstream error body", async () => {
+    clearRouteStalls();
+    const seen: SeenRequest[] = [];
+    const proxyLogger = createEndpointLogger(false, defaultLocale);
+    spyOn(proxyLogger, "error").mockImplementation(() => {
+      // Fixture 503 log.
+    });
+    try {
+      const provider = createOpenUncensored(
+        proxyLogger,
+        fakeFetch(seen, () =>
+          Response.json(
+            { error: { message: "Model host overloaded", code: "overloaded" } },
+            { status: 503, headers: { "retry-after-ms": "1" } },
+          ),
+        ),
+      );
+      await expect(
+        generateText({
+          model: provider.chat("host-busy-fixture"),
+          prompt: "fixture",
+        }),
+      ).rejects.toThrow();
+      expect(seen).toHaveLength(OU_KEYCHECK_THROTTLE_ATTEMPTS);
+      expect(
+        isRouteStalled({
+          apiProvider: ApiProvider.OPENUNCENSORED,
+          providerModel: "host-busy-fixture",
+        }),
+      ).toBe(false);
+    } finally {
+      clearRouteStalls();
+    }
+  });
+
+  it("does not hold the route when a key-check throttle recovers on retry", async () => {
+    clearRouteStalls();
+    const seen: SeenRequest[] = [];
+    const throttleLogger = createEndpointLogger(false, defaultLocale);
+    spyOn(throttleLogger, "error").mockImplementation(() => {
+      // Fixture 429 log.
+    });
+    try {
+      const provider = createOpenUncensored(
+        throttleLogger,
+        fakeFetch(seen, () =>
+          seen.length === 1
+            ? Response.json(
+                {
+                  error: {
+                    message:
+                      "Too many requests with unrecognised API keys right now.",
+                    code: "rate_limit_exceeded",
+                  },
+                },
+                { status: 429, headers: { "retry-after-ms": "1" } },
+              )
+            : Response.json({
+                id: "fixture",
+                object: "chat.completion",
+                created: 0,
+                model: "keycheck-recovered",
+                choices: [
+                  {
+                    index: 0,
+                    message: { role: "assistant", content: "ok" },
+                    finish_reason: "stop",
+                  },
+                ],
+                usage: USAGE,
+              }),
+        ),
+      );
+      await generateText({
+        model: provider.chat("keycheck-recovered"),
+        prompt: "fixture",
+      });
+      expect(seen).toHaveLength(2);
+      expect(
+        isRouteStalled({
+          apiProvider: ApiProvider.OPENUNCENSORED,
+          providerModel: "keycheck-recovered",
+        }),
+      ).toBe(false);
+    } finally {
+      clearRouteStalls();
+    }
+  });
+
   it("records the rejected request in wire bytes and preserves HTTP 413", async () => {
     const seen: SeenRequest[] = [];
     const failureLogger = createEndpointLogger(false, defaultLocale);

@@ -205,32 +205,6 @@ export const translations: typeof enTranslations = {
       noSearchResults: '"{{query}}" के लिए कोई मॉडल नहीं मिला',
       searchExtrasGroup: "मौजूदा फ़िल्टर से बाहर",
     },
-    tiers: {
-      intelligence: {
-        quick: "तेज़",
-        smart: "स्मार्ट",
-        brilliant: "बेहतरीन",
-        quickDesc: "तेज़ और किफ़ायती",
-        smartDesc: "संतुलित क्वालिटी",
-        brilliantDesc: "गहरी सोच",
-      },
-      price: {
-        cheap: "बजट",
-        standard: "स्टैंडर्ड",
-        premium: "प्रीमियम",
-        cheapDesc: "प्रति मैसेज 0-3 क्रेडिट",
-        standardDesc: "प्रति मैसेज 3-9 क्रेडिट",
-        premiumDesc: "प्रति मैसेज 9+ क्रेडिट",
-      },
-      content: {
-        mainstream: "मेनस्ट्रीम",
-        open: "ओपन",
-        uncensored: "अनसेंसर्ड",
-        mainstreamDesc: "स्टैंडर्ड सेफ़्टी",
-        openDesc: "कम पाबंदियाँ",
-        uncensoredDesc: "कोई पाबंदी नहीं",
-      },
-    },
     sort: { intelligence: "इंटेलिजेंस", price: "कीमत", content: "कंटेंट" },
     ranges: {
       intelligenceRange: {

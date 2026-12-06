@@ -1,18 +1,18 @@
 import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
-  title: "Modelos abliterados online: pruébalos en tu navegador",
-  metaTitle: "Modelos abliterados online: pruébalos gratis | {{appName}}",
+  title: "Chat de IA abliterada gratis online, en tu navegador",
+  metaTitle: "Chat de IA abliterada gratis online | {{appName}}",
   description:
-    "Modelos abliterados online en tu navegador, sin GPU y sin registro. Compara contexto, precio por turno y UncensoredLM, y empieza con créditos gratis.",
+    "Chat de IA abliterada gratis y online: habla con modelos abliterados en tu navegador, sin GPU ni registro. Compara precios y empieza con créditos gratis.",
   keywords:
-    "modelos abliterados online, IA abliterada, LLM sin censura, ablación de rechazos, IA de código abierto sin censura",
+    "chat IA abliterada gratis, IA abliterada online gratis, abliterados IA, abliterated AI chat, modelos abliterados online, IA abliterada, LLM sin censura, ablación de rechazos, IA de código abierto sin censura",
   intro:
-    "Usa {{count}} modelos abliterados online desde tu navegador en {{appName}}. Sin GPU, sin registro. Los invitados reciben {{guestCredits}} créditos gratis al mes y los planes de pago empiezan en {{subPrice}} al mes. Dos formas de IA sin censura: modelos convencionales a los que se les quitaron los rechazos, y UncensoredLM, entrenado con libros y documentos prohibidos en el internet convencional.",
+    "Chatea gratis online con {{count}} modelos de IA abliterados desde tu navegador en {{appName}}: sin GPU, sin registro. Los invitados reciben {{guestCredits}} créditos gratis al mes y los planes de pago empiezan en {{subPrice}} al mes. Dos formas de IA sin censura: modelos convencionales a los que se les quitaron los rechazos, y UncensoredLM, entrenado con libros y documentos prohibidos en el internet convencional.",
   introFallback:
-    "Usa modelos abliterados online desde tu navegador en {{appName}}. Sin GPU, sin registro. Los invitados reciben {{guestCredits}} créditos gratis al mes y los planes de pago empiezan en {{subPrice}} al mes. Dos formas de IA sin censura: modelos convencionales a los que se les quitaron los rechazos, y UncensoredLM, entrenado con libros y documentos prohibidos en el internet convencional.",
+    "Chatea gratis online con modelos de IA abliterados desde tu navegador en {{appName}}: sin GPU, sin registro. Los invitados reciben {{guestCredits}} créditos gratis al mes y los planes de pago empiezan en {{subPrice}} al mes. Dos formas de IA sin censura: modelos convencionales a los que se les quitaron los rechazos, y UncensoredLM, entrenado con libros y documentos prohibidos en el internet convencional.",
   compareTableCta: "Comparar modelos y precios",
-  models: "Modelos abliterados disponibles, comparados",
+  models: "Modelos de IA abliterados para chatear online, comparados",
   estimate:
     "Cada fila sale de nuestro catálogo de modelos actualizado, del más barato al más caro, con UncensoredLM al final para comparar. Las estimaciones usan {{input}} tokens de entrada y {{output}} de salida en la ruta más barata.",
   empty: "Por ahora no hay modelos de chat abliterados disponibles aquí.",
@@ -71,8 +71,8 @@ export const translations: typeof enTranslations = {
       a: "Un modelo abliterado conserva su entrenamiento y su visión del mundo: solo deja de esquivar preguntas. {{model}}, de uncensored.ai, está entrenado con libros y documentos prohibidos en el internet convencional. El resultado es un modelo con opiniones políticas contrarias.",
     },
     access: {
-      q: "¿Puedo probar modelos abliterados online sin cuenta?",
-      a: "Sí. Como invitado puedes usar hasta {{credits}} créditos gratis al mes, sin registrarte. Antes de usar un modelo sin censura, confirma una sola vez que tienes al menos 18 años y que aceptas respuestas sin censura.",
+      q: "¿Hay algún chat de IA abliterada gratis?",
+      a: "Sí, este. Como invitado chateas gratis online con modelos abliterados, con hasta {{credits}} créditos al mes y sin registrarte. Con una cuenta gratuita son {{freeCredits}}. Antes de tu primer modelo sin censura, confirma una sola vez que tienes al menos 18 años y que aceptas respuestas sin censura.",
     },
     refusals: {
       q: "¿Un modelo abliterado puede seguir negándose?",

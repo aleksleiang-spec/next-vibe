@@ -180,6 +180,22 @@ describe("model tool arguments", () => {
     ).toEqual([]);
   });
 
+  it("accepts a model-chosen video duration instead of rejecting the call", async () => {
+    const signed: JwtPrivatePayloadType = {
+      isPublic: false,
+      id: crypto.randomUUID(),
+      leadId: crypto.randomUUID(),
+      roles: [UserPermissionRole.CUSTOMER],
+    };
+    expect(
+      await modelTargetIssues(
+        "generate_video",
+        { prompt: "A goldfinch takes off from a garden fence.", duration: 5 },
+        signed,
+      ),
+    ).toEqual([]);
+  });
+
   it("shows which fields belong in a nullable array of tool controls", () => {
     const schema = z.object({
       availableTools: z
@@ -341,7 +357,7 @@ describe("model tool arguments", () => {
       '{"toolName":"generate_video","input":{"prompt":"A goldfinch takes off from a garden fence."}}',
     );
     expect(accountTools.systemPrompt).toContain(
-      "Omit duration, aspectRatio and resolution.",
+      "it snaps to the nearest length the model supports. Omit aspectRatio and resolution.",
     );
     expect(accountTools.systemPrompt).toContain("endLoop (stop the turn");
     expect(accountTools.systemPrompt).not.toContain("detach (");

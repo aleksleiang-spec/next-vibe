@@ -1,0 +1,13 @@
+{
+  "url": "https://api.venice.ai/api/v1/audio/retrieve",
+  "method": "POST",
+  "headers": {
+    "Authorization": "[redacted]",
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "model": "elevenlabs-sound-effects-v2",
+    "queue_id": "01a24d47-b10b-7111-ac13-5e8c6d429af8",
+    "delete_media_on_completion": true
+  }
+}

@@ -5,7 +5,8 @@ export const translations: typeof enTranslations = {
   post: {
     title: "Kunjungan prospek ke situs",
     titleShort: "Kunjungan situs",
-    description: "Berapa kali prospek mengunjungi situs di setiap interval",
+    description:
+      "Pengunjung manusia unik per interval, dari log kunjungan di server. Angkanya sama dengan pengunjung di laporan akuisisi.",
     fields: {
       resolution: { label: "Resolusi", description: "Interval perhitungan" },
       range: { label: "Rentang", description: "Rentang waktu kueri" },

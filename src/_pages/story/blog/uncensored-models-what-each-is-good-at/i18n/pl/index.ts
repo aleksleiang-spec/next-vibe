@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Modele AI bez cenzury: który wybrać do czego? | {{appName}}",
+    title: "Modele AI bez cenzury: do czego nadaje się każdy",
     description:
-      "Modele AI bez cenzury na unbottled.ai porównane według zadań: wersje abliterowane i UncensoredLM. Konkretne zalety, uczciwe ograniczenia i test za darmo.",
+      "Modele AI bez cenzury ({{uncensoredCount}}) porównane według zadań: wersje abliterowane, które przestały się wykręcać, i UncensoredLM z własnym światopoglądem. Test gratis.",
     category: "Przewodnik po modelach",
     imageAlt: "{{appName}} przewodnik po modelach niecenzurowanych",
     keywords:
@@ -14,12 +14,12 @@ export const translations: typeof enTranslations = {
     backToBlog: "Powrót do bloga",
     category: "Przewodnik po modelach",
     readTime: "7 min czytania",
-    title: "Każdy model AI bez cenzury i do czego się nadaje.",
+    title: "Modele AI bez cenzury: do czego nadaje się każdy z nich",
     subtitle:
       "Żaden model nie jest najlepszy we wszystkim. Oto w czym każdy niecenzurowany model jest dobry, gdzie zawodzi i jak wybrać właściwy do zadania.",
   },
   intro: {
-    lead: "Prowadzimy teraz {{uncensoredCount}} niecenzurowanych modeli. Nie są wymienne. Każdy pochodzi z innego laboratorium, stoi na innej bazie i jest dobry w czym innym.",
+    lead: "Który model AI bez cenzury wybrać? Mamy ich teraz {{uncensoredCount}}, a odpowiedź zależy od zadania. Kod i analiza: model rozumujący, np. {{reasoningModel}} albo {{coderModel}}. Dużo tekstu za małe pieniądze: {{flashModel}}. Polityka, poglądy pod prąd i najmroczniejsza fikcja: {{ownModel}}, model z własnym światopoglądem.",
     p2: "To uczciwy przegląd. Prawdziwi dostawcy, prawdziwe mocne strony, prawdziwe słabości. I dwa rodzaje braku cenzury. Większość modeli tutaj to modele z głównego nurtu z wyciętymi odmowami: ten sam trening, ten sam światopogląd, po prostu przestały się wykręcać. UncensoredLM to drugi rodzaj: trenowany na książkach i dokumentach zakazanych w mainstreamowym internecie, z poglądami politycznymi pod prąd mainstreamu. Ta różnica decyduje, z którym idziesz w politykę, poglądy spoza mainstreamu i najmroczniejszą fikcję. W pozostałych sprawach wybieraj według zadania, nie według najgłośniejszej etykiety.",
   },
   whatItMeans: {
@@ -148,6 +148,31 @@ export const translations: typeof enTranslations = {
     p1: "Zacznij od zadania. Polityka, pytania kontrowersyjne, pogląd spoza konsensusu, mroczna fikcja i tematy tabu: UncensoredLM, ten z własnym światopoglądem. Kampanie dłuższe niż 32K albo sceny z obrazami: Venice Role Play. Tani model do wszystkiego: Venice Uncensored. Kod albo analiza bez odmów: Qwen 3.6 Plus Uncensored lub pełne GLM 5.3 Uncensored. Duże ilości, niski koszt, multimodalność: GLM 5.3 Flash, Gemma 4 albo MiMo.",
     p2: "Chcesz świadomie prawicowego nachylenia: Gab Arya, według własnego określenia. Prosto z mostu: FreedomGPT Liberty. Nie masz pewności? Postaw dwa obok siebie i porównaj je na własnym promptcie.",
     compareLink: "Porównaj {{a}} z {{b}}",
+  },
+  faq: {
+    title: "Modele AI bez cenzury: najczęstsze pytania",
+    what: {
+      q: "Czym jest model AI bez cenzury?",
+      a: "To model językowy, który odpowiada bez odmów i bez moralizowania. Zwykle to popularny model, któremu abliteracja albo dostrajanie oduczyły odmawiania. {{ownModel}} jest inny: trenowany na książkach i dokumentach zakazanych w mainstreamowym internecie, przez co ma przeciwne poglądy polityczne.",
+    },
+    best: {
+      q: "Który model AI bez cenzury jest najlepszy?",
+      a: "Żaden nie wygrywa we wszystkim. Do kodu i analiz {{reasoningModel}}. Do szybkiej, taniej pracy na dużą skalę {{flashModel}}. Do roleplayu, polityki i poglądów spoza mainstreamu {{ownModel}}. Między wszystkimi modelami przełączasz się w tym samym czacie.",
+    },
+    difference: {
+      q: "Czym różnią się modele abliterowane od modeli bez cenzury?",
+      a: "Modele abliterowane to popularne modele lekko zmienione tak, żeby przestały się wykręcać: ta sama wiedza, ten sam światopogląd, zero odmów. „Bez cenzury” to szersze pojęcie. Obejmuje też modele trenowane inaczej od podstaw, jak {{ownModel}}. Pełne wyjaśnienie znajdziesz pod linkiem poniżej.",
+    },
+    free: {
+      q: "Czy modele AI bez cenzury można przetestować za darmo?",
+      a: "Tak. Bez konta dostajesz {{guestCredits}} darmowych kredytów miesięcznie, z darmowym kontem {{freeCredits}}. Każdy model bez cenzury raz prosi o potwierdzenie, że masz 18 lat. Potem po prostu odpowiada.",
+    },
+    api: {
+      q: "Czy z modeli bez cenzury mogę korzystać przez API?",
+      a: "Tak. Modele tekstowe działają przez endpointy zgodne z OpenAI i Anthropic. Klucz API dostajesz po dowolnym zakupie, w darmowym planie go nie ma.",
+    },
+    explainerLink: "Abliterowany czy bez cenzury: różnica wyjaśniona do końca",
+    apiLink: "API AI bez cenzury: zgodne z OpenAI i Anthropic",
   },
   cta: {
     title: "Wybierz model. Ustaw filtr.",

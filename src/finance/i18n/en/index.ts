@@ -28,7 +28,7 @@ export const translations = {
     openLedger: "View postings",
     noAccounts: "No movements.",
     estimatesHint:
-      "Usage-based USD estimates for connected providers, up to 20 models. Fixed plans and costs without a usage record are outside this view.",
+      "Usage-based USD estimates for connected providers, up to {{limit}} models. Fixed plans and costs without a usage record are outside this view.",
     estimatesEmpty:
       "No model usage estimates are available for this selection.",
     unknownModel: "Unidentified model",
@@ -64,7 +64,7 @@ export const translations = {
     ledgerPrepaid: "Recorded prepaid balance",
     estimates: "Estimated model costs",
     estimatesHint:
-      "Top 20 usage-based estimates for connected providers. Fixed subscriptions and costs without usage records are outside this view.",
+      "Top {{limit}} usage-based estimates for connected providers. Fixed subscriptions and costs without usage records are outside this view.",
     month: "Month (YYYY-MM)",
     monthly: "Booked monthly expenses",
     noMonthly: "No costs posted for this month.",
@@ -181,6 +181,8 @@ export const translations = {
     dailyDrain:
       "Wallet debits on {{day}} UTC totaled {{spend}}, {{ratio}}× the daily average of {{baseline}} across {{days}} days with data (limit {{limit}}×).",
     ledgerCost: "The ledger shows {{cost}} in provider costs for this window.",
+    absorbedCost:
+      "{{cost}} of it was billed by the provider for attempts no user was charged for (absorbed).",
     topWallets: "Top wallets by credits spent: {{wallets}}.",
   },
   category: "Finance",
@@ -347,10 +349,10 @@ export const translations = {
     title: "Provider Margin Guard",
     titleShort: "Margin Guard",
     description:
-      "Daily check of the last 24 hours: provider wallet spend against our ledger per provider, and recorded cost against charged credits per media model. Mails hi@ and thea@ when any falls below 30% net margin.",
+      "Daily check of the last closed UTC day: provider wallet spend against our ledger plus absorbed attempts per provider, and recorded cost against charged credits per model. Mails hi@ and thea@ when any falls below 30% net margin.",
     taskName: "Provider Margin Guard",
     taskDescription:
-      "Daily: flag every provider and media model below 30% net margin in the last 24 hours.",
+      "Daily: flag every provider and model below 30% net margin on the last closed UTC day.",
     fields: {
       dryRun: {
         label: "Dry run",
@@ -361,14 +363,14 @@ export const translations = {
       windowFrom: "Window start (UTC)",
       windowTo: "Window end (UTC)",
       providersChecked: "Providers checked",
-      modelsChecked: "Media models checked",
+      modelsChecked: "Models checked",
       belowTarget: "Below 30% net",
+      reconcile: "Wallet reconcile and absorbed cost",
       alertsSent: "Alerts sent",
     },
     success: {
       title: "Margin check done",
-      description:
-        "Providers and media models checked against the 30% net target",
+      description: "Providers and models checked against the 30% net target",
     },
   },
   ingest: {

@@ -13,6 +13,7 @@ import type { SystemMailboxEnvValues } from "./config";
 import { resolveSystemMailboxConfig } from "./config";
 import { scopedTranslation } from "./i18n";
 import { describeImapFailure, describeInboxFailure } from "./imap-ops";
+import inboxDefinition from "./inbox/definition";
 import type { ReportQueryRunner, ReportRow } from "./report/composer";
 import { collectReportData, composeReport } from "./report/composer";
 import type { SystemMailboxDeps } from "./repository";
@@ -366,5 +367,34 @@ describe("daily report composer", () => {
     expect(data.sections).toEqual([]);
     expect(data.skipped.length).toBe(8);
     expect(composeReport(data).body).toContain("boom");
+  });
+});
+
+describe("system-mailbox inbox request schema", () => {
+  it("accepts admin inbox limits up to 200 and rejects out-of-range values", () => {
+    expect(
+      inboxDefinition.GET.requestSchema.safeParse({
+        unreadOnly: true,
+        limit: 100,
+      }).success,
+    ).toBe(true);
+    expect(
+      inboxDefinition.GET.requestSchema.safeParse({
+        unreadOnly: false,
+        limit: 200,
+      }).success,
+    ).toBe(true);
+    expect(
+      inboxDefinition.GET.requestSchema.safeParse({
+        unreadOnly: true,
+        limit: 0,
+      }).success,
+    ).toBe(false);
+    expect(
+      inboxDefinition.GET.requestSchema.safeParse({
+        unreadOnly: true,
+        limit: 201,
+      }).success,
+    ).toBe(false);
   });
 });

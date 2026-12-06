@@ -132,7 +132,7 @@ export const translations = {
     intro:
       "Credits per second times seconds. That is the whole formula. One balance pays for every model.",
     perSecond:
-      "Each model has a rate per second: the provider's price plus our {{markup}}% markup, rounded up to a tenth of a credit. 1 credit = {{creditValue}}.",
+      "Each model has a rate per second: what the provider charges us plus our margin, rounded up to a tenth of a credit. 1 credit = {{creditValue}}.",
     cheapest:
       "Cheapest chat clip right now: {{cheapestClipName}}, {{cheapestClipCredits}} credits ({{cheapestClipPrice}}). Lowest rate: {{cheapestName}} at {{minRate}} credits a second.",
     priciest:
@@ -192,7 +192,7 @@ export const translations = {
     },
     cost: {
       q: "How much does AI video generation cost?",
-      a: "From {{cheapestClipPrice}} to {{priciestClipPrice}} per chat clip right now, depending on the model. Every model has a rate per second, provider price plus {{markup}}% markup. 1 credit = {{creditValue}}. Failed jobs cost nothing.",
+      a: "From {{cheapestClipPrice}} to {{priciestClipPrice}} per chat clip right now, depending on the model. Every model has a rate per second: what the provider charges us plus our margin. 1 credit = {{creditValue}}. Failed jobs cost nothing.",
     },
     free: {
       q: "Can I make AI videos for free?",

@@ -134,7 +134,7 @@ export const translations: typeof enTranslations = {
     intro:
       "Kredit per detik dikali jumlah detik. Itu saja rumusnya. Satu saldo untuk semua model.",
     perSecond:
-      "Setiap model punya tarif per detik: harga penyedia plus markup {{markup}}% kami, dibulatkan ke atas ke sepersepuluh kredit. 1 kredit = {{creditValue}}.",
+      "Setiap model punya tarif per detik: tagihan penyedia ke kami plus margin kami, dibulatkan ke atas ke sepersepuluh kredit. 1 kredit = {{creditValue}}.",
     cheapest:
       "Klip chat termurah saat ini: {{cheapestClipName}}, {{cheapestClipCredits}} kredit ({{cheapestClipPrice}}). Tarif terendah: {{cheapestName}} dengan {{minRate}} kredit per detik.",
     priciest:
@@ -195,7 +195,7 @@ export const translations: typeof enTranslations = {
     },
     cost: {
       q: "Berapa biaya membuat video AI?",
-      a: "Saat ini dari {{cheapestClipPrice}} sampai {{priciestClipPrice}} per klip chat, tergantung modelnya. Setiap model punya tarif per detik, harga penyedia plus markup {{markup}}%. 1 kredit = {{creditValue}}. Pekerjaan gagal tidak dikenai biaya.",
+      a: "Saat ini dari {{cheapestClipPrice}} sampai {{priciestClipPrice}} per klip chat, tergantung modelnya. Setiap model punya tarif per detik: tagihan penyedia ke kami plus margin kami. 1 kredit = {{creditValue}}. Pekerjaan gagal tidak dikenai biaya.",
     },
     free: {
       q: "Bisakah membuat video AI gratis?",

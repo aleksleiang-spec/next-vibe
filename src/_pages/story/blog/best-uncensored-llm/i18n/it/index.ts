@@ -125,7 +125,7 @@ export const translations: typeof enTranslations = {
       "Versioni abliterate e fine-tuned: modelli mainstream o aperti, leggermente modificati per non schivare più le domande. Stesso addestramento, stessa visione del mondo. Rispondono e basta.",
     own: "{{ownModel}}: addestrato su libri e documenti banditi dall'internet mainstream. Il risultato è un modello con opinioni politiche controcorrente.",
     explainerLink:
-      "Cos'è l'abliterazione e in cosa si distingue dagli altri metodi",
+      "Modelli abliterati spiegati: abliterazione o fine-tuning senza censura",
     tourLink: "Ogni modello senza censura, uno per uno",
   },
   local: {
@@ -177,7 +177,7 @@ export const translations: typeof enTranslations = {
       a: "Sì. Ogni modello di testo qui funziona tramite endpoint compatibili con OpenAI e Anthropic. Le chiavi API si sbloccano con qualsiasi acquisto.",
     },
     writerLink: "La migliore IA senza censura per chi scrive narrativa",
-    directoryLink: "Tutti i modelli abliterati, in hosting",
+    directoryLink: "Chat IA abliterata gratis, online",
     platformsLink: "Piattaforme di IA senza censura a confronto",
   },
   cta: {

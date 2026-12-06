@@ -264,19 +264,26 @@ describe("models without a configured provider key are hidden", () => {
     ).toBe(false);
   });
 
-  test("no ElevenLabs voice on the catalog, sitemap or media facts", () => {
+  test("a voice only the direct ElevenLabs key serves stays off the catalog, sitemap and media facts", () => {
     const tts = listCatalogEntries("tts", { availability: PROD_LIKE });
     expect(tts.length).toBeGreaterThan(0);
-    expect(tts.some((entry) => entry.labId === "elevenlabs")).toBe(false);
+    expect(tts.some((entry) => entry.modelId === "elevenlabs-rachel")).toBe(
+      false,
+    );
     expect(
       listMediaFacts(PROD_LIKE).some(
-        (facts) =>
-          facts.type === "tts" && facts.modelId.startsWith("elevenlabs-"),
+        (facts) => facts.type === "tts" && facts.modelId === "elevenlabs-rachel",
       ),
     ).toBe(false);
     expect(findMediaFacts("elevenlabs-rachel", PROD_LIKE)).toBeNull();
     const paths = collectSitemapEntries(PROD_LIKE).map((e) => e.path);
     expect(paths.some((p) => p.includes("elevenlabs-rachel"))).toBe(false);
+  });
+
+  test("ElevenLabs voices reach prod through OpenRouter", () => {
+    const tts = listCatalogEntries("tts", { availability: PROD_LIKE });
+    expect(tts.some((entry) => entry.labId === "elevenlabs")).toBe(true);
+    expect(findMediaFacts("elevenlabs-george-v3", PROD_LIKE)).not.toBeNull();
   });
 
   test("the voices exist when the key is configured", () => {

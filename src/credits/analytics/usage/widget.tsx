@@ -37,6 +37,7 @@ import { NavigateButtonWidget } from "next-vibe/unified-ui/widgets/interactive/n
 import type { JSX } from "react";
 
 import { ReportAnalyticsPeriod } from "@/finance/report-analytics-period";
+import { CREDIT_VALUE_USD } from "@/products/constants";
 
 import type definitions from "./definition";
 import {
@@ -91,6 +92,11 @@ export function CreditUsageReportWidget({
 }): JSX.Element {
   const locale = useWidgetLocale();
   const t = useWidgetTranslation<typeof definitions.GET>();
+  // List value of one credit (USD): the basis of every spend value here.
+  const creditValue = formatAnalyticsValue(CREDIT_VALUE_USD, {
+    format: "currency",
+    locale,
+  });
   const form = useWidgetForm<typeof definitions.GET>();
   const onSubmit = useWidgetOnSubmit();
   const value = useWidgetValue<typeof definitions.GET>();
@@ -510,7 +516,7 @@ export function CreditUsageReportWidget({
                 value={kpis.spendUsd.value}
                 previous={kpis.spendUsd.previous}
                 format="currency"
-                hint={t("widget.hint.spendUsd")}
+                hint={t("widget.hint.spendUsd", { creditValue })}
                 locale={locale}
               />
             )}
@@ -537,7 +543,7 @@ export function CreditUsageReportWidget({
               value={kpis.marginPct.value}
               previous={kpis.marginPct.previous}
               format="percent"
-              hint={t("widget.extra.markupPctHint")}
+              hint={t("widget.extra.markupPctHint", { creditValue })}
               locale={locale}
             />
             {actor === UsageActor.ALL &&

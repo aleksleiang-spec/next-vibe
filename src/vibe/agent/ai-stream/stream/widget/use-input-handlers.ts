@@ -10,6 +10,7 @@ import { useSilentHistory } from "next-vibe/ui/hooks/use-navigation";
 import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
 
 import type { DefaultFolderId } from "../../../../core/execution-context";
+import { useChatStore } from "../../../chat/hooks/store";
 import {
   useChatNavigationStore,
   useChatNavigationStoreApi,
@@ -226,6 +227,9 @@ export function useInputHandlers({
           if (ownsThread) {
             setNavigation(preNavSnapshot);
           }
+          useChatStore
+            .getState()
+            .clearThreadPendingCreate(result.createdThreadId);
           const revert = {
             ...result.failure,
             navigationRestored: ownsThread,
@@ -337,15 +341,19 @@ export function useInputHandlers({
         publishThreadUrl(result, pushState);
 
         if (!result.success) {
-          if (
-            result.createdThreadId &&
-            ownsSendNavigation(
-              navigationStore.getState(),
-              preNavSnapshot,
-              result.createdThreadId,
-            )
-          ) {
-            setNavigation(preNavSnapshot);
+          if (result.createdThreadId) {
+            if (
+              ownsSendNavigation(
+                navigationStore.getState(),
+                preNavSnapshot,
+                result.createdThreadId,
+              )
+            ) {
+              setNavigation(preNavSnapshot);
+            }
+            useChatStore
+              .getState()
+              .clearThreadPendingCreate(result.createdThreadId);
           }
         }
 
@@ -424,6 +432,9 @@ export function useInputHandlers({
       if (!result.success) {
         if (result.createdThreadId) {
           setNavigation(preNavSnapshot);
+          useChatStore
+            .getState()
+            .clearThreadPendingCreate(result.createdThreadId);
         }
       }
       if (result.success) {

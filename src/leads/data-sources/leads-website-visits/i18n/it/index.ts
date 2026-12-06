@@ -3,10 +3,10 @@ import type { translations as enTranslations } from "../en";
 export const translations: typeof enTranslations = {
   tags: { vibeSense: "vibe-sense" },
   post: {
-    title: "Leads Site Visits",
+    title: "Visite al sito dei lead",
     titleShort: "Visite al sito",
     description:
-      "Conteggio di eventi di impegno visita del sito web per secchio tempo",
+      "Visitatori umani unici per intervallo, dal registro visite lato server. Stesso numero dei visitatori nel report di acquisizione.",
     fields: {
       resolution: { label: "Risoluzione", description: "Tempo di calcolo" },
       range: {

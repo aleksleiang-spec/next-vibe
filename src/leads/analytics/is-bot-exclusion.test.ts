@@ -236,6 +236,11 @@ beforeAll(async () => {
       ('${id(1)}', '${EngagementTypes.WEBSITE_VISIT}', '${nowTs}', '${nowTs}'),
       ('${id(3)}', '${EngagementTypes.WEBSITE_VISIT}', '${nowTs}', '${nowTs}'),
       ('${id(4)}', '${EngagementTypes.FORM_SUBMIT}', '${nowTs}', '${nowTs}');
+    INSERT INTO growth_visits (lead_id, visited_at) VALUES
+      ('${id(1)}', '${nowTs}'),
+      ('${id(1)}', '${nowTs}'),
+      ('${id(2)}', '${nowTs}'),
+      ('${id(3)}', '${nowTs}');
     INSERT INTO growth_journeys (lead_id, first_touch_at) VALUES
       ('${id(1)}', '${nowTs}'),
       ('${id(3)}', '${nowTs}');
@@ -428,6 +433,8 @@ test("leads dashboard, data sources, guest pools and credit reports exclude is_b
     inContact.success && inContact.data.result.every((p) => p.value === 0),
   ).toBe(true);
 
+  // Website visits = unique human visitors from growth_visits (id(1) twice +
+  // id(2)); the flagged crawler and websiteVisit engagement rows never count.
   const visits =
     await QueryLeadsWebsiteVisitsRepository.queryLeadsWebsiteVisits({
       resolution: GraphResolution.ONE_DAY,
@@ -435,7 +442,7 @@ test("leads dashboard, data sources, guest pools and credit reports exclude is_b
     });
   expect(
     visits.success && visits.data.result.reduce((s, p) => s + p.value, 0),
-  ).toBe(1);
+  ).toBe(2);
 
   const formSubmits =
     await QueryLeadsFormSubmitsRepository.queryLeadsFormSubmits({

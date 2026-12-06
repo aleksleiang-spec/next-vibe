@@ -36,6 +36,7 @@ import { type JSX, useState } from "react";
 import { scopedTranslation as chartTranslation } from "@/chart-of-accounts/i18n";
 import { useToolCompanyId } from "@/companies/_shared/workspace-company-context";
 
+import { FINANCE_CONFIG } from "../config";
 import { costProviderLabel } from "../cost-providers";
 import {
   monthRange,
@@ -170,8 +171,10 @@ export function MonthlyProfitWidget({
         </Div>
       )}
       <FormAlertWidget field={{}} />
-      {!report && response?.success !== false && interactive && (
-        companyId ? (
+      {!report &&
+        response?.success !== false &&
+        interactive &&
+        (companyId ? (
           <LoadingBlock message={t("profit.loading")} />
         ) : (
           <EmptyBlock
@@ -179,8 +182,7 @@ export function MonthlyProfitWidget({
             className="rounded-lg border border-dashed"
             title={t("profit.selectCompany")}
           />
-        )
-      )}
+        ))}
       {report && (
         <>
           <Div className="flex flex-wrap justify-between gap-2">
@@ -280,7 +282,9 @@ export function MonthlyProfitWidget({
           ))}
           <SectionGroup title={t("suppliers.estimates")}>
             <P className="text-sm text-muted-foreground">
-              {t("profit.estimatesHint")}
+              {t("profit.estimatesHint", {
+                limit: FINANCE_CONFIG.supplierModelCostLimit,
+              })}
             </P>
             {report.estimates.length === 0 && (
               <P>{t("profit.estimatesEmpty")}</P>

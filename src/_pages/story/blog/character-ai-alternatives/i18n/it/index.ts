@@ -294,6 +294,7 @@ export const translations: typeof enTranslations = {
     },
     roleplayLink: "Gioco di ruolo IA senza censura",
     kindsLink: "Come si distinguono i modelli IA senza censura",
+    sillyTavernLink: "Alternative a SillyTavern online, senza installare nulla",
   },
   partners: {
     body: "Gestisci una community di gioco di ruolo? Il programma partner di {{appName}} ti riconosce il {{referralPercent}}% di ogni pagamento che porti.",

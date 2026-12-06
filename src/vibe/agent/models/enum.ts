@@ -116,3 +116,34 @@ export type Modality = "text" | "audio" | "image" | "video";
 // ============================================
 
 export type ChatMode = "text" | "voice" | "call";
+
+// ============================================
+// MODEL PICKER - sort and group a fixed model list
+// ============================================
+
+/** Sort order of the model picker (media studio and other fixed lists). */
+export const {
+  enum: ModelPickerSort,
+  options: ModelPickerSortOptions,
+  Value: ModelPickerSortValue,
+} = createEnumOptions(scopedTranslation, {
+  PRICE: "picker.sort.price",
+  NEWEST: "picker.sort.newest",
+  NAME: "picker.sort.name",
+  QUALITY: "picker.sort.quality",
+  SPEED: "picker.sort.speed",
+});
+
+/** Grouping of the model picker list. */
+export const {
+  enum: ModelPickerGroup,
+  options: ModelPickerGroupOptions,
+  Value: ModelPickerGroupValue,
+} = createEnumOptions(scopedTranslation, {
+  NONE: "picker.group.none",
+  CONTENT: "picker.group.content",
+  PROVIDER: "picker.group.provider",
+  LICENSE: "picker.group.license",
+  PRICE_TIER: "picker.group.priceTier",
+  FAMILY: "picker.group.family",
+});

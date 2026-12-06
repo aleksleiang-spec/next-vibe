@@ -37,6 +37,8 @@ import { type JSX, useId } from "react";
 import { useWatch } from "react-hook-form";
 
 import { scopedTranslation } from "../i18n";
+import type { ImageMode } from "./create-kinds";
+import { ImageModeSwitch, SourceImageInput } from "./image-modes";
 import { StudioForm, StudioSelect } from "./studio-form";
 import type { StudioModel } from "./studio-types";
 
@@ -86,8 +88,11 @@ function ReferenceInput({
 
 export function StudioImage({
   models,
+  mode = "generate",
 }: {
   models: StudioModel[];
+  /** "edit" offers only models that take an input image and requires one. */
+  mode?: Exclude<ImageMode, "upscale">;
 }): JSX.Element {
   const form = useWidgetForm<typeof imageDefinitions.POST>();
   const locale = useWidgetLocale();
@@ -133,7 +138,12 @@ export function StudioImage({
             )
           : model?.rate
       }
-      ready={!!prompt.trim() && (!model?.requiresImage || !!ref)}
+      ready={
+        !!prompt.trim() &&
+        (mode === "edit" || model?.requiresImage ? !!ref : true)
+      }
+      leading={<ImageModeSwitch mode={mode} />}
+      submitLabel={mode === "edit" ? t("submitEdit") : undefined}
       onModel={(value) => {
         const next = Object.values(ImageGenModelId).find(
           (item) => item === value,
@@ -151,7 +161,7 @@ export function StudioImage({
         form?.setValue("size", selectedSize ?? ImageSize.SQUARE_1024, dirty);
         form?.setValue("quality", ImageQuality.STANDARD, dirty);
         form?.setValue("aspectRatio", undefined, dirty);
-        if (!option?.inputs.includes("image")) {
+        if (!option?.inputs.includes("image") && mode !== "edit") {
           form?.setValue("inputMediaUrl", undefined, dirty);
         }
       }}
@@ -161,15 +171,27 @@ export function StudioImage({
             {result.refusal.message}
           </Div>
         ) : (
-          <StudioMedia kind="image" url={result?.imageUrl} title={prompt} model={id} />
+          <StudioMedia
+            kind="image"
+            url={result?.imageUrl}
+            title={prompt}
+            model={id}
+          />
         )
       }
     >
+      {mode === "edit" && (
+        <SourceImageInput
+          label={t("editSource")}
+          value={ref}
+          onChange={(url) => form?.setValue("inputMediaUrl", url, dirty)}
+        />
+      )}
       <TextareaFieldWidget
         fieldName="prompt"
         field={{ ...imageDefinitions.POST.fields.children.prompt, rows: 4 }}
       />
-      {route?.inputs.includes("image") && (
+      {mode === "generate" && route?.inputs.includes("image") && (
         <ReferenceInput
           label={t("reference")}
           value={ref}

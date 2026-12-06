@@ -74,7 +74,7 @@ export const translations = {
     fields: {
       limit: {
         label: "Limit",
-        description: "How many messages to return (1-50)",
+        description: "How many messages to return (1-200)",
         placeholder: "20",
       },
       unreadOnly: {

@@ -153,6 +153,7 @@ export const translations: typeof enTranslations = {
       a: "Oui. N'importe quel achat débloque des clés API pour des endpoints compatibles OpenAI et Anthropic, avec les mêmes modèles sans censure.",
     },
     hubLink: "Chat IA sans censure : modèles, prix, démarrage",
+    modelsGuideLink: "Modèles d'IA sans censure : ce que chacun fait le mieux",
     freeLink: "IA sans censure gratuite : chaque offre gratuite vérifiée",
     faqLink: "FAQ IA sans censure : les réponses courtes",
   },

@@ -396,6 +396,43 @@ describe("detectProviderAnomalies", () => {
     },
   );
 
+  it("counts absorbed generation attempts next to the ledger", () => {
+    // Wallet $10, ledger $7 (outside the 20% tolerance alone), plus $2.40
+    // of attempts OpenRouter billed that no user was charged for.
+    const alerts = detectProviderAnomalies({
+      ...base,
+      thresholds: { ...DEFAULT_THRESHOLDS, hourlySpendCapUsd: 8 },
+      spendUsd: 10,
+      elapsedHours: 1,
+      trailing: baselineAt(1),
+      ledgerUsage: {
+        upstreamCostUsd: 7,
+        absorbedCostUsd: 2.4,
+        calls: 2,
+        billedCredits: 1300,
+        packCredits: 1300,
+        freeCredits: 0,
+        walletCount: 1,
+        topWallets: [{ wallet: "user u-1", credits: 1300 }],
+      },
+    });
+    expect(alerts.length).toBeGreaterThan(0);
+    for (const alert of alerts) {
+      expect(alert.severity).toBe(AlertSeverity.WARNING);
+      expect(alert.metadata).toMatchObject({
+        ledgerExplained: true,
+        ledgerAbsorbedCostUsd: 2.4,
+        ledgerShortfallUsd: 0.6,
+      });
+      expect(alert.message).toContain(
+        "$2.40 of it was billed by the provider for attempts no user was charged for (absorbed).",
+      );
+      expect(formatProviderSpendAlert(alert.type, alert.metadata, t)).toBe(
+        alert.message,
+      );
+    }
+  });
+
   it.each([
     { ledgerCost: 8, severity: AlertSeverity.WARNING },
     { ledgerCost: 12, severity: AlertSeverity.WARNING },
@@ -1466,6 +1503,7 @@ describe("finance ingest (mocked externals)", () => {
       billedCredits: 0,
       upstreamCostUsd: 0,
       estimatedUpstreamCostUsd: 0,
+      absorbedCostUsd: 0,
       packCredits: 0,
       freeCredits: 0,
       walletCount: 0,

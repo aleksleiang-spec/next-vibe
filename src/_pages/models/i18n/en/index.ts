@@ -39,6 +39,8 @@ export const translations = {
         "Uncensored AI chat with {{model}} online, no install, or via API: ~{{credits}} credits ({{money}}) per message, {{context}} context. {{hook}}",
       descriptionLegacy:
         "Use {{successor}} (replaces {{lab}} {{model}}) online on {{appName}}: {{context}} context, ~{{credits}} credits/msg, plus uncensored AI models.",
+      descriptionLegacyNamed:
+        "Use {{successor}} (replaces {{model}}) online on {{appName}}: {{context}} context, ~{{credits}} credits/msg, plus uncensored AI models.",
       descriptionLegacyNoSuccessor:
         "{{model}} by {{lab}} is a legacy model. {{context}} context, ~{{credits}} credits per message. Specs, price and current alternatives.",
       titleUncensoredNamed: "{{model}} chat online, free to try | {{appName}}",

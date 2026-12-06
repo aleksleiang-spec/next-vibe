@@ -18,7 +18,11 @@ export const { POST, tools } = endpointsHandler({
   endpoint: endpoints,
   [Methods.POST]: {
     requestDefaults: (ctx, { requestData }) =>
-      TextToSpeechRepository.getRequestDefaults(ctx, requestData.voiceId),
+      TextToSpeechRepository.getRequestDefaults(
+        ctx,
+        requestData.voiceId,
+        requestData.customVoiceId,
+      ),
     handler: ({ data, user, locale, logger, t, toolExecutionContext }) =>
       TextToSpeechRepository.submit(
         data,

@@ -1263,11 +1263,46 @@ function boundedHost(host: string | undefined): string | null {
 
 const failureReceiptId = z.string().regex(/^[a-z0-9_.:-]{1,128}$/i);
 const failureCode = z.string().regex(/^[a-z][a-z0-9_.-]{0,63}$/i);
+/**
+ * OpenUncensored's own key-check throttle (prod 2026-12-06 17:41,
+ * shupm-3yesiojRtK): HTTP 429 "Too many requests with unrecognised API keys
+ * right now. Retry shortly." while the same key billed six other turns that
+ * minute. The AI SDK retries a 429 (default maxRetries 2, so 3 attempts per
+ * request); when all of them hit this throttle the turn fails with
+ * errors.providerBusy and the route is held so the NEXT turn of the model
+ * starts on its next route (no mid-turn switch).
+ */
+const KEYCHECK_THROTTLE_MESSAGE = /unrecogni[sz]ed api keys/i;
+export const OU_KEYCHECK_THROTTLE_ATTEMPTS = 3;
+
+/**
+ * Failures that, when every SDK attempt of one request hits them, mean the
+ * route could not serve the turn at all: the key-check throttle above, and
+ * (prod 2026-12-06 19:25, fcEQJtMenMDBTMTI) the OpenUncensored front proxy
+ * answering HTTP 503 with an empty body and a `via` header in ~100 ms, i.e.
+ * before any model host was reached. Orchestrator decision 2026-12-06: both
+ * hold the route so the NEXT turn starts on the model's next route.
+ */
+function routeBlockingFailureKind(
+  status: number,
+  envelopeMessage: string | null | undefined,
+  bodyLength: number,
+): "keycheck-throttled" | "front-proxy-unavailable" | null {
+  if (status === 429 && KEYCHECK_THROTTLE_MESSAGE.test(envelopeMessage ?? "")) {
+    return "keycheck-throttled";
+  }
+  if (status === 503 && bodyLength === 0) {
+    return "front-proxy-unavailable";
+  }
+  return null;
+}
+
 const failureEnvelope = z.object({
   error: z
     .object({
       code: z.union([failureCode, z.number().int()]).nullish().catch(null),
       type: failureCode.nullish().catch(null),
+      message: z.string().max(512).nullish().catch(null),
     })
     .optional()
     .catch(undefined),
@@ -1291,9 +1326,20 @@ export function createOpenUncensored(
 ): {
   chat: (modelId: string) => OpenAICompatibleChatLanguageModel;
 } {
-  const createFetch =
-    (fetchChatAttempt: typeof globalThis.fetch, modelId: string) =>
-    async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+  const createFetch = (
+    fetchChatAttempt: typeof globalThis.fetch,
+    modelId: string,
+  ): ((input: RequestInfo | URL, init?: RequestInit) => Promise<Response>) => {
+    // Route-blocking failures of one kind in a row on this model instance:
+    // the SDK retries a request by calling this fetch again, so the count
+    // lives out here.
+    let blockingFailures = 0;
+    let blockingKind: "keycheck-throttled" | "front-proxy-unavailable" | null =
+      null;
+    return async (
+      input: RequestInfo | URL,
+      init?: RequestInit,
+    ): Promise<Response> => {
       let replaceVisibleRequested = false;
       if (clientCache && typeof init?.body === "string") {
         const parsed = await safeParseJSON({
@@ -1324,6 +1370,8 @@ export function createOpenUncensored(
         const startedAt = performance.now();
         const response = await fetchChatAttempt(input, init);
         if (response.ok) {
+          blockingFailures = 0;
+          blockingKind = null;
           return response;
         }
         const upstreamError = summarizeUpstreamError(
@@ -1386,6 +1434,43 @@ export function createOpenUncensored(
                 : null,
           },
         });
+        const failureKind =
+          kind === "sdk-request"
+            ? routeBlockingFailureKind(
+                response.status,
+                envelope?.error?.message,
+                upstreamError.body.length,
+              )
+            : null;
+        if (failureKind) {
+          blockingFailures =
+            failureKind === blockingKind ? blockingFailures + 1 : 1;
+          blockingKind = failureKind;
+          if (blockingFailures === OU_KEYCHECK_THROTTLE_ATTEMPTS) {
+            const record = recordRouteStall(
+              ApiProvider.OPENUNCENSORED,
+              modelId,
+              {
+                kind: failureKind,
+                providerRequestId: headerId ?? bodyId ?? null,
+                attemptElapsedMs: Math.round(performance.now() - startedAt),
+              },
+            );
+            logger.info(
+              failureKind === "keycheck-throttled"
+                ? "[OpenUncensored] Key-check throttle exhausted retries: route held for new turns"
+                : "[OpenUncensored] Front proxy unavailable on every retry: route held for new turns",
+              {
+                model: modelId,
+                failedAttempts: blockingFailures,
+                stallsInHold: record.stalls,
+              },
+            );
+          }
+        } else {
+          blockingFailures = 0;
+          blockingKind = null;
+        }
         return upstreamErrorResponse(response, upstreamError);
       };
       const response = await request("sdk-request");
@@ -1424,6 +1509,7 @@ export function createOpenUncensored(
         },
       });
     };
+  };
 
   return {
     chat: (modelId: string): OpenAICompatibleChatLanguageModel => {

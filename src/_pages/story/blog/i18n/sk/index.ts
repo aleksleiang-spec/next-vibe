@@ -52,7 +52,7 @@ export const translations: typeof enTranslations = {
       readTime: "9 min čítania",
     },
     sillyTavernAlternatives: {
-      title: "Alternatívy k SillyTavern bez zložitého nastavovania",
+      title: "Alternatívy k SillyTavern: online a bez inštalácie",
       category: "Porovnanie",
       excerpt:
         "Od aplikácií s otvoreným kódom, ktoré načítajú tvoje karty, až po hostovaný čet na iPhone. Čo jednotlivé alternatívy vyžadujú, stoja a dovoľujú?",
@@ -223,7 +223,7 @@ export const translations: typeof enTranslations = {
       readTime: "8 min čítania",
     },
     veniceAlternatives: {
-      title: "Alternatívy k Venice AI: súkromie a filtre",
+      title: "Alternatívy k Venice AI: súkromne a bez cenzúry",
       category: "Porovnanie",
       excerpt:
         "NanoGPT, uncensored.ai, FreedomGPT, Gab AI, OpenRouter, LM Studio a naša služba podľa cien, súkromia a filtrov. Aj to, kde Venice stále vedie.",

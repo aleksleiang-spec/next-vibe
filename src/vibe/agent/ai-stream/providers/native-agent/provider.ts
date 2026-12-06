@@ -249,7 +249,6 @@ class NativeAgentLanguageModel implements LanguageModelV4 {
                 }
               },
               // No wall-clock limit: only a stop or a dead process ends the turn.
-              timeoutMs: null,
               stdin: seed.prompt,
             },
             { cwd: workspace, name: "native", prompt: seed.prompt },

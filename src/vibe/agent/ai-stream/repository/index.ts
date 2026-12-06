@@ -1902,10 +1902,33 @@ export class AiStreamRepository {
 
             // Check if compacting failed
             if (!compactingResult.success) {
+              const abortCause = streamAbortController.signal.reason;
+              const parentAbortReason =
+                abortCause instanceof Error && isStreamAbort(abortCause)
+                  ? abortCause.reason
+                  : null;
+              // The person pressed Stop (or closed the tab) while the history
+              // was being summarized: the turn ends on their request, not on
+              // a failure (prod 2026-12-06 7p5Jg4zja1suJD69, parentAbortReason
+              // "user_cancelled", main model never dispatched). The compacting
+              // message is already marked "Interrupted".
+              const stoppedByCaller =
+                compactingResult.failureCause === "outer-stream" &&
+                (parentAbortReason === AbortReason.USER_CANCELLED ||
+                  parentAbortReason === AbortReason.CLIENT_DISCONNECTED);
+              if (stoppedByCaller) {
+                logger.info("[AI Stream] Compacting stopped with the turn", {
+                  compactingMessageId: compactingResult.compactingMessageId,
+                  threadId: threadResultThreadId,
+                  model: data.model,
+                  parentAbortReason,
+                });
+                ctx.cleanup();
+                return;
+              }
               capturedProviderErrorText = aiStreamT(
                 "errors.compactingStreamError",
               );
-              const abortCause = streamAbortController.signal.reason;
               logger.error("[AI Stream] Compacting failed, stopping stream", {
                 failureCause: compactingResult.failureCause,
                 apiProvider: modelConfig.apiProvider,
@@ -1914,10 +1937,7 @@ export class AiStreamRepository {
                 model: data.model,
                 streamFailureEvidence: {
                   parentAborted: streamAbortController.signal.aborted,
-                  parentAbortReason:
-                    abortCause instanceof Error && isStreamAbort(abortCause)
-                      ? abortCause.reason
-                      : null,
+                  parentAbortReason,
                   mainModelDispatched: false,
                   modelContextWindow: compactingCheck.modelContextWindow,
                   inputMessageCount: preFilledHistoryMessages?.length ?? null,
@@ -2443,10 +2463,30 @@ export class AiStreamRepository {
         }
 
         // On abort/cancel: clear the in-memory queue so orphaned QueueRegistry
-        // entries don't leak. The DB messages remain (isQueued=true) and will
-        // be picked up by processNextQueuedMessage on the next stream attempt.
+        // entries don't leak, and release the queued rows as plain user
+        // messages. A stopped turn starts nothing: left queued, the next turn
+        // that ended naturally (minutes later, on whatever branch was live)
+        // started an AI turn for each of them, answering messages nobody had
+        // just sent (prod 2026-12-06). Released, they stay in the thread and
+        // the user's next send continues from them. A newer stream that
+        // superseded this claim owns the queue and is left alone.
         if (wasAborted) {
           QueueRegistry.clear(threadResultThreadId);
+          if (!clearResult.superseded) {
+            const { releaseQueuedMessages } = await import("./intake/queue");
+            await releaseQueuedMessages({
+              threadId: threadResultThreadId,
+              logger,
+              user,
+              rootFolderId: data.rootFolderId,
+              reason: "turn-ended",
+            }).catch((err: Error) => {
+              logger.error("[Queue] Failed to release queued messages", {
+                error: err.message,
+                threadId: threadResultThreadId,
+              });
+            });
+          }
         }
 
         // Queue processing: if the stream completed naturally, check for

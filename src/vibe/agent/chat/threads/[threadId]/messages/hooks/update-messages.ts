@@ -187,27 +187,43 @@ export function getCachedMessages(
 
 /**
  * Undo an optimistic send that the server refused before it started (e.g. a
- * 402 credit refusal shown outside the thread): drops optimistic placeholders
- * and the unsent user message at the leaf, inserting nothing.
+ * 402 credit refusal or 403 consent refusal shown outside the thread): drops
+ * optimistic placeholders and the unsent user message, inserting nothing.
  */
 export function discardOptimisticTurn(
   threadId: string,
   rootFolderId: DefaultFolderId,
   logger: EndpointLogger,
+  userMessageId?: string | null,
 ): void {
   const msgs = getCachedMessages(threadId, rootFolderId, logger);
-  const leafMsg = [...msgs].toSorted(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-  )[0];
   for (const m of msgs) {
     if (m.metadata?.isOptimistic) {
       removeMessage(threadId, rootFolderId, logger, m.id);
     }
   }
-  if (
-    leafMsg?.role === ChatMessageRole.USER &&
-    !leafMsg.metadata?.isOptimistic
-  ) {
+  if (userMessageId) {
+    const unsentUserMsg = msgs.find(
+      (m) =>
+        m.id === userMessageId &&
+        m.role === ChatMessageRole.USER &&
+        !m.metadata?.isOptimistic,
+    );
+    if (unsentUserMsg) {
+      removeMessage(threadId, rootFolderId, logger, unsentUserMsg.id);
+    }
+    return;
+  }
+  // Exclude optimistic placeholders before finding the leaf: the optimistic
+  // assistant placeholder is inserted after the optimistic user message and
+  // can carry a newer createdAt timestamp.
+  const leafMsg = msgs
+    .filter((m) => !m.metadata?.isOptimistic)
+    .toSorted(
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    )[0];
+  if (leafMsg?.role === ChatMessageRole.USER) {
     removeMessage(threadId, rootFolderId, logger, leafMsg.id);
   }
 }

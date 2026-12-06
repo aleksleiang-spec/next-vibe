@@ -34,23 +34,41 @@ jobs:
         with:
           ref: refs/tags/${{ inputs.tag }}
           persist-credentials: false
+      - name: Load installer build tooling from the dispatch commit
+        shell: bash
+        env:
+          BUILD_SHA: ${{ github.sha }}
+        run: |
+          git fetch --depth=1 --no-tags origin "$BUILD_SHA"
+          git restore --source="$BUILD_SHA" -- src/vibe/platforms/electron/installer/build.ts
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.4.4"
       - name: Install dependencies
         run: bun install --frozen-lockfile
       - name: Build the installer
+        shell: bash
         env:
+          INSTALLER_TARGET: ${{ matrix.target }}
           # macOS: Developer ID certificate (.p12, base64) + notarization.
-          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
-          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          CSC_LINK: ${{ matrix.target == 'mac' && secrets.MAC_CSC_LINK || '' }}
+          CSC_KEY_PASSWORD: ${{ matrix.target == 'mac' && secrets.MAC_CSC_KEY_PASSWORD || '' }}
+          APPLE_ID: ${{ matrix.target == 'mac' && secrets.APPLE_ID || '' }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ matrix.target == 'mac' && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ matrix.target == 'mac' && secrets.APPLE_TEAM_ID || '' }}
           # Windows: code-signing certificate (.pfx, base64).
-          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
-          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
-        run: bun src/vibe/platforms/cli/vibe-runtime.ts electron:build --app=installer --target=${{ matrix.target }} --viBuild=false --generate=false
+          WIN_CSC_LINK: ${{ matrix.target == 'win' && secrets.WIN_CSC_LINK || '' }}
+          WIN_CSC_KEY_PASSWORD: ${{ matrix.target == 'win' && secrets.WIN_CSC_KEY_PASSWORD || '' }}
+        run: |
+          for credential in CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID WIN_CSC_LINK WIN_CSC_KEY_PASSWORD; do
+            if [[ -z "${!credential}" ]]; then
+              unset "$credential"
+            fi
+          done
+          if [[ "$INSTALLER_TARGET" == mac && -z "${CSC_LINK:-}" ]]; then
+            export CSC_IDENTITY_AUTO_DISCOVERY=false
+          fi
+          bun src/vibe/platforms/cli/vibe-runtime.ts electron:build --app=installer --target="$INSTALLER_TARGET" --viBuild=false --generate=false
       - name: Attach to the release
         shell: bash
         env:

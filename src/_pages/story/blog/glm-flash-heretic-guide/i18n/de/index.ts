@@ -147,9 +147,9 @@ export const translations: typeof enTranslations = {
     intro: "Jeder beantwortet eine andere Frage.",
     gguf: "GGUF-Quantisierung wählen und eine Model Card prüfen",
     ollama: "Ein unzensiertes Modell in Ollama betreiben, Schritt für Schritt",
-    methods:
-      "Abliteriert, nachtrainiert oder eigenes Weltbild: wie sich unzensierte Modelle unterscheiden",
-    hosted: "Alle abliterierten Modelle, die wir hosten, mit Kontext und Preis",
+    methods: "Abliteriert vs. unzensiert: was Abliteration an einem LLM ändert",
+    hosted:
+      "Abliterierte KI gratis online chatten: Modelle mit Kontext und Preis",
   },
   faq: {
     title: "FAQ",

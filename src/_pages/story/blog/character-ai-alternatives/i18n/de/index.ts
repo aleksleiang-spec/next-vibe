@@ -293,6 +293,8 @@ export const translations: typeof enTranslations = {
     },
     roleplayLink: "Unzensiertes KI-Rollenspiel",
     kindsLink: "Wie sich unzensierte KI-Modelle unterscheiden",
+    sillyTavernLink:
+      "Einfache Alternativen zu SillyTavern, online ohne Installation",
   },
   partners: {
     body: "Leitest du eine Rollenspiel-Community? Das Partnerprogramm von {{appName}} zahlt {{referralPercent}} % jeder vermittelten Zahlung.",

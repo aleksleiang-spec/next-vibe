@@ -25,6 +25,7 @@ import type { Platform } from "next-vibe/platforms/platforms";
 
 import { DEFAULT_CHAT_MODEL_ID } from "../ai-stream/constants";
 import { chatModelOptionsIndex } from "../ai-stream/models";
+import { trackOpenRouterFetch } from "../ai-stream/provider-costs/recorder";
 import { AiStreamRepository } from "../ai-stream/repository";
 import type { HeadlessAiStreamResult } from "../ai-stream/repository/setup/setup";
 import type { AiStreamPostRequestOutput } from "../ai-stream/stream/definition";
@@ -432,486 +433,504 @@ export class ImageGenerationRepository {
       locale,
       logger,
       imageModel.id,
+      // Hold the credits until the image is billed: inside a chat turn the
+      // turn's model steps hold theirs too, so this tool never spends what
+      // they already used (prod U72o8f8EsJhBPOsA, 2026-12-06).
+      { reserve: true },
     );
     if (!balanceCheck.success) {
       return balanceCheck;
     }
-    const { tCredits } = balanceCheck.data;
+    const { tCredits, holdId, releaseHold } = balanceCheck.data;
+    let holdSettled = false;
 
-    // One fixture-aware fetch per generation - carries the repeat counter for
-    // poll loops, so it must not be recreated per call.
-    const fetchImpl = createFixtureFetch(toolExecutionContext, logger);
-
-    // Reference image: own storage files are read here with the caller's
-    // permissions and handed over as a data URI (providers have no session,
-    // so a private-thread URL 404s for them); browser uploads already are one.
-    let inputMediaUrl: string | undefined;
-    if (data.inputMediaUrl) {
-      const resolvedReference = await resolveMediaReference(
-        data.inputMediaUrl,
-        user,
-        logger,
-        locale,
-      );
-      if (!resolvedReference) {
-        return withHttpFailureSource(
-          logger,
-          fail({
-            message: t("post.errors.referenceUnavailable"),
-            errorType: ErrorResponseTypes.NOT_FOUND,
-          }),
-          "handler-result",
-          "image-reference-unavailable",
-          { model: data.model ?? null, referenceStage: "before-dispatch" },
-        );
-      }
-      inputMediaUrl = resolvedReference;
-    }
-
-    let generationResult: ResponseType<{
-      imageUrl: string;
-      /** Final credits to bill for a remote instance's result (UNBOTTLED). */
-      creditCost?: number;
-      /** Real upstream USD charge (no markup), when the provider reports one. */
-      upstreamCostUsd?: number;
-      /** Provider request/job/generation ID for dashboard charge matching. */
-      providerJobId?: string;
-      providerEdgeId?: string;
-      submittedSize?: string;
-      veniceResponseEvidence?: VeniceImageResponseEvidence;
-      refusal?: ImageGenerationPostResponseOutput["refusal"];
-    }>;
-    switch (imageModel.apiProvider) {
-      case ApiProvider.MODELSLAB:
-        generationResult = await generateImageWithModelsLab({
-          providerModel: imageModel.providerModel,
-          prompt: data.prompt,
-          aspectRatio,
-          inputMediaUrl,
-          onProviderJobId,
-          logger,
-          locale,
-          fetchImpl,
-        });
-        break;
-
-      case ApiProvider.OPENROUTER:
-        // /api/v1/images takes aspect_ratio (every listed model supports at
-        // least 1:1/3:2/2:3; most take 16:9 and 9:16). Quality has no knob.
-        generationResult = await generateWithOpenRouter({
-          providerModel: imageModel.providerModel,
-          prompt: data.prompt,
-          aspectRatio,
-          inputMediaUrl,
-          onProviderJobId,
-          logger,
-          locale,
-          fetchImpl,
-        });
-        break;
-
-      case ApiProvider.AIMLAPI:
-        generationResult = await generateWithAimlapi({
-          providerModel: imageModel.providerModel,
-          prompt: data.prompt,
-          aspectRatio,
-          onProviderJobId,
-          logger,
-          locale,
-          fetchImpl,
-        });
-        break;
-
-      case ApiProvider.FAL_AI:
-        generationResult = await generateWithFalAi({
-          providerModel: imageModel.providerModel,
-          prompt: data.prompt,
-          size,
-          inputMediaUrl,
-          onProviderJobId,
-          logger,
-          locale,
-          fetchImpl,
-        });
-        break;
-
-      case ApiProvider.OPENAI_IMAGES:
-        generationResult = await generateWithOpenAI({
-          providerModel: imageModel.providerModel,
-          prompt: data.prompt,
-          size,
-          quality: data.quality,
-          inputMediaUrl,
-          onProviderJobId,
-          logger,
-          locale,
-          fetchImpl,
-        });
-        break;
-
-      case ApiProvider.REPLICATE:
-        generationResult = await generateWithReplicate({
-          providerModel: imageModel.providerModel,
-          prompt: data.prompt,
-          size,
-          inputMediaUrl,
-          onProviderJobId,
-          logger,
-          locale,
-          fetchImpl,
-        });
-        break;
-
-      case ApiProvider.VENICE_AI:
-        generationResult = await generateWithVenice({
-          providerModel: imageModel.providerModel,
-          prompt: data.prompt,
-          size,
-          aspectRatio,
-          inputMediaUrl,
-          onProviderJobId,
-          logger,
-          locale,
-          fetchImpl,
-          abortSignal: toolExecutionContext.abortSignal,
-        });
-        break;
-
-      case ApiProvider.UNBOTTLED:
-        generationResult = await generateImageWithUnbottled({
-          // The remote instance cannot read our storage: send the resolved
-          // reference (data URI for own files), never our portable path.
-          input: inputMediaUrl ? { ...data, inputMediaUrl } : data,
-          user,
-          locale,
-          logger,
-          platform,
-          // The media-gen context is a narrowed shape — rebuild a headless
-          // context carrying its abort wiring + fixture chain for dispatch.
-          toolExecutionContext: {
-            ...makeHeadlessContext(
-              toolExecutionContext.abortSignal,
-              toolExecutionContext.threadId,
-              toolExecutionContext.timezone,
-            ),
-            // E2E fixture scope (dev/test only) must survive the rebuild, or
-            // a browser-driven run escapes record/replay on this path.
-            fixtureScopeId: toolExecutionContext.fixtureScopeId,
-          },
-        });
-        break;
-
-      default:
-        return fail({
-          message: t("post.errors.providerUnavailable", {
-            label: imageModel.apiProvider,
-            url: "https://unbottled.ai",
-          }),
-          errorType: ErrorResponseTypes.BAD_REQUEST,
-        });
-    }
-
-    if (!generationResult.success) {
-      // The remote instance runs this same repository: its message is
-      // already classified (refusal vs outage), never wrap it twice.
-      if (
-        imageModel.apiProvider === ApiProvider.UNBOTTLED ||
-        imageModel.apiProvider === ApiProvider.OPENROUTER
-      ) {
-        return generationResult;
-      }
-      // The adapter already localized the invalid input or unreachable link.
-      if (
-        generationResult.errorType?.errorKey ===
-          ErrorResponseTypes.NOT_FOUND.errorKey ||
-        generationResult.errorType?.errorKey ===
-          ErrorResponseTypes.VALIDATION_ERROR.errorKey
-      ) {
-        return generationResult;
-      }
-      // A third-party reference link the provider could not use (a web page,
-      // a 404): name the link problem, not the provider's wording.
-      const unusable = inputMediaUrl
-        ? await findUnusableReference({
-            urls: [inputMediaUrl],
-            fetchImpl,
-            logger,
-            logTag: "ImageGen",
-            model: imageModel.id,
-            provider: imageModel.apiProvider,
-            providerError: generationResult.message,
-          })
-        : null;
-      if (unusable) {
-        return withHttpFailureSource(
-          logger,
-          fail({
-            message:
-              unusable.reason === "notMedia"
-                ? t("post.errors.referenceNotImage", { host: unusable.host })
-                : t("post.errors.referenceUnreachable", {
-                    host: unusable.host,
-                    status: String(unusable.status ?? "-"),
-                  }),
-            errorType: ErrorResponseTypes.BAD_REQUEST,
-          }),
-          "handler-result",
-          unusable.reason === "notMedia"
-            ? "image-reference-not-media"
-            : "image-reference-unreachable",
-        );
-      }
-      return providerFailure(generationResult.message, t, logger, {
-        model: imageModel.id,
-        apiProvider: imageModel.apiProvider,
-        referenceCount: inputMediaUrl ? 1 : 0,
-      });
-    }
-
-    const { refusal } = generationResult.data;
-    if (refusal) {
-      return success(
-        { imageUrl: "", creditCost: 0, refusal },
-        { isErrorResponse: true },
-      );
-    }
-
-    let { imageUrl } = generationResult.data;
-
-    // Fetch image bytes and upload to storage. Incognito threads have no
-    // server-side thread row — the file is owned by the caller's leadId and
-    // served only to that lead (browser); inlining as a base64 data URI is
-    // forbidden (it blows up the model context on subsequent turns).
-    // Standalone calls (CLI, MCP, tool page: no thread) are re-hosted too:
-    // providers like OpenRouter return the image as a base64 data URI, and a
-    // data: URI must never reach a tool result. They get a fresh thread-less
-    // namespace, owned by the account when logged in, by the lead for guests
-    // (same rule as video generation).
-    const scThreadId = toolExecutionContext.threadId ?? crypto.randomUUID();
-    const isLeadOwned = toolExecutionContext.threadId
-      ? toolExecutionContext.rootFolderId === DefaultFolderId.INCOGNITO
-      : user.isPublic;
-    let dimensions: ImageDimensions | null = null;
-    let undelivered: Extract<MediaDownload, { delivered: false }> | null = null;
-    let blackImage: ImageDimensions | null = null;
     try {
-      const download = await readDeliveredMedia(await fetchImpl(imageUrl));
-      if (!download.delivered) {
-        // A 4xx/5xx or zero-byte image is no image: never bill for it. A
-        // remote instance's own file URL is not readable from here (its
-        // repository already verified delivery): keep its URL as before.
-        if (
-          download.reason === "empty" ||
-          imageModel.apiProvider !== ApiProvider.UNBOTTLED
-        ) {
-          undelivered = download;
+      // One fixture-aware fetch per generation - carries the repeat counter for
+      // poll loops, so it must not be recreated per call.
+      const fetchImpl = createFixtureFetch(toolExecutionContext, logger);
+
+      // Reference image: own storage files are read here with the caller's
+      // permissions and handed over as a data URI (providers have no session,
+      // so a private-thread URL 404s for them); browser uploads already are one.
+      let inputMediaUrl: string | undefined;
+      if (data.inputMediaUrl) {
+        const resolvedReference = await resolveMediaReference(
+          data.inputMediaUrl,
+          user,
+          logger,
+          locale,
+        );
+        if (!resolvedReference) {
+          return withHttpFailureSource(
+            logger,
+            fail({
+              message: t("post.errors.referenceUnavailable"),
+              errorType: ErrorResponseTypes.NOT_FOUND,
+            }),
+            "handler-result",
+            "image-reference-unavailable",
+            { model: data.model ?? null, referenceStage: "before-dispatch" },
+          );
         }
-      } else if (await isAllBlackImage(download.buffer)) {
-        blackImage = readImageDimensions(download.buffer) ?? {
-          width: 0,
-          height: 0,
-        };
-      } else {
-        const imageBuffer = download.buffer;
-        dimensions = readImageDimensions(imageBuffer);
-        // Detect format from magic bytes (providers often return PNG despite .jpg URL)
-        const magic = imageBuffer.subarray(0, 4);
-        const ext =
-          magic[0] === 0x89 && magic[1] === 0x50
-            ? "png"
-            : magic[0] === 0xff && magic[1] === 0xd8
-              ? "jpeg"
-              : magic[0] === 0x52 && magic[1] === 0x49
-                ? "webp"
-                : "png";
-        const storage = getStorageAdapter();
-        const uploadResult = await storage.uploadFile(imageBuffer, {
-          filename: `generated-image-${Date.now()}.${ext}`,
-          mimeType: `image/${ext}`,
-          threadId: scThreadId,
-          userId: isLeadOwned ? undefined : user.id,
-          leadId: isLeadOwned ? user.leadId : undefined,
-        });
-        imageUrl = uploadResult.url;
+        inputMediaUrl = resolvedReference;
       }
-    } catch (uploadErr) {
-      logger.error("[ImageGen] Failed to process image, using provider URL", {
-        error:
-          uploadErr instanceof Error ? uploadErr.message : String(uploadErr),
-      });
-    }
-    if (undelivered) {
-      logger.error("[ImageGen] Provider returned no image - not billed", {
-        model: imageModel.id,
-        provider: imageModel.apiProvider,
-        reason: undelivered.reason,
-        status: undelivered.status,
-      });
-      return fail({
-        message: t("post.errors.noImageGenerated"),
-        errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
-      });
-    }
-    if (blackImage) {
-      const { veniceResponseEvidence, providerJobId, submittedSize } =
-        generationResult.data;
-      if (
-        imageModel.apiProvider === ApiProvider.VENICE_AI &&
-        veniceResponseEvidence?.contentViolation === true
-      ) {
-        logger.info(OperationalOutcome.VENICE_BLACK_IMAGE_REFUSED, {
-          model: imageModel.id,
-          operation: data.inputMediaUrl ? "edit" : "create",
-          providerJobId,
-          submittedSize,
-          status: veniceResponseEvidence.status,
-          blurred: veniceResponseEvidence.blurred,
-          ...blackImage,
-        });
-        return success(
-          {
-            imageUrl: "",
-            creditCost: 0,
-            refusal: {
-              kind: "contentPolicy",
-              message: t("post.errors.providerPromptRejected"),
+
+      let generationResult: ResponseType<{
+        imageUrl: string;
+        /** Final credits to bill for a remote instance's result (UNBOTTLED). */
+        creditCost?: number;
+        /** Real upstream USD charge (no markup), when the provider reports one. */
+        upstreamCostUsd?: number;
+        /** Provider request/job/generation ID for dashboard charge matching. */
+        providerJobId?: string;
+        providerEdgeId?: string;
+        submittedSize?: string;
+        veniceResponseEvidence?: VeniceImageResponseEvidence;
+        refusal?: ImageGenerationPostResponseOutput["refusal"];
+      }>;
+      switch (imageModel.apiProvider) {
+        case ApiProvider.MODELSLAB:
+          generationResult = await generateImageWithModelsLab({
+            providerModel: imageModel.providerModel,
+            prompt: data.prompt,
+            aspectRatio,
+            inputMediaUrl,
+            onProviderJobId,
+            logger,
+            locale,
+            fetchImpl,
+          });
+          break;
+
+        case ApiProvider.OPENROUTER:
+          // /api/v1/images takes aspect_ratio (every listed model supports at
+          // least 1:1/3:2/2:3; most take 16:9 and 9:16). Quality has no knob.
+          generationResult = await generateWithOpenRouter({
+            providerModel: imageModel.providerModel,
+            prompt: data.prompt,
+            aspectRatio,
+            inputMediaUrl,
+            onProviderJobId,
+            logger,
+            locale,
+            // Records each billed call (aspect-ratio retry included).
+            fetchImpl: trackOpenRouterFetch(fetchImpl, {
+              logger,
+              modelId: imageModel.id,
+              threadId: toolExecutionContext.threadId,
+              messageId: toolExecutionContext.aiMessageId,
+            }),
+          });
+          break;
+
+        case ApiProvider.AIMLAPI:
+          generationResult = await generateWithAimlapi({
+            providerModel: imageModel.providerModel,
+            prompt: data.prompt,
+            aspectRatio,
+            onProviderJobId,
+            logger,
+            locale,
+            fetchImpl,
+          });
+          break;
+
+        case ApiProvider.FAL_AI:
+          generationResult = await generateWithFalAi({
+            providerModel: imageModel.providerModel,
+            prompt: data.prompt,
+            size,
+            inputMediaUrl,
+            onProviderJobId,
+            logger,
+            locale,
+            fetchImpl,
+          });
+          break;
+
+        case ApiProvider.OPENAI_IMAGES:
+          generationResult = await generateWithOpenAI({
+            providerModel: imageModel.providerModel,
+            prompt: data.prompt,
+            size,
+            quality: data.quality,
+            inputMediaUrl,
+            onProviderJobId,
+            logger,
+            locale,
+            fetchImpl,
+          });
+          break;
+
+        case ApiProvider.REPLICATE:
+          generationResult = await generateWithReplicate({
+            providerModel: imageModel.providerModel,
+            prompt: data.prompt,
+            size,
+            inputMediaUrl,
+            onProviderJobId,
+            logger,
+            locale,
+            fetchImpl,
+          });
+          break;
+
+        case ApiProvider.VENICE_AI:
+          generationResult = await generateWithVenice({
+            providerModel: imageModel.providerModel,
+            prompt: data.prompt,
+            size,
+            aspectRatio,
+            inputMediaUrl,
+            onProviderJobId,
+            logger,
+            locale,
+            fetchImpl,
+            abortSignal: toolExecutionContext.abortSignal,
+          });
+          break;
+
+        case ApiProvider.UNBOTTLED:
+          generationResult = await generateImageWithUnbottled({
+            // The remote instance cannot read our storage: send the resolved
+            // reference (data URI for own files), never our portable path.
+            input: inputMediaUrl ? { ...data, inputMediaUrl } : data,
+            user,
+            locale,
+            logger,
+            platform,
+            // The media-gen context is a narrowed shape — rebuild a headless
+            // context carrying its abort wiring + fixture chain for dispatch.
+            toolExecutionContext: {
+              ...makeHeadlessContext(
+                toolExecutionContext.abortSignal,
+                toolExecutionContext.threadId,
+                toolExecutionContext.timezone,
+              ),
+              // E2E fixture scope (dev/test only) must survive the rebuild, or
+              // a browser-driven run escapes record/replay on this path.
+              fixtureScopeId: toolExecutionContext.fixtureScopeId,
             },
-          },
+          });
+          break;
+
+        default:
+          return fail({
+            message: t("post.errors.providerUnavailable", {
+              label: imageModel.apiProvider,
+              url: "https://unbottled.ai",
+            }),
+            errorType: ErrorResponseTypes.BAD_REQUEST,
+          });
+      }
+
+      if (!generationResult.success) {
+        // The remote instance runs this same repository: its message is
+        // already classified (refusal vs outage), never wrap it twice.
+        if (
+          imageModel.apiProvider === ApiProvider.UNBOTTLED ||
+          imageModel.apiProvider === ApiProvider.OPENROUTER
+        ) {
+          return generationResult;
+        }
+        // The adapter already localized the invalid input or unreachable link.
+        if (
+          generationResult.errorType?.errorKey ===
+            ErrorResponseTypes.NOT_FOUND.errorKey ||
+          generationResult.errorType?.errorKey ===
+            ErrorResponseTypes.VALIDATION_ERROR.errorKey
+        ) {
+          return generationResult;
+        }
+        // A third-party reference link the provider could not use (a web page,
+        // a 404): name the link problem, not the provider's wording.
+        const unusable = inputMediaUrl
+          ? await findUnusableReference({
+              urls: [inputMediaUrl],
+              fetchImpl,
+              logger,
+              logTag: "ImageGen",
+              model: imageModel.id,
+              provider: imageModel.apiProvider,
+              providerError: generationResult.message,
+            })
+          : null;
+        if (unusable) {
+          return withHttpFailureSource(
+            logger,
+            fail({
+              message:
+                unusable.reason === "notMedia"
+                  ? t("post.errors.referenceNotImage", { host: unusable.host })
+                  : t("post.errors.referenceUnreachable", {
+                      host: unusable.host,
+                      status: String(unusable.status ?? "-"),
+                    }),
+              errorType: ErrorResponseTypes.BAD_REQUEST,
+            }),
+            "handler-result",
+            unusable.reason === "notMedia"
+              ? "image-reference-not-media"
+              : "image-reference-unreachable",
+          );
+        }
+        return providerFailure(generationResult.message, t, logger, {
+          model: imageModel.id,
+          apiProvider: imageModel.apiProvider,
+          referenceCount: inputMediaUrl ? 1 : 0,
+        });
+      }
+
+      const { refusal } = generationResult.data;
+      if (refusal) {
+        return success(
+          { imageUrl: "", creditCost: 0, refusal },
           { isErrorResponse: true },
         );
       }
-      logger.error(
-        "[ImageGen] Provider returned an all-black image - not billed",
-        {
+
+      let { imageUrl } = generationResult.data;
+
+      // Fetch image bytes and upload to storage. Incognito threads have no
+      // server-side thread row — the file is owned by the caller's leadId and
+      // served only to that lead (browser); inlining as a base64 data URI is
+      // forbidden (it blows up the model context on subsequent turns).
+      // Standalone calls (CLI, MCP, tool page: no thread) are re-hosted too:
+      // providers like OpenRouter return the image as a base64 data URI, and a
+      // data: URI must never reach a tool result. They get a fresh thread-less
+      // namespace, owned by the account when logged in, by the lead for guests
+      // (same rule as video generation).
+      const scThreadId = toolExecutionContext.threadId ?? crypto.randomUUID();
+      const isLeadOwned = toolExecutionContext.threadId
+        ? toolExecutionContext.rootFolderId === DefaultFolderId.INCOGNITO
+        : user.isPublic;
+      let dimensions: ImageDimensions | null = null;
+      let undelivered: Extract<MediaDownload, { delivered: false }> | null =
+        null;
+      let blackImage: ImageDimensions | null = null;
+      try {
+        const download = await readDeliveredMedia(await fetchImpl(imageUrl));
+        if (!download.delivered) {
+          // A 4xx/5xx or zero-byte image is no image: never bill for it. A
+          // remote instance's own file URL is not readable from here (its
+          // repository already verified delivery): keep its URL as before.
+          if (
+            download.reason === "empty" ||
+            imageModel.apiProvider !== ApiProvider.UNBOTTLED
+          ) {
+            undelivered = download;
+          }
+        } else if (await isAllBlackImage(download.buffer)) {
+          blackImage = readImageDimensions(download.buffer) ?? {
+            width: 0,
+            height: 0,
+          };
+        } else {
+          const imageBuffer = download.buffer;
+          dimensions = readImageDimensions(imageBuffer);
+          // Detect format from magic bytes (providers often return PNG despite .jpg URL)
+          const magic = imageBuffer.subarray(0, 4);
+          const ext =
+            magic[0] === 0x89 && magic[1] === 0x50
+              ? "png"
+              : magic[0] === 0xff && magic[1] === 0xd8
+                ? "jpeg"
+                : magic[0] === 0x52 && magic[1] === 0x49
+                  ? "webp"
+                  : "png";
+          const storage = getStorageAdapter();
+          const uploadResult = await storage.uploadFile(imageBuffer, {
+            filename: `generated-image-${Date.now()}.${ext}`,
+            mimeType: `image/${ext}`,
+            threadId: scThreadId,
+            userId: isLeadOwned ? undefined : user.id,
+            leadId: isLeadOwned ? user.leadId : undefined,
+          });
+          imageUrl = uploadResult.url;
+        }
+      } catch (uploadErr) {
+        logger.error("[ImageGen] Failed to process image, using provider URL", {
+          error:
+            uploadErr instanceof Error ? uploadErr.message : String(uploadErr),
+        });
+      }
+      if (undelivered) {
+        logger.error("[ImageGen] Provider returned no image - not billed", {
           model: imageModel.id,
           provider: imageModel.apiProvider,
+          reason: undelivered.reason,
+          status: undelivered.status,
+        });
+        return fail({
+          message: t("post.errors.noImageGenerated"),
+          errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
+        });
+      }
+      if (blackImage) {
+        const { veniceResponseEvidence, providerJobId, submittedSize } =
+          generationResult.data;
+        if (
+          imageModel.apiProvider === ApiProvider.VENICE_AI &&
+          veniceResponseEvidence?.contentViolation === true
+        ) {
+          logger.info(OperationalOutcome.VENICE_BLACK_IMAGE_REFUSED, {
+            model: imageModel.id,
+            operation: data.inputMediaUrl ? "edit" : "create",
+            providerJobId,
+            submittedSize,
+            status: veniceResponseEvidence.status,
+            blurred: veniceResponseEvidence.blurred,
+            ...blackImage,
+          });
+          return success(
+            {
+              imageUrl: "",
+              creditCost: 0,
+              refusal: {
+                kind: "contentPolicy",
+                message: t("post.errors.providerPromptRejected"),
+              },
+            },
+            { isErrorResponse: true },
+          );
+        }
+        logger.error(
+          "[ImageGen] Provider returned an all-black image - not billed",
+          {
+            model: imageModel.id,
+            provider: imageModel.apiProvider,
+            operation: data.inputMediaUrl ? "edit" : "create",
+            requestedAspectRatio: data.aspectRatio ?? null,
+            submittedAspectRatio: aspectRatio ?? null,
+            configuredSize: size,
+            width: blackImage.width,
+            height: blackImage.height,
+            providerStepEvidence: {
+              model: imageModel.providerModel,
+              providerJobId: generationResult.data.providerJobId,
+              providerEdgeId: generationResult.data.providerEdgeId,
+              submittedSize: generationResult.data.submittedSize,
+              veniceResponse: generationResult.data.veniceResponseEvidence,
+            },
+          },
+        );
+        return fail({
+          message: t("post.errors.blankImage"),
+          errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
+        });
+      }
+      // An inline data URI must never reach a tool result (it floods the model
+      // context on every later turn): no stored file, no result.
+      if (imageUrl.startsWith("data:")) {
+        return fail({
+          message: t("post.errors.generationFailed"),
+          errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
+        });
+      }
+
+      // Remote instance: what it charged. Otherwise the provider's real cost x
+      // markup when reported (OpenRouter usage.cost), else the listed price.
+      const finalCreditCost =
+        generationResult.data.creditCost ??
+        chargeMediaGeneration({
+          apiProvider: imageModel.apiProvider,
+          upstreamCostUsd: generationResult.data.upstreamCostUsd,
+          listedCredits: creditCost,
+          reportsUpstreamCost:
+            imageModel.apiProvider === ApiProvider.OPENROUTER ||
+            imageModel.apiProvider === ApiProvider.AIMLAPI,
+          model: imageModel.id,
+          logTag: "ImageGen",
+          logger,
+        });
+
+      // Billed only here, after the image is stored: a remote (UNBOTTLED)
+      // result is billed at the remote's charge, never before these checks.
+      const deductResult = await deductMediaCredits(
+        user,
+        finalCreditCost,
+        IMAGE_GEN_ALIAS, // ledger id, translated when shown
+        locale,
+        logger,
+        tCredits,
+        {
+          modelId: imageModel.id,
+          apiProvider: imageModel.apiProvider,
+          providerJobId: generationResult.data.providerJobId,
+        },
+        generationResult.data.upstreamCostUsd,
+        holdId ? [holdId] : undefined,
+      );
+      if (!deductResult.success) {
+        return deductResult;
+      }
+      holdSettled = true;
+
+      logger.debug("[ImageGen] Image generated successfully", {
+        model: data.model,
+        creditCost: finalCreditCost,
+        width: dimensions?.width ?? null,
+        height: dimensions?.height ?? null,
+      });
+      logRatioMismatch(
+        logger,
+        data.model,
+        imageModel.apiProvider,
+        aspectRatio,
+        dimensions,
+        {
           operation: data.inputMediaUrl ? "edit" : "create",
-          requestedAspectRatio: data.aspectRatio ?? null,
-          submittedAspectRatio: aspectRatio ?? null,
           configuredSize: size,
-          width: blackImage.width,
-          height: blackImage.height,
+          originalAspectRatio: data.aspectRatio,
+          originalSize: requestedSize,
           providerStepEvidence: {
             model: imageModel.providerModel,
             providerJobId: generationResult.data.providerJobId,
             providerEdgeId: generationResult.data.providerEdgeId,
             submittedSize: generationResult.data.submittedSize,
-            veniceResponse: generationResult.data.veniceResponseEvidence,
           },
         },
       );
-      return fail({
-        message: t("post.errors.blankImage"),
-        errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
+
+      const toolMessageId = toolExecutionContext.currentToolMessageId;
+      if (toolMessageId && !user.isPublic) {
+        const month = new Date().toISOString().slice(0, 7);
+        const slug = `${data.prompt
+          .toLowerCase()
+          .replaceAll(/[^a-z0-9]+/g, "-")
+          .replaceAll(/^-|-$/g, "")
+          .slice(0, 60)}-${toolMessageId}`;
+        void Promise.all([
+          import("../cortex/mounts/gens"),
+          import("../cortex/embeddings/sync-virtual"),
+        ])
+          .then(([{ readGenPath }, { syncVirtualNodeToEmbedding }]) => {
+            const path = `/gens/images/${month}/${slug}.md`;
+            return readGenPath(user.id, path)
+              .then(
+                (result) =>
+                  result &&
+                  syncVirtualNodeToEmbedding(
+                    user.id,
+                    path,
+                    result.content,
+                    toolExecutionContext,
+                    logger,
+                  ),
+              )
+              .catch(() => undefined);
+          })
+          .catch(() => undefined);
+      }
+
+      return success({
+        imageUrl,
+        creditCost: finalCreditCost,
+        ...deliveredSize(dimensions),
       });
+    } finally {
+      await releaseHold?.(holdSettled);
     }
-    // An inline data URI must never reach a tool result (it floods the model
-    // context on every later turn): no stored file, no result.
-    if (imageUrl.startsWith("data:")) {
-      return fail({
-        message: t("post.errors.generationFailed"),
-        errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
-      });
-    }
-
-    // Remote instance: what it charged. Otherwise the provider's real cost x
-    // markup when reported (OpenRouter usage.cost), else the listed price.
-    const finalCreditCost =
-      generationResult.data.creditCost ??
-      chargeMediaGeneration({
-        apiProvider: imageModel.apiProvider,
-        upstreamCostUsd: generationResult.data.upstreamCostUsd,
-        listedCredits: creditCost,
-        reportsUpstreamCost:
-          imageModel.apiProvider === ApiProvider.OPENROUTER ||
-          imageModel.apiProvider === ApiProvider.AIMLAPI,
-        model: imageModel.id,
-        logTag: "ImageGen",
-        logger,
-      });
-
-    // Billed only here, after the image is stored: a remote (UNBOTTLED)
-    // result is billed at the remote's charge, never before these checks.
-    const deductResult = await deductMediaCredits(
-      user,
-      finalCreditCost,
-      IMAGE_GEN_ALIAS, // ledger id, translated when shown
-      locale,
-      logger,
-      tCredits,
-      {
-        modelId: imageModel.id,
-        apiProvider: imageModel.apiProvider,
-        providerJobId: generationResult.data.providerJobId,
-      },
-      generationResult.data.upstreamCostUsd,
-    );
-    if (!deductResult.success) {
-      return deductResult;
-    }
-
-    logger.debug("[ImageGen] Image generated successfully", {
-      model: data.model,
-      creditCost: finalCreditCost,
-      width: dimensions?.width ?? null,
-      height: dimensions?.height ?? null,
-    });
-    logRatioMismatch(
-      logger,
-      data.model,
-      imageModel.apiProvider,
-      aspectRatio,
-      dimensions,
-      {
-        operation: data.inputMediaUrl ? "edit" : "create",
-        configuredSize: size,
-        originalAspectRatio: data.aspectRatio,
-        originalSize: requestedSize,
-        providerStepEvidence: {
-          model: imageModel.providerModel,
-          providerJobId: generationResult.data.providerJobId,
-          providerEdgeId: generationResult.data.providerEdgeId,
-          submittedSize: generationResult.data.submittedSize,
-        },
-      },
-    );
-
-    const toolMessageId = toolExecutionContext.currentToolMessageId;
-    if (toolMessageId && !user.isPublic) {
-      const month = new Date().toISOString().slice(0, 7);
-      const slug = `${data.prompt
-        .toLowerCase()
-        .replaceAll(/[^a-z0-9]+/g, "-")
-        .replaceAll(/^-|-$/g, "")
-        .slice(0, 60)}-${toolMessageId}`;
-      void Promise.all([
-        import("../cortex/mounts/gens"),
-        import("../cortex/embeddings/sync-virtual"),
-      ])
-        .then(([{ readGenPath }, { syncVirtualNodeToEmbedding }]) => {
-          const path = `/gens/images/${month}/${slug}.md`;
-          return readGenPath(user.id, path)
-            .then(
-              (result) =>
-                result &&
-                syncVirtualNodeToEmbedding(
-                  user.id,
-                  path,
-                  result.content,
-                  toolExecutionContext,
-                  logger,
-                ),
-            )
-            .catch(() => undefined);
-        })
-        .catch(() => undefined);
-    }
-
-    return success({
-      imageUrl,
-      creditCost: finalCreditCost,
-      ...deliveredSize(dimensions),
-    });
   }
 
   /**

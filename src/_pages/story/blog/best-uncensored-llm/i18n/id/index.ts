@@ -122,7 +122,8 @@ export const translations: typeof enTranslations = {
     abliterated:
       "Versi abliterated dan fine-tune: model mainstream atau terbuka yang sedikit diubah agar berhenti menghindari pertanyaan. Pelatihan sama, cara pandang sama. Bedanya, mereka menjawab.",
     own: "{{ownModel}}: dilatih dengan buku dan dokumen yang dilarang di internet mainstream, sehingga menjadi model dengan pandangan politik yang berseberangan.",
-    explainerLink: "Apa itu abliteration dan bedanya dengan metode lain",
+    explainerLink:
+      "LLM abliterated dijelaskan: abliteration vs fine-tune tanpa sensor",
     tourLink: "Semua model tanpa sensor, satu per satu",
   },
   local: {
@@ -174,7 +175,7 @@ export const translations: typeof enTranslations = {
       a: "Bisa. Semua model teks di sini jalan lewat endpoint yang kompatibel dengan OpenAI dan Anthropic. Kunci API terbuka dengan pembelian apa pun.",
     },
     writerLink: "AI tanpa sensor terbaik untuk penulis fiksi",
-    directoryLink: "Semua model abliterated, hosted",
+    directoryLink: "Chat AI abliterated gratis, online",
     platformsLink: "Perbandingan platform AI tanpa sensor",
   },
   cta: {

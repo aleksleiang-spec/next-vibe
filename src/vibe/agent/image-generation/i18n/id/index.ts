@@ -209,32 +209,6 @@ export const translations: typeof enTranslations = {
       noSearchResults: 'Tidak ada model yang cocok dengan "{{query}}"',
       searchExtrasGroup: "Di luar filter saat ini",
     },
-    tiers: {
-      intelligence: {
-        quick: "Cepat",
-        smart: "Cerdas",
-        brilliant: "Sangat cerdas",
-        quickDesc: "Cepat dan hemat",
-        smartDesc: "Kualitas seimbang",
-        brilliantDesc: "Penalaran mendalam",
-      },
-      price: {
-        cheap: "Hemat",
-        standard: "Standar",
-        premium: "Premium",
-        cheapDesc: "0-3 kredit per pesan",
-        standardDesc: "3-9 kredit per pesan",
-        premiumDesc: "9+ kredit per pesan",
-      },
-      content: {
-        mainstream: "Arus utama",
-        open: "Terbuka",
-        uncensored: "Tanpa sensor",
-        mainstreamDesc: "Batasan standar",
-        openDesc: "Batasan lebih sedikit",
-        uncensoredDesc: "Tanpa batasan",
-      },
-    },
     sort: { intelligence: "Kecerdasan", price: "Harga", content: "Konten" },
     ranges: {
       intelligenceRange: {

@@ -38,6 +38,8 @@ export const translations: typeof enTranslations = {
         "{{model}} के साथ अनसेंसर्ड AI चैट, ऑनलाइन, कुछ इंस्टॉल नहीं, या API से: हर मैसेज ~{{credits}} क्रेडिट ({{money}}), {{context}} कॉन्टेक्स्ट। {{hook}}",
       descriptionLegacy:
         "{{appName}} पर {{successor}} ({{lab}} {{model}} का नया रूप) ऑनलाइन चलाएँ: {{context}} कॉन्टेक्स्ट, ~{{credits}} क्रेडिट/मैसेज और अनसेंसर्ड AI मॉडल।",
+      descriptionLegacyNamed:
+        "{{appName}} पर {{successor}} ({{model}} का नया रूप) ऑनलाइन चलाएँ: {{context}} कॉन्टेक्स्ट, ~{{credits}} क्रेडिट/मैसेज और अनसेंसर्ड AI मॉडल।",
       descriptionLegacyNoSuccessor:
         "{{lab}} का {{model}} अब पुराना मॉडल है। {{context}} कॉन्टेक्स्ट, हर मैसेज ~{{credits}} क्रेडिट। स्पेक्स, कीमत और मौजूदा विकल्प।",
       titleUncensoredNamed: "{{model}}: ऑनलाइन चैट, फ़्री में आज़माएँ | {{appName}}",

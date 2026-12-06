@@ -13,6 +13,7 @@ import type { EndpointLogger } from "next-vibe/logger/types";
 import { cortexNodes } from "../db";
 import { CortexNodeType } from "../enum";
 import {
+  escapeLikePattern,
   isEmbeddableMount,
   isNativePath,
   parseFrontmatter,
@@ -219,15 +220,16 @@ export async function removeVirtualNodesByEntityId(
   mountPrefix: string,
   entityId: string,
 ): Promise<number> {
-  const { and, eq, like } = await import("drizzle-orm");
-  // Escape LIKE wildcards in the id (uuids contain none, but be safe).
-  const safeId = entityId.replaceAll(/([%_\\])/g, "\\$1");
+  const { and, eq, sql } = await import("drizzle-orm");
+  // Escape LIKE wildcards in the mount prefix and id.
+  const safePrefix = escapeLikePattern(mountPrefix);
+  const safeId = escapeLikePattern(entityId);
   const rows = await db
     .delete(cortexNodes)
     .where(
       and(
         eq(cortexNodes.userId, userId),
-        like(cortexNodes.path, `${mountPrefix}/%${safeId}%`),
+        sql`${cortexNodes.path} LIKE ${`${safePrefix}/%${safeId}%`} ESCAPE ${"\\"}`,
       ),
     )
     .returning({ id: cortexNodes.id });

@@ -49,6 +49,7 @@ import { parseChatUrl } from "@/_pages/chat/lib/url-parser";
 import { DefaultFolderId } from "../../../../core/execution-context";
 import { NEW_MESSAGE_ID, ThreadStreamingState } from "../../../chat/enum";
 import { useBootSeed, useChatBootContext } from "../../../chat/hooks/context";
+import { useChatStore } from "../../../chat/hooks/store";
 import { useChatNavigationStore } from "../../../chat/hooks/use-chat-navigation-store";
 import publicFeedDefinition from "../../../chat/public-feed/definition";
 import { useChatSettings } from "../../../chat/settings/hooks";
@@ -111,6 +112,9 @@ function AiStreamChatArea(): JSX.Element {
 
   const threadIdToRender =
     activeThreadId && activeThreadId !== NEW_MESSAGE_ID ? activeThreadId : null;
+  const isPendingNewThread = useChatStore(
+    (s) => threadIdToRender !== null && s.pendingNewThreadIds.has(threadIdToRender),
+  );
 
   // The page-load messages seed the thread's cache once per page; reopening
   // the thread later (after the cache was collected) fetches fresh.
@@ -157,7 +161,7 @@ function AiStreamChatArea(): JSX.Element {
         urlPathParams: { threadId: threadIdToRender ?? "" },
         initialState: { rootFolderId },
         queryOptions: {
-          enabled: !!threadIdToRender,
+          enabled: !!threadIdToRender && !isPendingNewThread,
           staleTime: Infinity,
         },
         ...(messagesInitialData ? { initialData: messagesInitialData } : {}),
@@ -167,7 +171,7 @@ function AiStreamChatArea(): JSX.Element {
       },
       subscribeToEvents: !!threadIdToRender,
     }),
-    [threadIdToRender, rootFolderId, messagesInitialData],
+    [threadIdToRender, isPendingNewThread, rootFolderId, messagesInitialData],
   );
   const messagesEndpointInstance = useEndpoint(
     messagesDefinition,
@@ -183,11 +187,14 @@ function AiStreamChatArea(): JSX.Element {
       read: {
         urlPathParams: { threadId: threadIdToRender ?? "" },
         initialState: { rootFolderId },
-        queryOptions: { enabled: !!threadIdToRender, staleTime: Infinity },
+        queryOptions: {
+          enabled: !!threadIdToRender && !isPendingNewThread,
+          staleTime: Infinity,
+        },
         ...(messagesInitialData ? { initialData: messagesInitialData } : {}),
       },
     }),
-    [threadIdToRender, rootFolderId, messagesInitialData],
+    [threadIdToRender, isPendingNewThread, rootFolderId, messagesInitialData],
   );
 
   return (

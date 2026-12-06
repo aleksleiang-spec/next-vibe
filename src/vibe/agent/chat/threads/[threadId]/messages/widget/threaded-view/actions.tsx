@@ -19,14 +19,13 @@ import { cn } from "next-vibe/unified-ui/_shared/cn";
 import {
   useWidgetLogger,
   useWidgetNavigation,
+  useWidgetUser,
 } from "next-vibe/unified-ui/_shared/use-widget-context";
 import type { JSX } from "react";
 
 import { DEFAULT_TTS_VOICE_ID } from "../../../../../../text-to-speech/constants";
-import {
-  estimateReadAloudCredits,
-  type TtsModelId,
-} from "../../../../../../text-to-speech/models";
+import type { TtsModelId } from "../../../../../../text-to-speech/models";
+import { useReadAloudEstimate } from "../../../../../../text-to-speech/voices/hooks";
 import type { ChatMessage } from "../../../../../db";
 import {
   type ChatNavigationState,
@@ -98,6 +97,7 @@ export function ThreadedMessageActions({
   const { groupHover } = useMessageGroupName();
   const { push: navigate } = useWidgetNavigation();
   const logger = useWidgetLogger();
+  const user = useWidgetUser();
   const rootFolderId = useChatNavigationStore(
     (s: ChatNavigationState) => s.currentRootFolderId,
   );
@@ -120,9 +120,11 @@ export function ThreadedMessageActions({
   };
 
   // Same voice and chunking useTTSAudio bills with
-  const ttsCreditCost = estimateReadAloudCredits(
+  const ttsCreditCost = useReadAloudEstimate(
     ttsText,
     voiceId ?? DEFAULT_TTS_VOICE_ID,
+    user,
+    logger,
   );
 
   // When collapsed, only show the reply count badge (always visible, not gated by hover)

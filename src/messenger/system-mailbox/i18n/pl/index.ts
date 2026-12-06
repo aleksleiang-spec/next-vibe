@@ -77,7 +77,7 @@ export const translations: typeof enTranslations = {
     fields: {
       limit: {
         label: "Limit",
-        description: "Ile wiadomości zwrócić (1-50)",
+        description: "Ile wiadomości zwrócić (1-200)",
         placeholder: "20",
       },
       unreadOnly: {

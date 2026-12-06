@@ -104,7 +104,7 @@ export const translations = {
     colContext: "Context",
     colCredits: "Credits per message",
     footnote:
-      "Credits per message cover {{input}} input and {{output}} output tokens on the cheapest route. 1 credit = $0.01.",
+      "Credits per message cover {{input}} input and {{output}} output tokens on the cheapest route. 1 credit = {{creditValue}}.",
     link: "Every uncensored model with live chat",
   },
   free: {
@@ -119,7 +119,7 @@ export const translations = {
   },
   price: {
     q: "How much does uncensored AI chat cost?",
-    a: "Plans start at {{subPrice}} a month: {{planList}}. 1 credit is worth $0.01, and every model page shows its price per message. Subscribers can top up with credit packs ({{packPrice}} for {{packCredits}} credits) that never expire.",
+    a: "Plans start at {{subPrice}} a month: {{planList}}. 1 credit is worth {{creditValue}}, and every model page shows its price per message. Subscribers can top up with credit packs ({{packPrice}} for {{packCredits}} credits) that never expire.",
     colPlan: "Plan",
     colPrice: "Price",
     colCredits: "Credits",

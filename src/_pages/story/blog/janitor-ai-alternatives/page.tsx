@@ -401,6 +401,10 @@ export function TanstackPage({
               label={t("related.character")}
             />
             <CardLink
+              href={`/${locale}/story/blog/sillytavern-alternatives`}
+              label={t("related.sillyTavern")}
+            />
+            <CardLink
               href={`/${locale}/story/uncensored-ai`}
               label={t("related.hub")}
             />

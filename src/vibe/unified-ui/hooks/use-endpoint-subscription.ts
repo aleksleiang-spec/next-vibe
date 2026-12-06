@@ -186,6 +186,7 @@ export function useEndpointSubscription(
   cacheKey: string | undefined,
   user: JwtPayloadType | undefined,
   locale: CountryLanguage,
+  readEnabled = true,
 ): void {
   // Use a ref so onEvent always reads the latest requestData without causing
   // re-subscription on every render (requestData object identity may change).
@@ -212,13 +213,15 @@ export function useEndpointSubscription(
   }
   const resolvedUrlPathParams = stableUrlPathParams.params;
 
-  // Refs so onEvent reads the latest user/locale without re-subscribing.
+  // Refs so onEvent and snapshot checks read the latest values without re-subscribing.
   const userRef = useRef(user);
   const localeRef = useRef(locale);
+  const readEnabledRef = useRef(readEnabled);
   useLayoutEffect(() => {
     requestDataRef.current = requestData ?? {};
     userRef.current = user;
     localeRef.current = locale;
+    readEnabledRef.current = readEnabled;
   });
 
   // Stable user id key - avoid re-subscribing when the user object is recreated.
@@ -250,6 +253,12 @@ export function useEndpointSubscription(
       });
     };
     const canReadServerSnapshot = (): boolean => {
+      // A disabled read (e.g. a provisional new thread whose POST has not been
+      // confirmed on the server yet) has no server snapshot to fetch: keep the
+      // WS cursor for replay instead of firing 404 refetches on tab resume.
+      if (!readEnabledRef.current) {
+        return false;
+      }
       if (
         (snapshotUser?.isPublic &&
           clientRoles.includes(UserPermissionRole.PUBLIC)) ||
@@ -490,14 +499,18 @@ export function useEndpointSubscription(
       if (
         cacheKey === undefined ||
         resyncQueued ||
-        !isEventApplierOwner(cacheKey, applierToken)
+        !isEventApplierOwner(cacheKey, applierToken) ||
+        !canReadServerSnapshot()
       ) {
         return;
       }
       resyncQueued = true;
       queueMicrotask(() => {
         resyncQueued = false;
-        if (!isEventApplierOwner(cacheKey, applierToken)) {
+        if (
+          !isEventApplierOwner(cacheKey, applierToken) ||
+          !canReadServerSnapshot()
+        ) {
           return;
         }
         flushCacheWrites(cacheKey);

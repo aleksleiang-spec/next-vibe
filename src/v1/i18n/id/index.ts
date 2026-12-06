@@ -570,7 +570,7 @@ export const translations: typeof enTranslations = {
       voice: {
         label: "Suara",
         description:
-          "Jika memakai nama model OpenAI (tts-1), pilih alloy, nova, onyx, echo, shimmer, atau fable. Bisa juga gunakan ID suara dari GET /v1/models.",
+          "Jika memakai nama model OpenAI (tts-1), pilih alloy, nova, onyx, echo, shimmer, atau fable. Bisa juga ID suara dari GET /v1/models, atau ID salah satu suara kloning Anda.",
       },
       speed: {
         label: "Kecepatan",

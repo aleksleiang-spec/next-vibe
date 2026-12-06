@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "अनसेंसर्ड Venice AI विकल्प (2026): प्राइवेसी और कीमतें",
+    title: "Venice AI के विकल्प: Venice जैसे अनसेंसर्ड AI",
     description:
-      "Venice AI के अनसेंसर्ड विकल्पों की तुलना: {{appName}}, NanoGPT, OpenUncensored, NEAR AI Cloud, Proton Lumo और लोकल ऐप्स। असली कीमतें, API और प्राइवेसी।",
+      "Venice AI के विकल्पों की तुलना कीमत, प्राइवेसी, फ़िल्टर और API पर: {{appName}}, NanoGPT, LM Studio, FreedomGPT और बाकी। अपने लिए Venice जैसा सही AI चुनें।",
     category: "तुलना",
     imageAlt: "Venice AI के विकल्प, आमने-सामने तुलना",
     keywords:
@@ -14,11 +14,13 @@ export const translations: typeof enTranslations = {
     backToBlog: "ब्लॉग पर वापस",
     category: "तुलना",
     readTime: "10 मिनट में पढ़ें",
-    title: "प्राइवेट चैट के लिए Venice AI के विकल्प",
+    title: "Venice AI के विकल्प: प्राइवेट, अनसेंसर्ड, आमने-सामने",
     subtitle:
       "{{count}} विकल्प और {{appName}}, उनके अपने प्राइसिंग, प्राइवेसी और फ़िल्टर पेज जो कहते हैं उसी पर तुलना। जाँच की तारीख़: {{date}}।",
   },
   intro: {
+    answer:
+      "Venice AI का सबसे अच्छा विकल्प इस पर निर्भर है कि आप क्यों छोड़ रहे हैं। जितना इस्तेमाल उतना पेमेंट और विशाल मॉडल लिस्ट चाहिए तो NanoGPT, अपनी मशीन पर पूरी प्राइवेसी चाहिए तो LM Studio, और एक चैट व एक बैलेंस में अनसेंसर्ड, ओपन और मुख्यधारा मॉडल चाहिए तो {{appName}}। नीचे सभी {{count}} की तुलना कीमत, प्राइवेसी, फ़िल्टर और API पर है।",
     lead: "Venice ने अपना नाम दो वादों पर बनाया: प्राइवेट और अनसेंसर्ड। दोनों का बड़ा हिस्सा वह निभाता है। पर फ़्री टियर में रोज़ सिर्फ़ 10 टेक्स्ट प्रॉम्प्ट हैं, एडल्ट फ़िल्टर के लिए Pro चाहिए, और उसकी API में कोई नेटिव Anthropic एंडपॉइंट नहीं है।",
     p2: "तो ये रहे विकल्प, जिन्हें {{date}} को उनके अपने प्राइसिंग, प्राइवेसी और फ़िल्टर पेज से जाँचा गया। पूरी बात खुलकर: हम Venice से ख़रीदते हैं। {{appName}} आज Venice के ज़रिए {{veniceModels}} मॉडल चलाता है, जिनमें {{veniceUncensored}} अनसेंसर्ड हैं। जहाँ Venice जीतता है, वह भी हम बताते हैं।",
   },
@@ -69,7 +71,7 @@ export const translations: typeof enTranslations = {
     apiLink: "Uncensored LLM API: मॉडल id, कोड और लिमिट",
   },
   list: {
-    title: "{{count}} विकल्प, एक-एक करके",
+    title: "Venice AI जैसे {{count}} AI, एक-एक करके",
     intro:
       "उनके अपने पेज से, {{date}} को जाँचे गए। हर एक क्या है, उसके पास कौन से मॉडल हैं, उसका फ़िल्टर क्या इजाज़त देता है, आपकी चैट का क्या होता है।",
     heading: "{{number}}. {{name}}: {{kind}}",
@@ -102,6 +104,10 @@ export const translations: typeof enTranslations = {
   },
   faq: {
     title: "अक्सर पूछे जाने वाले सवाल",
+    like: {
+      q: "Venice AI जैसा AI कौन सा है?",
+      a: "हर वह सर्विस जो ओपन मॉडल अनसेंसर्ड चलाती है और आपकी चैट प्राइवेट रखती है। NanoGPT और {{appName}} का इनकॉग्निटो मोड हिस्ट्री आपके ब्राउज़र में रखते हैं, और दोनों पर Venice के अपने मॉडल मिलते हैं। FreedomGPT बिना अकाउंट मुफ़्त शुरू होता है। LM Studio उसी तरह के ओपन मॉडल आपकी अपनी मशीन पर चलाता है।",
+    },
     best: {
       q: "Venice AI का सबसे अच्छा विकल्प कौन सा है?",
       a: "इस पर निर्भर है कि आप क्यों छोड़ रहे हैं। जितना इस्तेमाल उतना पेमेंट और विशाल मॉडल लिस्ट: NanoGPT। पूरी प्राइवेसी: अपनी मशीन पर LM Studio। अपने नज़रिए वाला एक बेबाक मॉडल: uncensored.ai। एक चैट और एक बैलेंस में अनसेंसर्ड, ओपन और मुख्यधारा मॉडल के साथ मीडिया: {{appName}}।",

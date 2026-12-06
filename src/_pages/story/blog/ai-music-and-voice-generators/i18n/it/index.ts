@@ -24,8 +24,7 @@ export const translations: typeof enTranslations = {
     p2: "{{appName}} offre {{modelCount}} modelli audio di {{labCount}} laboratori su un unico saldo di crediti. Ogni numero qui sotto arriva in tempo reale dal nostro registro modelli: durate, voci, livelli, prezzi reali. Quattro lavori, quattro risposte:",
     songs:
       "Canzoni con voce: Sonauto, ElevenLabs Music, Lyria 3 Pro. Clip fino a {{longestMusic}} secondi.",
-    beats:
-      "Basi e strumentali: MusicGen Stereo, ModelsLab Music Gen, Lyria 3.",
+    beats: "Basi e strumentali: MusicGen Stereo, ModelsLab Music Gen, Lyria 3.",
     voiceovers:
       "Voiceover e lettura ad alta voce: {{voiceCount}} voci, da {{cheapVoiceMinute}} a {{priceyVoiceMinute}} per minuto di parlato.",
     transcription:
@@ -191,7 +190,7 @@ export const translations: typeof enTranslations = {
   pricing: {
     title: "Quanto costano qui musica e voce con l'IA",
     intro:
-      "Tre formule, un solo saldo. Prezzo del provider più il nostro ricarico del {{markup}}%. 1 credito = {{creditValue}}.",
+      "Tre formule, un solo saldo. Ogni prezzo è quanto ci fattura il provider più il nostro ricarico. 1 credito = {{creditValue}}.",
     music:
       "Musica: un prezzo fisso per clip. Da {{cheapMusicCredits}} crediti ({{cheapMusicPrice}}) su {{cheapMusicName}} a {{priceyMusicCredits}} crediti ({{priceyMusicPrice}}) su {{priceyMusicName}}.",
     voice:
@@ -258,6 +257,8 @@ export const translations: typeof enTranslations = {
       a: "Sì. {{uncensoredVoiceCount}} voci Kokoro rientrano nel nostro livello senza censura: un modello open-weight senza censura che legge i testi così come sono scritti. La maggior parte dei modelli musicali e le altre voci passano attraverso i filtri del loro fornitore.",
     },
     modelsLink: "Sfoglia tutti i modelli con specifiche e prezzi",
+    imageLink:
+      "Generatore di immagini IA senza censura: tutti i modelli e il prezzo per immagine",
     videoLink: "Ti serve anche il video? I generatori video IA a confronto",
     pricingLink: "Vedi piani e prezzi",
   },

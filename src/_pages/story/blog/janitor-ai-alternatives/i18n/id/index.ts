@@ -127,6 +127,7 @@ export const translations: typeof enTranslations = {
   related: {
     character: "Bandingkan alternatif Character.AI",
     hub: "Jelajahi model AI tanpa sensor",
+    sillyTavern: "Alternatif SillyTavern online, tanpa instal",
   },
   cta: {
     title: "Coba satu adegan dengan skill Roleplay",

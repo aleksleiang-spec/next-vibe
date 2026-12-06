@@ -118,7 +118,7 @@ export const translations: typeof enTranslations = {
     topup:
       "¿Necesitas más? Los suscriptores recargan con paquetes de créditos desde {{packPrice}}. Los créditos de los paquetes no caducan nunca.",
     facts: {
-      credit: "1 crédito = 1 céntimo de dólar",
+      credit: "1 crédito = {{creditValue}}",
       rate: "Sin límite fijo (cobro por petición)",
       keys: "Hasta {{maxKeys}} claves por cuenta",
       preflight: "Sin créditos suficientes: 402 antes de ejecutar nada",

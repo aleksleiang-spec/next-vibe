@@ -42,6 +42,7 @@ export const OperationalOutcome = {
     "API read from an HTTP library without credentials refused",
   API_SESSION_COOKIES_CLEARED:
     "API read from the app after the browser cleared its cookies refused",
+  VERIFIED_CRAWLER_API_READ: "API read from a verified search crawler refused",
   UNREGISTERED_PROBE_READ: "API probe target returned not found",
   SIGNUP_REMINDER_DEFERRED: "Signup reminder deferred to a later run",
   SIGNUP_CHALLENGE_RESUMED: "Signup reopened an active confirmation challenge",
@@ -53,6 +54,8 @@ export const OperationalOutcome = {
   SIGNUP_PENDING_UNAVAILABLE:
     "Signup confirmation status poll hit an unavailable pending signup",
   LOGIN_CREDENTIALS_REFUSED: "Login form refused invalid credentials",
+  LOGIN_ACCOUNT_SUSPENDED_REFUSED:
+    "Login form refused a suspended or deactivated account",
   PASSWORD_RESET_MISMATCH: "Password reset form refused mismatched passwords",
   INVALID_SKILL_LANDING_LINK: "Public skill landing rejected a null link",
   REDIS_PUBLISHER_READY: "[PubSub] Redis publisher transport reconnected",
@@ -65,6 +68,9 @@ export const OperationalOutcome = {
     "[Venice Images] Prompt rejected by provider policy",
   CONCURRENT_CHAT_CREDIT_HOLD:
     "[AI Stream] Pool credits reserved by active replies",
+  MODEL_TOOL_VALIDATION_DELIVERED:
+    "[AI Stream] Model received tool argument validation result",
+  ENDPOINT_CREDIT_REFUSED: "Insufficient credits for endpoint",
   AI_STEADY_LONG_GENERATION:
     "[AI Stream] Long provider generation streamed at a steady rate",
   UPSTREAM_COST_FROM_REPORTED_USAGE:
@@ -80,6 +86,8 @@ export const OperationalOutcome = {
     "[OpenRouter Video] Provider refused generation under its content policy",
   HTTP_RETRY: "Endpoint request completed on retry",
   HTTP_READ_ABORTED_ON_PAGEHIDE: "Endpoint read aborted during page unload",
+  HTTP_TELEMETRY_DROPPED_ON_HIDDEN_UNLOAD:
+    "Hidden telemetry request dropped before page unload",
   NETWORK_PORTAL_INTERCEPTED:
     "[network] Third-party HTML portal intercepted API request",
   WEB_VITALS_BLOCKED:
@@ -105,10 +113,17 @@ export const OperationalOutcome = {
     "[v1] Provider refused streaming prompt under its content policy",
   COMPACTING_INPUT_UNAFFORDABLE:
     "[Compacting] Input exceeded available credits before inference",
+  COMPACTING_USER_CANCELLED: "[Compacting] Summarization stopped by user",
   PUBLIC_CAP_SIGNED_IN_LEAD_REFUSED:
     "[PublicCap] lead-cap: signed-in free user request refused",
+  PUBLIC_CAP_SIGNED_IN_IP_REFUSED:
+    "[PublicCap] ip-cap: signed-in free user request refused",
   MEDIA_WALLET_BELOW_ESTIMATE: "[MediaGen] Wallet balance refused generation",
   GAP_FILL_BRIDGE_USER_CANCELLED: "[GapFill] Bridge call stopped by user",
+  GAP_FILL_BRIDGE_REFUSAL_FALLBACK_RECOVERED:
+    "[GapFill] Bridge recovered from provider content refusal via fallback",
+  GAP_FILL_BRIDGE_CONTENT_REFUSED:
+    "[GapFill] Bridge refused by all tried providers under content policy",
   API_LOCKED_ALLOWANCE_INSUFFICIENT:
     "Locked API account could not afford a /v1 request",
   AI_STREAM_HEADLESS_CREDIT_REFUSED:
@@ -143,6 +158,7 @@ const CLIENT_OUTCOMES = new Set<string>([
   OperationalOutcome.WS_SESSION_COOKIES_CLEARED,
   OperationalOutcome.HTTP_RETRY,
   OperationalOutcome.HTTP_READ_ABORTED_ON_PAGEHIDE,
+  OperationalOutcome.HTTP_TELEMETRY_DROPPED_ON_HIDDEN_UNLOAD,
   OperationalOutcome.NETWORK_PORTAL_INTERCEPTED,
   OperationalOutcome.WEB_VITALS_BLOCKED,
   OperationalOutcome.MICROPHONE_PERMISSION_HANDLED,

@@ -134,6 +134,7 @@ export const translations = {
       a: "A model that refuses less does not change the law. What is illegal offline stays illegal in a chat, and our terms of service apply on top. This is not legal advice. If you handle sensitive data, read the provider's privacy policy or work locally.",
     },
     noSignUpLink: "Free AI chat with no sign-up: how it works",
+    modelsGuideLink: "Uncensored AI models: what each one is good at",
     kindsLink: "Abliterated, fine-tuned or own worldview: the three kinds",
   },
   cta: {

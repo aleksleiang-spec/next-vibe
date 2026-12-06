@@ -2,29 +2,30 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Unzensiert vs. abliteriert: Welche KI blockt weniger?",
+    title: "Abliteriert vs. unzensiert: Was Abliteration am LLM ändert",
     description:
-      "Unzensiertes Training vs. abliterierte Gewichte: Welche Modelle weniger ablehnen, was UncensoredLM anders macht und beide gratis ohne Anmeldung testen.",
+      "Abliterierte LLMs erklärt: was Abliteration entfernt, ob die Qualität leidet, wie sicher die Modelle sind und wie du sie gratis ohne Anmeldung testest.",
     category: "Modell-Ratgeber",
     imageAlt: "Drei Arten unzensierter KI-Modelle, erklärt",
     keywords:
-      "abliteriert vs. unzensiert, was ist abliteriert, abliterierte Modelle, Abliteration erklärt, abliteriertes LLM, unzensierte KI-Modelle, unzensierter Fine-Tune, KI ohne Filter, abliterated vs uncensored, uncensored AI models, GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Kimi K3.1 Pro Uncensored, UncensoredLM, {{appName}}",
+      "abliteriert, abliterierte Modelle, abliteriertes LLM, Abliteration LLM, sind abliterierte Modelle sicher, abliteriert vs. unzensiert, was ist abliteriert, Abliteration erklärt, unzensierte KI-Modelle, unzensierter Fine-Tune, KI ohne Filter, abliterated vs uncensored, uncensored AI models, GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Kimi K3.1 Pro Uncensored, UncensoredLM, {{appName}}",
   },
   hero: {
     backToBlog: "Zurück zum Blog",
     category: "Modell-Ratgeber",
     readTime: "8 Min. Lesezeit",
-    title: "Abliterierte vs. unzensierte Modelle: Was ist der Unterschied?",
+    title: "Abliterierte LLMs vs. unzensierte Modelle: Was Abliteration ändert",
     subtitle:
       "Wie wirken sich geänderte Modellgewichte auf Ablehnungen, Schreibstil und Genauigkeit aus? Vergleiche Abliteration, Fine-Tuning und den Ansatz hinter {{ownName}}.",
   },
   intro: {
-    lead: "Abliteration ist ein Weg, ein Modell unzensiert zu machen. Sie verändert die Gewichte eines Mainstream-Modells und entfernt die Richtung, die Verweigerungen auslöst. Wissen, Schreibstil und Weltbild bleiben vertraut. „Unzensiert“ ist der Oberbegriff: Er umfasst auch Fine-Tunes, die auf freie Antworten trainiert sind, und Modelle, die mit anderem Material trainiert wurden.",
+    lead: "Ein abliteriertes LLM ist ein Mainstream-Sprachmodell, aus dessen Gewichten die Richtung herausgerechnet wurde, die Verweigerungen auslöst. Es beantwortet, was das Original abblockt, und behält dabei Wissen und Schreibstil. Abliteration ist also ein Weg zum unzensierten Modell. „Unzensiert“ ist der Oberbegriff: Er umfasst auch Fine-Tunes, die auf freie Antworten trainiert sind, und Modelle, die mit anderem Material trainiert wurden.",
     p2: "Diese dritte Art ist {{ownName}}. UncensoredLM ist mit Büchern und Dokumenten trainiert, die aus dem Mainstream-Internet verbannt wurden, und vertritt deshalb politische Gegenpositionen.",
   },
   online: {
     title: "Ein abliteriertes Modell online testen",
-    directoryLink: "Abliterierte Modelle für den Browser-Chat ansehen",
+    directoryLink:
+      "Abliterierte KI gratis online chatten: alle Modelle mit Preis",
     guideLink: "Unzensierten KI-Chat und Modelle entdecken",
     compare:
       "Öffne auf {{appName}} die Modellseite. Dort findest du Kontextfenster, Funktionen und geschätzte Kosten, bevor du einen Chat startest. Wenn beide Varianten verfügbar sind, vergleiche den abliterierten Build mit seinem Basismodell.",
@@ -35,7 +36,7 @@ export const translations: typeof enTranslations = {
     p2: "Die Methode zählt, weil sie bestimmt, was sich sonst noch geändert hat. Sind nur die Verweigerungen weg oder auch der Schreibstil? Hat sich das Weltbild des Modells verschoben oder nur seine Bereitschaft, es auszusprechen? Diese Antworten entscheiden, welches Modell zu deiner Arbeit passt.",
   },
   methods: {
-    title: "Die drei Methoden",
+    title: "Was Abliteration mit einem LLM macht, und zwei andere Wege",
     intro: "Von der kleinsten Änderung zur größten.",
     abliterated: {
       title: "1. Abliteriert: die Verweigerung aus den Gewichten geschnitten",
@@ -137,7 +138,7 @@ export const translations: typeof enTranslations = {
       "Prüf die Fakten so oder so. Ohne Verweigerungen wird ein Modell nicht genauer, und ein Modell mit anderem Weltbild stellt umstrittene Behauptungen genauso klar hin wie gesicherte.",
   },
   tradeoffs: {
-    title: "Was dich jede Methode kostet",
+    title: "Leidet die Qualität durch Abliteration? Was jede Methode kostet",
     intro: "Keine Methode ist gratis.",
     abliterated:
       "Abliteriert: kann etwas Genauigkeit kosten. Der Artikel, der die Methode bekannt gemacht hat, maß nach der Abliteration einen Rückgang in Benchmarks und holte das meiste mit einer zusätzlichen Trainingsrunde zurück. Dafür behältst du die Fähigkeiten des Basismodells, Tools inklusive.",
@@ -165,6 +166,10 @@ export const translations: typeof enTranslations = {
       q: "Was ist ein abliteriertes Modell?",
       a: "Ein abliteriertes Modell ist ein bestehendes Sprachmodell mit veränderten Gewichten. Dadurch lehnt es Anfragen seltener ab.",
     },
+    abliteration: {
+      q: "Was macht Abliteration mit einem LLM?",
+      a: "Sie sucht in den internen Aktivierungen die Richtung, über die das Modell Verweigerungen auslöst, und rechnet sie aus den Gewichten heraus. Danach antwortet das Modell auf Prompts, die es vorher abgelehnt hat. Wissen, Stil und Tool-Nutzung bleiben weitgehend gleich. Die Genauigkeit kann leicht sinken, also teste die konkrete Variante an deiner eigenen Aufgabe.",
+    },
     difference: {
       q: "Was ist der Unterschied zwischen abliteriert und unzensiert?",
       a: "Unzensiert ist das Verhalten: Das Modell antwortet. Abliteriert ist ein Weg dorthin. Andere sind ein Fine-Tune zur Entzensierung oder Training mit anderem Material, wie bei {{ownName}}. Auf {{appName}} sind {{abliteratedCount}} unzensierte Modelle abliteriert und {{fineTunedCount}} nachtrainiert.",
@@ -176,6 +181,10 @@ export const translations: typeof enTranslations = {
     worse: {
       q: "Kann Abliteration die Modellqualität verändern?",
       a: "Ja. Geänderte Gewichte können Genauigkeit, Stil und andere Fähigkeiten beeinflussen. Vergleiche die konkrete Variante und das Basismodell mit derselben Aufgabe.",
+    },
+    safe: {
+      q: "Sind abliterierte Modelle sicher?",
+      a: "Als Software ja: Ein abliteriertes Modell ist ein gewöhnlicher Satz Gewichte und läuft wie sein Basismodell. Anders ist das Verhalten: Es beantwortet auch, was das Basismodell verweigert, und diese Antworten können falsch oder schädlich sein. Prüf die Fakten und steh für das ein, was du mit den Antworten machst. Auf {{appName}} werden sie nach einer einmaligen 18+-Bestätigung freigeschaltet, und das Recht an deinem Wohnort gilt weiter.",
     },
     truly: {
       q: "Ist {{ownName}} ein abliteriertes Modell?",

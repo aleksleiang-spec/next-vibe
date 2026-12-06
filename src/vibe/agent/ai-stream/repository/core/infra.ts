@@ -15,6 +15,7 @@ import type { EndpointLogger } from "next-vibe/logger/types";
 import type { ToolExecutionContext } from "../../../../core/execution-context";
 import { agentEnv } from "../../../env";
 import { ApiProvider, type ModelOptionBase } from "../../../models/models";
+import { createDbGenerationAttemptRecorder } from "../../provider-costs/recorder";
 import { createClaudeCode } from "../../providers/claude-code";
 import { createFreedomGPT } from "../../providers/freedomgpt";
 import { createGabAI } from "../../providers/gab-ai";
@@ -25,6 +26,7 @@ import {
   fetchWithGarbledGuard,
   GARBLED_REPLACE_HEADER,
 } from "../../providers/openrouter/garbled-guard";
+import { OpenRouterGenerationAttempts } from "../../providers/openrouter/generation-attempts";
 import {
   applyClientCache,
   applyPriceRouting,
@@ -74,7 +76,11 @@ export class ProviderFactory {
         | typeof createRefuseless
         | typeof createClaudeCode
       >
-    | { chat: (modelId: string) => LanguageModelV4 } {
+    | {
+        chat: (modelId: string) => LanguageModelV4;
+        /** Every OpenRouter HTTP attempt of this provider (ids, streamed cost). */
+        generationAttempts: OpenRouterGenerationAttempts;
+      } {
     const rawFetchImpl = createFixtureFetch(toolExecutionContext, logger);
     const fetchImpl =
       mode === "chat-stream"
@@ -120,11 +126,26 @@ export class ProviderFactory {
         return createRefuseless(logger, fetchImpl, clientCache);
 
       default: {
+        // Records every chat-completion attempt (resends included) the
+        // moment its headers arrive, with its streamed cost.
+        const generationAttempts = new OpenRouterGenerationAttempts({
+          recorder: createDbGenerationAttemptRecorder(logger),
+          modelId: modelOption.id,
+          context: (): {
+            threadId: string | undefined;
+            messageId: string | undefined;
+          } => ({
+            threadId: toolExecutionContext.threadId,
+            messageId: toolExecutionContext.aiMessageId,
+          }),
+        });
         // Custom fetch wrapper that normalizes request body for stable caching
         const customFetch = async (
           url: string | Request | URL,
           options?: RequestInit,
         ): Promise<Response> => {
+          // Numbers this SDK request's HTTP attempts (2+ = resend).
+          const requestFetch = generationAttempts.scope(fetchImpl);
           // Sort all object keys in request body for stable caching
           let normalizedBody = options?.body;
           if (options?.body && typeof options.body === "string") {
@@ -220,7 +241,7 @@ export class ProviderFactory {
                 headers.get(GARBLED_REPLACE_HEADER) === "1";
               headers.delete(GARBLED_REPLACE_HEADER);
               const guardOptions = {
-                fetchImpl,
+                fetchImpl: requestFetch,
                 logger,
                 serialize: (body: JsonRecord): string =>
                   JSON.stringify(sortObjectKeysPreservingStrings(body)),
@@ -273,7 +294,7 @@ export class ProviderFactory {
             (normalizedBody as string) ?? "null",
           );
 
-          return fetchImpl(url, { ...options, body: normalizedBody });
+          return requestFetch(url, { ...options, body: normalizedBody });
         };
 
         const provider = createOpenRouter({
@@ -289,6 +310,7 @@ export class ProviderFactory {
         return {
           chat: (modelId) =>
             preserveMalformedOpenRouterToolInput(provider.chat(modelId)),
+          generationAttempts,
         };
       }
     }

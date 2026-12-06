@@ -199,6 +199,16 @@ it("keeps uncertain summary details and repairs a verified replacement across ob
     events.push(event);
   });
   try {
+    // Pre-existing open shadow root attached before installDomMutationGuard()
+    // must also be observed so translator text replacements inside it repair.
+    const preExistingHost = document.createElement("div");
+    const preExistingShadow = preExistingHost.attachShadow({ mode: "open" });
+    const preExistingInner = document.createElement("div");
+    const preExistingOriginal = document.createTextNode("Initial");
+    preExistingInner.append(preExistingOriginal);
+    preExistingShadow.append(preExistingInner);
+    document.body.append(preExistingHost);
+
     installDomMutationGuard();
     for (const attached of [true, false]) {
       for (const siblings of [true, false]) {
@@ -302,6 +312,66 @@ it("keeps uncertain summary details and repairs a verified replacement across ob
     await Promise.resolve();
     unrelatedParent.removeChild(unrelatedOriginal);
     expect(unrelatedReplacement.parentNode).toBe(unrelatedParent);
+
+    // Flush the earlier summary so shadow-root + chained assertions inspect
+    // their own summary event cleanly.
+    jest.advanceTimersByTime(30_000);
+    const eventsBeforeShadow = events.length;
+
+    // Pre-existing open shadow root: Safari #text -> #text replacement removes cleanly.
+    const preExistingTranslated = document.createTextNode("Початковий");
+    preExistingInner.removeChild(preExistingOriginal);
+    await Promise.resolve();
+    preExistingInner.append(preExistingTranslated);
+    await Promise.resolve();
+    preExistingInner.removeChild(preExistingOriginal);
+    expect([...preExistingInner.childNodes]).toEqual([]);
+
+    // Next.js <next-route-announcer> attaches an open shadow root before
+    // appending to document.body and portals route text into
+    // div#__next-route-announcer__ (prod RjaFmP1lp2iRyfQV).
+    const announcerHost = document.createElement("next-route-announcer");
+    const announcerShadow = announcerHost.attachShadow({ mode: "open" });
+    const announcerDiv = document.createElement("div");
+    announcerDiv.id = "__next-route-announcer__";
+    announcerShadow.append(announcerDiv);
+    document.body.append(announcerHost);
+
+    const routeOriginal = document.createTextNode("Subscribe | unbottled.ai");
+    const routeTranslated = document.createTextNode("Підписатися | unbottled.ai");
+    announcerDiv.append(routeOriginal);
+    await Promise.resolve();
+    announcerDiv.removeChild(routeOriginal);
+    await Promise.resolve();
+    announcerDiv.append(routeTranslated);
+    await Promise.resolve();
+    announcerDiv.removeChild(routeOriginal);
+    expect([...announcerDiv.childNodes]).toEqual([]);
+
+    // Multi-pass Safari re-translation (text1 -> text2 -> text3) follows the
+    // replacement chain to remove the live translated node cleanly.
+    const chainedParent = document.createElement("p");
+    const chainedV1 = document.createTextNode("Draft");
+    const chainedV2 = document.createTextNode("Чернетка");
+    const chainedV3 = document.createTextNode("Фінал");
+    chainedParent.append(chainedV1);
+    document.body.append(chainedParent);
+    await Promise.resolve();
+    chainedParent.replaceChild(chainedV2, chainedV1);
+    await Promise.resolve();
+    chainedParent.replaceChild(chainedV3, chainedV2);
+    await Promise.resolve();
+    chainedParent.removeChild(chainedV1);
+    expect([...chainedParent.childNodes]).toEqual([]);
+
+    jest.advanceTimersByTime(30_000);
+    expect(events).toHaveLength(eventsBeforeShadow + 1);
+    expect(events[eventsBeforeShadow]).toMatchObject({
+      summary: true,
+      outcomeCount: 3,
+      uncertainCount: 0,
+      operations: "removeChild:removedReplacement=3",
+    });
   } finally {
     stop();
     dom.window.close();

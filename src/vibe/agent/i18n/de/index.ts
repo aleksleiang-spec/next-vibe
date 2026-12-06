@@ -2698,6 +2698,34 @@ export const translations: typeof enTranslations = {
           "Gemini Zephyr - Helle Frauenstimme, über 100 Sprachen, steuerbarer Vortrag.",
         geminiPuck:
           "Gemini Puck - Lebhafte Männerstimme, über 100 Sprachen, steuerbarer Vortrag.",
+        elevenlabsV4Voice:
+          "ElevenLabs-v4-Stimme. Studioqualität mit natürlichem Atmen und echter Emotion in über 70 Sprachen.",
+        elevenlabsV4TurboVoice:
+          "ElevenLabs-v4-Turbo-Stimme. Klingt so natürlich wie v4, antwortet schneller und kostet die Hälfte.",
+        elevenlabsV3Voice:
+          "ElevenLabs-v3-Stimme zum Vorlesen von Geschichten. Audio-Tags wie [whispers], [sighs] oder [laughs] steuern die Emotion, in über 70 Sprachen.",
+        minimaxSpeechVoice:
+          "Charakterstimme von MiniMax Speech 2.8 HD. Ausdrucksstarker Vortrag für Erzählungen, Hörbücher und Rollenspiele.",
+        maiVoice:
+          "Muttersprachliche Stimme von Microsoft MAI-Voice 2.1. Studioqualität, bleibt auch bei langen Texten gleichmäßig und liest ihre eigene Sprache.",
+        geminiVoice:
+          "Gemini-Stimme. Liest über 100 Sprachen und folgt Anweisungen zum Vortrag.",
+        openaiMiniVoice:
+          "Stimme von OpenAI GPT-4o mini TTS. Natürlicher Klang, mehrsprachig, günstig pro Zeichen.",
+        kokoroVoice:
+          "Kokoro-Stimme. Offenes 82M-Modell mit dem niedrigsten Preis pro Zeichen. Unzensiert.",
+        xaiVoice:
+          "xAI-Stimme. Ausdrucksstarke Sprache in über 20 Sprachen, Emotionen per Tag im Text steuerbar.",
+        orpheusVoice:
+          "Orpheus-Stimme. Offenes 3B-Modell mit natürlichem englischem Sprechtempo und Effekten wie Lachen und Seufzen.",
+        qwen3Voice:
+          "Qwen3-TTS-Stimme. Offenes Modell, liest zehn Sprachen, darunter Deutsch.",
+        deepgramAuraVoice:
+          "Deepgram-Aura-2-Stimme. Klar und schnell, gebaut für Antworten in Echtzeit. Liest in ihrer eigenen Sprache.",
+        inworldMaxVoice:
+          "Inworld-TTS-1.5-Max-Stimme. Das Spitzenmodell von Inworld: natürlich und ausdrucksstark, in der eigenen Sprache der Stimme.",
+        voxtralVoice:
+          "Mistral-Voxtral-Stimme mit fester Stimmung, die im Namen steht. Neutral für lange Texte, die anderen für Szenen und Dialoge.",
       },
     },
   },

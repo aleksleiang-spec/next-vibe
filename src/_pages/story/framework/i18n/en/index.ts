@@ -115,7 +115,7 @@ export const translations = {
     topup:
       "Need more? Subscribers top up with credit packs from {{packPrice}}. Pack credits never expire.",
     facts: {
-      credit: "1 credit = 1 US cent",
+      credit: "1 credit = {{creditValue}}",
       rate: "No fixed rate limit (billed per request)",
       keys: "Up to {{maxKeys}} keys per account",
       preflight: "Short on credits: 402 before anything runs",

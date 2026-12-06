@@ -32,7 +32,7 @@ export const translations: typeof enTranslations = {
     openLedger: "Buchungen anzeigen",
     noAccounts: "Keine Bewegungen.",
     estimatesHint:
-      "Nutzungsbasierte USD-Schätzwerte für bis zu 20 Modelle zugeordneter Anbieter. Feste Abos und Kosten ohne Nutzungsdaten sind ausgenommen.",
+      "Nutzungsbasierte USD-Schätzwerte für bis zu {{limit}} Modelle zugeordneter Anbieter. Feste Abos und Kosten ohne Nutzungsdaten sind ausgenommen.",
     estimatesEmpty:
       "Für diese Auswahl liegen keine Modellkostenschätzungen vor.",
     unknownModel: "Unbekanntes Modell",
@@ -70,7 +70,7 @@ export const translations: typeof enTranslations = {
     ledgerPrepaid: "Gebuchte Vorauszahlungen",
     estimates: "Geschätzte Modellkosten",
     estimatesHint:
-      "Die 20 höchsten nutzungsbasierten Schätzwerte für zugeordnete Anbieter. Feste Abos und Kosten ohne Nutzungsdaten sind ausgenommen.",
+      "Die {{limit}} höchsten nutzungsbasierten Schätzwerte für zugeordnete Anbieter. Feste Abos und Kosten ohne Nutzungsdaten sind ausgenommen.",
     month: "Monat (JJJJ-MM)",
     monthly: "Gebuchte Monatsaufwendungen",
     noMonthly: "Für diesen Monat sind keine Aufwendungen gebucht.",
@@ -193,6 +193,8 @@ export const translations: typeof enTranslations = {
       "Am {{day}} (UTC) wurden {{spend}} abgebucht. Das ist das {{ratio}}-Fache des Tagesschnitts von {{baseline}} aus {{days}} erfassten Tagen. Erlaubt ist das {{limit}}-Fache.",
     ledgerCost:
       "Das Ledger weist für diesen Zeitraum Anbieterkosten von {{cost}} aus.",
+    absorbedCost:
+      "Davon {{cost}} für Versuche, die der Anbieter abgerechnet hat, aber keinem Nutzer belastet wurden (selbst getragen).",
     topWallets:
       "Guthabenkonten mit dem höchsten Credit-Verbrauch: {{wallets}}.",
   },
@@ -367,10 +369,10 @@ export const translations: typeof enTranslations = {
     title: "Margenwächter Anbieter",
     titleShort: "Margenwächter",
     description:
-      "Tägliche Prüfung der letzten 24 Stunden: Wallet-Ausgaben je Anbieter gegen unser Ledger, gebuchte Kosten je Medienmodell gegen berechnete Credits. Meldet an hi@ und thea@, sobald etwas unter 30 % Nettomarge fällt.",
+      "Tägliche Prüfung des letzten abgeschlossenen UTC-Tages: Wallet-Ausgaben je Anbieter gegen unser Ledger plus selbst getragene Versuchskosten, gebuchte Kosten je Modell gegen berechnete Credits. Meldet an hi@ und thea@, sobald etwas unter 30 % Nettomarge fällt.",
     taskName: "Margenwächter Anbieter",
     taskDescription:
-      "Täglich: jeden Anbieter und jedes Medienmodell unter 30 % Nettomarge der letzten 24 Stunden melden.",
+      "Täglich: jeden Anbieter und jedes Modell unter 30 % Nettomarge am letzten abgeschlossenen UTC-Tag melden.",
     fields: {
       dryRun: {
         label: "Probelauf",
@@ -381,14 +383,14 @@ export const translations: typeof enTranslations = {
       windowFrom: "Zeitraum ab (UTC)",
       windowTo: "Zeitraum bis (UTC)",
       providersChecked: "Geprüfte Anbieter",
-      modelsChecked: "Geprüfte Medienmodelle",
+      modelsChecked: "Geprüfte Modelle",
       belowTarget: "Unter 30 % netto",
+      reconcile: "Wallet-Abgleich und selbst getragene Kosten",
       alertsSent: "Gesendete Warnungen",
     },
     success: {
       title: "Margenprüfung abgeschlossen",
-      description:
-        "Anbieter und Medienmodelle gegen das 30-%-Nettoziel geprüft",
+      description: "Anbieter und Modelle gegen das 30-%-Nettoziel geprüft",
     },
   },
   ingest: {

@@ -47,6 +47,7 @@ import { sendViaPlatformMailer } from "@/messenger/system-mailbox/platform-send"
 import { paymentAccountingEnv } from "@/payment/accounting/env";
 import { PaymentProvider } from "@/payment/enum";
 import { paymentEnv } from "@/payment/env";
+import { absorbedCostUsd } from "@/vibe/agent/ai-stream/provider-costs/absorbed";
 import { agentEnv, resolveUncensoredAiApiKey } from "@/vibe/agent/env";
 import { ApiProvider } from "@/vibe/agent/models/models";
 
@@ -191,7 +192,8 @@ export const defaultFinanceDeps: FinanceDeps = {
   isProduction: isFinanceProductionInstance,
   http: liveHttp,
   now: () => new Date(),
-  openUncensoredFundingEvidence: () => financeEnv.OPENUNCENSORED_FUNDING_EVIDENCE,
+  openUncensoredFundingEvidence: () =>
+    financeEnv.OPENUNCENSORED_FUNDING_EVIDENCE,
   dashboardCredentials(source) {
     if (
       source !== FinanceSource.UNCENSORED_AI &&
@@ -339,10 +341,13 @@ export const defaultFinanceDeps: FinanceDeps = {
         (t, w) => t + Number(w.freeCredits),
         0,
       );
+      // Billed by the provider, charged to no user: explains wallet vs ledger.
+      const absorbedUsd = await absorbedCostUsd({ from, to, apiProviders });
       return {
         calls: Number(totals?.calls ?? 0),
         upstreamCostUsd: Number(totals?.upstreamCostUsd ?? 0),
         estimatedUpstreamCostUsd: Number(totals?.estimatedUpstreamCostUsd ?? 0),
+        absorbedCostUsd: absorbedUsd,
         billedCredits: round2(billedCredits),
         packCredits: round2(billedCredits - freeCredits),
         freeCredits: round2(freeCredits),
@@ -567,7 +572,11 @@ export class FinanceRepository {
         if (!data.dryRun && startOfUtcHour(now).getUTCHours() === 0) {
           const apiKey = deps.apiKey(FinanceSource.OPEN_UNCENSORED);
           if (apiKey) {
-            await FinanceRepository.captureOpenUncensoredBalance(now, apiKey, logger);
+            await FinanceRepository.captureOpenUncensoredBalance(
+              now,
+              apiKey,
+              logger,
+            );
           }
         }
         for (const provider of ProviderSources) {
@@ -597,13 +606,14 @@ export class FinanceRepository {
         const openUncensoredSource = sources.find(
           ({ source }) => source === FinanceSource.OPEN_UNCENSORED,
         );
-        const reason = await FinanceRepository.dailyOpenUncensoredReconciliation(
-          now,
-          data.dryRun,
-          candidates,
-          logger,
-          t,
-        );
+        const reason =
+          await FinanceRepository.dailyOpenUncensoredReconciliation(
+            now,
+            data.dryRun,
+            candidates,
+            logger,
+            t,
+          );
         if (openUncensoredSource) {
           openUncensoredSource.reason = [openUncensoredSource.reason, reason]
             .filter(Boolean)
@@ -1210,7 +1220,9 @@ export class FinanceRepository {
     const deps = FinanceRepository.deps;
     const day = startOfUtcDay(now);
     const snapshots = financeOpenUncensoredBalanceSnapshots;
-    const credentialFingerprint = createHash("sha256").update(apiKey).digest("hex");
+    const credentialFingerprint = createHash("sha256")
+      .update(apiKey)
+      .digest("hex");
     try {
       const [existing] = await db
         .select({ day: snapshots.day })
@@ -1222,9 +1234,12 @@ export class FinanceRepository {
       const result = await fetchOpenUncensoredRemainingUsd(deps.http, apiKey);
       const capturedAt = deps.now();
       if (startOfUtcHour(capturedAt).getTime() !== day.getTime()) {
-        logger.warn("[Finance] OpenUncensored /v1/credits missed the midnight bucket", {
-          day: dayKey(day),
-        });
+        logger.warn(
+          "[Finance] OpenUncensored /v1/credits missed the midnight bucket",
+          {
+            day: dayKey(day),
+          },
+        );
         return;
       }
       if (result.status === "failed") {
@@ -1285,7 +1300,9 @@ export class FinanceRepository {
           spendDay: day,
           status: balanceWindow.status,
         });
-        return describe(t(`openUncensoredReconciliation.${balanceWindow.status}`));
+        return describe(
+          t(`openUncensoredReconciliation.${balanceWindow.status}`),
+        );
       }
 
       const fundingInput =
@@ -1313,7 +1330,11 @@ export class FinanceRepository {
         balanceWindow.from,
         balanceWindow.to,
       );
-      const result = reconcileOpenUncensoredSpend(balanceWindow, ledger, funding);
+      const result = reconcileOpenUncensoredSpend(
+        balanceWindow,
+        ledger,
+        funding,
+      );
       const observed = {
         dryRun,
         spendDay: day,
@@ -1336,7 +1357,8 @@ export class FinanceRepository {
                 ? "invalid"
                 : "absent"
               : result.reason,
-          missingAttemptEvidence: ledger.missingEvidence || ledger.attempts === 0,
+          missingAttemptEvidence:
+            ledger.missingEvidence || ledger.attempts === 0,
         });
         return describe(t(`openUncensoredReconciliation.${result.status}`));
       }
@@ -2423,38 +2445,41 @@ export class FinanceRepository {
         refusalDetail: {
           alertMessage: c.message,
           ...(isDateSubject ? { alertDay: c.subject } : {}),
-        ...(c.type === FinanceAlertType.BALANCE_DRAIN && {
-          spendEvidence: {
-            basis: c.metadata["spendBasis"] ?? null,
-            ledgerExplained: c.metadata["ledgerExplained"] ?? null,
-            ledgerUnderRecorded: c.metadata["ledgerUnderRecorded"] ?? null,
-            spendDay: c.metadata["spendDay"] ?? null,
-            providerSpendUsd: c.metadata["spendUsd"] ?? null,
-            ledgerCostUsd: c.metadata["ledgerUpstreamCostUsd"] ?? null,
-            ledgerEstimatedCostUsd:
-              c.metadata["ledgerEstimatedUpstreamCostUsd"] ?? null,
-            ledgerShortfallUsd: c.metadata["ledgerShortfallUsd"] ?? null,
-            spendElapsedHours: c.metadata["elapsedHours"] ?? null,
-            spendHourlyUsd: c.metadata["perHourUsd"] ?? null,
-            baselineHourlyUsd: c.metadata["trailingAvgHourlyUsd"] ?? null,
-            baselineCoverage: c.metadata["trailingCoverage"] ?? null,
-            ledgerCalls: c.metadata["ledgerCalls"] ?? null,
-            billedUsd: c.metadata["billedUsd"] ?? null,
-            ledgerMarginPct: c.metadata["ledgerMarginPct"] ?? null,
-            coveredHours: c.metadata["trailingCoveredHours"] ?? null,
-            drainRatio: c.metadata["drainRatio"] ?? null,
-            drainMultiplier: c.metadata["drainMultiplier"] ?? null,
-          },
-        }),
-        ...(c.type === FinanceAlertType.THIN_MARGIN
-          ? { marginFacts: c.metadata }
-          : {}),
-        ...(c.type === FinanceAlertType.BILLING_GAP &&
-        c.subject === FinanceSource.OPEN_UNCENSORED
-          ? { reconciliation: c.metadata }
-          : {}),
+          ...(c.type === FinanceAlertType.BALANCE_DRAIN && {
+            spendEvidence: {
+              basis: c.metadata["spendBasis"] ?? null,
+              ledgerExplained: c.metadata["ledgerExplained"] ?? null,
+              ledgerUnderRecorded: c.metadata["ledgerUnderRecorded"] ?? null,
+              spendDay: c.metadata["spendDay"] ?? null,
+              providerSpendUsd: c.metadata["spendUsd"] ?? null,
+              ledgerCostUsd: c.metadata["ledgerUpstreamCostUsd"] ?? null,
+              ledgerEstimatedCostUsd:
+                c.metadata["ledgerEstimatedUpstreamCostUsd"] ?? null,
+              ledgerAbsorbedCostUsd:
+                c.metadata["ledgerAbsorbedCostUsd"] ?? null,
+              ledgerShortfallUsd: c.metadata["ledgerShortfallUsd"] ?? null,
+              spendElapsedHours: c.metadata["elapsedHours"] ?? null,
+              spendHourlyUsd: c.metadata["perHourUsd"] ?? null,
+              baselineHourlyUsd: c.metadata["trailingAvgHourlyUsd"] ?? null,
+              baselineCoverage: c.metadata["trailingCoverage"] ?? null,
+              ledgerCalls: c.metadata["ledgerCalls"] ?? null,
+              billedUsd: c.metadata["billedUsd"] ?? null,
+              ledgerMarginPct: c.metadata["ledgerMarginPct"] ?? null,
+              coveredHours: c.metadata["trailingCoveredHours"] ?? null,
+              drainRatio: c.metadata["drainRatio"] ?? null,
+              drainMultiplier: c.metadata["drainMultiplier"] ?? null,
+            },
+          }),
+          ...(c.type === FinanceAlertType.THIN_MARGIN
+            ? { marginFacts: c.metadata }
+            : {}),
+          ...(c.type === FinanceAlertType.BILLING_GAP &&
+          c.subject === FinanceSource.OPEN_UNCENSORED
+            ? { reconciliation: c.metadata }
+            : {}),
+        },
       },
-    });
+    );
     return delivery;
   }
 
@@ -2473,7 +2498,10 @@ export class FinanceRepository {
   ): Promise<AlertReport[]> {
     const out: AlertReport[] = [];
     for (const c of candidates) {
-      if (c.type === FinanceAlertType.BILLING_GAP && c.subject === FinanceSource.OPEN_UNCENSORED) {
+      if (
+        c.type === FinanceAlertType.BILLING_GAP &&
+        c.subject === FinanceSource.OPEN_UNCENSORED
+      ) {
         out.push(
           await FinanceRepository.raiseOpenUncensoredDriftAlert(
             c,
@@ -2564,8 +2592,16 @@ export class FinanceRepository {
     if (!claim.id) {
       return FinanceRepository.alertReport(candidate, claim.delivery);
     }
-    const delivery = await FinanceRepository.deliverAlert(candidate, userId, logger, locale);
-    await db.update(financeAlerts).set({ delivery }).where(eq(financeAlerts.id, claim.id));
+    const delivery = await FinanceRepository.deliverAlert(
+      candidate,
+      userId,
+      logger,
+      locale,
+    );
+    await db
+      .update(financeAlerts)
+      .set({ delivery })
+      .where(eq(financeAlerts.id, claim.id));
     return FinanceRepository.alertReport(candidate, delivery);
   }
 

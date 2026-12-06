@@ -147,6 +147,7 @@ export const translations: typeof enTranslations = {
       a: "हाँ। कोई भी खरीदारी करते ही OpenAI और Anthropic कम्पैटिबल एंडपॉइंट के लिए API key मिल जाती है, उन्हीं अनसेंसर्ड मॉडल के साथ।",
     },
     hubLink: "अनसेंसर्ड AI चैट: मॉडल, कीमत, शुरुआत",
+    modelsGuideLink: "अनसेंसर्ड AI मॉडल: कौन सा किस काम में अच्छा है",
     freeLink: "फ़्री अनसेंसर्ड AI: हर फ़्री प्लान की जाँच",
     faqLink: "अनसेंसर्ड AI FAQ: छोटे जवाब",
   },

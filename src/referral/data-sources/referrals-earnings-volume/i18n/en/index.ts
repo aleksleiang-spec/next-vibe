@@ -4,7 +4,7 @@ export const translations = {
     title: "Referral Commissions (USD)",
     titleShort: "Commissions",
     description:
-      "Referral commissions earned per bucket in USD (1 earned credit = $0.01), all levels, canceled ones excluded",
+      "Referral commissions earned per bucket in USD at credit list value, all levels, canceled ones excluded",
     fields: {
       resolution: { label: "Resolution", description: "Computation timeframe" },
       range: { label: "Range", description: "Time range to query" },

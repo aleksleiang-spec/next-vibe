@@ -34,7 +34,7 @@ export const translations: typeof enTranslations = {
     openLedger: "Vedi le scritture",
     noAccounts: "Nessun movimento.",
     estimatesHint:
-      "Stime d’uso in USD per un massimo di 20 modelli dei prestatori associati. Sono esclusi abbonamenti fissi e costi privi di dati d’uso.",
+      "Stime d’uso in USD per un massimo di {{limit}} modelli dei prestatori associati. Sono esclusi abbonamenti fissi e costi privi di dati d’uso.",
     estimatesEmpty:
       "Non sono disponibili stime dei costi dei modelli per questa selezione.",
     unknownModel: "Modello non identificato",
@@ -71,7 +71,7 @@ export const translations: typeof enTranslations = {
     ledgerPrepaid: "Saldo prepagato contabilizzato",
     estimates: "Costi stimati dei modelli",
     estimatesHint:
-      "Le 20 stime d’uso più elevate per i prestatori associati. Sono esclusi gli abbonamenti fissi e i costi privi di dati d’uso.",
+      "Le {{limit}} stime d’uso più elevate per i prestatori associati. Sono esclusi gli abbonamenti fissi e i costi privi di dati d’uso.",
     month: "Mese (AAAA-MM)",
     monthly: "Costi mensili contabilizzati",
     noMonthly: "Nessun costo registrato per questo mese.",
@@ -193,6 +193,8 @@ export const translations: typeof enTranslations = {
       "Il {{day}} (UTC) gli addebiti sul portafoglio sono stati di {{spend}}, pari a {{ratio}} volte la media giornaliera di {{baseline}} calcolata su {{days}} giorni (soglia di {{limit}} volte).",
     ledgerCost:
       "Il registro riporta costi del fornitore pari a {{cost}} in questo periodo.",
+    absorbedCost:
+      "Di questi, {{cost}} sono tentativi fatturati dal fornitore e non addebitati a nessun utente (a nostro carico).",
     topWallets: "Portafogli con il maggior consumo di crediti: {{wallets}}.",
   },
   category: "Finanza",
@@ -364,10 +366,10 @@ export const translations: typeof enTranslations = {
     title: "Controllo margine fornitori",
     titleShort: "Controllo margine",
     description:
-      "Verifica giornaliera delle ultime 24 ore: spesa del wallet di ogni fornitore rispetto al nostro registro, e costo registrato di ogni modello media rispetto ai crediti addebitati. Avvisa hi@ e thea@ quando qualcosa scende sotto il 30% di margine netto.",
+      "Verifica giornaliera dell'ultimo giorno UTC chiuso: spesa del wallet di ogni fornitore rispetto al nostro registro più i tentativi a nostro carico, e costo registrato di ogni modello rispetto ai crediti addebitati. Avvisa hi@ e thea@ quando qualcosa scende sotto il 30% di margine netto.",
     taskName: "Controllo margine fornitori",
     taskDescription:
-      "Ogni giorno: segnala ogni fornitore e modello media sotto il 30% di margine netto nelle ultime 24 ore.",
+      "Ogni giorno: segnala ogni fornitore e modello sotto il 30% di margine netto nell'ultimo giorno UTC chiuso.",
     fields: {
       dryRun: {
         label: "Prova",
@@ -378,14 +380,15 @@ export const translations: typeof enTranslations = {
       windowFrom: "Inizio periodo (UTC)",
       windowTo: "Fine periodo (UTC)",
       providersChecked: "Fornitori verificati",
-      modelsChecked: "Modelli media verificati",
+      modelsChecked: "Modelli verificati",
       belowTarget: "Sotto il 30% netto",
+      reconcile: "Quadratura del wallet e costi a nostro carico",
       alertsSent: "Avvisi inviati",
     },
     success: {
       title: "Verifica margine completata",
       description:
-        "Fornitori e modelli media verificati rispetto all'obiettivo del 30% netto",
+        "Fornitori e modelli verificati rispetto all'obiettivo del 30% netto",
     },
   },
   ingest: {

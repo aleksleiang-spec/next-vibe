@@ -127,5 +127,41 @@ export const translations = {
         "Anthropic's frontier reasoner, built for deep synthesis and long-horizon planning. It replaces Fable 5.1 on {{appName}}: chats and API calls that name Fable 5.1 or Fable 5 run on 5.2. It reads text and images, calls tools and holds 1M tokens of context. Its API ID is claude-fable-5.2. It keeps Anthropic's filters; pick an uncensored model for answers without them.",
       link: "Claude Fable 5.2: specs and price",
     },
+    deepseekR1: {
+      title: "DeepSeek R1: Specs, What Replaced It, Chat Online",
+      description:
+        "DeepSeek R1 is the January 2025 open-weight reasoning model. See its specs, the model that runs R1 requests on {{appName}} today and when to pick V4 Pro.",
+      heading: "What is DeepSeek R1, and what replaced it?",
+      answer:
+        "DeepSeek's January 2025 open-weight reasoning model: 671B parameters, 164K tokens of context, text only. It is legacy on {{appName}}: chats and API calls that name R1 now run on DeepSeek V4.1 Flash, the cheap everyday pick. For long reasoning, choose DeepSeek V4 Pro with 1M tokens of context. For answers without refusals, choose DeepSeek V4.1 Flash Uncensored.",
+      link: "DeepSeek R1: specs and replacement",
+    },
+    deepseekV4Pro: {
+      title: "DeepSeek V4 Pro Online: 1M Context, API ID deepseek-v4-pro",
+      description:
+        "Chat with DeepSeek V4 Pro online or call it as deepseek-v4-pro: 1.6T-parameter MoE, 1M tokens of context, tool calls. DeepSeek's current Pro model.",
+      heading: "Is there a DeepSeek V4.1 Pro or an uncensored V4 Pro?",
+      answer:
+        "No to both. V4 Pro is DeepSeek's current Pro model: a 1.6T-parameter mixture-of-experts, MIT licensed, with 1M tokens of context and tool calls, text only. It sits in our Open tier: we add no filter, but DeepSeek's own training still shapes some answers. There is no uncensored V4 Pro build; for answers without refusals, use DeepSeek V4.1 Flash Uncensored.",
+      link: "DeepSeek V4 Pro: 1M context and API",
+    },
+    deepseekFlashUncensored: {
+      title: "DeepSeek V4.1 Flash Uncensored: Abliterated, Online",
+      description:
+        "Chat with DeepSeek V4.1 Flash Uncensored online: abliterated DeepSeek with 1M context, image input and the API ID venice-deepseek-v4.1-flash-uncensored.",
+      heading: "What is DeepSeek V4.1 Flash Uncensored?",
+      answer:
+        "Venice.ai's abliterated build of DeepSeek V4.1 Flash: the mainstream model, slightly changed so it stops dodging. Same training, same worldview: DeepSeek's framing still shapes political answers. It reads images, calls tools and holds 1M tokens of context. API ID: venice-deepseek-v4.1-flash-uncensored. Confirm once that you are 18 or older. GLM 5.3 Flash Uncensored is the cheaper uncensored alternative.",
+      link: "DeepSeek V4.1 Flash Uncensored online",
+    },
+    glmFlashUncensored: {
+      title: "GLM 5.3 Flash Uncensored: Abliterated GLM, Chat and API",
+      description:
+        "GLM 5.3 Flash Uncensored is Z.AI's GLM with refusals removed: 320B MoE, 1M context, reads images, calls tools. Chat online or call it by API.",
+      heading: "What is GLM 5.3 Flash Uncensored?",
+      answer:
+        "Z.AI's GLM 5.3 Flash, abliterated: refusals removed, training and worldview unchanged, politics included. A 320B mixture-of-experts that reads images, calls tools and holds 1M tokens of context, served via Venice.ai, NanoGPT and other hosts. API ID: glm-5.3-flash-uncensored. Confirm once that you are 18 or older. For the hardest reasoning, step up to GLM 5.3 Uncensored.",
+      link: "GLM 5.3 Flash Uncensored: chat and API",
+    },
   },
 };

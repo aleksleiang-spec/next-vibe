@@ -125,6 +125,7 @@ export const translations = {
   related: {
     character: "Compare Character.AI alternatives",
     hub: "Explore uncensored AI models",
+    sillyTavern: "SillyTavern alternatives online, no install",
   },
   cta: {
     title: "Try a scene with the Roleplay skill",

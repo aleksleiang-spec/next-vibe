@@ -45,6 +45,10 @@ export class ThrottleEngine {
         // descends from it, and re-parenting it there closes a parentId cycle
         // (prod 2026-11-25: the cyclic thread pinned the renderer at 100% CPU).
         // Exclude newParentId and every ancestor of it (cycle-safe walk).
+        // Never move a queued message the user already replied under either:
+        // the move carried the whole reply subtree onto this stream's branch
+        // (prod 2026-12-06, thread 1ef47656: a later chat turned up under
+        // an old branch). Such a message is released by the queue processor.
         const queued = await db
           .update(chatMessages)
           .set({ parentId: newParentId, updatedAt: now })
@@ -52,6 +56,10 @@ export class ThrottleEngine {
             sql`${chatMessages.threadId} = ${threadId}
               AND ${chatMessages.role} = 'user'
               AND ${chatMessages.metadata}->>'isQueued' = 'true'
+              AND NOT EXISTS (
+                SELECT 1 FROM chat_messages reply
+                WHERE reply.parent_id = ${chatMessages.id}
+              )
               AND ${chatMessages.id} NOT IN (
                 WITH RECURSIVE frontier_ancestors AS (
                   SELECT id, parent_id, ARRAY[id] AS visited, 0 AS depth

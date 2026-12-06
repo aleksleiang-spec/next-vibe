@@ -25,6 +25,7 @@ import { createLeadId } from "../../../identity/middleware/lead-id";
 import { UserPermissionRole } from "../../../identity/roles/enum";
 import { DOCUMENT_LEAD_HEADER } from "../../../logger/document-lead-timing";
 import { HTTP_CALLER_ADDRESS_HEADER } from "../../../logger/http-client-address";
+import * as httpRefusal from "../../../logger/http-refusal";
 import { OperationalOutcome } from "../../../logger/operational-outcomes";
 import { PAGE_BUILD_HEADER_NAME } from "../../../logger/page-build-header";
 import * as serverLogger from "../../../logger/server";
@@ -1279,10 +1280,22 @@ it("counts cookieless same-origin app reads after the browser cleared its cookie
   expect((await middleware(appRead("198.51.100.242", false), options)).status).toBe(401);
   expect((await middleware(appRead("198.51.100.243", true, "theme=dark"), options)).status).toBe(401);
 
+  // The same page's telemetry POST without any cookie (prod 2026-12-06 18:05,
+  // CUkIka1o6I-MdYkE: Firefox web-vitals after the document set the cookie).
+  const telemetry = new NextRequest(
+    new URL(`/api/${defaultLocale}/analytics/web-vitals`, "https://example.test"),
+    { method: "POST", headers: appRead("198.51.100.244", true).headers },
+  );
+  expect((await middleware(telemetry, options)).status).toBe(401);
+
   expect(info.mock.calls.filter(([message]) => message === OperationalOutcome.API_SESSION_COOKIES_CLEARED)).toEqual([
     [
       OperationalOutcome.API_SESSION_COOKIES_CLEARED,
-      expect.objectContaining({ route: "credits", method: "GET", refererPage: "threads" }),
+      expect.objectContaining({ route: "credits", method: "GET", refererPage: "threads", telemetryEndpoint: null }),
+    ],
+    [
+      OperationalOutcome.API_SESSION_COOKIES_CLEARED,
+      expect.objectContaining({ method: "POST", telemetryEndpoint: "analytics/web-vitals" }),
     ],
   ]);
   expect(warn.mock.calls).toEqual([
@@ -1298,5 +1311,66 @@ it("counts cookieless same-origin app reads after the browser cleared its cookie
         httpCaller: expect.objectContaining({ ip: "198.51.100.243" }),
       }),
     ],
+  ]);
+});
+
+it("counts a verified search crawler's leadless page reads instead of warning", async () => {
+  const logger = serverLogger.createEndpointLogger(false, defaultLocale);
+  const info = mock<EndpointLogger["info"]>();
+  const warn = mock<EndpointLogger["warn"]>();
+  spyOn(serverLogger, "createEndpointLogger").mockReturnValue({
+    ...logger,
+    info,
+    warn,
+  });
+  // Prod reads the address the Bun proxy attested for the HA edge.
+  const describe = httpRefusal.describeHttpCaller;
+  spyOn(httpRefusal, "describeHttpCaller").mockImplementation(
+    (incoming, identity) => ({
+      ...describe(incoming, identity),
+      ipSource: "ha-edge",
+    }),
+  );
+  const googlebotUa =
+    "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
+  const renderRead = (ip: string): NextRequest => {
+    const incoming = apiRequestFromAddress("credits", ip);
+    incoming.headers.set("cookie", "consent=1");
+    incoming.headers.set("user-agent", googlebotUa);
+    incoming.headers.set("accept", "application/json");
+    incoming.headers.set(PAGE_BUILD_HEADER_NAME, "rendered-page-build");
+    incoming.headers.set(
+      "referer",
+      new URL(`/${defaultLocale}/story`, coreEnv.NEXT_PUBLIC_APP_URL).href,
+    );
+    return incoming;
+  };
+  // Google's published crawler range: verified without DNS.
+  const verified = await middleware(renderRead("66.249.66.1"), options);
+  expect(verified.status).toBe(401);
+  expect(await verified.json()).toMatchObject({ error: "invalid_identity" });
+  expect(
+    info.mock.calls.filter(
+      ([message]) => message === OperationalOutcome.VERIFIED_CRAWLER_API_READ,
+    ),
+  ).toEqual([
+    [
+      OperationalOutcome.VERIFIED_CRAWLER_API_READ,
+      expect.objectContaining({
+        route: "credits",
+        method: "GET",
+        crawler: "google",
+        crawlerVerification: "cidr",
+      }),
+    ],
+  ]);
+  expect(warn).not.toHaveBeenCalled();
+
+  // The same user agent from an address outside every crawler range warns.
+  expect((await middleware(renderRead("198.51.100.247"), options)).status).toBe(
+    401,
+  );
+  expect(warn.mock.calls.map(([message]) => message)).toEqual([
+    "API identity rejected in middleware",
   ]);
 });

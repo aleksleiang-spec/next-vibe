@@ -53,7 +53,7 @@ export const translations: typeof enTranslations = {
       readTime: "9 min di lettura",
     },
     sillyTavernAlternatives: {
-      title: "Alternative a SillyTavern senza configurazione",
+      title: "Alternative a SillyTavern: online, senza installare nulla",
       category: "Confronto",
       excerpt:
         "Dalle interfacce open source con le stesse schede alla chat in hosting che funziona su iPhone. Cosa richiede, quanto costa e cosa permette ogni alternativa a SillyTavern.",
@@ -225,7 +225,7 @@ export const translations: typeof enTranslations = {
       readTime: "8 min di lettura",
     },
     veniceAlternatives: {
-      title: "Alternative a Venice AI. Private, senza censura, verificate.",
+      title: "Alternative a Venice AI: private, senza censura, a confronto",
       category: "Confronto",
       excerpt:
         "NanoGPT, uncensored.ai, FreedomGPT, Gab AI, OpenRouter, LM Studio e noi, confrontati sulle loro pagine di prezzi, privacy e filtri. E dove Venice vince ancora.",

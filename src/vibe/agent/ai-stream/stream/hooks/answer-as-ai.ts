@@ -15,6 +15,7 @@ import type { FavoriteConfig } from "../../../skills/favorites/db";
 import type { ChatModelId } from "../../models";
 import type { AiStreamPostRequestOutput } from "../definition";
 import type { StartStreamFn } from "./shared";
+import { selectIncognitoBranchHistory } from "./upload-limit";
 
 export interface AnswerAsAIDeps {
   logger: EndpointLogger;
@@ -92,10 +93,7 @@ export async function answerAsAI(
     let incognitoThreadTitle: string | null = null;
     let incognitoThreadDescription: string | null = null;
     if (currentRootFolderId === DefaultFolderId.INCOGNITO) {
-      const parentIndex = allMessages.findIndex((msg) => msg.id === messageId);
-      if (parentIndex !== -1) {
-        messageHistory = allMessages.slice(0, parentIndex + 1);
-      }
+      messageHistory = selectIncognitoBranchHistory(allMessages, messageId);
       // Incognito threads live only in localStorage - send their current
       // title/description so the server-side rename prompt fragment sees them.
       const { getIncognitoThread } =

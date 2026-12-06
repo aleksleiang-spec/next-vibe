@@ -43,8 +43,9 @@ export const translations: typeof enTranslations = {
     errors: {
       invalidFilePath:
         "Použi krátku cestu s pomenovanými priečinkami. Vynechaj po sebe idúce bodky a riadiace znaky.",
-      pathWildcards: "Nahraď znaky % a _ v ceste spojovníkmi.",
-      pathNeedsFileName: "K ceste priečinka pridaj názov súboru, napríklad poznamky.md.",
+      pathWildcards: "Nahraď znaky % v ceste spojovníkmi.",
+      pathNeedsFileName:
+        "K ceste priečinka pridaj názov súboru, napríklad poznamky.md.",
       validation: {
         title: "Neplatný vstup",
         description: "Skontroluj cestu a obsah.",

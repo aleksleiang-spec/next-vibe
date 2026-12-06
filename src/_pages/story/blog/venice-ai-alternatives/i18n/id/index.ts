@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Alternatif Venice AI Tanpa Sensor (2026): Privasi & Harga",
+    title: "Alternatif Venice AI: AI Tanpa Sensor Mirip Venice AI",
     description:
-      "Alternatif Venice AI tanpa sensor: {{appName}}, NanoGPT, OpenUncensored, NEAR AI Cloud, Proton Lumo, dan aplikasi lokal. Harga nyata, API, dan privasi.",
+      "Alternatif Venice AI dibandingkan dari harga, privasi, filter, dan API: {{appName}}, NanoGPT, LM Studio, FreedomGPT, dan lainnya. Pilih AI tanpa sensor.",
     category: "Perbandingan",
     imageAlt: "Alternatif Venice AI, dibandingkan berdampingan",
     keywords:
@@ -14,11 +14,13 @@ export const translations: typeof enTranslations = {
     backToBlog: "Kembali ke Blog",
     category: "Perbandingan",
     readTime: "10 menit baca",
-    title: "Alternatif Venice AI untuk chat privat",
+    title: "Alternatif Venice AI: privat, tanpa sensor, dibandingkan",
     subtitle:
       "{{count}} alternatif dan {{appName}}, dibandingkan berdasarkan halaman harga, privasi, dan filter milik mereka sendiri. Dicek {{date}}.",
   },
   intro: {
+    answer:
+      "Alternatif Venice AI terbaik tergantung alasan Anda pindah. NanoGPT untuk bayar sesuai pakai dan pilihan model yang sangat banyak, LM Studio untuk privasi total di perangkat sendiri, {{appName}} untuk model tanpa sensor, terbuka, dan arus utama dalam satu chat dengan satu saldo. Di bawah, semua {{count}} dibandingkan dari harga, privasi, filter, dan API.",
     lead: "Venice dikenal karena dua janji: privat dan tanpa sensor. Keduanya sebagian besar ditepati. Tapi tier gratisnya hanya 10 prompt teks per hari, filter dewasa butuh Pro, dan API-nya tidak punya endpoint Anthropic native.",
     p2: "Jadi berikut alternatifnya, dicek dari halaman harga, privasi, dan filter mereka sendiri pada {{date}}. Pengungkapan penuh: kami membeli dari Venice. {{appName}} saat ini menjalankan {{veniceModels}} model lewat Venice, {{veniceUncensored}} di antaranya tanpa sensor. Kami juga menyebut di mana Venice unggul.",
   },
@@ -70,7 +72,7 @@ export const translations: typeof enTranslations = {
     apiLink: "API LLM tanpa sensor: ID model, kode, dan batasan",
   },
   list: {
-    title: "{{count}} alternatif, satu per satu",
+    title: "{{count}} AI mirip Venice AI, satu per satu",
     intro:
       "Dari halaman mereka sendiri, dicek {{date}}. Apa itu, model apa saja, apa yang diizinkan filternya, apa yang terjadi pada chat Anda.",
     heading: "{{number}}. {{name}}: {{kind}}",
@@ -104,6 +106,10 @@ export const translations: typeof enTranslations = {
   },
   faq: {
     title: "FAQ",
+    like: {
+      q: "AI apa yang mirip Venice AI?",
+      a: "Layanan apa pun yang menjalankan model terbuka tanpa sensor dan menjaga chat Anda tetap privat. NanoGPT dan mode incognito {{appName}} menyimpan riwayat di browser Anda, dan keduanya punya model milik Venice. FreedomGPT bisa dipakai gratis tanpa akun. LM Studio menjalankan jenis model terbuka yang sama di perangkat Anda sendiri.",
+    },
     best: {
       q: "Apa alternatif Venice AI terbaik?",
       a: "Tergantung alasan Anda pindah. Bayar sesuai pakai dan daftar model yang sangat banyak: NanoGPT. Privasi total: LM Studio di perangkat Anda sendiri. Satu model blak-blakan dengan cara pandangnya sendiri: uncensored.ai. Model tanpa sensor, terbuka, dan arus utama plus media dalam satu chat dan satu saldo: {{appName}}.",

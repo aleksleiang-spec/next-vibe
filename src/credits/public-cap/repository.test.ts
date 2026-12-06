@@ -457,6 +457,80 @@ describe("PublicCapRepository", () => {
     }
   });
 
+  it("counts a signed-in ip-cap refusal at info with pool math while keeping guest ip-cap at warn", async () => {
+    await setRow({
+      spendToday: 0,
+      capAmount: 1000,
+      perLeadCap: 100,
+      perIpCap: 20,
+    });
+    const ipAddress = `198.51.100.${String(Math.floor(Math.random() * 200) + 10)}`;
+    const id = lead("signed-in-ip");
+    await PublicCapRepository.incrementSpend(19.5, logger, {
+      leadId: lead("other-lead-on-ip"),
+      ipAddress,
+    });
+    const info = vi.spyOn(logger, "info");
+    const warn = vi.spyOn(logger, "warn");
+    try {
+      const blocked = await PublicCapRepository.gate(
+        {
+          leadId: id,
+          ipAddress,
+          expectedCost: 1,
+          model: "fixture",
+          actor: { userId: "fixture-ip-user", isSignedIn: true },
+        },
+        logger,
+        defaultLocale,
+      );
+      expect(blocked.success).toBe(false);
+      expect(info).toHaveBeenCalledWith(
+        OperationalOutcome.PUBLIC_CAP_SIGNED_IN_IP_REFUSED,
+        expect.objectContaining({
+          kind: "ip-cap",
+          actor: "signed-in",
+          refusalDetail: expect.objectContaining({
+            userId: "fixture-ip-user",
+            isSignedIn: true,
+            subCap: 20,
+            subCapSpend: 19.5,
+            limitLeft: 0.5,
+            overLimitBy: 0.5,
+            ipSettledToday: 19.5,
+            ipReservedLive: 0,
+            effectiveDailyRemaining: 0.5,
+            settledOnlyDailyRemaining: 0.5,
+          }),
+        }),
+      );
+      expect(warn).not.toHaveBeenCalled();
+
+      const guestBlocked = await PublicCapRepository.gate(
+        {
+          leadId: id,
+          ipAddress,
+          expectedCost: 1,
+          model: "fixture",
+          actor: { userId: undefined, isSignedIn: false },
+        },
+        logger,
+        defaultLocale,
+      );
+      expect(guestBlocked.success).toBe(false);
+      expect(warn).toHaveBeenCalledWith(
+        "[PublicCap] ip-cap: guest request refused",
+        expect.objectContaining({
+          kind: "ip-cap",
+          actor: "guest",
+        }),
+      );
+    } finally {
+      info.mockRestore();
+      warn.mockRestore();
+    }
+  });
+
   it("limits a free model turn to the remaining personal allowance", async () => {
     await setRow({ spendToday: 0, capAmount: 1000, perLeadCap: 70 });
     const id = lead("remaining");

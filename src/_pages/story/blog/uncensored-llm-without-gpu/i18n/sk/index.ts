@@ -153,6 +153,7 @@ export const translations: typeof enTranslations = {
       a: "Prestanú odmietať otázky, no ponechajú si tréning aj svetonázor pôvodného modelu. {{ownModel}} sa trénoval na knihách a dokumentoch zakázaných na bežnom internete, preto zastáva odlišné politické názory.",
     },
     chatLink: "Modely AI bez cenzúry v prehliadači, s cenou za správu",
+    modelsGuideLink: "Modely AI bez cenzúry: na čo sa hodí ktorý",
     platformsLink:
       "Porovnanie platforiem AI bez cenzúry vrátane nástrojov na lokálne spustenie",
   },

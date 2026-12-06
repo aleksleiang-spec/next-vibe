@@ -57,6 +57,21 @@ describe("pickBridgeFallback", () => {
     expect(next?.id).toBe(VideoVisionModelId.GLM_5_3_FLASH);
   });
 
+  test("the fourth model after three refusals reaches minimax-m3.1-flash", () => {
+    const gemini = videoModel(VideoVisionModelId.GEMINI_3_5_FLASH_LITE);
+    const mimo = videoModel(VideoVisionModelId.MIMO_V2_6_FLASH);
+    const glm = videoModel(VideoVisionModelId.GLM_5_3_FLASH);
+    const next = pickBridgeFallback({
+      pool: videoVisionModelOptions,
+      priority: VIDEO_VISION_FALLBACK_MODEL_IDS,
+      contentRefusalPriority: VIDEO_CONTENT_REFUSAL_FALLBACK_IDS,
+      tried: [gemini, mimo, glm],
+      refused: [gemini, mimo, glm],
+      failureClass: "content-refusal",
+    });
+    expect(next?.id).toBe(VideoVisionModelId.MINIMAX_M3_1_FLASH);
+  });
+
   test("a provider error keeps the base priority order", () => {
     const failed = videoModel(VideoVisionModelId.GEMINI_3_5_FLASH_LITE);
     const next = pickBridgeFallback({
@@ -110,8 +125,9 @@ describe("pickBridgeFallback", () => {
 });
 
 describe("maxBridgeModels", () => {
-  test("a refusal earns one more model than a provider error", () => {
+  test("content-refusal chains try the primary plus all three fallback models", () => {
     expect(maxBridgeModels(["provider-error"])).toBe(2);
-    expect(maxBridgeModels(["content-refusal"])).toBe(3);
+    expect(maxBridgeModels(["provider-error", "content-refusal"])).toBe(3);
+    expect(maxBridgeModels(["content-refusal"])).toBe(4);
   });
 });

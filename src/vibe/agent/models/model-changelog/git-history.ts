@@ -1,7 +1,7 @@
 /**
  * Model Changelog - git walk. Reads every committed version of the model
- * registry files since TRACKING_START_COMMIT and turns them into dated events
- * via the pure extractor. Used by the `model-changelog` generator only: the
+ * registry files and the price factor files since TRACKING_START_COMMIT and
+ * turns them into dated events via the pure extractor. Used by the `model-changelog` generator only: the
  * runtime reads the committed history.generated.ts, so production images
  * (built from `git archive`, no .git) never need git.
  */
@@ -17,6 +17,8 @@ import {
   diffSnapshots,
   finalizeEvents,
   type ModelSnapshot,
+  parsePriceFactors,
+  type PriceFactors,
   type RegistryFileText,
 } from "./extract";
 import type { ModelChangelogEvent, ModelChangelogModelType } from "./types";
@@ -40,6 +42,19 @@ export const MODEL_REGISTRY_FILES: ReadonlyArray<
   ["src/vibe/agent/text-to-speech/models.ts", "tts"],
   ["src/vibe/agent/speech-to-text/models.ts", "stt"],
 ];
+
+/**
+ * Files that hold the factors billing multiplies a listed price by (markup,
+ * provider funding and settlement factors, failed-job factors). A commit that
+ * edits only one of these still reprices models, so the walk visits it.
+ */
+export const PRICE_FACTOR_FILES = {
+  constants: "src/products/constants.ts",
+  models: "src/vibe/agent/models/models.ts",
+  openUncensored:
+    "src/vibe/agent/ai-stream/providers/openuncensored-pricing.ts",
+  video: "src/vibe/agent/video-generation/models.ts",
+} as const;
 
 interface GitResult {
   ok: boolean;
@@ -67,6 +82,29 @@ function readFilesAt(root: string, commit: string): RegistryFileText[] {
     }
   }
   return files;
+}
+
+function readFactorsAt(root: string, commit: string): PriceFactors {
+  const read = (path: string): string => {
+    const shown = git(root, ["show", `${commit}:${path}`]);
+    return shown.ok ? shown.stdout : "";
+  };
+  return parsePriceFactors({
+    constants: read(PRICE_FACTOR_FILES.constants),
+    models: read(PRICE_FACTOR_FILES.models),
+    openUncensored: read(PRICE_FACTOR_FILES.openUncensored),
+    video: read(PRICE_FACTOR_FILES.video),
+  });
+}
+
+/** Every file whose history the changelog reads (registry + price factors). */
+export function changelogSourceFiles(): string[] {
+  return [
+    ...new Set([
+      ...MODEL_REGISTRY_FILES.map(([path]) => path),
+      ...Object.values(PRICE_FACTOR_FILES),
+    ]),
+  ];
 }
 
 /** Git metadata files whose mtime moves on every commit (generator inputs). */
@@ -117,7 +155,7 @@ export function collectModelChangelogFromGit(
     "--format=%h %cs",
     `${TRACKING_START_COMMIT}..HEAD`,
     "--",
-    ...MODEL_REGISTRY_FILES.map(([path]) => path),
+    ...changelogSourceFiles(),
   ]);
   if (!log.ok) {
     return { available: false };
@@ -129,10 +167,14 @@ export function collectModelChangelogFromGit(
 
   let previous: ModelSnapshot = buildSnapshot(
     readFilesAt(root, TRACKING_START_COMMIT),
+    readFactorsAt(root, TRACKING_START_COMMIT),
   );
   const events: ModelChangelogEvent[] = [];
   for (const [commit, date] of commits) {
-    const next = buildSnapshot(readFilesAt(root, commit));
+    const next = buildSnapshot(
+      readFilesAt(root, commit),
+      readFactorsAt(root, commit),
+    );
     // A commit that fails to parse (0 models) would read as "everything removed".
     if (next.models.size > 0) {
       events.push(...diffSnapshots(previous, next, date, commit));

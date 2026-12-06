@@ -53,7 +53,7 @@ export const translations: typeof enTranslations = {
       readTime: "9 मिनट में पढ़ें",
     },
     sillyTavernAlternatives: {
-      title: "SillyTavern के विकल्प, बिना सेटअप के झंझट",
+      title: "SillyTavern के विकल्प: ऑनलाइन और बिना इंस्टॉल",
       category: "तुलना",
       excerpt:
         "उन्हीं कार्ड वाले ओपन सोर्स फ़्रंटएंड से लेकर iPhone पर चलने वाली होस्टेड चैट तक। हर SillyTavern विकल्प को क्या चाहिए, कितना खर्च होता है और क्या-क्या करने देता है।",
@@ -221,7 +221,7 @@ export const translations: typeof enTranslations = {
       readTime: "8 मिनट में पढ़ें",
     },
     veniceAlternatives: {
-      title: "Venice AI के विकल्प। प्राइवेट, अनसेंसर्ड, जाँचे हुए।",
+      title: "Venice AI के विकल्प: प्राइवेट, अनसेंसर्ड, आमने-सामने",
       category: "तुलना",
       excerpt:
         "NanoGPT, uncensored.ai, FreedomGPT, Gab AI, OpenRouter, LM Studio और हम, उनकी अपनी कीमत, प्राइवेसी और फ़िल्टर पेज पर तुलना। Venice अब भी कहाँ आगे है।",

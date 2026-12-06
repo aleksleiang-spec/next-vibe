@@ -293,6 +293,7 @@ export const translations: typeof enTranslations = {
     },
     roleplayLink: "Roleplay AI bez cenzury",
     kindsLink: "Czym różnią się modele AI bez cenzury",
+    sillyTavernLink: "Alternatywy dla SillyTavern online, bez instalacji",
   },
   partners: {
     body: "Prowadzisz społeczność graczy? Program partnerski {{appName}} wypłaca {{referralPercent}}% każdej poleconej płatności.",

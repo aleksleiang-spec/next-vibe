@@ -29,7 +29,7 @@ export const translations: typeof enTranslations = {
     since: "Suivi depuis",
   },
   badge: {
-    replaces: "Relève",
+    replaces: "Reprend les chats",
     added: "Nouveau",
     legacy: "Legacy",
     restored: "Retour",
@@ -48,8 +48,10 @@ export const translations: typeof enTranslations = {
   summary: {
     added: "Nouveau modèle au niveau {{tier}}.",
     legacy: "Passé en legacy. Retiré du sélecteur de modèles.",
-    replacedBy: "Remplacé par",
-    replaces: "Prend la relève de",
+    retiredProvider:
+      "Retiré : le fournisseur ne le propose plus (vérifié le {{date}}). Masqué dans le sélecteur de modèles.",
+    replacedBy: "Les chats qui l’utilisaient continuent avec",
+    replaces: "Reprend les chats qui utilisaient",
     restored: "De retour dans le catalogue actif.",
     tier: "Passe du niveau {{from}} au niveau {{to}}.",
     removed: "N'est plus proposé.",

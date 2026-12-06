@@ -10,6 +10,7 @@ import { CommercialUse } from "next-vibe/agent/models/commercial-use/enum";
 import {
   ApiProvider,
   apiProviderDisplayNames,
+  routeRetailCredits,
 } from "next-vibe/agent/models/models";
 import type { ContentLevelValue } from "next-vibe/agent/skills/enum";
 import {
@@ -23,7 +24,6 @@ import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
 import { formatCurrency } from "next-vibe/core/i18n/core/localization-utils";
 
 import { listMediaFacts } from "@/_pages/models/_shared/model-media-facts";
-import { STANDARD_MARKUP_PERCENTAGE } from "@/products/constants";
 import { getCreditUnitPrice } from "@/products/credit-money";
 
 /** Charged rate per second at one resolution (markup included). */
@@ -70,11 +70,6 @@ export interface VideoFacts {
   highRes: string;
 }
 
-/** Per-second rate shown in tables: provider rate plus the standard markup. */
-function chargedPerSecond(providerCredits: number): number {
-  return providerCredits * (1 + STANDARD_MARKUP_PERCENTAGE);
-}
-
 /**
  * Facts for one live, non-legacy video model, or null when this instance
  * does not sell it (missing key, disabled, legacy).
@@ -105,7 +100,8 @@ export function loadVideoFacts(
     resolutions.length > 0
       ? resolutions.map((resolution) => ({
           resolution,
-          creditsPerSecond: chargedPerSecond(
+          creditsPerSecond: routeRetailCredits(
+            option,
             option.pricingByResolution?.[resolution] ??
               option.creditCostPerSecond,
           ),
@@ -113,7 +109,10 @@ export function loadVideoFacts(
       : [
           {
             resolution: "",
-            creditsPerSecond: chargedPerSecond(option.creditCostPerSecond),
+            creditsPerSecond: routeRetailCredits(
+              option,
+              option.creditCostPerSecond,
+            ),
           },
         ];
   return {

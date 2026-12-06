@@ -27,7 +27,7 @@ export const translations = {
     since: "Tracked since",
   },
   badge: {
-    replaces: "Successor",
+    replaces: "Takes over chats",
     added: "New",
     legacy: "Legacy",
     restored: "Back",
@@ -46,8 +46,10 @@ export const translations = {
   summary: {
     added: "New model in the {{tier}} tier.",
     legacy: "Moved to legacy. Hidden from the model picker.",
-    replacedBy: "Replaced by",
-    replaces: "Took over from",
+    retiredProvider:
+      "Retired: the provider no longer serves it (checked {{date}}). Hidden from the model picker.",
+    replacedBy: "Chats that used it now continue with",
+    replaces: "Now runs the chats that used",
     restored: "Back in the active catalog.",
     tier: "Moved from the {{from}} tier to {{to}}.",
     removed: "No longer offered.",

@@ -1672,6 +1672,8 @@ export const imageGenModelDefinitions: Record<
         apiProvider: ApiProvider.VENICE_AI,
         providerModel: "chroma",
         creditCostPerImage: 1, // updated: 2026-11-07 from venice-api ($0.01/image → 1 credit)
+        // The tall preset returns HTTP 400 for Chroma. Its portrait size is 2:3.
+        supportedAspectRatios: ["1:1", "3:2", "2:3", "16:9"],
         supportedQualities: [],
       },
     ],

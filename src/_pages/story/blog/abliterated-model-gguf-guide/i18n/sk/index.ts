@@ -138,9 +138,8 @@ export const translations: typeof enTranslations = {
     ollama: "Model bez cenzúry v Ollama: tagy, kontext a nastavenie",
     heretic:
       "GLM 4.7 Flash Heretic: hostovaný checkpoint oproti lokálnemu GGUF",
-    methods:
-      "Abliterovaný, dotrénovaný alebo s vlastným svetonázorom: čím sa líšia modely bez cenzúry",
-    hosted: "Hostované abliterované modely s kontextom a cenou za správu",
+    methods: "Abliterované modely vs bez cenzúry: čo abliterácia zmení v LLM",
+    hosted: "Abliterovaný AI čet zadarmo online: modely s kontextom a cenou",
   },
   faq: {
     title: "Časté otázky",

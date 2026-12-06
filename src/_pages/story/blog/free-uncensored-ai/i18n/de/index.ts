@@ -136,6 +136,7 @@ export const translations: typeof enTranslations = {
       a: "Ein Modell, das weniger ablehnt, ändert keine Gesetze. Was offline verboten ist, bleibt es auch im Chat, und unsere Nutzungsbedingungen gelten zusätzlich. Das ist keine Rechtsberatung. Wer sensible Daten verarbeitet, sollte die Datenschutzerklärung des Anbieters lesen oder lokal arbeiten.",
     },
     noSignUpLink: "KI-Chat kostenlos ohne Anmeldung: wie es funktioniert",
+    modelsGuideLink: "Unzensierte KI-Modelle: wofür jedes einzelne taugt",
     kindsLink:
       "Abliteriert, feinjustiert oder eigenes Weltbild: die drei Arten",
   },

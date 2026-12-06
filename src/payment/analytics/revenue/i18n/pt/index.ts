@@ -211,7 +211,7 @@ export const translations: typeof enTranslations = {
       usd: "USD",
     },
     label: {
-      creditPack: "Pacote de créditos (500)",
+      creditPack: "Pacote de créditos ({{credits}})",
       creditPackLarge: "Pacote de créditos (2.500)",
       pack: "Pacote de créditos",
       newSubscription: "Nova assinatura sem plano registrado",

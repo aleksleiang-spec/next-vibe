@@ -2,29 +2,30 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "IA sin censura vs modelos abliterados: cuál rechaza menos",
+    title: "Modelos abliterados: qué cambia la abliteración en un LLM",
     description:
-      "Modelos sin censura frente a pesos abliterados: ve cuál rechaza menos, en qué cambia UncensoredLM y prueba ambos gratis en tu navegador sin registro.",
+      "Modelos abliterados explicados: qué elimina la abliteración, si baja la calidad, si son seguros y cómo probar una IA abliterada gratis online sin registro.",
     category: "Guía de modelos",
     imageAlt: "Los tres tipos de modelos de IA sin censura",
     keywords:
-      "IA abliterada y sin censura, qué es un modelo abliterado, abliteration, LLM abliterado, modelos de IA sin censura, ajuste fino sin censura, GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Kimi K3.1 Pro Uncensored, UncensoredLM, {{appName}}",
+      "modelos abliterados, IA abliterada, abliterados IA, abliteración LLM, son seguros los modelos abliterados, IA abliterada y sin censura, qué es un modelo abliterado, abliteration, LLM abliterado, modelos de IA sin censura, ajuste fino sin censura, GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Kimi K3.1 Pro Uncensored, UncensoredLM, {{appName}}",
   },
   hero: {
     backToBlog: "Volver al blog",
     category: "Guía de modelos",
     readTime: "8 min de lectura",
-    title: "Modelos abliterados vs sin censura: ¿cuál es la diferencia?",
+    title: "Modelos abliterados vs sin censura: qué cambia la abliteración",
     subtitle:
       "Descubre cómo el cambio de pesos puede influir en los rechazos, el estilo y la precisión. Compara la abliteración, el ajuste fino y el enfoque de {{ownName}}.",
   },
   intro: {
-    lead: "Abliterado es una forma de hacer que un modelo sea sin censura. La abliteración edita los pesos de un modelo convencional para eliminar la dirección que activa las negativas, así que sus conocimientos, su estilo y su visión del mundo siguen siendo familiares. Sin censura es el término general: también abarca modelos ajustados para responder con libertad y modelos entrenados con otro material.",
+    lead: "Un LLM abliterado es un modelo de lenguaje convencional al que se le editaron los pesos para quitarle la dirección que activa las negativas: responde lo que el original esquiva y conserva sus conocimientos y su estilo. La abliteración es una de las formas de conseguir una IA sin censura. Sin censura es el término general: también abarca modelos ajustados para responder con libertad y modelos entrenados con otro material.",
     p2: "Ese tercer tipo es {{ownName}}. UncensoredLM está entrenado con libros y documentos prohibidos en el internet convencional, lo que da como resultado un modelo con opiniones políticas contrarias.",
   },
   online: {
     title: "Prueba un modelo abliterado en línea",
-    directoryLink: "Ver modelos abliterados para chatear en el navegador",
+    directoryLink:
+      "Chat de IA abliterada gratis online: todos los modelos con precio",
     guideLink: "Explora el chat de IA y los modelos sin censura",
     compare:
       "En {{appName}}, abre la ficha de un modelo para ver su ventana de contexto, sus funciones y el costo estimado antes de iniciar el chat. Si están disponibles ambas versiones, compara la abliterada con el modelo base.",
@@ -35,7 +36,7 @@ export const translations: typeof enTranslations = {
     p2: "El método determina qué cambia además de los rechazos. ¿También cambia el estilo de escritura? ¿El modelo tiene otra visión del mundo o simplemente está más dispuesto a expresarla? De eso depende cuál te conviene usar.",
   },
   methods: {
-    title: "Los tres métodos",
+    title: "Qué hace la abliteración en un LLM y otros dos métodos",
     intro: "Del cambio más leve al más profundo.",
     abliterated: {
       title: "1. Abliteración: eliminar el rechazo de los pesos",
@@ -138,7 +139,7 @@ export const translations: typeof enTranslations = {
       "Comprueba los hechos en todos los casos. Reducir los rechazos no aumenta la exactitud. Un modelo con una visión del mundo distinta puede exponer afirmaciones controvertidas con la misma seguridad que los hechos comprobados.",
   },
   tradeoffs: {
-    title: "Qué pierdes con cada método",
+    title: "¿La abliteración empeora el modelo? Lo que cuesta cada método",
     intro: "Cada método tiene un costo.",
     abliterated:
       "Abliteración: puede perderse algo de precisión. El trabajo que popularizó el método midió una caída en las pruebas de rendimiento tras la abliteración. Otra ronda de entrenamiento recuperó gran parte de lo perdido. A cambio, conservas las capacidades del modelo base, incluidas sus herramientas.",
@@ -166,6 +167,10 @@ export const translations: typeof enTranslations = {
       q: "¿Qué es un modelo abliterado?",
       a: "Un modelo abliterado es un modelo de lenguaje existente cuyos pesos se modificaron para reducir los rechazos.",
     },
+    abliteration: {
+      q: "¿Qué le hace la abliteración a un LLM?",
+      a: "Localiza en las activaciones internas del modelo la dirección por la que pasan las negativas y la elimina de los pesos. Así el modelo responde solicitudes que antes rechazaba, y sus conocimientos, su estilo y el uso de herramientas cambian poco. La precisión puede bajar un poco: prueba la variante concreta con tu propia tarea.",
+    },
     difference: {
       q: "¿Qué diferencia hay entre un modelo abliterado y uno sin censura?",
       a: "«Sin censura» describe la conducta: el modelo responde. La abliteración es una forma de conseguirlo. Otras son el ajuste fino para reducir los rechazos y el entrenamiento con materiales distintos, como en {{ownName}}. En {{appName}}, {{abliteratedCount}} modelos sin censura son abliterados y {{fineTunedCount}} han recibido ajuste fino.",
@@ -177,6 +182,10 @@ export const translations: typeof enTranslations = {
     worse: {
       q: "¿La abliteración puede afectar la calidad del modelo?",
       a: "Sí. Cambiar los pesos puede afectar la precisión, el estilo y otras capacidades. Compara la variante concreta con su modelo base en la misma tarea.",
+    },
+    safe: {
+      q: "¿Son seguros los modelos abliterados?",
+      a: "Como software, sí: un modelo abliterado es un conjunto de pesos normal y funciona igual que su modelo base. Lo que cambia es la conducta: responde también lo que el modelo base rechaza, y esas respuestas pueden ser erróneas o dañinas. Verifica los datos y hazte cargo de lo que haces con el resultado. En {{appName}}, confirma una sola vez que tienes al menos 18 años para usarlos. La ley del lugar donde vives sigue aplicándose.",
     },
     truly: {
       q: "¿{{ownName}} es un modelo abliterado?",

@@ -25,6 +25,7 @@ import { LEADS_ENGAGEMENTS_ALIAS } from "./data-sources/leads-engagements/consta
 import { LEADS_FORM_SUBMITS_ALIAS } from "./data-sources/leads-form-submits/constants";
 import { LEADS_FUNNEL_STAGE_ALIAS } from "./data-sources/leads-funnel-stage/constants";
 import { LeadFunnelStage } from "./data-sources/leads-funnel-stage/enum";
+import { LEADS_SILENT_ENGAGEMENT_TYPES_ALIAS } from "./data-sources/leads-silent-engagement-types/constants";
 import { LEADS_UNSUBSCRIBED_ALIAS } from "./data-sources/leads-unsubscribed/constants";
 import { LEADS_WEBSITE_VISITS_ALIAS } from "./data-sources/leads-website-visits/constants";
 
@@ -288,6 +289,10 @@ const emailCampaignPerformanceConfig: GraphConfig = {
 /**
  * Raw tracking events (bots included): the job of this graph is to show the
  * tracking pipeline is alive, not to count people (Lead Funnel does that).
+ * Website visits are unique human visitors from growth_visits (the server-side
+ * arrival log, same count as the acquisition report). Both evaluators alert
+ * into the error monitor: no visitor for a whole day, or any tracked
+ * engagement type dropping to zero after a busy week.
  */
 const leadEngagementConfig: GraphConfig = {
   nodes: {
@@ -313,10 +318,25 @@ const leadEngagementConfig: GraphConfig = {
       color: AMBER,
     },
 
+    silent_engagement_types: {
+      endpointPath: LEADS_SILENT_ENGAGEMENT_TYPES_ALIAS,
+      resolution: GraphResolution.ONE_DAY,
+      pane: 1,
+      color: RED,
+    },
+
     eval_tracking_dead: {
       endpointPath: EVALUATOR_THRESHOLD_ALIAS,
       resolution: GraphResolution.ONE_DAY,
       params: { op: "<", value: 1 },
+      alert: true,
+      visible: false,
+    },
+    eval_engagement_type_silent: {
+      endpointPath: EVALUATOR_THRESHOLD_ALIAS,
+      resolution: GraphResolution.ONE_DAY,
+      params: { op: ">", value: 0 },
+      alert: true,
       visible: false,
     },
   },
@@ -324,6 +344,7 @@ const leadEngagementConfig: GraphConfig = {
   edges: [
     { from: "website_visits", to: "website_visits_7d_avg" },
     { from: "website_visits", to: "eval_tracking_dead" },
+    { from: "silent_engagement_types", to: "eval_engagement_type_silent" },
   ],
 
   positions: {
@@ -332,6 +353,8 @@ const leadEngagementConfig: GraphConfig = {
     form_and_onboarding_events: { x: 0, y: 240 },
     website_visits_7d_avg: { x: 300, y: 120 },
     eval_tracking_dead: { x: 600, y: 120 },
+    silent_engagement_types: { x: 0, y: 360 },
+    eval_engagement_type_silent: { x: 300, y: 360 },
   },
 
   trigger: { type: "cron", schedule: "0 */6 * * *" },
@@ -358,7 +381,7 @@ export const graphSeeds: GraphSeedEntry[] = [
     slug: "lead-engagement-realtime",
     name: "Lead Engagement",
     description:
-      "Raw tracking events per day, bots included: all lead engagements, website visit events and form/onboarding events. Alerts when a whole day records no website visit (tracking broken). For people, use Lead Funnel.",
+      "Tracking pipeline health per day: all lead engagements and form/onboarding events (bots included), unique human website visitors (same count as the acquisition report), and engagement types that went silent. Alerts the error monitor when a whole day has no visitor or a busy engagement type drops to zero. For people, use Lead Funnel.",
     config: leadEngagementConfig,
   },
 ];

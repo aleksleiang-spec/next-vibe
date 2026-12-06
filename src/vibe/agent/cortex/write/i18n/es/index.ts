@@ -43,8 +43,9 @@ export const translations: typeof enTranslations = {
     errors: {
       invalidFilePath:
         "Usa una ruta corta con carpetas que tengan nombre. Evita los puntos seguidos y los caracteres de control.",
-      pathWildcards: "Reemplaza los caracteres % y _ de la ruta por guiones.",
-      pathNeedsFileName: "Agrega un nombre de archivo a la ruta de la carpeta, por ejemplo notas.md.",
+      pathWildcards: "Reemplaza los caracteres % de la ruta por guiones.",
+      pathNeedsFileName:
+        "Agrega un nombre de archivo a la ruta de la carpeta, por ejemplo notas.md.",
       validation: {
         title: "Mala entrada",
         description: "Ver ruta y contenido",

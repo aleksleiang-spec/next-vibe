@@ -37,7 +37,7 @@ export const translations: typeof enTranslations = {
     steps:
       "Kroky: Venice štandardne robí 30, najviac 50. Na {{appName}} sa nedajú meniť.",
     price:
-      "Cena: {{credits}} kreditov ({{price}}) za obrázok, cena Venice plus naša prirážka {{markup}} %. 1 kredit = {{creditValue}}.",
+      "Cena: {{credits}} kreditov ({{price}}) za obrázok, teda to, čo nám účtuje Venice, plus naša marža. 1 kredit = {{creditValue}}.",
     tier: "Úroveň: necenzurovaná. Odomkne ju jednorazové potvrdenie, že máte 18 rokov.",
     modelPage: "Stránka modelu Lustify v8: parametre a cena",
   },

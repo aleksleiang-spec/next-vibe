@@ -273,9 +273,7 @@ const adjacentToolCallObject = z.object({
 
 const adjacentToolCallObjects = z.array(adjacentToolCallObject).min(2);
 
-const adjacentToolCallArrays = z
-  .array(z.array(adjacentToolCallObject))
-  .min(2);
+const adjacentToolCallArrays = z.array(z.array(adjacentToolCallObject)).min(2);
 
 /**
  * Strip ASCII control characters (0x00–0x1F) that are invalid inside JSON strings,
@@ -374,6 +372,56 @@ export function tryParseToolCallsJson(
         toolCallCount: parsedObjects.data.length,
       });
       return parsedObjects.data;
+    }
+  }
+
+  // Some models emit a short non-JSON prefix inside `<tool_calls>` (e.g.
+  // `json\n...` or `(` instead of `[`), omit the opening `[` before one or more
+  // call objects while keeping the closing `]`, or omit the opening `[{` and
+  // closing `}` around `"name": ..., "arguments": {...}]` (prod 2026-12-06:
+  // UncensoredLM closed block with markupBodyKind="text-or-empty",
+  // startsWithArray=false, endsWithArray=true, openContainers=0,
+  // unmatchedClosingDelimiters=1).
+  if (!jsonStr.startsWith("[")) {
+    if (jsonStr.startsWith("{") && jsonStr.endsWith("]")) {
+      const prepended = normalize(parseJson(`[${jsonStr}`));
+      if (prepended) {
+        logger?.info(
+          "Parsed tool calls after prepending opening array bracket",
+        );
+        return prepended;
+      }
+    }
+    if (jsonStr.startsWith('"') && jsonStr.endsWith("]")) {
+      const wrappedEntry = normalize(parseJson(`[{${jsonStr.slice(0, -1)}}]`));
+      if (wrappedEntry) {
+        logger?.info(
+          "Parsed tool calls after restoring missing opening wrapper",
+        );
+        return wrappedEntry;
+      }
+    }
+    const firstBracket = jsonStr.indexOf("[");
+    const firstBrace = jsonStr.indexOf("{");
+    const firstOpener =
+      firstBracket >= 0 && (firstBrace < 0 || firstBracket < firstBrace)
+        ? firstBracket
+        : firstBrace;
+    if (firstOpener > 0 && !jsonStr.slice(0, firstOpener).includes('"')) {
+      const candidate = jsonStr.slice(firstOpener);
+      const unwrapped = normalize(
+        parseJson(
+          candidate.startsWith("{") && candidate.endsWith("]")
+            ? `[${candidate}`
+            : candidate,
+        ),
+      );
+      if (unwrapped) {
+        logger?.info(
+          "Parsed tool calls after stripping leading non-JSON prefix",
+        );
+        return unwrapped;
+      }
     }
   }
 
@@ -515,6 +563,10 @@ function repairToolCallsJson(input: string): {
     } else if (ch === "[") {
       closers.push("]");
     } else if (ch === "}" || ch === "]") {
+      if (closers.length === 0) {
+        unmatchedClosingDelimiters++;
+        continue;
+      }
       if (closers.pop() !== ch) {
         unmatchedClosingDelimiters++;
       }
@@ -778,7 +830,7 @@ function classifyCanonical(ctx: ScanContext, start: number): Classified {
     return { kind: "call", end, calls: [] };
   }
   const calls = tryParseToolCallsJson(
-    body.startsWith("{") ? `[${body}]` : body,
+    body.startsWith("{") && !body.endsWith("]") ? `[${body}]` : body,
     ctx.logger,
     ctx.tools,
   );

@@ -34,9 +34,12 @@ export type ModelChangelogPriceMetric =
 
 export interface ModelChangelogPriceChange {
   metric: ModelChangelogPriceMetric;
-  /** Cheapest public provider price before (provider units) */
+  /**
+   * Cheapest public user price before: the listed provider price (provider
+   * units) times markup and every provider/route cost factor in force then.
+   */
   from: number;
-  /** Cheapest public provider price after (provider units) */
+  /** Cheapest public user price after, same units as `from`. */
   to: number;
 }
 

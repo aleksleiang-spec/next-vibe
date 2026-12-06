@@ -10,12 +10,12 @@ export const translations: typeof enTranslations = {
   hub: {
     metaTitle: "Estudio IA sin censura: imagen, vídeo, voz y música",
     metaDescription:
-      "Crea imágenes IA, vídeos, música, voz y transcripciones en un solo estudio. Compara modelos sin censura y principales, pagando solo por cada resultado.",
+      "Crea imágenes IA, vídeos, música, efectos de sonido, voz y transcripciones en un solo estudio. Compara modelos sin censura y principales, pagando solo por cada resultado.",
     keywords:
       "estudio multimedia IA, generador de imágenes IA sin censura, generador de vídeo IA, generador de música IA, texto a voz, voz a texto",
     title: "Estudio multimedia",
     subtitle:
-      "Cinco herramientas. Todos los grandes modelos, también los sin censura. Pagas por resultado y te quedas con todo lo que creas.",
+      "{{count}} herramientas. Todos los grandes modelos, también los sin censura. Pagas por resultado y te quedas con todo lo que creas.",
     from: "Desde {{price}}",
     free: "Gratis",
     models: "{{count}} modelos",
@@ -23,7 +23,7 @@ export const translations: typeof enTranslations = {
     open: "Abrir",
   },
   asyncProgress:
-    "En marcha. El vídeo y la música suelen tardar de uno a tres minutos. El progreso también aparece en tu historial.",
+    "En marcha. El vídeo, la música y los efectos de sonido suelen tardar de uno a tres minutos. El progreso también aparece en tu historial.",
   ooc: {
     title: "No tienes suficientes créditos gratis",
     need: "Esta generación cuesta {{amount}} créditos.",
@@ -46,7 +46,9 @@ export const translations: typeof enTranslations = {
   file: "Archivo de audio",
   language: "Idioma de la grabación",
   languageAuto: "Detectar automáticamente",
+  needsImage: "Necesita una imagen de entrada",
   commercialUse: {
+    compare: "Todos los modelos por licencia",
     title: "Uso comercial por modelo",
     intro:
       "La licencia de cada modelo decide qué puedes hacer con el resultado, por ejemplo en un anuncio o un proyecto para un cliente. Revisa el estado antes de publicar.",
@@ -67,6 +69,21 @@ export const translations: typeof enTranslations = {
   submitImage: "Generar imagen",
   submitVideo: "Generar vídeo",
   submitMusic: "Generar música",
+  submitSound: "Generar sonido",
+  submitEdit: "Editar imagen",
+  submitUpscale: "Ampliar imagen",
+  imageModes: {
+    label: "Herramientas de imagen",
+    generate: "Crear",
+    edit: "Editar",
+    upscale: "Ampliar",
+  },
+  editSource: "Imagen para editar",
+  upscaleSource: "Imagen para ampliar",
+  sourceHint:
+    "Pega un enlace directo a un archivo PNG, JPEG o WebP, o abre un resultado en tu historial y toca Editar o Ampliar.",
+  noEditModels:
+    "Ahora mismo no hay ningún modelo de edición de imágenes disponible.",
   submitSpeech: "Generar voz",
   submitTranscribe: "Transcribir audio",
   meteredCost: "El cargo final se basa en el consumo que informa el proveedor.",
@@ -76,6 +93,7 @@ export const translations: typeof enTranslations = {
     image: "{{amount}} créditos / imagen",
     video: "{{amount}} créditos / s",
     music: "{{amount}} créditos / pista",
+    sound: "{{amount}} créditos / s",
     speech: "{{amount}} créditos / 1.000 caracteres",
     transcribe: "{{amount}} créditos / min",
     tokenImage: "≈ {{amount}} créditos / imagen",
@@ -85,13 +103,13 @@ export const translations: typeof enTranslations = {
       label: "Imagen",
       tab: "Imagen",
       pitch:
-        "De texto a imagen, o retoca una referencia. Fotorrealista, anime, arte: lo que describas.",
+        "De texto a imagen, retoca una foto o amplíala 4x. Fotorrealista, anime, arte: lo que describas.",
       title: "Crear una imagen",
       metaTitle: "Generador de imágenes IA sin censura | {{appName}}",
       metaDescription:
         "Crea imágenes desde texto o edita fotos con modelos sin censura, abiertos y convencionales, lado a lado. Pagas por imagen. Créditos gratis de invitado.",
       description:
-        "Crea imágenes desde texto o edita una foto de referencia con modelos sin censura, abiertos y convencionales, todo con un solo saldo de créditos.",
+        "Crea imágenes desde texto, edita una foto o amplíala con modelos sin censura, abiertos y convencionales, todo con un solo saldo de créditos.",
       keywords: "generador de imágenes IA sin censura, arte IA, texto a imagen",
     },
     video: {
@@ -120,6 +138,19 @@ export const translations: typeof enTranslations = {
       description:
         "Describe el ambiente, los instrumentos y la duración de tu pista.",
       keywords: "generador de música IA, texto a música, canción IA",
+    },
+    sound: {
+      label: "Sonido",
+      tab: "Sonido",
+      pitch:
+        "Pasos, lluvia, explosiones, clics de interfaz. Describe un sonido y recibe el clip.",
+      title: "Crea un efecto de sonido",
+      metaTitle: "Generador de efectos de sonido con IA | {{appName}}",
+      metaDescription:
+        "Describe un sonido y recibe el clip en segundos: foley, ambientes, impactos, clics de interfaz. ElevenLabs y modelos abiertos lado a lado. Pagas por segundo de audio.",
+      description: "Describe el sonido, elige la duración y descarga el clip.",
+      keywords:
+        "generador de efectos de sonido IA, texto a efecto de sonido, generador SFX, foley",
     },
     speech: {
       label: "Voz",
@@ -187,7 +218,7 @@ export const translations: typeof enTranslations = {
     },
     video: {
       heading: "¿Hay aquí un generador de vídeo IA sin censura?",
-      lead: "Sí, para desnudos y escenas sensuales. Seedance 2.5 Uncensored y su versión rápida Flash generan lo que los modelos de vídeo convencionales rechazan, tras confirmar una sola vez que eres mayor de 18. El sexo explícito sigue saliendo suavizado. El resto de modelos de vídeo pasan por los filtros de sus laboratorios y proveedores. El vídeo empieza en {{cheapestPrice}} por segundo con {{cheapestName}}, sin marca de agua nuestra. Para contenido totalmente explícito con el mismo saldo, usa los modelos de imagen sin censura o el chat sin censura: modelos abliterados y UncensoredLM, entrenado con libros y documentos vetados en el internet convencional.",
+      lead: "Sí, para desnudos y escenas sensuales. Seedance 2.5 Uncensored y su versión rápida Flash generan lo que los modelos de vídeo convencionales rechazan, tras confirmar una sola vez que eres mayor de 18. El sexo explícito sigue saliendo suavizado. El resto de modelos de vídeo pasan por los filtros de sus laboratorios y proveedores. El vídeo empieza en {{cheapestPrice}} por segundo con {{cheapestName}}, sin marca de agua nuestra. Para contenido totalmente explícito con el mismo saldo, usa los modelos de imagen sin censura o el chat sin censura: modelos abliterados y UncensoredLM, entrenado con libros y documentos prohibidos en el internet convencional.",
       tableTitle:
         "Comparativa de los {{modelCount}} modelos de vídeo disponibles",
       guideLink:

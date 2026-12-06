@@ -140,9 +140,8 @@ export const translations: typeof enTranslations = {
     ollama: "Un modello senza censura in Ollama: tag, contesto e setup",
     heretic: "GLM 4.7 Flash Heretic: checkpoint in hosting contro GGUF locale",
     methods:
-      "Abliterato, riaddestrato o con una propria visione: come si differenziano i modelli senza censura",
-    hosted:
-      "Modelli abliterati in hosting, con contesto e prezzo per messaggio",
+      "Modelli abliterati vs senza censura: cosa cambia l'abliterazione in un LLM",
+    hosted: "Chat IA abliterata gratis online: modelli con contesto e prezzo",
   },
   faq: {
     title: "FAQ",

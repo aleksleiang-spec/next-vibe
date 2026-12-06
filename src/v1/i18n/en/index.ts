@@ -536,7 +536,7 @@ export const translations = {
       voice: {
         label: "Voice",
         description:
-          "With an OpenAI model name (tts-1): alloy, nova, onyx, echo, shimmer or fable. Or any voice ID from GET /v1/models.",
+          "With an OpenAI model name (tts-1): alloy, nova, onyx, echo, shimmer or fable. Or any voice ID from GET /v1/models, or the ID of one of your cloned voices.",
       },
       speed: {
         label: "Speed",

@@ -10,12 +10,12 @@ export const translations: typeof enTranslations = {
   hub: {
     metaTitle: "Unzensiertes KI-Medienstudio: Bild, Video, Stimme, Musik",
     metaDescription:
-      "Erstelle KI-Bilder, Videos, Musik, Sprache und Transkripte in einem Studio. Unzensierte und Mainstream-Modelle direkt vergleichen, Abrechnung pro Ergebnis.",
+      "Erstelle KI-Bilder, Videos, Musik, Soundeffekte, Sprache und Transkripte in einem Studio. Unzensierte und Mainstream-Modelle direkt vergleichen, Abrechnung pro Ergebnis.",
     keywords:
       "KI-Medienstudio, unzensierter KI-Bildgenerator, KI-Videogenerator, KI-Musikgenerator, Text zu Sprache, Sprache zu Text",
     title: "Medienstudio",
     subtitle:
-      "Fünf Werkzeuge. Alle großen Modelle, unzensierte inklusive. Du zahlst pro Ergebnis und behältst alles, was du erstellst.",
+      "{{count}} Werkzeuge. Alle großen Modelle, unzensierte inklusive. Du zahlst pro Ergebnis und behältst alles, was du erstellst.",
     from: "Ab {{price}}",
     free: "Kostenlos",
     models: "{{count}} Modelle",
@@ -23,7 +23,7 @@ export const translations: typeof enTranslations = {
     open: "Öffnen",
   },
   asyncProgress:
-    "Läuft. Video und Musik brauchen meist ein bis drei Minuten. Den Fortschritt siehst du auch in deinem Verlauf.",
+    "Läuft. Video, Musik und Soundeffekte brauchen meist ein bis drei Minuten. Den Fortschritt siehst du auch in deinem Verlauf.",
   ooc: {
     title: "Gratis-Credits reichen nicht",
     need: "Dieser Lauf kostet {{amount}} Credits.",
@@ -47,7 +47,9 @@ export const translations: typeof enTranslations = {
   file: "Audiodatei",
   language: "Sprache der Aufnahme",
   languageAuto: "Automatisch erkennen",
+  needsImage: "Braucht ein Eingabebild",
   commercialUse: {
+    compare: "Alle Modelle nach Lizenz",
     title: "Kommerzielle Nutzung je Modell",
     intro:
       "Die Lizenz des Modells entscheidet, was du mit dem Ergebnis machen darfst, etwa in einer Anzeige oder einem Kundenprojekt. Prüf den Status, bevor du veröffentlichst.",
@@ -68,6 +70,20 @@ export const translations: typeof enTranslations = {
   submitImage: "Bild erstellen",
   submitVideo: "Video erstellen",
   submitMusic: "Musik erstellen",
+  submitSound: "Sound erzeugen",
+  submitEdit: "Bild bearbeiten",
+  submitUpscale: "Bild hochskalieren",
+  imageModes: {
+    label: "Bildwerkzeuge",
+    generate: "Erstellen",
+    edit: "Bearbeiten",
+    upscale: "Hochskalieren",
+  },
+  editSource: "Bild zum Bearbeiten",
+  upscaleSource: "Bild zum Hochskalieren",
+  sourceHint:
+    "Füge einen direkten Link zu einer PNG-, JPEG- oder WebP-Datei ein, oder öffne ein Ergebnis in deinem Verlauf und tippe auf Bearbeiten oder Hochskalieren.",
+  noEditModels: "Gerade ist kein Modell zur Bildbearbeitung verfügbar.",
   submitSpeech: "Sprache erzeugen",
   submitTranscribe: "Audio transkribieren",
   meteredCost: "Für die Abrechnung zählt der vom Anbieter gemeldete Verbrauch.",
@@ -77,6 +93,7 @@ export const translations: typeof enTranslations = {
     image: "{{amount}} Credits / Bild",
     video: "{{amount}} Credits / Sek.",
     music: "{{amount}} Credits / Stück",
+    sound: "{{amount}} Credits / Sek.",
     speech: "{{amount}} Credits / 1.000 Zeichen",
     transcribe: "{{amount}} Credits / Min.",
     tokenImage: "≈ {{amount}} Credits / Bild",
@@ -86,13 +103,13 @@ export const translations: typeof enTranslations = {
       label: "Bild",
       tab: "Bild",
       pitch:
-        "Text zu Bild oder Bearbeitung einer Vorlage. Fotorealistisch, Anime, Kunst, was immer du beschreibst.",
+        "Text zu Bild, Fotos bearbeiten oder vierfach hochskalieren. Fotorealistisch, Anime, Kunst, was immer du beschreibst.",
       title: "Bild erstellen",
       metaTitle: "Unzensierter KI-Bildgenerator | {{appName}}",
       metaDescription:
         "Bilder aus Text erzeugen oder Fotos bearbeiten: unzensierte, offene und Mainstream-Modelle auf einem Guthaben. Gratis-Credits ohne Anmeldung.",
       description:
-        "Erzeuge Bilder aus Text oder bearbeite Fotos mit unzensierten, offenen und Mainstream-Modellen auf einem Guthaben.",
+        "Erzeuge Bilder aus Text, bearbeite Fotos oder skaliere sie hoch, mit unzensierten, offenen und Mainstream-Modellen auf einem Guthaben.",
       keywords: "unzensierter KI-Bildgenerator, KI-Kunst, Text zu Bild",
     },
     video: {
@@ -120,6 +137,19 @@ export const translations: typeof enTranslations = {
         "Ein kompletter Track aus einem Prompt: Stimmung, Genre, Instrumente und Länge. Mehrere Musikmodelle in einem Studio. Bezahlt wird pro Ergebnis.",
       description: "Bestimme Stimmung, Instrumente und Länge deines Stücks.",
       keywords: "KI-Musikgenerator, Text zu Musik, KI-Song",
+    },
+    sound: {
+      label: "Sound",
+      tab: "Sound",
+      pitch:
+        "Schritte, Regen, Explosionen, UI-Klicks. Beschreib das Geräusch, der Clip ist in Sekunden da.",
+      title: "Soundeffekt erzeugen",
+      metaTitle: "KI-Soundeffekt-Generator | {{appName}}",
+      metaDescription:
+        "Geräusch beschreiben, Clip in Sekunden bekommen: Foley, Atmo, Einschläge, UI-Klicks. ElevenLabs und offene Modelle direkt im Vergleich. Abrechnung pro Sekunde Audio.",
+      description: "Geräusch beschreiben, Länge wählen, Clip herunterladen.",
+      keywords:
+        "KI-Soundeffekt-Generator, Text zu Soundeffekt, SFX-Generator, Foley",
     },
     speech: {
       label: "Stimme",

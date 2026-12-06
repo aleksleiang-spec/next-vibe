@@ -8,6 +8,7 @@
 
 import "server-only";
 
+import { trackOpenRouterFetch } from "next-vibe/agent/ai-stream/provider-costs/recorder";
 import { createFixtureFetch } from "next-vibe/agent/ai-stream/testing/fetch-cache";
 import { estimateEmbeddingTokens } from "next-vibe/agent/cortex/embeddings/chunking";
 import { agentEnv } from "next-vibe/agent/env";
@@ -15,6 +16,7 @@ import {
   ApiProvider,
   listedCostToCredits,
 } from "next-vibe/agent/models/models";
+import { normalizeProviderJobId } from "next-vibe/agent/shared/provider-job-id";
 import type { ToolExecutionContext } from "next-vibe/core/execution-context";
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
 import type { StreamingResponse } from "next-vibe/core/route/response.schema";
@@ -228,7 +230,11 @@ export class V1EmbeddingsRepository {
       return openAiErrorResponse(funds);
     }
 
-    const fetchImpl = createFixtureFetch(params.toolExecutionContext, logger);
+    // Records the billed call with its generation id and reported cost.
+    const fetchImpl = trackOpenRouterFetch(
+      createFixtureFetch(params.toolExecutionContext, logger),
+      { logger, modelId: model.id },
+    );
     let response: Response;
     try {
       response = await fetchImpl(OPENROUTER_EMBEDDINGS_URL, {
@@ -298,6 +304,8 @@ export class V1EmbeddingsRepository {
       {
         modelId: model.id,
         apiProvider: ApiProvider.OPENROUTER,
+        // Marks the recorded generation attempt as charged (provider-costs).
+        providerJobId: normalizeProviderJobId(body.id),
       },
       {
         upstreamCostUsd: reported ? costUsd : 0,

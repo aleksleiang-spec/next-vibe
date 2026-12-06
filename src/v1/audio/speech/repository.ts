@@ -9,20 +9,24 @@
 import "server-only";
 
 import { getEnvAvailability } from "next-vibe/agent/env-availability";
+import { DEFAULT_TTS_VOICE_ID } from "next-vibe/agent/text-to-speech/constants";
 import { scopedTranslation as ttsScopedTranslation } from "next-vibe/agent/text-to-speech/i18n";
 import {
   TextToSpeechRepository,
   TTS_FORMATS_BY_PROVIDER,
   TTS_SPEED_PROVIDERS,
 } from "next-vibe/agent/text-to-speech/repository";
+import { PRIMARY_VOICE_CLONE_ROUTE } from "next-vibe/agent/text-to-speech/voices/clone-models";
 import type { ToolExecutionContext } from "next-vibe/core/execution-context";
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
 import {
   createStreamingResponse,
+  ErrorResponseTypes,
   type StreamingResponse,
 } from "next-vibe/core/route/response.schema";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
 import type { EndpointLogger } from "next-vibe/logger/types";
+import { z } from "zod";
 
 import { recordKeySpend } from "@/api-keys/spend";
 
@@ -65,12 +69,18 @@ export class V1AudioSpeechRepository {
     if (!gate.ok) {
       return openAiErrorResponse(gate.error);
     }
-    const route = resolveV1SpeechVoice(
-      data.model,
-      data.voice,
-      gate.user,
-      await getEnvAvailability(),
-    );
+    // A cloned voice is addressed by its id (GET /v1/models lists none: it is
+    // private). resolveForSynthesis serves it to the key's owner only; for
+    // anyone else it is the same 404 as an unknown voice.
+    const clonedVoiceId = z.uuid().safeParse(data.voice).data;
+    const route = clonedVoiceId
+      ? PRIMARY_VOICE_CLONE_ROUTE
+      : resolveV1SpeechVoice(
+          data.model,
+          data.voice,
+          gate.user,
+          await getEnvAvailability(),
+        );
     if (!route) {
       return openAiErrorResponse(
         v1Error(
@@ -100,12 +110,15 @@ export class V1AudioSpeechRepository {
         ),
       );
     }
-    const consent = await mediaConsentError({
-      model: route,
-      user: gate.user,
-      locale,
-      logger,
-    });
+    const consent =
+      "content" in route
+        ? await mediaConsentError({
+            model: route,
+            user: gate.user,
+            locale,
+            logger,
+          })
+        : undefined;
     if (consent) {
       return openAiErrorResponse(consent);
     }
@@ -113,7 +126,14 @@ export class V1AudioSpeechRepository {
     const { t: ttsT } = ttsScopedTranslation.scopedT(locale);
     // No thread: the tool hands the audio back inline instead of storing it.
     const result = await TextToSpeechRepository.convertTextToSpeech(
-      { text: data.input, voiceId: route.id, language: data.language },
+      "content" in route
+        ? { text: data.input, voiceId: route.id, language: data.language }
+        : {
+            text: data.input,
+            voiceId: DEFAULT_TTS_VOICE_ID,
+            customVoiceId: clonedVoiceId,
+            language: data.language,
+          },
       gate.user,
       locale,
       logger,
@@ -132,6 +152,20 @@ export class V1AudioSpeechRepository {
       },
     );
     if (!result.success) {
+      if (
+        clonedVoiceId &&
+        result.errorType.errorKey === ErrorResponseTypes.NOT_FOUND.errorKey
+      ) {
+        return openAiErrorResponse(
+          v1Error(
+            404,
+            t("media.errors.voiceNotFound", { voice: clonedVoiceId }),
+            "not_found_error",
+            "model_not_found",
+            "voice",
+          ),
+        );
+      }
       return openAiErrorResponse(v1ErrorFromToolFailure(result));
     }
     await recordKeySpend(gate.key.id, result.data.creditCost ?? 0, logger);
@@ -163,7 +197,7 @@ export class V1AudioSpeechRepository {
           "Content-Type": mimeType,
           "Content-Length": String(audio.buffer.length),
           "X-Credits-Charged": String(result.data.creditCost ?? 0),
-          "X-Voice": result.data.voiceId,
+          "X-Voice": result.data.clonedVoiceId ?? result.data.voiceId,
         },
       }),
     );

@@ -134,8 +134,8 @@ export const translations: typeof enTranslations = {
     intro: "हर गाइड एक अलग सवाल का जवाब है।",
     ollama: "Ollama में अनसेंसर्ड मॉडल चलाना: टैग, कॉन्टेक्स्ट और सेटअप",
     heretic: "GLM 4.7 Flash Heretic: होस्टेड चेकपॉइंट बनाम लोकल GGUF",
-    methods: "Abliterated, फ़ाइन-ट्यून या अपना नज़रिया: अनसेंसर्ड मॉडल में क्या फ़र्क है",
-    hosted: "होस्टेड abliterated मॉडल, कॉन्टेक्स्ट और प्रति मैसेज कीमत के साथ",
+    methods: "Abliterated vs अनसेंसर्ड मॉडल: abliteration LLM में क्या बदलता है",
+    hosted: "फ़्री abliterated AI चैट ऑनलाइन: कॉन्टेक्स्ट और कीमत के साथ मॉडल",
   },
   faq: {
     title: "अक्सर पूछे जाने वाले सवाल",

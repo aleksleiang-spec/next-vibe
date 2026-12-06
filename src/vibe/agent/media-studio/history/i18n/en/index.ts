@@ -7,12 +7,12 @@ export const translations = {
     title: "Your generations",
     titleShort: "Generations",
     description:
-      "Images, videos, music, speech and transcripts you made in the Studio, in chat or via the API. Newest first.",
+      "Images, videos, music, sound effects, speech and transcripts you made in the Studio, in chat or via the API. Newest first.",
     fields: {
       kind: {
         label: "Type",
         description:
-          "image, video, music, speech or transcribe. Leave empty for everything.",
+          "image, video, music, sound, speech or transcribe. Leave empty for everything.",
       },
       cursor: {
         label: "Page cursor",
@@ -104,6 +104,7 @@ export const translations = {
       image: "Your images",
       video: "Your videos",
       music: "Your tracks",
+      sound: "Your sound effects",
       speech: "Your voiceovers",
       transcribe: "Your transcripts",
     },
@@ -120,6 +121,9 @@ export const translations = {
     emptyHint: "Every result you generate lands here, ready to download.",
     emptyKindHint: "Your first result appears here the moment it finishes.",
     runAgain: "Run again",
+    editImage: "Edit this image",
+    upscaleImage: "Upscale this image",
+    upscaled: "Upscaled {{title}}",
     download: "Download",
     copyPrompt: "Copy prompt",
     copied: "Copied",
@@ -146,6 +150,7 @@ export const translations = {
       image: "Image",
       video: "Video",
       music: "Music",
+      sound: "Sound",
       speech: "Speech",
       transcribe: "Transcript",
     },

@@ -136,6 +136,8 @@ import {
   ttsModelOptions,
   voiceModelSelectionSchema,
 } from "../../text-to-speech/models";
+import { keepClonedVoice } from "../../text-to-speech/voices/selection";
+import { ClonedVoiceSelectionPicker } from "../../text-to-speech/voices/widget";
 import {
   ToolsConfigEdit,
   type ToolsConfigValue,
@@ -2251,7 +2253,8 @@ export function VariantEditorPanel({
           const parsed = voiceModelSelectionSchema.nullable().safeParse(sel);
           update({
             voiceModelSelection: parsed.success
-              ? (parsed.data ?? undefined)
+              ? (keepClonedVoice(parsed.data, variant.voiceModelSelection) ??
+                undefined)
               : undefined,
           });
         }}
@@ -2259,7 +2262,9 @@ export function VariantEditorPanel({
           const parsed = voiceModelSelectionSchema
             .nullable()
             .safeParse(confirmed);
-          const value = parsed.success ? parsed.data : null;
+          const value = parsed.success
+            ? keepClonedVoice(parsed.data, variant.voiceModelSelection)
+            : null;
           update({ voiceModelSelection: value ?? undefined });
           setActiveSelector(null);
         }}
@@ -2641,6 +2646,12 @@ export function VariantEditorPanel({
                 onClick={() => setActiveSelector("voice")}
                 locale={locale}
                 user={user}
+              />
+              <ClonedVoiceSelectionPicker
+                selection={variant.voiceModelSelection}
+                onChange={(voiceModelSelection) =>
+                  update({ voiceModelSelection })
+                }
               />
               {fieldState.error && (
                 <ModelFieldError error={fieldState.error.message} />

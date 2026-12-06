@@ -136,6 +136,7 @@ export const translations: typeof enTranslations = {
       a: "Model, który rzadziej odmawia, nie zmienia prawa. Co jest zakazane poza siecią, jest zakazane także w czacie, a do tego obowiązuje nasz regulamin. To nie jest porada prawna. Jeśli przetwarzasz wrażliwe dane, przeczytaj politykę prywatności dostawcy albo pracuj lokalnie.",
     },
     noSignUpLink: "Czat AI za darmo bez rejestracji: jak to działa",
+    modelsGuideLink: "Modele AI bez cenzury: do czego nadaje się każdy",
     kindsLink:
       "Abliterowane, dostrojone czy z własnym światopoglądem: trzy rodzaje",
   },

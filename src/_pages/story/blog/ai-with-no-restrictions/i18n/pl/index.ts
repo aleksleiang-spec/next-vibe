@@ -151,6 +151,7 @@ export const translations: typeof enTranslations = {
       a: "Tak. Każdy zakup daje klucze API do endpointów zgodnych z OpenAI i Anthropic, z tymi samymi modelami bez cenzury.",
     },
     hubLink: "Czat AI bez cenzury: modele, ceny, start",
+    modelsGuideLink: "Modele AI bez cenzury: do czego nadaje się każdy",
     freeLink: "AI bez cenzury za darmo: każdy darmowy plan sprawdzony",
     faqLink: "FAQ o AI bez cenzury: krótkie odpowiedzi",
   },

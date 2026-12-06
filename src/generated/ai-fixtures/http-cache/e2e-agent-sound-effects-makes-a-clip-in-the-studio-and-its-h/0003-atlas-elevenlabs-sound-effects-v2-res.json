@@ -1,0 +1,41 @@
+{
+  "type": "json",
+  "url": "https://api.venice.ai/api/v1/audio/retrieve",
+  "status": 200,
+  "headers": {
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "*",
+    "cache-control": "no-store, no-cache, private, must-revalidate",
+    "cdn-cache-control": "no-store",
+    "cf-cache-status": "DYNAMIC",
+    "cf-ray": "a65e9e571e2852b6-FRA",
+    "connection": "keep-alive",
+    "content-encoding": "zstd",
+    "content-security-policy": "default-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Sun, 06 Dec 2026 22:10:04 GMT",
+    "etag": "W/\"4f-Msm5LKs5hji7XlZqwvj++xs/oF0\"",
+    "permissions-policy": "geolocation=(), camera=()",
+    "referrer-policy": "strict-origin",
+    "server": "cloudflare",
+    "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+    "transfer-encoding": "chunked",
+    "vary": "Accept-Encoding",
+    "x-cloud-trace-context": "9b302c9ce093ad1eb95421363f31ea5c",
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "SAMEORIGIN",
+    "x-ratelimit-limit-requests": "120",
+    "x-ratelimit-remaining": "50",
+    "x-ratelimit-remaining-requests": "118",
+    "x-ratelimit-reset-requests": "1796595061822",
+    "x-ratelimit-resets": "1796595034254",
+    "x-venice-balance-usd": "22.08998144",
+    "x-venice-version": "outerface-api-server-us-east1-09299-jf6",
+    "set-cookie": "_cfuvid=wbnaZu42zM1Is7JqUT0WHOOYzy.LjRcM9cGO8ZIHavE-1796595004.1604493-1.0.1.1-pEp4rVZPLmFklQPdrgkL0ZJmemHB5Lu7mjUTwn0ffCA; HttpOnly; SameSite=None; Secure; Path=/; Domain=venice.ai"
+  },
+  "body": {
+    "status": "PROCESSING",
+    "average_execution_time": 3584,
+    "execution_duration": 2791
+  }
+}

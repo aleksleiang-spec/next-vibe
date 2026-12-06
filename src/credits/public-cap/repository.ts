@@ -222,26 +222,32 @@ export class PublicCapRepository {
     // planned end-of-day allocation sent an expensive request to a lighter
     // model (the card offers one). newcomer-only = past 80% of the pool the
     // rest is kept for people within their first free credits (planned, the
-    // card explains it and offers paid credits). signed-in lead-cap = a signed-in free user
-    // hit their personal daily free allowance (OutOfCreditsCard DailyLimitBody
-    // shows remaining/reset time, lighter-model retry, and CreditOffers, and
-    // public_cap_events records the row durably). Keep threshold, fail-closed,
-    // global-cap, ip-cap, and guest lead-cap refusals at warn.
+    // card explains it and offers paid credits). signed-in lead-cap / ip-cap =
+    // a signed-in free user hit their personal or shared-IP daily free
+    // allowance (OutOfCreditsCard DailyLimitBody shows remaining/reset time,
+    // lighter-model retry, and CreditOffers, and public_cap_events records the
+    // row durably). Keep threshold, fail-closed, global-cap, and guest
+    // lead-cap/ip-cap refusals at warn.
     const isSignedInLeadCap =
       event.kind === "lead-cap" && event.actor?.isSignedIn === true;
+    const isSignedInIpCap =
+      event.kind === "ip-cap" && event.actor?.isSignedIn === true;
     const logFn =
       event.kind === "pool-reserved" ||
       event.kind === "taper" ||
       event.kind === "newcomer-only" ||
-      isSignedInLeadCap
+      isSignedInLeadCap ||
+      isSignedInIpCap
         ? logger.info
         : logger.warn;
     logFn.bind(logger)(
       isSignedInLeadCap
         ? OperationalOutcome.PUBLIC_CAP_SIGNED_IN_LEAD_REFUSED
-        : isThreshold
-          ? `[PublicCap] ${event.kind}: shared free-tier pool spend crossed`
-          : `[PublicCap] ${event.kind}: ${actorLabel} request refused`,
+        : isSignedInIpCap
+          ? OperationalOutcome.PUBLIC_CAP_SIGNED_IN_IP_REFUSED
+          : isThreshold
+            ? `[PublicCap] ${event.kind}: shared free-tier pool spend crossed`
+            : `[PublicCap] ${event.kind}: ${actorLabel} request refused`,
       {
         kind: event.kind,
         actor:

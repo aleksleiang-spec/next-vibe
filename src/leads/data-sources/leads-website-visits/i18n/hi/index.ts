@@ -5,7 +5,8 @@ export const translations: typeof enTranslations = {
   post: {
     title: "लीड वेबसाइट विज़िट",
     titleShort: "वेबसाइट विज़िट",
-    description: "हर टाइम बकेट में वेबसाइट विज़िट एंगेजमेंट इवेंट की गिनती",
+    description:
+      "हर टाइम बकेट में यूनिक इंसानी विज़िटर, सर्वर के विज़िट लॉग से। अधिग्रहण रिपोर्ट के विज़िटर जितनी ही गिनती।",
     fields: {
       resolution: { label: "रेज़ोल्यूशन", description: "गणना की समय-अवधि" },
       range: { label: "रेंज", description: "क्वेरी की समय-सीमा" },

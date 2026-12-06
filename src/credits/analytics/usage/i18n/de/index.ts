@@ -140,7 +140,7 @@ export const translations: typeof enTranslations = {
       markup: "Rohgewinn (erfasst)",
       markupPct: "Marge",
       markupPctHint:
-        "Nach Anbieterkosten verbleibend, zum Listenwert (0,01 $/Credit), kein Cash",
+        "Nach Anbieterkosten verbleibend, zum Listenwert ({{creditValue}}/Credit), kein Cash",
       kindNote2:
         "Paket-Credits umfassen Käufe, Abos und Admin-Gutschriften; welche verbraucht wurden, wird nicht erfasst.",
       modelNotRecorded: "Modell nicht erfasst",
@@ -164,7 +164,7 @@ export const translations: typeof enTranslations = {
       activeSpenders: "Aktive Nutzer",
     },
     hint: {
-      spendUsd: "Listenwert zu $0.01 pro Credit, kein Geldeingang",
+      spendUsd: "Listenwert zu {{creditValue}} pro Credit, kein Geldeingang",
       guestShare: "Von Besuchern ohne Konto verbraucht",
       freeShare: "Aus dem monatlichen Gratiskontingent bezahlt",
       upstreamCostUsd: "Erfasst bei {{coverage}} der Ausgaben",

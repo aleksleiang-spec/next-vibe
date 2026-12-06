@@ -116,7 +116,7 @@ export const translations: typeof enTranslations = {
     topup:
       "और चाहिए? सब्सक्राइबर {{packPrice}} से शुरू क्रेडिट पैक से टॉप-अप करते हैं। पैक के क्रेडिट कभी एक्सपायर नहीं होते।",
     facts: {
-      credit: "1 क्रेडिट = 1 US cent",
+      credit: "1 क्रेडिट = {{creditValue}}",
       rate: "कोई तय रेट लिमिट नहीं (हर रिक्वेस्ट का बिल)",
       keys: "हर अकाउंट पर {{maxKeys}} keys तक",
       preflight: "क्रेडिट कम: कुछ भी चलने से पहले 402",

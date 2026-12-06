@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Generator Gambar AI Tanpa Sensor & Harga | {{appName}}",
+    title: "Generator Gambar AI Tanpa Sensor: Tanpa Blur, Coba Gratis",
     description:
-      "{{uncensoredCount}} model gambar AI tanpa sensor di samping Flux, Seedream, GPT Image, dan Recraft: {{modelCount}} model, harga nyata per gambar, tanpa blur. Bisa edit foto.",
+      "{{uncensoredCount}} model gambar tanpa sensor plus edit foto tanpa sensor. Tanpa blur, harga per gambar terlihat di awal, kredit gratis untuk mulai. Bandingkan semua {{modelCount}}.",
     category: "Perbandingan Model",
     imageAlt: "{{appName}}: perbandingan generator gambar AI tanpa sensor",
     keywords:
@@ -14,13 +14,13 @@ export const translations: typeof enTranslations = {
     backToBlog: "Kembali ke Blog",
     category: "Perbandingan Model",
     readTime: "8 menit baca",
-    title: "Generator gambar AI tanpa sensor: model aktif dan harga",
+    title: "Generator gambar AI tanpa sensor: tanpa blur, harga live",
     subtitle:
       "{{modelCount}} model gambar dari {{labCount}} lab dalam satu saldo, {{uncensoredCount}} di antaranya tanpa sensor. Apa yang dilakukan tiap model, berapa biayanya per gambar, dan di mana kelemahannya.",
   },
   intro: {
     lead: "{{appName}} menjalankan {{uncensoredCount}} model gambar AI tanpa sensor di samping {{openCount}} model terbuka dan {{mainstreamCount}} model mainstream, mulai {{uncensoredPrice}} per gambar tanpa sensor. Tanpa blur. Coba di browser dengan {{guestCredits}} kredit tamu gratis per bulan tanpa daftar, atau panggil model yang sama lewat API gambar /v1 dengan paket apa pun mulai {{subPrice}} per bulan. Untuk chat, saldo yang sama menjalankan model abliterated dan UncensoredLM, yang dilatih dengan buku dan dokumen yang dilarang di internet mainstream.",
-    p2: "Di bawah ini: model gambar mana yang benar-benar tanpa sensor, semua model aktif berdampingan dengan tingkat filter dan harga nyata per gambar, pilihan untuk tiap tugas, dan cara membuat atau mengedit gambar dari chat atau halaman generator gambar.",
+    p2: "Mana yang sebaiknya dipakai? Chroma untuk gambar tanpa sensor dengan gaya seni apa pun, Lustify untuk tubuh fotorealistis, Qwen Edit Uncensored untuk mengubah foto yang sudah Anda punya. Di bawah ini: semua model aktif berdampingan dengan tingkat filter dan harga nyata per gambar, pilihan untuk tiap tugas, dan cara membuat atau mengedit gambar dari chat atau halaman generator gambar.",
   },
   exists: {
     title: "Adakah generator gambar AI tanpa sensor?",
@@ -130,7 +130,7 @@ export const translations: typeof enTranslations = {
     title: "Biaya satu gambar AI di sini",
     intro: "Kredit per gambar. Satu saldo untuk semua model.",
     perImage:
-      "Setiap model punya harga per gambar: harga penyedia plus markup {{markup}}% kami, dibulatkan ke atas ke sepersepuluh kredit. 1 kredit = {{creditValue}}.",
+      "Setiap model punya harga per gambar: tagihan penyedia ke kami plus margin kami, dibulatkan ke atas ke sepersepuluh kredit. 1 kredit = {{creditValue}}.",
     range:
       "Termurah saat ini: {{cheapestName}} seharga {{cheapestPrice}}. Tanpa sensor termurah: {{uncensoredName}} seharga {{uncensoredPrice}}. Termahal: {{priciestName}} seharga {{priciestPrice}}.",
     failed:
@@ -160,6 +160,10 @@ export const translations: typeof enTranslations = {
     exists: {
       q: "Adakah generator gambar AI tanpa batasan?",
       a: "Ada. {{appName}} menjalankan {{uncensoredCount}} model gambar tanpa sensor di halaman model aktif kami: Chroma dan Lustify membuat gambar dari teks, Qwen Edit Uncensored dan FireRed mengedit gambar Anda sendiri. Anda memilih tingkat filter per gambar; model mainstream tetap memakai filternya sendiri. Konfirmasi 18+ sekali saja membuka kategori tanpa sensor.",
+    },
+    best: {
+      q: "Model gambar tanpa sensor apa yang terbaik?",
+      a: "Tergantung gambarnya. Chroma mencakup gaya paling beragam dan kuat di prompt panjang. Lustify dibuat untuk tubuh fotorealistis. Untuk mengedit foto sendiri, Qwen Edit Uncensored, atau FireRed untuk perubahan yang presisi. Model tanpa sensor termurah saat ini: {{uncensoredName}}, {{uncensoredPrice}} per gambar.",
     },
     free: {
       q: "Adakah generator gambar AI tanpa sensor yang gratis?",

@@ -211,32 +211,6 @@ export const translations: typeof enTranslations = {
       noSearchResults: 'No se han encontrado modelos para "{{query}}"',
       searchExtrasGroup: "Filtros de corriente exterior",
     },
-    tiers: {
-      intelligence: {
-        quick: "Rápido",
-        smart: "Inteligente",
-        brilliant: "Brillante",
-        quickDesc: "Rápido y eficiente",
-        smartDesc: "Calidad equilibrada",
-        brilliantDesc: "Razonamiento profundo",
-      },
-      price: {
-        cheap: "Económico",
-        standard: "Estándar",
-        premium: "Premium",
-        cheapDesc: "0-3 créditos por mensaje",
-        standardDesc: "3-9 créditos por mensaje",
-        premiumDesc: "9 créditos o más por mensaje",
-      },
-      content: {
-        mainstream: "Convencional",
-        open: "Abierto",
-        uncensored: "Sin censura",
-        mainstreamDesc: "Filtros estándar",
-        openDesc: "Menos restricciones",
-        uncensoredDesc: "Sin restricciones",
-      },
-    },
     sort: {
       intelligence: "Inteligencia",
       price: "Precio",

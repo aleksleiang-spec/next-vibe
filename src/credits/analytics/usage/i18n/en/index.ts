@@ -134,7 +134,7 @@ export const translations = {
       markup: "Gross profit (costed)",
       markupPct: "Margin",
       markupPctHint:
-        "Kept after provider cost, at list value ($0.01/credit), not cash",
+        "Kept after provider cost, at list value ({{creditValue}}/credit), not cash",
       kindNote2:
         "Pack credits combine purchases, subscriptions and admin grants; usage does not record which.",
       modelNotRecorded: "model not recorded",
@@ -158,7 +158,7 @@ export const translations = {
       activeSpenders: "Active spenders",
     },
     hint: {
-      spendUsd: "List value at $0.01 per credit, not cash received",
+      spendUsd: "List value at {{creditValue}} per credit, not cash received",
       guestShare: "Spent by visitors without an account",
       freeShare: "Paid from the monthly free allowance",
       upstreamCostUsd: "Recorded on {{coverage}} of spend",

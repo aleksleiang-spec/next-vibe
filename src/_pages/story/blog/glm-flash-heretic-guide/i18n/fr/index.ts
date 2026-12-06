@@ -150,9 +150,8 @@ export const translations: typeof enTranslations = {
     gguf: "Choisir une quantification GGUF et lire la fiche d'un modèle",
     ollama: "Un modèle non censuré dans Ollama, étape par étape",
     methods:
-      "Ablitéré, réentraîné ou vision du monde propre : ce qui distingue les modèles non censurés",
-    hosted:
-      "Tous les modèles ablitérés que nous hébergeons, avec contexte et prix",
+      "Modèles ablitérés vs sans censure : ce que l'ablitération change à un LLM",
+    hosted: "Chat IA ablitérée gratuit en ligne : modèles, contexte et prix",
   },
   faq: {
     title: "FAQ",

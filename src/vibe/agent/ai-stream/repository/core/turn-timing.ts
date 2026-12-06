@@ -177,6 +177,15 @@ export class TurnTiming {
   private readonly activePhases = new Map<Phase, number>();
   private readonly steps: Step[] = [];
   private readonly providerRequestIds = new WeakMap<Attempt, string>();
+  private readonly attemptValidationReceipts = new WeakMap<
+    Attempt,
+    readonly string[]
+  >();
+  private readonly deliveredValidationReceipts = new Set<string>();
+  private readonly toolValidationReports: Array<{
+    receipt: string;
+    report: (delivered: boolean) => void;
+  }> = [];
   private readonly stepOutputChars = new WeakMap<Step, StreamOutputChars>();
   private readonly stepToolMessageIds = new Map<
     number,
@@ -247,7 +256,7 @@ export class TurnTiming {
     this.producerStep = step;
   }
 
-  startAttempt():
+  startAttempt(validationReceipts: readonly string[] = []):
     | {
         headers: (status: number, requestId?: string) => void;
         observeRead: (
@@ -266,6 +275,9 @@ export class TurnTiming {
     let readWaitMs = 0;
     let longestReadWaitMs = -1;
     step.attempts.push(attempt);
+    if (validationReceipts.length > 0) {
+      this.attemptValidationReceipts.set(attempt, validationReceipts);
+    }
     return {
       headers: (status, requestId) => {
         attempt.headersAtMs = this.offset();
@@ -307,6 +319,13 @@ export class TurnTiming {
     };
   }
 
+  reportToolValidation(
+    receipt: string,
+    report: (delivered: boolean) => void,
+  ): void {
+    this.toolValidationReports.push({ receipt, report });
+  }
+
   sdkStepEnded(
     index: number,
     durationMs: number,
@@ -326,6 +345,25 @@ export class TurnTiming {
     if (step) {
       if (this.producerStep === step) {
         this.producerStep = undefined;
+      }
+      const attempt = step.attempts.at(-1);
+      const finish = result?.providerCompletion?.finishReason;
+      if (
+        attempt &&
+        attempt.httpStatus !== undefined &&
+        attempt.httpStatus >= 200 &&
+        attempt.httpStatus < 300 &&
+        (finish === "stop" || finish === "tool-calls" || finish === "length") &&
+        result?.content.some(
+          (part) =>
+            part.type === "tool-call" ||
+            ((part.type === "text" || part.type === "reasoning") &&
+              part.text.trim().length > 0),
+        )
+      ) {
+        for (const receipt of this.attemptValidationReceipts.get(attempt) ?? []) {
+          this.deliveredValidationReceipts.add(receipt);
+        }
       }
       step.sdkEndedAtMs = this.offset();
       step.sdkStepMs = Math.round(durationMs);
@@ -545,6 +583,13 @@ export class TurnTiming {
     provider: string,
     runId: string | undefined,
   ): void {
+    // The stream consumer and SDK step callbacks can observe the two halves
+    // in either order. Decide once the provider and persistence work ends.
+    for (const { receipt, report } of this.toolValidationReports) {
+      report(this.deliveredValidationReceipts.has(receipt));
+    }
+    this.toolValidationReports.length = 0;
+    this.deliveredValidationReceipts.clear();
     const timing = this.snapshot();
     logger.info("[AI Stream] Turn timing", { model, provider, runId, timing });
     if (

@@ -178,7 +178,7 @@ function useDestinations({
     explore: [
       {
         path: "create",
-        label: studio.scopedT(locale).t("navName"),
+        label: studio.scopedT(locale).t("studio"),
         icon: Palette,
       },
       {
@@ -218,7 +218,7 @@ function useDestinations({
 
 function GroupLabel({ children }: { children: ReactNode }): JSX.Element {
   return (
-    <Span className="block px-2.5 pb-1 pt-3 text-xs font-medium text-muted-foreground">
+    <Span className="block px-2.5 pb-1 pt-2.5 text-xs font-medium text-muted-foreground">
       {children}
     </Span>
   );
@@ -348,16 +348,15 @@ function IdentityLines({
 }
 
 const compactRow =
-  "flex min-h-9 items-center gap-3 rounded-md px-2.5 text-sm text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground";
+  "flex min-h-10 items-center gap-3 md:min-h-8 rounded-md px-2.5 text-sm text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground";
 
+/** Menu links navigate first; the sidebar closes the menu once the route changes. */
 function CompactLinks({
   locale,
   items,
-  onNavigate,
 }: {
   locale: CountryLanguage;
   items: Destination[];
-  onNavigate: () => void;
 }): JSX.Element {
   return (
     <Div className="flex flex-col">
@@ -366,7 +365,6 @@ function CompactLinks({
           className={compactRow}
           key={path}
           href={`/${locale}/${path}`}
-          onClick={onNavigate}
           data-tour={
             path === "subscription/overview"
               ? TOUR_DATA_ATTRS.SUBSCRIPTION_BUTTON
@@ -374,7 +372,7 @@ function CompactLinks({
           }
         >
           <Glyph />
-          <Span className="min-w-0 py-1.5 leading-snug">{label}</Span>
+          <Span className="min-w-0 py-1 leading-snug">{label}</Span>
         </Link>
       ))}
     </Div>
@@ -414,20 +412,33 @@ export function AccountDock({
   );
   return (
     <Div className="flex items-stretch gap-1.5 px-2">
+      {/* One control in one place: the account button turns into "Back to chat" while the menu is open. */}
       <Button
         variant="ghost"
         size="unset"
         aria-expanded={open}
-        aria-label={`${short}. ${credits.label}`}
+        aria-label={open ? t("backToChat") : `${short}. ${credits.label}`}
         onClick={() => onOpenChange(!open)}
         className={cn(
-          "flex min-h-12 min-w-0 flex-1 items-center justify-start gap-2.5 rounded-xl border border-border px-2 text-left hover:bg-accent",
-          open ? "bg-accent" : "bg-card",
+          "flex min-h-12 min-w-0 flex-1 items-center justify-start gap-2.5 rounded-xl border px-2 text-left transition-colors duration-200",
+          open
+            ? "border-primary/20 bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary"
+            : "border-border bg-card hover:bg-accent",
         )}
       >
-        <Avatar user={user} identity={identity} />
+        {open ? (
+          <Span className="grid size-8 shrink-0 place-items-center">
+            <ArrowLeft className="size-4" />
+          </Span>
+        ) : (
+          <Avatar user={user} identity={identity} />
+        )}
         <Span className="flex min-w-0 flex-1 flex-col gap-1.5">
-          {identity.loading ? (
+          {open ? (
+            <Span className="truncate text-sm font-semibold">
+              {t("backToChat")}
+            </Span>
+          ) : identity.loading ? (
             <Skeleton className="h-3.5 w-24" />
           ) : (
             <Span className="truncate text-sm font-semibold">
@@ -438,8 +449,8 @@ export function AccountDock({
         </Span>
         <ChevronUp
           className={cn(
-            "size-4 shrink-0 text-muted-foreground transition-transform",
-            open && "rotate-180",
+            "size-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none",
+            open ? "rotate-180 text-primary" : "text-muted-foreground",
           )}
         />
       </Button>
@@ -471,82 +482,78 @@ export function AccountDock({
   );
 }
 
+/**
+ * Account menu that unfolds upward from the dock. It stays mounted so it can
+ * collapse back down; the thread list above keeps its place and only gives up height.
+ */
 export function AccountPanel({
-  onClose,
+  open,
   ...props
-}: SidebarAccountProps & { onClose: () => void }): JSX.Element {
+}: SidebarAccountProps & { open: boolean }): JSX.Element {
   const { locale, user } = props;
   const { t } = scopedTranslation.scopedT(locale);
   const credits = useCreditState(props);
   const identity = useIdentity(props);
   const groups = useDestinations(props);
   return (
-    <Div className="flex min-h-0 flex-1 flex-col border-t border-border">
-      <Div className="shrink-0 border-b border-border px-2 py-2">
-        <Button
-          variant="ghost"
-          size="unset"
-          onClick={onClose}
-          className="h-10 w-full shrink-0 justify-start gap-2 rounded-lg border border-primary/20 bg-primary/10 px-3 text-sm font-semibold text-primary hover:bg-primary/15 hover:text-primary"
-        >
-          <ArrowLeft className="size-4" />
-          {t("backToChat")}
-        </Button>
-      </Div>
-      <Div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3 pt-2">
-        <Div className="flex items-center gap-2.5 px-1.5 py-1.5">
-          <Avatar user={user} identity={identity} />
-          <IdentityLines identity={identity} className="flex-1" />
-        </Div>
-        {user.isPublic && (
-          <Div className="px-1.5 pb-2 pt-1">
-            <Span className="mb-2 block text-xs text-muted-foreground">
-              {t("guestPitch")}
-            </Span>
-            <GuestActions locale={locale} />
-          </Div>
-        )}
-        <Link
-          href={`/${locale}/subscription/overview`}
-          onClick={onClose}
-          title={credits.label}
-          className="mx-1 mt-1 block rounded-lg border border-border bg-background px-3 py-2.5 hover:bg-accent"
-        >
-          <CreditBar state={credits} />
-          {!user.isPublic && (
-            <Span className="mt-2 flex items-center gap-1 text-xs font-medium text-primary">
-              {t(credits.warn ? "topUpNow" : "topUp")}
-              <ChevronRight className="size-3.5" />
-            </Span>
+    <Div
+      className={cn(
+        "grid max-h-[65%] min-h-0 shrink transition-[grid-template-rows,visibility] duration-200 ease-out motion-reduce:transition-none",
+        open ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]",
+      )}
+    >
+      <Div className="min-h-0 overflow-y-auto overscroll-contain">
+        <Div
+          className={cn(
+            "mx-2 mt-2 origin-bottom rounded-xl border border-border bg-card p-1 shadow-sm transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none",
+            open ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0",
           )}
-        </Link>
-        <GroupLabel>{t("account")}</GroupLabel>
-        <CompactLinks
-          locale={locale}
-          items={groups.account}
-          onNavigate={onClose}
-        />
-        <GroupLabel>{t("explore")}</GroupLabel>
-        <CompactLinks
-          locale={locale}
-          items={user.isPublic ? groups.explore : groups.explore.slice(1)}
-          onNavigate={onClose}
-        />
-        {groups.admin.length > 0 && (
-          <>
-            <GroupLabel>{t("admin")}</GroupLabel>
-            <CompactLinks
-              locale={locale}
-              items={groups.admin}
-              onNavigate={onClose}
-            />
-          </>
-        )}
-        {!user.isPublic && (
-          <Div className="mt-1 border-t border-border pt-1">
-            <LogoutRow {...props} />
+        >
+          <Div className="flex items-center gap-2.5 px-1.5 py-1.5">
+            <Avatar user={user} identity={identity} />
+            <IdentityLines identity={identity} className="flex-1" />
           </Div>
-        )}
+          {user.isPublic && (
+            <Div className="px-1.5 pb-2 pt-1">
+              <Span className="mb-2 block text-xs text-muted-foreground">
+                {t("guestPitch")}
+              </Span>
+              <GuestActions locale={locale} />
+            </Div>
+          )}
+          <Link
+            href={`/${locale}/subscription/overview`}
+            title={credits.label}
+            className="mx-1 mt-1 block rounded-lg border border-border bg-background px-3 py-2.5 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <CreditBar state={credits} />
+            {!user.isPublic && (
+              <Span className="mt-2 flex items-center gap-1 text-xs font-medium text-primary">
+                {t(credits.warn ? "topUpNow" : "topUp")}
+                <ChevronRight className="size-3.5" />
+              </Span>
+            )}
+          </Link>
+          <GroupLabel>{t("account")}</GroupLabel>
+          <CompactLinks locale={locale} items={groups.account} />
+          <GroupLabel>{t("explore")}</GroupLabel>
+          {/* Signed-in users reach Media Studio from the dock button below; guests see Sign up there. */}
+          <CompactLinks
+            locale={locale}
+            items={user.isPublic ? groups.explore : groups.explore.slice(1)}
+          />
+          {groups.admin.length > 0 && (
+            <>
+              <GroupLabel>{t("admin")}</GroupLabel>
+              <CompactLinks locale={locale} items={groups.admin} />
+            </>
+          )}
+          {!user.isPublic && (
+            <Div className="mt-1 border-t border-border pt-1">
+              <LogoutRow {...props} />
+            </Div>
+          )}
+        </Div>
       </Div>
     </Div>
   );

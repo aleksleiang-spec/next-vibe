@@ -37,7 +37,7 @@ export const translations: typeof enTranslations = {
     steps:
       "Passos: o Venice usa 30 por padrão e no máximo 50. No {{appName}}, os passos não são ajustáveis.",
     price:
-      "Preço: {{credits}} créditos ({{price}}) por imagem, o preço do Venice mais a nossa margem de {{markup}}%. 1 crédito = {{creditValue}}.",
+      "Preço: {{credits}} créditos ({{price}}) por imagem, o que o Venice nos cobra mais a nossa margem. 1 crédito = {{creditValue}}.",
     tier: "Nível: Sem censura. Uma confirmação única de maioridade (18+) libera o acesso.",
     modelPage: "Página do Lustify v8: especificações e preço",
   },

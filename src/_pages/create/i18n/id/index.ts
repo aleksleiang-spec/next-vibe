@@ -10,12 +10,12 @@ export const translations: typeof enTranslations = {
   hub: {
     metaTitle: "Media Studio AI tanpa sensor: gambar, video, suara, musik",
     metaDescription:
-      "Buat gambar, klip video, musik, suara, dan transkrip AI di satu studio. Bandingkan model tanpa sensor dan mainstream, bayar per hasil, tanpa ikatan.",
+      "Buat gambar, klip video, musik, efek suara, sulih suara, dan transkrip AI di satu studio. Bandingkan model tanpa sensor dan mainstream, bayar per hasil, tanpa ikatan.",
     keywords:
       "media studio AI, generator gambar AI tanpa sensor, generator video AI, generator musik AI, teks ke suara, suara ke teks",
     title: "Media Studio",
     subtitle:
-      "Lima alat. Semua model besar, termasuk yang tanpa sensor. Bayar per hasil, semua buatan Anda tetap milik Anda.",
+      "{{count}} alat. Semua model besar, termasuk yang tanpa sensor. Bayar per hasil, semua buatan Anda tetap milik Anda.",
     from: "Mulai {{price}}",
     free: "Gratis",
     models: "{{count}} model",
@@ -23,7 +23,7 @@ export const translations: typeof enTranslations = {
     open: "Buka",
   },
   asyncProgress:
-    "Sedang berjalan. Video dan musik biasanya butuh satu sampai tiga menit. Progresnya juga tampil di riwayat Anda.",
+    "Sedang berjalan. Video, musik, dan efek suara biasanya butuh satu sampai tiga menit. Progresnya juga tampil di riwayat Anda.",
   ooc: {
     title: "Kredit gratis tidak cukup",
     need: "Proses ini butuh {{amount}} kredit.",
@@ -46,7 +46,9 @@ export const translations: typeof enTranslations = {
   file: "File audio",
   language: "Bahasa rekaman",
   languageAuto: "Deteksi otomatis",
+  needsImage: "Perlu gambar input",
   commercialUse: {
+    compare: "Semua model menurut lisensi",
     title: "Penggunaan komersial per model",
     intro:
       "Lisensi tiap model menentukan apa yang boleh Anda lakukan dengan hasilnya, misalnya untuk iklan atau proyek klien. Cek statusnya sebelum Anda publikasikan.",
@@ -67,6 +69,20 @@ export const translations: typeof enTranslations = {
   submitImage: "Buat gambar",
   submitVideo: "Buat video",
   submitMusic: "Buat musik",
+  submitSound: "Buat efek suara",
+  submitEdit: "Edit gambar",
+  submitUpscale: "Perbesar gambar",
+  imageModes: {
+    label: "Alat gambar",
+    generate: "Buat",
+    edit: "Edit",
+    upscale: "Perbesar",
+  },
+  editSource: "Gambar yang mau diedit",
+  upscaleSource: "Gambar yang mau diperbesar",
+  sourceHint:
+    "Tempel tautan langsung ke file PNG, JPEG, atau WebP, atau buka hasil di riwayat Anda lalu ketuk Edit atau Perbesar.",
+  noEditModels: "Saat ini belum ada model edit gambar yang tersedia.",
   submitSpeech: "Buat suara",
   submitTranscribe: "Transkripsikan audio",
   meteredCost: "Tagihan akhir mengikuti pemakaian yang dilaporkan penyedia.",
@@ -76,6 +92,7 @@ export const translations: typeof enTranslations = {
     image: "{{amount}} kredit / gambar",
     video: "{{amount}} kredit / dtk",
     music: "{{amount}} kredit / lagu",
+    sound: "{{amount}} kredit / dtk",
     speech: "{{amount}} kredit / 1.000 karakter",
     transcribe: "{{amount}} kredit / mnt",
     tokenImage: "≈ {{amount}} kredit / gambar",
@@ -85,13 +102,13 @@ export const translations: typeof enTranslations = {
       label: "Gambar",
       tab: "Gambar",
       pitch:
-        "Teks jadi gambar, atau edit gambar referensi. Fotorealistis, anime, seni, apa pun yang Anda gambarkan.",
+        "Teks jadi gambar, edit foto, atau perbesar hingga 4x. Fotorealistis, anime, seni, apa pun yang Anda gambarkan.",
       title: "Buat gambar",
       metaTitle: "Generator gambar AI tanpa sensor | {{appName}}",
       metaDescription:
         "Buat gambar dari teks atau edit foto dengan model AI tanpa sensor, terbuka, dan mainstream berdampingan. Bayar per gambar, ada kredit tamu gratis.",
       description:
-        "Buat gambar dari teks atau edit foto referensi dengan model tanpa sensor, terbuka, dan mainstream, semua dari satu saldo kredit.",
+        "Buat gambar dari teks, edit foto, atau perbesar resolusinya dengan model tanpa sensor, terbuka, dan mainstream, semua dari satu saldo kredit.",
       keywords: "generator gambar AI tanpa sensor, seni AI, teks ke gambar",
     },
     video: {
@@ -118,6 +135,19 @@ export const translations: typeof enTranslations = {
         "Buat lagu utuh dari prompt: suasana, genre, instrumen, dan durasi. Beberapa model musik dalam satu studio. Bayar per hasil, tanpa langganan wajib.",
       description: "Jelaskan suasana, instrumen, dan durasi lagu Anda.",
       keywords: "generator musik AI, teks ke musik, lagu AI",
+    },
+    sound: {
+      label: "Efek suara",
+      tab: "Efek",
+      pitch:
+        "Langkah kaki, hujan, ledakan, klik UI. Jelaskan suaranya, klipnya langsung jadi.",
+      title: "Buat efek suara",
+      metaTitle: "Generator efek suara AI | {{appName}}",
+      metaDescription:
+        "Jelaskan suara yang Anda mau dan dapatkan klipnya dalam hitungan detik: foley, suasana, benturan, klik UI. ElevenLabs dan model terbuka berdampingan. Bayar per detik audio.",
+      description: "Jelaskan suaranya, pilih durasi, unduh klipnya.",
+      keywords:
+        "generator efek suara AI, teks ke efek suara, generator SFX, foley",
     },
     speech: {
       label: "Suara",

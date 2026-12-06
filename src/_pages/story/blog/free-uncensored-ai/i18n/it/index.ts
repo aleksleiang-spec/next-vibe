@@ -136,6 +136,7 @@ export const translations: typeof enTranslations = {
       a: "Un modello che rifiuta meno non cambia la legge. Ciò che è vietato offline resta vietato in chat, e in più valgono i nostri termini di servizio. Non è una consulenza legale. Se tratti dati sensibili, leggi l'informativa sulla privacy del fornitore o lavora in locale.",
     },
     noSignUpLink: "Chat AI gratis senza registrazione: come funziona",
+    modelsGuideLink: "Modelli IA senza censura: in cosa eccelle ciascuno",
     kindsLink: "Abliterati, affinati o con una visione propria: i tre tipi",
   },
   cta: {

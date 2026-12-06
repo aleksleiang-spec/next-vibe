@@ -34,6 +34,7 @@ import {
   querySelector,
 } from "next-vibe/ui/lib/dom";
 import { getCurrentPathname, reloadPage } from "next-vibe/ui/lib/location";
+import { isOnline } from "next-vibe/ui/lib/media";
 import {
   getSessionItem,
   removeSessionItem,
@@ -74,6 +75,8 @@ const MAX_SECONDARY_PENDING_CHUNKS = 5;
 const CHUNK_HANDLED_WINDOW_BEFORE_MS = 5_000;
 const CHUNK_HANDLED_WINDOW_AFTER_MS = 10_000;
 const MAX_HANDLED_CHUNK_URLS = 32;
+/** If location.reload() has not unloaded the page after this long, it was aborted. */
+const CHUNK_RELOAD_STALE_MS = 30_000;
 
 interface SecondaryPendingChunk {
   source: string;
@@ -105,6 +108,7 @@ const secondaryPendingChunksSchema = z.array(secondaryPendingChunkSchema);
 let pendingReload: ChunkReloadRecord | null = null;
 let pendingReloadBrowserEntry: PerformanceResourceTiming | null = null;
 let reloadRequestedAt: number | null = null;
+let staleReloadClears = 0;
 let failedAfterReloadAt: number | null = null;
 let observedReloadAt: number | null = null;
 /** Deduplicate identical chunk errors seen by both route-error and unhandledrejection on one page. */
@@ -118,6 +122,7 @@ export function resetChunkReloadForTests(): void {
   pendingReload = null;
   pendingReloadBrowserEntry = null;
   reloadRequestedAt = null;
+  staleReloadClears = 0;
   failedAfterReloadAt = null;
   observedReloadAt = null;
   detectedBuildId = undefined;
@@ -454,9 +459,12 @@ export function observeChunkReloadOutcome(logger: EndpointLogger): void {
     return;
   }
   const navigationType = chunkNavigationType();
+  const docStartedAfterFailureMs = Math.round(
+    performance.timeOrigin - previous.at,
+  );
   if (
     previous.outcome !== null ||
-    Date.now() - previous.at >= CHUNK_RELOAD_WINDOW_MS ||
+    docStartedAfterFailureMs >= CHUNK_RELOAD_WINDOW_MS ||
     !matchesReloadPath(previous.path) ||
     navigationType === null
   ) {
@@ -473,6 +481,7 @@ export function observeChunkReloadOutcome(logger: EndpointLogger): void {
           recoveredByReload: null,
           recoveryEvidence: "not-observed",
           sinceFailureMs: Date.now() - previous.at,
+          outcomeDocumentStartedAfterFailureMs: docStartedAfterFailureMs,
           reloadRequestedAt: previous.reloadRequestedAt,
           buildIdAfter: currentBuildId(),
         },
@@ -645,6 +654,28 @@ export function handleChunkLoadFailure(
       comparison: browserTransportComparison("http", now) ?? null,
     },
   };
+  if (
+    pendingReload !== null &&
+    reloadRequestedAt !== null &&
+    now - reloadRequestedAt >= CHUNK_RELOAD_STALE_MS
+  ) {
+    // A previously requested reload did not unload this document within 30 s
+    // (e.g. mobile Firefox aborted an offline reload navigation and kept the
+    // SPA alive; prod i5c9gjjj6JmPi7rh). Clear the stale pending state; allow
+    // at most one fresh reload attempt on this document so a browser that
+    // blocks reloadPage() can never loop.
+    const staleAt = pendingReload.at;
+    pendingReload = null;
+    pendingReloadBrowserEntry = null;
+    reloadRequestedAt = null;
+    if (staleReloadClears === 0) {
+      staleReloadClears++;
+      const stored = readRecord(logger);
+      if (stored?.at === staleAt && !stored.reported) {
+        removeSessionItem(CHUNK_RELOAD_KEY, logger);
+      }
+    }
+  }
   if (pendingReload !== null) {
     // The global rejection listener and the route boundary can see the same
     // failed script transfer. Keep both observers with the first report so
@@ -692,6 +723,52 @@ export function handleChunkLoadFailure(
             Object.assign(pendingReload, merged);
             return true;
           }
+        }
+      }
+    }
+    const isSamePendingChunk =
+      (diagnostics.chunkUrl !== null &&
+        pendingReload.chunkUrl !== null &&
+        diagnostics.chunkUrl === pendingReload.chunkUrl) ||
+      (diagnostics.chunkId !== null &&
+        pendingReload.chunkId !== null &&
+        diagnostics.chunkId === pendingReload.chunkId);
+    const samePendingChunkWithoutNewTransfer =
+      reloadRequestedAt === null &&
+      isSamePendingChunk &&
+      pendingReload.source === source &&
+      pendingReload.failKind === (diagnostics.chunkFailKind ?? null) &&
+      pendingReload.edgeRequestId === (diagnostics.edgeRequestId ?? null) &&
+      (pendingReloadBrowserEntry === null ||
+        failedBrowserEntry === null ||
+        failedBrowserEntry === pendingReloadBrowserEntry);
+    if (samePendingChunkWithoutNewTransfer) {
+      // Multiple components sharing one lazy webpack chunk (e.g. sibling
+      // `<Icon>` mounts calling `icon-loader`, prod G_ybILqqXQE3v1D2) receive
+      // rejected promises in the same tick when that single chunk times out
+      // before `reloadPage()` has been called. Merge their count onto the
+      // pending record instead of opening a premature pending-reload warning.
+      const stored = readRecord(logger);
+      if (stored?.at === pendingReload.at && !stored.reported) {
+        const firstReport = parseStoredReport(stored);
+        const existingCount =
+          typeof firstReport["duplicatePendingFailures"] === "number" &&
+          Number.isFinite(firstReport["duplicatePendingFailures"])
+            ? firstReport["duplicatePendingFailures"]
+            : 0;
+        const merged: ChunkReloadRecord = {
+          ...stored,
+          level: level === "error" ? level : stored.level,
+          report: JSON.stringify({
+            ...firstReport,
+            duplicatePendingFailures: existingCount + 1,
+          }),
+        };
+        const serialized = JSON.stringify(merged);
+        setSessionItem(CHUNK_RELOAD_KEY, serialized, logger);
+        if (getSessionItem(CHUNK_RELOAD_KEY, logger) === serialized) {
+          Object.assign(pendingReload, merged);
+          return true;
         }
       }
     }
@@ -941,7 +1018,7 @@ export function handleChunkLoadFailure(
               elapsedSinceFailureMs: Date.now() - stored.at,
             })
           ) {
-            stopWatchingVisibility();
+            stopWatchingTriggers();
             clearTimeout(reloadTimer);
             removeSessionItem(CHUNK_RELOAD_KEY, logger);
             logger.info(OperationalOutcome.CHUNK_ABORTED_ON_PAGEHIDE, {
@@ -951,6 +1028,8 @@ export function handleChunkLoadFailure(
             });
             return;
           }
+          stopWatchingTriggers();
+          clearTimeout(reloadTimer);
           reportStoredFailure(
             logger,
             stored,
@@ -969,7 +1048,13 @@ export function handleChunkLoadFailure(
     if (pendingReload !== record || reloadRequestedAt !== null) {
       return;
     }
-    stopWatchingVisibility();
+    if (isOnline() === false) {
+      // Calling location.reload() while offline fails or gets aborted by
+      // mobile browsers, leaving pendingReload wedged (prod i5c9gjjj6JmPi7rh).
+      // Wait for the browser's online event before reloading.
+      return;
+    }
+    stopWatchingTriggers();
     clearTimeout(reloadTimer);
     reloadRequestedAt = Date.now();
     // Capture the pathname actually being reloaded in case the SPA navigated
@@ -993,10 +1078,24 @@ export function handleChunkLoadFailure(
   const stopWatchingVisibility = addDocumentListener("visibilitychange", () => {
     if (
       getVisibilityState() === "visible" &&
+      isOnline() !== false &&
       Date.now() >= record.at + CHUNK_RELOAD_DELAY_MS
     ) {
       requestReload();
     }
   });
+  const stopWatchingOnline = addWindowListener("online", () => {
+    if (
+      isOnline() !== false &&
+      getVisibilityState() === "visible" &&
+      Date.now() >= record.at + CHUNK_RELOAD_DELAY_MS
+    ) {
+      requestReload();
+    }
+  });
+  const stopWatchingTriggers = (): void => {
+    stopWatchingVisibility();
+    stopWatchingOnline();
+  };
   return true;
 }

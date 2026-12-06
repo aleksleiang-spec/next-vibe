@@ -118,6 +118,7 @@ export function LoginForm({
   platform,
 }: LoginFormProps): React.JSX.Element {
   const logger = useLogger();
+  const [redirecting, setRedirecting] = useState(false);
   const hydrated = useSyncExternalStore(
     subscribeToHydration,
     () => true,
@@ -126,8 +127,10 @@ export function LoginForm({
 
   return (
     <>
-      {/* Keep credentials out of native submissions until React owns the form. */}
-      <Section inert={!hydrated}>
+      {/* Keep credentials out of native submissions until React owns the form,
+          and lock the form during post-login redirect so a second tap cannot
+          dispatch a duplicate login POST that navigation aborts (3e4e9qnqGcdAcT_q). */}
+      <Section inert={!hydrated || redirecting}>
         <EndpointsPage
           logger={logger}
           endpoint={loginEndpoints}
@@ -141,6 +144,7 @@ export function LoginForm({
                 : {}),
               mutationOptions: {
                 onSuccess: ({ requestData }) => {
+                  setRedirecting(true);
                   const usedDefaultPassword = isDefaultAdminPassword(
                     requestData.password,
                   );

@@ -21,7 +21,7 @@ import {
   calculateCreditCost,
   calculateSttCreditCost,
   calculateTtsCreditCost,
-  chargeForProviderCredits,
+  chargeForRouteCredits,
   type ModelOptionBase,
 } from "next-vibe/agent/models/models";
 import {
@@ -288,9 +288,9 @@ export function listUserMediaModels(
     }
     models.push(
       entry(option, "video", {
-        credits_per_second: chargeForProviderCredits(
+        credits_per_second: chargeForRouteCredits(
+          option,
           option.creditCostPerSecond,
-          option.apiProvider,
         ),
       }),
     );

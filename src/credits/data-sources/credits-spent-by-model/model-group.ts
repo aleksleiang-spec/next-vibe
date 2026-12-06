@@ -13,7 +13,11 @@
 import "server-only";
 
 import { IMAGE_GEN_ALIAS } from "next-vibe/agent/image-generation/constants";
+import { UPSCALE_IMAGE_ALIAS } from "next-vibe/agent/image-upscale/constants";
+import { IMAGE_UPSCALER } from "next-vibe/agent/image-upscale/models";
 import { MUSIC_GEN_ALIAS } from "next-vibe/agent/music-generation/constants";
+import { SOUND_EFFECT_ALIAS } from "next-vibe/agent/sound-effects/constants";
+import { soundEffectModels } from "next-vibe/agent/sound-effects/models";
 import { VIDEO_GEN_ALIAS } from "next-vibe/agent/video-generation/constants";
 
 import { chatModelDefinitions } from "@/vibe/agent/ai-stream/models-definitions";
@@ -22,6 +26,7 @@ import type { ModelDefinition } from "@/vibe/agent/models/models";
 import { musicGenModelDefinitions } from "@/vibe/agent/music-generation/models";
 import { sttModelDefinitions } from "@/vibe/agent/speech-to-text/models";
 import { ttsModelDefinitions } from "@/vibe/agent/text-to-speech/models";
+import { VOICE_CLONE_ROUTES } from "@/vibe/agent/text-to-speech/voices/clone-models";
 import { videoGenModelDefinitions } from "@/vibe/agent/video-generation/models";
 
 import { CreditFeature } from "../../enum";
@@ -47,6 +52,8 @@ const FEATURE_GROUPS: Readonly<Record<string, Group>> = {
   [IMAGE_GEN_ALIAS]: ModelSpendGroup.IMAGE,
   [VIDEO_GEN_ALIAS]: ModelSpendGroup.VIDEO,
   [MUSIC_GEN_ALIAS]: ModelSpendGroup.MUSIC,
+  [SOUND_EFFECT_ALIAS]: ModelSpendGroup.MUSIC,
+  [UPSCALE_IMAGE_ALIAS]: ModelSpendGroup.IMAGE,
   [CreditFeature.TEXT_TO_SPEECH]: ModelSpendGroup.VOICE,
   [CreditFeature.SPEECH_TO_TEXT]: ModelSpendGroup.VOICE,
 };
@@ -76,6 +83,13 @@ function buildModelGroups(): ReadonlyMap<string, Group> {
   add(musicGenModelDefinitions, () => ModelSpendGroup.MUSIC);
   add(ttsModelDefinitions, () => ModelSpendGroup.VOICE);
   add(sttModelDefinitions, () => ModelSpendGroup.VOICE);
+  for (const route of VOICE_CLONE_ROUTES) {
+    map.set(route.id, ModelSpendGroup.VOICE);
+  }
+  for (const model of Object.values(soundEffectModels)) {
+    map.set(model.id, ModelSpendGroup.MUSIC);
+  }
+  map.set(IMAGE_UPSCALER.id, ModelSpendGroup.IMAGE);
   for (const tool of Object.values(TOOL_COST_PROVIDERS)) {
     map.set(tool.modelId, ModelSpendGroup.TOOLS);
   }

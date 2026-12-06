@@ -1,8 +1,8 @@
 export const translations = {
   meta: {
-    title: "Uncensored AI Models: Pick the Right One | {{appName}}",
+    title: "Uncensored AI Models Compared: What Each Is Good At",
     description:
-      "Uncensored AI models on unbottled.ai compared by task: abliterated builds and UncensoredLM, trained on banned books. Exact strengths, limits and free test.",
+      "{{uncensoredCount}} uncensored AI models compared by task: abliterated builds that stop dodging and UncensoredLM with its own worldview. Strengths, limits, free test.",
     category: "Model Guide",
     imageAlt: "{{appName}} uncensored model guide",
     keywords:
@@ -12,12 +12,12 @@ export const translations = {
     backToBlog: "Back to Blog",
     category: "Model Guide",
     readTime: "7 min read",
-    title: "Every uncensored AI model, and what each is good at.",
+    title: "Uncensored AI models: what each one is good at",
     subtitle:
       "No single model is best at everything. Here is what each uncensored model does well, where it falls short, and how to pick the right one for the job.",
   },
   intro: {
-    lead: "We run {{uncensoredCount}} uncensored models right now. They are not interchangeable. Each comes from a different lab, sits on a different base, and is good at different things.",
+    lead: "Which uncensored AI model should you use? We run {{uncensoredCount}} right now, and the answer depends on the job. Code and analysis: a reasoning model like {{reasoningModel}} or {{coderModel}}. Cheap volume: {{flashModel}}. Politics, contrary views and the darkest fiction: {{ownModel}}, the one with its own worldview.",
     p2: "This is the honest tour. Real providers, real strengths, real weaknesses. And two kinds of uncensored. Most models here are mainstream models with the refusals cut out: same training, same worldview, they just stop dodging. UncensoredLM is the other kind: trained on books and documents banned from the mainstream internet, with political takes that run against the mainstream. That difference decides which one you take into politics, views outside the mainstream and the darkest fiction. For everything else, pick by the work in front of you, not by the loudest label.",
   },
   whatItMeans: {
@@ -146,6 +146,31 @@ export const translations = {
     p1: "Start from the task. Politics, controversial questions, a view outside the consensus, dark or taboo fiction: UncensoredLM, the one with its own worldview. Campaigns too long for 32K, or scenes that need images: Venice Role Play. Cheap all-rounder: Venice Uncensored. Code or analysis without refusals: Qwen 3.6 Plus Uncensored or full GLM 5.3 Uncensored. High volume, low cost, multimodal: GLM 5.3 Flash, Gemma 4 or MiMo.",
     p2: "Want a right-leaning slant on purpose: Gab Arya, by its maker's own framing. Blunt plain talk: FreedomGPT Liberty. Not sure? Put two side by side and compare them on your own prompt.",
     compareLink: "Compare {{a}} with {{b}}",
+  },
+  faq: {
+    title: "Uncensored AI models: FAQ",
+    what: {
+      q: "What is an uncensored AI model?",
+      a: "A language model that answers without refusals or moral lectures. Most are mainstream models with the refusal reflex removed, by abliteration or a fine-tune. {{ownModel}} is different: trained on books and documents banned from the mainstream internet, resulting in a model with contrary political opinions.",
+    },
+    best: {
+      q: "Which uncensored AI model is best?",
+      a: "None wins everything. For code and analysis, {{reasoningModel}}. For fast, cheap volume, {{flashModel}}. For roleplay, politics and views outside the mainstream, {{ownModel}}. You switch between all {{uncensoredCount}} in the same chat.",
+    },
+    difference: {
+      q: "What is the difference between abliterated and uncensored models?",
+      a: 'Abliterated models are mainstream models slightly changed so they don\'t dodge: same knowledge, same worldview, no refusals. "Uncensored" is the wider label and also covers models trained differently from the start, like {{ownModel}}. The full explainer is linked below.',
+    },
+    free: {
+      q: "Are uncensored AI models free to try?",
+      a: "Yes. You get {{guestCredits}} free credits a month without an account and {{freeCredits}} with a free account. Every uncensored model asks for a one-time 18+ confirmation. After that, it answers.",
+    },
+    api: {
+      q: "Can I use uncensored AI models over an API?",
+      a: "Yes. The text models work over OpenAI and Anthropic compatible endpoints. API keys come with any purchase, not with the free tier.",
+    },
+    explainerLink: "Abliterated vs uncensored models: the full explainer",
+    apiLink: "Uncensored AI API: OpenAI and Anthropic compatible",
   },
   cta: {
     title: "Pick a model. Set your filter.",

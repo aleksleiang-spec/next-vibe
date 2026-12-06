@@ -184,9 +184,10 @@ export const VIDEO_GEN = {
 // Voice presets are pinned to specific voices - persona consistency matters
 // more than dynamic price selection. Voices differ in character, not just quality.
 // Every preset is a voice a configured provider serves on prod (Eden AI for
-// the OpenAI voices, NanoGPT for Kokoro / Inworld / Gemini). ElevenLabs and the
-// OpenAI-only voices (echo, shimmer, fable) have no key there; a preset on them
-// would silently fall back to whatever voice is cheapest.
+// the OpenAI voices, NanoGPT for Kokoro / Inworld / Gemini, OpenRouter for
+// ElevenLabs v3). The direct ElevenLabs route and the OpenAI-only voices (echo,
+// shimmer, fable) have no key there; a preset on them would silently fall back
+// to whatever voice is cheapest.
 //
 // Available voices (from ttsModelDefinitions voiceMeta):
 //   OPENAI_ALLOY        - neutral, conversational
@@ -196,6 +197,7 @@ export const VIDEO_GEN = {
 //   KOKORO_MICHAEL      - male, confident
 //   INWORLD_MINI_ASHLEY - female, lively
 //   GEMINI_PUCK         - male, upbeat
+//   ELEVENLABS_GEORGE_V3 - male, warm storyteller (ElevenLabs v3 audio tags)
 
 export const VOICE = {
   /** Neutral, conversational. Safe default for general-purpose skills. */
@@ -220,6 +222,15 @@ export const VOICE = {
   maleExpressive: {
     selectionType: ModelSelectionType.MANUAL,
     manualModelId: TtsModelId.GEMINI_PUCK,
+  } satisfies VoiceModelSelection,
+
+  /**
+   * Male, warm narrator on ElevenLabs v3: natural breathing and emotion, and
+   * audio tags such as [whispers] or [sighs]. Suits reading stories aloud.
+   */
+  narrator: {
+    selectionType: ModelSelectionType.MANUAL,
+    manualModelId: TtsModelId.ELEVENLABS_GEORGE_V3,
   } satisfies VoiceModelSelection,
 
   /** Female, clear. Suits writing assistant / editor / teacher personas. */

@@ -1,12 +1,19 @@
 /**
  * Leads Website Visits - Repository
  * Server-only. DB access.
- * Counts WEBSITE_VISIT engagement events per resolution bucket.
+ * Unique human visitors per resolution bucket, read from growth_visits: the
+ * server-side arrival record written by the page middleware. It is the same
+ * table and the same count (distinct non-bot leads) as the acquisition
+ * report's visitors by country and language, so both show one number.
+ *
+ * lead_engagements websiteVisit rows are not a visit source: the browser
+ * beacon that wrote them was removed with the privacy disclosure work on
+ * 2026-12-03 and the endpoint now refuses them from non-admin callers.
  */
 
 import "server-only";
 
-import { and, count, eq, gte, lte, sql } from "drizzle-orm";
+import { and, countDistinct, eq, gte, lte, sql } from "drizzle-orm";
 import {
   type ResponseType,
   success,
@@ -19,8 +26,9 @@ import type {
 } from "next-vibe/dataflow/shared/fields";
 import { resolutionBucketExpr } from "next-vibe/dataflow/shared/query-utils";
 import { fillGaps } from "next-vibe/dataflow/shared/range";
-import { leadEngagements, leads } from "next-vibe/identity/lead/db";
-import { EngagementTypes } from "next-vibe/identity/lead/enum";
+import { leads } from "next-vibe/identity/lead/db";
+
+import { growthVisits } from "@/leads/growth/db";
 
 export class QueryLeadsWebsiteVisitsRepository {
   static async queryLeadsWebsiteVisits(data: {
@@ -36,19 +44,18 @@ export class QueryLeadsWebsiteVisitsRepository {
     const { resolution, range, lookback } = data;
     const rows = await db
       .select({
-        bucket: resolutionBucketExpr(resolution, leadEngagements.timestamp).as(
+        bucket: resolutionBucketExpr(resolution, growthVisits.visitedAt).as(
           "bucket",
         ),
-        cnt: count(),
+        cnt: countDistinct(growthVisits.leadId),
       })
-      .from(leadEngagements)
-      .innerJoin(leads, eq(leads.id, leadEngagements.leadId))
+      .from(growthVisits)
+      .innerJoin(leads, eq(leads.id, growthVisits.leadId))
       .where(
         and(
           eq(leads.isBot, false),
-          eq(leadEngagements.engagementType, EngagementTypes.WEBSITE_VISIT),
-          gte(leadEngagements.timestamp, range.from),
-          lte(leadEngagements.timestamp, range.to),
+          gte(growthVisits.visitedAt, range.from),
+          lte(growthVisits.visitedAt, range.to),
         ),
       )
       .groupBy(sql`1`)

@@ -62,6 +62,59 @@ class FakeSessionStorage {
   }
 }
 
+function serverTimingEntry(
+  name: string,
+  description: string,
+): PerformanceServerTiming {
+  return { name, description, duration: 0, toJSON: () => ({}) };
+}
+
+class StubResourceTiming implements PerformanceResourceTiming {
+  readonly name: string = "";
+  readonly entryType: string = "resource";
+  readonly startTime: number = 0;
+  readonly duration: number = 0;
+  readonly connectEnd: number = 0;
+  readonly connectStart: number = 0;
+  readonly decodedBodySize: number = 0;
+  readonly domainLookupEnd: number = 0;
+  readonly domainLookupStart: number = 0;
+  readonly encodedBodySize: number = 0;
+  readonly fetchStart: number = 0;
+  readonly initiatorType: string = "script";
+  readonly nextHopProtocol: string = "";
+  readonly redirectEnd: number = 0;
+  readonly redirectStart: number = 0;
+  readonly requestStart: number = 0;
+  readonly responseEnd: number = 0;
+  readonly responseStart: number = 0;
+  readonly responseStatus: number = 0;
+  readonly secureConnectionStart: number = 0;
+  readonly serverTiming: ReadonlyArray<PerformanceServerTiming> = [];
+  readonly transferSize: number = 0;
+  readonly workerStart: number = 0;
+  toJSON(): string {
+    return "";
+  }
+}
+
+class StubNavigationTiming
+  extends StubResourceTiming
+  implements PerformanceNavigationTiming
+{
+  override readonly entryType: string = "navigation";
+  readonly domComplete: number = 0;
+  readonly domContentLoadedEventEnd: number = 0;
+  readonly domContentLoadedEventStart: number = 0;
+  readonly domInteractive: number = 0;
+  readonly loadEventEnd: number = 0;
+  readonly loadEventStart: number = 0;
+  readonly redirectCount: number = 0;
+  readonly type: NavigationTimingType = "navigate";
+  readonly unloadEventEnd: number = 0;
+  readonly unloadEventStart: number = 0;
+}
+
 function chunkError(id = "4521"): Error {
   const error = new Error(
     `Loading chunk ${id} failed. (error: https://unbottled.ai/_next/static/chunks/${id}-abc.js)`,
@@ -313,20 +366,21 @@ describe("handleChunkLoadFailure", () => {
 
   it("counts nearby asset results without borrowing other origins or cached edge evidence", () => {
     const original = Object.getOwnPropertyDescriptor(globalThis, "PerformanceResourceTiming");
-    class Sample {
-      readonly entryType = "resource";
-      readonly duration = 80;
-      readonly startTime = 20_000;
-      readonly decodedBodySize = 0;
-      readonly serverTiming = [{ name: "vibe-edge", description: "s1" }];
+    class Sample extends StubResourceTiming {
+      override readonly entryType = "resource";
+      override readonly duration = 80;
+      override readonly startTime = 20_000;
+      override readonly decodedBodySize = 0;
+      override readonly serverTiming = [serverTimingEntry("vibe-edge", "s1")];
       constructor(
-        readonly name: string,
-        readonly responseStatus: number,
-        readonly transferSize: number,
-        readonly responseEnd = 20_080,
-        readonly initiatorType = "script",
-      ) {}
-      toJSON(): string { return ""; }
+        override readonly name: string,
+        override readonly responseStatus: number,
+        override readonly transferSize: number,
+        override readonly responseEnd = 20_080,
+        override readonly initiatorType = "script",
+      ) {
+        super();
+      }
     }
     const site = "https://unbottled.ai";
     const failed = new Sample(`${site}/example.js`, 504, 0);
@@ -380,21 +434,19 @@ describe("handleChunkLoadFailure", () => {
       globalThis,
       "PerformanceResourceTiming",
     );
-    class Sample {
-      readonly entryType = "resource";
-      readonly initiatorType = "script";
-      readonly decodedBodySize = 0;
-      readonly duration = 100;
-      readonly responseEnd: number;
+    class Sample extends StubResourceTiming {
+      override readonly entryType = "resource";
+      override readonly initiatorType = "script";
+      override readonly decodedBodySize = 0;
+      override readonly duration = 100;
+      override readonly responseEnd: number;
       constructor(
-        readonly name: string,
-        readonly startTime: number,
-        readonly responseStatus: number,
+        override readonly name: string,
+        override readonly startTime: number,
+        override readonly responseStatus: number,
       ) {
+        super();
         this.responseEnd = startTime + this.duration;
-      }
-      toJSON(): string {
-        return "";
       }
     }
     const path = "/_next/static/chunks/current.js";
@@ -492,16 +544,12 @@ describe("handleChunkLoadFailure", () => {
     // The reloaded page fails again: reported, no second reload.
     resetChunkReloadForTests();
     buildId = "new-build";
-    const entry = {
+    const entry = Object.assign(new StubNavigationTiming(), {
       name: "https://unbottled.ai/en-US/chat",
-      entryType: "navigation",
-      type: "reload",
-      startTime: 0,
-      duration: 0,
-      toJSON: (): string => "",
-    };
+      type: "reload" as const,
+    });
     const navigation = spyOn(performance, "getEntriesByType").mockImplementation(
-      (kind) => (kind === "navigation" ? [entry] : []),
+      (kind: string) => (kind === "navigation" ? [entry] : []),
     );
     try {
       expect(handleChunkLoadFailure(logger, { source: "after", error: chunkError() })).toBe(false);
@@ -563,7 +611,7 @@ describe("handleChunkLoadFailure", () => {
     expect(reloads).toBe(1);
   });
 
-  it.each([
+  it.each<{ type: NavigationTimingType; requestOffset: number | null }>([
     { type: "reload", requestOffset: null },
     { type: "navigate", requestOffset: -1 },
     { type: "reload", requestOffset: 1 },
@@ -581,16 +629,12 @@ describe("handleChunkLoadFailure", () => {
           path: "/en-US/chat",
         }),
       );
-      const entry = {
+      const entry = Object.assign(new StubNavigationTiming(), {
         name: "https://unbottled.ai/en-US/chat",
-        entryType: "navigation",
         type,
-        startTime: 0,
-        duration: 0,
-        toJSON: (): string => "",
-      };
+      });
       const navigation = spyOn(performance, "getEntriesByType").mockImplementation(
-        (kind) => (kind === "navigation" ? [entry] : []),
+        (kind: string) => (kind === "navigation" ? [entry] : []),
       );
       try {
         expect(handleChunkLoadFailure(logger, { source: "fixture", error: chunkError() })).toBe(
@@ -610,7 +654,7 @@ describe("handleChunkLoadFailure", () => {
     },
   );
 
-  it.each(["reload", "navigate"])(
+  it.each<NavigationTimingType>(["reload", "navigate"])(
     "counts verified %s recovery and keeps an unrelated navigation actionable",
     async (navigationType) => {
       const calls: LoggedCall[] = [];
@@ -622,26 +666,23 @@ describe("handleChunkLoadFailure", () => {
         globalThis,
         "PerformanceNavigationTiming",
       );
-      class NavigationSample {
-        readonly name = "https://unbottled.ai/en-US/chat";
-        readonly entryType = "navigation";
-        readonly startTime = 0;
-        readonly duration = 0;
-        readonly serverTiming: { name: string; description: string }[];
+      class NavigationSample extends StubNavigationTiming {
+        override readonly name = "https://unbottled.ai/en-US/chat";
+        override readonly entryType = "navigation";
+        override readonly startTime = 0;
+        override readonly duration = 0;
+        override readonly serverTiming: ReadonlyArray<PerformanceServerTiming>;
 
         constructor(
-          readonly type: string,
+          override readonly type: NavigationTimingType,
           node: "s1" | "s2",
           requestId: string,
         ) {
+          super();
           this.serverTiming = [
-            { name: "vibe-edge", description: node },
-            { name: "vibe-edge-request", description: requestId },
+            serverTimingEntry("vibe-edge", node),
+            serverTimingEntry("vibe-edge-request", requestId),
           ];
-        }
-
-        toJSON(): string {
-          return "";
         }
       }
       Object.defineProperty(globalThis, "PerformanceNavigationTiming", {
@@ -1028,16 +1069,12 @@ describe("handleChunkLoadFailure", () => {
     );
     pagePath =
       "/en-GLOBAL/threads/incognito/22222222-2222-4222-8222-222222222222";
-    const navEntry = {
+    const navEntry = Object.assign(new StubNavigationTiming(), {
       name: "https://unbottled.ai/en-GLOBAL/threads/incognito/new",
-      entryType: "navigation",
-      type: "reload",
-      startTime: 0,
-      duration: 0,
-      toJSON: (): string => "",
-    };
+      type: "reload" as const,
+    });
     const navigation = spyOn(performance, "getEntriesByType").mockImplementation(
-      (kind) => (kind === "navigation" ? [navEntry] : []),
+      (kind: string) => (kind === "navigation" ? [navEntry] : []),
     );
     try {
       expect(
@@ -1142,41 +1179,31 @@ describe("handleChunkLoadFailure", () => {
       globalThis,
       "PerformanceResourceTiming",
     );
-    class ScriptTiming {
-      readonly entryType = "resource";
-      readonly initiatorType = "script";
-      readonly duration = 943;
-      readonly requestStart: number;
-      readonly responseStart: number;
-      readonly responseEnd: number;
-      readonly decodedBodySize = 0;
-      readonly transferSize: number;
-      readonly serverTiming: PerformanceServerTiming[];
+    class ScriptTiming extends StubResourceTiming {
+      override readonly entryType = "resource";
+      override readonly initiatorType = "script";
+      override readonly duration = 943;
+      override readonly requestStart: number;
+      override readonly responseStart: number;
+      override readonly responseEnd: number;
+      override readonly decodedBodySize = 0;
+      override readonly transferSize: number;
+      override readonly serverTiming: PerformanceServerTiming[];
 
       constructor(
-        readonly name: string,
-        readonly startTime: number,
-        readonly responseStatus: number,
+        override readonly name: string,
+        override readonly startTime: number,
+        override readonly responseStatus: number,
         edgeNode?: string,
       ) {
+        super();
         this.requestStart = responseStatus === 0 ? 0 : startTime + 1;
         this.responseStart = responseStatus === 0 ? 0 : startTime + 5;
         this.responseEnd = startTime + 10;
         this.transferSize = responseStatus === 0 ? 0 : 1200;
         this.serverTiming = edgeNode
-          ? [
-              {
-                name: "vibe-edge",
-                description: edgeNode,
-                duration: 0,
-                toJSON: () => ({}),
-              },
-            ]
+          ? [serverTimingEntry("vibe-edge", edgeNode)]
           : [];
-      }
-
-      toJSON(): string {
-        return "";
       }
     }
     Object.defineProperty(globalThis, "PerformanceResourceTiming", {
@@ -1198,7 +1225,7 @@ describe("handleChunkLoadFailure", () => {
       aborted,
     ]);
     const byType = spyOn(performance, "getEntriesByType").mockImplementation(
-      (kind) => (kind === "resource" ? [healthySibling, aborted] : []),
+      (kind: string) => (kind === "resource" ? [healthySibling, aborted] : []),
     );
     const now = spyOn(performance, "now").mockReturnValue(8000);
     try {
@@ -1236,6 +1263,194 @@ describe("handleChunkLoadFailure", () => {
       } else {
         Reflect.deleteProperty(globalThis, "PerformanceResourceTiming");
       }
+    }
+  });
+
+  it("defers reload while offline and clears stale pending reload if the document stays alive", async () => {
+    const calls: LoggedCall[] = [];
+    const logger = createCapturingLogger(calls);
+    const onlineDescriptor = Object.getOwnPropertyDescriptor(
+      navigator,
+      "onLine",
+    );
+    let online = false;
+    Object.defineProperty(navigator, "onLine", {
+      configurable: true,
+      get: () => online,
+    });
+    const started = Date.now();
+    const clock = spyOn(Date, "now").mockReturnValue(started);
+    try {
+      expect(
+        handleChunkLoadFailure(logger, {
+          source: "route-error",
+          error: chunkError("641516"),
+        }),
+      ).toBe(true);
+      await waitForReload();
+      // Browser is offline: do not call location.reload() yet.
+      expect(reloads).toBe(0);
+      // Browser returns online after the 800ms delay: reload fires once.
+      clock.mockReturnValue(started + 2_000);
+      online = true;
+      pageEvents.dispatchEvent(new Event("online"));
+      expect(reloads).toBe(1);
+      // Suppose mobile Firefox aborted the reload and kept this document alive
+      // for 6 minutes (prod i5c9gjjj6JmPi7rh). A later chunk failure clears
+      // the stale pendingReload instead of logging "while a reload is pending".
+      clock.mockReturnValue(started + 368_000);
+      expect(
+        handleChunkLoadFailure(logger, {
+          source: "route-error",
+          error: chunkError("641516"),
+        }),
+      ).toBe(true);
+      expect(calls).toHaveLength(0);
+      await waitForReload();
+      expect(reloads).toBe(2);
+    } finally {
+      clock.mockRestore();
+      if (onlineDescriptor) {
+        Object.defineProperty(navigator, "onLine", onlineDescriptor);
+      } else {
+        Reflect.deleteProperty(navigator, "onLine");
+      }
+    }
+  });
+
+  it("attributes a slow-hydrating automatic reload by performance.timeOrigin (prod hRl3Dw9GmYEPf7C2)", async () => {
+    const calls: LoggedCall[] = [];
+    const logger = createCapturingLogger(calls);
+    const failedAt = Math.floor(performance.timeOrigin) - 2_000;
+    const requestedAt = failedAt + 800;
+    session.setItem(
+      CHUNK_RELOAD_KEY,
+      JSON.stringify({
+        at: failedAt,
+        reloadRequestedAt: requestedAt,
+        source: "error-boundary:ErrorBoundary",
+        path: "/en-US/chat",
+        level: "error",
+        buildId: "old-build",
+        chunkId: "304499",
+        chunkUrl: "/_next/static/chunks/304499.73adb69d91322eb0.js",
+        failKind: "timeout",
+        responseStatus: null,
+        edgeRequestId: null,
+        edgeTimingNode: null,
+        resourceStartedAtMs: null,
+        outcome: null,
+        report: JSON.stringify({
+          chunkId: "304499",
+          errorName: "ChunkLoadError",
+        }),
+        reported: false,
+      }),
+    );
+    class SlowReloadNavigation extends StubNavigationTiming {
+      override readonly entryType = "navigation";
+      override readonly name = "https://unbottled.ai/en-US/chat";
+      override readonly startTime = 0;
+      override readonly duration = 120;
+      override readonly type: NavigationTimingType = "reload";
+      override readonly serverTiming: PerformanceServerTiming[] = [];
+    }
+    const navigation = spyOn(performance, "getEntriesByType").mockImplementation(
+      (kind: string) => (kind === "navigation" ? [new SlowReloadNavigation()] : []),
+    );
+    // Document started 2s after failure, but hydrated 11 minutes later (slow link/hidden tab).
+    const clock = spyOn(Date, "now").mockReturnValue(failedAt + 661_000);
+    try {
+      observeChunkReloadOutcome(logger);
+      await waitForReload();
+      expect(calls).toMatchObject([
+        {
+          level: "info",
+          message: OperationalOutcome.CHUNK_RELOAD,
+          context: {
+            chunkId: "304499",
+            recoveredByReload: true,
+            recoveryEvidence: "page-startup",
+          },
+        },
+      ]);
+    } finally {
+      clock.mockRestore();
+      navigation.mockRestore();
+    }
+  });
+
+  it("merges concurrent same-source rejections for the same chunk before reloadPage() runs (prod G_ybILqqXQE3v1D2)", async () => {
+    const calls: LoggedCall[] = [];
+    const logger = createCapturingLogger(calls);
+    const timeoutError = (): Error => {
+      const error = new Error(
+        "Loading chunk 353720 failed.\n(timeout: https://unbottled.ai/_next/static/chunks/353720.98cbec7c75995a28.js)",
+      );
+      error.name = "ChunkLoadError";
+      return error;
+    };
+    const started = Date.now();
+    const clock = spyOn(Date, "now").mockReturnValue(started);
+    visibility = "hidden";
+    try {
+      expect(
+        handleChunkLoadFailure(logger, {
+          source: "icon-loader",
+          error: timeoutError(),
+          level: "warn",
+          context: { component: "Icon", operation: "loadIcon", icon: "SiZdotai" },
+        }),
+      ).toBe(true);
+      clock.mockReturnValue(started + 2);
+      expect(
+        handleChunkLoadFailure(logger, {
+          source: "icon-loader",
+          error: timeoutError(),
+          level: "warn",
+          context: { component: "Icon", operation: "loadIcon", icon: "SiZdotai" },
+        }),
+      ).toBe(true);
+      clock.mockReturnValue(started + 4);
+      expect(
+        handleChunkLoadFailure(logger, {
+          source: "icon-loader",
+          error: timeoutError(),
+          level: "warn",
+          context: { component: "Icon", operation: "loadIcon", icon: "SiZdotai" },
+        }),
+      ).toBe(true);
+      expect(calls).toHaveLength(0);
+
+      // Once reloadPage() has actually been called, a further failure on the
+      // same document must still report `[chunk] Load failed while a reload is pending`.
+      clock.mockReturnValue(started + 2_000);
+      visibility = "visible";
+      visibilityEvents.dispatchEvent(new Event("visibilitychange"));
+      expect(reloads).toBe(1);
+      clock.mockReturnValue(started + 2_500);
+      expect(
+        handleChunkLoadFailure(logger, {
+          source: "icon-loader",
+          error: timeoutError(),
+          level: "warn",
+        }),
+      ).toBe(true);
+      expect(calls).toMatchObject([
+        {
+          level: "warn",
+          message: "[chunk] Load failed while a reload is pending",
+          context: {
+            source: "icon-loader",
+            chunkId: "353720",
+            sameFailedAsset: true,
+          },
+        },
+      ]);
+      const storedRaw = session.getItem(CHUNK_RELOAD_KEY);
+      expect(storedRaw).toContain('\\"duplicatePendingFailures\\":2');
+    } finally {
+      clock.mockRestore();
     }
   });
 });

@@ -37,7 +37,7 @@ export const translations: typeof enTranslations = {
     steps:
       "Step: Venice ne usa 30 di default, al massimo 50. Su {{appName}} non si possono cambiare.",
     price:
-      "Prezzo: {{credits}} crediti ({{price}}) per immagine, il prezzo di Venice più il nostro margine del {{markup}}%. 1 credito = {{creditValue}}.",
+      "Prezzo: {{credits}} crediti ({{price}}) per immagine, quanto ci fattura Venice più il nostro margine. 1 credito = {{creditValue}}.",
     tier: "Livello: senza censura. Si sblocca con un'unica conferma di essere maggiorenne.",
     modelPage: "Pagina del modello Lustify v8: scheda e prezzo",
   },

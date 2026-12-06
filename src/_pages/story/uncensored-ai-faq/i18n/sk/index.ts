@@ -107,7 +107,7 @@ export const translations: typeof enTranslations = {
     colContext: "Kontext",
     colCredits: "Kredity za správu",
     footnote:
-      "Kredity za správu zahŕňajú {{input}} vstupných a {{output}} výstupných tokenov na najlacnejšej trase. 1 kredit = 0,01 $.",
+      "Kredity za správu zahŕňajú {{input}} vstupných a {{output}} výstupných tokenov na najlacnejšej trase. 1 kredit = {{creditValue}}.",
     link: "Všetky modely bez cenzúry so živým četom",
   },
   free: {
@@ -122,7 +122,7 @@ export const translations: typeof enTranslations = {
   },
   price: {
     q: "Koľko stojí čet s AI bez cenzúry?",
-    a: "Programy začínajú na {{subPrice}} mesačne: {{planList}}. 1 kredit má hodnotu 0,01 $ a každá stránka modelu uvádza cenu za správu. Predplatitelia si môžu dokúpiť balíky kreditov ({{packPrice}} za {{packCredits}} kreditov), ktoré neprepadnú.",
+    a: "Programy začínajú na {{subPrice}} mesačne: {{planList}}. 1 kredit má hodnotu {{creditValue}} a každá stránka modelu uvádza cenu za správu. Predplatitelia si môžu dokúpiť balíky kreditov ({{packPrice}} za {{packCredits}} kreditov), ktoré neprepadnú.",
     colPlan: "Program",
     colPrice: "Cena",
     colCredits: "Kredity",

@@ -151,6 +151,7 @@ export const translations: typeof enTranslations = {
       a: "Smettono di rifiutare, ma tengono l'addestramento e la visione del mondo del modello base. {{ownModel}} è diverso: addestrato su libri e documenti banditi dall'internet mainstream, con il risultato di un modello con opinioni politiche controcorrente.",
     },
     chatLink: "Modelli AI senza censura nel browser, con prezzo per messaggio",
+    modelsGuideLink: "Modelli IA senza censura: in cosa eccelle ciascuno",
     platformsLink:
       "Piattaforme IA senza censura a confronto, strumenti locali inclusi",
   },

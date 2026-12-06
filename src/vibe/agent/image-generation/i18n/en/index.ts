@@ -207,32 +207,6 @@ export const translations = {
       noSearchResults: 'No models found for "{{query}}"',
       searchExtrasGroup: "Outside current filters",
     },
-    tiers: {
-      intelligence: {
-        quick: "Quick",
-        smart: "Smart",
-        brilliant: "Brilliant",
-        quickDesc: "Fast & efficient",
-        smartDesc: "Balanced quality",
-        brilliantDesc: "Deep reasoning",
-      },
-      price: {
-        cheap: "Budget",
-        standard: "Standard",
-        premium: "Premium",
-        cheapDesc: "0-3 credits per message",
-        standardDesc: "3-9 credits per message",
-        premiumDesc: "9+ credits per message",
-      },
-      content: {
-        mainstream: "Mainstream",
-        open: "Open",
-        uncensored: "Uncensored",
-        mainstreamDesc: "Standard safety",
-        openDesc: "Fewer restrictions",
-        uncensoredDesc: "No restrictions",
-      },
-    },
     sort: { intelligence: "Intelligence", price: "Price", content: "Content" },
     ranges: {
       intelligenceRange: {

@@ -129,5 +129,41 @@ export const translations: typeof enTranslations = {
         "Model penalaran terdepan dari Anthropic, dibuat untuk sintesis mendalam dan perencanaan jangka panjang. Di {{appName}}, model ini menggantikan Fable 5.1: chat dan panggilan API yang memakai Fable 5.1 atau Fable 5 kini berjalan di 5.2. Ia membaca teks dan gambar, memanggil tool, dan menampung konteks 1M token. ID API-nya claude-fable-5.2. Filter Anthropic tetap berlaku; pilih model tanpa sensor jika ingin jawaban yang tidak dibatasi filter itu.",
       link: "Claude Fable 5.2: spesifikasi dan harga",
     },
+    deepseekR1: {
+      title: "DeepSeek R1: Spesifikasi, Pengganti, dan Chat Online",
+      description:
+        "DeepSeek R1 adalah model penalaran terbuka dari Januari 2025. Lihat spesifikasi, pengganti R1 di {{appName}}, dan kapan memilih V4 Pro.",
+      heading: "Apa itu DeepSeek R1, dan apa penggantinya?",
+      answer:
+        "Model penalaran open-weight dari DeepSeek yang rilis Januari 2025: 671 miliar parameter, konteks 164 ribu token, hanya teks. Di {{appName}} model ini sudah legacy: chat dan panggilan API yang memakai R1 kini dijalankan oleh DeepSeek V4.1 Flash, pilihan murah untuk sehari-hari. Untuk penalaran panjang, pilih DeepSeek V4 Pro dengan konteks 1 juta token. Untuk jawaban tanpa penolakan, pakai DeepSeek V4.1 Flash Uncensored.",
+      link: "DeepSeek R1: spesifikasi dan penggantinya",
+    },
+    deepseekV4Pro: {
+      title: "DeepSeek V4 Pro Online: Konteks 1M, API deepseek-v4-pro",
+      description:
+        "Chat DeepSeek V4 Pro online atau panggil lewat deepseek-v4-pro: MoE 1,6 triliun parameter, konteks 1M, memanggil tool. Model Pro DeepSeek saat ini.",
+      heading: "Apakah ada DeepSeek V4.1 Pro atau V4 Pro tanpa sensor?",
+      answer:
+        "Keduanya tidak ada. V4 Pro adalah model Pro DeepSeek saat ini: mixture-of-experts 1,6 triliun parameter berlisensi MIT, konteks 1 juta token, bisa memanggil tool, hanya teks. Model ini ada di tier Open kami: kami tidak menambah filter, tetapi pelatihan DeepSeek masih memengaruhi sebagian jawaban. Versi V4 Pro tanpa sensor tidak ada; untuk jawaban tanpa penolakan, pakai DeepSeek V4.1 Flash Uncensored.",
+      link: "DeepSeek V4 Pro: konteks 1M dan API",
+    },
+    deepseekFlashUncensored: {
+      title: "DeepSeek V4.1 Flash Uncensored: Chat Online Tanpa Sensor",
+      description:
+        "Chat online dengan DeepSeek V4.1 Flash Uncensored: DeepSeek versi abliterated, konteks 1M, membaca gambar, ID API venice-deepseek-v4.1-flash-uncensored.",
+      heading: "Apa itu DeepSeek V4.1 Flash Uncensored?",
+      answer:
+        "Versi abliterated DeepSeek V4.1 Flash dari Venice.ai: model mainstream yang sedikit diubah agar berhenti mengelak. Pelatihan dan cara pandangnya sama: sudut pandang DeepSeek masih membentuk jawaban soal politik. Model ini membaca gambar, memanggil tool, dan menampung konteks 1 juta token. ID API: venice-deepseek-v4.1-flash-uncensored. Anda cukup sekali mengonfirmasi bahwa usia Anda 18 tahun ke atas. Alternatif tanpa sensor yang lebih murah: GLM 5.3 Flash Uncensored.",
+      link: "DeepSeek V4.1 Flash Uncensored di browser",
+    },
+    glmFlashUncensored: {
+      title: "GLM 5.3 Flash Uncensored: GLM Tanpa Sensor, Chat dan API",
+      description:
+        "GLM 5.3 Flash Uncensored adalah GLM dari Z.AI tanpa penolakan: MoE 320 miliar, konteks 1M, membaca gambar, memanggil tool. Chat online atau lewat API.",
+      heading: "Apa itu GLM 5.3 Flash Uncensored?",
+      answer:
+        "GLM 5.3 Flash dari Z.AI versi abliterated: penolakannya dihapus, pelatihan dan cara pandangnya tetap, termasuk soal politik. Mixture-of-experts 320 miliar parameter yang membaca gambar, memanggil tool, dan menampung konteks 1 juta token, disajikan lewat Venice.ai, NanoGPT, dan host lain. ID API: glm-5.3-flash-uncensored. Anda cukup sekali mengonfirmasi usia 18 tahun ke atas. Untuk penalaran paling berat, naik ke GLM 5.3 Uncensored.",
+      link: "GLM 5.3 Flash Uncensored: chat dan API",
+    },
   },
 };

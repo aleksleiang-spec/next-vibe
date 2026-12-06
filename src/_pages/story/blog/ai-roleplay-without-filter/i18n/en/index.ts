@@ -185,6 +185,7 @@ export const translations = {
     },
     guideLink: "Read the guide to every uncensored model",
     chatgptLink: "An uncensored ChatGPT alternative",
+    sillyTavernLink: "SillyTavern alternatives online, no install",
   },
   partners: {
     body: "Run a roleplay community, a Discord or a channel about AI characters? The {{appName}} partner program pays a recurring share of every payment you refer.",

@@ -163,6 +163,8 @@ export const translations: typeof enTranslations = {
       a: "Halaman model kami menandai penggunaan komersial ketiganya sebagai belum jelas, karena syaratnya belum terkonfirmasi atau dibatasi oleh host. Baca syarat penyedia sebelum menjual karya yang dibuat dengannya.",
     },
     wanLink: "Panduan Wan 3.0: dari storyboard ke video",
+    imageLink:
+      "Generator gambar AI tanpa sensor: semua model dan harga per gambar",
     allLink: "Semua model video dibandingkan, lengkap dengan harga",
     faqLink: "FAQ AI tanpa sensor: jawaban langsung",
   },

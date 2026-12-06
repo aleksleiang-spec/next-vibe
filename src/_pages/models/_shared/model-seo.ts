@@ -228,10 +228,16 @@ export function chatModelMeta(
               t("meta.model.descriptionLegacyNoSuccessor", vars),
               t("meta.model.descriptionLegacyNoSuccessorShort", vars),
             )
-          : fitDescription(
-              t("meta.model.descriptionLegacy", vars),
-              t("meta.model.descriptionLegacyShort", vars),
-            ),
+          : nameOmitsLab(facts.name, facts.labName)
+            ? fitDescription(
+                t("meta.model.descriptionLegacy", vars),
+                t("meta.model.descriptionLegacyShort", vars),
+              )
+            : // The name already carries the lab: never "DeepSeek DeepSeek R1".
+              fitDescription(
+                t("meta.model.descriptionLegacyNamed", vars),
+                t("meta.model.descriptionLegacyShort", vars),
+              ),
     };
   }
   const uncensored = facts.content === ContentLevel.UNCENSORED;

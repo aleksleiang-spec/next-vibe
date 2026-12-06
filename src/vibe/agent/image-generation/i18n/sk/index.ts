@@ -208,32 +208,6 @@ export const translations: typeof enTranslations = {
       noSearchResults: "Pre „{{query}}“ sa nenašiel žiadny model",
       searchExtrasGroup: "Mimo aktuálnych filtrov",
     },
-    tiers: {
-      intelligence: {
-        quick: "Rýchly",
-        smart: "Inteligentný",
-        brilliant: "Pokročilý",
-        quickDesc: "Rýchla a úsporná odpoveď",
-        smartDesc: "Vyvážená kvalita",
-        brilliantDesc: "Hĺbkové uvažovanie",
-      },
-      price: {
-        cheap: "Úsporné",
-        standard: "Štandard",
-        premium: "Prémiové",
-        cheapDesc: "0 až 3 kredity za správu",
-        standardDesc: "3 až 9 kreditov za správu",
-        premiumDesc: "9 a viac kreditov za správu",
-      },
-      content: {
-        mainstream: "Bežné modely",
-        open: "Otvorené modely",
-        uncensored: "Bez cenzúry",
-        mainstreamDesc: "Štandardné filtre",
-        openDesc: "Menej obmedzení",
-        uncensoredDesc: "Žiadne obmedzenia",
-      },
-    },
     sort: { intelligence: "Inteligencia", price: "Cena", content: "Obsah" },
     ranges: {
       intelligenceRange: {

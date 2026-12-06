@@ -125,7 +125,7 @@ export const translations: typeof enTranslations = {
       "Les versions ablitérées et affinées : des modèles grand public ou ouverts, légèrement modifiés pour ne plus esquiver les questions. Même entraînement, même vision du monde. Ils répondent, c'est tout.",
     own: "{{ownModel}} : entraîné sur des livres et des documents bannis de l'internet grand public. Résultat : un modèle aux opinions politiques à contre-courant.",
     explainerLink:
-      "Ce qu'est l'ablitération et en quoi elle diffère des autres méthodes",
+      "LLM ablitérés expliqués : ablitération ou fine-tunes sans censure",
     tourLink: "Chaque modèle non censuré, un par un",
   },
   local: {
@@ -177,7 +177,7 @@ export const translations: typeof enTranslations = {
       a: "Oui. Chaque modèle de texte ici fonctionne via des endpoints compatibles OpenAI et Anthropic. Les clés API se débloquent avec n'importe quel achat.",
     },
     writerLink: "La meilleure IA sans censure pour les auteurs de fiction",
-    directoryLink: "Tous les modèles ablitérés, hébergés",
+    directoryLink: "Chat IA ablitérée gratuit, en ligne",
     platformsLink: "Les plateformes d'IA sans censure comparées",
   },
   cta: {

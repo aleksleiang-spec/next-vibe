@@ -3,7 +3,8 @@ export const translations = {
   post: {
     title: "Leads Website Visits",
     titleShort: "Website Visits",
-    description: "Count of website visit engagement events per time bucket",
+    description:
+      "Unique human visitors per time bucket, from the server-side visit log. Same count as visitors in the acquisition report.",
     fields: {
       resolution: { label: "Resolution", description: "Computation timeframe" },
       range: { label: "Range", description: "Time range to query" },

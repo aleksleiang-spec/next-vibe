@@ -5,8 +5,10 @@ import {
   isBraveWalletInjectionException,
   isCrawlerSkippedImageResource,
   isForeignCrossOriginScriptResource,
+  isHiddenAbortedEdgeImage,
   isIosBraveOpaqueScriptError,
   isPagehideCancelledResource,
+  isRecoveredSameOriginEdgeImage,
 } from "./global-error-listeners";
 import {
   isClientOperationalOutcome,
@@ -349,6 +351,128 @@ describe("isBraveWalletInjectionException", () => {
         ...baseSample,
         errorMessage:
           "undefined is not an object (evaluating 'window.ethereum.request')",
+      }),
+    ).toBe(false);
+  });
+});
+
+describe("isHiddenAbortedEdgeImage", () => {
+  const hiddenEdgeImage = {
+    tag: "img",
+    visibilityAtFailure: "hidden" as const,
+    resourceOrigin: "same-origin",
+    responseSource: "edge",
+    responseStatus: 200,
+    responseMediaType: "image",
+    nearbyAssetEdgeTransfers: 21,
+    nearbyAssetHttpErrors: 0,
+  };
+
+  it("matches same-origin edge-200 images aborted mid-body while the tab is hidden on a healthy page", () => {
+    expect(isHiddenAbortedEdgeImage(hiddenEdgeImage)).toBe(true);
+  });
+
+  it("keeps visible failures, HTTP errors, cross-origin assets, non-images, and unhealthy pages at warning", () => {
+    expect(
+      isHiddenAbortedEdgeImage({
+        ...hiddenEdgeImage,
+        visibilityAtFailure: "visible",
+      }),
+    ).toBe(false);
+    expect(
+      isHiddenAbortedEdgeImage({
+        ...hiddenEdgeImage,
+        responseStatus: 503,
+      }),
+    ).toBe(false);
+    expect(
+      isHiddenAbortedEdgeImage({
+        ...hiddenEdgeImage,
+        resourceOrigin: "cross-origin",
+      }),
+    ).toBe(false);
+    expect(
+      isHiddenAbortedEdgeImage({
+        ...hiddenEdgeImage,
+        responseSource: "network",
+      }),
+    ).toBe(false);
+    expect(
+      isHiddenAbortedEdgeImage({
+        ...hiddenEdgeImage,
+        responseMediaType: "text",
+      }),
+    ).toBe(false);
+    expect(
+      isHiddenAbortedEdgeImage({
+        ...hiddenEdgeImage,
+        nearbyAssetEdgeTransfers: 0,
+      }),
+    ).toBe(false);
+    expect(
+      isHiddenAbortedEdgeImage({
+        ...hiddenEdgeImage,
+        nearbyAssetHttpErrors: 1,
+      }),
+    ).toBe(false);
+    expect(
+      isHiddenAbortedEdgeImage({
+        ...hiddenEdgeImage,
+        tag: "script",
+      }),
+    ).toBe(false);
+  });
+});
+
+describe("isRecoveredSameOriginEdgeImage", () => {
+  const truncatedAttachmentImage = {
+    tag: "img",
+    resourceOrigin: "same-origin",
+    responseSource: "edge",
+    responseStatus: 200,
+    responseMediaType: "image",
+    resourceFailureKind: "body-received",
+  };
+
+  it("matches same-origin edge-200 images truncated mid-body after a retry recovers them", () => {
+    expect(isRecoveredSameOriginEdgeImage(truncatedAttachmentImage)).toBe(true);
+  });
+
+  it("keeps non-200, cross-origin, non-edge, non-image, and non-body failures at warning", () => {
+    expect(
+      isRecoveredSameOriginEdgeImage({
+        ...truncatedAttachmentImage,
+        responseStatus: 404,
+      }),
+    ).toBe(false);
+    expect(
+      isRecoveredSameOriginEdgeImage({
+        ...truncatedAttachmentImage,
+        resourceOrigin: "cross-origin",
+      }),
+    ).toBe(false);
+    expect(
+      isRecoveredSameOriginEdgeImage({
+        ...truncatedAttachmentImage,
+        responseSource: "network",
+      }),
+    ).toBe(false);
+    expect(
+      isRecoveredSameOriginEdgeImage({
+        ...truncatedAttachmentImage,
+        responseMediaType: "text",
+      }),
+    ).toBe(false);
+    expect(
+      isRecoveredSameOriginEdgeImage({
+        ...truncatedAttachmentImage,
+        resourceFailureKind: "http-error",
+      }),
+    ).toBe(false);
+    expect(
+      isRecoveredSameOriginEdgeImage({
+        ...truncatedAttachmentImage,
+        tag: "script",
       }),
     ).toBe(false);
   });

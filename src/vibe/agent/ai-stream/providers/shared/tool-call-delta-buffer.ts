@@ -89,6 +89,8 @@ export interface ToolCallWireEvidence {
 }
 
 const MAX_EVIDENCE_ENTRIES = 500;
+/** A busy error part that names a timeout (not overload or rate limit). */
+const UPSTREAM_TIMEOUT_PATTERN = /\btimed? ?out\b|\btimeout\b|\b504\b/i;
 const wireEvidence = new Map<string, ToolCallWireEvidence>();
 
 const openRouterMalformedInputs = new AsyncLocalStorage<Map<string, string>>();
@@ -930,9 +932,16 @@ async function* transformEvents(
         const canRetry =
           (malformed || busy || hostOverflow || interrupted) &&
           retryBlockedBy === null;
-        if (interrupted) {
+        // An in-band upstream timeout ("Request timed out", HTTP 504) after
+        // the stream opened: the host behind the route stalled (prod
+        // 2026-12-06 w15dH4IzUTC69eCl, NanoGPT Kimi abliterated: 63 s gap,
+        // then "Request timed out" at 133 s). The busy retry still runs; the
+        // NEXT turn of the model fails over (orchestrator 2026-12-06).
+        const upstreamTimedOut =
+          busy && UPSTREAM_TIMEOUT_PATTERN.test(errorMessage);
+        if (interrupted || upstreamTimedOut) {
           opts.onUpstreamStall?.({
-            kind: "interrupted",
+            kind: interrupted ? "interrupted" : "upstream-timeout",
             providerRequestId: providerRequestId ?? null,
             attemptElapsedMs: Math.round(performance.now() - openedAt),
           });

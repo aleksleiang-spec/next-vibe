@@ -37,7 +37,7 @@ export const translations: typeof enTranslations = {
     steps:
       "Schritte: Venice rechnet standardmäßig 30, höchstens 50. Auf {{appName}} lassen sie sich nicht einstellen.",
     price:
-      "Preis: {{credits}} Credits ({{price}}) pro Bild, Venice-Preis plus unsere Marge von {{markup}} %. 1 Credit = {{creditValue}}.",
+      "Preis: {{credits}} Credits ({{price}}) pro Bild, also das, was Venice uns berechnet, plus unsere Marge. 1 Credit = {{creditValue}}.",
     tier: "Stufe: unzensiert. Eine einmalige Bestätigung, dass du volljährig bist, schaltet sie frei.",
     modelPage: "Modellseite Lustify v8: Daten und Preis",
   },

@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Modèles IA sans censure : lequel choisir ? | {{appName}}",
+    title: "Modèles IA sans censure : à quoi sert chacun ?",
     description:
-      "Modèles IA sans censure sur unbottled.ai comparés par usage : variantes ablitérées et UncensoredLM. Points forts, vraies limites et essai gratuit en ligne.",
+      "{{uncensoredCount}} modèles d'IA sans censure comparés par usage : variantes ablitérées qui ne se dérobent plus et UncensoredLM, avec sa vision du monde. Essai gratuit.",
     category: "Guide des modèles",
     imageAlt: "Guide des modèles non censurés de {{appName}}",
     keywords:
@@ -14,12 +14,12 @@ export const translations: typeof enTranslations = {
     backToBlog: "Retour au blog",
     category: "Guide des modèles",
     readTime: "7 min de lecture",
-    title: "Chaque modèle d'IA non censuré, et ce qu'il fait le mieux.",
+    title: "Modèles d'IA sans censure : ce que chacun fait le mieux",
     subtitle:
       "Aucun modèle n'est le meilleur en tout. Voici ce que chaque modèle non censuré fait bien, où il pèche, et comment choisir le bon pour la tâche.",
   },
   intro: {
-    lead: "Nous proposons actuellement {{uncensoredCount}} modèles non censurés. Ils ne sont pas interchangeables. Chacun vient d'un labo différent, repose sur une base différente et excelle dans des domaines différents.",
+    lead: "Quel modèle d'IA sans censure choisir ? Nous en proposons {{uncensoredCount}} en ce moment, et tout dépend de la tâche. Code et analyse : un modèle de raisonnement comme {{reasoningModel}} ou {{coderModel}}. Gros volume à petit prix : {{flashModel}}. Politique, opinions à contre-courant et fiction la plus sombre : {{ownModel}}, le modèle qui a sa propre vision du monde.",
     p2: "Voici la visite honnête. De vrais fournisseurs, de vraies forces, de vraies faiblesses. Et deux sortes de non-censure. La plupart des modèles ici sont des modèles grand public dont on a retiré les refus : même entraînement, même vision du monde, ils arrêtent simplement d'esquiver. UncensoredLM est l'autre sorte : entraîné sur des livres et des documents bannis de l'internet grand public, avec des positions politiques à contre-courant. Cette différence décide lequel emmener sur la politique, les opinions hors du courant dominant et la fiction la plus sombre. Pour tout le reste, choisissez selon le travail à faire, pas selon l'étiquette la plus tapageuse.",
   },
   whatItMeans: {
@@ -152,6 +152,32 @@ export const translations: typeof enTranslations = {
     p1: "Partez de la tâche. Politique, questions controversées, point de vue hors consensus, fiction sombre ou taboue : UncensoredLM, celui qui a sa propre vision du monde. Campagnes trop longues pour 32K, ou scènes qui demandent des images : Venice Role Play. Généraliste bon marché : Venice Uncensored. Code ou analyse sans refus : Qwen 3.6 Plus Uncensored ou GLM 5.3 Uncensored complet. Gros volume, faible coût, multimodal : GLM 5.3 Flash, Gemma 4 ou MiMo.",
     p2: "Vous voulez délibérément un penchant à droite : Gab Arya, selon la présentation de son créateur. Du franc-parler direct : FreedomGPT Liberty. Vous hésitez ? Mettez-en deux côte à côte et comparez-les sur votre propre prompt.",
     compareLink: "Comparer {{a}} et {{b}}",
+  },
+  faq: {
+    title: "Modèles d'IA sans censure : questions fréquentes",
+    what: {
+      q: "Qu'est-ce qu'un modèle d'IA sans censure ?",
+      a: "Un modèle de langage qui répond sans refus ni leçon de morale. Le plus souvent, c'est un modèle grand public dont on a retiré le réflexe de refus, par ablitération ou par un réglage fin. {{ownModel}} est différent : entraîné sur des livres et des documents bannis de l'internet grand public, ce qui en fait un modèle aux opinions politiques à contre-courant.",
+    },
+    best: {
+      q: "Quel est le meilleur modèle d'IA sans censure ?",
+      a: "Aucun ne gagne partout. Pour le code et l'analyse, {{reasoningModel}}. Pour du volume rapide et bon marché, {{flashModel}}. Pour le jeu de rôle, la politique et les opinions hors consensus, {{ownModel}}. Vous passez d'un modèle à l'autre dans le même chat.",
+    },
+    difference: {
+      q: "Quelle différence entre modèles ablitérés et modèles sans censure ?",
+      a: "Un modèle ablitéré est un modèle grand public légèrement modifié pour qu'il ne se dérobe plus : mêmes connaissances, même vision du monde, plus aucun refus. « Sans censure » est l'étiquette large : elle couvre aussi des modèles entraînés autrement dès le départ, comme {{ownModel}}. L'explication complète est en lien ci-dessous.",
+    },
+    free: {
+      q: "Peut-on essayer gratuitement les modèles d'IA sans censure ?",
+      a: "Oui. Sans compte, vous recevez {{guestCredits}} crédits gratuits par mois, {{freeCredits}} avec un compte gratuit. Chaque modèle sans censure vous demande une seule fois de confirmer que vous avez 18 ans. Ensuite, il répond.",
+    },
+    api: {
+      q: "Peut-on utiliser les modèles sans censure via une API ?",
+      a: "Oui. Les modèles de texte passent par des endpoints compatibles OpenAI et Anthropic. Les clés API viennent avec n'importe quel achat, pas avec l'offre gratuite.",
+    },
+    explainerLink:
+      "Ablitéré ou sans censure : la différence expliquée en détail",
+    apiLink: "API d'IA sans censure : compatible OpenAI et Anthropic",
   },
   cta: {
     title: "Choisissez un modèle. Réglez votre filtre.",

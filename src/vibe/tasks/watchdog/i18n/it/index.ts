@@ -149,7 +149,7 @@ export const translations: typeof enTranslations = {
         loading: "Caricamento di tappi...",
         empty: {
           title: "Nessun set di tappi",
-          hint: "I default si applicano: 100 crediti per task run, 1000 al giorno, 500 per goal.",
+          hint: "Valgono i limiti predefiniti: {{perTask}} crediti per esecuzione, {{perDay}} al giorno e {{perGoal}} per obiettivo.",
           cta: "Set primo tappo",
         },
         spentToday: "Crediti {{spent}} spesi oggi",

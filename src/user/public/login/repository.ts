@@ -363,13 +363,22 @@ export class LoginRepository {
       // Suspended (banned) or deactivated accounts never get a session.
       // Checked after the password so it reveals nothing to a guesser.
       if (userRow.isBanned || !userRow.isActive) {
-        logger.warn("Login refused: account suspended", {
-          userId: userRow.id,
+        const suspendedEvidence = {
+          browserPageRequest:
+            request?.headers.get("sec-fetch-site") === "same-origin",
+          requestedJson:
+            request?.headers.get("accept")?.includes("application/json") ??
+            false,
           isBanned: userRow.isBanned,
           isActive: userRow.isActive,
-        });
-        await this.recordAttemptDb(email, ipAddress, false, false);
-        return withHttpFailureSource(
+        };
+        const auditRecorded = await this.recordAttemptDb(
+          email,
+          ipAddress,
+          false,
+          false,
+        );
+        const response = withHttpFailureSource(
           logger,
           fail({
             message: t("errors.account_suspended"),
@@ -377,7 +386,32 @@ export class LoginRepository {
           }),
           "handler-result",
           "login-account-suspended",
+          suspendedEvidence,
         );
+        // Same-origin browser form login attempts for a suspended account are
+        // audited in login_attempts and shown localized errors.account_suspended.
+        // Keep non-browser/script callers and failed audit writes at warn.
+        if (
+          auditRecorded &&
+          platform === Platform.NEXT_API &&
+          suspendedEvidence.browserPageRequest &&
+          suspendedEvidence.requestedJson
+        ) {
+          logger.info(OperationalOutcome.LOGIN_ACCOUNT_SUSPENDED_REFUSED, {
+            isBanned: userRow.isBanned,
+            isActive: userRow.isActive,
+          });
+          markHttpRefusalReported(response);
+          return response;
+        }
+        logger.warn("Login refused: account suspended", {
+          userId: userRow.id,
+          isBanned: userRow.isBanned,
+          isActive: userRow.isActive,
+          platform,
+          refusalDetail: { ...suspendedEvidence, auditRecorded },
+        });
+        return response;
       }
 
       if (!userRow.emailVerified) {

@@ -124,7 +124,7 @@ export const translations: typeof enTranslations = {
       "Versiones abliteradas y ajustadas: modelos convencionales o abiertos, ligeramente modificados para que dejen de esquivar preguntas. Mismo entrenamiento, misma visión del mundo. Solo responden.",
     own: "{{ownModel}}: entrenado con libros y documentos prohibidos en el internet convencional. El resultado es un modelo con opiniones políticas contrarias.",
     explainerLink:
-      "Qué es la abliteración y en qué se diferencia de otros métodos",
+      "Modelos abliterados explicados: abliteración frente a ajustes sin censura",
     tourLink: "Cada modelo sin censura, uno por uno",
   },
   local: {
@@ -176,7 +176,7 @@ export const translations: typeof enTranslations = {
       a: "Sí. Todos los modelos de texto de aquí funcionan a través de endpoints compatibles con OpenAI y Anthropic. Las claves API se desbloquean con cualquier compra.",
     },
     writerLink: "La mejor IA sin censura para escritores de ficción",
-    directoryLink: "Todos los modelos abliterados, alojados",
+    directoryLink: "Chat de IA abliterada gratis y online",
     platformsLink: "Plataformas de IA sin censura comparadas",
   },
   cta: {

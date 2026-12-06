@@ -214,6 +214,23 @@ describe("model page titles and descriptions", () => {
     }
   });
 
+  test("retired descriptions never repeat the lab in front of its own name", () => {
+    for (const locale of LOCALES) {
+      for (const facts of listModelFacts(ALL)) {
+        if (!facts.isLegacy) {
+          continue;
+        }
+        const { description } = chatModelMeta(facts, locale);
+        const labWord = facts.labName.split(/[\s.]/)[0] ?? "";
+        expect(
+          labWord.length > 0 &&
+            description.toLowerCase().includes(`${labWord} ${labWord}`.toLowerCase()),
+          description,
+        ).toBe(false);
+      }
+    }
+  });
+
   test("retired titles lead with the lab when the name omits it", () => {
     // "openai gpt-5" is how people search a retired OpenAI model.
     const gpt5 = factsOf(ChatModelId.GPT_5);

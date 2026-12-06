@@ -4,7 +4,7 @@
  * - the default run deletes only tombstoned namespaces (deleted threads),
  * - an opt-in run also deletes untracked namespaces,
  * - stored threads, incognito (lead-owned), unowned, referenced and recent
- *   namespaces always survive.
+ *   namespaces (Studio results, cloned voice clips) always survive.
  */
 import { randomUUID } from "node:crypto";
 
@@ -28,6 +28,7 @@ const deletedThread = randomUUID();
 const untracked = randomUUID();
 const incognito = randomUUID();
 const studio = randomUUID();
+const voiceClip = randomUUID();
 const recent = randomUUID();
 const screenshots = randomUUID();
 
@@ -49,6 +50,7 @@ const keepers = [
   makeFile(storedThread, { uploadedBy: user }),
   makeFile(incognito, { leadId: randomUUID() }),
   makeFile(studio, { uploadedBy: user }),
+  makeFile(voiceClip, { uploadedBy: user }),
   makeFile(recent, { uploadedBy: user, uploadedAt: new Date() }),
   makeFile(screenshots, {}),
   makeFile("url-fetch-cache", {}),
@@ -86,9 +88,11 @@ beforeAll(async () => {
     );
     CREATE TABLE studio_generations (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), url text);
     CREATE TABLE v1_media_jobs (id text PRIMARY KEY, result_url text);
+    CREATE TABLE custom_voices (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), sample_url text NOT NULL);
     INSERT INTO chat_threads (id) VALUES ('${storedThread}');
     INSERT INTO deleted_thread_namespaces (thread_id) VALUES ('${deletedThread}');
     INSERT INTO studio_generations (url) VALUES ('/api/en-GLOBAL/vibe/agent/chat/threads/files/${studio}/a.png');
+    INSERT INTO custom_voices (sample_url) VALUES ('/api/en-GLOBAL/vibe/agent/chat/threads/files/${voiceClip}/voice.mp3');
   `);
 });
 
@@ -107,7 +111,7 @@ test("a dry run counts orphans and deletes nothing", async () => {
   expect(result.data.untrackedOrphans).toBe(2);
   expect(result.data.filesMatched).toBe(4);
   expect(result.data.filesDeleted).toBe(0);
-  expect(stored.size).toBe(10);
+  expect(stored.size).toBe(11);
 });
 
 test("the default run empties only deleted threads' namespaces", async () => {

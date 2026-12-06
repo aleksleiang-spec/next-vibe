@@ -2713,6 +2713,34 @@ export const translations: typeof enTranslations = {
           "Gemini Zephyr menawarkan suara wanita bernada cerah dalam 100+ bahasa, dengan instruksi cara membacakan teks.",
         geminiPuck:
           "Gemini Puck menawarkan suara pria bernada ceria dalam 100+ bahasa, dengan instruksi cara membacakan teks.",
+        elevenlabsV4Voice:
+          "Suara ElevenLabs v4. Kualitas studio dengan napas alami dan emosi nyata dalam lebih dari 70 bahasa.",
+        elevenlabsV4TurboVoice:
+          "Suara ElevenLabs v4 Turbo. Sealami v4, merespons lebih cepat, dan harganya separuh.",
+        elevenlabsV3Voice:
+          "Suara ElevenLabs v3 untuk membacakan cerita. Tag audio seperti [whispers], [sighs], atau [laughs] mengatur emosi dalam lebih dari 70 bahasa.",
+        minimaxSpeechVoice:
+          "Suara karakter MiniMax Speech 2.8 HD. Pembawaan ekspresif untuk narasi, buku audio, dan roleplay.",
+        maiVoice:
+          "Suara penutur asli Microsoft MAI-Voice 2.1. Kualitas studio, stabil di teks panjang, membaca dalam bahasanya sendiri.",
+        geminiVoice:
+          "Suara Gemini. Membaca lebih dari 100 bahasa dan mengikuti petunjuk cara membaca.",
+        openaiMiniVoice:
+          "Suara OpenAI GPT-4o mini TTS. Nada alami, banyak bahasa, harga per karakter rendah.",
+        kokoroVoice:
+          "Suara Kokoro. Model terbuka 82M dengan harga per karakter terendah. Tanpa sensor.",
+        xaiVoice:
+          "Suara xAI. Ucapan ekspresif dalam lebih dari 20 bahasa, emosi diatur lewat tag di dalam teks.",
+        orpheusVoice:
+          "Suara Orpheus. Model terbuka 3B dengan tempo bahasa Inggris yang alami serta efek seperti tawa dan desahan.",
+        qwen3Voice:
+          "Suara Qwen3 TTS. Model terbuka yang membaca 10 bahasa, termasuk bahasa Inggris dan Jerman.",
+        deepgramAuraVoice:
+          "Suara Deepgram Aura-2. Jernih dan cepat merespons, dibuat untuk percakapan real-time. Membaca dalam bahasanya sendiri.",
+        inworldMaxVoice:
+          "Suara Inworld TTS 1.5 Max. Model terbaik Inworld: alami dan ekspresif, dalam bahasa suara itu sendiri.",
+        voxtralVoice:
+          "Suara Mistral Voxtral dengan satu suasana hati tetap, tertulis di namanya. Netral untuk teks panjang, sisanya untuk adegan dan dialog.",
       },
     },
   },

@@ -135,6 +135,7 @@ export const translations: typeof enTranslations = {
       a: "Na obsah četu sa vzťahujú tie isté zákony ako mimo neho a platia aj naše podmienky. Tento text nie je právne poradenstvo. Pri citlivých údajoch si prečítaj zásady súkromia poskytovateľa alebo pracuj lokálne.",
     },
     noSignUpLink: "Ako funguje bezplatný čet s AI bez registrácie",
+    modelsGuideLink: "Modely AI bez cenzúry: na čo sa hodí ktorý",
     kindsLink: "Abliterácia, doladenie a vlastný svetonázor: tri druhy modelov",
   },
   cta: {

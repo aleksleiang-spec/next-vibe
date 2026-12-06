@@ -36,6 +36,13 @@ export const translations: typeof enTranslations = {
       description:
         "Modelo de voz. Utilice la herramienta de modelos (modelType =audio) para navegar por las voces disponibles y sus ids.",
     },
+    customVoice: {
+      label: "Tu voz",
+      description:
+        "ID de una de tus voces clonadas (herramienta voices). Si lo indicas, sustituye a voiceId y el texto suena con esa voz.",
+      group: "Tus voces",
+      cloned: "Voz clonada",
+    },
     download: "Descargar",
     response: {
       title: "Resultado de audio",
@@ -43,6 +50,7 @@ export const translations: typeof enTranslations = {
       success: "Operación completada",
       audioUrl: "Audio URL",
       creditCost: "Créditos utilizados",
+      clonedVoiceId: "Voz clonada usada",
     },
     submitButton: {
       label: "Habla.",
@@ -186,6 +194,34 @@ export const translations: typeof enTranslations = {
         "Gemini Zephyr - Voz femenina brillante, 100+ idiomas, instrucciones de entrega.",
       geminiPuck:
         "Gemini Puck - Voz masculina alta, 100+ idiomas, instrucciones de entrega.",
+      elevenlabsV4Voice:
+        "Voz de ElevenLabs v4. Calidad de estudio con respiración natural y emoción en más de 70 idiomas.",
+      elevenlabsV4TurboVoice:
+        "Voz de ElevenLabs v4 Turbo. Suena tan natural como v4, responde más rápido y cuesta la mitad.",
+      elevenlabsV3Voice:
+        "Voz de ElevenLabs v3 para contar historias. Etiquetas de audio como [whispers], [sighs] o [laughs] marcan la emoción en más de 70 idiomas.",
+      minimaxSpeechVoice:
+        "Voz de personaje de MiniMax Speech 2.8 HD. Interpretación expresiva para narración, audiolibros y rol.",
+      maiVoice:
+        "Voz nativa de Microsoft MAI-Voice 2.1. Calidad de estudio, estable en textos largos, lee en su propio idioma.",
+      geminiVoice:
+        "Voz de Gemini. Lee en más de 100 idiomas y sigue indicaciones de interpretación.",
+      openaiMiniVoice:
+        "Voz de OpenAI GPT-4o mini TTS. Tono natural, multilingüe y barata por carácter.",
+      kokoroVoice:
+        "Voz de Kokoro. Modelo abierto de 82M con el precio por carácter más bajo. Sin censura.",
+      xaiVoice:
+        "Voz de xAI. Habla expresiva en más de 20 idiomas, con las emociones marcadas en el propio texto.",
+      orpheusVoice:
+        "Voz de Orpheus. Modelo abierto de 3B con ritmo natural en inglés y efectos como risas y suspiros.",
+      qwen3Voice:
+        "Voz de Qwen3 TTS. Modelo abierto que lee 10 idiomas, incluido el español.",
+      deepgramAuraVoice:
+        "Voz Deepgram Aura-2. Habla clara y respuesta rápida, pensada para el tiempo real. Lee en su propio idioma.",
+      inworldMaxVoice:
+        "Voz Inworld TTS 1.5 Max. El mejor modelo de Inworld: entonación natural y expresiva en el idioma propio de la voz.",
+      voxtralVoice:
+        "Voz Mistral Voxtral con un estado de ánimo fijo, indicado en el nombre. La neutra para textos largos, las demás para escenas y diálogos.",
     },
     names: modelTranslations.names,
   },

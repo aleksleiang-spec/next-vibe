@@ -214,32 +214,6 @@ export const translations: typeof enTranslations = {
       noSearchResults: 'Nessun modello trovato per " {{query}} "',
       searchExtrasGroup: "Filtri di corrente esterna",
     },
-    tiers: {
-      intelligence: {
-        quick: "Rapido",
-        smart: "Intelligente",
-        brilliant: "Brillante",
-        quickDesc: "Rapido ed efficiente",
-        smartDesc: "Qualità equilibrata",
-        brilliantDesc: "Ragionamento approfondito",
-      },
-      price: {
-        cheap: "Economico",
-        standard: "Standard",
-        premium: "Premium",
-        cheapDesc: "0-3 crediti per messaggio",
-        standardDesc: "3-9 crediti per messaggio",
-        premiumDesc: "9 o più crediti per messaggio",
-      },
-      content: {
-        mainstream: "Convenzionale",
-        open: "Aperto",
-        uncensored: "Senza censura",
-        mainstreamDesc: "Filtri standard",
-        openDesc: "Meno restrizioni",
-        uncensoredDesc: "Nessuna restrizione",
-      },
-    },
     sort: {
       intelligence: "Intelligenza",
       price: "Prezzo",

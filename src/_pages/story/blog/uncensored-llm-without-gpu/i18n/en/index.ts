@@ -149,6 +149,7 @@ export const translations = {
       a: "They stop refusing, but they keep their base model's training and worldview. {{ownModel}} is different: it is trained on books and documents banned from the mainstream internet, resulting in a model with contrary political opinions.",
     },
     chatLink: "Uncensored AI models in your browser, with price per message",
+    modelsGuideLink: "Uncensored AI models: what each one is good at",
     platformsLink: "Uncensored AI platforms compared, local runners included",
   },
   cta: {

@@ -457,6 +457,7 @@ export async function consumeSignupChallenge(
   leadId: string,
   t: SignupT,
   logger: EndpointLogger,
+  options?: { signupForm?: boolean },
 ): Promise<
   ResponseType<{
     pending: PendingSignup;
@@ -547,11 +548,20 @@ export async function consumeSignupChallenge(
       markHttpRefusalReported(confirmed);
       return confirmed;
     }
-    logger.warn("Signup confirmation challenge rejected", {
-      reason,
-      ...challengeEvidence,
-    });
     const guessesLeft = row ? MAX_GUESSES - (row.attempts + 1) : 0;
+    const isHandledCodeMismatch =
+      options?.signupForm === true &&
+      Boolean(proof.code) &&
+      !proof.token &&
+      reason === SignupChallengeRejectReason.MISMATCH &&
+      guessesLeft > 0 &&
+      row?.deliveryFailed !== true;
+    if (!isHandledCodeMismatch) {
+      logger.warn("Signup confirmation challenge rejected", {
+        reason,
+        ...challengeEvidence,
+      });
+    }
     return withHttpFailureSource(
       logger,
       fail({

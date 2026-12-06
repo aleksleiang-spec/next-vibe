@@ -44,7 +44,7 @@ export const translations: typeof enTranslations = {
       invalidFilePath:
         "Gunakan jalur berkas yang pendek dengan nama folder. Hindari titik berulang dan karakter kontrol.",
       pathWildcards:
-        "Ganti setiap karakter % atau _ pada jalur berkas dengan tanda hubung.",
+        "Ganti setiap karakter % pada jalur berkas dengan tanda hubung.",
       pathNeedsFileName:
         "Tambahkan nama berkas di akhir jalur folder, misalnya notes.md.",
       validation: {

@@ -136,6 +136,7 @@ export const translations: typeof enTranslations = {
       a: "Model yang lebih jarang menolak tidak mengubah hukum. Yang ilegal di dunia nyata tetap ilegal di chat, dan ketentuan layanan kami juga berlaku. Ini bukan nasihat hukum. Jika Anda menangani data sensitif, baca kebijakan privasi penyedia atau bekerja secara lokal.",
     },
     noSignUpLink: "Chat AI gratis tanpa daftar: cara kerjanya",
+    modelsGuideLink: "Model AI tanpa sensor: keunggulan masing-masing",
     kindsLink: "Abliterated, fine-tune atau pandangan sendiri: tiga jenisnya",
   },
   cta: {

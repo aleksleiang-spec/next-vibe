@@ -87,6 +87,8 @@ import {
   type VoiceModelSelection,
   voiceModelSelectionSchema,
 } from "../../../text-to-speech/models";
+import { keepClonedVoice } from "../../../text-to-speech/voices/selection";
+import { ClonedVoiceSelectionPicker } from "../../../text-to-speech/voices/widget";
 import { DEFAULT_VIDEO_GEN_MODEL_SELECTION } from "../../../video-generation/constants";
 import {
   getBestVideoGenModel,
@@ -457,14 +459,18 @@ export function FavoriteCreateContainer({
                 .safeParse(sel);
               form.setValue(
                 "voiceModelSelection",
-                parsed.success ? parsed.data : null,
+                parsed.success
+                  ? keepClonedVoice(parsed.data, voiceModelSelection)
+                  : null,
               );
             }}
             onSelect={(confirmed) => {
               const parsed = voiceModelSelectionSchema
                 .nullable()
                 .safeParse(confirmed);
-              const value = parsed.success ? parsed.data : null;
+              const value = parsed.success
+                ? keepClonedVoice(parsed.data, voiceModelSelection)
+                : null;
               form.setValue("voiceModelSelection", value);
               setActiveSelector(null);
             }}
@@ -887,6 +893,12 @@ export function FavoriteCreateContainer({
                       onClick={() => setActiveSelector("voice")}
                       locale={locale}
                       user={user}
+                    />
+                    <ClonedVoiceSelectionPicker
+                      selection={voiceModelSelection}
+                      onChange={(selection) =>
+                        form?.setValue("voiceModelSelection", selection)
+                      }
                     />
                   </Div>
                   <Div className="flex flex-col gap-1">

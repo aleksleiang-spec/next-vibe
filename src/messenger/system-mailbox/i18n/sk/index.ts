@@ -79,7 +79,7 @@ export const translations: typeof enTranslations = {
     fields: {
       limit: {
         label: "Limit",
-        description: "Počet správ na načítanie (1 až 50)",
+        description: "Počet správ na načítanie (1 až 200)",
         placeholder: "20",
       },
       unreadOnly: {

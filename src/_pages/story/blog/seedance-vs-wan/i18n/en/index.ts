@@ -161,6 +161,8 @@ export const translations = {
       a: "Our model pages mark commercial use for all three as unclear, because the terms are unconfirmed or limited by the host. Read the provider terms before you sell work made with them.",
     },
     wanLink: "Wan 3.0 guide: storyboard to video",
+    imageLink:
+      "Uncensored AI image generator: every model and its price per image",
     allLink: "Every video model compared, with prices",
     faqLink: "Uncensored AI FAQ: straight answers",
   },

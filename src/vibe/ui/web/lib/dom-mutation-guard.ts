@@ -76,20 +76,55 @@ function isTextReplacementNode(node: Node | undefined): node is Node {
   );
 }
 
+const MAX_TEXT_REPLACEMENT_HOPS = 8;
+
+interface TextReplacementObserver {
+  findReplacement: (parent: Node, text: Node) => Node | null;
+  observeShadowRoot: (root: ShadowRoot) => void;
+}
+
 /**
  * Translators can substitute a `<font>` wrapper (Chrome/Google Translate) or a
  * new `#text` node (Safari built-in translation) for a text node React still
- * owns. Keep the exact replacement and its original parent. A node elsewhere
+ * owns. Keep the exact replacement and its original parent, including inside
+ * open shadow roots (e.g. Next.js `<next-route-announcer>` hosting
+ * `div#__next-route-announcer__`, prod `RjaFmP1lp2iRyfQV`). A node elsewhere
  * under the same parent does not establish a match.
  */
-function observeTextReplacements(): (parent: Node, text: Node) => Node | null {
+function observeTextReplacements(): TextReplacementObserver {
   const replacements = new WeakMap<Node, { parent: Node; replacement: Node }>();
   const pendingInsertions = new WeakMap<Node, MutationRecord>();
   const pendingRemovals = new WeakMap<Node, MutationRecord>();
+  const observedRoots = new WeakSet<Node>();
+
+  function observeSubtreeShadowRoots(root: ParentNode): void {
+    if (root instanceof Element && root.shadowRoot) {
+      observeShadowRoot(root.shadowRoot);
+    }
+    for (const element of root.querySelectorAll("*")) {
+      if (element.shadowRoot) {
+        observeShadowRoot(element.shadowRoot);
+      }
+    }
+  }
+
+  function observeShadowRoot(root: ShadowRoot): void {
+    if (observedRoots.has(root)) {
+      return;
+    }
+    observedRoots.add(root);
+    observer.observe(root, { childList: true, subtree: true });
+    observeSubtreeShadowRoots(root);
+  }
 
   function recordReplacements(records: MutationRecord[]): void {
     for (const mutation of records) {
       const { target } = mutation;
+      for (const added of mutation.addedNodes) {
+        if (added instanceof Element) {
+          observeSubtreeShadowRoots(added);
+        }
+      }
       const insertion = pendingInsertions.get(target);
       const removal = pendingRemovals.get(target);
       pendingInsertions.delete(target);
@@ -153,17 +188,33 @@ function observeTextReplacements(): (parent: Node, text: Node) => Node | null {
   }
 
   const observer = new MutationObserver(recordReplacements);
+  observedRoots.add(document);
   observer.observe(document, { childList: true, subtree: true });
+  observeSubtreeShadowRoots(document);
 
-  return (parent, text) => {
-    if (text.nodeType !== Node.TEXT_NODE || text.parentNode !== null) {
+  return {
+    observeShadowRoot,
+    findReplacement: (parent, text) => {
+      if (text.nodeType !== Node.TEXT_NODE || text.parentNode !== null) {
+        return null;
+      }
+      recordReplacements(observer.takeRecords());
+      let current: Node = text;
+      for (let hop = 0; hop < MAX_TEXT_REPLACEMENT_HOPS; hop += 1) {
+        const entry = replacements.get(current);
+        if (!entry || entry.parent !== parent) {
+          return null;
+        }
+        if (entry.replacement.parentNode === parent) {
+          return entry.replacement;
+        }
+        if (entry.replacement === current) {
+          return null;
+        }
+        current = entry.replacement;
+      }
       return null;
-    }
-    recordReplacements(observer.takeRecords());
-    const entry = replacements.get(text);
-    return entry?.parent === parent && entry.replacement.parentNode === parent
-      ? entry.replacement
-      : null;
+    },
   };
 }
 
@@ -636,15 +687,35 @@ export function installDomMutationGuard(): void {
 
   const originalInsertBefore = Node.prototype.insertBefore;
   const originalRemoveChild = Node.prototype.removeChild;
-  const textReplacement =
+  const textObserver =
     typeof MutationObserver === "undefined" ? null : observeTextReplacements();
+
+  if (
+    textObserver &&
+    typeof Element !== "undefined" &&
+    typeof Element.prototype.attachShadow === "function"
+  ) {
+    const originalAttachShadow = Element.prototype.attachShadow;
+    Element.prototype.attachShadow = function attachShadow(
+      this: Element,
+      init: ShadowRootInit,
+    ): ShadowRoot {
+      const shadow = originalAttachShadow.call(this, init);
+      if (init.mode === "open") {
+        textObserver.observeShadowRoot(shadow);
+      }
+      return shadow;
+    };
+  }
 
   Node.prototype.insertBefore = function insertBefore<T extends Node>(
     this: Node,
     node: T,
     child: Node | null,
   ): T {
-    const replacement = child ? textReplacement?.(this, child) : null;
+    const replacement = child
+      ? textObserver?.findReplacement(this, child)
+      : null;
     const possibleReplacement =
       !replacement &&
       child?.nodeType === Node.TEXT_NODE &&
@@ -675,7 +746,7 @@ export function installDomMutationGuard(): void {
     const plan = planRemoveChild<Node>(
       this,
       child,
-      textReplacement?.(this, child),
+      textObserver?.findReplacement(this, child),
     );
     const report = plan.resolution
       ? beforeRepair("removeChild", plan.resolution, this, child)

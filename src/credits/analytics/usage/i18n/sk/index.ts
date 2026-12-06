@@ -140,7 +140,7 @@ export const translations: typeof enTranslations = {
       markup: "Hrubý zisk zo spotreby so známymi nákladmi",
       markupPct: "Marža",
       markupPctHint:
-        "Zostatok po odpočítaní nákladov u poskytovateľov. Vychádza z cenníkovej hodnoty $0.01 za kredit, bez ohľadu na prijaté platby.",
+        "Zostatok po odpočítaní nákladov u poskytovateľov. Vychádza z cenníkovej hodnoty {{creditValue}} za kredit, bez ohľadu na prijaté platby.",
       kindNote2:
         "Kredity z balíkov zahŕňajú nákupy, predplatné aj kredity pridelené správcom. Tento prehľad spotreby tieto zdroje nerozlišuje.",
       modelNotRecorded: "model nebol zaznamenaný",
@@ -166,7 +166,7 @@ export const translations: typeof enTranslations = {
     },
     hint: {
       spendUsd:
-        "Cenníková hodnota pri $0.01 za kredit. Vyjadruje hodnotu spotreby bez ohľadu na prijaté platby.",
+        "Cenníková hodnota pri {{creditValue}} za kredit. Vyjadruje hodnotu spotreby bez ohľadu na prijaté platby.",
       guestShare: "Spotreba návštevníkov bez účtu",
       freeShare: "Čerpané z bezplatného mesačného prídelu",
       upstreamCostUsd: "Údaje o nákladoch pokrývajú {{coverage}} spotreby",

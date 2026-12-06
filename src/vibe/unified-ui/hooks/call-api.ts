@@ -77,6 +77,7 @@ import { containsFile, objectToFormData } from "./api-utils-shared";
 import {
   callApiReportsFailure,
   isContentBlockedWebVitalsResponse,
+  isHiddenTelemetryUnloadedWithoutReturn,
   isIdempotentReadUnloadedDuringTeardown,
   isThirdPartyHtmlPortalResponse,
 } from "./call-api-report-policy";
@@ -429,6 +430,10 @@ interface CallDiagnostics {
   };
   /** An online idempotent read aborted strictly during page unload teardown. */
   unloadedReadTeardown?: boolean;
+  /** Hidden keepalive telemetry whose tab unloaded without returning visible. */
+  unloadedHiddenTelemetry?: boolean;
+  /** The caller explicitly aborted this request via its AbortSignal. */
+  callerAborted?: boolean;
 }
 
 let devFullReloadAt = 0;
@@ -450,8 +455,6 @@ function currentVisibility(): string | null {
   }
 }
 
-/** Existing visibility wait for small, best-effort writes. */
-const HIDDEN_FAILURE_WAIT_MS = 10 * 60 * 1000;
 const ADMISSION_RETRY_DELAYS_MS = [1_000, 2_000];
 /**
  * Max gap between an HTTP read failure and a WebSocket transport failure to
@@ -519,34 +522,6 @@ function waitForReadRetryBackoff(
     const timer = setTimeout(() => {
       finish(browserCanRetryRead() ? "retry" : "unavailable");
     }, delayMs);
-  });
-}
-
-/**
- * Resolves true once the page is visible (at once if it is), false after
- * `timeoutMs` or when there is no document to watch.
- */
-function waitUntilVisible(timeoutMs: number): Promise<boolean> {
-  const doc = globalThis.document;
-  if (currentVisibility() === "visible") {
-    return Promise.resolve(true);
-  }
-  if (!doc) {
-    return Promise.resolve(false);
-  }
-  return new Promise<boolean>((resolve) => {
-    const done = (visible: boolean): void => {
-      clearTimeout(timer);
-      doc.removeEventListener("visibilitychange", onChange);
-      resolve(visible);
-    };
-    const onChange = (): void => {
-      if (currentVisibility() === "visible") {
-        done(true);
-      }
-    };
-    const timer = setTimeout(() => done(false), timeoutMs);
-    doc.addEventListener("visibilitychange", onChange);
   });
 }
 
@@ -766,6 +741,15 @@ export function describePreRequestFailure(
     : "single-no-request-start";
 }
 
+/** True when ResourceTiming proves the browser never started sending HTTP bytes. */
+function isNoRequestStartTiming(diag: CallDiagnostics): boolean {
+  const timing = resourceTiming(diag.fetchUrl, diag.fetchStartedAtMonotonic);
+  return (
+    timing.responseStatus === 0 &&
+    timing.resourceTimingPhase === "no-request-start"
+  );
+}
+
 /** Context for a fetch that threw (no HTTP response at all). */
 function networkFailureContext(
   diag: CallDiagnostics,
@@ -909,6 +893,13 @@ function reportApiFailure(
 ): void {
   const endpointPath = endpoint.path.join("/");
   if (diag.alreadyLogged || endpointPath === CLIENT_LOG_ENDPOINT_PATH) {
+    return;
+  }
+  if (diag.callerAborted) {
+    logger.debug("callApi: request aborted by caller", {
+      endpoint: `${endpointPath}/${endpoint.method}`,
+      requestId: diag.requestId,
+    });
     return;
   }
   // Wire responses aren't re-validated: a non-2xx body can be
@@ -1062,6 +1053,13 @@ function reportApiFailure(
     logger.info(OperationalOutcome.HTTP_READ_ABORTED_ON_PAGEHIDE, context);
     return;
   }
+  if (diag.unloadedHiddenTelemetry) {
+    logger.info(
+      OperationalOutcome.HTTP_TELEMETRY_DROPPED_ON_HIDDEN_UNLOAD,
+      context,
+    );
+    return;
+  }
   if (
     isContentBlockedWebVitalsResponse({
       endpointPath,
@@ -1097,9 +1095,10 @@ function reportApiFailure(
       diag.thrown ?? context,
       ...(diag.thrown ? [context] : []),
     );
-    if (networkLoss) {
-      onTransportFailureReported?.(diag.requestId);
-    }
+    // Notify callers whenever callApi logged the canonical client error row
+    // for this requestId (both network-loss transport failures and 5xx
+    // server/edge rejections, prod FSXtwp72UB1zSOoB + 6uShU0rNTwGyIIMF).
+    onTransportFailureReported?.(diag.requestId);
     return;
   }
   logger.warn(
@@ -1120,9 +1119,11 @@ export async function callApi<TEndpoint extends CreateApiEndpointAny>(
   {
     retryReadOnlyTransport = false,
     onTransportFailureReported,
+    signal,
   }: {
     retryReadOnlyTransport?: boolean;
     onTransportFailureReported?: (requestId: string) => void;
+    signal?: AbortSignal;
   } = {},
 ): Promise<ResponseType<TEndpoint["types"]["ResponseOutput"]>> {
   const reportFailure = (
@@ -1206,6 +1207,7 @@ export async function callApi<TEndpoint extends CreateApiEndpointAny>(
       requestData,
       pathParams,
       diag,
+      signal,
     );
     if (result.success) {
       reportPrevious(true);
@@ -1220,6 +1222,11 @@ export async function callApi<TEndpoint extends CreateApiEndpointAny>(
     }
     const failedAt = Date.now();
     const durationMs = failedAt - diag.startedAt;
+    if (diag.callerAborted) {
+      reportPrevious(false);
+      reportFailure(result, diag, durationMs);
+      return result;
+    }
     const onlineAtFailure = browserOnline();
     // Report hidden reads together with the outcome of the visible refetch.
     // A suspended tab may not run its timers until hours after the failure.
@@ -1231,6 +1238,13 @@ export async function callApi<TEndpoint extends CreateApiEndpointAny>(
     // people switch to their mail app right after it starts, and the hidden
     // page lost it 309 ms in (2026-11-30); its visible retry only ran while
     // the page stayed visible.
+    const endpointPath = endpoint.path.join("/");
+    const isWebVitalsPost =
+      endpoint.method === Methods.POST &&
+      endpointPath === "analytics/web-vitals";
+    const isTrackingPost =
+      endpoint.method === Methods.POST && endpointPath === "leads/tracking";
+    const isTelemetryBeacon = isWebVitalsPost || isTrackingPost;
     const isIdempotentRead =
       endpoint.method === Methods.GET || retryReadOnlyTransport;
     const interruptedResponse =
@@ -1242,78 +1256,80 @@ export async function callApi<TEndpoint extends CreateApiEndpointAny>(
       lastPagehide !== null &&
       !lastPagehide.persisted &&
       lastPagehide.at >= diag.startedAt;
+    const retryableKeepaliveLoss =
+      retryOf === undefined &&
+      diag.keepalive === true &&
+      diag.phase === "fetch" &&
+      interruptedResponse;
     const hiddenReadLoss =
       !hiddenRecoveryUsed &&
-      ((isIdempotentRead && interruptedResponse) ||
-        (retryOf === undefined &&
-          diag.keepalive === true &&
-          diag.phase === "fetch" &&
-          interruptedResponse)) &&
-      (diag.visibilityAtStart === "hidden" || currentVisibility() === "hidden");
+      ((isIdempotentRead &&
+        interruptedResponse &&
+        (diag.visibilityAtStart === "hidden" ||
+          currentVisibility() === "hidden")) ||
+        (retryableKeepaliveLoss &&
+          (diag.visibilityAtStart === "hidden" ||
+            currentVisibility() === "hidden" ||
+            !onlineAtFailure)));
     if (hiddenReadLoss) {
       hiddenRecoveryUsed = true;
       diag.deferredFailureContext = {
         ...requestProgress(diag),
         ...networkFailureContext(diag, durationMs),
       };
-      if (isIdempotentRead) {
-        const waitResult = await waitForReadRetry(diag.startedAt);
-        const waitedForVisibleMs = Date.now() - failedAt;
-        if (waitResult.outcome === "retry") {
-          removePageHide?.();
-          removePageHide = undefined;
-          pendingRetry = previous ?? {
-            result,
-            diag,
-            durationMs,
-            waitedForVisibleMs,
-          };
-          retryOf = previous ? previous.diag.requestId : requestId;
-          retryCount += 1;
-          continue;
-        }
-        diag.hiddenRecovery = {
-          recovered: null,
-          recoveryRequestId: null,
+      // Wait for the document to become visible and online again (or unload on
+      // non-persisted pagehide) without an arbitrary 10-minute timer: background
+      // tabs regularly stay hidden longer before the user returns (prod
+      // eXKyDMbZgcowkIs_: waitedForVisibleMs 600,791 while still hidden).
+      const waitResult = await waitForReadRetry(diag.startedAt);
+      const waitedForVisibleMs = Date.now() - failedAt;
+      if (waitResult.outcome === "retry") {
+        removePageHide?.();
+        removePageHide = undefined;
+        pendingRetry = previous ?? {
+          result,
+          diag,
+          durationMs,
           waitedForVisibleMs,
         };
-        if (
-          isIdempotentReadUnloadedDuringTeardown({
-            isIdempotentRead: true,
-            isBrowserNetworkLoss: interruptedResponse,
-            onlineAtFailure,
-            pageUnloaded: waitResult.outcome === "page-unloaded",
-            sawVisibleBeforeUnload: waitResult.sawVisibleBeforeUnload,
-            waitedForVisibleMs,
-          })
-        ) {
-          diag.unloadedReadTeardown = true;
-          reportPrevious(null);
-          reportFailure(result, diag, durationMs);
-          return result;
-        }
-      } else {
-        const retryReady =
-          (await waitUntilVisible(HIDDEN_FAILURE_WAIT_MS)) && browserOnline();
-        const waitedForVisibleMs = Date.now() - failedAt;
-        if (retryReady) {
-          removePageHide?.();
-          removePageHide = undefined;
-          pendingRetry = {
-            result,
-            diag,
-            durationMs,
-            waitedForVisibleMs,
-          };
-          retryOf = requestId;
-          retryCount += 1;
-          continue;
-        }
-        diag.hiddenRecovery = {
-          recovered: null,
-          recoveryRequestId: null,
+        retryOf = previous ? previous.diag.requestId : requestId;
+        retryCount += 1;
+        continue;
+      }
+      diag.hiddenRecovery = {
+        recovered: null,
+        recoveryRequestId: null,
+        waitedForVisibleMs,
+      };
+      if (
+        isIdempotentRead &&
+        isIdempotentReadUnloadedDuringTeardown({
+          isIdempotentRead: true,
+          isBrowserNetworkLoss: interruptedResponse,
+          onlineAtFailure,
+          pageUnloaded: waitResult.outcome === "page-unloaded",
+          sawVisibleBeforeUnload: waitResult.sawVisibleBeforeUnload,
           waitedForVisibleMs,
-        };
+        })
+      ) {
+        diag.unloadedReadTeardown = true;
+        reportPrevious(null);
+        reportFailure(result, diag, durationMs);
+        return result;
+      }
+      if (
+        isHiddenTelemetryUnloadedWithoutReturn({
+          isTelemetryBeacon,
+          isKeepaliveFetchLoss: retryableKeepaliveLoss,
+          onlineAtFailure,
+          pageUnloaded: waitResult.outcome === "page-unloaded",
+          sawVisibleBeforeUnload: waitResult.sawVisibleBeforeUnload,
+        })
+      ) {
+        diag.unloadedHiddenTelemetry = true;
+        reportPrevious(null);
+        reportFailure(result, diag, durationMs);
+        return result;
       }
     }
     if (
@@ -1332,8 +1348,28 @@ export async function callApi<TEndpoint extends CreateApiEndpointAny>(
       reportFailure(result, diag, durationMs);
       return result;
     }
+    if (
+      unloadedBeforeFailure &&
+      isHiddenTelemetryUnloadedWithoutReturn({
+        isTelemetryBeacon,
+        isKeepaliveFetchLoss: retryableKeepaliveLoss,
+        onlineAtFailure,
+        pageUnloaded: true,
+        sawVisibleBeforeUnload: false,
+      })
+    ) {
+      diag.unloadedHiddenTelemetry = true;
+      reportPrevious(null);
+      reportFailure(result, diag, durationMs);
+      return result;
+    }
     // Query hooks return typed errors as data, so React Query does not retry
     // them. Give interrupted reads and malformed framework errors one retry.
+    // Also retry visible telemetry POSTs on transient fetch drops when safe:
+    // analytics/web-vitals is an append-only field sample (prod alnFnL96Uy0GKg56:
+    // 10s no-request-start stall on network change with 0 retries), and
+    // leads/tracking retries only when ResourceTiming proves no-request-start
+    // so engagements are never double-counted.
     // When a concurrent WebSocket transport drop indicates a multi-stream
     // H2/TCP reset (prod `_YWar9kTzQ1n649w`), back off briefly (1 s / 2 s,
     // up to two retries) so the retry does not slam immediately into the
@@ -1352,12 +1388,17 @@ export async function callApi<TEndpoint extends CreateApiEndpointAny>(
       endpoint.method === Methods.GET
         ? interruptedResponse || abortedReadBody || diag.unexpectedHttpError
         : retryReadOnlyTransport && interruptedResponse;
+    const retryableTelemetryFailure =
+      diag.phase === "fetch" &&
+      interruptedResponse &&
+      (isWebVitalsPost || (isTrackingPost && isNoRequestStartTiming(diag)));
+    const canRetryTransport = retryableReadFailure || retryableTelemetryFailure;
     const concurrentWsDrop =
-      isIdempotentRead &&
+      (isIdempotentRead || retryableTelemetryFailure) &&
       interruptedResponse &&
       hasConcurrentWebSocketDrop(failedAt);
     const useConcurrentBackoff =
-      isIdempotentRead &&
+      (isIdempotentRead || retryableTelemetryFailure) &&
       interruptedResponse &&
       (concurrentDropActive || concurrentWsDrop);
     const maxReadRetries = useConcurrentBackoff
@@ -1365,7 +1406,7 @@ export async function callApi<TEndpoint extends CreateApiEndpointAny>(
       : 1;
     if (
       retryCount < maxReadRetries &&
-      retryableReadFailure &&
+      canRetryTransport &&
       browserCanRetryRead()
     ) {
       const backoffDelayMs = useConcurrentBackoff
@@ -1407,6 +1448,7 @@ async function callApiInner<TEndpoint extends CreateApiEndpointAny>(
   requestData: TEndpoint["types"]["RequestOutput"],
   pathParams: TEndpoint["types"]["UrlVariablesOutput"],
   diag: CallDiagnostics,
+  signal?: AbortSignal,
 ): Promise<ResponseType<TEndpoint["types"]["ResponseOutput"]>> {
   logger.debug("callApi", {
     endpoint: endpoint.path.join("/"),
@@ -1621,7 +1663,16 @@ async function callApiInner<TEndpoint extends CreateApiEndpointAny>(
       /^\/[^/]+\/tools(?:\/|$)/.test(getCurrentPathname())
     ) {
       recordDeadline = AbortSignal.timeout(15_000);
+    }
+    if (recordDeadline && signal) {
+      options.signal =
+        typeof AbortSignal.any === "function"
+          ? AbortSignal.any([recordDeadline, signal])
+          : signal;
+    } else if (recordDeadline) {
       options.signal = recordDeadline;
+    } else if (signal) {
+      options.signal = signal;
     }
 
     if (endpoint.method !== Methods.GET && postBody) {
@@ -1691,7 +1742,7 @@ async function callApiInner<TEndpoint extends CreateApiEndpointAny>(
         const rejections = (diag.admissionRejections ??= []);
         const delay = ADMISSION_RETRY_DELAYS_MS[rejections.length];
         rejections.push({ edgeRequestId: readEdgeRequestTimingHeader(timing) });
-        if (delay === undefined) {
+        if (delay === undefined || signal?.aborted) {
           return response;
         }
         await response.body?.cancel().catch(() => undefined);
@@ -1978,6 +2029,9 @@ async function callApiInner<TEndpoint extends CreateApiEndpointAny>(
     // Network failure, timeout, CORS, aborted request or JSON parse error -
     // reported by callApi() with the Error itself (name + stack).
     diag.thrown = error instanceof Error ? error : new Error(String(error));
+    if (signal?.aborted) {
+      diag.callerAborted = true;
+    }
     if (typeof document !== "undefined" && readingJsonResponse) {
       const length = readingJsonResponse.headers.get("content-length");
       const bytes = length && /^\d{1,15}$/.test(length) ? Number(length) : null;

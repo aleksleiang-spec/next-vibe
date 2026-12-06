@@ -291,6 +291,7 @@ export const translations: typeof enTranslations = {
     },
     roleplayLink: "Rol con IA sin censura",
     kindsLink: "En qué se diferencian los modelos sin censura",
+    sillyTavernLink: "Alternativas a SillyTavern online, sin instalar nada",
   },
   partners: {
     body: "¿Tienes una comunidad de rol? El programa de afiliados de {{appName}} paga el {{referralPercent}} % de cada pago que traigas.",

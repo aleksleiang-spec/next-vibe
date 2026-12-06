@@ -1,18 +1,18 @@
 import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
-  title: "Abliterowane modele online: przetestuj je w przeglądarce",
-  metaTitle: "Abliterowane modele online za darmo | {{appName}}",
+  title: "Darmowy czat z abliterowaną AI online, prosto w przeglądarce",
+  metaTitle: "Darmowy czat z abliterowaną AI online | {{appName}}",
   description:
-    "Wypróbuj abliterowane modele online w przeglądarce, bez GPU i bez rejestracji. Porównaj kontekst, cenę za turę i UncensoredLM, testuj na darmowych kredytach.",
+    "Darmowy czat z abliterowaną AI online: rozmawiaj z abliterowanymi modelami w przeglądarce, bez GPU i rejestracji. Porównaj ceny i zacznij za darmo.",
   keywords:
-    "abliterowane modele online, abliterowana AI, LLM bez cenzury, nieocenzurowany LLM, abliteracja, AI open source bez cenzury",
+    "darmowy czat z abliterowaną AI, abliterowana AI online za darmo, abliterated AI chat, abliterowane modele online, abliterowana AI, LLM bez cenzury, nieocenzurowany LLM, abliteracja, AI open source bez cenzury",
   intro:
-    "{{count}} abliterowanych modeli online, prosto w przeglądarce na {{appName}}. Bez GPU, bez rejestracji. Goście dostają {{guestCredits}} darmowych kredytów miesięcznie, płatne plany zaczynają się od {{subPrice}} miesięcznie. Bez cenzury na dwa sposoby: modele z głównego nurtu z wyciętymi odmowami oraz UncensoredLM, trenowany na książkach i dokumentach zakazanych w mainstreamowym internecie.",
+    "Tu rozmawiasz za darmo online z abliterowanymi modelami AI ({{count}} do wyboru), prosto w przeglądarce na {{appName}}: bez GPU, bez rejestracji. Goście dostają {{guestCredits}} darmowych kredytów miesięcznie, płatne plany zaczynają się od {{subPrice}} miesięcznie. Bez cenzury na dwa sposoby: modele z głównego nurtu z wyciętymi odmowami oraz UncensoredLM, trenowany na książkach i dokumentach zakazanych w mainstreamowym internecie.",
   introFallback:
-    "Abliterowane modele online, prosto w przeglądarce na {{appName}}. Bez GPU, bez rejestracji. Goście dostają {{guestCredits}} darmowych kredytów miesięcznie, płatne plany zaczynają się od {{subPrice}} miesięcznie. Bez cenzury na dwa sposoby: modele z głównego nurtu z wyciętymi odmowami oraz UncensoredLM, trenowany na książkach i dokumentach zakazanych w mainstreamowym internecie.",
+    "Tu rozmawiasz za darmo online z abliterowanymi modelami AI, prosto w przeglądarce na {{appName}}: bez GPU, bez rejestracji. Goście dostają {{guestCredits}} darmowych kredytów miesięcznie, płatne plany zaczynają się od {{subPrice}} miesięcznie. Bez cenzury na dwa sposoby: modele z głównego nurtu z wyciętymi odmowami oraz UncensoredLM, trenowany na książkach i dokumentach zakazanych w mainstreamowym internecie.",
   compareTableCta: "Porównaj modele i ceny",
-  models: "Abliterowane modele w porównaniu na żywo",
+  models: "Abliterowane modele AI do czatu online w porównaniu",
   estimate:
     "Każdy wiersz pochodzi na żywo z naszego katalogu modeli, najtańsze na górze, pod spodem UncensoredLM dla porównania. Szacunki zakładają {{input}} tokenów wejściowych i {{output}} wyjściowych u najtańszego dostawcy.",
   empty: "Obecnie nie ma tu dostępnych modeli abliterowanych.",
@@ -71,8 +71,8 @@ export const translations: typeof enTranslations = {
       a: "Model abliterowany zachowuje swój trening i światopogląd, po prostu przestaje unikać pytań. {{model}} od uncensored.ai jest trenowany na książkach i dokumentach zakazanych w mainstreamowym internecie. Efekt to model z przeciwnymi poglądami politycznymi.",
     },
     access: {
-      q: "Czy mogę wypróbować abliterowane modele online bez konta?",
-      a: "Tak. Jako gość masz do {{credits}} darmowych kredytów miesięcznie, bez rejestracji. Przed pierwszym użyciem modelu bez cenzury potwierdź raz, że masz co najmniej 18 lat i akceptujesz odpowiedzi bez cenzury.",
+      q: "Czy jest darmowy czat z abliterowaną AI?",
+      a: "Tak, właśnie tutaj. Jako gość rozmawiasz z abliterowanymi modelami online za darmo, z pulą do {{credits}} kredytów miesięcznie i bez rejestracji, a darmowe konto podnosi ją do {{freeCredits}}. Przed pierwszym modelem bez cenzury potwierdź raz, że masz co najmniej 18 lat i akceptujesz odpowiedzi bez cenzury.",
     },
     refusals: {
       q: "Czy model abliterowany może odmówić odpowiedzi?",

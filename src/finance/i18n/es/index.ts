@@ -34,7 +34,7 @@ export const translations: typeof enTranslations = {
     openLedger: "Ver asientos",
     noAccounts: "Sin movimientos.",
     estimatesHint:
-      "Estimaciones de uso en USD de hasta 20 modelos de los prestadores asociados. Se excluyen las cuotas fijas y los costes sin datos de uso.",
+      "Estimaciones de uso en USD de hasta {{limit}} modelos de los prestadores asociados. Se excluyen las cuotas fijas y los costes sin datos de uso.",
     estimatesEmpty:
       "No hay estimaciones de costes de modelos para esta selección.",
     unknownModel: "Modelo sin identificar",
@@ -71,7 +71,7 @@ export const translations: typeof enTranslations = {
     ledgerPrepaid: "Saldo prepagado contabilizado",
     estimates: "Costes estimados de los modelos",
     estimatesHint:
-      "Las 20 estimaciones de uso más altas de los prestadores asociados. Se excluyen las cuotas fijas y los costes sin datos de uso.",
+      "Las {{limit}} estimaciones de uso más altas de los prestadores asociados. Se excluyen las cuotas fijas y los costes sin datos de uso.",
     month: "Mes (AAAA-MM)",
     monthly: "Gastos mensuales contabilizados",
     noMonthly: "No hay gastos contabilizados este mes.",
@@ -193,6 +193,8 @@ export const translations: typeof enTranslations = {
       "El {{day}} (UTC) se cargaron {{spend}} en la cartera. Es {{ratio}} veces el promedio diario de {{baseline}}, calculado con {{days}} días de datos (límite de {{limit}} veces).",
     ledgerCost:
       "El registro indica un costo de {{cost}} del proveedor en este periodo.",
+    absorbedCost:
+      "De eso, {{cost}} corresponde a intentos que el proveedor cobró y no se cargaron a ningún usuario (coste asumido).",
     topWallets: "Carteras con mayor consumo de créditos: {{wallets}}.",
   },
   category: "Finanzas",
@@ -365,10 +367,10 @@ export const translations: typeof enTranslations = {
     title: "Control de margen por proveedor",
     titleShort: "Control de margen",
     description:
-      "Revisión diaria de las últimas 24 horas: gasto de cada monedero de proveedor frente a nuestro registro, y coste registrado de cada modelo multimedia frente a los créditos cobrados. Avisa a hi@ y thea@ cuando algo baja del 30 % de margen neto.",
+      "Revisión diaria del último día UTC cerrado: gasto de cada monedero de proveedor frente a nuestro registro más los intentos que asumimos, y coste registrado de cada modelo frente a los créditos cobrados. Avisa a hi@ y thea@ cuando algo baja del 30 % de margen neto.",
     taskName: "Control de margen por proveedor",
     taskDescription:
-      "Cada día: señala cada proveedor y modelo multimedia por debajo del 30 % de margen neto en las últimas 24 horas.",
+      "Cada día: señala cada proveedor y modelo por debajo del 30 % de margen neto en el último día UTC cerrado.",
     fields: {
       dryRun: {
         label: "Simulación",
@@ -379,14 +381,15 @@ export const translations: typeof enTranslations = {
       windowFrom: "Inicio del periodo (UTC)",
       windowTo: "Fin del periodo (UTC)",
       providersChecked: "Proveedores revisados",
-      modelsChecked: "Modelos multimedia revisados",
+      modelsChecked: "Modelos revisados",
       belowTarget: "Por debajo del 30 % neto",
+      reconcile: "Cuadre del monedero y coste asumido",
       alertsSent: "Avisos enviados",
     },
     success: {
       title: "Revisión de margen hecha",
       description:
-        "Proveedores y modelos multimedia revisados frente al objetivo del 30 % neto",
+        "Proveedores y modelos revisados frente al objetivo del 30 % neto",
     },
   },
   ingest: {

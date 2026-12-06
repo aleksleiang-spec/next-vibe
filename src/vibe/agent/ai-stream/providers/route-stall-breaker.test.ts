@@ -107,6 +107,7 @@ const partial = data({
 });
 const stalled = data({ error: { message: "stream stalled (ReadTimeout)" } });
 const busy = data({ error: { message: "Provider overloaded, please retry" } });
+const timedOut = data({ error: { message: "Request timed out" } });
 
 function glmRoute(): { apiProvider: ApiProvider; providerModel: string } {
   const route = getChatModelForUser(
@@ -173,6 +174,12 @@ describe("GLM 5.3 Uncensored route failover on an evidenced stall", () => {
     expect(seen.map((evidence) => evidence.kind)).toEqual([
       "eof-before-finish",
     ]);
+    expect(glmRoute().apiProvider).toBe(ApiProvider.NANO_GPT);
+  });
+
+  it("fails over after an in-band upstream timeout part mid-stream", async () => {
+    const seen = await streamOpenUncensored(sse([partial, timedOut]));
+    expect(seen.map((evidence) => evidence.kind)).toEqual(["upstream-timeout"]);
     expect(glmRoute().apiProvider).toBe(ApiProvider.NANO_GPT);
   });
 

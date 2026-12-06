@@ -21,6 +21,7 @@ import {
   getVisibilityState,
 } from "next-vibe/ui/lib/dom";
 import { getCurrentPathname } from "next-vibe/ui/lib/location";
+import { isOnline } from "next-vibe/ui/lib/media";
 import { getScreenWidth } from "next-vibe/ui/lib/screen";
 import { apiClient } from "next-vibe/unified-ui/hooks/store";
 import { useEffect } from "react";
@@ -83,12 +84,20 @@ export function WebVitalsReporter({
     const pending = new Map<typeof WebVitalMetricValue, Measurement>();
     const sent = new Set<typeof WebVitalMetricValue>();
 
-    const flush = (): void => {
+    const flush = (fromPageHide = false): void => {
       const metrics = [...pending.values()].filter((m) => !sent.has(m.metric));
-      pending.clear();
       if (metrics.length === 0) {
         return;
       }
+      if (!isOnline()) {
+        // Defer non-unload flushes until connectivity returns instead of
+        // firing a guaranteed-offline POST (prod eXKyDMbZgcowkIs_).
+        if (fromPageHide) {
+          pending.clear();
+        }
+        return;
+      }
+      pending.clear();
       for (const m of metrics) {
         sent.add(m.metric);
       }
@@ -154,7 +163,12 @@ export function WebVitalsReporter({
             flush();
           }
         }),
-        addWindowListener("pagehide", flush),
+        addWindowListener("online", () => {
+          flush();
+        }),
+        addWindowListener("pagehide", () => {
+          flush(true);
+        }),
       );
       return undefined;
     });

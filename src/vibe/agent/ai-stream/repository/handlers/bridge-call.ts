@@ -263,17 +263,18 @@ export function describeBridgeResponse(error: APICallError): {
           : contentType === "text/event-stream"
             ? "sse"
             : "other",
-    bodyShape: payload === undefined
-      ? "missing"
-      : payload === ""
-        ? "blank"
-        : payload.startsWith("<")
-          ? "markup"
-          : payload.startsWith("{") || payload.startsWith("[")
-            ? "structured"
-            : /^(?:data|event):/.test(payload)
-              ? "sse"
-              : "other",
+    bodyShape:
+      payload === undefined
+        ? "missing"
+        : payload === ""
+          ? "blank"
+          : payload.startsWith("<")
+            ? "markup"
+            : payload.startsWith("{") || payload.startsWith("[")
+              ? "structured"
+              : /^(?:data|event):/.test(payload)
+                ? "sse"
+                : "other",
     bodyCharacters: body?.length ?? null,
     decoder: JSONParseError.isInstance(error.cause)
       ? "json"
@@ -373,7 +374,7 @@ async function attemptBridgeModel(params: {
     const languageModel = provider.chat(model.providerModel);
     let settlement: Promise<OpenUncensoredCharge | null> | undefined;
     const settle = (): Promise<OpenUncensoredCharge | null> => {
-    settlement ??= (async (): Promise<OpenUncensoredCharge | null> => {
+      settlement ??= (async (): Promise<OpenUncensoredCharge | null> => {
         const charge = await takeOpenUncensoredCharge(
           languageModel,
           "gap-fill-bridge",
@@ -432,7 +433,9 @@ async function attemptBridgeModel(params: {
       };
     } catch (attemptErr) {
       const parsedAttemptErr = parseError(attemptErr);
-      const sdkRetryError = RetryError.isInstance(attemptErr) ? attemptErr : null;
+      const sdkRetryError = RetryError.isInstance(attemptErr)
+        ? attemptErr
+        : null;
       const finalError = sdkRetryError?.lastError ?? attemptErr;
       const apiError = APICallError.isInstance(finalError) ? finalError : null;
       const localError = apiError ? null : parseError(finalError);
@@ -442,9 +445,8 @@ async function attemptBridgeModel(params: {
         ?.split("\n")
         .slice(1)
         .flatMap((line) => {
-          const frame = /(?:^|\/)((?:node_modules|src)\/[\w@./-]+:\d+:\d+)/.exec(
-            line,
-          )?.[1];
+          const frame =
+            /(?:^|\/)((?:node_modules|src)\/[\w@./-]+:\d+:\d+)/.exec(line)?.[1];
           return frame ? [frame] : [];
         })
         .slice(0, 5);
@@ -460,7 +462,9 @@ async function attemptBridgeModel(params: {
         endedBy,
         upstreamStatus: apiError?.statusCode,
         upstreamRetryable: apiError?.isRetryable,
-        upstreamResponse: apiError ? describeBridgeResponse(apiError) : undefined,
+        upstreamResponse: apiError
+          ? describeBridgeResponse(apiError)
+          : undefined,
         sdkRetryCount: sdkRetryError?.errors.length,
         errorName: localError?.name ?? apiError?.name,
         localStackFrames,
@@ -556,6 +560,14 @@ function bridgeFallbackResolver(
       ...state,
     });
   };
+}
+
+function isExplicitContentRefusalStage(stage: BridgeAttemptStage): boolean {
+  return (
+    stage === "refusal-reply" ||
+    stage === "content-filter" ||
+    stage === "provider-moderation"
+  );
 }
 
 /** Fingerprint-stable summary of a chain: "model:stage" per attempt. */
@@ -654,15 +666,29 @@ export async function runBridgeChain(params: {
     }
     if (outcome.kind === "ok") {
       if (attempts.length > 1) {
-        logger.warn(
-          `[GapFill] ${errorLabel} bridge recovered after failed attempts`,
-          {
-            ...chainContext(),
-            outcome: "recovered",
-            modelId: current.id,
-            apiProvider: current.apiProvider,
-          },
-        );
+        const recoveredMeta = {
+          ...chainContext(),
+          outcome: "recovered",
+          modelId: current.id,
+          apiProvider: current.apiProvider,
+        };
+        const priorAttempts = attempts.slice(0, -1);
+        const onlyContentRefusals =
+          priorAttempts.length > 0 &&
+          priorAttempts.every((attempt) =>
+            isExplicitContentRefusalStage(attempt.stage),
+          );
+        if (onlyContentRefusals) {
+          logger.info(
+            OperationalOutcome.GAP_FILL_BRIDGE_REFUSAL_FALLBACK_RECOVERED,
+            recoveredMeta,
+          );
+        } else {
+          logger.warn(
+            `[GapFill] ${errorLabel} bridge recovered after failed attempts`,
+            recoveredMeta,
+          );
+        }
       }
       return { kind: "ok", model: current, outcome };
     }
@@ -688,13 +714,28 @@ export async function runBridgeChain(params: {
     }
   }
 
-  logger.error(`[GapFill] ${errorLabel} bridge failed`, {
+  const failureMeta = {
     ...chainContext(),
     outcome: failureClasses.every((c) => c === "content-refusal")
       ? "refused"
       : "failed",
     failureClasses: [...new Set(failureClasses)],
-  });
+  };
+  const allExplicitContentRefusals =
+    attempts.length > 0 &&
+    attempts.every((attempt) => isExplicitContentRefusalStage(attempt.stage));
+  // Every tried provider explicitly refused the media under its content policy:
+  // zero credits are billed to the user and GapFillExecutor instructs the chat
+  // model to tell the user plainly that the attachment could not be described.
+  // Keep empty-output, attempt-deadline, request-error, and mixed chains at error.
+  if (allExplicitContentRefusals) {
+    logger.info(
+      OperationalOutcome.GAP_FILL_BRIDGE_CONTENT_REFUSED,
+      failureMeta,
+    );
+  } else {
+    logger.error(`[GapFill] ${errorLabel} bridge failed`, failureMeta);
+  }
   return { kind: "fail", reason: reasons.join("; ") };
 }
 

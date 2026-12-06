@@ -310,7 +310,9 @@ it("counts recoverable confirmation address-change and wrong-code refusals only 
         }),
       );
 
-      // Recoverable mistyped 6-digit code (guesses left) is counted on same-origin form.
+      // Recoverable mistyped 6-digit code (guesses left) is counted on same-origin form
+      // without emitting a duplicate challenge-rejection warning.
+      warn.mockClear();
       const wrongCode = deliveredCode === "000000" ? "111111" : "000000";
       const codeReq = makeRequest("PATCH", "same-origin");
       setHttpSecurityContext(logger, codeReq.headers, undefined, codeReq);
@@ -342,8 +344,9 @@ it("counts recoverable confirmation address-change and wrong-code refusals only 
         OperationalOutcome.SIGNUP_CODE_MISMATCH,
         { attemptNumber: 1 },
       );
+      expect(warn).not.toHaveBeenCalled();
 
-      // Cross-site wrong code stays an HTTP warning.
+      // Cross-site wrong code stays a warning at both the challenge and HTTP layers.
       const crossCodeReq = makeRequest("PATCH", "cross-site");
       setHttpSecurityContext(
         logger,
@@ -366,6 +369,14 @@ it("counts recoverable confirmation address-change and wrong-code refusals only 
       if (!crossMismatch.success) {
         expect(hasReportedHttpRefusal(crossMismatch)).toBe(false);
       }
+      expect(warn).toHaveBeenCalledWith(
+        "Signup confirmation challenge rejected",
+        expect.objectContaining({
+          reason: "mismatch",
+          challengeType: "code",
+          attemptNumber: 2,
+        }),
+      );
     } finally {
       mock.restore();
       await guest.remove();

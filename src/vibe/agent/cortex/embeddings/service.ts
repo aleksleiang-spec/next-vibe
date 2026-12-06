@@ -8,10 +8,14 @@ import "server-only";
 import { createHash } from "node:crypto";
 
 import type { ToolExecutionContext } from "next-vibe/core/execution-context";
+import { defaultLocale } from "next-vibe/core/i18n/core/config";
 import { parseError } from "next-vibe/core/utils/parse-error";
+import { createEndpointLogger } from "next-vibe/logger/server";
 
-import type { UsageUpstreamCost } from "@/credits/db";
+import type { UsageAttribution, UsageUpstreamCost } from "@/credits/db";
 
+import { trackOpenRouterFetch } from "../../ai-stream/provider-costs/recorder";
+import { readGenerationId } from "../../ai-stream/providers/openrouter/generation-attempts";
 import { createFixtureFetch } from "../../ai-stream/testing/fetch-cache";
 import { agentEnv } from "../../env";
 import { ApiProvider, listedCostToCredits } from "../../models/models";
@@ -22,6 +26,9 @@ import {
   isInputTooLongError,
   splitChunkInHalf,
 } from "./chunking";
+
+/** Logs failed attempt writes (callers pass no logger into this service). */
+const embeddingAttemptLogger = createEndpointLogger(false, defaultLocale);
 
 /** Embedding model used for all cortex and message embeddings */
 export const EMBEDDING_MODEL = "baai/bge-m3";
@@ -48,6 +55,24 @@ export interface EmbeddingResult {
   reportedCostUsd: number;
   /** Portion of costUsd estimated from listed token rates when `usage.cost` was absent. */
   fallbackCostUsd: number;
+  /** OpenRouter generation id of every chunk request that returned a vector. */
+  providerJobIds?: string[];
+}
+
+/**
+ * Ledger attribution for a billed embedding: the generation ids let the
+ * provider-cost task mark those attempts as charged (unmatched = absorbed).
+ */
+export function embeddingAttribution(
+  result: Pick<EmbeddingResult, "providerJobIds">,
+): UsageAttribution {
+  const ids = result.providerJobIds ?? [];
+  return {
+    modelId: EMBEDDING_MODEL,
+    apiProvider: ApiProvider.OPENROUTER,
+    ...(ids[0] ? { providerJobId: ids[0] } : {}),
+    ...(ids.length > 1 ? { providerJobIds: ids } : {}),
+  };
 }
 
 /** Provider cost metadata for a billed Cortex embedding deduction. */
@@ -101,6 +126,7 @@ export function computeEmbeddingHash(path: string, content: string): string {
 }
 
 interface EmbeddingResponse {
+  id?: string;
   data?: { embedding: number[]; index: number }[];
   error?: { message: string; code?: string };
   usage?: { prompt_tokens?: number; total_tokens?: number; cost?: number };
@@ -167,8 +193,17 @@ export async function generateEmbeddingWithCost(
   }
 
   // One fixture-aware fetch per embedding call - carries the repeat counter
-  // across chunked requests, so it must not be recreated per chunk.
-  const fetchImpl = createFixtureFetch(toolExecutionContext);
+  // across chunked requests, so it must not be recreated per chunk. Every
+  // chunk request is recorded as an OpenRouter attempt (id + reported cost).
+  const fetchImpl = trackOpenRouterFetch(
+    createFixtureFetch(toolExecutionContext),
+    {
+      logger: embeddingAttemptLogger,
+      modelId: EMBEDDING_MODEL,
+      threadId: toolExecutionContext.threadId,
+      messageId: toolExecutionContext.aiMessageId,
+    },
+  );
 
   try {
     return await embedTextWithCost(apiKey, trimmed, fetchImpl);
@@ -245,6 +280,9 @@ export async function embedTextWithCost(
     0,
   );
   const costUsd = reportedCostUsd + fallbackCostUsd;
+  const providerJobIds = flat.flatMap((part) =>
+    part.providerJobId ? [part.providerJobId] : [],
+  );
   const valid = flat.flatMap((part) =>
     part.embedding === null ? [] : [part.embedding],
   );
@@ -255,7 +293,13 @@ export async function embedTextWithCost(
   // Single embedding: return as the provider produced it (unchanged behaviour
   // for short text).
   if (valid.length === 1) {
-    return { embedding: valid[0], costUsd, reportedCostUsd, fallbackCostUsd };
+    return {
+      embedding: valid[0],
+      costUsd,
+      reportedCostUsd,
+      fallbackCostUsd,
+      providerJobIds,
+    };
   }
 
   // Average the embeddings
@@ -274,7 +318,13 @@ export async function embedTextWithCost(
     }
   }
 
-  return { embedding: avg, costUsd, reportedCostUsd, fallbackCostUsd };
+  return {
+    embedding: avg,
+    costUsd,
+    reportedCostUsd,
+    fallbackCostUsd,
+    providerJobIds,
+  };
 }
 
 /** One chunk request: its embedding (null = rejected) and what it cost. */
@@ -282,6 +332,7 @@ interface ChunkEmbedding {
   embedding: number[] | null;
   reportedCostUsd: number;
   fallbackCostUsd: number;
+  providerJobId: string | null;
 }
 
 /** Max halving depth after too-long rejections (2^4 = 16 sub-chunks). */
@@ -306,6 +357,7 @@ async function embedChunk(
         embedding: result.embedding,
         reportedCostUsd: result.reported ? result.costUsd : 0,
         fallbackCostUsd: result.reported ? 0 : result.costUsd,
+        providerJobId: result.providerJobId,
       },
     ];
   }
@@ -328,7 +380,13 @@ async function embedChunk(
 }
 
 type EmbeddingCallResult =
-  | { kind: "ok"; embedding: number[]; costUsd: number; reported: boolean }
+  | {
+      kind: "ok";
+      embedding: number[];
+      costUsd: number;
+      reported: boolean;
+      providerJobId: string | null;
+    }
   | { kind: "too-long" }
   | { kind: "failed" };
 
@@ -405,5 +463,8 @@ async function callEmbeddingApi(
         : raw,
     costUsd: cost.costUsd,
     reported: cost.reported,
+    providerJobId:
+      readGenerationId(response.headers.get("x-generation-id")) ??
+      readGenerationId(data.id),
   };
 }

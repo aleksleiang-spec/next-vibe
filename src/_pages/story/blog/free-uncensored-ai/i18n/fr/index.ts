@@ -136,8 +136,8 @@ export const translations: typeof enTranslations = {
       a: "Un modèle qui refuse moins ne change pas la loi. Ce qui est interdit hors ligne le reste dans un chat, et nos conditions d'utilisation s'appliquent en plus. Ceci n'est pas un conseil juridique. Si vous traitez des données sensibles, lisez la politique de confidentialité du fournisseur ou travaillez en local.",
     },
     noSignUpLink: "Chat IA gratuit sans inscription : comment ça marche",
-    kindsLink:
-      "Ablitéré, affiné ou vision du monde propre : les trois types",
+    modelsGuideLink: "Modèles d'IA sans censure : ce que chacun fait le mieux",
+    kindsLink: "Ablitéré, affiné ou vision du monde propre : les trois types",
   },
   cta: {
     title: "Essayez gratuitement. Sans compte.",

@@ -20,6 +20,7 @@ import type { JwtPayloadType } from "next-vibe/identity/auth/types";
 import type { EndpointLogger } from "next-vibe/logger/types";
 import type { Platform } from "next-vibe/platforms/platforms";
 
+import { trackOpenRouterFetch } from "../ai-stream/provider-costs/recorder";
 import { createFixtureFetch } from "../ai-stream/testing/fetch-cache";
 import { getStorageAdapter } from "../chat/storage/index";
 import { isStorageUrl } from "../chat/storage/storage-url";
@@ -183,268 +184,285 @@ export class MusicGenerationRepository {
       locale,
       logger,
       audioModel.id,
+      // Hold the credits until the track is billed, so a chat turn's model
+      // steps keep theirs (same rule as images, prod U72o8f8EsJhBPOsA).
+      { reserve: true },
     );
     if (!balanceCheck.success) {
       return balanceCheck;
     }
-    const { tCredits } = balanceCheck.data;
+    const { tCredits, holdId, releaseHold } = balanceCheck.data;
+    let holdSettled = false;
 
-    // One fixture-aware fetch per generation - carries the repeat counter for
-    // poll loops, so it must not be recreated per call.
-    const fetchImpl = createFixtureFetch(toolExecutionContext, logger);
+    try {
+      // One fixture-aware fetch per generation - carries the repeat counter for
+      // poll loops, so it must not be recreated per call.
+      const fetchImpl = createFixtureFetch(toolExecutionContext, logger);
 
-    // Reference audio: own storage files are read here with the caller's
-    // permissions and handed over as a data URI (providers have no session,
-    // so a private-thread URL 404s for them).
-    let inputMediaUrl: string | undefined;
-    if (data.inputMediaUrl) {
-      const resolvedReference = await resolveMediaReference(
-        data.inputMediaUrl,
-        user,
-        logger,
-        locale,
-      );
-      if (!resolvedReference) {
-        return fail({
-          message: t("post.errors.referenceUnavailable"),
-          errorType: ErrorResponseTypes.NOT_FOUND,
-        });
-      }
-      inputMediaUrl = resolvedReference;
-    }
-
-    let generationResult: ResponseType<{
-      audioUrl: string;
-      /** Final credits to bill for a remote instance's result (UNBOTTLED). */
-      creditCost?: number;
-      /** Real upstream USD charge (no markup), when the provider reports one. */
-      upstreamCostUsd?: number;
-      durationSeconds?: number;
-      /** Provider request/job/generation ID for dashboard charge matching. */
-      providerJobId?: string;
-    }>;
-    await onProgress?.("running");
-    switch (audioModel.apiProvider) {
-      case ApiProvider.REPLICATE:
-        generationResult = await generateMusicWithReplicate({
-          providerModel: audioModel.providerModel,
-          prompt: data.prompt,
-          durationSeconds,
-          inputMediaUrl,
-          onProviderJobId,
-          logger,
-          locale,
-          fetchImpl,
-        });
-        break;
-
-      case ApiProvider.FAL_AI:
-        generationResult = await generateMusicWithFalAi({
-          providerModel: audioModel.providerModel,
-          prompt: data.prompt,
-          durationSeconds,
-          inputMediaUrl,
-          onProviderJobId,
-          logger,
-          locale,
-          fetchImpl,
-        });
-        break;
-
-      case ApiProvider.MODELSLAB:
-        generationResult = await generateMusicWithModelsLab({
-          providerModel: audioModel.providerModel,
-          prompt: data.prompt,
-          durationSeconds,
-          inputMediaUrl,
-          onProviderJobId,
-          logger,
-          locale,
-          fetchImpl,
-        });
-        break;
-
-      case ApiProvider.OPENROUTER:
-        generationResult = await generateMusicWithOpenRouter({
-          providerModel: audioModel.providerModel,
-          prompt: data.prompt,
-          durationSeconds,
-          onProviderJobId,
-          logger,
-          locale,
-          fetchImpl,
-        });
-        break;
-
-      case ApiProvider.UNBOTTLED:
-        generationResult = await generateMusicWithUnbottled({
-          input: {
-            ...data,
-            inputMediaUrl: inputMediaUrl ?? undefined,
-            saveToStudio: undefined,
-          },
+      // Reference audio: own storage files are read here with the caller's
+      // permissions and handed over as a data URI (providers have no session,
+      // so a private-thread URL 404s for them).
+      let inputMediaUrl: string | undefined;
+      if (data.inputMediaUrl) {
+        const resolvedReference = await resolveMediaReference(
+          data.inputMediaUrl,
           user,
-          locale,
           logger,
-          toolExecutionContext,
-          platform,
-        });
-        break;
-
-      default:
-        return fail({
-          message: t("post.errors.providerUnsupported", {
-            label: audioModel.apiProvider,
-          }),
-          errorType: ErrorResponseTypes.BAD_REQUEST,
-        });
-    }
-
-    if (!generationResult.success) {
-      return fail({
-        message: t("post.errors.generationFailed", {
-          error: generationResult.message,
-        }),
-        errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
-      });
-    }
-
-    await onProgress?.("saving");
-    let { audioUrl } = generationResult.data;
-    const finalDurationSeconds =
-      generationResult.data.durationSeconds ?? durationSeconds;
-    // Remote instance: what it charged. Otherwise the provider's real cost x
-    // markup when reported (OpenRouter usage.cost), else the listed price.
-    const finalCreditCost =
-      generationResult.data.creditCost ??
-      chargeMediaGeneration({
-        apiProvider: audioModel.apiProvider,
-        upstreamCostUsd: generationResult.data.upstreamCostUsd,
-        listedCredits: creditCost,
-        reportsUpstreamCost: audioModel.apiProvider === ApiProvider.OPENROUTER,
-        model: audioModel.id,
-        logTag: "MusicGen",
-        logger,
-      });
-
-    // Upload to our storage so the URL is persistent and access-controlled.
-    // Incognito threads have no server-side thread row — the file is owned by
-    // the caller's leadId and served only to that lead (browser).
-    const scThreadId =
-      toolExecutionContext.threadId ??
-      (data.saveToStudio ? crypto.randomUUID() : undefined);
-    const isIncognito = toolExecutionContext.threadId
-      ? toolExecutionContext.rootFolderId === DefaultFolderId.INCOGNITO
-      : user.isPublic;
-    if (scThreadId) {
-      try {
-        const storage = getStorageAdapter();
-        // A 4xx/5xx or zero-byte track is no track: never bill for it.
-        const media = await readDeliveredMedia(await fetchImpl(audioUrl));
-        if (!media.delivered) {
-          logger.error("[MusicGen] Provider returned no audio - not billed", {
-            model: audioModel.id,
-            provider: audioModel.apiProvider,
-            reason: media.reason,
-            status: media.status,
-          });
+          locale,
+        );
+        if (!resolvedReference) {
           return fail({
-            message: t("post.errors.generationFailed"),
-            errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
+            message: t("post.errors.referenceUnavailable"),
+            errorType: ErrorResponseTypes.NOT_FOUND,
           });
         }
-        const uploadResult = await storage.uploadFile(media.buffer, {
-          filename: `generated-audio-${Date.now()}.mp3`,
-          mimeType: "audio/mpeg",
-          threadId: scThreadId,
-          userId: isIncognito ? undefined : user.id,
-          leadId: isIncognito ? user.leadId : undefined,
-        });
-        audioUrl = uploadResult.url;
-      } catch (uploadErr) {
-        logger.error(
-          "[MusicGen] Failed to upload to storage, using provider URL",
-          {
-            error:
-              uploadErr instanceof Error
-                ? uploadErr.message
-                : String(uploadErr),
-          },
-        );
+        inputMediaUrl = resolvedReference;
       }
-    }
 
-    if (
-      !isDeliveredMediaUrl(audioUrl) ||
-      (data.saveToStudio && !isStorageUrl(audioUrl))
-    ) {
-      return fail({
-        message: t("post.errors.generationFailed"),
-        errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
+      let generationResult: ResponseType<{
+        audioUrl: string;
+        /** Final credits to bill for a remote instance's result (UNBOTTLED). */
+        creditCost?: number;
+        /** Real upstream USD charge (no markup), when the provider reports one. */
+        upstreamCostUsd?: number;
+        durationSeconds?: number;
+        /** Provider request/job/generation ID for dashboard charge matching. */
+        providerJobId?: string;
+      }>;
+      await onProgress?.("running");
+      switch (audioModel.apiProvider) {
+        case ApiProvider.REPLICATE:
+          generationResult = await generateMusicWithReplicate({
+            providerModel: audioModel.providerModel,
+            prompt: data.prompt,
+            durationSeconds,
+            inputMediaUrl,
+            onProviderJobId,
+            logger,
+            locale,
+            fetchImpl,
+          });
+          break;
+
+        case ApiProvider.FAL_AI:
+          generationResult = await generateMusicWithFalAi({
+            providerModel: audioModel.providerModel,
+            prompt: data.prompt,
+            durationSeconds,
+            inputMediaUrl,
+            onProviderJobId,
+            logger,
+            locale,
+            fetchImpl,
+          });
+          break;
+
+        case ApiProvider.MODELSLAB:
+          generationResult = await generateMusicWithModelsLab({
+            providerModel: audioModel.providerModel,
+            prompt: data.prompt,
+            durationSeconds,
+            inputMediaUrl,
+            onProviderJobId,
+            logger,
+            locale,
+            fetchImpl,
+          });
+          break;
+
+        case ApiProvider.OPENROUTER:
+          generationResult = await generateMusicWithOpenRouter({
+            providerModel: audioModel.providerModel,
+            prompt: data.prompt,
+            durationSeconds,
+            onProviderJobId,
+            logger,
+            locale,
+            // Records the generation with its streamed cost.
+            fetchImpl: trackOpenRouterFetch(fetchImpl, {
+              logger,
+              modelId: audioModel.id,
+              threadId: toolExecutionContext.threadId,
+              messageId: toolExecutionContext.aiMessageId,
+            }),
+          });
+          break;
+
+        case ApiProvider.UNBOTTLED:
+          generationResult = await generateMusicWithUnbottled({
+            input: {
+              ...data,
+              inputMediaUrl: inputMediaUrl ?? undefined,
+              saveToStudio: undefined,
+            },
+            user,
+            locale,
+            logger,
+            toolExecutionContext,
+            platform,
+          });
+          break;
+
+        default:
+          return fail({
+            message: t("post.errors.providerUnsupported", {
+              label: audioModel.apiProvider,
+            }),
+            errorType: ErrorResponseTypes.BAD_REQUEST,
+          });
+      }
+
+      if (!generationResult.success) {
+        return fail({
+          message: t("post.errors.generationFailed", {
+            error: generationResult.message,
+          }),
+          errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
+        });
+      }
+
+      await onProgress?.("saving");
+      let { audioUrl } = generationResult.data;
+      const finalDurationSeconds =
+        generationResult.data.durationSeconds ?? durationSeconds;
+      // Remote instance: what it charged. Otherwise the provider's real cost x
+      // markup when reported (OpenRouter usage.cost), else the listed price.
+      const finalCreditCost =
+        generationResult.data.creditCost ??
+        chargeMediaGeneration({
+          apiProvider: audioModel.apiProvider,
+          upstreamCostUsd: generationResult.data.upstreamCostUsd,
+          listedCredits: creditCost,
+          reportsUpstreamCost:
+            audioModel.apiProvider === ApiProvider.OPENROUTER,
+          model: audioModel.id,
+          logTag: "MusicGen",
+          logger,
+        });
+
+      // Upload to our storage so the URL is persistent and access-controlled.
+      // Incognito threads have no server-side thread row — the file is owned by
+      // the caller's leadId and served only to that lead (browser).
+      const scThreadId =
+        toolExecutionContext.threadId ??
+        (data.saveToStudio ? crypto.randomUUID() : undefined);
+      const isIncognito = toolExecutionContext.threadId
+        ? toolExecutionContext.rootFolderId === DefaultFolderId.INCOGNITO
+        : user.isPublic;
+      if (scThreadId) {
+        try {
+          const storage = getStorageAdapter();
+          // A 4xx/5xx or zero-byte track is no track: never bill for it.
+          const media = await readDeliveredMedia(await fetchImpl(audioUrl));
+          if (!media.delivered) {
+            logger.error("[MusicGen] Provider returned no audio - not billed", {
+              model: audioModel.id,
+              provider: audioModel.apiProvider,
+              reason: media.reason,
+              status: media.status,
+            });
+            return fail({
+              message: t("post.errors.generationFailed"),
+              errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
+            });
+          }
+          const uploadResult = await storage.uploadFile(media.buffer, {
+            filename: `generated-audio-${Date.now()}.mp3`,
+            mimeType: "audio/mpeg",
+            threadId: scThreadId,
+            userId: isIncognito ? undefined : user.id,
+            leadId: isIncognito ? user.leadId : undefined,
+          });
+          audioUrl = uploadResult.url;
+        } catch (uploadErr) {
+          logger.error(
+            "[MusicGen] Failed to upload to storage, using provider URL",
+            {
+              error:
+                uploadErr instanceof Error
+                  ? uploadErr.message
+                  : String(uploadErr),
+            },
+          );
+        }
+      }
+
+      if (
+        !isDeliveredMediaUrl(audioUrl) ||
+        (data.saveToStudio && !isStorageUrl(audioUrl))
+      ) {
+        return fail({
+          message: t("post.errors.generationFailed"),
+          errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
+        });
+      }
+      // Billed only here, after the track is stored: a remote (UNBOTTLED)
+      // result is billed at the remote's charge, never before these checks.
+      const deductResult = await deductMediaCredits(
+        user,
+        finalCreditCost,
+        MUSIC_GEN_ALIAS, // ledger id, translated when shown
+        locale,
+        logger,
+        tCredits,
+        {
+          modelId: audioModel.id,
+          apiProvider: audioModel.apiProvider,
+          providerJobId: generationResult.data.providerJobId,
+        },
+        generationResult.data.upstreamCostUsd,
+        holdId ? [holdId] : undefined,
+      );
+      if (!deductResult.success) {
+        return deductResult;
+      }
+      holdSettled = true;
+
+      logger.debug("[MusicGen] Music generated successfully", {
+        model: data.model,
+        creditCost: finalCreditCost,
+        durationSeconds: finalDurationSeconds,
       });
-    }
-    // Billed only here, after the track is stored: a remote (UNBOTTLED)
-    // result is billed at the remote's charge, never before these checks.
-    const deductResult = await deductMediaCredits(
-      user,
-      finalCreditCost,
-      MUSIC_GEN_ALIAS, // ledger id, translated when shown
-      locale,
-      logger,
-      tCredits,
-      {
-        modelId: audioModel.id,
-        apiProvider: audioModel.apiProvider,
-        providerJobId: generationResult.data.providerJobId,
-      },
-      generationResult.data.upstreamCostUsd,
-    );
-    if (!deductResult.success) {
-      return deductResult;
-    }
 
-    logger.debug("[MusicGen] Music generated successfully", {
-      model: data.model,
-      creditCost: finalCreditCost,
-      durationSeconds: finalDurationSeconds,
-    });
+      const toolMessageId = toolExecutionContext?.currentToolMessageId;
+      if (toolMessageId && !user.isPublic) {
+        const month = new Date().toISOString().slice(0, 7);
+        const slug = `${data.prompt
+          .toLowerCase()
+          .replaceAll(/[^a-z0-9]+/g, "-")
+          .replaceAll(/^-|-$/g, "")
+          .slice(0, 60)}-${toolMessageId}`;
+        void Promise.all([
+          import("../cortex/mounts/gens"),
+          import("../cortex/embeddings/sync-virtual"),
+        ])
+          .then(([{ readGenPath }, { syncVirtualNodeToEmbedding }]) => {
+            const path = `/gens/audio/${month}/${slug}.md`;
+            return readGenPath(user.id, path)
+              .then(
+                (result) =>
+                  result &&
+                  syncVirtualNodeToEmbedding(
+                    user.id,
+                    path,
+                    result.content,
+                    toolExecutionContext,
+                    logger,
+                  ),
+              )
+              .catch(() => undefined);
+          })
+          .catch(() => undefined);
+      }
 
-    const toolMessageId = toolExecutionContext?.currentToolMessageId;
-    if (toolMessageId && !user.isPublic) {
-      const month = new Date().toISOString().slice(0, 7);
-      const slug = `${data.prompt
-        .toLowerCase()
-        .replaceAll(/[^a-z0-9]+/g, "-")
-        .replaceAll(/^-|-$/g, "")
-        .slice(0, 60)}-${toolMessageId}`;
-      void Promise.all([
-        import("../cortex/mounts/gens"),
-        import("../cortex/embeddings/sync-virtual"),
-      ])
-        .then(([{ readGenPath }, { syncVirtualNodeToEmbedding }]) => {
-          const path = `/gens/audio/${month}/${slug}.md`;
-          return readGenPath(user.id, path)
-            .then(
-              (result) =>
-                result &&
-                syncVirtualNodeToEmbedding(
-                  user.id,
-                  path,
-                  result.content,
-                  toolExecutionContext,
-                  logger,
-                ),
-            )
-            .catch(() => undefined);
-        })
-        .catch(() => undefined);
+      return success({
+        audioUrl,
+        creditCost: finalCreditCost,
+        durationSeconds: finalDurationSeconds,
+      });
+    } finally {
+      await releaseHold?.(holdSettled);
     }
-
-    return success({
-      audioUrl,
-      creditCost: finalCreditCost,
-      durationSeconds: finalDurationSeconds,
-    });
   }
 
   /**

@@ -145,6 +145,7 @@ export const translations = {
       a: "Yes. Any purchase unlocks API keys for OpenAI and Anthropic compatible endpoints with the same uncensored models.",
     },
     hubLink: "Uncensored AI chat: models, prices, start",
+    modelsGuideLink: "Uncensored AI models: what each one is good at",
     freeLink: "Free uncensored AI: every free tier checked",
     faqLink: "Uncensored AI FAQ: short answers",
   },

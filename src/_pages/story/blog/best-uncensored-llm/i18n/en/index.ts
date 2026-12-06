@@ -119,7 +119,8 @@ export const translations = {
     abliterated:
       "Abliterated and fine-tuned builds: mainstream or open models slightly changed so they stop dodging questions. Same training, same worldview. They just answer.",
     own: "{{ownModel}}: trained on books and documents banned from the mainstream internet, resulting in a model with contrary political opinions.",
-    explainerLink: "What abliteration is and how it differs from other methods",
+    explainerLink:
+      "Abliterated LLM explained: abliteration vs uncensored fine-tunes",
     tourLink: "Every uncensored model, one by one",
   },
   local: {
@@ -171,7 +172,7 @@ export const translations = {
       a: "Yes. Every text model here works over OpenAI and Anthropic compatible endpoints. API keys unlock with any purchase.",
     },
     writerLink: "The best uncensored AI for fiction writers",
-    directoryLink: "All abliterated models, hosted",
+    directoryLink: "Free abliterated AI chat, online",
     platformsLink: "Uncensored AI platforms compared",
   },
   cta: {

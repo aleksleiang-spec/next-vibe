@@ -46,8 +46,10 @@ export type MutationVariables<TRequest, TUrlVariables> = MutationData<
 > & {
   /** Receives the correlation ID of each HTTP attempt before dispatch. */
   onRequestId?: (requestId: string) => void;
-  /** Invoked when callApi already logged the transport error for this requestId. */
+  /** Invoked when callApi already logged the canonical error for this requestId. */
   onTransportFailureReported?: (requestId: string) => void;
+  /** Optional caller abort signal (e.g. user cancelling an in-flight upload). */
+  signal?: AbortSignal;
 };
 
 /**
@@ -178,6 +180,7 @@ export function useApiMutation<TEndpoint extends CreateApiEndpointAny>(
         onRequestId: variables.onRequestId,
         options: {
           onTransportFailureReported: variables.onTransportFailureReported,
+          signal: variables.signal,
           onSuccess: options.onSuccess
             ? (
                 context,

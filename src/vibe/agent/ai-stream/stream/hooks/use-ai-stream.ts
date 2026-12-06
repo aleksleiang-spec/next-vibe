@@ -40,6 +40,7 @@ import messagesDefinitions from "../../../chat/threads/[threadId]/messages/defin
 import {
   addErrorMessageToChat,
   discardOptimisticTurn,
+  removeAllOptimistic,
 } from "../../../chat/threads/[threadId]/messages/hooks/update-messages";
 import { isUncensoredContent } from "../../../models/uncensored-consent/constants";
 import {
@@ -54,7 +55,10 @@ import definitions from "../definition";
 import { scopedTranslation } from "../i18n";
 import { getAudioQueue } from "./audio-queue";
 import { useAIStreamStore } from "./store";
-import { getStreamBodyLimitFailure } from "./upload-limit";
+import {
+  fitIncognitoMessageHistoryToBodyLimit,
+  getStreamBodyLimitFailure,
+} from "./upload-limit";
 
 /**
  * Stream POSTs still in flight, per thread: resolves true when the server
@@ -70,6 +74,9 @@ const streamPostsInFlight = new Map<
     accepted: Promise<boolean>;
     attempt: { requestId?: string };
     startedAt: number;
+    abortController: AbortController;
+    cancelledByUser: boolean;
+    hasMultipartUpload: boolean;
   }
 >();
 
@@ -118,22 +125,33 @@ export function shouldLogCancelFailureAsError(
 }
 
 /**
- * When `callApi` already logged the canonical `Endpoint transport failed: POST
- * request` error row for this exact `requestId` (via `onTransportFailureReported`),
- * avoid opening duplicate client warn/error rows in `useAIStream` and
- * `ErrorMessageBubble` for the same failed send (prod `LD1dHf8oQocKHib6` +
- * `aze-O4EY80c7Fm-i` paired with `kFmo4rJKgq-5Ab6F` / `a_YdKZQAtIFQSIjI`).
+ * When `callApi` already logged the canonical client error row for this exact
+ * `requestId` (via `onTransportFailureReported`, covering both `Endpoint
+ * transport failed: POST request` and 5xx `Endpoint call failed` such as a
+ * Caddy 503), avoid opening duplicate client warn/error rows in `useAIStream`
+ * and `ErrorMessageBubble` for the same failed send (prod `LD1dHf8oQocKHib6` +
+ * `aze-O4EY80c7Fm-i`, and `FSXtwp72UB1zSOoB` + `6uShU0rNTwGyIIMF` paired with
+ * `IAO0_mU8LVcHmExR`).
  */
 export function isStreamTransportAlreadyReported(
-  isBrowserNetworkLoss: boolean,
   requestId: string | undefined,
   transportFailureReportedId: string | undefined,
 ): boolean {
-  return (
-    isBrowserNetworkLoss &&
-    requestId !== undefined &&
-    transportFailureReportedId === requestId
-  );
+  return requestId !== undefined && transportFailureReportedId === requestId;
+}
+
+/**
+ * When the user presses Stop while a multipart attachment/audio stream POST is
+ * still uploading (e.g. 1.1 MB on a 3G link, prod u1S3UPXklgqEioeR /
+ * jQbvbk8S_xl76JAP / 7mQjHuOLKyynwx73), aborting the upload frees the shared
+ * HTTP/2 connection so `POST /cancel` is not queued behind the upload for tens
+ * of seconds. Small JSON POSTs keep waiting for `postAtCancel.accepted` so the
+ * follow-up resend cancel handles any server-side registration race.
+ */
+export function shouldAbortInFlightStreamPost(params: {
+  hasMultipartUpload: boolean;
+}): boolean {
+  return params.hasMultipartUpload;
 }
 
 export function useAIStream(): UseAIStreamReturn {
@@ -156,7 +174,12 @@ export function useAIStream(): UseAIStreamReturn {
   const holdForConsent = useCallback(
     (data: AiStreamPostRequestOutput, modelName: string): void => {
       if (data.threadId) {
-        discardOptimisticTurn(data.threadId, data.rootFolderId, logger);
+        discardOptimisticTurn(
+          data.threadId,
+          data.rootFolderId,
+          logger,
+          data.userMessageId,
+        );
       }
       logger.info("Stream held: uncensored model needs consent", {
         model: data.model,
@@ -206,32 +229,76 @@ export function useAIStream(): UseAIStreamReturn {
         return false;
       }
 
+      // For incognito turns, strip older inline base64 attachment bytes from
+      // the wire copy (leaving local IndexedDB intact) if saved attachments
+      // alone would push a follow-up send past MAX_UPLOAD_BYTES.
+      let requestData = data;
+      if (
+        data.rootFolderId === DefaultFolderId.INCOGNITO &&
+        data.messageHistory &&
+        data.messageHistory.length > 0
+      ) {
+        const fitted = fitIncognitoMessageHistoryToBodyLimit(data);
+        if (fitted.trimmedInlineAttachments > 0) {
+          requestData = {
+            ...data,
+            messageHistory: fitted.messageHistory,
+          };
+          logger.info(
+            "Trimmed older inline incognito attachments to fit stream body limit",
+            {
+              operation: data.operation,
+              threadId: data.threadId,
+              trimmedInlineAttachments: fitted.trimmedInlineAttachments,
+              trimmedBytes: fitted.trimmedBytes,
+              historyMessageCount: fitted.messageHistory.length,
+            },
+          );
+        }
+      }
+
       // The proxy limit includes incognito history and the current upload.
-      const bodyLimitFailure = getStreamBodyLimitFailure(data, locale);
+      const bodyLimitFailure = getStreamBodyLimitFailure(requestData, locale);
       if (bodyLimitFailure) {
         onFailure?.({ stage: "upload-limit" });
-        const errorMessageId = data.threadId
+        if (
+          requestData.rootFolderId === DefaultFolderId.INCOGNITO &&
+          requestData.userMessageId
+        ) {
+          const unsentMessageId = requestData.userMessageId;
+          const unsentThreadId = requestData.threadId ?? undefined;
+          void import("../../../chat/incognito/storage").then(
+            ({ deleteMessage }) =>
+              deleteMessage(unsentMessageId, logger, unsentThreadId),
+          );
+        }
+        const errorMessageId = requestData.threadId
           ? addErrorMessageToChat(
-              data.threadId,
-              data.rootFolderId,
+              requestData.threadId,
+              requestData.rootFolderId,
               bodyLimitFailure.message,
               "HTTP_ERROR",
               null,
               null,
               logger,
+              {
+                key: ErrorResponseTypes.VALIDATION_ERROR.errorKey,
+                status: 413,
+                expected: true,
+              },
             )
           : null;
-        logger.warn("Stream request blocked: upload too large", {
-          operation: data.operation,
-          threadId: data.threadId,
+        logger.info("Stream request blocked: upload too large", {
+          operation: requestData.operation,
+          threadId: requestData.threadId,
           errorMessageId,
-          rootFolderId: data.rootFolderId,
-          attachmentCount: data.attachments?.length ?? 0,
+          rootFolderId: requestData.rootFolderId,
+          attachmentCount: requestData.attachments?.length ?? 0,
           uploadLimitBytes: MAX_UPLOAD_BYTES,
-          audioUploadBytes: data.audioInput?.file?.size ?? 0,
+          audioUploadBytes: requestData.audioInput?.file?.size ?? 0,
           uploadBytes: bodyLimitFailure.uploadBytes,
           historyBytes: bodyLimitFailure.historyBytes,
-          historyMessageCount: data.messageHistory?.length ?? 0,
+          historyMessageCount: requestData.messageHistory?.length ?? 0,
           contentBytes: bodyLimitFailure.contentBytes,
           historySizeDetail: bodyLimitFailure.historySizeDetail,
         });
@@ -288,10 +355,10 @@ export function useAIStream(): UseAIStreamReturn {
       // The server fires-and-forgets the stream - POST returns immediately.
       // WS events (handled by useMessagesSubscription) drive all UI updates.
       logger.debug("Making AI stream request", {
-        operation: data.operation,
-        model: data.model,
-        hasAudioInput: !!data.audioInput?.file,
-        messageHistoryLength: data.messageHistory?.length ?? 0,
+        operation: requestData.operation,
+        model: requestData.model,
+        hasAudioInput: !!requestData.audioInput?.file,
+        messageHistoryLength: requestData.messageHistory?.length ?? 0,
       });
 
       const attempt: {
@@ -300,8 +367,13 @@ export function useAIStream(): UseAIStreamReturn {
       } = {};
       const requestStartedAt = performance.now();
       const requestVisibility = getVisibilityState();
+      const abortController = new AbortController();
+      const hasMultipartUpload =
+        (requestData.attachments?.length ?? 0) > 0 ||
+        Boolean(requestData.audioInput?.file);
       const post = streamMutation.mutateAsync({
-        requestData: data,
+        requestData,
+        signal: abortController.signal,
         onRequestId: (id) => {
           attempt.requestId = id;
         },
@@ -317,6 +389,9 @@ export function useAIStream(): UseAIStreamReturn {
         accepted: postStarted,
         attempt,
         startedAt: requestStartedAt,
+        abortController,
+        cancelledByUser: false,
+        hasMultipartUpload,
       };
       if (threadId) {
         streamPostsInFlight.set(threadId, inFlight);
@@ -332,6 +407,26 @@ export function useAIStream(): UseAIStreamReturn {
         }
         if (isIncognitoStream) {
           useAIStreamStore.getState().removeIncognitoStream(threadId);
+        }
+        if (inFlight.cancelledByUser) {
+          if (data.threadId) {
+            if (data.operation === "send") {
+              discardOptimisticTurn(
+                data.threadId,
+                data.rootFolderId,
+                logger,
+                data.userMessageId,
+              );
+            } else {
+              removeAllOptimistic(data.threadId, logger);
+            }
+          }
+          logger.info("Stream upload aborted by user cancel", {
+            threadId: data.threadId,
+            requestId: attempt.requestId,
+            operation: data.operation,
+          });
+          return false;
         }
         // mutateAsync resolves with the full ErrorResponseType on non-success
         // responses - BOTH a server-returned failure (403, 402, 500 ...) AND a
@@ -361,7 +456,6 @@ export function useAIStream(): UseAIStreamReturn {
         const isExpectedNonApiResponse =
           isNonApiResponse && result.expected === true;
         const transportAlreadyReported = isStreamTransportAlreadyReported(
-          isBrowserNetworkLoss,
           attempt.requestId,
           attempt.transportFailureReportedId,
         );
@@ -478,7 +572,12 @@ export function useAIStream(): UseAIStreamReturn {
         // destructive toast.
         if (isCreditRefusal) {
           if (activeThreadId) {
-            discardOptimisticTurn(activeThreadId, data.rootFolderId, logger);
+            discardOptimisticTurn(
+              activeThreadId,
+              data.rootFolderId,
+              logger,
+              data.userMessageId,
+            );
           }
           useAIStreamStore
             .getState()
@@ -528,6 +627,18 @@ export function useAIStream(): UseAIStreamReturn {
       const pendingAtStart = startState.isPending(threadId);
       const incognitoAtStart = startState.incognitoStreams.has(threadId);
       const postAtCancel = streamPostsInFlight.get(threadId) ?? null;
+
+      // Abort an in-flight multipart upload immediately so it stops saturating
+      // the shared HTTP/2 connection while POST /cancel is dispatched.
+      if (
+        postAtCancel &&
+        shouldAbortInFlightStreamPost({
+          hasMultipartUpload: postAtCancel.hasMultipartUpload,
+        })
+      ) {
+        postAtCancel.cancelledByUser = true;
+        postAtCancel.abortController.abort();
+      }
 
       // Stop audio immediately
       getAudioQueue(logger).stop();

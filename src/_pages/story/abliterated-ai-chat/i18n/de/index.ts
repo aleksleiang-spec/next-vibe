@@ -1,18 +1,18 @@
 import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
-  title: "Abliterierte Modelle online: direkt im Browser testen",
-  metaTitle: "Abliterierte Modelle online testen | {{appName}}",
+  title: "Abliterierte KI gratis online chatten, direkt im Browser",
+  metaTitle: "Abliterierte KI gratis online chatten | {{appName}}",
   description:
-    "Abliterierte Modelle online im Browser testen, ohne GPU und ohne Anmeldung. Kontext, Kosten pro Runde und UncensoredLM vergleichen und gratis starten.",
+    "Abliterierte KI gratis online chatten: abliterierte LLMs direkt im Browser, ohne GPU und ohne Anmeldung. Preise pro Runde vergleichen, gratis starten.",
   keywords:
-    "abliterierte Modelle online, abliterierte KI, LLM ohne Zensur, unzensiertes LLM, Abliteration, Open-Source-KI ohne Zensur",
+    "abliterierte KI gratis, abliterierter KI-Chat online, abliterated AI chat, abliterierte Modelle online, abliterierte KI, LLM ohne Zensur, unzensiertes LLM, Abliteration, Open-Source-KI ohne Zensur",
   intro:
-    "{{count}} abliterierte Modelle online, direkt im Browser auf {{appName}}. Keine GPU, keine Anmeldung. Gäste bekommen {{guestCredits}} Gratis-Credits im Monat, bezahlte Pläne gibt es ab {{subPrice}} im Monat. Unzensiert gibt es hier in zwei Formen: Mainstream-Modelle, denen die Verweigerungen herausgeschnitten wurden, und UncensoredLM, trainiert mit Büchern und Dokumenten, die im Mainstream-Internet verbannt sind.",
+    "Hier chattest du gratis online mit {{count}} abliterierten KI-Modellen, direkt im Browser auf {{appName}}: keine GPU, keine Anmeldung. Gäste bekommen {{guestCredits}} Gratis-Credits im Monat, bezahlte Pläne gibt es ab {{subPrice}} im Monat. Unzensiert gibt es hier in zwei Formen: Mainstream-Modelle, denen die Verweigerungen herausgeschnitten wurden, und UncensoredLM, trainiert mit Büchern und Dokumenten, die im Mainstream-Internet verbannt sind.",
   introFallback:
-    "Abliterierte Modelle online, direkt im Browser auf {{appName}}. Keine GPU, keine Anmeldung. Gäste bekommen {{guestCredits}} Gratis-Credits im Monat, bezahlte Pläne gibt es ab {{subPrice}} im Monat. Unzensiert gibt es hier in zwei Formen: Mainstream-Modelle, denen die Verweigerungen herausgeschnitten wurden, und UncensoredLM, trainiert mit Büchern und Dokumenten, die im Mainstream-Internet verbannt sind.",
+    "Hier chattest du gratis online mit abliterierten KI-Modellen, direkt im Browser auf {{appName}}: keine GPU, keine Anmeldung. Gäste bekommen {{guestCredits}} Gratis-Credits im Monat, bezahlte Pläne gibt es ab {{subPrice}} im Monat. Unzensiert gibt es hier in zwei Formen: Mainstream-Modelle, denen die Verweigerungen herausgeschnitten wurden, und UncensoredLM, trainiert mit Büchern und Dokumenten, die im Mainstream-Internet verbannt sind.",
   compareTableCta: "Modelle und Preise vergleichen",
-  models: "Abliterierte Modelle im Live-Vergleich",
+  models: "Abliterierte KI-Modelle für den Online-Chat im Vergleich",
   estimate:
     "Jede Zeile kommt live aus unserem Modellkatalog, die günstigste zuerst, darunter UncensoredLM zum Vergleich. Die Schätzung rechnet mit {{input}} Eingabe- und {{output}} Ausgabetokens auf der günstigsten Route.",
   empty: "Hier sind derzeit keine abliterierten Chatmodelle verfügbar.",
@@ -71,8 +71,8 @@ export const translations: typeof enTranslations = {
       a: "Ein abliteriertes Modell behält sein Training und sein Weltbild, es weicht nur nicht mehr aus. {{model}} von uncensored.ai ist trainiert mit Büchern und Dokumenten, die im Mainstream-Internet verbannt sind. Das Ergebnis ist ein Modell mit politischen Gegenpositionen.",
     },
     access: {
-      q: "Kann ich abliterierte Modelle online ohne Konto testen?",
-      a: "Ja. Als Gast nutzt du bis zu {{credits}} Gratis-Credits im Monat, ganz ohne Anmeldung. Bevor du ein unzensiertes Modell nutzt, bestätigst du einmalig, dass du mindestens 18 bist und unzensierte Antworten akzeptierst.",
+      q: "Gibt es einen kostenlosen Chat mit abliterierter KI?",
+      a: "Ja, genau hier. Als Gast chattest du online gratis mit abliterierten Modellen, mit bis zu {{credits}} Credits im Monat und ohne Anmeldung. Mit einem kostenlosen Konto sind es {{freeCredits}}. Vor dem ersten unzensierten Modell bestätigst du einmalig, dass du mindestens 18 bist und unzensierte Antworten akzeptierst.",
     },
     refusals: {
       q: "Kann ein abliteriertes Modell eine Anfrage noch ablehnen?",

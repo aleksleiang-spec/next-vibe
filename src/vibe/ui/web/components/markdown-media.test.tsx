@@ -23,11 +23,20 @@ describe("Markdown media", () => {
     expect(html).not.toContain("<video");
   });
 
-  it("renders relative placeholder image paths as text instead of broken img requests", () => {
+  it("renders relative and ellipsis placeholder image paths as text instead of broken img requests", () => {
     expect(isRenderableMarkdownMediaSrc("BASE/abc123.webp")).toBe(false);
+    expect(isRenderableMarkdownMediaSrc("url")).toBe(false);
     expect(isRenderableMarkdownMediaSrc("./local.png")).toBe(false);
     expect(isRenderableMarkdownMediaSrc("//example.com/x.png")).toBe(false);
+    expect(isRenderableMarkdownMediaSrc("/uploads/...")).toBe(false);
+    expect(isRenderableMarkdownMediaSrc("/uploads/.../file.png")).toBe(false);
+    expect(
+      isRenderableMarkdownMediaSrc("https://example.com/uploads/..."),
+    ).toBe(false);
     expect(isRenderableMarkdownMediaSrc("/api/chat/files/a/b.webp")).toBe(true);
+    expect(
+      isRenderableMarkdownMediaSrc("/api/chat/files/a/photo...v2.png"),
+    ).toBe(true);
     expect(isRenderableMarkdownMediaSrc("https://cdn.example.com/a.webp")).toBe(
       true,
     );
@@ -40,5 +49,24 @@ describe("Markdown media", () => {
     );
     expect(html).not.toContain("<img");
     expect(html).toContain("Generated scene");
+  });
+
+  it("routes thinking-block markdown images through MarkdownImage so placeholders never render raw img tags", () => {
+    const html = renderToStaticMarkup(
+      <Markdown
+        content={
+          "<think>\n![Draft](url)\n\n![Hallucinated](/uploads/...)\n</think>\nFinal answer"
+        }
+        messageId="msg-1"
+        collapseState={{
+          isCollapsed: () => false,
+          toggleCollapse: () => undefined,
+        }}
+      />,
+    );
+    expect(html).not.toContain("<img");
+    expect(html).toContain("Draft");
+    expect(html).toContain("Hallucinated");
+    expect(html).toContain("Final answer");
   });
 });

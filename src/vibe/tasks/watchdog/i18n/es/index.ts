@@ -148,7 +148,7 @@ export const translations: typeof enTranslations = {
         loading: "Carga de gorras...",
         empty: {
           title: "No hay conjunto de gorros",
-          hint: "Defaults apply: 100 créditos por task run, 1000 per day, 500 per goal.",
+          hint: "Se aplican los límites por defecto: {{perTask}} créditos por ejecución de tarea, {{perDay}} al día y {{perGoal}} por objetivo.",
           cta: "Establecer la primera capa",
         },
         spentToday: "Créditos {{spent}} gastados hoy",

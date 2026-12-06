@@ -105,7 +105,10 @@ const { POST } = createEndpoint({
         description: "post.duration.description",
         columns: 12,
         options: [],
-        hiddenForPlatforms: [Platform.AI, Platform.MCP],
+        // Offered to AI and MCP callers too: models kept sending it while it
+        // was hidden and the strict check rejected the whole call (prod
+        // 2026-12-06, AB_fTIGfcL2haOX3, GLM "duration": 5). The repository
+        // snaps any value to the nearest length the route supports.
         schema: z.number().int().min(1).max(120).optional(),
       }),
       aspectRatio: requestField(scopedTranslation, {

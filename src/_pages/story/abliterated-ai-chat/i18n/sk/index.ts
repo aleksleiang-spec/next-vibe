@@ -1,18 +1,18 @@
 import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
-  title: "Abliterované modely online: vyskúšaj ich v prehliadači",
-  metaTitle: "Abliterované modely online zadarmo | {{appName}}",
+  title: "Abliterovaný AI čet zadarmo online, priamo v prehliadači",
+  metaTitle: "Abliterovaný AI čet zadarmo online | {{appName}}",
   description:
-    "Vyskúšaj abliterované modely online v prehliadači, bez GPU a bez registrácie. Porovnaj kontext, cenu za odpoveď a UncensoredLM, testuj s kreditmi zadarmo.",
+    "Abliterovaný AI čet zadarmo online: píš si s abliterovanými modelmi v prehliadači, bez GPU a registrácie. Porovnaj ceny a začni s kreditmi zadarmo.",
   keywords:
-    "abliterované modely online, abliterovaná AI, abliterovaný LLM, modely bez cenzúry, abliterácia, abliterated models, otvorené modely AI",
+    "abliterovaný AI čet zadarmo, abliterovaná AI online zadarmo, abliterated AI chat, abliterované modely online, abliterovaná AI, abliterovaný LLM, modely bez cenzúry, abliterácia, abliterated models, otvorené modely AI",
   intro:
-    "Spusti {{count}} abliterovaných modelov online, priamo v prehliadači na {{appName}}. Bez GPU, bez registrácie. Hostia majú {{guestCredits}} kreditov zadarmo mesačne, platené plány začínajú od {{subPrice}} mesačne. Dva druhy AI bez cenzúry: bežné modely s vystrihnutým odmietaním a UncensoredLM, trénovaný na knihách a dokumentoch zakázaných na mainstreamovom internete.",
+    "Tu si zadarmo online píšeš s abliterovanými AI modelmi ({{count}} na výber), priamo v prehliadači na {{appName}}: bez GPU, bez registrácie. Hostia majú {{guestCredits}} kreditov zadarmo mesačne, platené plány začínajú od {{subPrice}} mesačne. Dva druhy AI bez cenzúry: bežné modely s vystrihnutým odmietaním a UncensoredLM, trénovaný na knihách a dokumentoch zakázaných na mainstreamovom internete.",
   introFallback:
-    "Spusti abliterované modely online, priamo v prehliadači na {{appName}}. Bez GPU, bez registrácie. Hostia majú {{guestCredits}} kreditov zadarmo mesačne, platené plány začínajú od {{subPrice}} mesačne. Dva druhy AI bez cenzúry: bežné modely s vystrihnutým odmietaním a UncensoredLM, trénovaný na knihách a dokumentoch zakázaných na mainstreamovom internete.",
+    "Tu si zadarmo online píšeš s abliterovanými AI modelmi, priamo v prehliadači na {{appName}}: bez GPU, bez registrácie. Hostia majú {{guestCredits}} kreditov zadarmo mesačne, platené plány začínajú od {{subPrice}} mesačne. Dva druhy AI bez cenzúry: bežné modely s vystrihnutým odmietaním a UncensoredLM, trénovaný na knihách a dokumentoch zakázaných na mainstreamovom internete.",
   compareTableCta: "Porovnať modely a ceny",
-  models: "Abliterované modely v živom porovnaní",
+  models: "Abliterované AI modely na online čet v porovnaní",
   estimate:
     "Každý riadok sa načítava naživo z nášho katalógu modelov, najlacnejšie hore, pod nimi UncensoredLM na porovnanie. Odhady počítajú s {{input}} vstupnými a {{output}} výstupnými tokenmi u najlacnejšieho poskytovateľa.",
   empty:
@@ -72,8 +72,8 @@ export const translations: typeof enTranslations = {
       a: "Abliterovaný model si zachováva pôvodný tréning a pohľad na svet, len prestáva uhýbať. {{model}} od uncensored.ai je trénovaný na knihách a dokumentoch zakázaných na mainstreamovom internete. Výsledkom je model s opačnými politickými názormi.",
     },
     access: {
-      q: "Môžem vyskúšať abliterované modely online bez účtu?",
-      a: "Áno. Ako hosť máš mesačne až {{credits}} kr. zadarmo, bez registrácie. Pred použitím modelu bez cenzúry raz potvrdíš, že máš aspoň 18 rokov a súhlasíš s odpoveďami bez cenzúry.",
+      q: "Existuje abliterovaný AI čet zadarmo?",
+      a: "Áno, práve tento. Ako hosť máš mesačne až {{credits}} kr. zadarmo a bez registrácie si online píšeš s abliterovanými modelmi. S bezplatným účtom máš {{freeCredits}} kr. Pred prvým modelom bez cenzúry raz potvrdíš, že máš aspoň 18 rokov a súhlasíš s odpoveďami bez cenzúry.",
     },
     refusals: {
       q: "Môže upravený model zadanie predsa len odmietnuť?",

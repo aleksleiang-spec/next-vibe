@@ -149,7 +149,7 @@ export const translations: typeof enTranslations = {
         loading: "Grenzen werden geladen…",
         empty: {
           title: "Keine Grenzen gesetzt",
-          hint: "Standardwerte gelten: 100 Credits pro Task-Lauf, 1000 pro Tag, 500 pro Ziel.",
+          hint: "Standardwerte gelten: {{perTask}} Credits pro Task-Lauf, {{perDay}} pro Tag, {{perGoal}} pro Ziel.",
           cta: "Erste Grenze setzen",
         },
         spentToday: "{{spent}} Credits heute verbraucht",

@@ -62,6 +62,7 @@ import { type JSX, useId, useState } from "react";
 
 import { ReportAnalyticsPeriod } from "@/finance/report-analytics-period";
 import { reportDay } from "@/finance/report-period";
+import { ProductIds, productsRepository } from "@/products/repository-client";
 import { SubscriptionStatusAdminFilter } from "@/subscription/admin/enum";
 import {
   SubscriptionPlan,
@@ -382,7 +383,15 @@ export function RevenueReportWidget({
     }
     switch (key) {
       case "credit_pack":
-        return t("widget.label.creditPack");
+        return t("widget.label.creditPack", {
+          credits: new Intl.NumberFormat(intlLocale).format(
+            productsRepository.getProduct(
+              ProductIds.CREDIT_PACK,
+              locale,
+              "one_time",
+            ).credits,
+          ),
+        });
       case "credit_pack_large":
         return t("widget.label.creditPackLarge");
       case "pack":

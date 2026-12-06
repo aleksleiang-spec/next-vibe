@@ -6,6 +6,7 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
+import { getErrorMessage } from "@ai-sdk/provider";
 import type { JSONValue } from "ai";
 import { errorResponseSchema } from "next-vibe/core/route/error-response.schema";
 import {
@@ -19,6 +20,7 @@ import {
   CallbackMode,
   EXECUTE_TOOL_ALIAS,
 } from "next-vibe/execute-tool/constants";
+import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
 import { httpFailureSource } from "next-vibe/logger/security-event";
 import {
   EXECUTE_TOOL_ENVELOPE_HINT,
@@ -36,6 +38,10 @@ import { DESCRIBE_IMAGE_ALIAS } from "../../../describe-image/constants";
 import { IMAGE_GEN_ALIAS } from "../../../image-generation/constants";
 import { takeToolCallWireEvidence } from "../../providers/shared/tool-call-delta-buffer";
 import type { PendingToolData } from "../core/stream";
+import {
+  isSdkToolValidationMessage,
+  toolValidationReceipt,
+} from "../core/tool-validation-delivery";
 import { modelFamily } from "../handlers/vision-fallback";
 import { resolveToolParentId } from "./chain-tip";
 import {
@@ -293,6 +299,7 @@ async function logValidationFailure(
       | "tool-result"
       | "fallback-result";
     response?: ErrorResponseType;
+    modelError?: string;
   },
 ): Promise<string> {
   const raw = call.rawArgs ?? call.args;
@@ -346,13 +353,14 @@ async function logValidationFailure(
     : localSelfTarget
       ? "wrapper-target-self"
       : validationIssueKind(call.toolName, raw);
-  state.p.logger.warn("[AI Stream] Invalid model tool arguments", {
+  const validationCause = toolValidationCause(issueKind, targetFields, detail);
+  const metadata = {
     model: state.p.model,
     modelFamily: modelFamily(state.p.model),
     toolName: loggedToolName(call.toolName),
     targetToolName: target ? loggedToolName(target) : undefined,
     issueKind,
-    validationCause: toolValidationCause(issueKind, targetFields, detail),
+    validationCause,
     args: toolArgsForLog(raw),
     toolValidationTurnEvidence: {
       turnTag: createHash("sha256")
@@ -429,7 +437,38 @@ async function logValidationFailure(
       // sent these arguments from a host that split or truncated them.
       wire: wire ? { ...wire } : null,
     },
-  });
+  };
+  const { logger, timing } = state.p;
+  if (
+    timing &&
+    metadata.modelFamily === "glm" &&
+    wire?.repair === "none" &&
+    !call.toolCallId.includes("::dup") &&
+    !isThreadRenameCall(call.toolName, target)
+  ) {
+    const sdkError = evidence.modelError;
+    const resultError = evidence.source === "tool-result" &&
+      (validationCause === "unknown-field" ||
+        (targetFields?.missingRequiredFields.length ?? 0) > 0)
+      ? evidence.response?.message
+      : undefined;
+    const receipt = sdkError && isSdkToolValidationMessage(sdkError, call.toolName)
+      ? toolValidationReceipt(call.toolCallId, "sdk", sdkError)
+      : resultError !== undefined
+        ? toolValidationReceipt(call.toolCallId, "result", resultError)
+        : undefined;
+    if (receipt) {
+      timing.reportToolValidation(receipt, (delivered) => {
+        if (delivered) {
+          logger.info(OperationalOutcome.MODEL_TOOL_VALIDATION_DELIVERED, metadata);
+        } else {
+          logger.warn("[AI Stream] Invalid model tool arguments", metadata);
+        }
+      });
+      return detail;
+    }
+  }
+  logger.warn("[AI Stream] Invalid model tool arguments", metadata);
   return detail;
 }
 
@@ -998,7 +1037,7 @@ export async function onToolError(
     const recovered = { toolCall: recoveredToolCall, parentId };
     if (
       typeof part.error === "string" &&
-      part.error.startsWith(`Invalid input for tool ${part.toolName}:`)
+      isSdkToolValidationMessage(part.error, part.toolName)
     ) {
       // Some transports send only tool-error. The SDK's string embeds raw
       // input before the issue details. Exclude that echo from telemetry.
@@ -1014,6 +1053,7 @@ export async function onToolError(
           error: await logValidationFailure(state, recoveredToolCall, issues, {
             toolMessageId,
             source: "provider-input",
+            modelError: part.error,
           }),
         },
         toolMessageId,
@@ -1031,7 +1071,11 @@ export async function onToolError(
       state,
       toolCallData.toolCall,
       pendingToolMessage.validationIssues,
-      { toolMessageId, source: "recorded-input" },
+      {
+        toolMessageId,
+        source: "recorded-input",
+        modelError: getErrorMessage(part.error),
+      },
     );
     return emitOriginalToolError(
       state,

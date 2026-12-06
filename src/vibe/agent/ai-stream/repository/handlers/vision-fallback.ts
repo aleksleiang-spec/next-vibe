@@ -70,8 +70,16 @@ export const AUDIO_CONTENT_REFUSAL_FALLBACK_IDS: readonly AudioVisionModelId[] =
 export function maxBridgeModels(
   failureClasses: readonly BridgeFailureClass[],
 ): number {
-  // A refusal is decided by the filter, not by luck: one more, less filtered
-  // model is worth it. A provider outage gets one other route.
+  // A refusal is decided by the filter, not by luck: try the full 3-model
+  // content-refusal fallback list (primary + 3 distinct fallback families)
+  // when every attempt so far was a content refusal; keep mixed chains at 3
+  // and provider outages at 2.
+  if (
+    failureClasses.length > 0 &&
+    failureClasses.every((c) => c === "content-refusal")
+  ) {
+    return 4;
+  }
   return failureClasses.includes("content-refusal") ? 3 : 2;
 }
 

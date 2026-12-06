@@ -93,6 +93,14 @@ const { POST } = createEndpoint({
         options: TtsModelIdOptions,
         schema: z.enum(TtsModelId).default(DEFAULT_TTS_VOICE_ID),
       }),
+      customVoiceId: requestField(scopedTranslation, {
+        type: WidgetType.FORM_FIELD,
+        fieldType: FieldDataType.UUID,
+        label: "post.customVoice.label",
+        description: "post.customVoice.description",
+        columns: 12,
+        schema: z.uuid().optional(),
+      }),
 
       language: requestField(scopedTranslation, {
         type: WidgetType.FORM_FIELD,
@@ -110,6 +118,11 @@ const { POST } = createEndpoint({
         type: WidgetType.TEXT,
         label: "post.response.creditCost",
         schema: z.number().optional(),
+      }),
+      clonedVoiceId: responseField(scopedTranslation, {
+        type: WidgetType.TEXT,
+        label: "post.response.clonedVoiceId",
+        schema: z.uuid().optional(),
       }),
     },
   }),

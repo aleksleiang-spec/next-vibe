@@ -129,5 +129,41 @@ export const translations: typeof enTranslations = {
         "Il modello di ragionamento di punta di Anthropic, pensato per sintesi approfondite e pianificazione a lungo termine. Su {{appName}} sostituisce Fable 5.1: chat e chiamate API che indicano Fable 5.1 o Fable 5 girano su 5.2. Legge testo e immagini, usa strumenti e gestisce 1M di token di contesto. Il suo ID API è claude-fable-5.2. Mantiene i filtri di Anthropic; scegli un modello senza censura se vuoi risposte senza questi limiti.",
       link: "Claude Fable 5.2: scheda e prezzo",
     },
+    deepseekR1: {
+      title: "DeepSeek R1: scheda, sostituto e chat online",
+      description:
+        "DeepSeek R1 è il modello di ragionamento aperto di gennaio 2025. Scheda, chi risponde oggi alle richieste R1 su {{appName}} e quando scegliere V4 Pro.",
+      heading: "Cos’è DeepSeek R1 e cosa l’ha sostituito?",
+      answer:
+        "Il modello di ragionamento a pesi aperti che DeepSeek ha lanciato a gennaio 2025: 671 miliardi di parametri, 164.000 token di contesto, solo testo. Su {{appName}} è un modello legacy: chat e chiamate API che chiedono R1 girano su DeepSeek V4.1 Flash, la scelta economica per tutti i giorni. Per ragionamenti lunghi scegli DeepSeek V4 Pro, con 1 milione di token di contesto. Per risposte senza rifiuti, DeepSeek V4.1 Flash Uncensored.",
+      link: "DeepSeek R1: scheda e sostituto",
+    },
+    deepseekV4Pro: {
+      title: "DeepSeek V4 Pro online: contesto 1M, ID API deepseek-v4-pro",
+      description:
+        "Chatta con DeepSeek V4 Pro online o chiamalo come deepseek-v4-pro: MoE da 1.600 miliardi di parametri, contesto 1M, strumenti. Il Pro attuale di DeepSeek.",
+      heading: "Esiste DeepSeek V4.1 Pro o un V4 Pro senza censura?",
+      answer:
+        "No, nessuno dei due. V4 Pro è l’attuale modello Pro di DeepSeek: un mixture-of-experts da 1.600 miliardi di parametri con licenza MIT, 1 milione di token di contesto, chiamate a strumenti, solo testo. Rientra nella nostra fascia Aperti: non aggiungiamo filtri, ma l’addestramento di DeepSeek influenza ancora alcune risposte. Una versione senza censura di V4 Pro non esiste; per risposte senza rifiuti usa DeepSeek V4.1 Flash Uncensored.",
+      link: "DeepSeek V4 Pro: contesto 1M e API",
+    },
+    deepseekFlashUncensored: {
+      title: "DeepSeek V4.1 Flash Uncensored: abliterato, online",
+      description:
+        "Chatta online con DeepSeek V4.1 Flash Uncensored: DeepSeek abliterato con 1M di contesto, input di immagini e ID API venice-deepseek-v4.1-flash-uncensored.",
+      heading: "Cos’è DeepSeek V4.1 Flash Uncensored?",
+      answer:
+        "La versione abliterata di DeepSeek V4.1 Flash firmata Venice.ai: il modello mainstream, leggermente modificato perché smetta di svicolare. Stesso addestramento, stessa visione del mondo: l’impostazione di DeepSeek pesa ancora sulle risposte politiche. Legge immagini, chiama strumenti e gestisce 1 milione di token di contesto. ID API: venice-deepseek-v4.1-flash-uncensored. Confermi una sola volta di avere almeno 18 anni. L’alternativa senza censura più economica è GLM 5.3 Flash Uncensored.",
+      link: "DeepSeek V4.1 Flash Uncensored nel browser",
+    },
+    glmFlashUncensored: {
+      title: "GLM 5.3 Flash Uncensored: GLM abliterato, chat e API",
+      description:
+        "GLM 5.3 Flash Uncensored è il GLM di Z.AI senza rifiuti: MoE da 320 miliardi, 1M di contesto, legge immagini e usa strumenti. Chat online o via API.",
+      heading: "Cos’è GLM 5.3 Flash Uncensored?",
+      answer:
+        "Il GLM 5.3 Flash di Z.AI, abliterato: niente più rifiuti, stesso addestramento e stessa visione del mondo, politica compresa. Un mixture-of-experts da 320 miliardi di parametri che legge immagini, chiama strumenti e gestisce 1 milione di token di contesto, servito da Venice.ai, NanoGPT e altri host. ID API: glm-5.3-flash-uncensored. Confermi una sola volta di avere almeno 18 anni. Per il ragionamento più duro passa a GLM 5.3 Uncensored.",
+      link: "GLM 5.3 Flash Uncensored: chat e API",
+    },
   },
 };

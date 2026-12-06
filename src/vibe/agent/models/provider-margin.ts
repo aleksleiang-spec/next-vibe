@@ -54,7 +54,7 @@ export const PROVIDER_WALLET_EVIDENCE: Readonly<
   [ApiProvider.OPENROUTER]: {
     cashPerTariffUsd: 1.134,
     source:
-      "1.134x funding fee; chat and image usage match the key counter (margin-1205). xAI moderation-rejected video jobs are billed by OpenRouter (verified per job id via /generation) and priced per route by OPENROUTER_VIDEO_FAILED_JOB_FACTORS",
+      "1.134x funding fee; chat and image usage match the key counter (margin-1205). xAI moderation-rejected video jobs are billed by OpenRouter (verified per job id via /generation) and priced per route by PROVIDER_FAILED_JOB_FACTORS (models.ts)",
   },
   [ApiProvider.MODELSLAB]: {
     cashPerTariffUsd: 1,

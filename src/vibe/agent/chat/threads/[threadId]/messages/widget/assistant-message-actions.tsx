@@ -33,10 +33,8 @@ import {
   stripThinkTags,
 } from "../../../../../text-to-speech/content-processing";
 import { useTTSAudio } from "../../../../../text-to-speech/hooks";
-import {
-  estimateReadAloudCredits,
-  type TtsModelId,
-} from "../../../../../text-to-speech/models";
+import type { TtsModelId } from "../../../../../text-to-speech/models";
+import { useReadAloudEstimate } from "../../../../../text-to-speech/voices/hooks";
 import type messagesDefinition from "../definition";
 import { scopedTranslation } from "../i18n";
 import { CopyButton } from "./copy-button";
@@ -161,9 +159,11 @@ export function AssistantMessageActions({
   });
 
   // Same voice and chunking useTTSAudio bills with
-  const ttsCreditCost = estimateReadAloudCredits(
+  const ttsCreditCost = useReadAloudEstimate(
     ttsText,
     voiceId ?? DEFAULT_TTS_VOICE_ID,
+    user,
+    logger,
   );
 
   return (

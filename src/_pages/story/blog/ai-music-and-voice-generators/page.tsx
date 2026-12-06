@@ -15,7 +15,10 @@ import {
   type AgentEnvAvailability,
   getEnvAvailability,
 } from "next-vibe/agent/env-availability";
-import { roundMediaCost } from "next-vibe/agent/models/models";
+import {
+  chargeForRouteCredits,
+  routeRetailCredits,
+} from "next-vibe/agent/models/models";
 import { DEFAULT_MUSIC_GEN_MODEL_SELECTION } from "next-vibe/agent/music-generation/constants";
 import { MUSIC_DURATION_SECONDS } from "next-vibe/agent/music-generation/enum";
 import {
@@ -216,11 +219,6 @@ function tierOf(content: string): Tier {
   return "mainstream";
 }
 
-/** What the user is charged per unit: provider rate plus the standard markup. */
-function charged(providerCredits: number): number {
-  return providerCredits * (1 + STANDARD_MARKUP_PERCENTAGE);
-}
-
 /** Currency with enough decimals for sub-cent amounts (0.0021 instead of 0.00). */
 function formatSmallCurrency(
   amount: number,
@@ -278,7 +276,7 @@ function buildMusicRow(
         .map((s) => Math.max(s, option.minDurationSeconds ?? 0)),
     ),
   ].toSorted((a, b) => a - b);
-  const clipCredits = roundMediaCost(charged(option.creditCostPerClip));
+  const clipCredits = chargeForRouteCredits(option, option.creditCostPerClip);
   return {
     id,
     slug: fact.slug,
@@ -307,7 +305,7 @@ function buildVoiceRow(
     return null;
   }
   const def = ttsModelDefinitions[id];
-  const perChar = charged(option.creditCostPerCharacter);
+  const perChar = routeRetailCredits(option, option.creditCostPerCharacter);
   const style = def.voiceMeta?.style;
   return {
     id,
@@ -339,7 +337,7 @@ function buildSttRow(
     return null;
   }
   const def = sttModelDefinitions[id];
-  const perSecond = charged(option.creditCostPerSecond);
+  const perSecond = routeRetailCredits(option, option.creditCostPerSecond);
   return {
     id,
     slug: fact.slug,
@@ -1116,6 +1114,10 @@ export function TanstackPage({
             <CardLink
               href={`/${locale}/models`}
               label={t("faq.modelsLink", stats)}
+            />
+            <CardLink
+              href={`/${locale}/story/blog/uncensored-ai-image-generator`}
+              label={t("faq.imageLink")}
             />
             <CardLink
               href={`/${locale}/story/blog/ai-video-generators-compared`}

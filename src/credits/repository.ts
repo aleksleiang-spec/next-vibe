@@ -231,8 +231,14 @@ function freeHistoryOf(pool: CreditPool): PublicCapFreeHistory {
 const CREDIT_HOLD_TTL_MS = 3 * 60 * 1000;
 /** How often a running turn re-extends its live holds (well under the TTL). */
 export const CREDIT_HOLD_KEEPALIVE_MS = 60 * 1000;
-/** Holds of other requests reported with a refusal (largest first). */
-const REFUSAL_HOLDER_LIMIT = 5;
+/**
+ * Holds of other requests reported with a refusal (largest first). The chat
+ * loop counts the refusal as expected concurrency only when it sees EVERY
+ * active hold fresh; one running reply keeps one hold per model step, so 5
+ * cut off ordinary turns (prod 2026-12-06 QCOIvw_3JN7Je2Ld: 6 live holds of
+ * one GLM reply, 5 reported, the refusal stayed a warning).
+ */
+const REFUSAL_HOLDER_LIMIT = 24;
 /** First key of the two-key advisory lock on a pool's holds (second: pool hash). */
 const CREDIT_HOLD_LOCK_NAMESPACE = 7_311_128;
 
@@ -3153,7 +3159,7 @@ export class CreditRepository {
       identifier: CreditIdentifier;
       currentLeadId: string | undefined;
       freeAllowance: number;
-      modelId: UsageAttribution["modelId"];
+      modelId?: UsageAttribution["modelId"];
       logger: EndpointLogger;
     },
   ): Promise<number> {
@@ -3240,7 +3246,7 @@ export class CreditRepository {
   static async reserveModelRequest(
     params: {
       user: JwtPayloadType;
-      model: UsageAttribution["modelId"];
+      model?: UsageAttribution["modelId"];
       /** Worst-case cost of the request as prepared. */
       desired: number;
       /** Smallest grant the request can still run with. */

@@ -36,6 +36,7 @@ import {
 } from "../shared/range";
 import { readDatapoints, writeDatapoints } from "../store/datapoints";
 import { writeSignals } from "../store/signals";
+import { alertContext, freshFiredAlertSignal } from "./alert";
 
 // ─── System Constants ─────────────────────────────────────────────────────────
 
@@ -250,6 +251,26 @@ export async function executeNode(
     );
     if (!ctx.backtestRunId && !readOnly) {
       await writeSignals(nodeId, graphId, signals);
+      if (nodeConfig.alert === true) {
+        const fired = freshFiredAlertSignal(
+          signals,
+          seriesResolution,
+          new Date(),
+        );
+        if (fired) {
+          const upstreamId = incomingEdges[0]?.from;
+          ctx.logger.error(
+            `[sense] Alert fired: ${ctx.graphSlug ?? graphId}/${nodeId}`,
+            alertContext(
+              graphId,
+              fired,
+              upstreamId === undefined
+                ? undefined
+                : ctx.resolvedSeries.get(upstreamId),
+            ),
+          );
+        }
+      }
     }
     ctx.resolvedSignals.set(nodeId, signals);
   }

@@ -224,6 +224,7 @@ export class ElectronBuildRepository {
           encoding: "utf-8",
           cwd: ElectronBuildRepository.cwd(),
           env: { ...process.env },
+          stdio: ["ignore", process.stderr, "inherit"],
         });
         output.push("   ✅ Electron app packaged → dist/electron-release/");
       } catch (err) {

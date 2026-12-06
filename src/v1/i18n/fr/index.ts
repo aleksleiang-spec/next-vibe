@@ -569,7 +569,7 @@ export const translations: typeof enTranslations = {
       voice: {
         label: "Voix",
         description:
-          "Avec un nom de modèle OpenAI (tts-1) : alloy, nova, onyx, echo, shimmer ou fable. Ou n'importe quel ID de voix de GET /v1/models.",
+          "Avec un nom de modèle OpenAI (tts-1) : alloy, nova, onyx, echo, shimmer ou fable. Ou n'importe quel ID de voix de GET /v1/models, ou l'ID d'une de vos voix clonées.",
       },
       speed: {
         label: "Vitesse",

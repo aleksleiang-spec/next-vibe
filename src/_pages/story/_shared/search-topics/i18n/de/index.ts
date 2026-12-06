@@ -129,5 +129,41 @@ export const translations: typeof enTranslations = {
         "Anthropics Spitzenmodell fürs Schlussfolgern, gebaut für tiefe Synthese und Planung über viele Schritte. Bei {{appName}} ersetzt es Fable 5.1: Chats und API-Aufrufe, die Fable 5.1 oder Fable 5 nennen, laufen auf 5.2. Es liest Text und Bilder, ruft Tools auf und hält 1M Tokens Kontext. Die API-ID lautet claude-fable-5.2. Anthropics Filter bleiben aktiv; für Antworten ohne sie wählst du ein unzensiertes Modell.",
       link: "Claude Fable 5.2: Daten und Preis",
     },
+    deepseekR1: {
+      title: "DeepSeek R1: Daten, Nachfolger und Online-Chat",
+      description:
+        "DeepSeek R1 ist das offene Reasoning-Modell vom Januar 2025. Daten, welches Modell R1-Anfragen bei {{appName}} heute beantwortet und wann V4 Pro passt.",
+      heading: "Was ist DeepSeek R1, und was hat es abgelöst?",
+      answer:
+        "DeepSeeks offenes Reasoning-Modell vom Januar 2025: 671B Parameter, 164K Tokens Kontext, nur Text. Bei {{appName}} ist es ein Altmodell: Chats und API-Aufrufe, die R1 nennen, laufen auf DeepSeek V4.1 Flash, der günstigen Wahl für den Alltag. Für langes Schlussfolgern nimmst du DeepSeek V4 Pro mit 1M Tokens Kontext. Für Antworten ohne Verweigerung wählst du DeepSeek V4.1 Flash Uncensored.",
+      link: "DeepSeek R1: Daten und Nachfolger",
+    },
+    deepseekV4Pro: {
+      title: "DeepSeek V4 Pro online: 1M Kontext, API-ID deepseek-v4-pro",
+      description:
+        "Chatte online mit DeepSeek V4 Pro oder rufe es als deepseek-v4-pro auf: 1,6T-Parameter-MoE, 1M Tokens Kontext, Tools. DeepSeeks aktuelles Pro-Modell.",
+      heading: "Gibt es ein DeepSeek V4.1 Pro oder ein unzensiertes V4 Pro?",
+      answer:
+        "Beides nein. V4 Pro ist DeepSeeks aktuelles Pro-Modell: ein Mixture-of-Experts mit 1,6T Parametern, MIT-lizenziert, 1M Tokens Kontext, Tool-Aufrufe, nur Text. Es steht in unserer Stufe Offen: Wir filtern nichts zusätzlich, DeepSeeks Training prägt manche Antworten aber weiterhin. Eine unzensierte Fassung von V4 Pro gibt es nicht; für Antworten ohne Verweigerung nimmst du DeepSeek V4.1 Flash Uncensored.",
+      link: "DeepSeek V4 Pro: 1M Kontext und API",
+    },
+    deepseekFlashUncensored: {
+      title: "DeepSeek V4.1 Flash Uncensored: abliteriert, online",
+      description:
+        "Chatte online mit DeepSeek V4.1 Flash Uncensored: abliteriertes DeepSeek mit 1M Kontext, Bildeingabe und der API-ID venice-deepseek-v4.1-flash-uncensored.",
+      heading: "Was ist DeepSeek V4.1 Flash Uncensored?",
+      answer:
+        "Die abliterierte Fassung von DeepSeek V4.1 Flash von Venice.ai: das Mainstream-Modell, leicht verändert, damit es nicht mehr ausweicht. Training und Weltbild bleiben gleich, DeepSeeks Sichtweise prägt politische Antworten weiterhin. Es liest Bilder, ruft Tools auf und hält 1M Tokens Kontext. API-ID: venice-deepseek-v4.1-flash-uncensored. Du bestätigst einmal, dass du mindestens 18 bist. Günstiger unzensiert geht es mit GLM 5.3 Flash Uncensored.",
+      link: "DeepSeek V4.1 Flash Uncensored im Browser",
+    },
+    glmFlashUncensored: {
+      title: "GLM 5.3 Flash Uncensored: abliteriertes GLM, Chat und API",
+      description:
+        "GLM 5.3 Flash Uncensored ist Z.AIs GLM ohne Verweigerungen: 320B-MoE, 1M Kontext, liest Bilder, ruft Tools auf. Online chatten oder per API nutzen.",
+      heading: "Was ist GLM 5.3 Flash Uncensored?",
+      answer:
+        "Z.AIs GLM 5.3 Flash, abliteriert: Die Verweigerungen sind entfernt, Training und Weltbild bleiben, auch bei Politik. Ein Mixture-of-Experts mit 320B Parametern, der Bilder liest, Tools aufruft und 1M Tokens Kontext hält, bereitgestellt über Venice.ai, NanoGPT und weitere Hoster. API-ID: glm-5.3-flash-uncensored. Du bestätigst einmal, dass du mindestens 18 bist. Für das härteste Schlussfolgern steigst du auf GLM 5.3 Uncensored um.",
+      link: "GLM 5.3 Flash Uncensored: Chat und API",
+    },
   },
 };

@@ -18,6 +18,7 @@ import { ModelSelectionType } from "../../../skills/enum";
 import type { FavoriteConfig } from "../../../skills/favorites/db";
 import { DEFAULT_TTS_VOICE_ID } from "../../../text-to-speech/constants";
 import type { ChatModelId } from "../../models";
+import { selectIncognitoBranchHistory } from "./upload-limit";
 import type { UseAIStreamReturn } from "./use-ai-stream";
 
 export type StartStreamFn = UseAIStreamReturn["startStream"];
@@ -115,25 +116,10 @@ export async function createAndSendUserMessage(
         await import("../../../chat/incognito/storage");
       const threadMessages = await getMessagesForThread(threadId, logger);
 
-      // Walk up parent chain to get only messages in this branch
-      messageHistory = [];
-      const messageMap = new Map(threadMessages.map((m) => [m.id, m]));
-      let currentId: string | null = parentMessageId;
-      // A corrupt parentId cycle must end the walk instead of looping forever.
-      const visited = new Set<string>();
-
-      while (currentId && !visited.has(currentId)) {
-        visited.add(currentId);
-        const msg = messageMap.get(currentId);
-        if (!msg) {
-          break;
-        }
-        messageHistory.push(msg);
-        currentId = msg.parentId;
-      }
-
-      // Reverse to get chronological order (oldest first)
-      messageHistory.reverse();
+      messageHistory = selectIncognitoBranchHistory(
+        threadMessages,
+        parentMessageId,
+      );
     }
 
     // Incognito threads live only in localStorage - send their current
@@ -351,7 +337,8 @@ export async function createAndSendUserMessage(
       refusalDetail: {
         threadId,
         attachmentCount: attachments?.length ?? 0,
-        attachmentBytes: attachments?.reduce((bytes, file) => bytes + file.size, 0) ?? 0,
+        attachmentBytes:
+          attachments?.reduce((bytes, file) => bytes + file.size, 0) ?? 0,
         hasAudioInput: audioInput !== undefined,
       },
     });

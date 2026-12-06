@@ -6,7 +6,7 @@ export const translations: typeof enTranslations = {
     title: "Prowizje z poleceń (USD)",
     titleShort: "Prowizje",
     description:
-      "Prowizje z poleceń w każdym przedziale w USD (1 kredyt = 0,01 $), wszystkie poziomy, bez anulowanych",
+      "Prowizje z poleceń w każdym przedziale w USD według wartości katalogowej kredytu, wszystkie poziomy, bez anulowanych",
     fields: {
       resolution: {
         label: "Rozdzielczość",

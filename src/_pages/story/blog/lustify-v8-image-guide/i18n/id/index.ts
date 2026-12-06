@@ -38,7 +38,7 @@ export const translations: typeof enTranslations = {
     steps:
       "Steps: Venice memakai 30 secara default, maksimal 50. Jumlah steps tidak bisa diubah di {{appName}}.",
     price:
-      "Harga: {{credits}} kredit ({{price}}) per gambar, yaitu harga Venice ditambah markup kami {{markup}}%. 1 kredit = {{creditValue}}.",
+      "Harga: {{credits}} kredit ({{price}}) per gambar, yaitu tagihan Venice ke kami ditambah margin kami. 1 kredit = {{creditValue}}.",
     tier: "Tingkat: Tanpa sensor. Akses terbuka setelah konfirmasi usia 18+ satu kali.",
     modelPage: "Halaman model Lustify v8: spesifikasi dan harga",
   },

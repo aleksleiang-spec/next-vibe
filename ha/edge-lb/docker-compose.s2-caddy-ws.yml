@@ -1,0 +1,7 @@
+# Merge with /root/docker-compose.caddy.yml on S2.
+services:
+  caddy:
+    environment:
+      # Proxied Firefox WebSockets can omit Origin and Cookie over RFC 8441.
+      # Keep HTTP/2 for ordinary requests and use the HTTP/1.1 WebSocket upgrade.
+      GODEBUG: http2xconnect=0

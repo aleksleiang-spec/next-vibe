@@ -23,6 +23,7 @@ import { createEndpointEmitter } from "next-vibe/realtime/core/emitter";
 import { cortexNodes } from "../db";
 import { CortexNodeType } from "../enum";
 import {
+  escapeLikePattern,
   getMountPrefix,
   getNode,
   getVirtualTemplateEntries,
@@ -223,7 +224,7 @@ export class CortexDeleteRepository {
           and(
             eq(cortexNodes.userId, userId),
             eq(cortexNodes.isDeleted, false),
-            sql`(${cortexNodes.path} = ${path} OR ${cortexNodes.path} LIKE ${`${path}/%`})`,
+            sql`(${cortexNodes.path} = ${path} OR ${cortexNodes.path} LIKE ${`${escapeLikePattern(path)}/%`} ESCAPE ${"\\"})`,
           ),
         )
         .returning({ path: cortexNodes.path });

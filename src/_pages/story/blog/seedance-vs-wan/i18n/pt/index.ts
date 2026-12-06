@@ -164,6 +164,8 @@ export const translations: typeof enTranslations = {
       a: "Nossas páginas de modelo marcam o uso comercial dos três como incerto, porque os termos não estão confirmados ou são limitados pelo host. Leia os termos do provedor antes de vender trabalhos feitos com eles.",
     },
     wanLink: "Guia do Wan 3.0: do storyboard ao vídeo",
+    imageLink:
+      "Gerador de imagens IA sem censura: todos os modelos e o preço por imagem",
     allLink: "Todos os modelos de vídeo comparados, com preços",
     faqLink: "FAQ de IA sem censura: respostas diretas",
   },

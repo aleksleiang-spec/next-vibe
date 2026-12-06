@@ -1,5 +1,5 @@
 /**
- * Blog post: SillyTavern alternatives without the setup.
+ * Blog post: SillyTavern alternatives, online and with no install.
  * /[locale]/story/blog/sillytavern-alternatives
  *
  * SillyTavern facts come from its own public pages, read on CHECKED and
@@ -99,7 +99,7 @@ const WHY = [
   },
 ] as const;
 
-const FAQ_KEYS = ["best", "free", "filter", "privacy", "move"] as const;
+const FAQ_KEYS = ["best", "easy", "move", "free", "filter", "privacy"] as const;
 
 const RELATED = [
   "chub-ai-alternatives",
@@ -184,7 +184,8 @@ export function TanstackPage({
 
       <ArticleBody>
         <Div className="flex flex-col gap-5">
-          <ArticleLead>{t("intro.lead")}</ArticleLead>
+          <ArticleLead>{t("intro.answer", stats)}</ArticleLead>
+          <ArticleP>{t("intro.lead")}</ArticleP>
           <ArticleP>{t("intro.p2", stats)}</ArticleP>
         </Div>
 

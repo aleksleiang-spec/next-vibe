@@ -187,6 +187,7 @@ export const translations: typeof enTranslations = {
     },
     guideLink: "Lire le guide de tous les modèles non censurés",
     chatgptLink: "Une alternative à ChatGPT sans censure",
+    sillyTavernLink: "Alternatives à SillyTavern en ligne, sans installation",
   },
   partners: {
     body: "Vous animez une communauté roleplay, un Discord ou une chaîne sur les personnages IA ? Le programme partenaire de {{appName}} vous reverse une part récurrente de chaque paiement que vous apportez.",

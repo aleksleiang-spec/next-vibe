@@ -142,7 +142,7 @@ export const translations: typeof enTranslations = {
       markup: "Profit brut (coût connu)",
       markupPct: "Marge",
       markupPctHint:
-        "Reste après le coût fournisseur, à la valeur catalogue (0,01 $/crédit), pas en cash",
+        "Reste après le coût fournisseur, à la valeur catalogue ({{creditValue}}/crédit), pas en cash",
       kindNote2:
         "Les crédits de pack regroupent achats, abonnements et dotations admin ; la consommation n’indique pas lesquels.",
       modelNotRecorded: "modèle non enregistré",
@@ -166,7 +166,8 @@ export const translations: typeof enTranslations = {
       activeSpenders: "Consommateurs actifs",
     },
     hint: {
-      spendUsd: "Valeur catalogue à $0.01 par crédit, pas d'encaissement",
+      spendUsd:
+        "Valeur catalogue à {{creditValue}} par crédit, pas d'encaissement",
       guestShare: "Dépensé par des visiteurs sans compte",
       freeShare: "Payé avec le quota mensuel gratuit",
       upstreamCostUsd: "Enregistré sur {{coverage}} de la dépense",

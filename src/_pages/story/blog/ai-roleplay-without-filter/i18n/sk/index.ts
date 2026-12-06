@@ -188,6 +188,7 @@ export const translations: typeof enTranslations = {
     },
     guideLink: "Prečítať si sprievodcu necenzurovanými modelmi",
     chatgptLink: "Alternatíva k ChatGPT bez cenzúry",
+    sillyTavernLink: "Alternatívy k SillyTavern online, bez inštalácie",
   },
   partners: {
     body: "Vedieš komunitu hráčov, server na Discorde alebo kanál o AI postavách? V partnerskom programe {{appName}} dostávaš opakovanú províziu z každej platby ľudí, ktorých odporučíš.",

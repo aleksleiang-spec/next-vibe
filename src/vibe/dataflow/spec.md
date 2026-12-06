@@ -191,6 +191,7 @@ interface GraphNodeConfig {
   params?: Record<string, string | number | boolean | null>; // static parameters
   outputField?: string; // which response field is the primary output (default: "result")
   persist?: "always" | "never" | "snapshot"; // default: "always"
+  alert?: boolean; // evaluators: log an error (error monitor) when the newest closed bucket fires
   pane?: number; // chart pane assignment
   color?: string; // chart series color
   visible?: boolean; // chart visibility

@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Alternatives sans censure à SillyTavern sans setup",
+    title: "Alternatives à SillyTavern : en ligne et sans censure",
     description:
-      "SillyTavern exige Node.js, un backend API et n'a pas d'app iPhone. Comparez des alternatives sans censure : {{appName}}, RisuAI, Agnaistic et Janitor AI.",
+      "Alternatives à SillyTavern en ligne, sans rien installer, ou en local avec moins de réglages : {{appName}}, RisuAI, KoboldCpp et Janitor AI comparés.",
     category: "Comparatif",
     imageAlt: "Les alternatives à SillyTavern, hébergées et locales, comparées",
     keywords:
@@ -14,11 +14,13 @@ export const translations: typeof enTranslations = {
     backToBlog: "Retour au blog",
     category: "Comparatif",
     readTime: "9 min de lecture",
-    title: "Alternatives à SillyTavern, sans la configuration",
+    title: "Alternatives à SillyTavern : en ligne, sans installation",
     subtitle:
       "{{count}} alternatives et {{appName}}, des autres interfaces open source aux chats hébergés. Vérifiées sur leurs propres pages le {{date}}.",
   },
   intro: {
+    answer:
+      "L'alternative à SillyTavern la plus simple en ligne est un chat hébergé avec les modèles inclus : {{appName}} tourne dans n'importe quel navigateur, iPhone compris, sans clé API à coller. Le clone open source le plus proche est RisuAI, et pour des modèles locaux avec moins de réglages, KoboldCpp ou LM Studio. Les {{count}} options sont comparées plus bas.",
     lead: "SillyTavern est l'outil des experts du jeu de rôle IA. Gratuit, open source, configurable à l'infini. Il réclame aussi Node.js, un backend de modèle, un fichier de configuration et, sur téléphone, Termux.",
     p2: "Certains adorent ça. D'autres veulent juste écrire. Voici les alternatives, des clones open source qui lisent les mêmes fiches aux applis hébergées sans rien à installer, vérifiées le {{date}}.",
   },
@@ -60,7 +62,8 @@ export const translations: typeof enTranslations = {
     title: "Tous côte à côte",
   },
   us: {
-    title: "{{appName}} : rien à installer, modèles inclus",
+    title:
+      "{{appName}} : une alternative à SillyTavern en ligne, modèles inclus",
     intro:
       "Ouvrez un navigateur sur n'importe quel appareil, iPhone compris. {{modelCount}} modèles sont déjà connectés : aucune clé d'API à coller.",
     models:
@@ -76,7 +79,7 @@ export const translations: typeof enTranslations = {
     skillLink: "Lancer la compétence Jeu de rôle",
   },
   list: {
-    title: "Les alternatives documentées, une par une",
+    title: "Les alternatives à SillyTavern documentées, une par une",
     intro:
       "Les plateformes qui ont un profil complet dans nos données de comparaison, vérifiées sur leurs propres pages. Les interfaces open source figurent dans le tableau ci-dessus.",
     heading: "{{number}}. {{name}} : {{kind}}",
@@ -100,6 +103,10 @@ export const translations: typeof enTranslations = {
   },
   faq: {
     title: "FAQ",
+    easy: {
+      q: "Quelle est l'alternative à SillyTavern la plus simple ?",
+      a: "Un chat hébergé. {{appName}} ne demande ni installation, ni clé API, ni compte pour commencer : ouvrez le navigateur et lancez la compétence Jeu de rôle. Pour des modèles locaux, LM Studio est une seule appli de bureau et KoboldCpp un seul fichier, bien moins de travail que SillyTavern et son backend.",
+    },
     best: {
       q: "Quelle est la meilleure alternative à SillyTavern ?",
       a: "Le clone le plus proche : RisuAI, open source avec lorebooks, chats de groupe et une version web. Local et simple : KoboldCpp ou LM Studio. Une bibliothèque de personnages hébergée : Janitor AI ou Chub. Rien à installer, modèles inclus : {{appName}}.",
@@ -117,7 +124,7 @@ export const translations: typeof enTranslations = {
       a: "Pas tout à fait. Un modèle local garde tout sur votre machine. Un modèle hébergé voit toujours le prompt auquel il répond. Le mode incognito de {{appName}} garde l'historique dans votre navigateur plutôt que sur un serveur.",
     },
     move: {
-      q: "Peut-on utiliser SillyTavern sur iPhone ?",
+      q: "Existe-t-il SillyTavern sur iPhone ?",
       a: "Pas directement. Vous l'hébergez sur un PC ou un serveur et l'ouvrez dans Safari, ce qui implique de configurer l'accès à distance. Une appli web comme {{appName}} ou Janitor AI fonctionne sur iPhone sans cette étape.",
     },
   },

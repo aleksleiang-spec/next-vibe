@@ -2,29 +2,29 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "अनसेंसर्ड बनाम Abliterated मॉडल: कौन कम मना करता है?",
+    title: "Abliterated LLM: abliteration मॉडल में क्या बदलता है",
     description:
-      "अनसेंसर्ड ट्रेनिंग बनाम abliterated वेट्स: जानें कौन से मॉडल कम इनकार करते हैं, UncensoredLM कैसे अलग है और दोनों को बिना साइन-अप फ़्री में आज़माएँ।",
+      "Abliterated LLM आसान भाषा में: abliteration क्या हटाता है, क्या क्वालिटी गिरती है, क्या ये सेफ़ हैं और बिना साइन-अप ऑनलाइन फ़्री में कैसे आज़माएँ।",
     category: "मॉडल गाइड",
     imageAlt: "तीन तरह के अनसेंसर्ड AI मॉडल, आसान भाषा में",
     keywords:
-      "abliterated vs अनसेंसर्ड मॉडल, abliterated vs uncensored, abliterated मॉडल क्या है, what is an abliterated model, abliteration explained, abliterated LLM, अनसेंसर्ड AI मॉडल, uncensored AI models, uncensored fine-tune, GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Kimi K3.1 Pro Uncensored, UncensoredLM, {{appName}}",
+      "abliteration LLM, abliterated models, are abliterated models safe, abliterated मॉडल सेफ़ हैं, abliterated vs अनसेंसर्ड मॉडल, abliterated vs uncensored, abliterated मॉडल क्या है, what is an abliterated model, abliteration explained, abliterated LLM, अनसेंसर्ड AI मॉडल, uncensored AI models, uncensored fine-tune, GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Kimi K3.1 Pro Uncensored, UncensoredLM, {{appName}}",
   },
   hero: {
     backToBlog: "ब्लॉग पर वापस",
     category: "मॉडल गाइड",
     readTime: "8 मिनट पढ़ें",
-    title: "Abliterated vs अनसेंसर्ड मॉडल: फ़र्क क्या है?",
+    title: "Abliterated LLM vs अनसेंसर्ड मॉडल: abliteration क्या बदलता है",
     subtitle:
       "मॉडल के वेट बदलने पर इनकार, लिखने के अंदाज़ और सटीकता पर क्या असर पड़ता है, खुद देखें। Abliteration, फ़ाइन-ट्यूनिंग और {{ownName}} के तरीके की सीधी तुलना।",
   },
   intro: {
-    lead: "Abliterated किसी मॉडल को अनसेंसर्ड बनाने का एक तरीका है। Abliteration एक मेनस्ट्रीम मॉडल के वेट एडिट करके वो दिशा हटा देता है जो इनकार ट्रिगर करती है, इसलिए उसका ज्ञान, लिखने का अंदाज़ और नज़रिया जाना-पहचाना रहता है। अनसेंसर्ड बड़ा लेबल है: इसमें खुलकर जवाब देने के लिए फ़ाइन-ट्यून हुए मॉडल और अलग सामग्री पर ट्रेन हुए मॉडल भी आते हैं।",
+    lead: "Abliterated LLM एक मेनस्ट्रीम लैंग्वेज मॉडल है जिसके वेट एडिट करके वो दिशा हटा दी गई है जो इनकार ट्रिगर करती है: यह उन सवालों का जवाब देता है जिनसे ओरिजिनल बचता है, और इसका ज्ञान और लिखने का अंदाज़ वही रहता है। Abliteration किसी मॉडल को अनसेंसर्ड बनाने का एक तरीका है। अनसेंसर्ड बड़ा लेबल है: इसमें खुलकर जवाब देने के लिए फ़ाइन-ट्यून हुए मॉडल और अलग सामग्री पर ट्रेन हुए मॉडल भी आते हैं।",
     p2: "तीसरी तरह का मॉडल है {{ownName}}। UncensoredLM उन किताबों और दस्तावेज़ों पर ट्रेन किया गया है जिन्हें मुख्यधारा इंटरनेट से हटा दिया गया, इसलिए इसकी राजनीतिक राय मुख्यधारा से उलटी है।",
   },
   online: {
     title: "Abliterated मॉडल ऑनलाइन आज़माएँ",
-    directoryLink: "ब्राउज़र चैट के लिए abliterated मॉडल देखें",
+    directoryLink: "फ़्री abliterated AI चैट ऑनलाइन: सभी मॉडल कीमत के साथ",
     guideLink: "अनसेंसर्ड AI चैट और मॉडल देखें",
     compare:
       "{{appName}} पर चैट शुरू करने से पहले मॉडल पेज खोलें और उसकी कॉन्टेक्स्ट विंडो, फ़ीचर और अनुमानित लागत देखें। अगर किसी abliterated मॉडल का बेस वर्शन भी उपलब्ध है, तो दोनों की तुलना करें।",
@@ -35,7 +35,7 @@ export const translations: typeof enTranslations = {
     p2: "तरीका इसलिए मायने रखता है क्योंकि वही तय करता है कि और क्या बदला। सिर्फ़ इनकार गए, या लिखने का अंदाज़ भी? मॉडल का दुनिया को देखने का नज़रिया बदला, या बस उसे बताने की हिम्मत? इन्हीं जवाबों से तय होता है कि आपके काम के लिए कौन सा मॉडल सही है।",
   },
   methods: {
-    title: "तीन तरीके",
+    title: "Abliteration LLM के साथ क्या करता है, और दो दूसरे तरीके",
     intro: "सबसे छोटे बदलाव से सबसे बड़े तक।",
     abliterated: {
       title: "1. Abliterated: इनकार को वेट से काट दिया गया",
@@ -136,7 +136,7 @@ export const translations: typeof enTranslations = {
       "दोनों ही सूरत में तथ्य जाँचें। इनकार हटाने से सटीकता नहीं बढ़ती, और अलग नज़रिये वाला मॉडल विवादित दावों को भी उतनी ही सफ़ाई से कहता है जितना पक्की बातों को।",
   },
   tradeoffs: {
-    title: "हर तरीके की कीमत",
+    title: "क्या abliteration से क्वालिटी गिरती है? हर तरीके की कीमत",
     intro: "कोई भी तरीका मुफ़्त नहीं।",
     abliterated:
       "Abliterated: कुछ सटीकता खो सकता है। जिस लेख ने इस तरीके को मशहूर किया, उसने abliteration के बाद बेंचमार्क पर गिरावट मापी और ट्रेनिंग के एक और राउंड से ज़्यादातर वापस पा ली। बदले में आपको बेस मॉडल की काबिलियत मिलती है, टूल समेत।",
@@ -163,6 +163,10 @@ export const translations: typeof enTranslations = {
       q: "Abliterated मॉडल क्या होता है?",
       a: "Abliterated मॉडल एक मौजूदा लैंग्वेज मॉडल है जिसे कम प्रॉम्प्ट ठुकराने के लिए एडिट किया गया है। बदलाव मॉडल के वेट में होता है।",
     },
+    abliteration: {
+      q: "Abliteration किसी LLM के साथ क्या करता है?",
+      a: "यह मॉडल के अंदरूनी एक्टिवेशन में वो दिशा ढूँढता है जिससे इनकार होते हैं, और उसे वेट से हटा देता है। इसके बाद मॉडल उन प्रॉम्प्ट का भी जवाब देता है जिन्हें पहले ठुकराता था, जबकि उसका ज्ञान, अंदाज़ और टूल इस्तेमाल ज़्यादातर वैसे ही रहते हैं। सटीकता थोड़ी गिर सकती है, इसलिए अपने काम पर उसी वेरिएंट को टेस्ट करें।",
+    },
     difference: {
       q: "Abliterated और अनसेंसर्ड में क्या फ़र्क है?",
       a: "अनसेंसर्ड व्यवहार है: मॉडल जवाब देता है। Abliterated वहाँ पहुँचने का एक तरीका है। दूसरे तरीके हैं decensoring फ़ाइन-ट्यून, या अलग मटीरियल पर ट्रेनिंग, जैसे {{ownName}}। {{appName}} पर {{abliteratedCount}} अनसेंसर्ड मॉडल abliterated हैं और {{fineTunedCount}} फ़ाइन-ट्यून।",
@@ -174,6 +178,10 @@ export const translations: typeof enTranslations = {
     worse: {
       q: "क्या abliteration से मॉडल की क्वालिटी पर असर पड़ सकता है?",
       a: "हाँ। यह वेट बदलता है, इसलिए सटीकता, अंदाज़ या दूसरी क्षमताओं पर असर पड़ सकता है। उसी काम पर वेरिएंट की तुलना उसके बेस मॉडल से करें।",
+    },
+    safe: {
+      q: "क्या abliterated मॉडल सेफ़ हैं?",
+      a: "सॉफ़्टवेयर के तौर पर हाँ: abliterated मॉडल वेट का एक आम सेट है और अपने बेस मॉडल की तरह ही चलता है। बदलता है व्यवहार: यह उन सवालों का भी जवाब देता है जिन्हें बेस मॉडल मना करता है, और ऐसे जवाब गलत या नुकसानदेह हो सकते हैं। तथ्य जाँचें, और आउटपुट के साथ आप जो करते हैं उसकी ज़िम्मेदारी आपकी है। {{appName}} पर ये एक बार 18+ कन्फ़र्म करने के बाद मिलते हैं, और आपके यहाँ का कानून लागू रहता है।",
     },
     truly: {
       q: "क्या {{ownName}} एक abliterated मॉडल है?",

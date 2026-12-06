@@ -193,6 +193,19 @@ export const getPoolBalance = defineDbFunction({
           gt(creditPacks.remaining, 0),
         ),
       ),
+
+    freeUsageForWallets: db
+      .select({ metadata: creditTransactions.metadata })
+      .from(creditTransactions)
+      .where(
+        and(
+          sql`${creditTransactions.walletId} = ANY(
+            string_to_array(${sql.placeholder("lead_wallet_ids")}, ',')::uuid[]
+          )`,
+          eq(creditTransactions.freePeriodId, sql.placeholder("period_id")),
+          eq(creditTransactions.type, "enums.transactionType.usage"),
+        ),
+      ),
   }),
 
   // eslint-disable-next-line no-unused-vars -- p_lead_id used by compiled queries (q.*ForLead), not directly in logic body
@@ -307,33 +320,27 @@ export const getPoolBalance = defineDbFunction({
     }
 
     // ── Step 5: Calculate free credits spent this period ─────────────────
-    // Sum usage across ALL lead wallets in the pool using the current calendar period.
-    // Uses plv8.execute() directly because wallet_id varies per-wallet in the loop
-    // and cannot use the function-level params (p_user_id / p_lead_id).
+    // Read the current period once across the lead wallets in this pool.
     let freeCreditsSpent = 0;
     const now = new Date();
     const activePeriodId = `${String(now.getFullYear())}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-
-    for (const w of wallets) {
-      if (w.leadId !== null) {
-        // Fetch ALL usage transactions for this lead wallet in the current period
-        const usageRows = plv8.execute<{
-          metadata: { freeCreditsUsed?: number } | null;
-        }>(
-          "SELECT metadata FROM credit_transactions WHERE wallet_id = $1 AND free_period_id = $2 AND type = 'enums.transactionType.usage'",
-          [w.id, activePeriodId],
-        );
-
-        for (const row of usageRows) {
-          const meta = row.metadata;
-          if (
-            meta !== null &&
-            typeof meta === "object" &&
-            meta.freeCreditsUsed
-          ) {
-            freeCreditsSpent += Number(meta.freeCreditsUsed) || 0;
-          }
-        }
+    const leadWalletIds = wallets
+      .filter((w) => w.leadId !== null)
+      .map((w) => w.id);
+    const usageRows = leadWalletIds.length
+      ? q.freeUsageForWallets({
+          lead_wallet_ids: leadWalletIds.join(","),
+          period_id: activePeriodId,
+        })
+      : [];
+    for (const { metadata } of usageRows) {
+      if (
+        metadata !== null &&
+        typeof metadata === "object" &&
+        "freeCreditsUsed" in metadata &&
+        metadata.freeCreditsUsed
+      ) {
+        freeCreditsSpent += Number(metadata.freeCreditsUsed) || 0;
       }
     }
 

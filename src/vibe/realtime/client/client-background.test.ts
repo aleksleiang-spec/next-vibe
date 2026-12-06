@@ -813,6 +813,62 @@ it("parks a quiet hidden socket, keeps an active one, and survives a wrapped Web
         backgroundNetworkBlocked: true,
       },
     });
+    // Recover before testing throttled hidden 4003 stalls.
+    const recoveredAfterBlockedVisibleError = WrappedSocket.sockets.at(-1);
+    recoveredAfterBlockedVisibleError?.open();
+    recoveredAfterBlockedVisibleError?.frame(
+      JSON.stringify({
+        type: "subscribed",
+        channel: "idle",
+        cursor: 24,
+        complete: true,
+      }),
+    );
+
+    // Android Chrome throttles hidden tab timers (>=1 Hz, >=500ms overrun)
+    // while suspending background sockets, causing consecutive hidden 4003
+    // handshake timeouts that never reach our servers (prod Qp5Z6PyRCFhabXTj
+    // 17:03 UTC). After two consecutive throttled hidden 4003 stalls, hold for
+    // visibility and preserve the visible-online budget; foreground wake
+    // recovers cleanly with zero errors.
+    const errorsBeforeThrottledHidden = errors.length;
+    preWarmChannel("idle", "en-US", logger);
+    hide();
+    recoveredAfterBlockedVisibleError?.drop(1006, "");
+    // Simulate Chrome 1 Hz timer clamping on reconnect #1 (+563ms overrun).
+    jumpSystemClock(563);
+    jest.advanceTimersByTime(1_000);
+    // Reconnect #1 hits its 4000ms handshake deadline.
+    jest.advanceTimersByTime(4_000);
+    // Reconnect #2 scheduled at 2000ms, clamped +996ms by Chrome throttling.
+    jumpSystemClock(996);
+    jest.advanceTimersByTime(2_000);
+    // Reconnect #2 hits its 4000ms handshake deadline (clamped +1000ms).
+    jumpSystemClock(1_000);
+    jest.advanceTimersByTime(4_000);
+    const socketsAfterThrottledHold = WrappedSocket.sockets.length;
+    jest.advanceTimersByTime(30_000);
+    // No 3rd hidden retry burned and zero outage-deadline error while hidden.
+    expect(WrappedSocket.sockets).toHaveLength(socketsAfterThrottledHold);
+    expect(errors).toHaveLength(errorsBeforeThrottledHidden);
+    show();
+    jest.advanceTimersByTime(200);
+    const resumedAfterThrottledHold = WrappedSocket.sockets.at(-1);
+    expect(resumedAfterThrottledHold).not.toBeUndefined();
+    expect(WrappedSocket.sockets).toHaveLength(socketsAfterThrottledHold + 1);
+    resumedAfterThrottledHold?.open();
+    resumedAfterThrottledHold?.frame(
+      JSON.stringify({
+        type: "subscribed",
+        channel: "idle",
+        cursor: 24,
+        complete: true,
+      }),
+    );
+    expect(errors).toHaveLength(errorsBeforeThrottledHidden);
+    expect(infos.at(-1)).toMatchObject({
+      message: "[WS Client] Subscriptions recovered after reconnect",
+    });
   } finally {
     dateNowSpy.mockRestore();
     jest.useRealTimers();

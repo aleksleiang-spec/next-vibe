@@ -43,7 +43,7 @@ export const translations: typeof enTranslations = {
     errors: {
       invalidFilePath:
         "फ़ाइल का छोटा पाथ दें और फ़ोल्डरों के नाम लिखें। लगातार बिंदु और कंट्रोल कैरेक्टर हटाएँ।",
-      pathWildcards: "फ़ाइल के पाथ में % और _ की जगह हाइफ़न लगाएँ।",
+      pathWildcards: "फ़ाइल के पाथ में % की जगह हाइफ़न लगाएँ।",
       pathNeedsFileName: "फ़ोल्डर के पाथ में फ़ाइल का नाम जोड़ें, जैसे notes.md।",
       validation: { title: "गलत इनपुट", description: "पाथ और कंटेंट जाँचें" },
       network: { title: "ऑफ़लाइन", description: "सर्वर तक नहीं पहुँच पा रहे" },

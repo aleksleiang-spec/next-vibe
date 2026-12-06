@@ -1,8 +1,8 @@
 export const translations = {
   meta: {
-    title: "Uncensored AI Image Generator & Pricing | {{appName}}",
+    title: "Uncensored AI Image Generator: No Blur, Free to Try",
     description:
-      "{{uncensoredCount}} uncensored AI image models next to Flux, Seedream, GPT Image and Recraft: {{modelCount}} models, real price per image, no blur. Edit photos too.",
+      "{{uncensoredCount}} uncensored image models plus uncensored photo editing. No blur, the price per image shown up front, free credits to start. All {{modelCount}} compared.",
     category: "Model Comparison",
     imageAlt: "{{appName}}: uncensored AI image generators compared",
     keywords:
@@ -12,13 +12,13 @@ export const translations = {
     backToBlog: "Back to Blog",
     category: "Model Comparison",
     readTime: "8 min read",
-    title: "Uncensored AI image generator: live models and prices",
+    title: "Uncensored AI image generator: no blur, live prices",
     subtitle:
       "{{modelCount}} image models from {{labCount}} labs on one balance, {{uncensoredCount}} of them uncensored. What each one does, what it costs per image, and where it falls short.",
   },
   intro: {
     lead: "{{appName}} runs {{uncensoredCount}} uncensored AI image models next to {{openCount}} open and {{mainstreamCount}} mainstream ones, from {{uncensoredPrice}} per uncensored image. No blur. Try them in your browser with {{guestCredits}} free guest credits a month and no sign-up, or call the same models over the /v1 image API with any plan from {{subPrice}} a month. For chat, the same balance runs abliterated models and UncensoredLM, trained on books and documents banned from the mainstream internet.",
-    p2: "Below: which image models are truly uncensored, every live model side by side with its filter level and real price per image, the picks per job, and how to make or edit an image from a chat or the image generator page.",
+    p2: "Which one should you use? Chroma for uncensored images in any art style, Lustify for photoreal bodies, Qwen Edit Uncensored to change a photo you already have. Below: every live model side by side with its filter level and real price per image, the picks per job, and how to make or edit an image from a chat or the image generator page.",
   },
   exists: {
     title: "Is there an uncensored AI image generator?",
@@ -128,7 +128,7 @@ export const translations = {
     title: "What an AI image costs here",
     intro: "Credits per image. One balance pays for every model.",
     perImage:
-      "Each model has a price per image: the provider's price plus our {{markup}}% markup, rounded up to a tenth of a credit. 1 credit = {{creditValue}}.",
+      "Each model has a price per image: what the provider charges us plus our margin, rounded up to a tenth of a credit. 1 credit = {{creditValue}}.",
     range:
       "Cheapest right now: {{cheapestName}} at {{cheapestPrice}}. Cheapest uncensored: {{uncensoredName}} at {{uncensoredPrice}}. Priciest: {{priciestName}} at {{priciestPrice}}.",
     failed:
@@ -158,6 +158,10 @@ export const translations = {
     exists: {
       q: "Is there an AI image generator without restrictions?",
       a: "Yes. {{appName}} runs {{uncensoredCount}} uncensored image models on our live models page: Chroma and Lustify make images from text, Qwen Edit Uncensored and FireRed edit your own pictures. You choose the filter level per image; mainstream models keep their own filters. A one-time 18+ confirmation unlocks the uncensored tier.",
+    },
+    best: {
+      q: "What is the best uncensored image model?",
+      a: "Depends on the picture. Chroma covers the widest range of styles and handles long prompts. Lustify is built for photoreal bodies. To edit your own photo, Qwen Edit Uncensored, or FireRed for precise changes. Cheapest uncensored right now: {{uncensoredName}} at {{uncensoredPrice}} per image.",
     },
     free: {
       q: "Is there a free uncensored AI image generator?",

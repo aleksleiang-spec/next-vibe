@@ -146,7 +146,7 @@ export const translations = {
         loading: "Loading caps…",
         empty: {
           title: "No caps set",
-          hint: "Defaults apply: 100 credits per task run, 1000 per day, 500 per goal.",
+          hint: "Defaults apply: {{perTask}} credits per task run, {{perDay}} per day, {{perGoal}} per goal.",
           cta: "Set first cap",
         },
         spentToday: "{{spent}} credits spent today",

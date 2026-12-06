@@ -534,6 +534,23 @@ export const QueueRegistry = {
     return entry;
   },
 
+  /** Remove a specific queued message (e.g. deleted before injection). */
+  remove(threadId: string, messageId: string): boolean {
+    const q = queuedMessages.get(threadId);
+    if (!q || q.length === 0) {
+      return false;
+    }
+    const idx = q.findIndex((entry) => entry.id === messageId);
+    if (idx === -1) {
+      return false;
+    }
+    q.splice(idx, 1);
+    if (q.length === 0) {
+      queuedMessages.delete(threadId);
+    }
+    return true;
+  },
+
   /** Clear all queued messages for a thread (on stream abort/error). */
   clear(threadId: string): void {
     queuedMessages.delete(threadId);

@@ -107,7 +107,7 @@ export const translations: typeof enTranslations = {
     colContext: "Konteks",
     colCredits: "Kredit per pesan",
     footnote:
-      "Kredit per pesan mencakup {{input}} token input dan {{output}} token output lewat jalur termurah. 1 kredit = $0.01.",
+      "Kredit per pesan mencakup {{input}} token input dan {{output}} token output lewat jalur termurah. 1 kredit = {{creditValue}}.",
     link: "Semua model tanpa sensor dengan chat langsung",
   },
   free: {
@@ -122,7 +122,7 @@ export const translations: typeof enTranslations = {
   },
   price: {
     q: "Berapa biaya chat AI tanpa sensor?",
-    a: "Paket mulai {{subPrice}} per bulan: {{planList}}. 1 kredit bernilai $0.01, dan setiap halaman model menampilkan harganya per pesan. Pelanggan bisa isi ulang dengan paket kredit ({{packPrice}} untuk {{packCredits}} kredit) yang tidak pernah kedaluwarsa.",
+    a: "Paket mulai {{subPrice}} per bulan: {{planList}}. 1 kredit bernilai {{creditValue}}, dan setiap halaman model menampilkan harganya per pesan. Pelanggan bisa isi ulang dengan paket kredit ({{packPrice}} untuk {{packCredits}} kredit) yang tidak pernah kedaluwarsa.",
     colPlan: "Paket",
     colPrice: "Harga",
     colCredits: "Kredit",

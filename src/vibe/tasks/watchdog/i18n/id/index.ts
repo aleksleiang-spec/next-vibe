@@ -149,7 +149,7 @@ export const translations: typeof enTranslations = {
         loading: "Memuat batas…",
         empty: {
           title: "Belum ada batas yang ditetapkan",
-          hint: "Batas bawaan berlaku: 100 kredit per eksekusi tugas, 1000 per hari, dan 500 per tujuan.",
+          hint: "Batas bawaan berlaku: {{perTask}} kredit per eksekusi tugas, {{perDay}} per hari, dan {{perGoal}} per tujuan.",
           cta: "Tetapkan batas pertama",
         },
         spentToday: "{{spent}} kredit terpakai hari ini",

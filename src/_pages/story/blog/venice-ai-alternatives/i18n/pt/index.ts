@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Alternativas ao Venice AI sem censura (2026): privacidade",
+    title: "Alternativas ao Venice AI: IA sem censura como a Venice",
     description:
-      "Alternativas sem censura ao Venice AI: {{appName}}, NanoGPT, OpenUncensored, NEAR AI Cloud, Proton Lumo e apps locais. Preços reais, API e privacidade.",
+      "Alternativas ao Venice AI comparadas em preço, privacidade, filtro e API: {{appName}}, NanoGPT, LM Studio, FreedomGPT e mais. Ache a sua IA sem censura.",
     category: "Comparativo",
     imageAlt: "Alternativas ao Venice AI comparadas lado a lado",
     keywords:
@@ -14,11 +14,13 @@ export const translations: typeof enTranslations = {
     backToBlog: "Voltar ao blog",
     category: "Comparativo",
     readTime: "10 min de leitura",
-    title: "Alternativas ao Venice AI para conversar com privacidade",
+    title: "Alternativas ao Venice AI: privadas, sem censura, comparadas",
     subtitle:
       "{{count}} alternativas e o {{appName}}, comparados pelo que as próprias páginas de preço, privacidade e filtro informam. Conferido em {{date}}.",
   },
   intro: {
+    answer:
+      "A melhor alternativa ao Venice AI depende do motivo da saída. NanoGPT para pagar por uso e ter uma lista enorme de modelos, LM Studio para privacidade total na sua própria máquina, {{appName}} para modelos sem censura, abertos e populares num só chat e num só saldo. Abaixo, as {{count}} comparadas em preço, privacidade, filtro e API.",
     lead: "A Venice fez fama com duas promessas: privacidade e zero censura. Cumpre boa parte das duas. Mas o plano grátis dá 10 prompts de texto por dia, o filtro adulto exige o Pro e a API não tem endpoint nativo da Anthropic.",
     p2: "Então aqui estão as alternativas, conferidas nas próprias páginas de preço, privacidade e filtro em {{date}}. Transparência total: compramos da Venice. Hoje o {{appName}} roteia {{veniceModels}} modelos pela Venice, {{veniceUncensored}} deles sem censura. Também dizemos onde a Venice ganha.",
   },
@@ -70,7 +72,7 @@ export const translations: typeof enTranslations = {
     apiLink: "API de LLM sem censura: IDs de modelo, código e limites",
   },
   list: {
-    title: "As {{count}} alternativas, uma por uma",
+    title: "{{count}} IAs como o Venice AI, uma por uma",
     intro:
       "Segundo as próprias páginas, conferido em {{date}}. O que cada uma é, quais modelos tem, o que o filtro permite, o que acontece com suas conversas.",
     heading: "{{number}}. {{name}}: {{kind}}",
@@ -104,6 +106,10 @@ export const translations: typeof enTranslations = {
   },
   faq: {
     title: "Perguntas frequentes",
+    like: {
+      q: "Qual IA é parecida com o Venice AI?",
+      a: "Qualquer serviço que ofereça modelos abertos sem censura e mantenha suas conversas privadas. NanoGPT e o modo anônimo do {{appName}} guardam o histórico no seu navegador, e os dois têm os modelos da Venice. FreedomGPT começa grátis e sem conta. LM Studio roda o mesmo tipo de modelo aberto na sua própria máquina.",
+    },
     best: {
       q: "Qual é a melhor alternativa ao Venice AI?",
       a: "Depende do motivo da saída. Pagamento por uso e uma lista enorme de modelos: NanoGPT. Privacidade total: LM Studio na sua própria máquina. Um modelo direto ao ponto com visão de mundo própria: uncensored.ai. Modelos sem censura, abertos e populares mais mídia num só chat e num só saldo: {{appName}}.",

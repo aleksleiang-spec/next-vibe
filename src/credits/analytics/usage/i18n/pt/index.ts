@@ -141,7 +141,7 @@ export const translations: typeof enTranslations = {
       markup: "Lucro bruto (com custo registrado)",
       markupPct: "Margem",
       markupPctHint:
-        "Valor de tabela que sobra após o custo do provedor ($0.01/crédito), sem representar receita recebida",
+        "Valor de tabela que sobra após o custo do provedor ({{creditValue}}/crédito), sem representar receita recebida",
       kindNote2:
         "Os créditos de pacotes incluem compras, assinaturas e concessões administrativas. O registro de uso não distingue essas origens.",
       modelNotRecorded: "modelo sem registro",
@@ -166,7 +166,7 @@ export const translations: typeof enTranslations = {
     },
     hint: {
       spendUsd:
-        "Valor de tabela a $0.01 por crédito, sem representar receita recebida",
+        "Valor de tabela a {{creditValue}} por crédito, sem representar receita recebida",
       guestShare: "Consumo de visitantes sem conta",
       freeShare: "Consumo coberto pela cota grátis mensal",
       upstreamCostUsd: "Custo registrado em {{coverage}} do consumo",

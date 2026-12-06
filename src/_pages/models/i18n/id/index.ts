@@ -39,6 +39,8 @@ export const translations: typeof enTranslations = {
         "Chat AI tanpa sensor dengan {{model}} online tanpa instal, atau lewat API: ~{{credits}} kredit ({{money}}) per pesan, context {{context}}. {{hook}}",
       descriptionLegacy:
         "Pakai {{successor}} (penerus {{lab}} {{model}}) online di {{appName}}: konteks {{context}}, ~{{credits}} kredit/pesan, plus model AI tanpa sensor.",
+      descriptionLegacyNamed:
+        "Pakai {{successor}} (penerus {{model}}) online di {{appName}}: konteks {{context}}, ~{{credits}} kredit/pesan, plus model AI tanpa sensor.",
       descriptionLegacyNoSuccessor:
         "{{model}} dari {{lab}} adalah model lama. Context {{context}}, ~{{credits}} kredit per pesan. Spesifikasi, harga, dan alternatif terkini.",
       titleUncensoredNamed: "Chat {{model}} online, coba gratis | {{appName}}",

@@ -2,30 +2,30 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Modele bez cenzury vs abliterowane: co mniej odmawia?",
+    title: "Abliterowany LLM: co naprawdę zmienia abliteracja",
     description:
-      "Modele bez cenzury kontra wagi abliterowane: sprawdź, które rzadziej odmawiają, czym różni się UncensoredLM i przetestuj oba za darmo bez rejestracji.",
+      "Abliterowane modele LLM wyjaśnione: co usuwa abliteracja, czy spada jakość, czy są bezpieczne i jak przetestować je za darmo online, bez rejestracji.",
     category: "Przewodnik po modelach",
     imageAlt: "Trzy rodzaje modeli AI bez cenzury, wyjaśnione",
     keywords:
-      "model abliterowany, co to jest model abliterowany, abliteracja, abliterowany a bez cenzury, modele AI bez cenzury, AI bez cenzury, fine-tune bez cenzury, abliterated vs uncensored, uncensored AI models, GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Kimi K3.1 Pro Uncensored, UncensoredLM, {{appName}}",
+      "abliterowany LLM, modele abliterowane, abliterated LLM, abliteracja LLM, czy modele abliterowane są bezpieczne, model abliterowany, co to jest model abliterowany, abliteracja, abliterowany a bez cenzury, modele AI bez cenzury, AI bez cenzury, fine-tune bez cenzury, abliterated vs uncensored, uncensored AI models, GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Kimi K3.1 Pro Uncensored, UncensoredLM, {{appName}}",
   },
   hero: {
     backToBlog: "Wróć do bloga",
     category: "Przewodnik po modelach",
     readTime: "8 min czytania",
-    title: "Modele abliterowane a modele bez cenzury: czym się różnią?",
+    title: "Abliterowane LLM a modele bez cenzury: co zmienia abliteracja",
     subtitle:
       "Sprawdź, jak zmiana wag wpływa na odmowy, styl i trafność odpowiedzi. Porównaj abliterację, dostrajanie i metodę użytą w modelu {{ownName}}.",
   },
   intro: {
-    lead: "Abliteracja to jeden ze sposobów, by model był bez cenzury. Zmienia wagi mainstreamowego modelu i usuwa kierunek, który wywołuje odmowy, więc wiedza, styl pisania i światopogląd zostają znajome. „Bez cenzury” to pojęcie nadrzędne: obejmuje też fine-tune’y wytrenowane do swobodnych odpowiedzi i modele trenowane na innym materiale.",
+    lead: "Abliterowany LLM to popularny model językowy, któremu tak zmieniono wagi, żeby zniknął z nich kierunek odpowiedzialny za odmowy. Odpowiada na to, czego oryginał unika, a wiedza i styl pisania zostają te same. Abliteracja to jeden ze sposobów na model bez cenzury. „Bez cenzury” to pojęcie szersze: obejmuje też fine-tune’y wytrenowane do swobodnych odpowiedzi i modele trenowane na innym materiale.",
     p2: "Ten trzeci rodzaj to {{ownName}}. UncensoredLM jest trenowany na książkach i dokumentach zakazanych w głównym nurcie internetu, dlatego ma przeciwne poglądy polityczne.",
   },
   online: {
     title: "Wypróbuj abliterowany model online",
     directoryLink:
-      "Zobacz modele abliterowane dostępne na czacie w przeglądarce",
+      "Darmowy czat z abliterowaną AI online: wszystkie modele z cenami",
     guideLink: "Poznaj czat AI i modele bez cenzury",
     compare:
       "W {{appName}} otwórz stronę modelu. Przed rozpoczęciem rozmowy sprawdzisz tam okno kontekstu, funkcje i szacowany koszt. Jeśli obie wersje są dostępne, porównaj model abliterowany z bazowym.",
@@ -36,7 +36,7 @@ export const translations: typeof enTranslations = {
     p2: "Metoda ma znaczenie, bo decyduje, co jeszcze się zmieniło. Zniknęły tylko odmowy, czy też styl pisania? Przesunął się obraz świata modelu, czy tylko jego gotowość, żeby się nim dzielić? Od tych odpowiedzi zależy, który model pasuje do twojej pracy.",
   },
   methods: {
-    title: "Trzy metody",
+    title: "Co abliteracja robi z modelem LLM i jakie są inne drogi",
     intro: "Od najmniejszej zmiany do największej.",
     abliterated: {
       title: "1. Abliterowany: odmowa wycięta z wag",
@@ -138,7 +138,7 @@ export const translations: typeof enTranslations = {
       "Tak czy inaczej sprawdzaj fakty. Usunięcie odmów nie dodaje trafności, a model z innym światopoglądem podaje sporne tezy równie stanowczo jak ustalone.",
   },
   tradeoffs: {
-    title: "Ile kosztuje cię każda metoda",
+    title: "Czy abliteracja psuje jakość? Ile kosztuje każda metoda",
     intro: "Żadna metoda nie jest za darmo.",
     abliterated:
       "Abliterowany: może stracić trochę trafności. Tekst, który spopularyzował tę metodę, zmierzył spadek w benchmarkach po abliteracji i odrobił większość dodatkową rundą treningu. W zamian zachowujesz umiejętności modelu bazowego, łącznie z narzędziami.",
@@ -166,6 +166,10 @@ export const translations: typeof enTranslations = {
       q: "Co to jest model abliterowany?",
       a: "Model abliterowany to istniejący model językowy, którego wagi zmieniono, by rzadziej odmawiał odpowiedzi.",
     },
+    abliteration: {
+      q: "Co abliteracja robi z modelem LLM?",
+      a: "Wyszukuje w wewnętrznych aktywacjach modelu kierunek, którym przebiegają odmowy, i usuwa go z wag. Model odpowiada wtedy na prompty, które wcześniej odrzucał, a jego wiedza, styl i obsługa narzędzi w większości się nie zmieniają. Trafność może lekko spaść, więc sprawdź konkretną wersję na własnym zadaniu.",
+    },
     difference: {
       q: "Czym różni się model abliterowany od modelu bez cenzury?",
       a: "Bez cenzury to zachowanie: model odpowiada. Abliteracja to jeden ze sposobów, żeby do tego dojść. Inne to fine-tune usuwający cenzurę albo trening na innym materiale, jak w przypadku {{ownName}}. Na {{appName}} {{abliteratedCount}} modeli bez cenzury jest abliterowanych, a {{fineTunedCount}} fine-tunowanych.",
@@ -177,6 +181,10 @@ export const translations: typeof enTranslations = {
     worse: {
       q: "Czy abliteracja może zmienić jakość modelu?",
       a: "Tak. Zmiana wag może wpływać na trafność, styl i inne zdolności modelu. Porównaj konkretną wersję z modelem bazowym na tym samym zadaniu.",
+    },
+    safe: {
+      q: "Czy modele abliterowane są bezpieczne?",
+      a: "Jako oprogramowanie tak: model abliterowany to zwykły zestaw wag i działa jak jego model bazowy. Zmienia się zachowanie: odpowiada też na to, czego model bazowy odmawia, a takie odpowiedzi mogą być błędne albo szkodliwe. Sprawdzaj fakty i bierz odpowiedzialność za to, co robisz z wynikiem. Na {{appName}} są dostępne po jednorazowym potwierdzeniu 18+, a prawo tam, gdzie mieszkasz, nadal obowiązuje.",
     },
     truly: {
       q: "Czy {{ownName}} jest modelem abliterowanym?",

@@ -8,6 +8,7 @@ import "server-only";
 import type { ModelMessage, streamText } from "ai";
 import { ErrorResponseTypes, fail } from "next-vibe/core/route/response.schema";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
+import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
 import type { EndpointLogger } from "next-vibe/logger/types";
 import { v4 as uuidv4 } from "uuid";
 
@@ -18,7 +19,7 @@ import { MessagesRepository } from "../../../chat/threads/[threadId]/messages/re
 import type { ChatModelId, ChatModelOption } from "../../models";
 import type { AiStreamT } from "../../stream/i18n";
 import { toAiSdkMessages } from "../context/convert";
-import { isStreamAbort } from "../core/constants";
+import { AbortReason, isStreamAbort } from "../core/constants";
 import type { ToolExecutionContextImpl } from "../core/stream";
 import { buildCompactingInstructions, runCompactingLLM } from "./core";
 
@@ -375,7 +376,7 @@ export class CompactingHandler {
               ? abortSignal.reason
               : undefined;
           const abort = reason && isStreamAbort(reason) ? reason : undefined;
-          logger.warn("[Compacting] Parent stream interrupted summarization", {
+          const interruptMeta = {
             ...outcome.diagnostics,
             threadId,
             compactingMessageId,
@@ -388,7 +389,18 @@ export class CompactingHandler {
               summarizerMessageCount: compactingMessages.length,
               creditsAlreadyDeducted: ctx.dbWriter.totalCreditsDeducted,
             },
-          });
+          };
+          if (abort?.reason === AbortReason.USER_CANCELLED) {
+            logger.info(
+              OperationalOutcome.COMPACTING_USER_CANCELLED,
+              interruptMeta,
+            );
+          } else {
+            logger.warn(
+              "[Compacting] Parent stream interrupted summarization",
+              interruptMeta,
+            );
+          }
           await ctx.dbWriter.emitCompactingFailed({
             messageId: compactingMessageId,
             errorMessage: "Interrupted",

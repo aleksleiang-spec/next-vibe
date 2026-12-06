@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 
 import {
   isStreamTransportAlreadyReported,
+  shouldAbortInFlightStreamPost,
   shouldLogCancelFailureAsError,
 } from "./use-ai-stream";
 
@@ -18,18 +19,27 @@ describe("shouldLogCancelFailureAsError", () => {
 });
 
 describe("isStreamTransportAlreadyReported", () => {
-  it("returns true only when browser network loss matches the requestId already logged by callApi", () => {
+  it("returns true when callApi already logged the canonical error for the same requestId (network loss or 5xx)", () => {
     const id = "e66e1a64-9688-4e94-a317-8e0f6c2b98be";
-    expect(isStreamTransportAlreadyReported(true, id, id)).toBe(true);
-    expect(isStreamTransportAlreadyReported(false, id, id)).toBe(false);
-    expect(isStreamTransportAlreadyReported(true, undefined, id)).toBe(false);
-    expect(isStreamTransportAlreadyReported(true, id, undefined)).toBe(false);
+    expect(isStreamTransportAlreadyReported(id, id)).toBe(true);
+    expect(isStreamTransportAlreadyReported(undefined, id)).toBe(false);
+    expect(isStreamTransportAlreadyReported(id, undefined)).toBe(false);
     expect(
       isStreamTransportAlreadyReported(
-        true,
         id,
         "c823ef33-d49d-4c34-87c9-0c83d9cb832b",
       ),
     ).toBe(false);
+  });
+});
+
+describe("shouldAbortInFlightStreamPost", () => {
+  it("aborts in-flight multipart uploads on user cancel while preserving JSON POST resend semantics", () => {
+    expect(shouldAbortInFlightStreamPost({ hasMultipartUpload: true })).toBe(
+      true,
+    );
+    expect(shouldAbortInFlightStreamPost({ hasMultipartUpload: false })).toBe(
+      false,
+    );
   });
 });

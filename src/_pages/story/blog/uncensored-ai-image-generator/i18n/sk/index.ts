@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Obrázky AI bez cenzúry: modely a ceny | {{appName}}",
+    title: "Generátor obrázkov AI bez cenzúry: vyskúšaj zadarmo",
     description:
-      "Obrazové modely bez cenzúry ({{uncensoredCount}}) vedľa Flux, Seedream, GPT Image a Recraft: {{modelCount}} modelov, skutočná cena za obrázok, bez rozmazania.",
+      "Obrazové modely bez cenzúry ({{uncensoredCount}}) aj úprava fotiek bez cenzúry. Nič rozmazané, cena za obrázok vopred, kredity zadarmo na začiatok.",
     category: "Porovnanie modelov",
     imageAlt:
       "{{appName}}: porovnanie necenzurovaných generátorov obrázkov s AI",
@@ -15,13 +15,13 @@ export const translations: typeof enTranslations = {
     backToBlog: "Späť na blog",
     category: "Porovnanie modelov",
     readTime: "8 min čítania",
-    title: "Generátor obrázkov AI bez cenzúry: modely a ceny naživo",
+    title: "Generátor obrázkov AI bez cenzúry: nič rozmazané, ceny naživo",
     subtitle:
       "Modely na obrázky ({{modelCount}}) od vývojárov ({{labCount}}). Z toho bez cenzúry ({{uncensoredCount}}). Jeden zostatok, prehľad možností, cien aj slabých stránok každého modelu.",
   },
   intro: {
     lead: "{{appName}} má obrazové modely AI bez cenzúry ({{uncensoredCount}}) popri otvorených ({{openCount}}) a bežných ({{mainstreamCount}}), od {{uncensoredPrice}} za obrázok bez cenzúry. Bez rozmazania. Vyskúšaj ich v prehliadači s {{guestCredits}} kreditmi zadarmo mesačne, bez registrácie, alebo používaj tie isté modely cez obrázkové API /v1 s akýmkoľvek plánom od {{subPrice}} mesačne. V čete ten istý zostatok pokrýva abliterované modely a UncensoredLM, trénovaný na knihách a dokumentoch zakázaných na mainstreamovom internete.",
-    p2: "Nižšie: ktoré obrazové modely sú naozaj bez cenzúry, všetky modely vedľa seba s úrovňou filtra a skutočnou cenou za obrázok, výber podľa úlohy a ako vytvoríš alebo upravíš obrázok v čete či na stránke generátora obrázkov.",
+    p2: "Ktorý si vybrať? Chroma na obrázky bez cenzúry v akomkoľvek štýle, Lustify na fotorealistické telá, Qwen Edit Uncensored na úpravu fotky, ktorú už máš. Nižšie: všetky obrazové modely vedľa seba s úrovňou filtra a skutočnou cenou za obrázok, výber podľa úlohy a ako vytvoríš alebo upravíš obrázok v čete či na stránke generátora obrázkov.",
   },
   exists: {
     title: "Existuje necenzurovaný generátor obrázkov s AI?",
@@ -131,7 +131,7 @@ export const translations: typeof enTranslations = {
     intro:
       "Platíš za jednotlivé obrázky. Modely čerpajú zo spoločných kreditov.",
     perImage:
-      "K cene poskytovateľa za obrázok pripočítame našu prirážku {{markup}} % a sumu zaokrúhlime nahor na desatinu kreditu. Jeden kredit má hodnotu {{creditValue}}.",
+      "K tomu, čo nám za obrázok účtuje poskytovateľ, pripočítame našu maržu a sumu zaokrúhlime nahor na desatinu kreditu. Jeden kredit má hodnotu {{creditValue}}.",
     range:
       "Najlacnejší je teraz {{cheapestName}} za {{cheapestPrice}}. Z necenzurovaných je najlacnejší {{uncensoredName}} za {{uncensoredPrice}}. Najdrahší je {{priciestName}} za {{priciestPrice}}.",
     failed:
@@ -161,6 +161,10 @@ export const translations: typeof enTranslations = {
     exists: {
       q: "Existuje generátor obrázkov s AI bez obmedzení obsahu?",
       a: "Áno. {{appName}} ponúka {{uncensoredCount}} necenzurovaných obrazových modelov na našej živej stránke modelov. Chroma a Lustify tvoria podľa textu, Qwen Edit Uncensored a FireRed upravujú tvoje obrázky. Úroveň filtrovania si vyberáš pre každý obrázok; bežné modely si ponechávajú vlastné filtre. Necenzurovanú úroveň odomkne jednorazové potvrdenie veku 18+.",
+    },
+    best: {
+      q: "Ktorý obrazový model bez cenzúry je najlepší?",
+      a: "Záleží na obrázku. Chroma zvládne najviac štýlov a poradí si s dlhými promptmi. Lustify je stavaný na fotorealistické telá. Na úpravu vlastnej fotky Qwen Edit Uncensored, na presné zmeny FireRed. Najlacnejší model bez cenzúry je teraz {{uncensoredName}} za {{uncensoredPrice}} na obrázok.",
     },
     free: {
       q: "Existuje bezplatný necenzurovaný generátor obrázkov?",

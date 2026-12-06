@@ -437,6 +437,7 @@ export class SignupRepository {
           user.leadId,
           t,
           logger,
+          { signupForm },
         );
         if (!claim.success) {
           // Invalid proofs are logged with their reason at the decision
@@ -453,27 +454,33 @@ export class SignupRepository {
             });
           }
           const failure = httpFailureSource(claim);
+          const evidence =
+            failure?.evidence &&
+            typeof failure.evidence === "object" &&
+            !Array.isArray(failure.evidence)
+              ? failure.evidence
+              : null;
+          const codeDeliveryFailed =
+            evidence !== null &&
+            "codeDeliveryFailed" in evidence &&
+            evidence.codeDeliveryFailed === true;
           if (
             signupForm &&
             data.code &&
             !data.token &&
             failure?.denialCode === "signup-challenge-mismatch" &&
-            claim.message === t("confirmation.wrongCode")
+            claim.message === t("confirmation.wrongCode") &&
+            !codeDeliveryFailed
           ) {
             // The confirmation UI clears the mistyped code, displays the
             // localized retry message, and keeps code entry and resend ready.
-            // Exhausted guesses, expired proofs, magic-link failures and
-            // external callers remain HTTP warnings.
-            const evidence =
-              failure.evidence &&
-              typeof failure.evidence === "object" &&
-              !Array.isArray(failure.evidence) &&
-              "attemptNumber" in failure.evidence
-                ? failure.evidence
-                : null;
+            // Exhausted guesses, expired proofs, magic-link failures, failed
+            // deliveries and external callers remain HTTP warnings.
             logger.info(OperationalOutcome.SIGNUP_CODE_MISMATCH, {
               attemptNumber:
-                typeof evidence?.attemptNumber === "number"
+                evidence !== null &&
+                "attemptNumber" in evidence &&
+                typeof evidence.attemptNumber === "number"
                   ? evidence.attemptNumber
                   : null,
             });

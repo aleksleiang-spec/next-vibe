@@ -188,7 +188,7 @@ export const translations = {
   pricing: {
     title: "What AI music and voice cost here",
     intro:
-      "Three formulas, one balance. Provider price plus our {{markup}}% markup. 1 credit = {{creditValue}}.",
+      "Three formulas, one balance. Each price is what the provider charges us plus our margin. 1 credit = {{creditValue}}.",
     music:
       "Music: a flat price per clip. From {{cheapMusicCredits}} credits ({{cheapMusicPrice}}) on {{cheapMusicName}} to {{priceyMusicCredits}} credits ({{priceyMusicPrice}}) on {{priceyMusicName}}.",
     voice:
@@ -255,6 +255,8 @@ export const translations = {
       a: "Yes. {{uncensoredVoiceCount}} Kokoro voices sit in our uncensored tier: an uncensored open-weight model that reads scripts as written. Most music models and the other voices run behind their provider's filters.",
     },
     modelsLink: "Browse all models with specs and prices",
+    imageLink:
+      "Uncensored AI image generator: every model and its price per image",
     videoLink: "Need video too? AI video generators compared",
     pricingLink: "See plans and pricing",
   },

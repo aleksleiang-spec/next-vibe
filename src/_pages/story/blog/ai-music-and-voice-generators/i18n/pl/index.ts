@@ -192,7 +192,7 @@ export const translations: typeof enTranslations = {
   pricing: {
     title: "Ile kosztuje tu muzyka i głos AI",
     intro:
-      "Trzy wzory, jedno saldo. Cena dostawcy plus nasza marża {{markup}}%. 1 kredyt = {{creditValue}}.",
+      "Trzy wzory, jedno saldo. Każda cena to tyle, ile płacimy dostawcy, plus nasza marża. 1 kredyt = {{creditValue}}.",
     music:
       "Muzyka: stała cena za klip. Od {{cheapMusicCredits}} kredytów ({{cheapMusicPrice}}) w {{cheapMusicName}} do {{priceyMusicCredits}} kredytów ({{priceyMusicPrice}}) w {{priceyMusicName}}.",
     voice:
@@ -259,6 +259,8 @@ export const translations: typeof enTranslations = {
       a: "Tak. {{uncensoredVoiceCount}} głosów Kokoro należy do poziomu bez cenzury: niecenzurowany otwarty model, który czyta teksty tak, jak zostały napisane. Większość modeli muzycznych i pozostałe głosy działają za filtrami swoich dostawców.",
     },
     modelsLink: "Przeglądaj wszystkie modele z danymi i cenami",
+    imageLink:
+      "Generator obrazów AI bez cenzury: wszystkie modele i ceny za obraz",
     videoLink: "Potrzebujesz też wideo? Generatory wideo AI w porównaniu",
     pricingLink: "Zobacz plany i ceny",
   },

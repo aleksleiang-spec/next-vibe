@@ -29,7 +29,7 @@ export const translations: typeof enTranslations = {
     since: "Śledzone od",
   },
   badge: {
-    replaces: "Następca",
+    replaces: "Przejmuje czaty",
     added: "Nowy",
     legacy: "Wycofany",
     restored: "Powrót",
@@ -48,8 +48,10 @@ export const translations: typeof enTranslations = {
   summary: {
     added: "Nowy model na poziomie {{tier}}.",
     legacy: "Wycofany. Nie ma go już w wyborze modeli.",
-    replacedBy: "Następca:",
-    replaces: "Następca modelu",
+    retiredProvider:
+      "Wycofany: dostawca już go nie udostępnia (sprawdzono {{date}}). Ukryty w wyborze modeli.",
+    replacedBy: "Czaty z tym modelem działają teraz dalej na",
+    replaces: "Prowadzi teraz dalej czaty z modelem",
     restored: "Znów w aktywnym katalogu.",
     tier: "Zmiana z poziomu {{from}} na {{to}}.",
     removed: "Nie jest już oferowany.",

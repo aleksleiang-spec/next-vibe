@@ -67,6 +67,9 @@ export function LoginFormContainer({
   const form = useWidgetForm<typeof definition.POST>();
   const response = useWidgetResponse();
   const isSubmitting = useWidgetIsSubmitting();
+  // Keep submit controls locked once login succeeds while the page navigates away,
+  // so mobile users cannot tap Submit again and trigger an aborted duplicate POST.
+  const isPendingSubmit = isSubmitting || response?.success === true;
   const locale = useWidgetLocale();
   const logger = useWidgetLogger();
   // Footer links keep locale + return path: "Sign up" from a login opened by
@@ -136,7 +139,7 @@ export function LoginFormContainer({
       return;
     }
     const submission = `${phase}:${next}`;
-    if (isSubmitting || submission === lastAutoSubmitted.current) {
+    if (isPendingSubmit || submission === lastAutoSubmitted.current) {
       return;
     }
     lastAutoSubmitted.current = submission;
@@ -254,11 +257,11 @@ export function LoginFormContainer({
             data-testid="endpoint-submit"
             size="lg"
             disabled={
-              isSubmitting ||
+              isPendingSubmit ||
               (emailStep ? code.length !== 6 : code.length === 0)
             }
           >
-            {isSubmitting
+            {isPendingSubmit
               ? t("twoFactorStep.verifying")
               : t("twoFactorStep.verify")}
           </Button>
@@ -268,7 +271,7 @@ export function LoginFormContainer({
               <Button
                 type="button"
                 variant="link"
-                disabled={isSubmitting}
+                disabled={isPendingSubmit}
                 onClick={() => {
                   form?.setValue("emailCode", "");
                   form?.setValue("resendPending", true);
@@ -284,6 +287,7 @@ export function LoginFormContainer({
                 variant="link"
                 size="sm"
                 data-testid="login-2fa-toggle"
+                disabled={isPendingSubmit}
                 onClick={() => {
                   form?.setValue("twoFactorCode", "");
                   lastAutoSubmitted.current = "";
@@ -300,6 +304,7 @@ export function LoginFormContainer({
               variant="ghost"
               size="sm"
               data-testid="login-2fa-back"
+              disabled={isPendingSubmit}
               onClick={backToCredentials}
             >
               <ChevronLeft className="mr-1 h-4 w-4" />
@@ -353,7 +358,7 @@ export function LoginFormContainer({
             <Button
               type="button"
               variant="outline"
-              disabled={isSubmitting}
+              disabled={isPendingSubmit}
               onClick={() => {
                 form?.setValue("resendPending", true);
                 onSubmit?.();
@@ -371,6 +376,7 @@ export function LoginFormContainer({
 
         <SubmitButtonWidget<typeof definition.POST>
           field={children.submitButton}
+          isSubmitting={isPendingSubmit}
         />
 
         <Div className="flex flex-col items-center gap-1 border-t pt-4 text-sm">

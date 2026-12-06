@@ -140,9 +140,8 @@ export const translations: typeof enTranslations = {
       "Menjalankan model tanpa sensor di Ollama: tag, konteks, dan pemasangan",
     heretic: "GLM 4.7 Flash Heretic: checkpoint yang di-hosting vs GGUF lokal",
     methods:
-      "Abliterated, fine-tune, atau pandangan dunia sendiri: beda model-model tanpa sensor",
-    hosted:
-      "Model abliterated yang di-hosting, lengkap dengan konteks dan harga per pesan",
+      "Model abliterated vs tanpa sensor: apa yang diubah abliteration pada LLM",
+    hosted: "Chat AI abliterated gratis online: model dengan konteks dan harga",
   },
   faq: {
     title: "FAQ",

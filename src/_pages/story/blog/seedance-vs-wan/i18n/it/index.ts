@@ -163,6 +163,8 @@ export const translations: typeof enTranslations = {
       a: "Le nostre pagine dei modelli segnano l'uso commerciale di tutti e tre come non chiaro, perché le condizioni non sono confermate o l'host le limita. Leggi le condizioni dei provider prima di vendere lavori fatti con questi modelli.",
     },
     wanLink: "Guida a Wan 3.0: dallo storyboard al video",
+    imageLink:
+      "Generatore di immagini IA senza censura: tutti i modelli e il prezzo per immagine",
     allLink: "Tutti i modelli video a confronto, con i prezzi",
     faqLink: "FAQ sull'IA senza censura: risposte chiare",
   },

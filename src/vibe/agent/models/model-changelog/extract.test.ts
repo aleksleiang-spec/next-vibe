@@ -4,6 +4,9 @@ import {
   buildSnapshot,
   diffSnapshots,
   finalizeEvents,
+  IDENTITY_PRICE_FACTORS,
+  parsePriceFactors,
+  type PriceFactors,
   type RegistryFileText,
 } from "./extract";
 
@@ -137,17 +140,139 @@ describe("model changelog extraction", () => {
     expect(events).toHaveLength(4);
   });
 
-  test("ignores sub-1% price noise and models added already legacy", () => {
+  test("ignores sub-0.5% price noise and models added already legacy", () => {
     const before = buildSnapshot([
       registry([{ key: "A", id: "a", name: "A", input: 1, output: 2 }]),
     ]);
     const after = buildSnapshot([
       registry([
-        { key: "A", id: "a", name: "A", input: 1.005, output: 2 },
+        { key: "A", id: "a", name: "A", input: 1.004, output: 2 },
         { key: "L", id: "l", name: "L", legacy: true },
       ]),
     ]);
     expect(diffSnapshots(before, after, "2026-11-21", "abc")).toEqual([]);
+  });
+
+  test("reads every historical shape of the price factor files", () => {
+    const current = parsePriceFactors({
+      constants: "export const STANDARD_MARKUP_PERCENTAGE = 0.6; // markup\n",
+      openUncensored: "export const OPENUNCENSORED_SETTLEMENT_MULTIPLIER = 1.2;\n",
+      models: [
+        "export const PROVIDER_SETTLEMENT_FACTORS: Readonly<",
+        "  Partial<Record<ApiProvider, number>>",
+        "> = {",
+        "  [ApiProvider.OPENUNCENSORED]: OPENUNCENSORED_SETTLEMENT_MULTIPLIER,",
+        "};",
+        "const FUNDING_FACTOR_ENTRIES: ReadonlyArray<readonly [ApiProvider, number]> = [",
+        "  [ApiProvider.OPENROUTER, 1.134],",
+        "  [ApiProvider.VENICE_AI, 1.005],",
+        "];",
+        "export const PROVIDER_FAILED_JOB_FACTORS: Readonly<",
+        "  Partial<Record<ApiProvider, Readonly<Record<string, number>>>>",
+        "> = {",
+        "  [ApiProvider.OPENROUTER]: {",
+        '    "x-ai/grok-imagine-video": 1.5,',
+        "  },",
+        "};",
+      ].join("\n"),
+      video: "",
+    });
+    expect(current).toEqual({
+      markup: 0.6,
+      funding: { OPENROUTER: 1.134, VENICE_AI: 1.005 },
+      settlement: { OPENUNCENSORED: 1.2 },
+      failedJob: { OPENROUTER: { "x-ai/grok-imagine-video": 1.5 } },
+    });
+    const older = parsePriceFactors({
+      constants: "export const STANDARD_MARKUP_PERCENTAGE = 0.3; // 30% markup\n",
+      openUncensored: "",
+      models: [
+        "export function getProviderFundingFactor(",
+        "  apiProvider: ApiProvider | undefined,",
+        "): number {",
+        "  return apiProvider === ApiProvider.OPENROUTER ? 1.134 : 1;",
+        "}",
+      ].join("\n"),
+      video: [
+        "export const OPENROUTER_VIDEO_FAILED_JOB_FACTORS: Readonly<",
+        "  Record<string, number>",
+        "> = {",
+        '  "x-ai/grok-imagine-video": 1.5,',
+        "};",
+      ].join("\n"),
+    });
+    expect(older).toEqual({
+      markup: 0.3,
+      funding: { OPENROUTER: 1.134 },
+      settlement: {},
+      failedJob: { OPENROUTER: { "x-ai/grok-imagine-video": 1.5 } },
+    });
+  });
+
+  test("a cost factor or markup edit reprices like a list price change", () => {
+    const files = [
+      registry([{ key: "A", id: "a", name: "A", input: 1, output: 2 }]),
+    ];
+    const before: PriceFactors = { ...IDENTITY_PRICE_FACTORS, markup: 0.5 };
+    const funded: PriceFactors = {
+      ...before,
+      funding: { OPENROUTER: 1.005 },
+    };
+    // The fixture routes through OpenRouter: its funding factor applies.
+    const events = diffSnapshots(
+      buildSnapshot(files, before),
+      buildSnapshot(files, funded),
+      "2026-12-06",
+      "f00",
+    );
+    expect(events.map((e) => e.type)).toEqual(["repriced"]);
+    expect(events[0]?.priceChanges).toEqual([
+      { metric: "input", from: 1.5, to: 1.5075 },
+      { metric: "output", from: 3, to: 3.015 },
+    ]);
+    // Settlement and failed-job factors of other providers change nothing.
+    const unrelated: PriceFactors = {
+      ...before,
+      settlement: { OPENUNCENSORED: 1.2 },
+      failedJob: { OPENROUTER: { "x-ai/grok-imagine-video": 1.5 } },
+    };
+    expect(
+      diffSnapshots(
+        buildSnapshot(files, before),
+        buildSnapshot(files, unrelated),
+        "2026-12-06",
+        "f01",
+      ),
+    ).toEqual([]);
+  });
+
+  test("drops a repricing reverted within the revert window, keeps later real moves", () => {
+    const moved = (
+      date: string,
+      from: number,
+      to: number,
+    ): Parameters<typeof finalizeEvents>[0][number] => ({
+      date,
+      commit: date,
+      type: "repriced",
+      modelId: "hailuo",
+      modelType: "video",
+      name: "Hailuo",
+      content: "open",
+      priceChanges: [{ metric: "second", from, to }],
+    });
+    // 3.8 -> 24 on Dec 3, back to 3.8 on Dec 5: a mistake, not a change.
+    expect(
+      finalizeEvents([moved("2026-12-03", 3.8, 24), moved("2026-12-05", 24, 3.8)]),
+    ).toEqual([]);
+    // The same reversal after the window is two real changes.
+    expect(
+      finalizeEvents([moved("2026-12-01", 3.8, 24), moved("2026-12-09", 24, 3.8)]),
+    ).toHaveLength(2);
+    // A move that is not undone stays.
+    expect(
+      finalizeEvents([moved("2026-12-03", 3.8, 24), moved("2026-12-04", 24, 30)]),
+    ).toHaveLength(2);
   });
 
   test("finalize merges same-day repricings, drops net-zero moves, sorts newest first", () => {

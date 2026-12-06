@@ -292,6 +292,7 @@ export const translations: typeof enTranslations = {
     },
     roleplayLink: "Hranie rolí s AI bez cenzúry",
     kindsLink: "V čom sa líšia necenzurované modely AI",
+    sillyTavernLink: "Alternatívy k SillyTavern online, bez inštalácie",
   },
   partners: {
     body: "Vedieš komunitu hráčov? V partnerskom programe {{appName}} dostávaš {{referralPercent}} % z každej sprostredkovanej platby.",

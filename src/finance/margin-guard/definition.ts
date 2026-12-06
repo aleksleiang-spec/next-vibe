@@ -1,8 +1,9 @@
 /**
- * Provider margin guard: last 24 hours of provider wallet spend vs. ledger
- * charges per provider, and recorded job cost vs. charged credits per media
- * model; mails hi@ (thea@ in copy) when any is below 30% net. Daily cron
- * (task.ts). Client+server safe. No server imports.
+ * Provider margin guard: the last closed UTC day of provider wallet spend vs.
+ * ledger charges per provider, and recorded job cost plus absorbed attempt
+ * cost vs. charged credits per model; mails hi@ (thea@ in copy) when any is
+ * below 30% net. Every provider gets a reconcile line (wallet = ledger +
+ * absorbed + unexplained). Daily cron (task.ts). Client+server safe.
  */
 
 import { createEndpoint } from "next-vibe/core/definition/create-i18n";
@@ -90,6 +91,12 @@ const { POST } = createEndpoint({
         columns: 12,
         schema: z.string(),
       }),
+      reconcile: responseField(scopedTranslation, {
+        type: WidgetType.TEXT,
+        label: "marginGuard.response.reconcile",
+        columns: 12,
+        schema: z.string(),
+      }),
     },
   }),
   errorTypes: financeErrorTypes,
@@ -101,12 +108,14 @@ const { POST } = createEndpoint({
     requests: { default: { dryRun: true } },
     responses: {
       default: {
-        windowFrom: "2026-12-05T07:00:00.000Z",
-        windowTo: "2026-12-06T07:00:00.000Z",
+        windowFrom: "2026-12-05T00:00:00.000Z",
+        windowTo: "2026-12-06T00:00:00.000Z",
         providersChecked: 5,
         modelsChecked: 8,
         alertsSent: 0,
         belowTarget: "",
+        reconcile:
+          "Reconcile OpenRouter: wallet $41.20 = ledger $38.90 + absorbed $1.95 + unexplained $0.35 (0.8% of wallet)",
       },
     },
   },

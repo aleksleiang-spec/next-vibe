@@ -111,13 +111,25 @@ const TEST_STEPS: readonly ("refusal" | "voice" | "worldview" | "switch")[] = [
 
 const FAQ_KEYS: readonly (
   | "whatIs"
+  | "abliteration"
   | "difference"
   | "identify"
   | "worse"
+  | "safe"
   | "truly"
   | "free"
   | "legal"
-)[] = ["whatIs", "difference", "identify", "worse", "truly", "free", "legal"];
+)[] = [
+  "whatIs",
+  "abliteration",
+  "difference",
+  "identify",
+  "worse",
+  "safe",
+  "truly",
+  "free",
+  "legal",
+];
 
 export interface KindModel {
   id: ChatModelId;

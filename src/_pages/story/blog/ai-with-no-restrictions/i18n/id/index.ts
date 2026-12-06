@@ -152,6 +152,7 @@ export const translations: typeof enTranslations = {
       a: "Bisa. Pembelian apa pun membuka API key untuk endpoint yang kompatibel dengan OpenAI dan Anthropic, dengan model tanpa sensor yang sama.",
     },
     hubLink: "Chat AI tanpa sensor: model, harga, mulai",
+    modelsGuideLink: "Model AI tanpa sensor: keunggulan masing-masing",
     freeLink: "AI tanpa sensor gratis: setiap paket gratis dicek",
     faqLink: "FAQ AI tanpa sensor: jawaban singkat",
   },

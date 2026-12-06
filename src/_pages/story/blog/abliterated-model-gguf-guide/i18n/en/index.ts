@@ -136,8 +136,9 @@ export const translations = {
     ollama: "Running an uncensored model in Ollama: tags, context and setup",
     heretic: "GLM 4.7 Flash Heretic: hosted checkpoint vs local GGUF",
     methods:
-      "Abliterated, fine-tuned or own worldview: how uncensored models differ",
-    hosted: "Abliterated models hosted, with context and price per message",
+      "Abliterated vs uncensored models: what abliteration changes in an LLM",
+    hosted:
+      "Free abliterated AI chat online: hosted models with context and price",
   },
   faq: {
     title: "FAQ",

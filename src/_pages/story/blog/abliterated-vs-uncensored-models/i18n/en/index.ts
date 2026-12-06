@@ -1,28 +1,28 @@
 export const translations = {
   meta: {
-    title: "Uncensored vs Abliterated Models: Which Refuses Less?",
+    title: "Abliterated LLM: What Abliteration Changes vs Uncensored",
     description:
-      "Uncensored fine-tunes vs abliterated weights: see which models refuse less, how UncensoredLM differs from edited weights, and test both free with no sign-up.",
+      "Abliterated LLMs explained: what abliteration removes, whether quality drops, if the models are safe, and how to try one free online without sign-up.",
     category: "Model Guide",
     imageAlt: "Three kinds of uncensored AI model, explained",
     keywords:
-      "abliterated vs uncensored, what is an abliterated model, abliteration explained, abliterated LLM, uncensored AI models, uncensored fine-tune, GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Kimi K3.1 Pro Uncensored, UncensoredLM, {{appName}}",
+      "abliterated LLM, abliteration LLM, abliterated models, abliterated AI models, are abliterated models safe, abliterated vs uncensored, what is an abliterated model, abliteration explained, uncensored AI models, uncensored fine-tune, GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Kimi K3.1 Pro Uncensored, UncensoredLM, {{appName}}",
   },
   hero: {
     backToBlog: "Back to Blog",
     category: "Model Guide",
     readTime: "8 min read",
-    title: "Abliterated vs uncensored models: what is the difference?",
+    title: "Abliterated LLMs vs uncensored models: what abliteration changes",
     subtitle:
       "See what happens to refusals, writing style, and accuracy when model weights change. Compare abliteration, fine-tuning, and the approach behind {{ownName}}.",
   },
   intro: {
-    lead: "Abliterated is one way to make a model uncensored. Abliteration edits a mainstream model’s weights to remove the direction that triggers refusals, so its knowledge, writing style and worldview stay familiar. Uncensored is the umbrella term: it also covers fine-tunes trained to answer freely and models trained on different material.",
+    lead: "An abliterated LLM is a mainstream language model whose weights were edited to remove the direction that triggers refusals, so it answers prompts the original dodges while its knowledge and writing style stay familiar. Abliteration is one way to make a model uncensored: the umbrella term also covers fine-tunes trained to answer freely and models trained on different material.",
     p2: "That third kind is {{ownName}}. UncensoredLM is trained on books and documents banned from the mainstream internet, resulting in a model with contrary political opinions.",
   },
   online: {
     title: "Try an abliterated model online",
-    directoryLink: "Browse abliterated models for browser chat",
+    directoryLink: "Free abliterated AI chat online: all models with prices",
     guideLink: "Explore uncensored AI chat and models",
     compare:
       "On {{appName}}, open a model page to check its context window, features, and estimated cost before you start a chat. Compare an abliterated model with its base version if both are available.",
@@ -33,7 +33,7 @@ export const translations = {
     p2: "The method matters because it decides what else changed. Did only the refusals go, or the writing style too? Did the model's view of the world move, or just its willingness to share it? Those answers decide which model fits your work.",
   },
   methods: {
-    title: "The three methods",
+    title: "What abliteration does to an LLM, and two other methods",
     intro: "From the smallest change to the biggest.",
     abliterated: {
       title: "1. Abliterated: the refusal cut out of the weights",
@@ -57,7 +57,7 @@ export const translations = {
       keeps:
         "Keeps: nothing of a mainstream model's framing. There is no consensus line to steer back to.",
       changes:
-        "Changes: the answers themselves. Ask about politics and you get takes the mainstream models will not give you, unlocked or not.",
+        "Changes: the answers themselves. Ask about politics and you get takes the mainstream models will not give you, with or without refusals.",
     },
     callout:
       "The method tells you what the developer changed. Use the comparison below to see what matters for your own prompts.",
@@ -135,7 +135,7 @@ export const translations = {
       "Check the facts either way. Removing refusals does not add accuracy, and a model with a different worldview states contested claims as plainly as settled ones.",
   },
   tradeoffs: {
-    title: "What each method costs you",
+    title: "Does abliteration hurt quality? What each method costs",
     intro: "No method is free.",
     abliterated:
       "Abliterated: can lose some accuracy. The write-up that made the method popular measured a drop on benchmarks after abliteration and recovered most of it with an extra round of training. In return you keep the base model's skills, tools included.",
@@ -163,6 +163,10 @@ export const translations = {
       q: "What is an abliterated model?",
       a: "An abliterated model is an existing language model edited to refuse fewer prompts. The change targets the model’s weights.",
     },
+    abliteration: {
+      q: "What does abliteration do to an LLM?",
+      a: "It finds the direction in the model's internal activations that refusals run through and removes it from the weights. The model then answers prompts it used to refuse, while its knowledge, style and tool use mostly stay the same. Accuracy can drop slightly, so test the exact variant on your own task.",
+    },
     difference: {
       q: "What is the difference between abliterated and uncensored?",
       a: "Uncensored is the behavior: the model answers. Abliterated is one way to get there. Others are a decensoring fine-tune, or training on different material, like {{ownName}}. On {{appName}}, {{abliteratedCount}} uncensored models are abliterated and {{fineTunedCount}} are fine-tuned.",
@@ -175,6 +179,10 @@ export const translations = {
       q: "Can abliteration affect model quality?",
       a: "Yes. It changes the weights, so it can affect accuracy, style, or other capabilities. Compare the specific variant with its base model on the same task.",
     },
+    safe: {
+      q: "Are abliterated models safe?",
+      a: "As software, yes: an abliterated model is an ordinary set of weights and runs like its base model. What changes is behavior: it answers prompts the base refuses, and those answers can be wrong or harmful, so check the facts and own what you do with the output. On {{appName}} they open after a one-time 18+ confirmation, and the law where you live still applies.",
+    },
     truly: {
       q: "Is {{ownName}} an abliterated model?",
       a: "{{ownName}} is listed separately because its developer describes a model trained on different material for a different perspective. The abliterated models here are variants of existing models edited to reduce refusals.",
@@ -185,7 +193,7 @@ export const translations = {
     },
     legal: {
       q: "Are uncensored AI models legal?",
-      a: "A model is a tool. What you generate and publish is your responsibility, and the law where you live applies to it. On {{appName}}, uncensored models unlock after a one-time 18+ confirmation.",
+      a: "A model is a tool. What you generate and publish is your responsibility, and the law where you live applies to it. On {{appName}}, uncensored models open after a one-time 18+ confirmation.",
     },
     ownLink: "See the {{ownName}} model page",
     guideLink: "Read the uncensored models guide, model by model",

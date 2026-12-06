@@ -1,18 +1,18 @@
 import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
-  title: "Modèles ablitérés (abliterated) en ligne : testez-les dans votre navigateur",
-  metaTitle: "Modèles ablitérés en ligne, essai gratuit | {{appName}}",
+  title: "Chat IA ablitérée gratuit en ligne, dans votre navigateur",
+  metaTitle: "Chat IA ablitérée gratuit en ligne | {{appName}}",
   description:
-    "Testez des modèles ablitérés en ligne, sans GPU ni inscription. Comparez contexte, prix par tour et UncensoredLM, puis essayez avec des crédits offerts.",
+    "Chat IA ablitérée gratuit en ligne : parlez à des modèles ablitérés dans votre navigateur, sans GPU ni inscription. Comparez les prix, testez gratuitement.",
   keywords:
-    "modèles ablitérés en ligne, modèles abliterated en ligne, IA ablitérée, LLM non censuré, LLM sans censure, ablitération, IA open source sans censure",
+    "chat IA ablitérée gratuit, IA ablitérée en ligne gratuite, abliterated AI chat, modèles ablitérés en ligne, modèles abliterated en ligne, IA ablitérée, LLM non censuré, LLM sans censure, ablitération, IA open source sans censure",
   intro:
-    "Lancez {{count}} modèles ablitérés en ligne, dans votre navigateur, sur {{appName}}. Sans GPU, sans inscription. Les invités ont {{guestCredits}} crédits gratuits par mois, les forfaits payants démarrent à {{subPrice}} par mois. Deux sortes d'IA non censurée : des modèles grand public dont on a retiré les refus, et UncensoredLM, entraîné sur des livres et des documents bannis de l'internet grand public.",
+    "Discutez gratuitement en ligne avec {{count}} modèles d'IA ablitérés, dans votre navigateur, sur {{appName}} : sans GPU, sans inscription. Les invités ont {{guestCredits}} crédits gratuits par mois, les forfaits payants démarrent à {{subPrice}} par mois. Deux sortes d'IA non censurée : des modèles grand public dont on a retiré les refus, et UncensoredLM, entraîné sur des livres et des documents bannis de l'internet grand public.",
   introFallback:
-    "Lancez des modèles ablitérés en ligne, dans votre navigateur, sur {{appName}}. Sans GPU, sans inscription. Les invités ont {{guestCredits}} crédits gratuits par mois, les forfaits payants démarrent à {{subPrice}} par mois. Deux sortes d'IA non censurée : des modèles grand public dont on a retiré les refus, et UncensoredLM, entraîné sur des livres et des documents bannis de l'internet grand public.",
+    "Discutez gratuitement en ligne avec des modèles d'IA ablitérés, dans votre navigateur, sur {{appName}} : sans GPU, sans inscription. Les invités ont {{guestCredits}} crédits gratuits par mois, les forfaits payants démarrent à {{subPrice}} par mois. Deux sortes d'IA non censurée : des modèles grand public dont on a retiré les refus, et UncensoredLM, entraîné sur des livres et des documents bannis de l'internet grand public.",
   compareTableCta: "Comparer modèles et tarifs",
-  models: "Modèles ablitérés disponibles, comparés",
+  models: "Modèles d'IA ablitérés à tester en chat, comparés",
   estimate:
     "Chaque ligne vient de notre registre de modèles à jour, du moins cher au plus cher, avec UncensoredLM en bas pour comparer. Les estimations comptent {{input}} tokens en entrée et {{output}} en sortie sur la route la moins chère.",
   empty: "Aucun modèle ablitéré n’est disponible ici pour le moment.",
@@ -71,8 +71,8 @@ export const translations: typeof enTranslations = {
       a: "Un modèle ablitéré garde son entraînement et sa vision du monde : il n’esquive plus, c’est tout. {{model}}, d'uncensored.ai, est entraîné sur des livres et des documents bannis de l'internet grand public. Résultat : un modèle aux opinions politiques à contre-courant.",
     },
     access: {
-      q: "Puis-je tester des modèles ablitérés en ligne sans compte ?",
-      a: "Oui. Vous pouvez utiliser jusqu’à {{credits}} crédits gratuits par mois en tant qu’invité, sans inscription. Avant d’utiliser un modèle non censuré, confirmez une seule fois que vous avez au moins 18 ans et que vous acceptez les réponses non censurées.",
+      q: "Existe-t-il un chat IA ablitérée gratuit ?",
+      a: "Oui, celui-ci. En tant qu'invité, vous discutez gratuitement en ligne avec des modèles ablitérés, jusqu'à {{credits}} crédits par mois et sans inscription. Un compte gratuit porte ce plafond à {{freeCredits}}. Avant votre premier modèle non censuré, confirmez une seule fois que vous avez au moins 18 ans et que vous acceptez les réponses non censurées.",
     },
     refusals: {
       q: "Un modèle ablitéré peut-il encore refuser une demande ?",

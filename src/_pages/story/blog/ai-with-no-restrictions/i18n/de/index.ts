@@ -152,6 +152,7 @@ export const translations: typeof enTranslations = {
       a: "Ja. Mit jedem Kauf bekommst du API-Schlüssel für OpenAI- und Anthropic-kompatible Endpunkte, mit denselben unzensierten Modellen.",
     },
     hubLink: "Unzensierter KI-Chat: Modelle, Preise, Start",
+    modelsGuideLink: "Unzensierte KI-Modelle: wofür jedes einzelne taugt",
     freeLink: "Unzensierte KI kostenlos: jedes Gratis-Angebot geprüft",
     faqLink: "FAQ zu unzensierter KI: kurze Antworten",
   },

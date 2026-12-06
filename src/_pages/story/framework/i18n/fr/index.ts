@@ -119,7 +119,7 @@ export const translations: typeof enTranslations = {
     topup:
       "Besoin de plus ? Les abonnés rechargent avec des packs de crédits dès {{packPrice}}. Les crédits des packs n'expirent jamais.",
     facts: {
-      credit: "1 crédit = 1 centime de dollar US",
+      credit: "1 crédit = {{creditValue}}",
       rate: "Aucune limite fixe (facturation à la requête)",
       keys: "Jusqu'à {{maxKeys}} clés par compte",
       preflight: "Crédits insuffisants : 402 avant toute exécution",

@@ -58,7 +58,7 @@ const { GET } = createEndpoint({
         description: "inbox.fields.limit.description",
         placeholder: "inbox.fields.limit.placeholder",
         columns: 6,
-        schema: z.coerce.number().int().min(1).max(50).default(20),
+        schema: z.coerce.number().int().min(1).max(200).default(20),
       }),
       unreadOnly: requestField(scopedTranslation, {
         type: WidgetType.FORM_FIELD,

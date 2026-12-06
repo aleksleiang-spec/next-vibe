@@ -718,6 +718,69 @@ it("reports quick reconnects and holds hidden drops until the tab is back", asyn
     );
     jest.advanceTimersByTime(200);
     expect(TestSocket.sockets.length).toBe(socketsAfterCookieLoss + 1);
+
+    // Visible browser-offline drop (prod 1-C1bOyhFP3vY6Wb): time spent offline
+    // must not consume the 20s outage budget; once connectivity returns, the
+    // visible tab gets the full 20s visible-online budget to recover.
+    const onlineSocket = TestSocket.sockets.at(-1);
+    onlineSocket?.open();
+    const errorsBeforeOfflineDrop = errors.length;
+    Object.defineProperty(navigator, "onLine", {
+      configurable: true,
+      value: false,
+    });
+    fakeWindow.dispatchEvent(new Event("offline"));
+    onlineSocket?.drop(1006, "");
+    // Stay offline for 25s (>20s wall clock): zero error while offline.
+    jest.advanceTimersByTime(25_000);
+    expect(errors.length).toBe(errorsBeforeOfflineDrop);
+    // Connectivity returns: socket takes 9s to finish handshake (>20s wall, <20s online).
+    Object.defineProperty(navigator, "onLine", {
+      configurable: true,
+      value: true,
+    });
+    fakeWindow.dispatchEvent(new Event("online"));
+    jest.advanceTimersByTime(9_000);
+    expect(errors.length).toBe(errorsBeforeOfflineDrop);
+    const offlineRecoverySocket = TestSocket.sockets.at(-1);
+    expect(offlineRecoverySocket).not.toBe(onlineSocket);
+    offlineRecoverySocket?.open();
+    expect(errors.length).toBe(errorsBeforeOfflineDrop);
+    expect(info.at(-1)).toMatchObject({
+      message: "[WS Client] Transport reopened after an outage",
+      context: {
+        dropCause: "browser-offline",
+        sawOfflineDuringDrop: true,
+        noticeableDownMs: 9_000,
+      },
+    });
+
+    // If the connection stays broken for 20s AFTER returning online+visible,
+    // the visible-online outage deadline still reports an error.
+    Object.defineProperty(navigator, "onLine", {
+      configurable: true,
+      value: false,
+    });
+    fakeWindow.dispatchEvent(new Event("offline"));
+    offlineRecoverySocket?.drop(1006, "");
+    jest.advanceTimersByTime(15_000);
+    expect(errors.length).toBe(errorsBeforeOfflineDrop);
+    Object.defineProperty(navigator, "onLine", {
+      configurable: true,
+      value: true,
+    });
+    fakeWindow.dispatchEvent(new Event("online"));
+    jest.advanceTimersByTime(25_000);
+    expect(errors.length).toBe(errorsBeforeOfflineDrop + 1);
+    expect(errors.at(-1)).toMatchObject({
+      message: "[WS Client] Connection did not recover by the outage deadline",
+      context: {
+        dropCause: "browser-offline",
+        dropReportTrigger: "deadline",
+        deadlineClock: "visible-online",
+        sawOfflineDuringDrop: true,
+      },
+    });
   } finally {
     for (const unsubscribe of replayUnsubscribers) {
       unsubscribe();

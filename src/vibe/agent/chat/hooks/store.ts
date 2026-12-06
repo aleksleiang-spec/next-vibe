@@ -196,12 +196,20 @@ export const useChatStore = create<ChatState>((set, get) => ({
   // Loading state
   // Pending new threads
   markThreadPendingCreate: (threadId: string): void =>
-    set((state) => ({
-      pendingNewThreadIds: new Set([...state.pendingNewThreadIds, threadId]),
-    })),
+    set((state) => {
+      if (state.pendingNewThreadIds.has(threadId)) {
+        return state;
+      }
+      return {
+        pendingNewThreadIds: new Set([...state.pendingNewThreadIds, threadId]),
+      };
+    }),
 
   clearThreadPendingCreate: (threadId: string): void =>
     set((state) => {
+      if (!state.pendingNewThreadIds.has(threadId)) {
+        return state;
+      }
       const next = new Set(state.pendingNewThreadIds);
       next.delete(threadId);
       return { pendingNewThreadIds: next };
@@ -216,6 +224,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
       threads: {},
       folders: {},
       threadLoadMode: {},
+      pendingNewThreadIds: new Set<string>(),
     });
   },
 }));
