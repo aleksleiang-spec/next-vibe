@@ -74,6 +74,7 @@ import type { IconKey } from "next-vibe/unified-ui/widgets/form-fields/icon-fiel
 import type { z } from "zod";
 
 import type { ChatModelId } from "../ai-stream/models";
+import type { NativeTool } from "../ai-stream/providers/native-agent/tool-name";
 import type { MessageVariant } from "../ai-stream/repository/core/modality-resolver";
 import type { Modality } from "../models/enum";
 import type { FavoriteConfig } from "../skills/favorites/db";
@@ -113,6 +114,8 @@ export function messageSearchVector(table: { content: AnyPgColumn }): SQL {
 export type ToolCall = {
   toolCallId: string; // AI SDK tool call ID (e.g., "toolu_bdrk_01X8QxqpkW7HVqYiChTpDLzN")
   toolName: string;
+  /** Provenance for a tool built into a native agent CLI. */
+  native?: NativeTool;
   args: WidgetData;
   /** Original model input when request defaults enriched the display fields. */
   rawArgs?: WidgetData;

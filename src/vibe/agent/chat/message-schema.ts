@@ -21,6 +21,7 @@ import { CallbackModeDB } from "next-vibe/execute-tool/constants";
 import { z } from "zod";
 
 import type { ChatModelId } from "../ai-stream/models";
+import { NATIVE_CLIS } from "../ai-stream/providers/native-agent/tool-name";
 import type { MessageVariant } from "../ai-stream/repository/core/modality-resolver";
 import { turnTimingSchema } from "../ai-stream/repository/core/turn-timing-schema";
 import type { Modality } from "../models/enum";
@@ -57,6 +58,9 @@ const bridgeTypeSchema = z.enum(["stt", "vision", "translation", "tts"]);
 export const toolCallSchema: z.ZodType<ToolCall> = z.object({
   toolCallId: z.string(),
   toolName: z.string(),
+  native: tolerant(
+    z.object({ cli: z.enum(NATIVE_CLIS), tool: z.string().trim().min(1) }),
+  ),
   args: WidgetDataSchema,
   rawArgs: tolerant(WidgetDataSchema),
   result: WidgetDataSchema.optional(),

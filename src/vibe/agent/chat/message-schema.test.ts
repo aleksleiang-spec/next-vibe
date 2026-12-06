@@ -6,6 +6,11 @@
 
 import { describe, expect, it } from "bun:test";
 
+import {
+  NATIVE_CLIS,
+  nativeToolName,
+  parseNativeToolName,
+} from "../ai-stream/providers/native-agent/tool-name";
 import { ChatMessageRole } from "./enum";
 import {
   chatMessageTolerantSchema,
@@ -76,7 +81,10 @@ describe("messageMetadataSchema", () => {
       },
     });
     expect(result.totalTokens).toBe(42);
-    expect(result.streamError).toEqual({ key: "errorTypes.external_service_error", status: 502 });
+    expect(result.streamError).toEqual({
+      key: "errorTypes.external_service_error",
+      status: 502,
+    });
     expect(result.toolCall?.toolName).toBe("generate_image");
     expect(result.generatedMedia?.type).toBe("image");
   });
@@ -95,6 +103,46 @@ describe("messageMetadataSchema", () => {
     expect(result.toolCall).toBeUndefined();
     expect(result.generatedMedia).toBeUndefined();
     expect(result.isStreaming).toBe(false);
+  });
+
+  it.each(NATIVE_CLIS)(
+    "keeps %s tool provenance and supports older rows",
+    (cli) => {
+      const native = { cli, tool: "Write" };
+      const toolName = nativeToolName(cli, native.tool);
+      const toolCall = {
+        toolCallId: "call_1",
+        toolName,
+        args: {},
+        result: "ok",
+      };
+
+      expect(
+        messageMetadataSchema.parse({ toolCall: { ...toolCall, native } })
+          .toolCall?.native,
+      ).toEqual(native);
+
+      const historical = messageMetadataSchema.parse({ toolCall }).toolCall;
+      expect(historical?.native).toBeUndefined();
+      expect(parseNativeToolName(historical?.toolName ?? "")).toEqual(native);
+    },
+  );
+
+  it("drops malformed native provenance while keeping the tool row", () => {
+    const toolCall = {
+      toolCallId: "call_1",
+      toolName: "native:claude:Write",
+      args: {},
+      result: "ok",
+    };
+    const result = messageMetadataSchema.parse({
+      toolCall: { ...toolCall, native: { cli: "removed", tool: "Write" } },
+    });
+    expect(result.toolCall).toMatchObject(toolCall);
+    expect(result.toolCall?.native).toBeUndefined();
+    expect(parseNativeToolName("generate_image")).toBeUndefined();
+    expect(parseNativeToolName("native:unrecognized:Write")).toBeUndefined();
+    expect(parseNativeToolName("native:claude:")).toBeUndefined();
   });
 
   it("preserves valid streamError.allowance and drops malformed allowance tolerantly", () => {
@@ -135,7 +183,10 @@ describe("messageMetadataSchema", () => {
 
   it("preserves a stream-error run ID and tolerates malformed legacy values", () => {
     const runId = "2bab9c2c-f919-4d96-8bc0-863b90d99e91";
-    const streamError = { key: "errorTypes.external_service_error", status: 500 };
+    const streamError = {
+      key: "errorTypes.external_service_error",
+      status: 500,
+    };
 
     expect(
       messageMetadataSchema.parse({ streamError: { ...streamError, runId } })

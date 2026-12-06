@@ -69,13 +69,23 @@ import { useForm } from "react-hook-form";
 
 import { pathToAliasMap } from "@/generated/endpoints/alias-map";
 
-import { isNativeToolName } from "../../../../../ai-stream/providers/native-agent/tool-name";
+import {
+  isNativeToolName,
+  type NativeCli,
+  parseNativeToolName,
+} from "../../../../../ai-stream/providers/native-agent/tool-name";
 import type { SendMessageParams } from "../../../../../ai-stream/stream/hooks/send-message";
 import type { ToolCall } from "../../../../db";
 import { useChatNavigationStore } from "../../../../hooks/use-chat-navigation-store";
 import { isDeletedMediaResult } from "../../../../storage/deleted-media";
 import { DeletedMediaPlaceholder } from "../../../../storage/deleted-media-placeholder";
 import { getDefinitionOpenState } from "./tool-open-state";
+
+const NATIVE_CLI_LABELS: Record<NativeCli, string> = {
+  claude: "Claude",
+  codex: "Codex",
+  agy: "Antigravity",
+};
 
 type ToolDecision =
   | { type: "pending" }
@@ -148,6 +158,9 @@ export function ToolCallRenderer({
 }: ToolCallRendererProps): JSX.Element {
   const { t } = reactScopedTranslation.scopedT(locale);
   const loadPlatform = platformOverride ?? Platform.NEXT_PAGE;
+  const nativeTool = toolCall.native ?? parseNativeToolName(toolCall.toolName);
+  const isNativeTool =
+    Boolean(nativeTool) || isNativeToolName(toolCall.toolName);
 
   // Determine if tool is waiting for user confirmation
   const isWaitingForConfirmation = Boolean(toolCall.waitingForConfirmation);
@@ -309,7 +322,7 @@ export function ToolCallRenderer({
   useEffect(() => {
     // Skip if definition is already loaded. Native agent built-in tools
     // (native:<cli>:<tool>) have no endpoint definition to load.
-    if (definition || isNativeToolName(toolCall.toolName)) {
+    if (definition || isNativeTool) {
       return;
     }
 
@@ -352,6 +365,7 @@ export function ToolCallRenderer({
     toolCall.waitingForConfirmation,
     toolCall.status,
     toolCall.callbackMode,
+    isNativeTool,
     definition,
     tryLoadIdentifier,
     collapseState,
@@ -840,6 +854,13 @@ export function ToolCallRenderer({
     displayName: string;
     icon: IconKey | undefined;
   } => {
+    if (nativeTool) {
+      return {
+        displayName: `${NATIVE_CLI_LABELS[nativeTool.cli]}: ${nativeTool.tool}`,
+        icon: "terminal",
+      };
+    }
+
     // If we have the inner tool resolved, use its title as the display name
     if (innerToolDefinition) {
       const innerScopedT =
@@ -1378,36 +1399,34 @@ export function ToolCallRenderer({
             )}
 
             {/* Native agent built-in tool: plain input and result */}
-            {!isLoading &&
-              !definition &&
-              isNativeToolName(toolCall.toolName) && (
-                <Div className="p-4 space-y-3">
+            {!isLoading && isNativeTool && (
+              <Div className="p-4 space-y-3">
+                <Div className="space-y-1">
+                  <Span className="text-xs font-medium text-muted-foreground">
+                    {t("widgets.toolCall.messages.nativeInput")}
+                  </Span>
+                  <Pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted/50 p-2 text-xs">
+                    {JSON.stringify(
+                      toolCall.rawArgs ?? toolCall.args ?? {},
+                      null,
+                      2,
+                    )}
+                  </Pre>
+                </Div>
+                {toolCall.result !== undefined && (
                   <Div className="space-y-1">
                     <Span className="text-xs font-medium text-muted-foreground">
-                      {t("widgets.toolCall.messages.nativeInput")}
+                      {t("widgets.toolCall.messages.nativeResult")}
                     </Span>
                     <Pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted/50 p-2 text-xs">
-                      {JSON.stringify(
-                        toolCall.rawArgs ?? toolCall.args ?? {},
-                        null,
-                        2,
-                      )}
+                      {typeof toolCall.result === "string"
+                        ? toolCall.result
+                        : JSON.stringify(toolCall.result, null, 2)}
                     </Pre>
                   </Div>
-                  {toolCall.result !== undefined && (
-                    <Div className="space-y-1">
-                      <Span className="text-xs font-medium text-muted-foreground">
-                        {t("widgets.toolCall.messages.nativeResult")}
-                      </Span>
-                      <Pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted/50 p-2 text-xs">
-                        {typeof toolCall.result === "string"
-                          ? toolCall.result
-                          : JSON.stringify(toolCall.result, null, 2)}
-                      </Pre>
-                    </Div>
-                  )}
-                </Div>
-              )}
+                )}
+              </Div>
+            )}
 
             {/* Definition-Driven Rendering - handles waiting, completed, partial, and declined states */}
             {(!isLoading || isPartial) &&

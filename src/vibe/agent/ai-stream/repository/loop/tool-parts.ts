@@ -33,9 +33,14 @@ import { Platform } from "next-vibe/platforms/platforms";
 import { getEndpoint } from "@/generated/endpoints/endpoint";
 
 import type { ToolCall } from "../../../chat/db";
-import { isStorageUrl, mediaUrlSchema } from "../../../chat/storage/storage-url";
+import {
+  isStorageUrl,
+  mediaUrlSchema,
+} from "../../../chat/storage/storage-url";
 import { DESCRIBE_IMAGE_ALIAS } from "../../../describe-image/constants";
 import { IMAGE_GEN_ALIAS } from "../../../image-generation/constants";
+import { ApiProvider } from "../../../models/models";
+import { parseNativeToolName } from "../../providers/native-agent/tool-name";
 import { takeToolCallWireEvidence } from "../../providers/shared/tool-call-delta-buffer";
 import type { PendingToolData } from "../core/stream";
 import {
@@ -423,7 +428,9 @@ async function logValidationFailure(
       wrapperFieldsMovedIntoInput:
         normalized && isPlainRecord(raw) && isPlainRecord(targetInput)
           ? Object.keys(raw).filter(
-              (key) => !Object.hasOwn(normalized, key) && Object.hasOwn(targetInput, key),
+              (key) =>
+                !Object.hasOwn(normalized, key) &&
+                Object.hasOwn(targetInput, key),
             ).length
           : undefined,
       apiProvider: state.p.modelConfig.apiProvider,
@@ -447,20 +454,25 @@ async function logValidationFailure(
     !isThreadRenameCall(call.toolName, target)
   ) {
     const sdkError = evidence.modelError;
-    const resultError = evidence.source === "tool-result" &&
+    const resultError =
+      evidence.source === "tool-result" &&
       (validationCause === "unknown-field" ||
         (targetFields?.missingRequiredFields.length ?? 0) > 0)
-      ? evidence.response?.message
-      : undefined;
-    const receipt = sdkError && isSdkToolValidationMessage(sdkError, call.toolName)
-      ? toolValidationReceipt(call.toolCallId, "sdk", sdkError)
-      : resultError !== undefined
-        ? toolValidationReceipt(call.toolCallId, "result", resultError)
+        ? evidence.response?.message
         : undefined;
+    const receipt =
+      sdkError && isSdkToolValidationMessage(sdkError, call.toolName)
+        ? toolValidationReceipt(call.toolCallId, "sdk", sdkError)
+        : resultError !== undefined
+          ? toolValidationReceipt(call.toolCallId, "result", resultError)
+          : undefined;
     if (receipt) {
       timing.reportToolValidation(receipt, (delivered) => {
         if (delivered) {
-          logger.info(OperationalOutcome.MODEL_TOOL_VALIDATION_DELIVERED, metadata);
+          logger.info(
+            OperationalOutcome.MODEL_TOOL_VALIDATION_DELIVERED,
+            metadata,
+          );
         } else {
           logger.warn("[AI Stream] Invalid model tool arguments", metadata);
         }
@@ -522,22 +534,38 @@ export async function onToolCall(
     validationIssues?: string;
   },
 ): Promise<ToolCallResult> {
-  const { ctx, threadId, model, skill, userId, toolsConfig, logger } = state.p;
+  const {
+    ctx,
+    threadId,
+    model,
+    modelConfig,
+    skill,
+    userId,
+    toolsConfig,
+    logger,
+  } = state.p;
   const { sequenceId, dbWriter } = ctx;
+  const nativeTool =
+    modelConfig.apiProvider === ApiProvider.NATIVE_AGENT ||
+    modelConfig.apiProvider === ApiProvider.CLAUDE_CODE
+      ? parseNativeToolName(part.toolName)
+      : undefined;
 
   // Get tool arguments from the AI SDK part.input
   const rawArgs = part.input === undefined ? {} : part.input;
-  const toolCallArgs = part.validationIssues
-    ? rawArgs
-    : await enrichToolArgsWithRequestDefaults(
-        part.toolName,
-        rawArgs,
-        state,
-        logger,
-      );
-  const { callbackMode: callbackModeArg } = part.validationIssues
-    ? {}
-    : modelDispatchControls(part.toolName, rawArgs);
+  const toolCallArgs =
+    part.validationIssues || nativeTool
+      ? rawArgs
+      : await enrichToolArgsWithRequestDefaults(
+          part.toolName,
+          rawArgs,
+          state,
+          logger,
+        );
+  const { callbackMode: callbackModeArg } =
+    part.validationIssues || nativeTool
+      ? {}
+      : modelDispatchControls(part.toolName, rawArgs);
 
   // All tool metadata comes from toolsConfig built during setup
   const toolConfig = toolsConfig.get(part.toolName);
@@ -573,6 +601,8 @@ export async function onToolCall(
   const toolCallData: ToolCall = {
     toolCallId,
     toolName: part.toolName,
+    ...(nativeTool &&
+      !nativeTool.tool.startsWith("mcp:") && { native: nativeTool }),
     args: toolCallArgs,
     ...(toolCallArgs !== rawArgs && { rawArgs }),
     creditsUsed: creditCost,
@@ -1354,10 +1384,7 @@ function normalizeDiscoveredImageInput(
     return args;
   }
   const { input, ...direct } = args;
-  if (
-    !isPlainRecord(input) ||
-    Object.hasOwn(input, "callbackMode")
-  ) {
+  if (!isPlainRecord(input) || Object.hasOwn(input, "callbackMode")) {
     return args;
   }
   // A direct prompt can arrive alongside the repeated envelope. Keep both
