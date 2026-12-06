@@ -26,6 +26,10 @@
 
 import type { CreateApiEndpointAny } from "../../../core/definition/endpoint-base";
 import type { CountryLanguage } from "../../../core/i18n/core/config";
+import {
+  type ResponseType,
+  success,
+} from "../../../core/route/response.schema";
 import type { JwtPayloadType } from "../../../identity/auth/types";
 import type { EndpointLogger } from "../../../logger/types";
 import type { Platform } from "../../platforms";
@@ -40,6 +44,6 @@ export function resolveCliUser(_params: {
   cliTarget: CliTargetValue;
   locale: CountryLanguage;
   logger: EndpointLogger;
-}): Promise<JwtPayloadType> {
-  return Promise.resolve(createCliBypassUser());
+}): Promise<ResponseType<JwtPayloadType>> {
+  return Promise.resolve(success(createCliBypassUser()));
 }

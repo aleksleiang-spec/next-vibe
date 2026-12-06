@@ -53,6 +53,22 @@ import {
   planSecondaryRejoin,
   type PrimaryRejoinState,
 } from "./secondary-rejoin";
+import {
+  buildPrimaryLoadCmd,
+  buildRemoteTransferProbeCmd,
+  buildSaveProducerPipeline,
+  buildSecondaryLoadCmd,
+  buildSecondaryRelayCmd,
+  buildSenderInspectCmd,
+  buildSnapshotBashArgs,
+  chooseCompression,
+  parseRemoteTransferProbe,
+  parseSenderInspect,
+  parseSourceImageInspect,
+  selectReusableLayerBlobs,
+  shellQuote,
+  type TransferTool,
+} from "./transfer";
 
 /** Node-local drain helper, shipped from the commit to both HA boxes. */
 const DRAIN_SCRIPT = "scripts/ha-node-drain.sh";
@@ -302,7 +318,22 @@ export class ImagePushRepository {
       }),
     ];
 
-    const buildResult = spawnSync("bash", args, {
+    const [scriptPath = "", ...scriptArgs] = args;
+    const snapshotArgs = buildSnapshotBashArgs(scriptPath, scriptArgs);
+    if (!snapshotArgs.ok) {
+      logger.error("Failed to read image-build script", {
+        scriptPath,
+        error: snapshotArgs.error,
+      });
+      return fail({
+        message: t("post.repository.messages.dockerBuildFailed", {
+          error: snapshotArgs.error,
+        }),
+        errorType: ErrorResponseTypes.INTERNAL_ERROR,
+      });
+    }
+
+    const buildResult = spawnSync("bash", snapshotArgs.args, {
       stdio: "inherit",
       cwd: process.cwd(),
     });
@@ -426,6 +457,7 @@ export class ImagePushRepository {
               transferTarget,
               secondaryTarget,
               imagePushEnv.SSH_SERVER2_RELAY_ADDR,
+              logger,
               t,
             )
           : await ImagePushRepository.transferViaSsh(
@@ -434,7 +466,7 @@ export class ImagePushRepository {
               logger,
               t,
               imagePushEnv.SSH_SERVER2_PWD,
-              ImagePushRepository.secondaryLoadCmd(refs[0] ?? ""),
+              "secondary",
             )
         : undefined;
 
@@ -608,7 +640,7 @@ export class ImagePushRepository {
     logger: EndpointLogger,
     t: ImagePushT,
     password: string | undefined,
-    remoteCmdOverride?: string,
+    targetMode: "primary" | "secondary" = "primary",
   ): Promise<ResponseType<void>> {
     logger.info(
       t("post.repository.messages.sshTransferStart", {
@@ -621,32 +653,10 @@ export class ImagePushRepository {
     // image produces one archive but the tag metadata can get lost on load.
     // We retag as :latest explicitly after load so docker compose picks it up.
     const shaRef = refs[0] ?? "";
-    const imageName = shaRef.split(":")[0] ?? "";
-    const latestRef =
-      refs.find((r) => r.endsWith(":latest")) ?? `${imageName}:latest`;
-    const rollbackRef = `${imageName}:rollback`;
-    // Rollback-safe swap (NEVER `docker rmi -f :latest` here - that was the
-    // footgun that deleted the only rollback image and, with the deploy
-    // script's `system prune -a`, left no way back):
-    //   1. Point :rollback at whatever :latest currently is (the running image),
-    //      so a bad deploy can be reverted by retagging :rollback -> :latest.
-    //   2. Load the new image and move :latest onto its SHA.
-    //   3. Drop ONLY the incoming SHA ref if it already existed (avoids a
-    //      dangling <none>); leave :latest and :rollback intact.
-    // The compose app service is recreated by the deploy script, not here, so
-    // this step only manages tags and never touches the running container.
-    // Every other ref (the short commit sha when --tag overrides the first
-    // one, plus :latest) is re-pointed at the loaded image after load.
-    const extraRefs = [
-      ...new Set([...refs.filter((r) => r !== shaRef), latestRef]),
-    ];
-    const remoteCmd =
-      remoteCmdOverride ??
-      `docker tag ${latestRef} ${rollbackRef} 2>/dev/null; ` +
-        `docker rmi ${shaRef} 2>/dev/null; ` +
-        `gunzip | docker load && ${extraRefs
-          .map((ref) => `docker tag ${shaRef} ${ref}`)
-          .join(" && ")}`;
+    const buildLoadCmd = (decompressCmd: string): string =>
+      targetMode === "secondary"
+        ? buildSecondaryLoadCmd({ shaRef, decompressCmd })
+        : buildPrimaryLoadCmd({ shaRef, refs, decompressCmd });
 
     // Only the shell pipeline survives a large unattended upload (see doc above).
     // It needs a key (SSH_SERVER_KEY) or a password (for `sshpass -e`, which
@@ -661,11 +671,13 @@ export class ImagePushRepository {
         refs,
         sshTarget,
         password,
-        remoteCmd,
+        buildLoadCmd,
         logger,
         t,
       );
     }
+
+    const remoteCmd = buildLoadCmd("gunzip");
 
     const save = spawn("docker", ["save", shaRef], {
       stdio: ["ignore", "pipe", "inherit"],
@@ -727,6 +739,23 @@ export class ImagePushRepository {
     return hasSshpass && hasGzip;
   }
 
+  /** Probes which optional transfer binaries exist on this workstation. */
+  private static localTransferTools(): ReadonlySet<TransferTool> {
+    const found = new Set<TransferTool>();
+    const checks: Array<{ tool: TransferTool; args: string[] }> = [
+      { tool: "zstd", args: ["--version"] },
+      { tool: "pigz", args: ["--version"] },
+      { tool: "gunzip", args: ["--version"] },
+      { tool: "python3", args: ["--version"] },
+    ];
+    for (const check of checks) {
+      if (spawnSync(check.tool, check.args, { stdio: "ignore" }).status === 0) {
+        found.add(check.tool);
+      }
+    }
+    return found;
+  }
+
   /**
    * SSH_SERVER_KEY with a leading `~` expanded, when that file exists.
    * Undefined = the ssh client's default identities/agent.
@@ -753,26 +782,27 @@ export class ImagePushRepository {
 
   /** Single-quotes a value for safe embedding in a POSIX `sh -c` string. */
   private static shellQuote(value: string): string {
-    return `'${value.replace(/'/g, `'\\''`)}'`;
+    return shellQuote(value);
   }
 
   /**
-   * Runs the transfer as one OS-level shell pipeline, replicating the proven
-   * manual deploy command:
-   *   docker save <sha> | gzip -1 | sshpass -e ssh <opts> <target> "<remoteCmd>"
+   * Runs the transfer as one OS-level shell pipeline with layer reuse and the
+   * fastest mutually supported compression (`zstd` -> `pigz` -> `gzip`):
+   *   docker save <sha> [| python3 <filter> <reused...>] | <compress> | ssh ... "<decompress> | docker load"
    * The password is handed to `sshpass` through the SSHPASS env var only -
-   * never in argv and never logged. Exit status is the pipeline's (ssh's),
-   * so a remote failure surfaces as a non-zero code -> fail().
+   * never in argv and never logged. If a layer-reusing delta transfer fails,
+   * automatically retries once with the full `docker save` stream.
    */
   private static async transferViaShellPipeline(
     shaRef: string,
     refs: string[],
     sshTarget: string,
     password: string | undefined,
-    remoteCmd: string,
+    buildLoadCmd: (decompressCmd: string) => string,
     logger: EndpointLogger,
     t: ImagePushT,
   ): Promise<ResponseType<void>> {
+    const transferStarted = Date.now();
     const { username, host, port } =
       ImagePushRepository.parseSshTarget(sshTarget);
     const q = ImagePushRepository.shellQuote;
@@ -786,20 +816,98 @@ export class ImagePushRepository {
       ...ImagePushRepository.sshKeyArgs().map(q),
     ].join(" ");
 
-    const pipeline =
-      `docker save ${q(shaRef)} | gzip -1 | ` +
-      `${password ? "sshpass -e " : ""}ssh ${sshOpts} ${q(`${username}@${host}`)} ${q(remoteCmd)}`;
+    const localTools = ImagePushRepository.localTransferTools();
+    const inspectResult = spawnSync(
+      "docker",
+      [
+        "image",
+        "inspect",
+        "--format",
+        '{{.Id}}|{{join .RootFS.Layers ","}}',
+        shaRef,
+      ],
+      { encoding: "utf-8", cwd: process.cwd() },
+    );
+    const sourceMeta =
+      inspectResult.status === 0
+        ? parseSourceImageInspect(inspectResult.stdout ?? "")
+        : undefined;
+    const remoteProbe = await ImagePushRepository.runRemote(
+      sshTarget,
+      buildRemoteTransferProbeCmd(),
+      undefined,
+      password,
+      true,
+    );
+    const remoteCaps =
+      remoteProbe.error === undefined && remoteProbe.exitCode === 0
+        ? parseRemoteTransferProbe(remoteProbe.stdout)
+        : undefined;
 
-    const exitCode = await new Promise<number>((resolve) => {
-      const child = spawn("sh", ["-c", pipeline], {
-        stdio: "inherit",
-        cwd: process.cwd(),
-        // SSHPASS reaches sshpass via the env only - never argv, never logs.
-        env: { ...process.env, SSHPASS: password ?? "" },
-      });
-      child.on("error", () => resolve(-1));
-      child.on("close", (code) => resolve(code ?? -1));
+    const compression = chooseCompression({
+      senderTools: localTools,
+      receiverTools: remoteCaps?.tools ?? new Set<TransferTool>(),
+      forceGzipOnly: false,
     });
+    const reusable =
+      sourceMeta && remoteCaps
+        ? selectReusableLayerBlobs({
+            source: sourceMeta,
+            target: remoteCaps,
+            excludeRef: shaRef,
+          })
+        : {
+            omittableBlobHexes: [],
+            reusableLayerCount: 0,
+            totalLayerCount: sourceMeta?.layers.length ?? 0,
+          };
+
+    const runPipeline = async (
+      omittableBlobHexes: string[],
+    ): Promise<number> => {
+      const producer = buildSaveProducerPipeline({
+        shaRef,
+        omittableBlobHexes,
+        senderHasPython3: localTools.has("python3"),
+        compressCmd: compression.compressCmd,
+      });
+      const remoteCmd = buildLoadCmd(compression.decompressCmd);
+      const pipeline =
+        `set -o pipefail; ${producer} | ` +
+        `${password ? "sshpass -e " : ""}ssh ${sshOpts} ${q(`${username}@${host}`)} ${q(remoteCmd)}`;
+
+      return await new Promise<number>((resolve) => {
+        const child = spawn("bash", ["-c", pipeline], {
+          stdio: "inherit",
+          cwd: process.cwd(),
+          // SSHPASS reaches sshpass via the env only - never argv, never logs.
+          env: { ...process.env, SSHPASS: password ?? "" },
+        });
+        child.on("error", () => resolve(-1));
+        child.on("close", (code) => resolve(code ?? -1));
+      });
+    };
+
+    const useDelta =
+      reusable.omittableBlobHexes.length > 0 && localTools.has("python3");
+    logger.info("SSH image transfer plan", {
+      target: sshTarget,
+      mode: useDelta ? "delta" : "full",
+      reusedLayers: useDelta ? reusable.reusableLayerCount : 0,
+      totalLayers: reusable.totalLayerCount,
+      compression: compression.codec,
+    });
+
+    let exitCode = await runPipeline(
+      useDelta ? reusable.omittableBlobHexes : [],
+    );
+    if (exitCode !== 0 && useDelta) {
+      logger.warn(
+        "Delta SSH image transfer failed; retrying with full image stream",
+        { target: sshTarget, exitCode, compression: compression.codec },
+      );
+      exitCode = await runPipeline([]);
+    }
 
     if (exitCode !== 0) {
       logger.error("SSH image transfer failed", {
@@ -817,34 +925,28 @@ export class ImagePushRepository {
       });
     }
 
+    logger.info("SSH image transfer completed", {
+      target: sshTarget,
+      compression: compression.codec,
+      durationSeconds: Math.round((Date.now() - transferStarted) / 1000),
+    });
     return success(undefined);
-  }
-
-  /**
-   * Remote command for the SECOND HA node's transfer: load the image under its
-   * sha ref only. Unlike Server 1 it never touches :latest / :rollback there
-   * (Server 2 co-hosts another site that runs :latest); deploy-ha-node.sh moves
-   * the node's own tag (SSH_SERVER2_IMAGE_TAG) once Server 1 is live.
-   */
-  private static secondaryLoadCmd(shaRef: string): string {
-    const q = ImagePushRepository.shellQuote;
-    return `docker rmi ${q(shaRef)} 2>/dev/null; gunzip | docker load`;
   }
 
   /**
    * Ships the image Server 1 already holds to Server 2 box-to-box (SSH over
    * the public IPs), instead of uploading it a second time from this
-   * machine. Datacenter to datacenter is ~30x faster than a home uplink
-   * (564 MB in 20 s vs ~1 h for the 6.5 GB app image).
+   * machine.
    *
-   * Transport is plain SSH over TCP between the public IPs (`docker save |
-   * gzip | ssh`), using Server 1's dedicated key /root/.ssh/ha-image-relay,
-   * which Server 2 pins to `restrict,from="<Server 1 IPs>",command="gunzip |
-   * docker load"`. Not over WireGuard: a multi-GB burst over WG/UDP makes the
-   * provider's DDoS filter drop ALL UDP between the boxes (2026-11-13). Never use an
-   * `nc -l` listener or any tunnel/relay binary (nc, socat, wstunnel, chisel,
-   * ...) here: Hostinger's in-VM malware scanner flags such processes and
-   * hard-stops the VPS (it did so to Server 1 on 2026-11-12 for wstunnel).
+   * Transport is plain SSH over TCP between the public IPs (`docker save [|
+   * delta filter] | pigz/gzip | ssh`), using Server 1's dedicated key
+   * /root/.ssh/ha-image-relay, which Server 2 pins to
+   * `restrict,from="<Server 1 IPs>",command="gunzip | docker load"`. Not over
+   * WireGuard: a multi-GB burst over WG/UDP makes the provider's DDoS filter
+   * drop ALL UDP between the boxes (2026-11-13). Never use an `nc -l` listener
+   * or any tunnel/relay binary (nc, socat, wstunnel, chisel, ...) here:
+   * Hostinger's in-VM malware scanner flags such processes and hard-stops the
+   * VPS (it did so to Server 1 on 2026-11-12 for wstunnel).
    * One-time setup per box pair: ha/README.md "Image relay".
    */
   private static async relayToSecondary(
@@ -852,47 +954,139 @@ export class ImagePushRepository {
     primaryTarget: string,
     secondaryTarget: string,
     relayAddr: string,
+    logger: EndpointLogger,
     t: ImagePushT,
   ): Promise<ResponseType<void>> {
+    const relayStarted = Date.now();
     const q = ImagePushRepository.shellQuote;
-    const [relayHost = "", relayPort = "22"] = relayAddr.split(":");
-    // Drop a stale image under the same ref first so `docker load` re-tags it.
+    // Drop a stale image under the same ref first so `docker load` re-tags it,
+    // and so our probe below only sees layers anchored by surviving tags.
     const cleared = await ImagePushRepository.runRemote(
       secondaryTarget,
       `docker rmi ${q(shaRef)} >/dev/null 2>&1; true`,
       undefined,
       imagePushEnv.SSH_SERVER2_PWD,
     );
-    const relaySsh = [
-      "ssh -i /root/.ssh/ha-image-relay",
-      "-o BatchMode=yes -o IdentitiesOnly=yes",
-      "-o StrictHostKeyChecking=accept-new",
-      "-o UserKnownHostsFile=/root/.ssh/ha-image-relay.known_hosts",
-      `-p ${q(relayPort)}`,
-      q(`root@${relayHost}`),
-    ].join(" ");
-    const sender = await ImagePushRepository.runRemote(
-      primaryTarget,
-      `set -o pipefail; docker save ${q(shaRef)} | gzip -1 | ${relaySsh}`,
-      undefined,
-      imagePushEnv.SSH_SERVER_PWD,
-    );
-    const failed = [cleared, sender].find(
-      (r) => r.error !== undefined || r.exitCode !== 0,
-    );
-    if (failed) {
+    if (cleared.error !== undefined || cleared.exitCode !== 0) {
       return fail({
         message: t("post.repository.messages.sshTransferFailed", {
           target: secondaryTarget,
           error:
-            failed.error ??
+            cleared.error ??
             t("post.repository.messages.scriptRemoteExit", {
-              code: failed.exitCode,
+              code: cleared.exitCode,
             }),
         }),
         errorType: ErrorResponseTypes.INTERNAL_ERROR,
       });
     }
+
+    const [senderProbe, receiverProbe] = await Promise.all([
+      ImagePushRepository.runRemote(
+        primaryTarget,
+        buildSenderInspectCmd(shaRef),
+        undefined,
+        imagePushEnv.SSH_SERVER_PWD,
+        true,
+      ),
+      ImagePushRepository.runRemote(
+        secondaryTarget,
+        buildRemoteTransferProbeCmd(),
+        undefined,
+        imagePushEnv.SSH_SERVER2_PWD,
+        true,
+      ),
+    ]);
+
+    const senderInfo =
+      senderProbe.error === undefined && senderProbe.exitCode === 0
+        ? parseSenderInspect(senderProbe.stdout)
+        : { tools: new Set<TransferTool>(), source: undefined };
+    const receiverCaps =
+      receiverProbe.error === undefined && receiverProbe.exitCode === 0
+        ? parseRemoteTransferProbe(receiverProbe.stdout)
+        : undefined;
+    const reusable =
+      senderInfo.source && receiverCaps
+        ? selectReusableLayerBlobs({
+            source: senderInfo.source,
+            target: receiverCaps,
+          })
+        : {
+            omittableBlobHexes: [],
+            reusableLayerCount: 0,
+            totalLayerCount: senderInfo.source?.layers.length ?? 0,
+          };
+
+    const relayPlan = buildSecondaryRelayCmd({
+      shaRef,
+      relayAddr,
+      omittableBlobHexes: reusable.omittableBlobHexes,
+      senderTools: senderInfo.tools,
+    });
+    logger.info("Relaying image from primary to secondary over public SSH", {
+      primary: primaryTarget,
+      secondary: secondaryTarget,
+      relayAddr,
+      mode: relayPlan.deltaActive ? "delta" : "full",
+      reusedLayers: relayPlan.deltaActive ? reusable.reusableLayerCount : 0,
+      totalLayers: reusable.totalLayerCount,
+      compression: relayPlan.compression.codec,
+    });
+
+    let sender = await ImagePushRepository.runRemote(
+      primaryTarget,
+      relayPlan.cmd,
+      undefined,
+      imagePushEnv.SSH_SERVER_PWD,
+    );
+    if (
+      (sender.error !== undefined || sender.exitCode !== 0) &&
+      relayPlan.deltaActive
+    ) {
+      logger.warn(
+        "Delta S1->S2 image relay failed; retrying with full image stream",
+        {
+          relayAddr,
+          exitCode: sender.exitCode,
+          error: sender.error,
+          compression: relayPlan.compression.codec,
+        },
+      );
+      const fullRelay = buildSecondaryRelayCmd({
+        shaRef,
+        relayAddr,
+        omittableBlobHexes: [],
+        senderTools: senderInfo.tools,
+      });
+      sender = await ImagePushRepository.runRemote(
+        primaryTarget,
+        fullRelay.cmd,
+        undefined,
+        imagePushEnv.SSH_SERVER_PWD,
+      );
+    }
+
+    if (sender.error !== undefined || sender.exitCode !== 0) {
+      return fail({
+        message: t("post.repository.messages.sshTransferFailed", {
+          target: secondaryTarget,
+          error:
+            sender.error ??
+            t("post.repository.messages.scriptRemoteExit", {
+              code: sender.exitCode,
+            }),
+        }),
+        errorType: ErrorResponseTypes.INTERNAL_ERROR,
+      });
+    }
+
+    logger.info("Secondary image relay completed", {
+      secondary: secondaryTarget,
+      relayAddr,
+      compression: relayPlan.compression.codec,
+      durationSeconds: Math.round((Date.now() - relayStarted) / 1000),
+    });
     return success(undefined);
   }
 
@@ -943,7 +1137,7 @@ export class ImagePushRepository {
       logger,
       t,
       imagePushEnv.SSH_SERVER2_PWD,
-      ImagePushRepository.secondaryLoadCmd(shaRef),
+      "secondary",
     );
     const rolled = await ImagePushRepository.rollSecondary(
       undefined,

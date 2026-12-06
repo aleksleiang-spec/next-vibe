@@ -21,6 +21,10 @@
 
 import type { CreateApiEndpointAny } from "../../../core/definition/endpoint-base";
 import type { CountryLanguage } from "../../../core/i18n/core/config";
+import {
+  type ResponseType,
+  success,
+} from "../../../core/route/response.schema";
 import type {
   JwtPayloadType,
   JWTPublicPayloadType,
@@ -58,7 +62,7 @@ export async function resolveCliUser(params: {
   cliTarget: CliTargetValue;
   locale: CountryLanguage;
   logger: EndpointLogger;
-}): Promise<JwtPayloadType> {
+}): Promise<ResponseType<JwtPayloadType>> {
   const { endpoint, platform, cliTarget, locale, logger } = params;
 
   const isCliAuthBypass =
@@ -85,7 +89,7 @@ export async function resolveCliUser(params: {
     //
     // A route that genuinely needs the real user must not declare
     // CLI_AUTH_BYPASS; the marker's whole meaning is that it does not.
-    return createCliBypassUser();
+    return success(createCliBypassUser());
   }
 
   if (
@@ -95,19 +99,28 @@ export async function resolveCliUser(params: {
   ) {
     // MCP with CLI_AUTH_BYPASS: try DB/session for a real user, fall back to bypass
     const cliUserResult = await (await loadGetCliUser())(logger, locale);
-    return cliUserResult.success && !cliUserResult.data.isPublic
-      ? cliUserResult.data
-      : createCliBypassUser();
+    return success(
+      cliUserResult.success && !cliUserResult.data.isPublic
+        ? cliUserResult.data
+        : createCliBypassUser(),
+    );
   }
 
-  const cliUserResult = await (await loadGetCliUser())(logger, locale);
-  if (cliUserResult.success) {
-    return cliUserResult.data;
+  const requireAccount =
+    cliTarget === CliTarget.REMOTE ||
+    (endpoint !== null &&
+      endpoint !== undefined &&
+      !endpoint.allowedRoles.includes(UserPermissionRole.PUBLIC));
+  const cliUserResult = await (
+    await loadGetCliUser()
+  )(logger, locale, requireAccount);
+  if (cliUserResult.success || requireAccount) {
+    return cliUserResult;
   }
   logger.debug("Failed to get CLI user", cliUserResult);
-  return {
+  return success({
     isPublic: true,
     leadId: "temp-for-loading",
     roles: [UserPermissionRole.PUBLIC],
-  } satisfies JWTPublicPayloadType;
+  } satisfies JWTPublicPayloadType);
 }

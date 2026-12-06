@@ -7,7 +7,7 @@
 
 import "server-only";
 
-import { and, eq, gte, lte, sql } from "drizzle-orm";
+import { and, eq, gte, lte, or, sql } from "drizzle-orm";
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
 import {
   ErrorResponseTypes,
@@ -57,23 +57,40 @@ export class PaymentCheckoutHealthRepository {
             lte(paymentTransactions.createdAt, now),
           ),
         );
-      // A paid checkout moves to SUCCEEDED and stamps updated_at.
+      // A paid checkout moves to SUCCEEDED (stamping updated_at) and may later
+      // be REFUNDED (which overwrites updated_at at refund time). Count both as
+      // paid, using created_at for refunded rows so refunding an older checkout
+      // never masks a real checkout stall today.
+      const paidInWindow = or(
+        and(
+          eq(paymentTransactions.status, PaymentStatus.SUCCEEDED),
+          gte(paymentTransactions.updatedAt, cutoff),
+        ),
+        and(
+          eq(paymentTransactions.status, PaymentStatus.REFUNDED),
+          gte(paymentTransactions.createdAt, cutoff),
+        ),
+      );
+      const paidBeforeNow = or(
+        and(
+          eq(paymentTransactions.status, PaymentStatus.SUCCEEDED),
+          lte(paymentTransactions.updatedAt, now),
+        ),
+        and(
+          eq(paymentTransactions.status, PaymentStatus.REFUNDED),
+          lte(paymentTransactions.createdAt, now),
+        ),
+      );
+      const paidAt = sql`case when ${paymentTransactions.status} = ${PaymentStatus.SUCCEEDED} then ${paymentTransactions.updatedAt} else ${paymentTransactions.createdAt} end`;
       const [paid] = await db
         .select({
-          inWindow: sql<number>`(count(*) filter (where ${gte(paymentTransactions.updatedAt, cutoff)}))::int`,
-          lastPaidAt:
-            sql<Date | null>`max(${paymentTransactions.updatedAt})`.mapWith(
-              paymentTransactions.updatedAt,
-            ),
+          inWindow: sql<number>`(count(*) filter (where ${paidInWindow}))::int`,
+          lastPaidAt: sql<Date | null>`max(${paidAt})`.mapWith(
+            paymentTransactions.updatedAt,
+          ),
         })
         .from(paymentTransactions)
-        .where(
-          and(
-            isCheckout,
-            eq(paymentTransactions.status, PaymentStatus.SUCCEEDED),
-            lte(paymentTransactions.updatedAt, now),
-          ),
-        );
+        .where(and(isCheckout, paidBeforeNow));
 
       const snapshot = {
         now,

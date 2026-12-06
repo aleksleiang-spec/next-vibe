@@ -3,6 +3,7 @@ import { describe, expect, it } from "bun:test";
 import {
   CODING_AGENT_CHILD_ENV,
   CODING_AGENT_ENV_MARKER,
+  codingAgentCheckNotice,
   isCodingAgentEnv,
   isRepoWidePath,
   repoWideCheckRefusal,
@@ -26,6 +27,26 @@ describe("isCodingAgentEnv", () => {
     expect(isCodingAgentEnv({})).toBeUndefined();
     expect(
       isCodingAgentEnv({ [CODING_AGENT_ENV_MARKER]: "", CLAUDECODE: "0" }),
+    ).toBeUndefined();
+  });
+});
+
+describe("codingAgentCheckNotice", () => {
+  it("announces the lint-only check for a coding agent", () => {
+    const notice =
+      "TypeScript skipped for coding agents: it runs once in the deploy gate (vibe check --full).";
+    expect(codingAgentCheckNotice(AGENT_ENV, undefined)).toBe(notice);
+    expect(codingAgentCheckNotice({ CLAUDECODE: "1" }, false)).toBe(notice);
+    expect(codingAgentCheckNotice({ CODEX_THREAD_ID: "thread" }, false)).toBe(
+      notice,
+    );
+  });
+
+  it("keeps TypeScript available to the full deploy gate and other callers", () => {
+    expect(codingAgentCheckNotice(AGENT_ENV, true)).toBeUndefined();
+    expect(codingAgentCheckNotice({}, false)).toBeUndefined();
+    expect(
+      codingAgentCheckNotice({ CLAUDECODE: "0" }, undefined),
     ).toBeUndefined();
   });
 });

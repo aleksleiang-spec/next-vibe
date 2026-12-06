@@ -354,52 +354,85 @@ async function syncSubscription(
   const adapter = getPubSubAdapter();
   let result: ReplayPrepareResult;
   let replayReadFailed = false;
+  let queuedFlushed = 0;
+  let writes: Awaited<ReturnType<typeof writeSubscriptionReplay>>;
+  let totalSentEvents = 0;
   try {
-    // The relay subscription must be live before the buffer is read, or an
-    // event published in between is in neither.
-    await adapter.whenSubscribed(channel);
-    result = await adapter.prepareReplay(channel, since);
-  } catch (err) {
-    replayReadFailed = true;
-    logger.warn("[WS] Replay read failed - client will refetch", {
-      channel,
-      since,
-      error: err instanceof Error ? err.message : String(err),
-    });
-    result = { cursor: 0, complete: since === undefined, events: [] };
-  }
-  queues.delete(channel);
-  if (!ws.data.channels.has(channel)) {
-    return; // unsubscribed (or closed) while the replay was read
-  }
-
-  let last = since ?? 0;
-  const out: WsWireMessage[] = [];
-  for (const entry of result.events) {
-    if (entry.seq > last) {
-      out.push({
+    try {
+      // The relay subscription must be live before the buffer is read, or an
+      // event published in between is in neither.
+      await adapter.whenSubscribed(channel);
+      result = await adapter.prepareReplay(channel, since);
+    } catch (err) {
+      replayReadFailed = true;
+      logger.warn("[WS] Replay read failed - client will refetch", {
         channel,
-        event: entry.event,
-        data: entry.data,
-        seq: entry.seq,
+        since,
+        error: err instanceof Error ? err.message : String(err),
       });
-      last = entry.seq;
+      result = { cursor: 0, complete: since === undefined, events: [] };
     }
-  }
-  for (const message of queue) {
-    // seq 0 = unsequenced (older publisher): always deliver.
-    if (message.seq === 0 || message.seq > last) {
-      out.push(message);
-      last = Math.max(last, message.seq);
+    if (!ws.data.channels.has(channel)) {
+      return; // unsubscribed (or closed) while the replay was read
     }
+
+    let last = since ?? 0;
+    const out: WsWireMessage[] = [];
+    for (const entry of result.events) {
+      if (entry.seq > last) {
+        out.push({
+          channel,
+          event: entry.event,
+          data: entry.data,
+          seq: entry.seq,
+        });
+        last = entry.seq;
+      }
+    }
+    const drainQueue = (): WsWireMessage[] => {
+      if (queue.length === 0) {
+        return [];
+      }
+      const pending = queue.splice(0, queue.length);
+      const drained: WsWireMessage[] = [];
+      for (const message of pending) {
+        // seq 0 = unsequenced (older publisher): always deliver.
+        if (message.seq === 0 || message.seq > last) {
+          drained.push(message);
+          last = Math.max(last, message.seq);
+        }
+      }
+      queuedFlushed += drained.length;
+      return drained;
+    };
+    const initialQueued = drainQueue();
+    if (initialQueued.length > 0) {
+      out.push(...initialQueued);
+    }
+    // "type" first: the client recognizes the ack by its prefix.
+    // Keep the per-channel replay queue active across chunked replay yields so
+    // live events arriving mid-flush stay strictly ordered behind replay chunks.
+    writes = await writeSubscriptionReplay(
+      (frame) => ws.send(frame),
+      out,
+      () => ({
+        type: "subscribed",
+        channel,
+        cursor: Math.max(result.cursor, last),
+        complete: result.complete,
+      }),
+      {
+        shouldContinue: () => ws.data.channels.has(channel),
+        drainQueued: drainQueue,
+      },
+    );
+    totalSentEvents = result.events.length + queuedFlushed;
+  } finally {
+    queues.delete(channel);
   }
-  // "type" first: the client recognizes the ack by its prefix.
-  const writes = writeSubscriptionReplay((frame) => ws.send(frame), out, {
-    type: "subscribed",
-    channel,
-    cursor: Math.max(result.cursor, last),
-    complete: result.complete,
-  });
+  if (!ws.data.channels.has(channel)) {
+    return;
+  }
   const replayWriteReports = ws.data.replayWriteReports ?? 0;
   if (
     ws.data.browserHandshake &&
@@ -416,7 +449,7 @@ async function syncSubscription(
       resumeCursorProvided: since !== undefined,
       replayBufferComplete: result.complete,
       replayReadFailed,
-      eventCount: out.length,
+      eventCount: totalSentEvents,
       ...writes,
     });
   }
@@ -425,7 +458,7 @@ async function syncSubscription(
       channel,
       since,
       replayed: result.events.length,
-      queued: queue.length,
+      queued: queuedFlushed,
       complete: writes.acknowledgementComplete,
     });
   }

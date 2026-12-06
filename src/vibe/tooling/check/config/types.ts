@@ -307,7 +307,7 @@ interface TypecheckConfigEnabled {
    * tier.
    */
   midCompilerOptions?: Record<string, boolean | string | string[]>;
-  /** Use tsgo instead of tsc for type checking (default: false uses tsc) */
+  /** @deprecated Vibe Check always uses tsgo. */
   useTsgo?: boolean;
   /** Ignore patterns always applied regardless of extensive mode (glob patterns for tsconfig exclude) */
   ignorePatterns?: string[];
@@ -317,7 +317,7 @@ interface TypecheckConfigEnabled {
    * Keep a warm tsgo LSP daemon and query it via workspace/diagnostic instead of
    * spawning a fresh tsgo process each run.  First call pays the cold-start cost;
    * every subsequent call returns in 1–3 s because the type graph stays in memory.
-   * Requires useTsgo: true.  The daemon socket lives at .tmp/tsgo-lsp.sock.
+   * The daemon socket lives at .tmp/tsgo-lsp.sock.
    */
   useLspDaemon?: boolean;
 }

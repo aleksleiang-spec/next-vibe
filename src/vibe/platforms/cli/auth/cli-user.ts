@@ -6,7 +6,7 @@
 
 import type { CountryLanguage } from "../../../core/i18n/core/config";
 import type { ResponseType } from "../../../core/route/response.schema";
-import { ErrorResponseTypes } from "../../../core/route/response.schema";
+import { ErrorResponseTypes, fail } from "../../../core/route/response.schema";
 import { parseError } from "../../../core/utils/parse-error";
 import type {
   JwtPayloadType,
@@ -67,17 +67,32 @@ function createCliUserFromDb(
  * Get CLI user with proper authentication flow:
  * 1. Check for session user (from .vibe.session file)
  * 2. Check VIBE_ADMIN_USER_EMAIL from .env and authenticate from DB
- * 3. If VIBE_ADMIN_USER_EMAIL is empty → return public user
- * 4. If email is set but not found in DB → return error
+ * 3. Return a public user when the command allows guests and no email is set
+ * 4. Return the authentication error when an account was required
  *
  * @param logger - Logger instance for debugging
  * @param locale - Locale for database queries
+ * @param requireAccount - Require a database-backed identity for this command
  * @returns ResponseType with CLI user payload or error
  */
 export async function getCliUser(
   logger: EndpointLogger,
   locale: CountryLanguage,
+  requireAccount = false,
 ): Promise<ResponseType<JwtPayloadType>> {
+  const { t } = cliScopedTranslation.scopedT(locale);
+  if (requireAccount) {
+    const databaseError = await probeCliDatabase().catch(parseError);
+    if (databaseError) {
+      return fail({
+        message: t("auth.errors.databaseError", {
+          error: databaseError.message,
+        }),
+        errorType: ErrorResponseTypes.DATABASE_ERROR,
+      });
+    }
+  }
+
   // Step 1: Check for existing session from .vibe.session file.
   // readSessionToken reads even locally-expired files - DB is the source of truth.
   try {
@@ -153,8 +168,13 @@ export async function getCliUser(
   // Step 2: Check VIBE_ADMIN_USER_EMAIL environment variable
   const cliUserEmail = getCliUserEmail();
 
-  // If VIBE_ADMIN_USER_EMAIL is not set, return public user
   if (!cliUserEmail) {
+    if (requireAccount) {
+      return fail({
+        message: t("auth.errors.authNotAvailable"),
+        errorType: ErrorResponseTypes.UNAUTHORIZED,
+      });
+    }
     // Create a public user with a new lead directly from database
     // We can't use getLeadIdFromDb() here because it tries to access cookies
     try {
@@ -218,23 +238,26 @@ export async function getCliUser(
       logger,
     );
 
-    if (authResult.success && authResult.data) {
+    if (authResult.success) {
       const user = authResult.data;
       return {
         success: true,
         data: createCliUserFromDb(user.id, user.leadId, user.roles),
       };
     }
+    if (
+      authResult.errorType.errorKey !== ErrorResponseTypes.NOT_FOUND.errorKey
+    ) {
+      return authResult;
+    }
 
     // User not found in database - this is expected for CLI_AUTH_BYPASS routes
-    const { t } = cliScopedTranslation.scopedT(locale);
     return {
       success: false,
       message: t("auth.errors.userNotFound", { email: cliUserEmail }),
       errorType: ErrorResponseTypes.UNAUTHORIZED,
     };
   } catch (error) {
-    const { t } = cliScopedTranslation.scopedT(locale);
     return {
       success: false,
       message: t("auth.errors.databaseError", {
@@ -242,5 +265,31 @@ export async function getCliUser(
       }),
       errorType: ErrorResponseTypes.INTERNAL_ERROR,
     };
+  }
+}
+
+async function probeCliDatabase(): Promise<Error | undefined> {
+  const { pgliteReady, pool } = await import("../../../database/client");
+  const startupError = await pgliteReady;
+  if (startupError || !pool) {
+    return startupError ?? new Error("Database pool is unavailable");
+  }
+
+  // The CLI can own a cold PGlite database. If another process already owns
+  // it, a TCP connect alone cannot tell whether its proxy is serving SQL.
+  // Use one bounded query before session lookup and email auth so neither
+  // can spend the app pool's retry budget on a dead database.
+  const { Client } = await import("pg");
+  const client = new Client({
+    ...pool.options,
+    connectionTimeoutMillis: 2500,
+    query_timeout: 2500,
+  });
+  try {
+    await client.connect();
+    await client.query("SELECT 1");
+    return undefined;
+  } finally {
+    await client.end();
   }
 }

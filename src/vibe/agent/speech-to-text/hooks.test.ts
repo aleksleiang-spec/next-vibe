@@ -71,6 +71,35 @@ describe("STT logging and client fingerprint ignore keys", () => {
     expect(
       classifyMicrophoneUnavailableLog({ ...denied, userActivationActive: false }),
     ).toEqual(warning);
+    // Explicit "Permission denied" while iOS WebKit still reports permissionState "prompt"
+    // (prod Uqg4F87qebrkFw9t on iOS DuckDuckGo) is counted as handled permission guidance,
+    // whereas generic WebKit "not allowed" strings remain warnings.
+    expect(
+      classifyMicrophoneUnavailableLog({
+        ...denied,
+        errorMessage: "Permission denied",
+        diagnostics: {
+          ...denied.diagnostics,
+          permissionState: "prompt",
+          microphoneAllowedByPolicy: null,
+        },
+      }),
+    ).toEqual({
+      level: "info",
+      message: OperationalOutcome.MICROPHONE_PERMISSION_HANDLED,
+    });
+    expect(
+      classifyMicrophoneUnavailableLog({
+        ...denied,
+        errorMessage:
+          "The request is not allowed by the user agent or the platform in the current context.",
+        diagnostics: {
+          ...denied.diagnostics,
+          permissionState: "prompt",
+          microphoneAllowedByPolicy: null,
+        },
+      }),
+    ).toEqual(warning);
   });
 
   it("recognizes Firefox and Safari one-time prompt dismissals and selects retry guidance", () => {

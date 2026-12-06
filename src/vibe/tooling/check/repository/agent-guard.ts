@@ -43,6 +43,15 @@ export function isCodingAgentEnv(env: Env): string | undefined {
   });
 }
 
+export function codingAgentCheckNotice(
+  env: Env,
+  full: boolean | undefined,
+): string | undefined {
+  return full !== true && isCodingAgentEnv(env)
+    ? "TypeScript skipped for coding agents: it runs once in the deploy gate (vibe check --full)."
+    : undefined;
+}
+
 /**
  * True when a checked path covers the whole repo: no path at all, the project
  * root, `src`, or any ancestor of the root.

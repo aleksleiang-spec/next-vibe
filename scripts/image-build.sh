@@ -11,8 +11,13 @@ limit_bytes=$((limit_gb * 1000000000 / 1048576 * 1048576))
 container=buildx_buildkit_${builder}0
 
 if ! docker buildx inspect "$builder" >/dev/null 2>&1; then
+  # BuildKit's default GC keeps 97 GB free / 10 GB reserved, which evicts the
+  # ~4.8 GB `bun install` layer on every build whenever the root disk has <97 GB
+  # free and invalidates layer reuse for >60% of the image. Reserve 20 GB (cap
+  # 30 GB, matching ImagePushCleanup) while keeping network.host entitlement.
   docker buildx create --name "$builder" --driver docker-container \
-    --driver-opt "memory=$limit_bytes,memory-swap=$limit_bytes,network=host" >/dev/null ||
+    --driver-opt "memory=$limit_bytes,memory-swap=$limit_bytes,network=host" \
+    --buildkitd-flags "--allow-insecure-entitlement=network.host --oci-worker-gc-keepstorage=20000,15000,30000" >/dev/null ||
     docker buildx inspect "$builder" >/dev/null
 fi
 docker buildx inspect --bootstrap "$builder" >/dev/null

@@ -12,11 +12,15 @@
  */
 
 import { MAX_UPLOAD_BYTES } from "next-vibe/core/route/body-limit";
-import { ErrorResponseTypes } from "next-vibe/core/route/response.schema";
+import {
+  ErrorResponseTypes,
+  type ResponseType,
+} from "next-vibe/core/route/response.schema";
 import {
   isBrowserNetworkLossMessage,
   parseError,
 } from "next-vibe/core/utils/parse-error";
+import type { EndpointLogger } from "next-vibe/logger/types";
 import { preWarmChannel } from "next-vibe/realtime/client/client";
 import { buildWsChannel } from "next-vibe/realtime/core/channel";
 import { toast } from "next-vibe/ui/hooks/use-toast";
@@ -35,7 +39,6 @@ import { creditPolicyReason } from "@/credits/anti-farming/reason";
 
 import { DefaultFolderId } from "../../../../core/execution-context";
 import { nearbyBrowserTransportFailure } from "../../../../logger/browser-transport-evidence";
-import { resourceTiming } from "../../../../logger/resource-diagnostics";
 import messagesDefinitions from "../../../chat/threads/[threadId]/messages/definition";
 import {
   addErrorMessageToChat,
@@ -152,6 +155,300 @@ export function shouldAbortInFlightStreamPost(params: {
   hasMultipartUpload: boolean;
 }): boolean {
   return params.hasMultipartUpload;
+}
+
+export const CANCEL_STREAM_FINISHED_SAFETY_MS = 15_000;
+
+export interface CancelStreamInFlightPost {
+  accepted: Promise<boolean>;
+  attempt: { requestId?: string };
+  startedAt: number;
+  hasMultipartUpload: boolean;
+  abortController: AbortController;
+  cancelledByUser: boolean;
+}
+
+export interface ExecuteCancelStreamParams {
+  threadId: string;
+  logger: EndpointLogger;
+  postAtCancel: CancelStreamInFlightPost | null;
+  sendCancel: (params: {
+    requestData: { threadId: string };
+    onRequestId: (id: string) => void;
+  }) => Promise<ResponseType<{ cancelled: boolean }>>;
+  setAborting: (threadId: string, aborting: boolean) => void;
+  clearThread: (threadId: string) => void;
+  isAborting: (threadId: string) => boolean;
+  isPending: (threadId: string) => boolean;
+  isIncognito: (threadId: string) => boolean;
+  stopAudio: () => void;
+  getOnline?: () => boolean;
+  getVisibility?: () => string;
+}
+
+/**
+ * Execute the full client-side cancel lifecycle for a thread.
+ *
+ * The 15 s safety timeout bounds ONLY the post-ACK wait for the server's
+ * `stream-finished` WebSocket event (after the server's 8 s orphan reap).
+ * Arming it before the HTTP cancel POST returned previously cut off slow-link
+ * 200 OK cancels at 15 s and logged duplicate warnings (prod `qSytvZ4ohW0zNIoh`
+ * + `XzHm8gI4yBGhTdRQ`), and could also expire before the server's 8 s orphan
+ * reap whenever the HTTP cancel took >7 s.
+ */
+export async function executeCancelStream({
+  threadId,
+  logger,
+  postAtCancel,
+  sendCancel,
+  setAborting,
+  clearThread,
+  isAborting,
+  isPending,
+  isIncognito,
+  stopAudio,
+  getOnline = isOnline,
+  getVisibility = getVisibilityState,
+}: ExecuteCancelStreamParams): Promise<void> {
+  logger.info("Cancel stream requested by user", { threadId });
+  const pendingAtStart = isPending(threadId);
+  const incognitoAtStart = isIncognito(threadId);
+
+  // Abort an in-flight multipart upload immediately so it stops saturating
+  // the shared HTTP/2 connection while POST /cancel is dispatched.
+  if (
+    postAtCancel &&
+    shouldAbortInFlightStreamPost({
+      hasMultipartUpload: postAtCancel.hasMultipartUpload,
+    })
+  ) {
+    postAtCancel.cancelledByUser = true;
+    postAtCancel.abortController.abort();
+  }
+
+  // Stop audio immediately
+  stopAudio();
+
+  // Set aborting - shows spinner on stop button until stream-finished arrives
+  setAborting(threadId, true);
+
+  const cancelStartedAt = Date.now();
+  const attempt: {
+    outcome: "pending" | "cancelled" | "idle";
+    ackMs: number | null;
+    requestId: string | null;
+    requestStartedAt: number | null;
+    resend: {
+      postStarted: boolean;
+      outcome: "pending" | "cancelled" | "idle" | "failed";
+      ackMs: number | null;
+      requestId: string | null;
+    } | null;
+  } = {
+    outcome: "pending",
+    ackMs: null,
+    requestId: null,
+    requestStartedAt: null,
+    resend: null,
+  };
+
+  let safetyTimeout: ReturnType<typeof setTimeout> | null = null;
+  const clearSafetyTimeout = (): void => {
+    if (safetyTimeout !== null) {
+      clearTimeout(safetyTimeout);
+      safetyTimeout = null;
+    }
+  };
+  const onSafetyTimeout = (): void => {
+    safetyTimeout = null;
+    if (!isAborting(threadId)) {
+      return;
+    }
+    const resend = attempt.resend;
+    logger.warn("Cancel safety timeout fired - force-clearing aborting state", {
+      threadId,
+      cancelOutcome: resend ? resend.outcome : attempt.outcome,
+      cancelAckMs: resend ? resend.ackMs : attempt.ackMs,
+      requestId: resend ? resend.requestId : attempt.requestId,
+      cancelDispatchMs:
+        attempt.requestStartedAt === null
+          ? null
+          : attempt.requestStartedAt - cancelStartedAt,
+      elapsedMs: Date.now() - cancelStartedAt,
+      isPending: isPending(threadId),
+      postInFlightAtCancel: postAtCancel !== null,
+      cancelDeliveryStage: "awaiting-stream-finished",
+      missingAck: "stream-finished-ws-event",
+      cancelStreamContext: {
+        pendingAtStart,
+        incognitoAtStart,
+        incognitoAtTimeout: isIncognito(threadId),
+        postInFlightAtCancel: postAtCancel !== null,
+        resend: attempt.resend,
+        deliveryStage: "awaiting-stream-finished",
+      },
+      cancelRequestAcknowledged: true,
+      online: getOnline(),
+      visibilityState: getVisibility(),
+    });
+    clearThread(threadId);
+  };
+  const armStreamFinishedSafetyTimeout = (): void => {
+    clearSafetyTimeout();
+    // If stream-finished already arrived over WS before the HTTP 200 body
+    // finished reading, aborting is already cleared and no timer is needed.
+    if (!isAborting(threadId)) {
+      return;
+    }
+    safetyTimeout = setTimeout(
+      onSafetyTimeout,
+      CANCEL_STREAM_FINISHED_SAFETY_MS,
+    );
+  };
+  const finish = (): void => {
+    clearSafetyTimeout();
+    clearThread(threadId);
+  };
+
+  // Placeholder ids (e.g. "new" before the thread exists) have nothing to
+  // cancel server-side - the endpoint would just reject them as invalid UUIDs.
+  if (!z.string().uuid().safeParse(threadId).success) {
+    logger.warn("Cancel skipped: thread id is not a UUID", { threadId });
+    finish();
+    return;
+  }
+
+  // Call server-side cancel endpoint via typesafe mutation
+  try {
+    const result = await sendCancel({
+      requestData: { threadId },
+      onRequestId: (id) => {
+        attempt.requestId = id;
+        attempt.requestStartedAt = Date.now();
+      },
+    });
+    const elapsedMs = Date.now() - cancelStartedAt;
+
+    if (!result.success) {
+      const logCancelFailure = shouldLogCancelFailureAsError(attempt.requestId)
+        ? logger.error.bind(logger)
+        : logger.debug.bind(logger);
+      logCancelFailure("Cancel endpoint returned error", {
+        message: result.message,
+        threadId,
+        requestId: attempt.requestId,
+        elapsedMs,
+        errorKey: result.errorType.errorKey,
+        status: result.errorType.errorCode,
+      });
+      // Even if cancel endpoint fails, clear aborting UI
+      finish();
+      return;
+    }
+
+    attempt.ackMs = elapsedMs;
+    attempt.outcome = result.data.cancelled ? "cancelled" : "idle";
+    logger.info("Cancel endpoint called successfully", {
+      threadId,
+      requestId: attempt.requestId,
+      cancelOutcome: attempt.outcome,
+      cancelAckMs: attempt.ackMs,
+      postInFlightAtCancel: postAtCancel !== null,
+    });
+    if (!postAtCancel) {
+      // "idle": the server saw no live stream and already reset the thread
+      // to IDLE. Its stream-finished WS event is only a courtesy copy and
+      // is lost whenever the socket is suspended (hidden mobile tab).
+      // The HTTP answer is authoritative: unlock now.
+      if (result.data.cancelled) {
+        armStreamFinishedSafetyTimeout();
+      } else {
+        finish();
+      }
+      return;
+    }
+  } catch (error) {
+    logger.error("Failed to call cancel endpoint", {
+      error: parseError(error).message,
+      threadId,
+      requestId: attempt.requestId,
+      elapsedMs: Date.now() - cancelStartedAt,
+    });
+    // Even if cancel endpoint fails, clear aborting UI
+    finish();
+    return;
+  }
+
+  // Stop pressed while the stream POST was in flight. The answer above
+  // ("idle" or "cancelled") may describe the moment before the run
+  // existed, and a stream-finished from that answer is no proof the run
+  // stopped. Once the POST settles the run is registered and subscribed:
+  // cancel it again. That second answer is authoritative.
+  const postStarted = await postAtCancel.accepted;
+  const resend: NonNullable<typeof attempt.resend> = {
+    postStarted,
+    outcome: "pending",
+    ackMs: null,
+    requestId: null,
+  };
+  attempt.resend = resend;
+  if (!postStarted) {
+    // The server refused the stream: nothing runs, nothing to stop.
+    finish();
+    return;
+  }
+  // Keep the spinner up (a courtesy stream-finished from the first answer
+  // may have cleared it) until the authoritative resend settles.
+  setAborting(threadId, true);
+  const resendStartedAt = Date.now();
+  try {
+    const second = await sendCancel({
+      requestData: { threadId },
+      onRequestId: (id) => {
+        resend.requestId = id;
+      },
+    });
+    if (!second.success) {
+      resend.outcome = "failed";
+      const logResendFailure = shouldLogCancelFailureAsError(resend.requestId)
+        ? logger.error.bind(logger)
+        : logger.debug.bind(logger);
+      logResendFailure("Cancel resend after the stream POST failed", {
+        message: second.message,
+        threadId,
+        requestId: resend.requestId,
+        firstRequestId: attempt.requestId,
+        errorKey: second.errorType.errorKey,
+        status: second.errorType.errorCode,
+      });
+      finish();
+      return;
+    }
+    resend.ackMs = Date.now() - resendStartedAt;
+    resend.outcome = second.data.cancelled ? "cancelled" : "idle";
+    logger.info("Cancel resent after the in-flight stream POST settled", {
+      threadId,
+      requestId: resend.requestId,
+      firstRequestId: attempt.requestId,
+      firstOutcome: attempt.outcome,
+      resendOutcome: resend.outcome,
+      resendAckMs: resend.ackMs,
+    });
+    if (second.data.cancelled) {
+      armStreamFinishedSafetyTimeout();
+    } else {
+      finish();
+    }
+  } catch (error) {
+    resend.outcome = "failed";
+    logger.error("Cancel resend after the stream POST failed", {
+      error: parseError(error).message,
+      threadId,
+      requestId: resend.requestId,
+      firstRequestId: attempt.requestId,
+    });
+    finish();
+  }
 }
 
 export function useAIStream(): UseAIStreamReturn {
@@ -621,354 +918,21 @@ export function useAIStream(): UseAIStreamReturn {
    *    is sent again once the POST settles.
    */
   const cancelStream = useCallback(
-    async (threadId: string): Promise<void> => {
-      logger.info("Cancel stream requested by user", { threadId });
-      const startState = useAIStreamStore.getState();
-      const pendingAtStart = startState.isPending(threadId);
-      const incognitoAtStart = startState.incognitoStreams.has(threadId);
-      const postAtCancel = streamPostsInFlight.get(threadId) ?? null;
-
-      // Abort an in-flight multipart upload immediately so it stops saturating
-      // the shared HTTP/2 connection while POST /cancel is dispatched.
-      if (
-        postAtCancel &&
-        shouldAbortInFlightStreamPost({
-          hasMultipartUpload: postAtCancel.hasMultipartUpload,
-        })
-      ) {
-        postAtCancel.cancelledByUser = true;
-        postAtCancel.abortController.abort();
-      }
-
-      // Stop audio immediately
-      getAudioQueue(logger).stop();
-
-      // Set aborting - shows spinner on stop button until stream-finished arrives
-      storeSetAborting(threadId, true);
-
-      // Safety timeout: if stream-finished doesn't arrive within 15s, force-clear
-      // the aborting state so the stop button doesn't stay stuck indefinitely.
-      // What the server answered decides where the stuck stream-finished got
-      // lost: "pending" = the mutation has not settled, "cancelled" = the
-      // stream was signalled but the UI did not receive stream-finished, and
-      // "idle" = the server saw no live stream.
-      // "cancelled" with no stream-finished is what a stream orphaned by a
-      // server restart looks like; the cancel endpoint now reaps those after
-      // 8s and emits stream-finished, so a timeout here with cancelOutcome
-      // "cancelled" means that event was lost on the WS too. `resend` shows
-      // whether the cancel had to be repeated after an in-flight stream POST.
-      const cancelStartedAt = Date.now();
-      const attempt: {
-        outcome: "pending" | "cancelled" | "idle";
-        ackMs: number | null;
-        requestId: string | null;
-        requestStartedAt: number | null;
-        requestStartedAtMonotonic: number | null;
-        timedOut: boolean;
-        resend: {
-          postStarted: boolean;
-          outcome: "pending" | "cancelled" | "idle" | "failed";
-          ackMs: number | null;
-          requestId: string | null;
-          requestStartedAtMonotonic: number | null;
-          timedOut: boolean;
-        } | null;
-      } = {
-        outcome: "pending",
-        ackMs: null,
-        requestId: null,
-        requestStartedAt: null,
-        requestStartedAtMonotonic: null,
-        timedOut: false,
-        resend: null,
-      };
-      const readCancelTiming = (
-        startedAt: number | null,
-      ): Record<string, string | number | null> => {
-        if (startedAt === null) {
-          return {};
-        }
-        const cancelPath = cancelEndpoints.POST.path.join("/");
-        const timing = resourceTiming(
-          `/api/${locale}/${cancelPath}`,
-          startedAt,
-        );
-        return {
-          resourceTimingCandidateCount: timing.resourceTimingCandidateCount,
-          resourceTimingPhase: timing.resourceTimingPhase,
-          responseStatus: timing.responseStatus,
-          durationMs: timing.durationMs,
-          responseWaitMs: timing.responseWaitMs,
-          responseReadMs: timing.responseReadMs,
-          resourceTimingAgeMs: timing.resourceTimingAgeMs,
-          edgeRequestId: timing.edgeRequestId,
-          edgeTimingNode: timing.edgeTimingNode,
-          proxyTimingStage: timing.proxyTimingStage,
-        };
-      };
-      const onSafetyTimeout = (): void => {
-        const streamState = useAIStreamStore.getState();
-        if (!streamState.isAborting(threadId)) {
-          return;
-        }
-        const resend = attempt.resend;
-        if (resend) {
-          resend.timedOut = true;
-        } else {
-          attempt.timedOut = true;
-        }
-        const deliveryStage =
-          attempt.ackMs === null
-            ? attempt.requestStartedAt === null
-              ? "request-not-dispatched"
-              : "awaiting-http-ack"
-            : postAtCancel !== null && attempt.resend === null
-              ? "awaiting-stream-post"
-              : attempt.resend?.outcome === "pending"
-                ? "awaiting-resend-ack"
-                : "awaiting-stream-finished";
-        logger.warn(
-          "Cancel safety timeout fired - force-clearing aborting state",
-          {
-            threadId,
-            cancelOutcome: attempt.outcome,
-            cancelAckMs: attempt.ackMs,
-            requestId:
-              deliveryStage === "awaiting-resend-ack"
-                ? (resend?.requestId ?? null)
-                : attempt.requestId,
-            cancelDispatchMs:
-              attempt.requestStartedAt === null
-                ? null
-                : attempt.requestStartedAt - cancelStartedAt,
-            elapsedMs: Date.now() - cancelStartedAt,
-            isPending: streamState.isPending(threadId),
-            postInFlightAtCancel: postAtCancel !== null,
-            cancelDeliveryStage: deliveryStage,
-            ...(deliveryStage === "awaiting-http-ack"
-              ? readCancelTiming(attempt.requestStartedAtMonotonic)
-              : deliveryStage === "awaiting-resend-ack"
-                ? readCancelTiming(resend?.requestStartedAtMonotonic ?? null)
-                : {}),
-            // The acknowledgement that never arrived: the cancel endpoint's
-            // HTTP answer, or the stream-finished WS event that must follow a
-            // "cancelled" answer (sent by the run's finalizer or the server's
-            // orphan reap).
-            missingAck:
-              deliveryStage === "awaiting-stream-finished"
-                ? "stream-finished-ws-event"
-                : deliveryStage === "awaiting-stream-post"
-                  ? "stream-post-response"
-                  : "cancel-http-response",
-            cancelStreamContext: {
-              pendingAtStart,
-              incognitoAtStart,
-              incognitoAtTimeout: streamState.incognitoStreams.has(threadId),
-              postInFlightAtCancel: postAtCancel !== null,
-              resend: attempt.resend,
-              deliveryStage,
-            },
-            ...(deliveryStage === "awaiting-stream-post" && postAtCancel
-              ? {
-                  browserTransportDetail: {
-                    streamPost: {
-                      requestId: postAtCancel.attempt.requestId ?? null,
-                      elapsedMs: Math.round(
-                        performance.now() - postAtCancel.startedAt,
-                      ),
-                      ...resourceTiming(
-                        `/api/${locale}/${definitions.POST.path.join("/")}`,
-                        postAtCancel.startedAt,
-                      ),
-                    },
-                  },
-                }
-              : {}),
-            cancelRequestAcknowledged: attempt.ackMs !== null,
-            online: isOnline(),
-            visibilityState: getVisibilityState(),
-          },
-        );
-        storeClearThread(threadId);
-      };
-      let safetyTimeout = setTimeout(onSafetyTimeout, 15_000);
-      const finish = (): void => {
-        clearTimeout(safetyTimeout);
-        storeClearThread(threadId);
-      };
-
-      // Placeholder ids (e.g. "new" before the thread exists) have nothing to
-      // cancel server-side - the endpoint would just reject them as invalid UUIDs.
-      if (!z.string().uuid().safeParse(threadId).success) {
-        logger.warn("Cancel skipped: thread id is not a UUID", { threadId });
-        finish();
-        return;
-      }
-
-      // Call server-side cancel endpoint via typesafe mutation
-      try {
-        const result = await cancelMutation.mutateAsync({
-          requestData: { threadId },
-          onRequestId: (id) => {
-            attempt.requestId = id;
-            attempt.requestStartedAt = Date.now();
-            attempt.requestStartedAtMonotonic = performance.now();
-          },
-        });
-        const elapsedMs = Date.now() - cancelStartedAt;
-
-        if (!result.success) {
-          const logCancelFailure = shouldLogCancelFailureAsError(
-            attempt.requestId,
-          )
-            ? logger.error.bind(logger)
-            : logger.debug.bind(logger);
-          logCancelFailure("Cancel endpoint returned error", {
-            message: result.message,
-            threadId,
-            requestId: attempt.requestId,
-            elapsedMs,
-            safetyTimedOut: attempt.timedOut,
-            errorKey: result.errorType.errorKey,
-            status: result.errorType.errorCode,
-          });
-          // Even if cancel endpoint fails, clear aborting UI
-          finish();
-          return;
-        }
-
-        attempt.ackMs = elapsedMs;
-        attempt.outcome = result.data.cancelled ? "cancelled" : "idle";
-        const context = {
-          threadId,
-          requestId: attempt.requestId,
-          cancelOutcome: attempt.outcome,
-          cancelAckMs: attempt.ackMs,
-          postInFlightAtCancel: postAtCancel !== null,
-        };
-        if (attempt.timedOut) {
-          logger.warn("Cancel endpoint acknowledged after the safety timeout", {
-            ...context,
-            ...readCancelTiming(attempt.requestStartedAtMonotonic),
-          });
-        } else {
-          logger.info("Cancel endpoint called successfully", context);
-        }
-        if (!postAtCancel) {
-          // "idle": the server saw no live stream and already reset the thread
-          // to IDLE. Its stream-finished WS event is only a courtesy copy and
-          // is lost whenever the socket is suspended (hidden mobile tab), which
-          // left the stop button spinning until the 15s safety timeout.
-          // The HTTP answer is authoritative: unlock now.
-          if (!result.data.cancelled) {
-            finish();
-          }
-          return;
-        }
-      } catch (error) {
-        logger.error("Failed to call cancel endpoint", {
-          error: parseError(error).message,
-          threadId,
-          requestId: attempt.requestId,
-          elapsedMs: Date.now() - cancelStartedAt,
-          safetyTimedOut: attempt.timedOut,
-        });
-        // Even if cancel endpoint fails, clear aborting UI
-        finish();
-        return;
-      }
-
-      // Stop pressed while the stream POST was in flight. The answer above
-      // ("idle" or "cancelled") may describe the moment before the run
-      // existed, and a stream-finished from that answer is no proof the run
-      // stopped. Once the POST settles the run is registered and subscribed:
-      // cancel it again. That second answer is authoritative.
-      const postStarted = await postAtCancel.accepted;
-      const resend: NonNullable<typeof attempt.resend> = {
-        postStarted,
-        outcome: "pending",
-        ackMs: null,
-        requestId: null,
-        requestStartedAtMonotonic: null,
-        timedOut: false,
-      };
-      attempt.resend = resend;
-      if (!postStarted) {
-        // The server refused the stream: nothing runs, nothing to stop.
-        finish();
-        return;
-      }
-      // Keep the spinner up (a courtesy stream-finished from the first answer
-      // may have cleared it) and give the second round its own full window.
-      storeSetAborting(threadId, true);
-      clearTimeout(safetyTimeout);
-      safetyTimeout = setTimeout(onSafetyTimeout, 15_000);
-      const resendStartedAt = Date.now();
-      try {
-        const second = await cancelMutation.mutateAsync({
-          requestData: { threadId },
-          onRequestId: (id) => {
-            resend.requestId = id;
-            resend.requestStartedAtMonotonic = performance.now();
-          },
-        });
-        if (!second.success) {
-          resend.outcome = "failed";
-          const logResendFailure = shouldLogCancelFailureAsError(
-            resend.requestId,
-          )
-            ? logger.error.bind(logger)
-            : logger.debug.bind(logger);
-          logResendFailure("Cancel resend after the stream POST failed", {
-            message: second.message,
-            threadId,
-            requestId: resend.requestId,
-            firstRequestId: attempt.requestId,
-            errorKey: second.errorType.errorKey,
-            status: second.errorType.errorCode,
-          });
-          finish();
-          return;
-        }
-        resend.ackMs = Date.now() - resendStartedAt;
-        resend.outcome = second.data.cancelled ? "cancelled" : "idle";
-        const resendContext = {
-          threadId,
-          requestId: resend.requestId,
-          firstRequestId: attempt.requestId,
-          firstOutcome: attempt.outcome,
-          resendOutcome: resend.outcome,
-          resendAckMs: resend.ackMs,
-        };
-        if (resend.timedOut) {
-          logger.warn("Cancel resend acknowledged after the safety timeout", {
-            ...resendContext,
-            ...readCancelTiming(resend.requestStartedAtMonotonic),
-          });
-        } else {
-          logger.info(
-            "Cancel resent after the in-flight stream POST settled",
-            resendContext,
-          );
-        }
-        if (!second.data.cancelled) {
-          finish();
-        }
-      } catch (error) {
-        resend.outcome = "failed";
-        logger.error("Cancel resend after the stream POST failed", {
-          error: parseError(error).message,
-          threadId,
-          requestId: resend.requestId,
-          firstRequestId: attempt.requestId,
-        });
-        finish();
-      }
-
-      // Server will send stream-finished which triggers final cleanup
-      // via useMessagesSubscription + onEvent handler.
-    },
-    [logger, locale, storeSetAborting, storeClearThread, cancelMutation],
+    (threadId: string): Promise<void> =>
+      executeCancelStream({
+        threadId,
+        logger,
+        postAtCancel: streamPostsInFlight.get(threadId) ?? null,
+        sendCancel: (params) => cancelMutation.mutateAsync(params),
+        setAborting: storeSetAborting,
+        clearThread: storeClearThread,
+        isAborting: (id) => useAIStreamStore.getState().isAborting(id),
+        isPending: (id) => useAIStreamStore.getState().isPending(id),
+        isIncognito: (id) =>
+          useAIStreamStore.getState().incognitoStreams.has(id),
+        stopAudio: () => getAudioQueue(logger).stop(),
+      }),
+    [logger, storeSetAborting, storeClearThread, cancelMutation],
   );
 
   return {

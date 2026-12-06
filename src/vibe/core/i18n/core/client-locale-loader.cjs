@@ -34,21 +34,34 @@
 
 "use strict";
 
-const LAZY_LOCALE_PATTERN =
-  /\(\)\s*=>\s*require\((["'])([^"'`]+\/(de|pl|fr|it|es|sk|hi|pt|id))\1\)\.translations/g;
+const NON_ENGLISH_LANGUAGES = "de|pl|fr|it|es|sk|hi|pt|id";
+
+const LAZY_LOCALE_PATTERN = new RegExp(
+  `\\(\\)\\s*=>\\s*require\\((["'])([^"'\`]+\\/(${NON_ENGLISH_LANGUAGES}))\\1\\)\\.translations`,
+  "g",
+);
+
+const SCOPE_INDEX_PATTERN =
+  /[\\/](?:i18n|layout-i18n|i18n[\\/]shared)[\\/]index\.ts$/;
+
+const NON_ENGLISH_LOCALE_FILE_PATTERN = new RegExp(
+  `^(.+\\/(?:i18n|layout-i18n|i18n\\/shared))\\/(${NON_ENGLISH_LANGUAGES})(?:\\/.*)?\\.tsx?$`,
+);
 
 const LANGUAGE_EXPRESSION =
   'typeof globalThis.__vibeI18nActiveLang === "string" ? globalThis.__vibeI18nActiveLang : typeof location === "undefined" ? undefined : (location.pathname.split("/")[1] || "").split("-")[0].toLowerCase()';
 
 /**
  * @param {string} source
+ * @param {{ hmrDispose?: boolean }} [options]
  * @returns {string}
  */
-function transformClientLocaleSource(source) {
+function transformClientLocaleSource(source, options) {
   if (!source.includes("require(")) {
     return source;
   }
   const declarations = [];
+  const entryNames = [];
   let counter = 0;
   const rewritten = source.replace(
     LAZY_LOCALE_PATTERN,
@@ -56,6 +69,7 @@ function transformClientLocaleSource(source) {
       const name = `__vibeI18n_${counter++}`;
       const lang = JSON.stringify(language);
       const spec = JSON.stringify(specifier);
+      entryNames.push(name);
       declarations.push(
         `const ${name} = { language: ${lang}, value: __vibeI18nLang === ${lang} ? (await import(${spec})).translations : undefined, load: () => import(${spec}) };`,
         `__vibeI18nScope.push(${name});`,
@@ -66,18 +80,21 @@ function transformClientLocaleSource(source) {
   if (declarations.length === 0) {
     return source;
   }
-  return `const __vibeI18nLang = ${LANGUAGE_EXPRESSION};\nconst __vibeI18nScope = (globalThis.__vibeI18nRegistry ??= []);\n${declarations.join("\n")}\n${rewritten}`;
+  const disposeSnippet = options?.hmrDispose
+    ? `\nif (import.meta.hot) { import.meta.hot.dispose(() => { for (const __vibeI18nEntry of [${entryNames.join(", ")}]) { const __vibeI18nIdx = __vibeI18nScope.indexOf(__vibeI18nEntry); if (__vibeI18nIdx !== -1) { __vibeI18nScope.splice(__vibeI18nIdx, 1); } } }); }`
+    : "";
+  return `const __vibeI18nLang = ${LANGUAGE_EXPRESSION};\nconst __vibeI18nScope = (globalThis.__vibeI18nRegistry ??= []);\n${declarations.join("\n")}\n${rewritten}${disposeSnippet}`;
 }
 
 /** Apply the browser locale loader to Vite scope IDs, including HMR queries. */
 function transformViteClientLocaleSource(source, id) {
   const path = id.replace(/\?.*$/, "");
-  const isScope =
-    /[\\/](?:i18n|layout-i18n|i18n[\\/]shared)[\\/]index\.ts$/.test(path);
-  return isScope ? transformClientLocaleSource(source) : source;
+  return SCOPE_INDEX_PATTERN.test(path)
+    ? transformClientLocaleSource(source, { hmrDispose: true })
+    : source;
 }
 
-/** Give Vite's SSR graph an import edge for a locale edited in development. */
+/** Give Vite's SSR/Nitro production graph static import edges for all locales. */
 function transformDevSsrLocaleSource(source) {
   const imports = [];
   const rewritten = source.replace(
@@ -93,14 +110,28 @@ function transformDevSsrLocaleSource(source) {
   return imports.length ? `${imports.join("\n")}\n${rewritten}` : source;
 }
 
-/** Eager dev SSR imports for pages that need live locale edits at hydration. */
-function transformViteDevSsrLocaleSource(source, id) {
-  const path = id.replaceAll("\\", "/").replace(/\?.*$/, "");
-  const isLiveScope =
-    /\/src\/(?:_pages\/(?:create|story\/(?:_components|business|dpa|framework|self-host))|user\/public\/signup|vibe\/(?:help-tool|agent\/(?:ai-stream\/stream|media-studio\/history|models)))\/i18n\/index\.ts$/.test(
-      path,
-    );
-  return isLiveScope ? transformDevSsrLocaleSource(source) : source;
+/**
+ * Map a non-English locale file path (e.g. `.../i18n/de/index.ts`) to its
+ * Vite-tracked scope entries (`en/index.ts` and `index.ts`) so dev SSR HMR
+ * invalidates both the scope and any parent scopes aggregating it.
+ *
+ * @param {string} filePath
+ * @returns {{ scopeDir: string; language: string; enEntry: string; scopeEntry: string } | null}
+ */
+function getDevSsrLocaleTargets(filePath) {
+  const normalized = filePath.replaceAll("\\", "/").replace(/\?.*$/, "");
+  const match = NON_ENGLISH_LOCALE_FILE_PATTERN.exec(normalized);
+  if (!match) {
+    return null;
+  }
+  const scopeDir = match[1];
+  const language = match[2];
+  return {
+    scopeDir,
+    language,
+    enEntry: `${scopeDir}/en/index.ts`,
+    scopeEntry: `${scopeDir}/index.ts`,
+  };
 }
 
 /**
@@ -116,9 +147,8 @@ function clientLocaleLoader(source) {
 }
 
 module.exports = clientLocaleLoader;
+module.exports.getDevSsrLocaleTargets = getDevSsrLocaleTargets;
 module.exports.transformClientLocaleSource = transformClientLocaleSource;
 module.exports.transformDevSsrLocaleSource = transformDevSsrLocaleSource;
 module.exports.transformViteClientLocaleSource =
   transformViteClientLocaleSource;
-module.exports.transformViteDevSsrLocaleSource =
-  transformViteDevSsrLocaleSource;

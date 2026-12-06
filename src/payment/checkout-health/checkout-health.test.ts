@@ -4,7 +4,7 @@
  * Runs at a far-future `now` so only this test's rows fall in the window.
  */
 
-import { inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { db } from "next-vibe/database";
 import { pgliteReady } from "next-vibe/database/client";
 import { createEndpointLogger } from "next-vibe/logger/server";
@@ -143,5 +143,81 @@ describe("checkout health", () => {
     // 61 h old, so only the 24 h silence rule fires.
     expect(result.success && result.data.alertDelivery).toBe("dry-run");
     expect(result.success && result.data.checkoutsStarted).toBe(0);
+  });
+
+  it("counts a checkout paid in the window even after a later refund", async () => {
+    const [refunded] = await db
+      .insert(paymentTransactions)
+      .values({
+        userId,
+        providerSessionId: `ch_health_refunded_in_window_${crypto.randomUUID()}`,
+        amount: "18.47",
+        currency: "EUR",
+        provider: PaymentProvider.WHOP,
+        mode: CheckoutMode.SUBSCRIPTION,
+        status: PaymentStatus.REFUNDED,
+        createdAt: at(7),
+        updatedAt: at(6),
+      })
+      .returning({ id: paymentTransactions.id });
+    ids.push(refunded.id);
+    try {
+      const result = await PaymentCheckoutHealthRepository.check(
+        { dryRun: true },
+        logger,
+        "en-US",
+        t,
+        now,
+      );
+      expect(result.success, JSON.stringify(result)).toBe(true);
+      expect(result.success && result.data).toEqual({
+        checkoutsStarted: 7,
+        checkoutsPaid: 1,
+        hoursSinceLastPaid: 7,
+        alertDelivery: "none",
+      });
+    } finally {
+      await db
+        .delete(paymentTransactions)
+        .where(eq(paymentTransactions.id, refunded.id));
+    }
+  });
+
+  it("does not let a refund of an older checkout mask a current stall", async () => {
+    const [oldRefunded] = await db
+      .insert(paymentTransactions)
+      .values({
+        userId,
+        providerSessionId: `ch_health_refunded_old_${crypto.randomUUID()}`,
+        amount: "20.00",
+        currency: "USD",
+        provider: PaymentProvider.WHOP,
+        mode: CheckoutMode.PAYMENT,
+        status: PaymentStatus.REFUNDED,
+        createdAt: at(40),
+        updatedAt: at(1),
+      })
+      .returning({ id: paymentTransactions.id });
+    ids.push(oldRefunded.id);
+    try {
+      const result = await PaymentCheckoutHealthRepository.check(
+        { dryRun: true },
+        logger,
+        "en-US",
+        t,
+        now,
+      );
+      expect(result.success, JSON.stringify(result)).toBe(true);
+      expect(result.success && result.data).toEqual({
+        checkoutsStarted: 6,
+        checkoutsPaid: 0,
+        hoursSinceLastPaid: 30,
+        alertDelivery: "dry-run",
+      });
+    } finally {
+      await db
+        .delete(paymentTransactions)
+        .where(eq(paymentTransactions.id, oldRefunded.id));
+    }
   });
 });

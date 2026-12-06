@@ -98,11 +98,13 @@ export function isMicrophonePromptDismissed({
 export function classifyMicrophoneUnavailableLog({
   promptDismissed,
   errorName,
+  errorMessage,
   userActivationActive,
   diagnostics,
 }: {
   promptDismissed: boolean;
   errorName: string;
+  errorMessage?: string | null;
   userActivationActive: boolean | null;
   diagnostics: Awaited<ReturnType<typeof getMicrophoneDiagnostics>>;
 }): {
@@ -115,11 +117,19 @@ export function classifyMicrophoneUnavailableLog({
       message: "STT: Microphone prompt dismissed",
     };
   }
+  // iOS WKWebView browsers (e.g. DuckDuckGo iOS, prod Uqg4F87qebrkFw9t) report
+  // permissionState: "prompt" even when OS-level microphone access is off and
+  // immediately reject getUserMedia with NotAllowedError("Permission denied")
+  // while the UI displays platform settings guidance.
+  const explicitPermissionDenied =
+    diagnostics.permissionState === "denied" ||
+    (diagnostics.permissionState === "prompt" &&
+      /^\s*permission denied\.?\s*$/i.test(errorMessage ?? ""));
   if (
     (errorName === "NotAllowedError" ||
       errorName === "PermissionDeniedError") &&
     userActivationActive === true &&
-    diagnostics.permissionState === "denied" &&
+    explicitPermissionDenied &&
     diagnostics.isSecureContext &&
     diagnostics.hasMediaDevices &&
     !diagnostics.isEmbeddedDocument &&
@@ -646,6 +656,7 @@ export function useEdenAISpeech({
         const micLog = classifyMicrophoneUnavailableLog({
           promptDismissed,
           errorName,
+          errorMessage: micResult.errorMessage,
           userActivationActive: micResult.userActivationActive,
           diagnostics,
         });

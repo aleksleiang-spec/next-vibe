@@ -1685,7 +1685,13 @@ export class AuthRepository {
         logger,
       );
 
-      if (!userResult.success || !userResult.data) {
+      if (!userResult.success) {
+        if (
+          userResult.errorType.errorKey !==
+          ErrorResponseTypes.NOT_FOUND.errorKey
+        ) {
+          return userResult;
+        }
         logger.debug("User not found in database", { email });
         const { t } = scopedTranslation.scopedT(locale);
         return fail({

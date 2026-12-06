@@ -21,14 +21,9 @@ import type { JSX } from "react";
 
 import { configScopedTranslation } from "@/env/i18n";
 
-import { HomeAnswerSummary } from "./_components/home-answer-summary";
 import { HomeClient } from "./_components/home-client";
-import type { KeyFact } from "./_shared/key-facts/key-facts";
-import { loadKeyFacts } from "./_shared/key-facts/key-facts-loader";
 import { searchTopicCopy } from "./_shared/search-topics/copy";
 import { scopedTranslation } from "./i18n";
-import type { UncensoredFaqData } from "./uncensored-ai-faq/faq-data";
-import { loadUncensoredFaqData } from "./uncensored-ai-faq/faq-loader";
 
 export const dynamic = "force-dynamic";
 
@@ -65,8 +60,6 @@ interface StoryPageData {
   totalProviderCount: number;
   modelCountsByTier: ModelCountsByContentLevel;
   hasUser: boolean;
-  keyFacts: KeyFact[];
-  faqData: UncensoredFaqData;
   authError?: string;
 }
 
@@ -81,7 +74,7 @@ export async function tanstackLoader({
 
   const logger = createEndpointLogger(false, locale);
 
-  const [userResponse, availability, keyFacts, faqData] = await Promise.all([
+  const [userResponse, availability] = await Promise.all([
     UserRepository.getUserByAuth(
       {
         roles: [UserRole.PUBLIC, UserRole.CUSTOMER, UserRole.ADMIN],
@@ -91,8 +84,6 @@ export async function tanstackLoader({
       logger,
     ),
     getEnvAvailability(),
-    loadKeyFacts(locale),
-    loadUncensoredFaqData(locale),
   ]);
 
   const totalToolCount = getMaxToolCountAllPlatforms();
@@ -111,8 +102,6 @@ export async function tanstackLoader({
         availability,
       ),
       hasUser: false,
-      keyFacts,
-      faqData,
       authError: userResponse.message,
     };
   }
@@ -130,8 +119,6 @@ export async function tanstackLoader({
       availability,
     ),
     hasUser: !user.isPublic,
-    keyFacts,
-    faqData,
   };
 }
 
@@ -142,8 +129,6 @@ export function TanstackPage({
   totalProviderCount,
   modelCountsByTier,
   hasUser,
-  keyFacts,
-  faqData,
   authError,
 }: StoryPageData): JSX.Element {
   if (authError) {
@@ -165,21 +150,14 @@ export function TanstackPage({
   }
 
   return (
-    <>
-      <HomeClient
-        locale={locale}
-        totalToolCount={totalToolCount}
-        totalModelCount={totalModelCount}
-        totalProviderCount={totalProviderCount}
-        modelCountsByTier={modelCountsByTier}
-        hasUser={hasUser}
-      />
-      <HomeAnswerSummary
-        locale={locale}
-        keyFacts={keyFacts}
-        faqData={faqData}
-      />
-    </>
+    <HomeClient
+      locale={locale}
+      totalToolCount={totalToolCount}
+      totalModelCount={totalModelCount}
+      totalProviderCount={totalProviderCount}
+      modelCountsByTier={modelCountsByTier}
+      hasUser={hasUser}
+    />
   );
 }
 

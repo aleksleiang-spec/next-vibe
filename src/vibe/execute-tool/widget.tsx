@@ -27,7 +27,7 @@ import { Pre } from "next-vibe/ui/components/pre";
 import { useThemeToggle } from "next-vibe/ui/components/theme-provider";
 import { P } from "next-vibe/ui/components/typography";
 import type { JSX } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 import { getEndpoint } from "@/generated/endpoints/endpoint";
 
@@ -53,8 +53,50 @@ import type { UseEndpointOptions } from "../unified-ui/hooks/endpoint-types";
 import { useEndpoint } from "../unified-ui/hooks/use-endpoint";
 import { EndpointRenderer } from "../unified-ui/renderers/web/EndpointRenderer";
 import { EndpointsPage } from "../unified-ui/renderers/web/EndpointsPage";
+import { EXECUTE_TOOL_ALIAS } from "./constants";
 import type definition from "./definition";
 import { scopedTranslation as executeToolScopedTranslation } from "./i18n";
+
+const EXECUTE_TOOL_PATH = "vibe/execute-tool";
+const MAX_EXECUTE_TOOL_NESTING_DEPTH = 1;
+const ExecuteToolDepthContext = createContext(0);
+
+/**
+ * Block self-referential execute-tool targets (e.g. a model emitting
+ * `execute-tool` with `{ toolName: "execute-tool", input: ... }`, prod
+ * `00sQZ2p7vbka1In9`). Resolving and mounting `execute-tool` inside
+ * `ExecuteToolWidget` previously recursed via `EndpointsPage` until React's
+ * `commitMutationEffects` overflowed the browser call stack.
+ */
+export function isSelfExecuteToolTarget(
+  toolName: string,
+  resolvedEndpoint?: {
+    readonly path?: readonly string[];
+    readonly aliases?: readonly string[];
+  } | null,
+): boolean {
+  const trimmed = toolName.trim();
+  if (trimmed) {
+    const canonical = getFullPath(trimmed) ?? trimmed;
+    const selfCanonical = getFullPath(EXECUTE_TOOL_ALIAS);
+    if (
+      trimmed === EXECUTE_TOOL_ALIAS ||
+      trimmed === EXECUTE_TOOL_PATH ||
+      (selfCanonical !== null && canonical === selfCanonical)
+    ) {
+      return true;
+    }
+  }
+  if (resolvedEndpoint) {
+    if (
+      resolvedEndpoint.path?.join("/") === EXECUTE_TOOL_PATH ||
+      resolvedEndpoint.aliases?.includes(EXECUTE_TOOL_ALIAS) === true
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
 
 interface EndpointMethods {
   GET?: CreateApiEndpointAny;
@@ -113,16 +155,20 @@ export function ExecuteToolWidget(): JSX.Element {
   const [resolvedEndpoint, setResolvedEndpoint] =
     useState<CreateApiEndpointAny | null>(null);
   const [resolveError, setResolveError] = useState<string | null>(null);
+  const nestingDepth = useContext(ExecuteToolDepthContext);
+  const isSelfTarget = !isRemoteTool && isSelfExecuteToolTarget(toolName);
+  const isNestingBlocked =
+    isSelfTarget || nestingDepth >= MAX_EXECUTE_TOOL_NESTING_DEPTH;
 
   // Nothing to resolve - drop any previous resolution (adjust state during render)
-  const isResolvable = !!toolName && !isRemoteTool;
+  const isResolvable = !!toolName && !isRemoteTool && !isNestingBlocked;
   if (!isResolvable && (resolvedEndpoint !== null || resolveError !== null)) {
     setResolvedEndpoint(null);
     setResolveError(null);
   }
 
   useEffect((): (() => void) => {
-    if (!toolName || isRemoteTool) {
+    if (!toolName || isRemoteTool || isNestingBlocked) {
       return () => undefined;
     }
 
@@ -134,7 +180,7 @@ export function ExecuteToolWidget(): JSX.Element {
       if (cancelled) {
         return;
       }
-      if (ep) {
+      if (ep && !isSelfExecuteToolTarget(toolName, ep)) {
         setResolvedEndpoint(ep);
         setResolveError(null);
       } else {
@@ -148,7 +194,11 @@ export function ExecuteToolWidget(): JSX.Element {
     return () => {
       cancelled = true;
     };
-  }, [toolName, isRemoteTool, t]);
+  }, [toolName, isRemoteTool, isNestingBlocked, t]);
+
+  const effectiveResolveError = isSelfTarget
+    ? t("executeTool.post.widget.unknownTool", { toolName })
+    : resolveError;
 
   const method = resolvedEndpoint?.method as
     | "GET"
@@ -250,89 +300,113 @@ export function ExecuteToolWidget(): JSX.Element {
         </P>
       )}
 
-      {!disabled && resolveError && (
-        <P className="text-sm text-destructive">{resolveError}</P>
+      {!disabled && effectiveResolveError && (
+        <P className="text-sm text-destructive">{effectiveResolveError}</P>
       )}
 
       {!disabled &&
         !responseOnly &&
         toolName &&
         !isRemoteTool &&
+        !isNestingBlocked &&
         !resolvedEndpoint &&
-        !resolveError && (
+        !effectiveResolveError && (
           <P className="text-sm text-muted-foreground">
             {t("executeTool.post.widget.resolving")}
           </P>
         )}
 
       {remoteInfo.instanceId !== undefined && !resultData && (
-        <RemoteToolPanel instanceId={remoteInfo.instanceId} toolName={toolName} />
-      )}
-
-      {/* Local tool: render via EndpointsPage */}
-      {!isRemoteTool && resolvedEndpoint && method && !resultData && (
-        <EndpointsPage
-          logger={logger}
-          endpoint={{ [method]: resolvedEndpoint }}
-          locale={locale}
-          user={user}
-          platform={platform}
-          disabled={disabled}
-          endpointOptions={endpointOptions}
+        <RemoteToolPanel
+          instanceId={remoteInfo.instanceId}
+          toolName={toolName}
         />
       )}
 
+      {/* Local tool: render via EndpointsPage */}
+      {!isRemoteTool &&
+        !isNestingBlocked &&
+        resolvedEndpoint &&
+        method &&
+        !resultData && (
+          <ExecuteToolDepthContext.Provider value={nestingDepth + 1}>
+            <EndpointsPage
+              logger={logger}
+              endpoint={{ [method]: resolvedEndpoint }}
+              locale={locale}
+              user={user}
+              platform={platform}
+              disabled={disabled}
+              endpointOptions={endpointOptions}
+            />
+          </ExecuteToolDepthContext.Provider>
+        )}
+
       {/* Response mode: render the target endpoint with merged input+result data (read-only) */}
       {!isRemoteTool &&
+        !isNestingBlocked &&
         resolvedEndpoint &&
         method &&
         Boolean(resultData) &&
         (responseOnly ? (
           // CLI/MCP responseOnly: use EndpointRenderer directly to avoid async query fetching
-          <EndpointRenderer
-            endpoint={resolvedEndpoint}
-            locale={locale}
-            user={user}
-            logger={logger}
-            data={resultData as never}
-            response={{ success: true, data: resultData as never }}
-            responseOnly={true}
-            platform={platform}
-          />
+          <ExecuteToolDepthContext.Provider value={nestingDepth + 1}>
+            <EndpointRenderer
+              endpoint={resolvedEndpoint}
+              locale={locale}
+              user={user}
+              logger={logger}
+              data={resultData as never}
+              response={{ success: true, data: resultData as never }}
+              responseOnly={true}
+              platform={platform}
+            />
+          </ExecuteToolDepthContext.Provider>
         ) : (
-          <EndpointsPage
-            logger={logger}
-            endpoint={{ [method]: resolvedEndpoint }}
-            locale={locale}
-            user={user}
-            platform={platform}
-            disabled={true}
-            endpointOptions={(() => {
-              const mergedResult =
-                inputData &&
-                resultData &&
-                typeof resultData === "object" &&
-                !Array.isArray(resultData)
-                  ? { ...inputData, ...resultData }
-                  : resultData;
-              if (method === "GET") {
-                return { read: { initialData: mergedResult as never } };
-              }
-              if (method === "DELETE") {
-                return {
-                  delete: {
-                    urlPathParams: mergedResult as never,
-                    autoPrefillData: mergedResult as never,
-                  },
-                };
-              }
-              if (method === "PATCH") {
-                return { update: { autoPrefillData: mergedResult as never } };
-              }
-              return { create: { autoPrefillData: mergedResult as never } };
-            })()}
-          />
+          <ExecuteToolDepthContext.Provider value={nestingDepth + 1}>
+            <EndpointsPage
+              logger={logger}
+              endpoint={{ [method]: resolvedEndpoint }}
+              locale={locale}
+              user={user}
+              platform={platform}
+              disabled={true}
+              endpointOptions={(() => {
+                const mergedResult =
+                  inputData &&
+                  resultData &&
+                  typeof resultData === "object" &&
+                  !Array.isArray(resultData)
+                    ? { ...inputData, ...resultData }
+                    : resultData;
+                if (method === "GET") {
+                  return { read: { initialData: mergedResult as never } };
+                }
+                if (method === "DELETE") {
+                  return {
+                    delete: {
+                      urlPathParams: mergedResult as never,
+                      autoPrefillData: mergedResult as never,
+                    },
+                  };
+                }
+                if (method === "PATCH") {
+                  return { update: { autoPrefillData: mergedResult as never } };
+                }
+                return { create: { autoPrefillData: mergedResult as never } };
+              })()}
+            />
+          </ExecuteToolDepthContext.Provider>
         ))}
+
+      {/* Blocked nested/self-referential execute-tool response: render raw stored result without recursing */}
+      {!isRemoteTool &&
+        isNestingBlocked &&
+        fieldValue?.result !== undefined && (
+          <Div className="rounded-md bg-muted/50 p-3 text-xs font-mono overflow-x-auto">
+            <Pre>{JSON.stringify(fieldValue.result, null, 2)}</Pre>
+          </Div>
+        )}
 
       {/* Remote tool response: render raw result data */}
       {isRemoteTool && Boolean(resultData) && (
@@ -404,20 +478,27 @@ function ExecuteToolPicker({
     if (!response || response.success !== true) {
       return [];
     }
-    return response.data.tools.map((tool) => {
-      const alias = tool.aliases?.[0];
-      const label = alias ?? tool.name;
-      return {
-        value: tool.name,
-        label: tWidget("widget.value", { value: label }),
-        description: tool.description
-          ? tWidget("widget.value", { value: tool.description })
-          : undefined,
-        category: tool.category
-          ? tWidget("widget.value", { value: tool.category })
-          : undefined,
-      };
-    });
+    return response.data.tools
+      .filter(
+        (tool) =>
+          !isSelfExecuteToolTarget(tool.name, {
+            aliases: tool.aliases,
+          }),
+      )
+      .map((tool) => {
+        const alias = tool.aliases?.[0];
+        const label = alias ?? tool.name;
+        return {
+          value: tool.name,
+          label: tWidget("widget.value", { value: label }),
+          description: tool.description
+            ? tWidget("widget.value", { value: tool.description })
+            : undefined,
+          category: tool.category
+            ? tWidget("widget.value", { value: tool.category })
+            : undefined,
+        };
+      });
   }, [helpState?.read?.response, tWidget]);
 
   return (

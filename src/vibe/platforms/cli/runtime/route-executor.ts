@@ -274,13 +274,32 @@ export class RouteDelegationHandler {
       // WHO the CLI acts as. Access control is NOT decided here — the permission
       // registry gates every endpoint from allowedRoles + platform markers,
       // identically regardless of which seam is wired in.
-      const cliUser: JwtPayloadType = await resolveCliUser({
+      const cliAuth = await resolveCliUser({
         endpoint: peekedEndpoint,
         platform: options.platform,
         cliTarget: options.cliTarget,
         locale: options.locale,
         logger,
       });
+      if (!cliAuth.success) {
+        const { CliErrorFormatter } =
+          await import("../../../unified-ui/renderers/cli/response/error-formatter");
+        const result: RouteExecutionResult = {
+          success: false,
+          error: cliAuth.message,
+          errorType: cliAuth.errorType,
+          endpointLoadMs,
+        };
+        return {
+          ...result,
+          formattedOutput: CliErrorFormatter.formatErrorResult(
+            result,
+            options.locale,
+            options.verbose ?? false,
+          ),
+        };
+      }
+      const cliUser = cliAuth.data;
 
       // Get endpoint definition for CLI-specific features (interactive forms, arg parsing)
       // For remote execution, skip access validation - the remote server handles its own auth

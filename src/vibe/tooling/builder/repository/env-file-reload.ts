@@ -27,6 +27,23 @@ export function snapshotEnvFile(): void {
   fileSnapshot ??= readEnvFile();
 }
 
+/** True when `.env` has added, modified, or removed keys since the snapshot. */
+export function hasEnvFileChanges(): boolean {
+  const previous = fileSnapshot ?? {};
+  const next = readEnvFile();
+  const prevKeys = Object.keys(previous);
+  const nextKeys = Object.keys(next);
+  if (prevKeys.length !== nextKeys.length) {
+    return true;
+  }
+  for (const key of nextKeys) {
+    if (previous[key] !== next[key]) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /** Apply keys added, changed or removed in .env since the last snapshot. */
 export function applyEnvFileChanges(): string[] {
   const previous = fileSnapshot ?? {};

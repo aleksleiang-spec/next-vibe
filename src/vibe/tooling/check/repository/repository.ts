@@ -24,7 +24,7 @@ import { createEndpointEmitter } from "../../../realtime/core/emitter";
 import { ConfigRepositoryImpl } from "../config/repository";
 import type { CheckConfig } from "../config/types";
 import vibeCheckEndpoints from "../definition";
-import { repoWideCheckRefusal } from "./agent-guard";
+import { codingAgentCheckNotice, repoWideCheckRefusal } from "./agent-guard";
 import { calculateFilteredSummary, filterIssues } from "./filter-utils";
 import { LintRepository } from "./lint/repository";
 import { OxlintRepository } from "./oxlint/repository";
@@ -221,6 +221,7 @@ export class VibeCheckRepository {
     // Without this the `--strict` request flag never reached the typechecker:
     // resolveEnforcedOptions read `data.strict`, which was always undefined.
     strict: boolean,
+    full: boolean,
     signal: AbortSignal,
     onProgress?: (checked: number, total: number) => void,
   ): Promise<CheckResult> {
@@ -237,6 +238,7 @@ export class VibeCheckRepository {
         summaryOnly: false,
         extensive,
         strict,
+        full,
       },
       logger,
       platform,
@@ -364,12 +366,19 @@ export class VibeCheckRepository {
         ? (defaults.mcpLimit ?? defaults.limit ?? 20)
         : (defaults.limit ?? 20000);
 
+      const codingAgentNotice = codingAgentCheckNotice(process.env, data.full);
+      if (codingAgentNotice) {
+        logger.info(codingAgentNotice);
+      }
+
       const effectiveData = {
         ...data,
         fix: defaults.fix ?? false,
-        skipEslint: defaults.skipEslint ?? false,
+        skipEslint:
+          codingAgentNotice !== undefined || (defaults.skipEslint ?? false),
         skipOxlint: defaults.skipOxlint ?? false,
-        skipTypecheck: defaults.skipTypecheck ?? false,
+        skipTypecheck:
+          codingAgentNotice !== undefined || (defaults.skipTypecheck ?? false),
         timeout: data.timeout ?? defaults.timeout ?? 3600,
         limit: data.limit ?? defaultLimit,
         page: data.page ?? 1,
@@ -386,7 +395,7 @@ export class VibeCheckRepository {
       const pathsToCheck = this.normalizePaths(effectiveData.paths);
 
       // Fail on a path that isn't there rather than handing it to the checkers.
-      // tsc's own complaint for a non-existent include is TS18003, which names
+      // TypeScript's complaint for a non-existent include is TS18003, which names
       // the temp config we generated instead of the path the user typed.
       const missingPaths = pathsToCheck
         .filter((p): p is string => Boolean(p))
@@ -563,6 +572,7 @@ export class VibeCheckRepository {
               platform,
               isExtensive,
               isStrict,
+              data.full === true,
               signal,
               (checked, total) => {
                 const phase = phases.find((entry) => entry.id === "typecheck");

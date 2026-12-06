@@ -466,7 +466,8 @@ export function getGuestLeadPool(): Pool | null {
 
 /**
  * Resolves once PGlite ownership for this process has been decided (owner or
- * client) and, if owner, once the WASM instance has finished loading.
+ * client) and, if owner, once the WASM instance has finished loading. The
+ * result contains the startup error if opening the database failed.
  * Callers that touch `pgliteClient` synchronously right after import (e.g.
  * running migrations at server startup) MUST await this first — ownership is
  * decided by an async port-bind race, so `pgliteClient` is not guaranteed to
@@ -478,12 +479,12 @@ export function getGuestLeadPool(): Pool | null {
  * an exported binding depends on the bundler correctly propagating ESM live
  * bindings to every importer, which is not something to lean on here.
  */
-let resolvePgliteReady: () => void = () => undefined;
-export const pgliteReady: Promise<void> = isPglite
-  ? new Promise<void>((resolve) => {
+let resolvePgliteReady: (error?: Error) => void = () => undefined;
+export const pgliteReady: Promise<Error | undefined> = isPglite
+  ? new Promise<Error | undefined>((resolve) => {
       resolvePgliteReady = resolve;
     })
-  : Promise.resolve();
+  : Promise.resolve(undefined);
 
 // ─── PGlite socket-server initialisation ─────────────────────────────────────
 
@@ -496,12 +497,14 @@ if (isPglite) {
   mkdirSync(socketDir, { recursive: true });
 
   void ensurePgliteOwner(port, resolvedUrl, "startup")
+    .then(() => resolvePgliteReady())
     .catch((error) => {
+      const startupError = parseError(error);
       process.stderr.write(
-        `[pglite] Database initialization failed on port ${String(port)}: ${parseError(error).message}\n`,
+        `[pglite] Database initialization failed on port ${String(port)}: ${startupError.message}\n`,
       );
-    })
-    .finally(resolvePgliteReady);
+      resolvePgliteReady(startupError);
+    });
 
   // Keep warm loopback clients when Nitro evaluates this module again.
   pool = processSharedPool(`pglite:${resolvedUrl}`, () =>

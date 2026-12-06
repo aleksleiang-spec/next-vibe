@@ -140,7 +140,6 @@ const config = (): CheckConfig => ({
   },
   typecheck: {
     enabled: true,
-    tsgo: true, // @typescript/native-preview - 10× faster than tsc
   },
   // ESLint: optional, for custom rules only (needs TypeScript <= 6).
   eslint: {
@@ -175,10 +174,13 @@ export default config;
 | `react`             | `true`  | React-specific oxlint rules                              |
 | `nextjs`            | `true`  | Next.js-specific rules                                   |
 | `i18n`              | `true`  | i18n string literal checks                               |
-| `tsgo`              | `true`  | Use `@typescript/native-preview` - 10× faster than `tsc` |
 | `jsxCapitalization` | `false` | Enforce uppercase JSX component names                    |
 | `pedantic`          | `false` | Stricter style rules                                     |
 | `restrictedSyntax`  | `true`  | Ban `throw`, `unknown`, bare `object` types              |
+
+### TypeScript concurrency
+
+Vibe Check uses `tsgo` for every project. TypeScript checks share a queue across checkouts for the current OS user. A full check takes the queue exclusively. Path checks use one slot, with two slots on hosts with at least 128 GiB of RAM. The checker reports how many TypeScript checks are running when it has to wait.
 
 ### Custom Oxlint Plugins
 

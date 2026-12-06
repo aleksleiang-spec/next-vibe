@@ -14,7 +14,20 @@ diff --git a/dist/runtime/internal/vite/dev-worker.mjs b/dist/runtime/internal/v
  
      this.reload();
    }
-@@ -116,14 +120,27 @@
+@@ -100,7 +104,11 @@
+   // every file collected meanwhile.
+   reload(file) {
+     const pending = (this.pendingReload ??= { files: new Set(), all: false });
+-    if (file) {
++    if (Array.isArray(file)) {
++      for (const entry of file) {
++        pending.files.add(entry);
++      }
++    } else if (file) {
+       pending.files.add(file);
+     } else {
+       pending.all = true;
+@@ -116,14 +124,27 @@
          return;
        }
        try {
@@ -46,7 +59,7 @@ diff --git a/dist/runtime/internal/vite/dev-worker.mjs b/dist/runtime/internal/v
          }
          this.entry = await this.runner.import(this.entryPath);
          this.entryError = undefined;
-@@ -137,28 +154,42 @@
+@@ -137,28 +158,42 @@
      return queuedReload;
    }
  
@@ -73,19 +86,17 @@ diff --git a/dist/runtime/internal/vite/dev-worker.mjs b/dist/runtime/internal/v
 +      affected.add(mod);
        for (const importer of mod.importers) {
 -        invalidate(evaluatedModules.getModuleById(importer));
--      }
--      evaluatedModules.invalidateModule(mod);
 +        collect(evaluatedModules.getModuleById(importer));
-+      }
+       }
+-      evaluatedModules.invalidateModule(mod);
      };
 -    for (const mod of evaluatedModules.getModulesByFile(file) || []) {
 -      invalidate(mod);
--    }
 +    for (const file of files) {
 +      for (const mod of evaluatedModules.getModulesByFile(file) || []) {
 +        collect(mod);
 +      }
-+    }
+     }
 +
 +    // TanStack builds its generated tree by mutating the imported Route instances.
 +    // Keep those instances together so a reload cannot re-parent routes still in
@@ -106,7 +117,47 @@ diff --git a/dist/runtime/internal/vite/dev-worker.mjs b/dist/runtime/internal/v
    }
  
    // Whether `file` is part of this environment's evaluated module graph.
-@@ -312,10 +343,10 @@
+@@ -201,6 +236,11 @@
+         );
+         break;
+       }
++      // Once a live entry exists, serve the snapshot that includes the reload
++      // this request waited on instead of starving behind subsequent edits.
++      if (this.entry && !this.entryError) {
++        break;
++      }
+     }
+     if (this.entryError) {
+       throw this.entryError;
+@@ -241,11 +281,24 @@
+   try {
+     const viteEnv = payload?.viteEnv;
+     // Vite sends platform paths, the evaluated modules are keyed by posix ones.
+-    const triggeredBy = payload?.triggeredBy?.replace(/\\/g, "/");
++    const rawFiles = Array.isArray(payload?.triggeredByFiles)
++      ? payload.triggeredByFiles
++      : payload?.triggeredBy
++        ? [payload.triggeredBy]
++        : [];
++    const triggeredByFiles = rawFiles.map((file) => file.replace(/\\/g, "/"));
+     const targets = Object.values(envs).filter(
+-      (env) => env && (!viteEnv || env.name === viteEnv || env.hasEvaluated(triggeredBy))
++      (env) =>
++        env &&
++        (!viteEnv ||
++          env.name === viteEnv ||
++          triggeredByFiles.some((file) => env.hasEvaluated(file)))
++    );
++    await Promise.all(
++      targets.map((env) =>
++        env.reload(triggeredByFiles.length ? triggeredByFiles : undefined)
++      )
+     );
+-    await Promise.all(targets.map((env) => env.reload(triggeredBy)));
+   } catch (error) {
+     console.error(error);
+   }
+@@ -312,14 +365,21 @@
        // requests (requests and messages are not ordered in workerd).
        if (message.event === "nitro:invalidate") {
          const { id, env: name, moduleId } = message.data;
@@ -120,3 +171,14 @@ diff --git a/dist/runtime/internal/vite/dev-worker.mjs b/dist/runtime/internal/v
          }
          sendMessage?.({ type: "custom", event: "nitro:invalidated", data: { id } });
          return;
+       }
++      if (message.event === "nitro:batch-reload") {
++        reload({
++          viteEnv: message.viteEnv,
++          triggeredByFiles: message.data?.files,
++        });
++        return;
++      }
+     }
+     if (message?.type === "full-reload") {
+       reload(message);

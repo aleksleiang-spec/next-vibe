@@ -1,4 +1,6 @@
 [test]
+# Discover tests only in application source.
+root = "./src"
 # Load and validate the test environment before importing tests, and install
 # the request guard before application code can capture fetch.
 preload = ["./src/vibe/agent/ai-stream/testing/setup-tests.ts"]

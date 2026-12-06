@@ -5,10 +5,10 @@ import { Glob } from "bun";
 import { describe, expect, it } from "bun:test";
 
 import {
+  getDevSsrLocaleTargets,
   transformClientLocaleSource,
   transformDevSsrLocaleSource,
   transformViteClientLocaleSource,
-  transformViteDevSsrLocaleSource,
 } from "./client-locale-loader.cjs";
 
 const SCOPE_GLOB = new Glob("src/**/en/index.ts");
@@ -58,6 +58,8 @@ describe("client-locale-loader", () => {
     expect(out).toContain(
       'typeof globalThis.__vibeI18nActiveLang === "string" ? globalThis.__vibeI18nActiveLang',
     );
+    // Webpack client loader never emits Vite-only import.meta.hot hooks
+    expect(out).not.toContain("import.meta.hot");
   });
 
   it("leaves files without the lazy pattern untouched", () => {
@@ -75,15 +77,26 @@ describe("client-locale-loader", () => {
     const out = transformViteClientLocaleSource(source, id);
 
     expect(out).not.toContain("require(");
-    for (const language of ["de", "pl", "fr", "it", "es", "sk"]) {
+    for (const language of [
+      "de",
+      "pl",
+      "fr",
+      "it",
+      "es",
+      "sk",
+      "hi",
+      "pt",
+      "id",
+    ]) {
       expect(out).toContain(
         `value: __vibeI18nLang === "${language}" ? (await import("./${language}")).translations : undefined, load: () => import("./${language}")`,
       );
     }
+    expect(out).toContain("import.meta.hot.dispose");
     expect(transformViteClientLocaleSource(source, `${id}?t=123`)).toBe(out);
   });
 
-  it("makes edited locale sources dependencies of the dev SSR transform", () => {
+  it("makes edited locale sources dependencies of the production SSR transform", () => {
     const out = transformDevSsrLocaleSource(
       'export const locales = { pl: () => require("./pl").translations };',
     );
@@ -93,29 +106,35 @@ describe("client-locale-loader", () => {
   });
 
   it.each([
-    ["src/_pages/story/_components/i18n/index.ts", "de"],
-    ["src/_pages/story/business/i18n/index.ts", "de"],
-    ["src/_pages/story/dpa/i18n/index.ts", "pl"],
-    ["src/_pages/story/framework/i18n/index.ts", "de"],
-    ["src/_pages/story/self-host/i18n/index.ts", "de"],
-    ["src/user/public/signup/i18n/index.ts", "de"],
-    ["src/vibe/agent/ai-stream/stream/i18n/index.ts", "de"],
-    ["src/vibe/agent/models/i18n/index.ts", "sk"],
-    ["src/vibe/help-tool/i18n/index.ts", "de"],
-    ["src/vibe/help-tool/i18n/index.ts", "sk"],
-  ])("keeps SSR up to date with locale edits in %s", (file, language) => {
-    const id = resolve(file);
-    const source = readFileSync(id, "utf8");
-    const out = transformViteDevSsrLocaleSource(source, id);
-    expect(out).toContain(`from "./${language}"`);
-    expect(out).not.toContain("require(");
-    expect(transformViteDevSsrLocaleSource(source, `${id}?t=123`)).toBe(out);
+    ["/repo/src/_pages/story/business/i18n/de/index.ts", "de", "/repo/src/_pages/story/business/i18n"],
+    ["/repo/src/_pages/layout-i18n/pl/index.ts", "pl", "/repo/src/_pages/layout-i18n"],
+    ["/repo/src/vibe/core/i18n/shared/fr/index.ts", "fr", "/repo/src/vibe/core/i18n/shared"],
+    ["/repo/src/vibe/ui/web/i18n/it/index.ts", "it", "/repo/src/vibe/ui/web/i18n"],
+    ["/repo/src/credits/i18n/es/index.ts", "es", "/repo/src/credits/i18n"],
+    ["/repo/src/vibe/help-tool/i18n/sk/index.ts", "sk", "/repo/src/vibe/help-tool/i18n"],
+    ["/repo/src/user/public/signup/i18n/hi/index.ts", "hi", "/repo/src/user/public/signup/i18n"],
+    ["/repo/src/contact/i18n/pt/index.ts?t=456", "pt", "/repo/src/contact/i18n"],
+    ["C:\\repo\\src\\contact\\i18n\\id\\index.ts", "id", "C:/repo/src/contact/i18n"],
+  ])(
+    "maps non-English locale file %s to its Vite-tracked SSR scope entries",
+    (filePath, language, expectedScopeDir) => {
+      expect(getDevSsrLocaleTargets(filePath)).toEqual({
+        scopeDir: expectedScopeDir,
+        language,
+        enEntry: `${expectedScopeDir}/en/index.ts`,
+        scopeEntry: `${expectedScopeDir}/index.ts`,
+      });
+    },
+  );
+
+  it("ignores English and non-locale files when resolving dev SSR locale targets", () => {
     expect(
-      transformViteDevSsrLocaleSource(
-        source,
-        "/repo/src/unrelated/i18n/index.ts",
-      ),
-    ).toBe(source);
+      getDevSsrLocaleTargets("/repo/src/contact/i18n/en/index.ts"),
+    ).toBeNull();
+    expect(
+      getDevSsrLocaleTargets("/repo/src/contact/i18n/index.ts"),
+    ).toBeNull();
+    expect(getDevSsrLocaleTargets("/repo/src/contact/route.ts")).toBeNull();
   });
 
   it("covers every scope in the repo (no non-English left in client bundles)", () => {

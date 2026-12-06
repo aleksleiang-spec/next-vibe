@@ -128,8 +128,22 @@ const DROP_CHECK_INTERVAL_MS = 5_000;
 const HANDSHAKE_TIMEOUT_MS = 15_000;
 /** A drained node has a serving peer. Retry one slow foreground upgrade early. */
 const FIRST_RESTART_HANDSHAKE_MS = 5_000;
+/**
+ * First foreground retry after an established-socket drop (`1006` / `4002` /
+ * `4004`). Reusing a wedged TCP/H2 flow used to burn 15 s of the 20 s outage
+ * window, starving the second retry to ~2.8 s (prod `8YJqDpD3i5wDO2Mv`,
+ * `PhBgxALrYEsYw4zo`). Abort a stalled first retry at 5 s so Retry 2 starts
+ * around ~7 s and gets the full 15 s budget inside the 20 s outage deadline.
+ */
+const FIRST_DROP_RETRY_HANDSHAKE_MS = 5_000;
 /** Retry early when a connection loss interrupted the background socket. */
 const FIRST_WAKE_HANDSHAKE_MS = 4_000;
+/**
+ * Re-send unacknowledged post-reconnect subscriptions once partway through the
+ * recovery window before reporting `[WS Client] Reconnected socket did not
+ * restore subscriptions` (prod `SNMSvAKXqgQUnhQT`).
+ */
+const SUBSCRIPTION_RECOVERY_RETRY_MS = 5_000;
 /** Brief settle beat on visibility restore after background park so mobile/OS
  * network stacks finish resuming before opening /ws (mirrors BFCache 150ms). */
 const VISIBILITY_RESUME_SETTLE_MS = 200;
@@ -762,6 +776,8 @@ interface SubscriptionRecovery {
   evidence: Record<string, LoggerMetadata>;
   pending: Set<string>;
   incomplete: boolean;
+  retrySent: boolean;
+  retryTimer: ReturnType<typeof setTimeout> | null;
   timer: ReturnType<typeof setTimeout>;
 }
 
@@ -769,6 +785,9 @@ let subscriptionRecovery: SubscriptionRecovery | null = null;
 
 function clearSubscriptionRecovery(): void {
   if (subscriptionRecovery) {
+    if (subscriptionRecovery.retryTimer !== null) {
+      clearTimeout(subscriptionRecovery.retryTimer);
+    }
     clearTimeout(subscriptionRecovery.timer);
     subscriptionRecovery = null;
   }
@@ -787,8 +806,35 @@ function verifyReconnectedSubscriptions(
   if (pending.size === 0) {
     return;
   }
+  const retryTimer = setTimeout(() => {
+    const recovery = subscriptionRecovery;
+    if (recovery?.pending !== pending) {
+      return;
+    }
+    recovery.retryTimer = null;
+    if (
+      sharedWs?.readyState !== WS_OPEN ||
+      pageUnloading ||
+      !isTabVisible() ||
+      !isOnline()
+    ) {
+      return;
+    }
+    let resent = 0;
+    for (const channel of pending) {
+      const state = channels.get(channel);
+      if (state && !state.acked && !state.identityStale) {
+        sendSubscribe(channel, state);
+        resent++;
+      }
+    }
+    if (resent > 0) {
+      recovery.retrySent = true;
+    }
+  }, SUBSCRIPTION_RECOVERY_RETRY_MS);
   const timer = setTimeout(() => {
-    if (subscriptionRecovery?.pending !== pending) {
+    const recovery = subscriptionRecovery;
+    if (recovery?.pending !== pending) {
       return;
     }
     logger.error(
@@ -796,6 +842,7 @@ function verifyReconnectedSubscriptions(
       {
         ...evidence,
         unacknowledgedChannels: pending.size,
+        subscriptionRetrySent: recovery.retrySent,
         visibleAtDeadline: isTabVisible(),
         onlineAtDeadline: isOnline(),
       },
@@ -807,6 +854,8 @@ function verifyReconnectedSubscriptions(
     evidence,
     pending,
     incomplete: false,
+    retrySent: false,
+    retryTimer,
     timer,
   };
 }
@@ -827,6 +876,7 @@ function settleReconnectedSubscription(
     recovery.logger.info(OperationalOutcome.WS_REPLAY_RESTORED, {
       ...recovery.evidence,
       recoveryStage: "subscriptions-replayed",
+      ...(recovery.retrySent && { subscriptionRetrySent: true }),
     });
   }
   clearSubscriptionRecovery();
@@ -1688,6 +1738,8 @@ function refreshHandshakeDeadline(expireOverdueBackground = false): void {
     (pendingDrop !== null && !handshake.visibleAtStart) ||
     (reconnectHeldForVisibility &&
       lastFailedHandshakeContext?.visibleAtStart !== true);
+  const firstDropRetry =
+    pendingDrop !== null && failedHandshakesDuringDrop === 0;
   const timeout =
     (pendingDrop?.plannedRestart ||
       pendingDrop?.code === WS_SERVICE_RESTART_CODE) &&
@@ -1695,7 +1747,9 @@ function refreshHandshakeDeadline(expireOverdueBackground = false): void {
       ? FIRST_RESTART_HANDSHAKE_MS
       : firstWakeRetry
         ? FIRST_WAKE_HANDSHAKE_MS
-        : HANDSHAKE_TIMEOUT_MS;
+        : firstDropRetry
+          ? FIRST_DROP_RETRY_HANDSHAKE_MS
+          : HANDSHAKE_TIMEOUT_MS;
   // An active stream still needs replay while hidden. Bound its upgrade by
   // the existing wake budget and the time left in the stream's activity window.
   const deadline =

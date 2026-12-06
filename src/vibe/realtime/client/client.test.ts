@@ -781,6 +781,87 @@ it("reports quick reconnects and holds hidden drops until the tab is back", asyn
         sawOfflineDuringDrop: true,
       },
     });
+
+    // Recover from that outage so we can exercise foreground-drop first retry
+    // and mid-window post-reconnect subscription retry.
+    const healthySocket = TestSocket.sockets.at(-1);
+    healthySocket?.open();
+    healthySocket?.dispatchEvent(
+      Object.assign(new Event("message"), {
+        data: JSON.stringify({
+          type: "subscribed",
+          channel: "test",
+          cursor: 43,
+          complete: true,
+        }),
+      }),
+    );
+
+    // Foreground silent-drop (prod 8YJqDpD3i5wDO2Mv / PhBgxALrYEsYw4zo):
+    // when Retry 1 hangs on a wedged flow, abort it at 5s (not 15s) so Retry 2
+    // starts around ~7s and gets the full 15s handshake budget inside the 20s
+    // outage window, allowing a slow 6.6s Retry 2 to recover cleanly.
+    const errorsBeforeForegroundDrop = errors.length;
+    healthySocket?.drop(1006, "");
+    jest.advanceTimersByTime(500);
+    const wedgedFirstRetry = TestSocket.sockets.at(-1);
+    expect(wedgedFirstRetry).not.toBe(healthySocket);
+    // Jitter starts Retry 1 in [100, 499] ms, so at +4.5s it has run <=4.9s.
+    jest.advanceTimersByTime(4_500);
+    expect(wedgedFirstRetry?.closeRequest).toBeNull();
+    jest.advanceTimersByTime(500);
+    expect(wedgedFirstRetry?.closeRequest).toEqual({
+      code: 4003,
+      reason: "reconnect-handshake-timeout",
+    });
+    wedgedFirstRetry?.drop(1006, "");
+    jest.advanceTimersByTime(2_000);
+    const slowSecondRetry = TestSocket.sockets.at(-1);
+    expect(slowSecondRetry).not.toBe(wedgedFirstRetry);
+    // Retry 2 gets the full 15s handshake budget: 6.6s must NOT time out.
+    jest.advanceTimersByTime(6_600);
+    expect(slowSecondRetry?.closeRequest).toBeNull();
+    slowSecondRetry?.open();
+    expect(errors.length).toBe(errorsBeforeForegroundDrop);
+    expect(info.at(-1)).toMatchObject({
+      message: "[WS Client] Transport reopened after an outage",
+      context: {
+        failedHandshakesDuringDrop: 1,
+        recoveryStage: "transport-open",
+      },
+    });
+
+    // Post-reconnect subscription retry (prod SNMSvAKXqgQUnhQT): if the first
+    // subscribe burst goes unacknowledged for 5s on a visible online socket,
+    // resend subscribe once before the 20s subscription-recovery deadline.
+    const subscribeCountBeforeRetry =
+      slowSecondRetry?.sent.filter((frame) => frame.includes('"subscribe"'))
+        .length ?? 0;
+    expect(subscribeCountBeforeRetry).toBeGreaterThanOrEqual(1);
+    jest.advanceTimersByTime(5_000);
+    const subscribeCountAfterRetry =
+      slowSecondRetry?.sent.filter((frame) => frame.includes('"subscribe"'))
+        .length ?? 0;
+    expect(subscribeCountAfterRetry).toBe(subscribeCountBeforeRetry + 1);
+    slowSecondRetry?.dispatchEvent(
+      Object.assign(new Event("message"), {
+        data: JSON.stringify({
+          type: "subscribed",
+          channel: "test",
+          cursor: 44,
+          complete: true,
+        }),
+      }),
+    );
+    jest.advanceTimersByTime(20_000);
+    expect(errors.length).toBe(errorsBeforeForegroundDrop);
+    expect(info.at(-1)).toMatchObject({
+      message: "[WS Client] Subscriptions recovered after reconnect",
+      context: {
+        recoveryStage: "subscriptions-replayed",
+        subscriptionRetrySent: true,
+      },
+    });
   } finally {
     for (const unsubscribe of replayUnsubscribers) {
       unsubscribe();

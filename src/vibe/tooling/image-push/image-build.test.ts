@@ -19,6 +19,8 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
+import { buildSnapshotBashArgs } from "./transfer";
+
 const SCRIPT_PATH = resolve(import.meta.dir, "../../../../scripts/image-build.sh");
 const LIMIT_GB = 46;
 const LIMIT_BYTES = Math.floor((LIMIT_GB * 1_000_000_000) / 1_048_576) * 1_048_576;
@@ -40,17 +42,21 @@ interface MockBuildEnv {
   cgroupMode: "v2" | "v1" | "unreadable";
   hostConfigMemory: string;
   hostConfigSwap: string;
+  builderMissing?: boolean;
   inspectFails?: boolean;
   cgroupMemory?: string;
   cgroupSwapOrMemsw?: string;
   updateIgnoresKernel?: boolean;
   lockBusy?: boolean;
+  /** Rewrite a copied script file mid-build to test snapshot isolation. */
+  rewriteScriptMidBuild?: boolean;
 }
 
 interface MockRunResult {
   status: number | null;
   stdout: string;
   stderr: string;
+  creates: string[];
   updates: string[];
   buildRan: boolean;
   finalHostConfig: string;
@@ -98,6 +104,13 @@ function runMockedImageBuild(cfg: MockBuildEnv): MockRunResult {
     );
   }
 
+  const scriptCopyPath = join(root, "image-build-copy.sh");
+  const targetScript = cfg.rewriteScriptMidBuild ? scriptCopyPath : SCRIPT_PATH;
+  if (cfg.rewriteScriptMidBuild) {
+    writeFileSync(scriptCopyPath, readFileSync(SCRIPT_PATH, "utf-8"));
+    chmodSync(scriptCopyPath, 0o755);
+  }
+
   // Faithful docker mock: `docker update` only rewrites a kernel cgroup file
   // when the requested value differs from the current HostConfig field,
   // reproducing the real Docker/runc skip behavior that caused the 12-03 bug.
@@ -107,18 +120,32 @@ STATE=${JSON.stringify(stateDir)}
 CGROUP=${JSON.stringify(cgroupDir)}
 PROC=${JSON.stringify(procDir)}
 MODE=${JSON.stringify(cfg.cgroupMode)}
+BUILDER_MISSING=${cfg.builderMissing ? "1" : "0"}
 INSPECT_FAILS=${cfg.inspectFails ? "1" : "0"}
 UPDATE_IGNORES_KERNEL=${cfg.updateIgnoresKernel ? "1" : "0"}
 LOCK_BUSY=${cfg.lockBusy ? "1" : "0"}
+REWRITE_TARGET=${JSON.stringify(cfg.rewriteScriptMidBuild ? scriptCopyPath : "")}
 
 case "$1" in
   buildx)
     case "$2" in
       inspect)
+        if [[ "$BUILDER_MISSING" == "1" && ! -f "$STATE/created" ]]; then
+          exit 1
+        fi
+        exit 0
+        ;;
+      create)
+        echo "$*" >> "$STATE/creates"
+        touch "$STATE/created"
         exit 0
         ;;
       build)
         echo "$*" >> "$STATE/builds"
+        if [[ -n "$REWRITE_TARGET" ]]; then
+          sleep 0.2
+          printf '#!/usr/bin/env bash\\n# shifted offsets mid-build\\n((( syntax garbage\\n' > "$REWRITE_TARGET"
+        fi
         exit 0
         ;;
       *)
@@ -209,7 +236,20 @@ esac
   writeFileSync(dockerBin, mockDocker);
   chmodSync(dockerBin, 0o755);
 
-  const proc = spawnSync("bash", [SCRIPT_PATH, "test-builder", String(LIMIT_GB), "--load", "."], {
+  const snap = cfg.rewriteScriptMidBuild
+    ? buildSnapshotBashArgs(targetScript, [
+        "test-builder",
+        String(LIMIT_GB),
+        "--load",
+        ".",
+      ])
+    : undefined;
+  const spawnArgs =
+    snap && snap.ok
+      ? snap.args
+      : [targetScript, "test-builder", String(LIMIT_GB), "--load", "."];
+
+  const proc = spawnSync("bash", spawnArgs, {
     encoding: "utf-8",
     timeout: 15_000,
     env: {
@@ -218,12 +258,16 @@ esac
     },
   });
 
+  const createsPath = join(stateDir, "creates");
   const updatesPath = join(stateDir, "updates");
   const buildsPath = join(stateDir, "builds");
   return {
     status: proc.status,
     stdout: proc.stdout ?? "",
     stderr: proc.stderr ?? "",
+    creates: existsSync(createsPath)
+      ? readFileSync(createsPath, "utf-8").trim().split("\n").filter(Boolean)
+      : [],
     updates: existsSync(updatesPath)
       ? readFileSync(updatesPath, "utf-8").trim().split("\n").filter(Boolean)
       : [],
@@ -377,5 +421,39 @@ describe("scripts/image-build.sh cgroup limit enforcement", () => {
     expect(res.buildRan).toBe(false);
     expect(res.updates).toEqual([]);
     expect(res.stderr).toContain("Image build lock unavailable");
+  });
+
+  it("creates a missing builder with BuildKit GC keepstorage flags so dependency layers stay cached", () => {
+    const res = runMockedImageBuild({
+      cgroupMode: "v2",
+      hostConfigMemory: String(LIMIT_BYTES),
+      hostConfigSwap: String(LIMIT_BYTES),
+      builderMissing: true,
+      cgroupMemory: String(LIMIT_BYTES),
+      cgroupSwapOrMemsw: "0",
+    });
+
+    expect(res.status).toBe(0);
+    expect(res.buildRan).toBe(true);
+    expect(res.creates).toHaveLength(1);
+    expect(res.creates[0]).toContain("--allow-insecure-entitlement=network.host");
+    expect(res.creates[0]).toContain(
+      "--oci-worker-gc-keepstorage=20000,15000,30000",
+    );
+  });
+
+  it("completes cleanly via buildSnapshotBashArgs even when the script file on disk is rewritten mid-build", () => {
+    const res = runMockedImageBuild({
+      cgroupMode: "v2",
+      hostConfigMemory: String(LIMIT_BYTES),
+      hostConfigSwap: String(LIMIT_BYTES),
+      cgroupMemory: String(LIMIT_BYTES),
+      cgroupSwapOrMemsw: "0",
+      rewriteScriptMidBuild: true,
+    });
+
+    expect(res.status).toBe(0);
+    expect(res.buildRan).toBe(true);
+    expect(res.stderr).toContain("Image build peak RSS:");
   });
 });

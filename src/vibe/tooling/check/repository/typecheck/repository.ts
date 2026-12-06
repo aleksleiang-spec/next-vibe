@@ -1,9 +1,6 @@
 /**
  * Run TypeScript type checking Repository
  * Handles run typescript type checking operations
- *
- * This repository supports both tsc and tsgo type checkers.
- * The choice is controlled by the `useTsgo` config option.
  */
 
 import { spawn } from "node:child_process";
@@ -20,7 +17,6 @@ import { fileURLToPath } from "node:url";
 
 import { z } from "zod";
 
-import { coreEnv, getPackageRunner } from "../../../../core/env";
 import type { ResponseType as ApiResponseType } from "../../../../core/route/response.schema";
 import {
   ErrorResponseTypes,
@@ -34,6 +30,7 @@ import { findCheckConfigRoot } from "../../config/find-root";
 import { ConfigRepositoryImpl } from "../../config/repository";
 import type { CheckConfig } from "../../config/types";
 import { checkEnv } from "../../env";
+import { isRepoWidePath } from "../agent-guard";
 import {
   calculateFilteredSummary,
   filterIssues,
@@ -42,6 +39,7 @@ import {
 } from "../filter-utils";
 import { parseJsonWithComments } from "../parse-json";
 import { TsgoDaemon } from "./lsp-daemon";
+import { acquireTypecheckSlot } from "./semaphore";
 import {
   createTypecheckConfig,
   getDisplayPath,
@@ -51,6 +49,11 @@ import {
   type TypecheckConfig,
 } from "./utils";
 // ── Inline types (definition removed) ───────────────────────
+
+interface TypecheckCommand {
+  compiler: string;
+  project: string;
+}
 
 export interface TypecheckIssue {
   file: string;
@@ -73,6 +76,7 @@ export interface TypecheckRequestOutput {
   filter?: string | string[];
   /** `--strict`: force the repo's strict compilerOptions on any path. */
   strict?: boolean;
+  full?: boolean;
 }
 
 export interface TypecheckResponseOutput {
@@ -165,47 +169,6 @@ function findTsgo(startDir: string): string {
 
   const binaryName = process.platform === "win32" ? "tsgo.exe" : "tsgo";
   return join(startDir, "node_modules/.bin", binaryName);
-}
-
-/**
- * Find the real tsc binary by walking up from startDir, same as findTsgoFrom.
- */
-function findTscFrom(startDir: string): string | undefined {
-  const binaryNames =
-    process.platform === "win32" ? ["tsc.cmd", "tsc"] : ["tsc"];
-  let dir = startDir;
-  while (true) {
-    for (const binaryName of binaryNames) {
-      const candidate = join(dir, "node_modules/.bin", binaryName);
-      if (existsSync(candidate)) {
-        return candidate;
-      }
-    }
-    const parent = dirname(dir);
-    if (parent === dir) {
-      return undefined;
-    }
-    dir = parent;
-  }
-}
-
-/**
- * Locate the real tsc binary directly, the same way findTsgo locates tsgo —
- * NOT through `bunx`/`npx`. `bunx tsc` was measured to be non-deterministic
- * under this checker's concurrent (4-at-once) command execution: the exact
- * same generated config produced anywhere from 2 to 352 diagnostics across
- * back-to-back runs, while `node_modules/.bin/tsc.cmd` invoked directly on
- * the same config was stable at 2 every time. `bunx` re-resolves/re-verifies
- * the package on each invocation, and that resolution isn't safe to run
- * concurrently against a large node_modules tree — calling the installed
- * binary directly sidesteps it entirely, same as tsgo already does.
- */
-function findTsc(startDir: string): string | undefined {
-  const projectBinary = findTscFrom(startDir);
-  if (projectBinary) {
-    return projectBinary;
-  }
-  return findTscFrom(dirname(fileURLToPath(import.meta.url)));
 }
 
 function findProjectRoot(): string {
@@ -463,7 +426,7 @@ export class TypecheckRepository {
   });
 
   /**
-   * Run a shell command, streaming stdout/stderr into memory with NO fixed
+   * Run the native compiler, streaming stdout/stderr into memory with no fixed
    * buffer cap.
    *
    * `exec`/`execFile` allocate a single `maxBuffer` and throw
@@ -475,12 +438,11 @@ export class TypecheckRepository {
    * spawn accumulates the full output and reports the real exit code.
    */
   private static runStreaming(
-    command: string,
+    command: TypecheckCommand,
     options: {
       cwd: string;
       timeoutMs: number;
       signal?: AbortSignal;
-      env?: Record<string, string | undefined>;
     },
   ): Promise<{
     stdout: string;
@@ -490,12 +452,14 @@ export class TypecheckRepository {
     timedOut: boolean;
   }> {
     return new Promise((_resolve, reject) => {
-      const child = spawn(command, {
-        cwd: options.cwd,
-        shell: true,
-        signal: options.signal,
-        ...(options.env ? { env: { ...process.env, ...options.env } } : {}),
-      });
+      const child = spawn(
+        command.compiler,
+        ["--noEmit", "--skipLibCheck", "--project", command.project],
+        {
+          cwd: options.cwd,
+          signal: options.signal,
+        },
+      );
 
       const stdoutChunks: Buffer[] = [];
       const stderrChunks: Buffer[] = [];
@@ -535,40 +499,6 @@ export class TypecheckRepository {
   // --------------------------------------------------------
 
   /**
-   * Get the base command for type checking.
-   * @param useTsgo - Whether to use tsgo instead of tsc
-   * @param searchDir - Directory to start the binary search from. Must be the
-   * checked project's own directory (not the checker process's cwd) so a
-   * project with its own locally-installed typescript version resolves that
-   * version's tsc/tsgo instead of always finding the repo root's.
-   * @returns The base command string
-   */
-  private static getBaseCommand(useTsgo: boolean, searchDir: string): string {
-    if (useTsgo) {
-      return JSON.stringify(findTsgo(searchDir));
-    }
-    // This string is handed to `spawn(..., { shell: true })`, so the runner is
-    // spelled out rather than passed as an argv array.
-    //
-    // The increased memory tsc needs for large projects is set via `env` on
-    // the spawn call (see executeCommand), NOT an inline `NODE_OPTIONS=...`
-    // prefix here: that's POSIX shell syntax, and `shell: true` on Windows
-    // runs through cmd.exe, which doesn't understand it and fails the spawn
-    // outright — every tsc invocation died before reaching TypeScript at all.
-    //
-    // Call the installed tsc binary directly rather than through
-    // `bunx`/`npx` — measured non-deterministic under this checker's
-    // concurrent command execution (see findTsc), the same class of problem
-    // tsgo already avoids by never going through a package-runner wrapper.
-    const directTsc = findTsc(searchDir);
-    if (directTsc) {
-      return JSON.stringify(directTsc);
-    }
-    const runner = getPackageRunner(coreEnv.PACKAGE_MANAGER);
-    return [runner.command, ...runner.args, "tsc"].join(" ");
-  }
-
-  /**
    * Build the full typecheck command with all flags.
    *
    * NO `--incremental`. tsgo does not re-emit cached diagnostics for files the
@@ -578,28 +508,10 @@ export class TypecheckRepository {
    * slower one; tsgo is fast enough without the cache.
    */
   private static buildTypecheckCommand(
-    baseCommand: string,
-    projectConfig: string,
-  ): string {
-    return `${baseCommand} --noEmit --skipLibCheck --project ${projectConfig}`;
-  }
-
-  /**
-   * Recover the `--project <path>` argument from a command built by
-   * `buildTypecheckCommand` — always its last token, since projectConfig is
-   * never quoted (temp config paths are our own, never contain spaces).
-   * Used to look up which real tsconfig THIS command's own output belongs
-   * to, so a workspace run's 20+ concurrent commands can each attribute
-   * their pathless diagnostics correctly instead of collapsing into one
-   * shared bucket.
-   */
-  private static extractProjectPath(command: string): string | undefined {
-    const marker = " --project ";
-    const idx = command.lastIndexOf(marker);
-    if (idx === -1) {
-      return undefined;
-    }
-    return command.slice(idx + marker.length).trim();
+    owningTsconfig: string,
+    project: string,
+  ): TypecheckCommand {
+    return { compiler: findTsgo(dirname(owningTsconfig)), project };
   }
 
   // --------------------------------------------------------
@@ -607,18 +519,18 @@ export class TypecheckRepository {
   // --------------------------------------------------------
 
   /**
-   * Get the error pattern regex for tsc output.
+   * Match the classic diagnostic format.
    * Format: file.ts(line,column): error TS1234: message
    */
-  private static getTscErrorPattern(): RegExp {
+  private static getClassicErrorPattern(): RegExp {
     return /^(.+?)\((\d+),(\d+)\):\s+(error|warning)\s+(TS\d+):\s*(.+)$/;
   }
 
   /**
-   * Get the error pattern regex for tsgo output.
+   * Match the diagnostic format with colon-delimited positions.
    * Format: file.ts:line:column - error TS1234: message
    */
-  private static getTsgoErrorPattern(): RegExp {
+  private static getColonErrorPattern(): RegExp {
     return /^(.+?):(\d+):(\d+)\s+-\s+(error|warning)\s+(TS\d+):\s*(.+)$/;
   }
 
@@ -638,24 +550,12 @@ export class TypecheckRepository {
 
   /**
    * Parse a single output line for TypeScript errors/warnings.
-   * Tries both tsc and tsgo patterns.
+   * Accept both TypeScript diagnostic formats.
    */
-  private static parseOutputLine(
-    line: string,
-    useTsgo: boolean,
-  ): ParsedIssue | null {
-    // Try patterns in order based on which tool is being used
-    const primaryPattern = useTsgo
-      ? TypecheckRepository.getTsgoErrorPattern()
-      : TypecheckRepository.getTscErrorPattern();
-    const fallbackPattern = useTsgo
-      ? TypecheckRepository.getTscErrorPattern()
-      : TypecheckRepository.getTsgoErrorPattern();
-
-    let match = line.match(primaryPattern);
-    if (!match) {
-      match = line.match(fallbackPattern);
-    }
+  private static parseOutputLine(line: string): ParsedIssue | null {
+    const match =
+      TypecheckRepository.getColonErrorPattern().exec(line) ??
+      TypecheckRepository.getClassicErrorPattern().exec(line);
 
     if (!match) {
       return null;
@@ -679,7 +579,6 @@ export class TypecheckRepository {
    */
   private static parseTypecheckOutput(
     output: string,
-    useTsgo: boolean,
     targetPath: string | string[] | undefined,
     disableFilter: boolean,
     tempConfigOwners: Map<string, string> = new Map(),
@@ -689,7 +588,7 @@ export class TypecheckRepository {
      * pathless global diagnostics (TS2688 "cannot find type definition",
      * etc.) instead of the generic "tsconfig.json" literal.
      *
-     * Matters because a workspace run executes 20+ commands concurrently and
+     * Matters because a workspace run executes multiple commands and
      * concatenates all their output into one blob before ever calling this;
      * every one of THOSE commands' pathless diagnostics then collapses into
      * the exact same hardcoded "tsconfig.json" bucket, indistinguishable from
@@ -713,7 +612,7 @@ export class TypecheckRepository {
     const lines = cleanOutput.split(/\r?\n/);
 
     for (const line of lines) {
-      const issue = TypecheckRepository.parseOutputLine(line, useTsgo);
+      const issue = TypecheckRepository.parseOutputLine(line);
 
       if (issue) {
         // Apply filtering based on target path and disableFilter setting
@@ -1249,8 +1148,7 @@ export class TypecheckRepository {
    * its own declared values if present, otherwise whatever the nearest
    * `extends` ancestor that declares them has. Reading only the file's own
    * keys is not enough: most nested tsconfigs declare
-   * neither and inherit both from a shared base config, so a shallow read
-   * always saw "nothing declared" and never triggered the tsc fallback.
+   * neither and inherit both from a shared base config.
    */
   private static resolveEffectiveModuleSettings(
     tsconfigPath: string,
@@ -1258,8 +1156,6 @@ export class TypecheckRepository {
   ): {
     module?: string;
     moduleResolution?: string;
-    target?: string;
-    baseUrl?: string;
   } {
     if (depth > 10) {
       return {};
@@ -1271,8 +1167,6 @@ export class TypecheckRepository {
     const own: {
       module?: string;
       moduleResolution?: string;
-      target?: string;
-      baseUrl?: string;
     } = {};
     if (typeof tsconfig.compilerOptions?.module === "string") {
       own.module = tsconfig.compilerOptions.module;
@@ -1280,18 +1174,7 @@ export class TypecheckRepository {
     if (typeof tsconfig.compilerOptions?.moduleResolution === "string") {
       own.moduleResolution = tsconfig.compilerOptions.moduleResolution;
     }
-    if (typeof tsconfig.compilerOptions?.target === "string") {
-      own.target = tsconfig.compilerOptions.target;
-    }
-    if (typeof tsconfig.compilerOptions?.baseUrl === "string") {
-      own.baseUrl = tsconfig.compilerOptions.baseUrl;
-    }
-    if (
-      own.module !== undefined &&
-      own.moduleResolution !== undefined &&
-      own.target !== undefined &&
-      own.baseUrl !== undefined
-    ) {
+    if (own.module !== undefined && own.moduleResolution !== undefined) {
       return own;
     }
     const extendsList = tsconfig.extends
@@ -1313,115 +1196,21 @@ export class TypecheckRepository {
       );
       own.module ??= inherited.module;
       own.moduleResolution ??= inherited.moduleResolution;
-      own.target ??= inherited.target;
-      own.baseUrl ??= inherited.baseUrl;
     }
     return own;
   }
 
-  /**
-   * Whether tsgo can compile a config as declared, given its EFFECTIVE
-   * (inherited-through-`extends`) `module`/`moduleResolution`. tsgo hard-
-   * rejects the legacy "node"/"node10" moduleResolution some projects still
-   * carry (tsc accepts it fine — it was never a problem before tsgo
-   * existed).
-   *
-   * - "compatible": nothing legacy declared, tsgo runs as-is.
-   * - "needs-bundler": legacy moduleResolution, but `module` is already
-   *   esnext/preserve-family — safe to bump moduleResolution to "bundler"
-   *   for the ephemeral compile-only config, no observable behavior change.
-   * - "needs-tsc": legacy moduleResolution with a commonjs-family (or
-   *   undeclared) `module`. Node16/NodeNext looks like the fallback here,
-   *   but measured against this repo's own commonjs projects it introduces
-   *   unrelated false positives (paths-mapped bare specifiers stop
-   *   resolving, every relative import needs an explicit `.js` extension) —
-   *   tsgo simply cannot compile these projects as they're written. Falling
-   *   back to tsc, which never removed classic "node" resolution, is the
-   *   only option that doesn't trade a hard failure for wrong results.
-   *
-   *   Also "needs-tsc" whenever `target` is "es5": tsgo/TS7 removed ES5 as a
-   *   compile target outright (there's no override that brings it back, unlike
-   *   the moduleResolution "bundler" swap above), so any project still
-   *   targeting es5 can only be checked by a real tsc.
-   *
-   *   Also "needs-tsc" whenever `baseUrl` is declared at all: tsgo/TS7 removed
-   *   `baseUrl` as a compilerOption outright too, and unlike moduleResolution
-   *   there is no rewrite that keeps the ephemeral config semantically
-   *   equivalent — `paths` entries that relied on `baseUrl` resolve
-   *   differently once it's gone, and rewriting every entry to inline the
-   *   base is not something that can be done as a blind per-project text
-   *   transform without risking silently wrong resolution. Measured directly:
-   *   `tsgo -p` on a config with BOTH `baseUrl` and `paths` set (the case
-   *   TS7's own migration guidance describes as supported) still hard-fails
-   *   with `TS5102 Option 'baseUrl' has been removed` — this is not
-   *   conditional on `paths`, so presence alone is disqualifying. Projects that
-   *   inherit legacy `moduleResolution`+commonjs `module` from a shared base
-   *   config are already routed to "needs-tsc" above before baseUrl is ever
-   *   considered.
-   */
-  private static classifyTsgoCompatibility(settings: {
+  /** Migrate classic resolution in check-only configs where bundler resolution is compatible. */
+  private static needsBundlerResolution(settings: {
     module?: string;
     moduleResolution?: string;
-    target?: string;
-    baseUrl?: string;
-  }): "compatible" | "needs-bundler" | "needs-tsc" {
-    const {
-      moduleResolution,
-      module: moduleKind,
-      target: compileTarget,
-      baseUrl,
-    } = settings;
-    if (
-      typeof compileTarget === "string" &&
-      compileTarget.toLowerCase() === "es5"
-    ) {
-      return "needs-tsc";
-    }
-    if (typeof baseUrl === "string") {
-      return "needs-tsc";
-    }
-    const isLegacy =
-      typeof moduleResolution === "string" &&
-      ["node", "node10"].includes(moduleResolution.toLowerCase());
-    if (!isLegacy) {
-      return "compatible";
-    }
-    const moduleSupportsBundler =
-      typeof moduleKind === "string" &&
-      [
-        "esnext",
-        "es2015",
-        "es2020",
-        "es2022",
-        "preserve",
-        "node16",
-        "nodenext",
-      ].includes(moduleKind.toLowerCase());
-    return moduleSupportsBundler ? "needs-bundler" : "needs-tsc";
-  }
-
-  /**
-   * The command to actually run for a given owning tsconfig — tsgo unless
-   * that config's own moduleResolution needs the "needs-tsc" fallback (see
-   * `classifyTsgoCompatibility`), in which case tsc runs instead. The real
-   * tsconfig.json is only ever READ here, never written — the fallback is a
-   * choice of which binary to invoke, not a config edit.
-   */
-  private static selectEngineCommand(
-    owningTsconfigPath: string,
-    useTsgo: boolean,
-  ): string {
-    const searchDir = dirname(owningTsconfigPath);
-    if (!useTsgo) {
-      return TypecheckRepository.getBaseCommand(false, searchDir);
-    }
-    const settings =
-      TypecheckRepository.resolveEffectiveModuleSettings(owningTsconfigPath);
-    const compatibility =
-      TypecheckRepository.classifyTsgoCompatibility(settings);
-    return TypecheckRepository.getBaseCommand(
-      compatibility !== "needs-tsc",
-      searchDir,
+  }): boolean {
+    const resolution = settings.moduleResolution?.toLowerCase();
+    const moduleKind = settings.module?.toLowerCase();
+    return (
+      (resolution === "node" || resolution === "node10") &&
+      moduleKind !== undefined &&
+      ["esnext", "es2015", "es2020", "es2022", "preserve"].includes(moduleKind)
     );
   }
 
@@ -1488,16 +1277,6 @@ export class TypecheckRepository {
      * infer an owner from, and inferring would land on the root config.
      */
     owningTsconfigOverride?: string,
-    /**
-     * Whether this run compiles with tsgo. tsgo hard-rejects the legacy
-     * `moduleResolution: "node"`/`"Node"` values ("Option 'moduleResolution=
-     * node10' has been removed") that several project tsconfigs still declare
-     * for their real build tooling (tsc, and tsc still accepts them fine).
-     * Only the ephemeral temp config generated here gets bumped to "bundler"
-     * so tsgo can run at all — the owning tsconfig.json is never touched, so
-     * the project's actual build/editor tooling is unaffected.
-     */
-    useTsgo = false,
   ): ApiResponseType<void> {
     // Read and validate the tsconfig that OWNS these files.
     //
@@ -1782,13 +1561,11 @@ export class TypecheckRepository {
     // written for. Trading "fails to run" for "reports the wrong errors" is
     // worse, so commonjs projects are left alone here; they keep failing
     // under tsgo until they get a real moduleResolution migration.
-    const compatibility = TypecheckRepository.classifyTsgoCompatibility(
+    const moduleResolutionOverride = TypecheckRepository.needsBundlerResolution(
       TypecheckRepository.resolveEffectiveModuleSettings(owningTsconfig),
-    );
-    const moduleResolutionOverride =
-      useTsgo && compatibility === "needs-bundler"
-        ? { moduleResolution: "bundler" }
-        : {};
+    )
+      ? { moduleResolution: "bundler" }
+      : {};
     const tempTsConfig: TsConfig = {
       extends: relative(dirname(tempConfigPath), owningTsconfig).replaceAll(
         "\\",
@@ -1854,6 +1631,7 @@ export class TypecheckRepository {
     const startTime = Date.now();
     let output = "";
     let config: TypecheckConfig | undefined;
+    let releaseSlot: (() => Promise<void>) | undefined;
 
     try {
       // Use provided config or load it
@@ -1931,8 +1709,17 @@ export class TypecheckRepository {
       }
 
       const typecheckConfig = checkConfig.typecheck;
-      const useTsgo = typecheckConfig.useTsgo ?? false;
-      const useLspDaemon = useTsgo && (typecheckConfig.useLspDaemon ?? false);
+      const useLspDaemon = typecheckConfig.useLspDaemon ?? false;
+      const paths = Array.isArray(data.path) ? data.path : [data.path];
+      releaseSlot = await acquireTypecheckSlot({
+        full:
+          data.full === true ||
+          paths.some((path) => isRepoWidePath(path, findProjectRoot())),
+        signal,
+        onWaiting: (running) => {
+          logger.info(`waiting for ${running} running type checks`);
+        },
+      });
 
       // ── LSP daemon fast-path ─────────────────────────────────────────
       if (useLspDaemon) {
@@ -1967,18 +1754,15 @@ export class TypecheckRepository {
       }
       // ── end LSP daemon fast-path ─────────────────────────────────────
 
-      logger.debug(
-        `[TYPESCRIPT] Using ${useTsgo ? "tsgo" : "tsc"} for type checking`,
-      );
+      logger.debug("[TYPESCRIPT] Using tsgo for type checking");
 
       // Create TypeScript checking configuration
       config = createTypecheckConfig(data.path, typecheckConfig.cachePath);
 
       // Full workspace checks run each nested tsconfig independently. Targeted
       // checks continue to use a single temporary config. Neither takes a
-      // single shared base command any more — each owning tsconfig picks its
-      // own engine (see selectEngineCommand), since some nested projects
-      // can't compile under tsgo as declared.
+      // single shared command: each project retains its owning tsconfig and
+      // resolves its own native TypeScript binary.
       //
       // tempConfigOwners is populated as a side effect of building the
       // commands below — every ephemeral temp config maps back to the real
@@ -1993,7 +1777,6 @@ export class TypecheckRepository {
         checkConfig,
         data.strict ?? false,
         activeIgnorePatterns,
-        useTsgo,
         tempConfigOwners,
       );
       if (!workspaceResult.success) {
@@ -2009,7 +1792,6 @@ export class TypecheckRepository {
             typecheckConfig,
             data.strict ?? false,
             activeIgnorePatterns,
-            useTsgo,
             tempConfigOwners,
           );
 
@@ -2032,56 +1814,47 @@ export class TypecheckRepository {
       let combinedExitCode = 0;
       const allErrors: ParsedIssue[] = [];
       const allWarnings: ParsedIssue[] = [];
-      const concurrency = 4;
-      for (let offset = 0; offset < commands.length; offset += concurrency) {
-        const batch = commands.slice(offset, offset + concurrency);
-        const results = await Promise.all(
-          batch.map((command) => {
-            logger.debug(`[TYPESCRIPT] Executing command: ${command}`);
-            return TypecheckRepository.executeCommand(
-              command,
-              data.timeout,
-              logger,
-              signal,
-            );
-          }),
+      for (const command of commands) {
+        logger.debug(
+          `[TYPESCRIPT] Checking ${command.project} with ${command.compiler}`,
         );
-        for (const [i, execResult] of results.entries()) {
-          if (!execResult.success) {
-            return failInline({
-              message: `TypeScript check failed: ${execResult.message || "Unknown error"}`,
-              errorType: ErrorResponseTypes.INTERNAL_ERROR,
-            });
-          }
-          // A workspace run executes 20+ of these concurrently, one per
-          // nested project. Parsing each command's output separately — with
-          // ITS OWN project as the default owner for pathless diagnostics —
-          // is what keeps one project's config-level errors (or floods of
-          // them) from being misattributed to, or mixed in with, another's.
-          // Concatenating everything first and parsing once, as this used
-          // to do, collapsed every command's pathless diagnostics into one
-          // indistinguishable "tsconfig.json" bucket.
-          const projectPath = TypecheckRepository.extractProjectPath(batch[i]);
-          const owner =
-            projectPath &&
-            TypecheckRepository.rewriteTempConfigFile(
-              projectPath,
-              tempConfigOwners,
-            );
-          const parsed = TypecheckRepository.parseTypecheckOutput(
-            execResult.data.output,
-            useTsgo,
-            filterTarget,
-            effectiveData.disableFilter,
-            tempConfigOwners,
-            owner || undefined,
-          );
-          allErrors.push(...parsed.errors);
-          allWarnings.push(...parsed.warnings);
-          output += `${execResult.data.output}\n`;
-          if (execResult.data.exitCode !== 0) {
-            combinedExitCode = execResult.data.exitCode ?? 1;
-          }
+        // eslint-disable-next-line no-await-in-loop -- one compiler process per machine-wide slot
+        const execResult = await TypecheckRepository.executeCommand(
+          command,
+          data.timeout,
+          logger,
+          signal,
+        );
+        if (!execResult.success) {
+          return failInline({
+            message: `TypeScript check failed: ${execResult.message || "Unknown error"}`,
+            errorType: ErrorResponseTypes.INTERNAL_ERROR,
+          });
+        }
+        // A workspace run executes one command per nested project.
+        // Parsing each command's output separately — with
+        // ITS OWN project as the default owner for pathless diagnostics —
+        // is what keeps one project's config-level errors (or floods of
+        // them) from being misattributed to, or mixed in with, another's.
+        // Concatenating everything first and parsing once, as this used
+        // to do, collapsed every command's pathless diagnostics into one
+        // indistinguishable "tsconfig.json" bucket.
+        const owner = TypecheckRepository.rewriteTempConfigFile(
+          command.project,
+          tempConfigOwners,
+        );
+        const parsed = TypecheckRepository.parseTypecheckOutput(
+          execResult.data.output,
+          filterTarget,
+          effectiveData.disableFilter,
+          tempConfigOwners,
+          owner,
+        );
+        allErrors.push(...parsed.errors);
+        allWarnings.push(...parsed.warnings);
+        output += `${execResult.data.output}\n`;
+        if (execResult.data.exitCode !== 0) {
+          combinedExitCode = execResult.data.exitCode ?? 1;
         }
       }
 
@@ -2110,7 +1883,6 @@ export class TypecheckRepository {
         // silent.
         const unfiltered = TypecheckRepository.parseTypecheckOutput(
           output,
-          useTsgo,
           undefined,
           true,
           tempConfigOwners,
@@ -2204,6 +1976,13 @@ export class TypecheckRepository {
         logger,
         isMCP,
       );
+    } finally {
+      await releaseSlot?.().catch((error: Error) => {
+        logger.error(
+          "Could not release the TypeScript check slot",
+          parseError(error),
+        );
+      });
     }
   }
 
@@ -2420,7 +2199,6 @@ export class TypecheckRepository {
     },
     strict: boolean,
     extraIgnorePatterns?: string[],
-    useTsgo = false,
     /**
      * Populated as commands are built: ephemeral temp config path → the real
      * tsconfig.json it extends. A config-level diagnostic (bad option, removed
@@ -2430,7 +2208,7 @@ export class TypecheckRepository {
      * project to actually go fix. This map lets the parser rewrite it back.
      */
     tempConfigOwners: Map<string, string> = new Map(),
-  ): ApiResponseType<string | string[] | null> {
+  ): ApiResponseType<TypecheckCommand | TypecheckCommand[] | null> {
     const enforcedOptions = TypecheckRepository.resolveEnforcedOptions(
       [
         ...(config.targetPath ? [config.targetPath] : []),
@@ -2461,7 +2239,6 @@ export class TypecheckRepository {
           extraIgnorePatterns,
           enforcedOptions,
           undefined,
-          useTsgo,
         );
         if (!createResult.success) {
           return createResult;
@@ -2473,20 +2250,14 @@ export class TypecheckRepository {
           rootOwner,
         );
         return success(
-          TypecheckRepository.buildTypecheckCommand(
-            TypecheckRepository.selectEngineCommand(rootOwner, useTsgo),
-            tempConfigFile,
-          ),
+          TypecheckRepository.buildTypecheckCommand(rootOwner, tempConfigFile),
         );
       }
 
       logger.debug("[TYPESCRIPT] Running check on entire project");
       const rootTsconfig = resolve(findProjectRoot(), "tsconfig.json");
       return success(
-        TypecheckRepository.buildTypecheckCommand(
-          TypecheckRepository.selectEngineCommand(rootTsconfig, useTsgo),
-          rootTsconfig,
-        ),
+        TypecheckRepository.buildTypecheckCommand(rootTsconfig, rootTsconfig),
       );
     }
 
@@ -2526,7 +2297,7 @@ export class TypecheckRepository {
       }
     }
 
-    const commands: string[] = [];
+    const commands: TypecheckCommand[] = [];
     let groupIndex = 0;
     for (const [owner, groupTargets] of groups.entries()) {
       const tempConfigFile =
@@ -2548,7 +2319,6 @@ export class TypecheckRepository {
           strict,
         ),
         undefined,
-        useTsgo,
       );
       if (!createResult.success) {
         return createResult;
@@ -2559,10 +2329,7 @@ export class TypecheckRepository {
         owner,
       );
       commands.push(
-        TypecheckRepository.buildTypecheckCommand(
-          TypecheckRepository.selectEngineCommand(owner, useTsgo),
-          tempConfigFile,
-        ),
+        TypecheckRepository.buildTypecheckCommand(owner, tempConfigFile),
       );
       groupIndex++;
     }
@@ -2581,9 +2348,8 @@ export class TypecheckRepository {
     checkConfig: CheckConfig,
     strict: boolean,
     extraIgnorePatterns?: string[],
-    useTsgo = false,
     tempConfigOwners: Map<string, string> = new Map(),
-  ): ApiResponseType<string[] | null> {
+  ): ApiResponseType<TypecheckCommand[] | null> {
     if (config.pathType !== PathType.NO_PATH) {
       return success(null);
     }
@@ -2622,7 +2388,6 @@ export class TypecheckRepository {
         [...allProjectDirectories, ...(extraIgnorePatterns ?? [])],
         undefined,
         undefined,
-        useTsgo,
       );
       if (!createRootResult.success) {
         return createRootResult;
@@ -2634,10 +2399,7 @@ export class TypecheckRepository {
         rootTsconfig,
       );
       return success([
-        TypecheckRepository.buildTypecheckCommand(
-          TypecheckRepository.selectEngineCommand(rootTsconfig, useTsgo),
-          rootTempConfig,
-        ),
+        TypecheckRepository.buildTypecheckCommand(rootTsconfig, rootTempConfig),
       ]);
     }
 
@@ -2649,7 +2411,6 @@ export class TypecheckRepository {
       [...allProjectDirectories, ...(extraIgnorePatterns ?? [])],
       undefined,
       undefined,
-      useTsgo,
     );
     if (!createRootResult.success) {
       return createRootResult;
@@ -2665,10 +2426,7 @@ export class TypecheckRepository {
       rootTsconfig,
     );
     const commands = [
-      TypecheckRepository.buildTypecheckCommand(
-        TypecheckRepository.selectEngineCommand(rootTsconfig, useTsgo),
-        rootTempConfig,
-      ),
+      TypecheckRepository.buildTypecheckCommand(rootTsconfig, rootTempConfig),
     ];
 
     // Each nested project is checked through a temp config that extends it,
@@ -2697,7 +2455,6 @@ export class TypecheckRepository {
           strict,
         ),
         project,
-        useTsgo,
       );
       if (!createResult.success) {
         return createResult;
@@ -2708,10 +2465,7 @@ export class TypecheckRepository {
         project,
       );
       commands.push(
-        TypecheckRepository.buildTypecheckCommand(
-          TypecheckRepository.selectEngineCommand(project, useTsgo),
-          projectTempConfig,
-        ),
+        TypecheckRepository.buildTypecheckCommand(project, projectTempConfig),
       );
     }
     return success(commands);
@@ -2721,7 +2475,7 @@ export class TypecheckRepository {
    * Execute the typecheck command.
    */
   private static async executeCommand(
-    command: string,
+    command: TypecheckCommand,
     timeout: number | undefined,
     logger: EndpointLogger,
     signal?: AbortSignal,
@@ -2736,15 +2490,10 @@ export class TypecheckRepository {
 
       // Stream output instead of buffering it (see runStreaming): tsc/tsgo can
       // emit far more than any fixed maxBuffer on a large error cascade.
-      //
-      // NODE_OPTIONS only matters to tsc (a Node process); tsgo is a native Go
-      // binary that ignores it. Setting it unconditionally is harmless either
-      // way, and simpler than threading "which engine is this" down here.
       const result = await TypecheckRepository.runStreaming(command, {
         cwd: findProjectRoot(),
         timeoutMs: (timeout ?? 900) * 1000,
         signal,
-        env: { NODE_OPTIONS: "--max-old-space-size=32768" },
       });
 
       const output = [result.stdout, result.stderr].filter(Boolean).join("\n");
@@ -2840,7 +2589,6 @@ export class TypecheckRepository {
       // Parse TypeScript errors from stdout
       const { errors } = TypecheckRepository.parseTypecheckOutput(
         error.stdout,
-        false, // Try both patterns
         targetPath,
         data.disableFilter ?? false,
       );
