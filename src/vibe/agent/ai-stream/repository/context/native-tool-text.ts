@@ -6,11 +6,11 @@
  */
 
 import type { ToolCall } from "../../../chat/db";
+import { truncate } from "../../providers/native-agent/seed-transcript";
 import {
   isNativeToolName,
   NATIVE_TOOL_PREFIX,
-} from "../../providers/native-agent/parts-mapper";
-import { truncate } from "../../providers/native-agent/seed-transcript";
+} from "../../providers/native-agent/tool-name";
 
 const INPUT_CAP = 500;
 const RESULT_CAP = 2_000;

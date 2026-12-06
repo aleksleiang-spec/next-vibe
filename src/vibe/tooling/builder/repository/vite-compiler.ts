@@ -7,6 +7,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  realpathSync,
   renameSync,
   statSync,
   writeFileSync,
@@ -53,6 +54,17 @@ import { PROFILE_DEFAULTS, ROOT_DIR } from "./constants";
 import { withDevClientEntryRecovery } from "./dev-client-entry-recovery";
 import { applyEnvFileChanges, snapshotEnvFile } from "./env-file-reload";
 import { outputFormatter } from "./output-formatter";
+
+/** Roots Vite may load from: the project plus node_modules' real location. */
+function devFsAllowRoots(): string[] {
+  const nodeModules = join(ROOT_DIR, "node_modules");
+  const realNodeModules = existsSync(nodeModules)
+    ? realpathSync(nodeModules)
+    : nodeModules;
+  return realNodeModules === nodeModules
+    ? [ROOT_DIR]
+    : [ROOT_DIR, realNodeModules];
+}
 
 /** Build Vite `define` entries for all NEXT_PUBLIC_AGENT_* flags.
  *  Reads from process.env (set by loadEnvironment() before Vite starts). */
@@ -2594,6 +2606,10 @@ if (typeof import.meta.hot !== 'undefined' && import.meta.hot) {
           port: port ?? 3001,
           strictPort: fixedPort || publicPort === undefined,
           host: "127.0.0.1",
+          // A git worktree symlinks node_modules to the main checkout; Vite
+          // refuses to load files outside the allowed roots, so allow the
+          // symlink's real target too (no-op when node_modules is a folder).
+          fs: { allow: devFsAllowRoots() },
           watch: {
             // Ignore .tmp dir - build artifacts, not user source.
             // Watch generated route, category and endpoint data used by both SSR

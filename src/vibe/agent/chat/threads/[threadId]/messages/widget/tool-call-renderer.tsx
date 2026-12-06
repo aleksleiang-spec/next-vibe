@@ -69,6 +69,7 @@ import { useForm } from "react-hook-form";
 
 import { pathToAliasMap } from "@/generated/endpoints/alias-map";
 
+import { isNativeToolName } from "../../../../../ai-stream/providers/native-agent/tool-name";
 import type { SendMessageParams } from "../../../../../ai-stream/stream/hooks/send-message";
 import type { ToolCall } from "../../../../db";
 import { useChatNavigationStore } from "../../../../hooks/use-chat-navigation-store";
@@ -306,8 +307,9 @@ export function ToolCallRenderer({
   );
 
   useEffect(() => {
-    // Skip if definition is already loaded
-    if (definition) {
+    // Skip if definition is already loaded. Native agent built-in tools
+    // (native:<cli>:<tool>) have no endpoint definition to load.
+    if (definition || isNativeToolName(toolCall.toolName)) {
       return;
     }
 
@@ -1374,6 +1376,38 @@ export function ToolCallRenderer({
                 </Span>
               </Div>
             )}
+
+            {/* Native agent built-in tool: plain input and result */}
+            {!isLoading &&
+              !definition &&
+              isNativeToolName(toolCall.toolName) && (
+                <Div className="p-4 space-y-3">
+                  <Div className="space-y-1">
+                    <Span className="text-xs font-medium text-muted-foreground">
+                      {t("widgets.toolCall.messages.nativeInput")}
+                    </Span>
+                    <Pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted/50 p-2 text-xs">
+                      {JSON.stringify(
+                        toolCall.rawArgs ?? toolCall.args ?? {},
+                        null,
+                        2,
+                      )}
+                    </Pre>
+                  </Div>
+                  {toolCall.result !== undefined && (
+                    <Div className="space-y-1">
+                      <Span className="text-xs font-medium text-muted-foreground">
+                        {t("widgets.toolCall.messages.nativeResult")}
+                      </Span>
+                      <Pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted/50 p-2 text-xs">
+                        {typeof toolCall.result === "string"
+                          ? toolCall.result
+                          : JSON.stringify(toolCall.result, null, 2)}
+                      </Pre>
+                    </Div>
+                  )}
+                </Div>
+              )}
 
             {/* Definition-Driven Rendering - handles waiting, completed, partial, and declined states */}
             {(!isLoading || isPartial) &&

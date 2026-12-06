@@ -21,6 +21,7 @@ import {
   type NativeUsage,
 } from "../../../coding-agent/runtime/native-events";
 import { truncate } from "./seed-transcript";
+import { type NativeCli, nativeToolName } from "./tool-name";
 
 /** Provider metadata key; equals ApiProvider.NATIVE_AGENT so upstream cost billing finds it. */
 export const NATIVE_AGENT_METADATA_KEY = "native-agent";
@@ -30,19 +31,6 @@ export const VIBE_GATEWAY_SERVER = "vibe";
 
 /** Stored tool result cap; the full output lives in the native session. */
 export const NATIVE_TOOL_RESULT_CAP = 8_000;
-
-/** Tool name prefix of native built-in tool rows. */
-export const NATIVE_TOOL_PREFIX = "native:";
-
-export type NativeCli = "claude";
-
-export function nativeToolName(cli: NativeCli, tool: string): string {
-  return `${NATIVE_TOOL_PREFIX}${cli}:${tool}`;
-}
-
-export function isNativeToolName(toolName: string): boolean {
-  return toolName.startsWith(NATIVE_TOOL_PREFIX);
-}
 
 function finishReason(status: NativeTurnStatus): LanguageModelV4FinishReason {
   switch (status) {

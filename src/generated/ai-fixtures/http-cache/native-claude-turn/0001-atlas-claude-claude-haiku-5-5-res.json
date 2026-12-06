@@ -1,0 +1,76 @@
+{
+  "type": "parts",
+  "modelId": "claude:claude-haiku-5-5",
+  "parts": [
+    {
+      "type": "stream-start",
+      "warnings": []
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01DdnWvU8w846yYDNvYHjEHq",
+      "toolName": "native:claude:Write",
+      "input": "{\"file_path\":\"/home/user/.cache/vibe-native-agent/threads/68c60121-71a1-4677-9d0b-eec52d78e393/native-ok.txt\",\"content\":\"ok\\n\"}",
+      "providerExecuted": true,
+      "dynamic": true
+    },
+    {
+      "type": "tool-result",
+      "toolCallId": "toolu_01DdnWvU8w846yYDNvYHjEHq",
+      "toolName": "native:claude:Write",
+      "result": "File created successfully at: /home/user/.cache/vibe-native-agent/threads/68c60121-71a1-4677-9d0b-eec52d78e393/native-ok.txt (file state is current in your context — no need to Read it back)",
+      "isError": false,
+      "dynamic": true
+    },
+    {
+      "type": "text-start",
+      "id": "2:0"
+    },
+    {
+      "type": "text-delta",
+      "id": "2:0",
+      "delta": "NATIVE_OK"
+    },
+    {
+      "type": "text-end",
+      "id": "2:0"
+    },
+    {
+      "type": "finish",
+      "usage": {
+        "inputTokens": {
+          "total": 58398,
+          "noCache": 4,
+          "cacheRead": 40914,
+          "cacheWrite": 17480
+        },
+        "outputTokens": {
+          "total": 133
+        },
+        "raw": {
+          "input_tokens": 4,
+          "output_tokens": 133,
+          "cache_read_input_tokens": 40914,
+          "cache_creation_input_tokens": 17480,
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 17480
+          }
+        }
+      },
+      "finishReason": {
+        "unified": "stop",
+        "raw": "completed"
+      },
+      "providerMetadata": {
+        "native-agent": {
+          "cli": "claude",
+          "sessionId": "2fccf077-4d55-4dad-be20-487f30564b9d",
+          "cursor": "17bfe172-cd19-4e18-8b7e-fdb75f2035a0",
+          "usage": {
+            "cost": 0.0039720400000000005
+          }
+        }
+      }
+    }
+  ]
+}

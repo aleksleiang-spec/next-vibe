@@ -24,8 +24,9 @@ import { CodingAgentProvider } from "../../../coding-agent/enum";
 import { StructuredRun } from "../../../coding-agent/runtime/structured-run";
 import { withPartsFixture } from "../../testing/claude-code-fixture-store";
 import { logProviderRequest } from "../shared/debug-file-logger";
-import { type NativeCli, NativePartsMapper } from "./parts-mapper";
+import { NativePartsMapper } from "./parts-mapper";
 import { buildNativeSeed } from "./seed-transcript";
+import type { NativeCli } from "./tool-name";
 import {
   createRunDirs,
   removeRunDir,

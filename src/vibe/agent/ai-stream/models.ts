@@ -513,7 +513,19 @@ export function filterChatModels(
         (m) => m.apiProvider === ApiProvider.UNBOTTLED,
       )
     : chatModelOptionsPool;
-  return filterRoleModelsWithSuccessor(pool, selection, user, availability);
+  // Native agents run tools on the host: only an explicit pick selects one,
+  // never a filter or the fallback of an unavailable manual pick.
+  return filterRoleModelsWithSuccessor(
+    pool,
+    selection,
+    user,
+    availability,
+  ).filter(
+    (model) =>
+      model.apiProvider !== ApiProvider.NATIVE_AGENT ||
+      (selection.selectionType === ModelSelectionType.MANUAL &&
+        model.id === selection.manualModelId),
+  );
 }
 
 /** Get best chat model from a selection. */

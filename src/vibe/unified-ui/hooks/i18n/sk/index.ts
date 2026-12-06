@@ -121,6 +121,8 @@ export const translations: typeof enTranslations = {
         deferredResult: "Odložený výsledok",
         errorLabel: "Chyba",
         executingTool: "Nástroj sa spúšťa…",
+        nativeInput: "Vstup",
+        nativeResult: "Výsledok",
       },
     },
     formFields: {

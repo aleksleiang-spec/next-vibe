@@ -122,6 +122,8 @@ export const translations: typeof enTranslations = {
         deferredResult: "Verschobenes Ergebnis",
         errorLabel: "Fehler",
         executingTool: "Tool wird ausgeführt...",
+        nativeInput: "Eingabe",
+        nativeResult: "Ergebnis",
       },
     },
     formFields: {

@@ -119,6 +119,8 @@ export const translations: typeof enTranslations = {
         deferredResult: "टाला गया नतीजा",
         errorLabel: "एरर",
         executingTool: "टूल चल रहा है...",
+        nativeInput: "इनपुट",
+        nativeResult: "नतीजा",
       },
     },
     formFields: {

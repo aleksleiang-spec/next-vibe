@@ -118,6 +118,8 @@ export const translations = {
         deferredResult: "Deferred result",
         errorLabel: "Error",
         executingTool: "Executing tool...",
+        nativeInput: "Input",
+        nativeResult: "Result",
       },
     },
     formFields: {
