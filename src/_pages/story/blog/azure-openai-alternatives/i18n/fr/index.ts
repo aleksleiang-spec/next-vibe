@@ -4,11 +4,11 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Azure OpenAI sans censure : alternatives | {{appName}}",
     description:
-      "Azure filtre tout modèle par défaut et bannit les chatbots érotiques ou romantiques, même sans filtres. Alternatives : {{appName}}, Venice, API abliterated.",
+      "Azure filtre tout modèle et interdit les chatbots érotiques, même filtres coupés. Comparez {{appName}}, OpenRouter, Venice et API sans censure.",
     category: "Guide développeur",
     imageAlt: "Alternatives non censurées à Azure OpenAI, comparées",
     keywords:
-      "alternative non censurée à Azure OpenAI, alternative à Azure OpenAI, désactiver le filtre de contenu Azure OpenAI, Azure OpenAI sans filtre de contenu, filtrage de contenu modifié Azure, désactiver l'abuse monitoring Azure, Azure OpenAI NSFW, API LLM sans filtre de contenu, API LLM non censurée, API modèles abliterated, {{appName}}",
+      "alternative non censurée à Azure OpenAI, alternative à Azure OpenAI, désactiver le filtre de contenu Azure OpenAI, Azure OpenAI sans filtre de contenu, filtrage de contenu modifié Azure, désactiver l'abuse monitoring Azure, Azure OpenAI NSFW, API LLM sans filtre de contenu, API LLM non censurée, API modèles ablitérés, {{appName}}",
   },
   hero: {
     backToBlog: "Retour au blog",
@@ -36,7 +36,7 @@ export const translations: typeof enTranslations = {
     sunset:
       "Fin de l'opt-out : le journal des modifications de Microsoft du 17 novembre 2026 indique que Modified Abuse Monitoring ne sera plus disponible pour les modèles publiés à partir du 1 novembre 2026, à une date encore à annoncer.",
     models:
-      "Aucun modèle non censuré : nous n'avons trouvé aucun modèle abliterated ou non censuré dans le catalogue. Des modèles DeepSeek et Llama sont listés, aucun n'est abliterated.",
+      "Aucun modèle non censuré : nous n'avons trouvé aucun modèle ablitéré ou non censuré dans le catalogue. Des modèles DeepSeek et Llama sont listés, aucun n'est ablitéré.",
     callout:
       "En clair : sur Azure, une application de fiction pour adultes ou de compagnons enfreint le Code of Conduct, quels que soient vos réglages de filtre.",
   },
@@ -61,7 +61,7 @@ export const translations: typeof enTranslations = {
       "Facturation : un seul solde de crédits, notre marge de {{markup}}% sur ce que nous payons en amont. N'importe quel abonnement à partir de {{apiSubPrice}} par mois débloque les clés API. Actuellement : {{payment}}.",
     limits:
       "Limites : {{burst}} requêtes par minute et {{streams}} flux simultanés par clé comme plafond anti-abus. Les limites de débit en amont passent telles quelles.",
-    weak: "Là où Azure nous bat : nous n'avons ni rapport SOC 2, ni BAA, ni SLA, ni choix de région. Chaque prompt passe par nous jusqu'au fournisseur qui sert le modèle. Notre marge de {{markup}}% nous rend plus chers au token que les routeurs abliterated ci-dessous. Pas d'endpoint d'embeddings non plus.",
+    weak: "Là où Azure nous bat : nous n'avons ni rapport SOC 2, ni BAA, ni SLA, ni choix de région. Chaque prompt passe par nous jusqu'au fournisseur qui sert le modèle. Notre marge de {{markup}}% nous rend plus chers au token que les routeurs de modèles ablitérés ci-dessous. Pas d'endpoint d'embeddings non plus.",
     before: "Avant : le client Azure OpenAI",
     after: "Après : le même SDK, pointé vers {{appName}}",
     codeNote:
@@ -117,7 +117,7 @@ export const translations: typeof enTranslations = {
     },
     best: {
       q: "Quelle est la meilleure alternative non censurée à Azure OpenAI ?",
-      a: "Tokens abliterated les moins chers : OpenUncensored ou Refuseless. Énorme catalogue grand public : OpenRouter. Modèles non censurés maison de Venice : Venice. Prompts qui ne quittent jamais vos machines : Ollama, LM Studio ou vLLM. Modèles non censurés, ouverts et grand public plus un chat d'équipe sur une seule clé OpenAI et Anthropic : {{appName}}.",
+      a: "Tokens ablitérés les moins chers : OpenUncensored ou Refuseless. Énorme catalogue grand public : OpenRouter. Modèles non censurés maison de Venice : Venice. Prompts qui ne quittent jamais vos machines : Ollama, LM Studio ou vLLM. Modèles non censurés, ouverts et grand public plus un chat d'équipe sur une seule clé OpenAI et Anthropic : {{appName}}.",
     },
     sdk: {
       q: "Puis-je garder mon code SDK Azure OpenAI ?",

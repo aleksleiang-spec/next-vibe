@@ -13,7 +13,7 @@ import {
   randomBytes,
 } from "node:crypto";
 
-import { and, eq, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 
 import { coreEnv } from "../core/env";
 import { coreClientEnv as envClient } from "../core/env-client";
@@ -30,7 +30,10 @@ import type {
 } from "./db";
 import { instanceIdentities, remoteConnections, SyncScopeSchema } from "./db";
 import { getSyncHealthIssue } from "./health-types";
-import { deriveDefaultSelfInstanceId } from "./instance-identity";
+import {
+  deriveDefaultSelfInstanceId,
+  deriveInstanceRole,
+} from "./instance-identity";
 
 interface ConnectToRemoteResult {
   remoteUrl: string;
@@ -166,9 +169,11 @@ export class RemoteConnectionRepository {
 
   /**
    * Derive a default instanceId for this host from its runtime context.
-   * - Preview mode (IS_PREVIEW_MODE=true, vibe start) → "hermes"
-   * - Production (non-localhost URL) → "thea"
-   * - Local dev (vibe dev, localhost) → "atlas"
+   * - Preview mode (IS_PREVIEW_MODE=true, vibe --hermes / vibe start) -> "hermes"
+   * - Production (non-localhost URL) -> explicit VIBE_INSTANCE_ID or "thea"
+   * - Local dev (vibe dev, localhost) -> explicit VIBE_INSTANCE_ID (e.g. "atlas")
+   *   if configured, otherwise a unique per-install `atlas-<hex>` persisted on
+   *   first start so multiple local copies never collide on a shared account.
    *
    * Used by register (cloud-side) and connect (local-side) to set self-identity,
    * and by getLocalInstanceId as a fallback when no DB record exists.
@@ -177,6 +182,7 @@ export class RemoteConnectionRepository {
     return deriveDefaultSelfInstanceId(
       envClient.NEXT_PUBLIC_APP_URL,
       coreEnv.IS_PREVIEW_MODE,
+      { explicitInstanceId: coreEnv.VIBE_INSTANCE_ID },
     );
   }
 
@@ -234,10 +240,66 @@ export class RemoteConnectionRepository {
       .where(eq(instanceIdentities.userId, userId))
       .limit(1);
 
-    return (
-      row?.instanceId ??
-      RemoteConnectionRepository.deriveDefaultSelfInstanceId()
+    if (row?.instanceId) {
+      return row.instanceId;
+    }
+
+    // Legacy migration path: an existing local install that already created an
+    // outbound remote connection before `instance_identities` was backfilled
+    // registered with the remote as "atlas". Preserve "atlas" and persist it
+    // into `instance_identities` so existing connections keep working.
+    const role = deriveInstanceRole(
+      envClient.NEXT_PUBLIC_APP_URL,
+      coreEnv.IS_PREVIEW_MODE,
     );
+    if (role === "atlas" && !coreEnv.VIBE_INSTANCE_ID) {
+      const [existingOutbound] = await db
+        .select({ id: remoteConnections.id })
+        .from(remoteConnections)
+        .where(
+          and(
+            eq(remoteConnections.userId, userId),
+            eq(remoteConnections.isReverseEntry, false),
+          ),
+        )
+        .limit(1);
+      if (existingOutbound) {
+        await db
+          .insert(instanceIdentities)
+          .values({ userId, instanceId: "atlas", updatedAt: new Date() })
+          .onConflictDoNothing({ target: [instanceIdentities.userId] });
+        return "atlas";
+      }
+    }
+
+    return RemoteConnectionRepository.deriveDefaultSelfInstanceId();
+  }
+
+  /**
+   * Resolve the instance ID for system-level callers without a specific user
+   * (e.g. cron pulse). Prefers the admin user's persisted identity (or any
+   * existing local identity row on an upgraded "atlas" install) before falling
+   * back to the derived per-install default.
+   */
+  static async resolveSystemInstanceId(adminUserId?: string): Promise<string> {
+    if (adminUserId) {
+      return RemoteConnectionRepository.getLocalInstanceId(adminUserId);
+    }
+    const role = deriveInstanceRole(
+      envClient.NEXT_PUBLIC_APP_URL,
+      coreEnv.IS_PREVIEW_MODE,
+    );
+    if (role === "atlas" && !coreEnv.VIBE_INSTANCE_ID) {
+      const [existing] = await db
+        .select({ instanceId: instanceIdentities.instanceId })
+        .from(instanceIdentities)
+        .orderBy(asc(instanceIdentities.createdAt))
+        .limit(1);
+      if (existing?.instanceId) {
+        return existing.instanceId;
+      }
+    }
+    return RemoteConnectionRepository.deriveDefaultSelfInstanceId();
   }
 
   // ─── Remote Connections ───────────────────────────────────────────────────────
@@ -618,9 +680,13 @@ export class RemoteConnectionRepository {
     known: boolean;
     knownCount: number;
     capabilitySnapshot: "missing" | "empty" | "tool-not-listed" | "present";
+    capabilitiesVersion: string | null;
+    lastSyncedAt: Date | null;
   } | null> {
     const [row] = await db
       .select({
+        capabilitiesVersion: remoteConnections.capabilitiesVersion,
+        lastSyncedAt: remoteConnections.lastSyncedAt,
         hasSnapshot: sql<boolean>`/* remote-capability-check */ ${remoteConnections.capabilities} IS NOT NULL`,
         knownCount: sql<number>`COALESCE(jsonb_array_length(${remoteConnections.capabilities}), 0)::int`,
         known: sql<boolean>`EXISTS (
@@ -642,17 +708,45 @@ export class RemoteConnectionRepository {
     if (!row) {
       return null;
     }
-    if (!row.hasSnapshot) {
-      return { known: false, knownCount: 0, capabilitySnapshot: "missing" };
-    }
-    if (row.knownCount === 0) {
-      return { known: false, knownCount: 0, capabilitySnapshot: "empty" };
-    }
     return {
       known: row.known,
       knownCount: row.knownCount,
-      capabilitySnapshot: row.known ? "present" : "tool-not-listed",
+      capabilitySnapshot: !row.hasSnapshot
+        ? "missing"
+        : row.knownCount === 0
+          ? "empty"
+          : row.known
+            ? "present"
+            : "tool-not-listed",
+      capabilitiesVersion: row.capabilitiesVersion,
+      lastSyncedAt: row.lastSyncedAt,
     };
+  }
+
+  /** Distinguish a missing target from a saved connection that cannot dispatch. */
+  static async describeUnavailableDispatchTarget(
+    userId: string,
+    instanceId: string,
+  ): Promise<"no-connection" | "inactive" | "became-active" | "lookup-failed"> {
+    try {
+      const [row] = await db
+        .select({ isActive: remoteConnections.isActive })
+        .from(remoteConnections)
+        .where(
+          and(
+            eq(remoteConnections.userId, userId),
+            eq(remoteConnections.instanceId, instanceId),
+          ),
+        )
+        .limit(1);
+      return row
+        ? row.isActive
+          ? "became-active"
+          : "inactive"
+        : "no-connection";
+    } catch {
+      return "lookup-failed";
+    }
   }
 
   /**

@@ -53,10 +53,9 @@ export const FINANCE_CONFIG = {
   creditValueUsd: 0.01,
 
   /**
-   * Finance alerts go to the shared ops inbox AND the Thea inbox - never the
-   * personal founder address in THEA_MAIL_REPORT_TO (that stays the daily
-   * status report's recipient). They are SENT by the platform SYSTEM mailer
-   * from hi@unbottled.ai, never through the THEA_MAIL_* ops mailbox.
+   * Default recipients for every finance alert. Actual low-balance crossings
+   * can add recipients from LOW_BALANCE_ALERT_EXTRA_TO. The platform SYSTEM
+   * mailer sends from hi@unbottled.ai.
    */
   alertRecipients: ["hi@unbottled.ai", "thea@unbottled.ai"] as readonly string[],
 
@@ -118,8 +117,9 @@ export const FINANCE_CONFIG = {
     nanoGptAutoTopUpGraceHours: 1,
     veniceAutoTopUpFloorUsd: 5,
     veniceAutoTopUpGraceHours: 1,
+    modelsLabAutoTopUpFloorUsd: 5,
+    modelsLabAutoTopUpGraceHours: 1,
     // Prepaid USD wallets without auto top-up: alert below this balance.
-    modelsLabLowBalanceUsd: 5,
     edenAiLowBalanceUsd: 5,
     // Prepaid search wallets with no balance API: balance is tracked from our ledger.
     mojeekLowBalanceUsd: 5,

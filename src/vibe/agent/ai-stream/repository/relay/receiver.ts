@@ -44,6 +44,7 @@ import type {
   AiStreamPostResponseOutput,
 } from "../../stream/definition";
 import type { AiStreamT } from "../../stream/i18n";
+import { hasActiveFixtureReplay } from "../../testing/fetch-cache";
 import { getMissingProviderKeyMessage } from "../setup/model-credit-phase";
 import { RELAY_RECEIVER_NO_PROVIDER_KEY } from "./constants";
 
@@ -262,7 +263,12 @@ export async function runWsProviderStream(params: {
       const missingKey = getMissingProviderKeyMessage(
         getChatModelById(data.model),
       );
-      if (missingKey !== null) {
+      if (
+        missingKey !== null &&
+        !(await hasActiveFixtureReplay({
+          threadId: data.threadId ?? undefined,
+        }))
+      ) {
         return fail({
           message: t("route.errors.invalidRequestData", {
             issue: `${RELAY_RECEIVER_NO_PROVIDER_KEY} ${missingKey}`,
@@ -575,6 +581,7 @@ export async function runWsProviderStream(params: {
       // The receiver loop mirrors a live session — confirmation gates apply.
       relayReceiver: true,
       turnStepLimitOverride: ctx.turnStepLimit,
+      turnCreditLimitOverride: ctx.turnCreditLimit,
       maxToolCalls: ctx.maxToolCalls,
       // The executor's copy is FOREIGN-ORIGIN: owned by the caller, placed at
       // REMOTE/<caller>/<folderPath>, loop local (it runs right here).
@@ -626,7 +633,9 @@ export async function runWsProviderStream(params: {
       messageId: result.data.lastAiMessageId ?? "",
       responseThreadId: result.data.threadId ?? threadId,
       totalTokens: undefined,
-      finishReason: result.data.providerErrorText ? "error" : undefined,
+      finishReason:
+        result.data.providerFailureFinishReason ??
+        (result.data.providerErrorText ? "error" : undefined),
       lastAiMessageContent: result.data.lastAiMessageContent ?? null,
       lastGeneratedMediaUrl: result.data.lastGeneratedMediaUrl ?? null,
       totalCreditsDeducted: result.data.totalCreditsDeducted,

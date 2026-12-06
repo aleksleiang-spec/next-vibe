@@ -83,7 +83,7 @@ export const sttModelDefinitions: Record<SttModelId, ModelDefinition> = {
         id: SttModelId.OPENAI_WHISPER,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "openai-whisper",
-        creditCostPerSecond: 0.013, // updated: 2026-11-09 from unbottled.ai
+        creditCostPerSecond: 0.0161, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -117,7 +117,7 @@ export const sttModelDefinitions: Record<SttModelId, ModelDefinition> = {
         id: SttModelId.DEEPGRAM_NOVA_2,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "deepgram-nova-2",
-        creditCostPerSecond: 0.0126, // updated: 2026-11-09 from unbottled.ai
+        creditCostPerSecond: 0.0158, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -145,7 +145,7 @@ export const sttModelDefinitions: Record<SttModelId, ModelDefinition> = {
         id: SttModelId.DEEPGRAM_NOVA_3,
         apiProvider: ApiProvider.EDEN_AI_STT,
         providerModel: "deepgram/nova-3",
-        creditCostPerSecond: 0.008667, // Eden AI catalog: $0.0052 per minute
+        creditCostPerSecond: 0.0092, // updated: 2026-12-06 from eden-ai (Eden AI catalog $0.0052 per minute + 5.5% platform fee)
       },
     ],
   },
@@ -179,7 +179,7 @@ export const sttModelDefinitions: Record<SttModelId, ModelDefinition> = {
         id: SttModelId.WHISPER_LARGE_V3,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "whisper-large-v3",
-        creditCostPerSecond: 0.0011, // updated: 2026-11-09 from unbottled.ai
+        creditCostPerSecond: 0.0014, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -241,7 +241,7 @@ export const sttModelDefinitions: Record<SttModelId, ModelDefinition> = {
         id: SttModelId.VOXTRAL_MINI_TRANSCRIBE,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "voxtral-mini-transcribe",
-        creditCostPerSecond: 0.0083, // updated: 2026-11-09 from unbottled.ai
+        creditCostPerSecond: 0.0103, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -275,7 +275,7 @@ export const sttModelDefinitions: Record<SttModelId, ModelDefinition> = {
         id: SttModelId.NEMOTRON_ASR,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "nemotron-asr",
-        creditCostPerSecond: 0.0295, // updated: 2026-11-09 from unbottled.ai
+        creditCostPerSecond: 0.0364, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -309,7 +309,7 @@ export const sttModelDefinitions: Record<SttModelId, ModelDefinition> = {
         id: SttModelId.GPT4O_MINI_TRANSCRIBE,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt4o-mini-transcribe",
-        creditCostPerSecond: 0.0111, // updated: 2026-11-09 from unbottled.ai
+        creditCostPerSecond: 0.0137, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -477,7 +477,7 @@ export interface SttChunkUsage {
 export function calculateSttCharge(
   option: Pick<
     ModelOptionSttBased,
-    "creditCostPerSecond" | "roundUpAudioSeconds"
+    "apiProvider" | "creditCostPerSecond" | "roundUpAudioSeconds"
   >,
   chunks: readonly SttChunkUsage[],
 ): {
@@ -515,7 +515,7 @@ export function calculateSttCharge(
     }
   }
   return {
-    credits: chargeForProviderCredits(providerCredits),
+    credits: chargeForProviderCredits(providerCredits, option.apiProvider),
     providerCostChunks,
     minimumChunks,
     upstreamCostUsd,

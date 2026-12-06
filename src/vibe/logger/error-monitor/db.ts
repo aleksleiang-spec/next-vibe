@@ -115,6 +115,19 @@ export const errorLogDaily = pgTable(
   }),
 );
 
+/** UTC-hour counts for verified operational outcomes. No request or caller data. */
+export const operationalOutcomeHourly = pgTable(
+  "operational_outcome_hourly",
+  {
+    hour: timestamp("hour", { withTimezone: true }).notNull(),
+    outcome: text("outcome").notNull(),
+    occurrences: integer("occurrences").notNull(),
+  },
+  (table) => ({
+    pk: primaryKey({ columns: [table.hour, table.outcome] }),
+  }),
+);
+
 /**
  * Zod schemas for validation
  */

@@ -1,6 +1,7 @@
 /**
  * Growth experiments daily report (GET): cumulative arm summaries, statistical
- * SRM/lift checks, CTA clickthrough, and daily UTC rollups per pilot (ended pilots keep their history; pricing-guest-signup-v1 ended 2026-12-01).
+ * SRM/lift/guardrail checks, pack revenue/refund rollups, and daily UTC rows
+ * across active server-side experiments and historical v1 pilots.
  */
 
 import { createEndpoint } from "next-vibe/core/definition/create-i18n";
@@ -54,6 +55,13 @@ const armMetricsSchema = z.object({
   humanMature30d: z.number().int(),
   firstPaid30d: z.number().int(),
   paidObs: z.number().int(),
+  packBuyers7d: z.number().int(),
+  packBuyersObs: z.number().int(),
+  packRefundedObs: z.number().int(),
+  packGrossRevenueUsd: z.number(),
+  packRefundedUsd: z.number(),
+  packNetRevenueUsd: z.number(),
+  packNetRevenue7dUsd: z.number(),
 });
 
 const comparisonSchema = z.object({
@@ -62,7 +70,9 @@ const comparisonSchema = z.object({
   srmAlert: z.boolean(),
   crossoverRate: z.number(),
   crossoverAlert: z.boolean(),
-  primaryMetric: z.enum(["usedModel24h", "signedUp7d"]),
+  guardrailAlert: z.boolean(),
+  guardrailDelta: z.number().nullable(),
+  primaryMetric: z.enum(["usedModel24h", "signedUp7d", "netPackRevenue7dUsd"]),
   controlDenominator: z.number().int(),
   treatmentDenominator: z.number().int(),
   controlEvents: z.number().int(),
@@ -93,6 +103,8 @@ const dailyRowSchema = z.object({
   usedModel24h: z.number().int(),
   stampedChat24h: z.number().int(),
   signedUp: z.number().int(),
+  packBuyers: z.number().int(),
+  packNetRevenueUsd: z.number(),
 });
 
 const exampleArm = {
@@ -114,11 +126,18 @@ const exampleArm = {
   humanMature30d: 0,
   firstPaid30d: 0,
   paidObs: 2,
+  packBuyers7d: 0,
+  packBuyersObs: 0,
+  packRefundedObs: 0,
+  packGrossRevenueUsd: 0,
+  packRefundedUsd: 0,
+  packNetRevenueUsd: 0,
+  packNetRevenue7dUsd: 0,
 };
 
 const exampleResponse = {
   startedAt: DEFAULT_EXPERIMENTS_STARTED_AT,
-  queriedAt: "2026-12-01T15:00:00.000Z",
+  queriedAt: "2026-12-04T15:00:00.000Z",
   experiments: [
     {
       experiment: "model-starter-v1" as const,
@@ -130,6 +149,8 @@ const exampleResponse = {
         srmAlert: false,
         crossoverRate: 0,
         crossoverAlert: false,
+        guardrailAlert: false,
+        guardrailDelta: null,
         primaryMetric: "usedModel24h" as const,
         controlDenominator: 23,
         treatmentDenominator: 31,
@@ -156,6 +177,8 @@ const exampleResponse = {
       usedModel24h: 1,
       stampedChat24h: 1,
       signedUp: 0,
+      packBuyers: 0,
+      packNetRevenueUsd: 0,
     },
   ],
 };

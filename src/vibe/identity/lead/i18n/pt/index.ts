@@ -5113,6 +5113,9 @@ export const translations: typeof enTranslations = {
       consentDeclined: "Confirmação de idade (18+) recusada",
       checkoutOpened: "Tela de pagamento aberta",
       formBlocked: "Envio de formulário bloqueado",
+      consentShown: "Pedido de confirmação 18+ exibido",
+      consentAccepted: "Consentimento 18+ dado",
+      consentSendBlocked: "Envio bloqueado: falta o consentimento 18+",
     },
     leadStatus: {
       new: "Novo",

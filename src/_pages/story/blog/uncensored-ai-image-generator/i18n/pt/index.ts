@@ -19,7 +19,7 @@ export const translations: typeof enTranslations = {
       "{{modelCount}} modelos de imagem de {{labCount}} laboratórios em um único saldo, {{uncensoredCount}} deles sem censura. O que cada um faz, quanto custa por imagem e onde deixa a desejar.",
   },
   intro: {
-    lead: "O {{appName}} roda {{uncensoredCount}} modelos de imagem com IA sem censura ao lado de {{openCount}} abertos e {{mainstreamCount}} mainstream, a partir de {{uncensoredPrice}} por imagem sem censura. Sem borrão. Teste no navegador com {{guestCredits}} créditos grátis de visitante por mês e sem criar conta, ou chame os mesmos modelos pela API de imagem /v1 com qualquer plano a partir de {{subPrice}} por mês. Para chat, o mesmo saldo roda modelos abliterated e o UncensoredLM, treinado com livros e documentos banidos da internet mainstream.",
+    lead: "O {{appName}} roda {{uncensoredCount}} modelos de imagem com IA sem censura ao lado de {{openCount}} abertos e {{mainstreamCount}} mainstream, a partir de {{uncensoredPrice}} por imagem sem censura. Sem borrão. Teste no navegador com {{guestCredits}} créditos grátis de visitante por mês e sem criar conta, ou chame os mesmos modelos pela API de imagem /v1 com qualquer plano a partir de {{subPrice}} por mês. Para chat, o mesmo saldo roda modelos abliterados e o UncensoredLM, treinado com livros e documentos banidos da internet mainstream.",
     p2: "A seguir: quais modelos de imagem são realmente sem censura, todos os modelos ativos lado a lado com nível de filtro e preço real por imagem, as escolhas para cada trabalho e como criar ou editar uma imagem pelo chat ou pela página do gerador de imagens.",
   },
   exists: {
@@ -187,7 +187,7 @@ export const translations: typeof enTranslations = {
     },
     videoLink:
       "Gerador de vídeo com IA sem censura? Compare todos os modelos de vídeo",
-    abliteratedLink: "Modelos abliterated online: teste no navegador",
+    abliteratedLink: "Modelos abliterados online: teste no navegador",
     noSignUpLink:
       "Chat de IA sem censura e sem cadastro: créditos de visitante",
     apiLink: "API de IA sem censura: compatível com OpenAI e Anthropic",

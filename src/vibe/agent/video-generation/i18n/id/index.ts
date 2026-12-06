@@ -148,6 +148,10 @@ export const translations: typeof enTranslations = {
         "Tugas pembuatan video berakhir dengan status {{status}}.",
       requestAborted: "Pembuatan video dibatalkan.",
       requestTimedOut: "Waktu tunggu pembuatan video habis.",
+      providerPolicyRefused:
+        "Penyedia video menolak permintaan ini sesuai aturan kontennya. Tidak ada kredit yang dipotong.",
+      providerPolicyRefusedTool:
+        "Penyedia video menolak permintaan ini sesuai aturan kontennya. Tidak ada kredit yang dipotong. Jelaskan alasan penolakan. Tunggu pengguna menentukan apa yang ingin diubah sebelum mencoba lagi.",
       contentRejected:
         "Filter konten penyedia video menolak permintaan: {{error}}. Ubah prompt atau pilih model dengan batasan konten yang lebih longgar. Kredit tidak dipotong.",
       providerOutage:

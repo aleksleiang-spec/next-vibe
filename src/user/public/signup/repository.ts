@@ -7,7 +7,8 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
-import { and, desc, eq, gt } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
+import { coreEnv } from "next-vibe/core/env";
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
 import { describeRequestForLog } from "next-vibe/core/route/next-response";
 import type { ResponseType } from "next-vibe/core/route/response.schema";
@@ -29,8 +30,14 @@ import { scopedTranslation as leadsScopedTranslation } from "next-vibe/identity/
 import { UserPermissionRole } from "next-vibe/identity/roles/enum";
 import { UserRolesRepository } from "next-vibe/identity/roles/repository";
 import { SessionRepository } from "next-vibe/identity/session/repository";
+import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
+import {
+  httpFailureSource,
+  markHttpRefusalReported,
+  withHttpFailureSource,
+} from "next-vibe/logger/security-event";
 import type { EndpointLogger } from "next-vibe/logger/types";
-import type { Platform } from "next-vibe/platforms/platforms";
+import { Platform } from "next-vibe/platforms/platforms";
 import type { NextRequest } from "next-vibe/ui/lib/request";
 
 import { recordAntiFarmingEvent } from "@/credits/anti-farming/events";
@@ -61,13 +68,41 @@ import {
   consumeSignupChallenge,
   issueSignupChallenge,
   pendingStatus,
-  RESEND_COOLDOWN_MS,
+  resumeSignupChallenge,
 } from "./pending";
 
 /**
  * Signup repository
  */
 export class SignupRepository {
+  private static parseSignupFormRequest(
+    platform: Platform,
+    request: NextRequest | undefined,
+    method: "POST" | "PATCH",
+  ): {
+    sameOrigin: boolean;
+    signupPage: boolean;
+    signupForm: boolean;
+    referrer: URL | null;
+  } {
+    const referrer = URL.parse(request?.headers.get("referer") ?? "");
+    const requestUrl = URL.parse(request?.url ?? "");
+    const appOrigin = URL.parse(coreEnv.NEXT_PUBLIC_APP_URL)?.origin;
+    const sameOrigin =
+      referrer !== null &&
+      (referrer.origin === requestUrl?.origin || referrer.origin === appOrigin);
+    const signupPage =
+      sameOrigin &&
+      /^\/[a-z]{2}(?:-[a-zA-Z]+)?\/user\/signup\/?$/.test(referrer.pathname);
+    const signupForm =
+      platform === Platform.NEXT_API &&
+      signupPage &&
+      request?.method === method &&
+      request.headers.get("sec-fetch-site") === "same-origin" &&
+      request.headers.get("accept")?.includes("application/json") === true;
+    return { sameOrigin, signupPage, signupForm, referrer };
+  }
+
   /**
    * Register a new user
    * @param data - User registration data
@@ -107,11 +142,19 @@ export class SignupRepository {
           field: "confirmPassword",
           confirmationIsPrefix: password.startsWith(confirmPassword),
         });
-        return fail({
-          message: t("fields.confirmPassword.validation.mismatch"),
-          errorType: ErrorResponseTypes.VALIDATION_ERROR,
-        });
+        return withHttpFailureSource(
+          logger,
+          fail({
+            message: t("fields.confirmPassword.validation.mismatch"),
+            errorType: ErrorResponseTypes.VALIDATION_ERROR,
+          }),
+          "handler-result",
+          "signup-password-mismatch",
+        );
       }
+
+      const { sameOrigin, signupPage, signupForm, referrer } =
+        SignupRepository.parseSignupFormRequest(platform, request, "POST");
 
       const checked = await SignupRepository.validateAddress(
         email,
@@ -122,6 +165,17 @@ export class SignupRepository {
         checkDomain,
       );
       if (!checked.success) {
+        const reason = httpFailureSource(checked)?.denialCode;
+        if (
+          signupForm &&
+          (reason === "signup-disposable-address" ||
+            reason === "signup-address-taken")
+        ) {
+          // The signup form shows the refusal and lets the visitor edit the
+          // address or sign in.
+          logger.info(OperationalOutcome.SIGNUP_ADDRESS_REFUSED, { reason });
+          markHttpRefusalReported(checked);
+        }
         return checked;
       }
 
@@ -142,27 +196,52 @@ export class SignupRepository {
           codeCheck.errorType.errorCode !==
             ErrorResponseTypes.INTERNAL_ERROR.errorCode
         ) {
-          const referrer = URL.parse(request?.headers.get("referer") ?? "");
-          const requestUrl = URL.parse(request?.url ?? "");
-          const sameOrigin =
-            referrer !== null && referrer.origin === requestUrl?.origin;
-          const signupPage =
-            sameOrigin && /^\/[a-z]{2}(?:-[a-zA-Z]+)?\/user\/signup\/?$/.test(referrer.pathname);
-          const urlCode = signupPage ? referrer.searchParams.get("ref")?.trim() : undefined;
+          const urlCode =
+            signupPage && referrer
+              ? referrer.searchParams.get("ref")?.trim()
+              : undefined;
+          const signupReferralContext = {
+            lookupErrorKey: codeCheck.errorType.errorKey,
+            requestPresent: request !== undefined,
+            referrerPresent: referrer !== null,
+            referrerRelationship:
+              referrer === null
+                ? "missing"
+                : sameOrigin
+                  ? "same-origin"
+                  : "cross-origin",
+            signupPage,
+            submittedLength: trimmedReferralCode.length,
+            trimmedInput: trimmedReferralCode !== referralCode,
+            urlCodePresent: Boolean(urlCode),
+            urlCodeMatchesSubmission: urlCode
+              ? urlCode === trimmedReferralCode
+              : null,
+          };
+          const response = withHttpFailureSource(
+            logger,
+            fail({
+              message: t("fields.referralCode.validation.invalid"),
+              errorType: ErrorResponseTypes.VALIDATION_ERROR,
+            }),
+            "handler-result",
+            "signup-referral-code-invalid",
+            signupReferralContext,
+          );
+          // A person who entered a code can correct the optional field and
+          // resubmit. An invalid prefilled code may point to a broken link.
+          if (signupForm && !urlCode) {
+            logger.info(OperationalOutcome.SIGNUP_REFERRAL_REFUSED, {
+              signupReferralContext,
+            });
+            markHttpRefusalReported(response);
+            return response;
+          }
           logger.warn("Signup referral code rejected", {
             lookupErrorKey: codeCheck.errorType.errorKey,
-            signupReferralContext: {
-              requestPresent: request !== undefined,
-              referrerPresent: referrer !== null,
-              signupPage,
-              urlCodePresent: Boolean(urlCode),
-              urlCodeMatchesSubmission: urlCode ? urlCode === trimmedReferralCode : null,
-            },
+            signupReferralContext,
           });
-          return fail({
-            message: t("fields.referralCode.validation.invalid"),
-            errorType: ErrorResponseTypes.VALIDATION_ERROR,
-          });
+          return response;
         }
       }
 
@@ -195,45 +274,17 @@ export class SignupRepository {
         locale,
         callbackUrl: safeCallbackPath(data.callbackUrl),
       };
-      // Submitted again within a minute of a code reaching this address for
-      // this browser (double submit, or login just resent the email): keep
-      // that code and update the details. A new send would hit the resend
-      // cooldown and show "Too many requests" (prod 2026-11-26).
-      stage = "reuseRecentChallenge";
-      const [recent] = await db
-        .update(pendingSignups)
-        .set({
-          passwordHash,
-          privateName,
-          publicName,
-          subscribeToNewsletter,
-          referralCode: pendingInput.referralCode ?? null,
-          supportedSkillId: pendingInput.supportedSkillId ?? null,
-          localFavorites: pendingInput.localFavorites ?? null,
-          locale,
-          callbackUrl: pendingInput.callbackUrl ?? null,
-        })
-        .where(
-          and(
-            eq(pendingSignups.leadId, user.leadId),
-            eq(pendingSignups.email, email),
-            gt(pendingSignups.expiresAt, new Date()),
-            gt(
-              pendingSignups.sentAt,
-              new Date(Date.now() - RESEND_COOLDOWN_MS),
-            ),
-            eq(pendingSignups.bounced, false),
-            eq(pendingSignups.deliveryFailed, false),
-          ),
-        )
-        .returning();
-      if (recent) {
-        logger.info("Signup resubmitted within the resend cooldown", {
-          codeAgeMs: Date.now() - recent.sentAt.getTime(),
+      // The confirmation page has an explicit resend action. A repeated
+      // registration can reopen it using the code already sent to this lead.
+      stage = "resumeSignupChallenge";
+      const resumed = await resumeSignupChallenge(pendingInput);
+      if (resumed) {
+        logger.info(OperationalOutcome.SIGNUP_CHALLENGE_RESUMED, {
+          codeAgeMs: Date.now() - resumed.sentAt.getTime(),
         });
         return success({
-          pendingId: recent.id,
-          message: pendingStatus(recent, t).message,
+          pendingId: resumed.id,
+          message: pendingStatus(resumed, t).message,
         });
       }
       stage = "issueChallenge";
@@ -297,10 +348,16 @@ export class SignupRepository {
         },
         logger,
       );
-      return fail({
-        message: t("errors.disposableEmail.detail"),
-        errorType: ErrorResponseTypes.VALIDATION_ERROR,
-      });
+      return withHttpFailureSource(
+        logger,
+        fail({
+          message: t("errors.disposableEmail.detail"),
+          errorType: ErrorResponseTypes.VALIDATION_ERROR,
+        }),
+        "handler-result",
+        "signup-disposable-address",
+        { addressScreen: disposableByDomain ? "domain" : "mx" },
+      );
     }
 
     // Check if email already exists (alias-aware: gmail dots, +tags)
@@ -316,9 +373,9 @@ export class SignupRepository {
     if (emailCheckResponse.data) {
       // Same message as a plain duplicate: no account enumeration difference.
       // Only alias variants are farming signals; a re-typed email is not.
-      if (
-        emailCheckResponse.data.toLowerCase() !== email.trim().toLowerCase()
-      ) {
+      const aliasMatch =
+        emailCheckResponse.data.toLowerCase() !== email.trim().toLowerCase();
+      if (aliasMatch) {
         logger.info("Signup blocked: alias of an existing account email", {
           emailDomain: emailDomain(email),
         });
@@ -331,17 +388,28 @@ export class SignupRepository {
           logger,
         );
       }
-      return fail({
-        message: t("errors.conflict.detail"),
-        errorType: ErrorResponseTypes.VALIDATION_ERROR,
-      });
+      return withHttpFailureSource(
+        logger,
+        fail({
+          message: t("errors.conflict.detail"),
+          errorType: ErrorResponseTypes.VALIDATION_ERROR,
+        }),
+        "handler-result",
+        "signup-address-taken",
+        { addressMatch: aliasMatch ? "normalized-alias" : "exact" },
+      );
     }
 
     if (status === "undeliverable") {
-      return fail({
-        message: t("confirmation.domain"),
-        errorType: ErrorResponseTypes.VALIDATION_ERROR,
-      });
+      return withHttpFailureSource(
+        logger,
+        fail({
+          message: t("confirmation.domain"),
+          errorType: ErrorResponseTypes.VALIDATION_ERROR,
+        }),
+        "handler-result",
+        "signup-address-undeliverable",
+      );
     }
     return success();
   }
@@ -355,8 +423,14 @@ export class SignupRepository {
     t: SignupT,
     request: NextRequest | undefined,
     deliver = sendSignupChallenge,
+    checkDomain = signupDomainStatus,
   ): Promise<ResponseType<SignupPatchResponseOutput>> {
     try {
+      const { signupForm } = SignupRepository.parseSignupFormRequest(
+        platform,
+        request,
+        "PATCH",
+      );
       if (data.token || data.code) {
         const claim = await consumeSignupChallenge(
           data,
@@ -377,6 +451,33 @@ export class SignupRepository {
               errorKey: claim.errorType.errorKey,
               status: claim.errorType.errorCode,
             });
+          }
+          const failure = httpFailureSource(claim);
+          if (
+            signupForm &&
+            data.code &&
+            !data.token &&
+            failure?.denialCode === "signup-challenge-mismatch" &&
+            claim.message === t("confirmation.wrongCode")
+          ) {
+            // The confirmation UI clears the mistyped code, displays the
+            // localized retry message, and keeps code entry and resend ready.
+            // Exhausted guesses, expired proofs, magic-link failures and
+            // external callers remain HTTP warnings.
+            const evidence =
+              failure.evidence &&
+              typeof failure.evidence === "object" &&
+              !Array.isArray(failure.evidence) &&
+              "attemptNumber" in failure.evidence
+                ? failure.evidence
+                : null;
+            logger.info(OperationalOutcome.SIGNUP_CODE_MISMATCH, {
+              attemptNumber:
+                typeof evidence?.attemptNumber === "number"
+                  ? evidence.attemptNumber
+                  : null,
+            });
+            markHttpRefusalReported(claim);
           }
           return claim;
         }
@@ -407,10 +508,15 @@ export class SignupRepository {
             },
           },
         );
-        return fail({
-          message: t("confirmation.expired"),
-          errorType: ErrorResponseTypes.NOT_FOUND,
-        });
+        return withHttpFailureSource(
+          logger,
+          fail({
+            message: t("confirmation.expired"),
+            errorType: ErrorResponseTypes.NOT_FOUND,
+          }),
+          "handler-result",
+          "signup-confirmation-no-pending-id",
+        );
       }
       const [row] = await db
         .select()
@@ -482,29 +588,69 @@ export class SignupRepository {
             alreadyConfirmed: true,
           });
         }
-        logger.warn("Signup confirmation has no pending signup for this lead", {
-          resend: Boolean(data.resend),
-          changeEmail: Boolean(data.newEmail),
-          lastPendingEvent,
-          lastPendingEventAgeMs,
-          pendingEventLookupFailed,
-          pendingLookup:
-            existing === null
-              ? "diagnostic-unavailable"
-              : existing.length > 0
-                ? "different-lead"
-                : "missing-pending-row",
-        });
-        if (alreadyConfirmed) {
-          return fail({
-            message: t("confirmation.alreadyConfirmed"),
-            errorType: ErrorResponseTypes.CONFLICT,
-          });
+        const pendingLookup =
+          existing === null
+            ? "diagnostic-unavailable"
+            : existing.length > 0
+              ? "different-lead"
+              : "missing-pending-row";
+        const isHandledStatusPoll =
+          !alreadyConfirmed &&
+          signupForm &&
+          data.includeConfirmedStatus === true &&
+          !data.resend &&
+          !data.newEmail &&
+          !pendingEventLookupFailed &&
+          (pendingLookup === "different-lead" ||
+            pendingLookup === "missing-pending-row");
+        if (!isHandledStatusPoll) {
+          logger.warn(
+            "Signup confirmation has no pending signup for this lead",
+            {
+              resend: Boolean(data.resend),
+              changeEmail: Boolean(data.newEmail),
+              lastPendingEvent,
+              lastPendingEventAgeMs,
+              pendingEventLookupFailed,
+              pendingLookup,
+            },
+          );
         }
-        return fail({
-          message: t("confirmation.expired"),
-          errorType: ErrorResponseTypes.NOT_FOUND,
-        });
+        if (alreadyConfirmed) {
+          return withHttpFailureSource(
+            logger,
+            fail({
+              message: t("confirmation.alreadyConfirmed"),
+              errorType: ErrorResponseTypes.CONFLICT,
+            }),
+            "handler-result",
+            "signup-confirmation-already-confirmed",
+          );
+        }
+        const response = withHttpFailureSource(
+          logger,
+          fail({
+            message: t("confirmation.expired"),
+            errorType: ErrorResponseTypes.NOT_FOUND,
+          }),
+          "handler-result",
+          "signup-confirmation-no-pending-row",
+        );
+        if (isHandledStatusPoll) {
+          // A same-origin confirmation page status poll hit a stale or
+          // other-lead pending id (e.g. reopened link in a fresh/incognito
+          // browser). Ownership stays enforced, the generic 404 is unchanged,
+          // and the UI stops polling and offers "Start again". Resend,
+          // email-change, external callers and DB lookup errors remain HTTP
+          // warnings.
+          logger.info(OperationalOutcome.SIGNUP_PENDING_UNAVAILABLE, {
+            pendingLookup,
+            lastPendingEvent,
+            lastPendingEventAgeMs,
+          });
+          markHttpRefusalReported(response);
+        }
+        return response;
       }
       if (!data.newEmail && !data.resend) {
         return success(pendingStatus(row, t));
@@ -516,8 +662,23 @@ export class SignupRepository {
           logger,
           t,
           request,
+          checkDomain,
         );
         if (!checked.success) {
+          const reason = httpFailureSource(checked)?.denialCode;
+          if (
+            signupForm &&
+            (reason === "signup-disposable-address" ||
+              reason === "signup-address-taken")
+          ) {
+            // The confirmation form shows the refusal with edit and sign-in
+            // recovery paths. External callers remain HTTP warnings.
+            logger.info(OperationalOutcome.SIGNUP_ADDRESS_REFUSED, {
+              reason,
+              stage: "confirmation-change-email",
+            });
+            markHttpRefusalReported(checked);
+          }
           return checked;
         }
       }
@@ -668,21 +829,15 @@ export class SignupRepository {
       skillCreatorUserId,
     );
 
-    // Merge lead wallet into user wallet immediately (not lazy)
-    // This ensures user gets their pre-signup credits right away.
-    // Also include all IP-linked leads so their shared pool collapses into the user.
+    // Initialize the account wallets from the lead link saved at signup.
+    // The account pool resolver derives its lead wallets from those links on
+    // every balance read (credits/pool-members.ts), so no lead list is passed.
     const { t: creditsT } = creditsScopedTranslation.scopedT(locale);
     const { CreditRepository } = await import("@/credits/repository");
-    const linkedLeadIds = await LeadAuthRepository.getLinkedLeadIds(
-      leadId,
-      logger,
-    );
     // The account and its lead link have committed together. The pool derives
     // from those links on every balance read if this eager merge fails.
-    const mergeLeadIds = [leadId, ...linkedLeadIds];
     let mergeResult = await CreditRepository.mergePendingLeadWallets(
       userId,
-      mergeLeadIds,
       logger,
       creditsT,
       locale,
@@ -690,7 +845,6 @@ export class SignupRepository {
     if (!mergeResult.success) {
       mergeResult = await CreditRepository.mergePendingLeadWallets(
         userId,
-        mergeLeadIds,
         logger,
         creditsT,
         locale,
@@ -698,9 +852,8 @@ export class SignupRepository {
     }
     if (!mergeResult.success) {
       logger.error("Failed to merge lead wallets during signup", {
-        userId: userId,
-        leadId: leadId,
-        leadIds: mergeLeadIds,
+        userId,
+        leadId,
         error: mergeResult.message,
       });
     }

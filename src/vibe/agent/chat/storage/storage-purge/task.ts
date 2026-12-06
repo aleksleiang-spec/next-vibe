@@ -11,7 +11,7 @@
 import "server-only";
 
 import {
-  CRON_SCHEDULES,
+  CRON_SCHEDULE_HELPERS,
   HISTORY_INTERVALS,
   TASK_TIMEOUTS,
 } from "next-vibe/tasks/constants";
@@ -29,7 +29,7 @@ const storagePurgeTask = createCronTask(definitions.POST, tools.POST, {
   id: STORAGE_PURGE_TASK_ID,
   name: "task.name",
   description: "task.description",
-  schedule: CRON_SCHEDULES.EVERY_15_MINUTES,
+  schedule: CRON_SCHEDULE_HELPERS.everyMinutesFrom(15, 12),
   category: TaskCategory.MAINTENANCE,
   enabled: true,
   hidden: true,

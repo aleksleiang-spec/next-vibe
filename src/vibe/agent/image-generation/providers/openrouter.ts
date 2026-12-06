@@ -196,21 +196,29 @@ export async function generateWithOpenRouter(params: {
       const errorMsg = data.error?.message ?? `HTTP ${response.status}`;
       const errorStatus = data.error?.code ?? response.status;
       const errorWithStatus = `${errorMsg} (HTTP ${errorStatus})`;
-      const failureKind = classifyImageProviderError(errorWithStatus);
+      const reportedKind = classifyImageProviderError(errorWithStatus);
       const providerName = data.error?.metadata?.provider_name;
       const callerRejection =
         (errorStatus === 400 || errorStatus === 422) &&
         (response.ok || response.status === 400 || response.status === 422);
       const contentRefusal =
-        (callerRejection || (errorStatus === 403 && (response.ok || response.status === 403))) &&
-        failureKind === ImageProviderFailureKind.CONTENT_POLICY;
+        (callerRejection ||
+          (errorStatus === 403 && (response.ok || response.status === 403))) &&
+        reportedKind === ImageProviderFailureKind.CONTENT_POLICY;
+      // An upstream 400 mentioning a network or gateway can describe its
+      // attempt to read a reference. Only matching HTTP/envelope evidence
+      // can establish an outage for this response.
+      const failureKind =
+        callerRejection && reportedKind === ImageProviderFailureKind.OUTAGE
+          ? ImageProviderFailureKind.OTHER
+          : reportedKind;
       const configurationError =
         /no model found|invalid model|does not support image output|no provider.+supports|openrouter_key_limit/i.test(
           errorMsg,
         );
       const reference =
         callerRejection &&
-        failureKind === ImageProviderFailureKind.OTHER &&
+        reportedKind === ImageProviderFailureKind.OTHER &&
         !configurationError &&
         inputMediaUrl &&
         /^https?:\/\//i.test(inputMediaUrl)
@@ -231,6 +239,19 @@ export async function generateWithOpenRouter(params: {
         streamFailureEvidence: {
           // Only attribute an explicit provider reason. Never infer it from
           // the user's prompt or reference image.
+          hasErrorEnvelope: Boolean(data.error),
+          hasProviderErrorMessage: Boolean(data.error?.message),
+          reportedFailureKind: reportedKind,
+          requestFailureClass: configurationError
+            ? "model-configuration"
+            : contentRefusal
+              ? "content-policy"
+              : badReference
+                ? badReference.reason
+                : callerRejection
+                  ? "upstream-rejected-request"
+                  : null,
+          referenceProbe: reference?.usable ?? null,
           reportedPolicyCategory:
             failureKind !== "contentPolicy"
               ? null
@@ -243,7 +264,11 @@ export async function generateWithOpenRouter(params: {
         },
         requestedAspectRatio: aspectRatio ?? null,
         retriedWithoutAspectRatio,
-        failureKind: badReference ? badReference.reason : failureKind,
+        failureKind: badReference
+          ? badReference.reason
+          : configurationError
+            ? "model-configuration"
+            : failureKind,
         referenceHost: badReference?.host,
         referenceStatus: badReference?.status,
       };
@@ -275,7 +300,11 @@ export async function generateWithOpenRouter(params: {
         message:
           failureKind === ImageProviderFailureKind.OUTAGE
             ? t("post.errors.providerOutage", { error: `HTTP ${errorStatus}` })
-            : t("post.errors.generationFailed"),
+            : callerRejection
+              ? t("post.errors.generationFailedWithReason", {
+                  error: `HTTP ${errorStatus}`,
+                })
+              : t("post.errors.generationFailed"),
         errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
       });
     }

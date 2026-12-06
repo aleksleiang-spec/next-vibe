@@ -237,5 +237,7 @@ export interface SubmitFormFunctionOptions<TRequest, TResponse, TUrlVariables> {
     error: ErrorResponseType;
     requestData: TRequest;
     pathParams: TUrlVariables;
+    /** HTTP correlation ID, when a request reached the transport. */
+    requestId?: string;
   }) => void;
 }

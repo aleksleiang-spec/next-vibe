@@ -6,8 +6,10 @@
 "use client";
 
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
+import { ErrorResponseTypes } from "next-vibe/core/route/response.schema";
 import { parseError } from "next-vibe/core/utils/parse-error";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
+import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
 import type { EndpointLogger } from "next-vibe/logger/types";
 import { downloadBinaryFile } from "next-vibe/ui/lib/download";
 import {
@@ -41,21 +43,103 @@ export interface SttErrorDetails {
 }
 
 /**
- * Pure helper: dismissing a browser microphone permission prompt (`promptDismissed`)
- * is an intentional user action with explicit retry guidance in the UI, so it logs at
- * info; denied permissions and hardware/context failures stay at warn.
+ * Minimum time `getUserMedia` stays pending before a `NotAllowedError` with
+ * `permissionState === "prompt"` is treated as a human dismissing a one-time
+ * prompt (Firefox and Safari do not include "dismissed" in `error.message` and
+ * leave `permissions.query({ name: "microphone" })` at `"prompt"`). Instant
+ * rejections stay warnings so OS/policy failures remain visible.
  */
-export function classifyMicrophoneUnavailableLog(promptDismissed: boolean): {
+export const PROMPT_DISMISSAL_MIN_DURATION_MS = 250;
+
+/**
+ * True when the user closed or declined a one-time browser microphone prompt.
+ * Chrome reports `"dismissed"` in `errorMessage`; Firefox and Safari return a
+ * generic `NotAllowedError` after waiting for user input while leaving
+ * `permissionState === "prompt"`.
+ */
+export function isMicrophonePromptDismissed({
+  errorName,
+  errorMessage,
+  userActivationActive,
+  durationMs,
+  diagnostics,
+}: {
+  errorName: string;
+  errorMessage: string | null;
+  userActivationActive: boolean | null;
+  durationMs: number;
+  diagnostics: Awaited<ReturnType<typeof getMicrophoneDiagnostics>>;
+}): boolean {
+  if (
+    errorName !== "NotAllowedError" &&
+    errorName !== "PermissionDeniedError"
+  ) {
+    return false;
+  }
+  if (/dismissed/i.test(errorMessage ?? "")) {
+    return true;
+  }
+  return (
+    diagnostics.permissionState === "prompt" &&
+    userActivationActive === true &&
+    diagnostics.isSecureContext &&
+    diagnostics.hasMediaDevices &&
+    !diagnostics.isEmbeddedDocument &&
+    diagnostics.microphoneAllowedByPolicy !== false &&
+    (diagnostics.audioInputCount ?? 0) > 0 &&
+    durationMs >= PROMPT_DISMISSAL_MIN_DURATION_MS
+  );
+}
+
+/**
+ * The UI provides retry guidance for prompt dismissal and for a confirmed
+ * browser permission block on a working microphone surface.
+ */
+export function classifyMicrophoneUnavailableLog({
+  promptDismissed,
+  errorName,
+  userActivationActive,
+  diagnostics,
+}: {
+  promptDismissed: boolean;
+  errorName: string;
+  userActivationActive: boolean | null;
+  diagnostics: Awaited<ReturnType<typeof getMicrophoneDiagnostics>>;
+}): {
   level: "info" | "warn";
   message: string;
 } {
-  return promptDismissed
-    ? { level: "info", message: "STT: Microphone prompt dismissed" }
-    : { level: "warn", message: "STT: Microphone stream unavailable" };
+  if (promptDismissed) {
+    return {
+      level: "info",
+      message: "STT: Microphone prompt dismissed",
+    };
+  }
+  if (
+    (errorName === "NotAllowedError" ||
+      errorName === "PermissionDeniedError") &&
+    userActivationActive === true &&
+    diagnostics.permissionState === "denied" &&
+    diagnostics.isSecureContext &&
+    diagnostics.hasMediaDevices &&
+    !diagnostics.isEmbeddedDocument &&
+    diagnostics.microphoneAllowedByPolicy !== false &&
+    (diagnostics.audioInputCount ?? 0) > 0
+  ) {
+    return {
+      level: "info",
+      message: OperationalOutcome.MICROPHONE_PERMISSION_HANDLED,
+    };
+  }
+  return {
+    level: "warn",
+    message: "STT: Microphone stream unavailable",
+  };
 }
 
 interface UseEdenAISpeechOptions {
   language?: string;
+  offersCreditRecovery?: boolean;
   onTranscript?: (text: string) => void;
   onError?: (error: string, details?: SttErrorDetails) => void;
   locale: CountryLanguage;
@@ -78,6 +162,7 @@ interface UseEdenAISpeechReturn {
   toggleRecording: () => Promise<void>;
   togglePause: () => void;
   error: string | null;
+  creditRecovery: "guest" | "member" | undefined;
   transcript: string | null;
   stream: MediaStream | null;
   clearError: () => void;
@@ -124,24 +209,32 @@ function getDevicePlatform():
 /**
  * Map getUserMedia errors to device-specific, actionable i18n messages
  */
-function getMicrophoneErrorMessage(
+export function getMicrophoneErrorMessage(
   name: string,
   t: ChatT,
-  context: { errorMessage?: string | null; permissionState?: string | null },
+  context: {
+    errorMessage?: string | null;
+    permissionState?: string | null;
+    promptDismissed?: boolean;
+  },
 ): string {
   switch (name) {
     case "NotAllowedError":
     case "PermissionDeniedError": {
-      // Chrome: the user closed the prompt without choosing. Nothing is
-      // blocked yet; asking again works.
-      if (/dismissed/i.test(context.errorMessage ?? "")) {
+      // User closed or declined a one-time prompt without blocking the site.
+      // Nothing is permanently blocked; tapping the mic again re-prompts.
+      if (
+        context.promptDismissed ||
+        /dismissed/i.test(context.errorMessage ?? "")
+      ) {
         return t("hooks.stt.permission-dismissed");
       }
       const platform = getDevicePlatform();
       // Desktop with the SITE permission denied: the fix is the site
       // settings next to the address bar, not the OS privacy settings.
       if (
-        (platform === "windows" || platform === "mac") &&
+        platform !== "ios" &&
+        platform !== "android" &&
         context.permissionState === "denied"
       ) {
         return t("hooks.stt.permission-denied-site");
@@ -179,6 +272,7 @@ const MAX_CHUNK_MS = 4 * 60 * 1000; // force-seal at 4 minutes regardless
 export function useEdenAISpeech({
   onTranscript,
   onError,
+  offersCreditRecovery = false,
   locale,
   language,
   user,
@@ -188,7 +282,9 @@ export function useEdenAISpeech({
   const [isRecording, setIsRecording] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | { needsCredits: string } | null>(
+    null,
+  );
   const [transcript, setTranscript] = useState<string | null>(null);
   const [hasSavedAudio, setHasSavedAudio] = useState(false);
   // Mirrors streamRef for render consumers (refs must not be read during render)
@@ -348,26 +444,42 @@ export function useEdenAISpeech({
           // Server already interpolated its placeholders, so the message is
           // display-ready - no client-side substitution left to do.
           const errorMessage =
-            apiError.message ?? t("hooks.stt.transcription-failed");
-          // 4xx (no credits, bad audio) is the user's condition - warn;
-          // a server-side failure is an error.
+            apiError.message || t("hooks.stt.transcription-failed");
+          const canRecoverCredits =
+            offersCreditRecovery &&
+            savedAudioFilesRef.current === audioFiles &&
+            apiError.errorType?.errorKey ===
+              ErrorResponseTypes.PAYMENT_REQUIRED.errorKey &&
+            apiError.errorType.errorCode ===
+              ErrorResponseTypes.PAYMENT_REQUIRED.errorCode;
           const isServerFailure = (apiError.errorType?.errorCode ?? 500) >= 500;
-          (isServerFailure ? logger.error : logger.warn).bind(logger)(
-            "STT: API returned error",
-            {
-              errorType: apiError.errorType,
-              errorMessage: apiError.message,
-              chunkCount: audioFiles.length,
+          const details = {
+            errorType: apiError.errorType,
+            errorMessage: apiError.message,
+            chunkCount: audioFiles.length,
+            refusalDetail: {
+              audioBytes: audioFiles.reduce((sum, file) => sum + file.size, 0),
+              mimeType: audioFiles[0]?.type ?? null,
+              retryAvailable: savedAudioFilesRef.current !== null,
             },
+          };
+          if (canRecoverCredits) {
+            logger.info(OperationalOutcome.STT_CREDIT_REFUSAL_HANDLED, details);
+          } else {
+            (isServerFailure ? logger.error : logger.warn).bind(logger)(
+              "STT: API returned error",
+              details,
+            );
+          }
+          setError(
+            canRecoverCredits ? { needsCredits: errorMessage } : errorMessage,
           );
-          // Keep savedAudioFilesRef so user can retry
-          setError(errorMessage);
           onError?.(errorMessage, { errorName: null, alreadyLogged: true });
           setIsProcessing(false);
         },
       });
     },
-    [logger, t, onTranscript, onError, cleanup, language],
+    [logger, t, onTranscript, onError, cleanup, language, offersCreditRecovery],
   );
 
   /**
@@ -405,29 +517,33 @@ export function useEdenAISpeech({
       setIsProcessing(true);
       setError(null);
 
-      // Stop VAD loop
-      if (silenceRafRef.current !== null) {
-        cancelAnimationFrame(silenceRafRef.current);
-        silenceRafRef.current = null;
-      }
-
+      // Capture the recorder output before sealing discards small blobs.
+      const recorderChunkCount = audioChunksRef.current.length;
+      const recorderMimeType = mediaRecorderRef.current?.mimeType ?? null;
+      const recorderBytes = audioChunksRef.current.reduce(
+        (sum, chunk) => sum + chunk.size,
+        0,
+      );
       // Seal any remaining audio as the final chunk
       sealCurrentChunk();
 
       const allChunks = sealedChunksRef.current;
+      // The completed files survive cleanup. Release the microphone and
+      // analyser before uploading, including when transcription fails.
+      cleanup();
 
       if (allChunks.every((f) => f.size < 500)) {
         logger.warn("STT: Recording too short - discarded", {
           operation: "processRecording",
           chunkCount: allChunks.length,
           totalBytes: allChunks.reduce((sum, f) => sum + f.size, 0),
-          mimeType: allChunks[0]?.type ?? null,
+          mimeType: allChunks[0]?.type ?? recorderMimeType,
+          refusalDetail: { recorderChunkCount, recorderBytes },
         });
         const errorMsg = t("hooks.stt.audio-too-short");
         setError(errorMsg);
-        onError?.(errorMsg);
+        onError?.(errorMsg, { errorName: null, alreadyLogged: true });
         setIsProcessing(false);
-        cleanup();
         return;
       }
 
@@ -450,7 +566,7 @@ export function useEdenAISpeech({
       setError(errorMsg);
       onError?.(errorMsg, { errorName: null, alreadyLogged: true });
       setIsProcessing(false);
-      // Don't cleanup so savedAudioFilesRef is preserved for retry
+      cleanup();
     }
   }, [logger, t, onError, cleanup, submitAudioFiles, sealCurrentChunk]);
 
@@ -520,11 +636,34 @@ export function useEdenAISpeech({
         // "No microphone found".
         const errorName = micResult.errorName ?? "UnknownError";
         const diagnostics = await getMicrophoneDiagnostics();
-        const promptDismissed =
-          (errorName === "NotAllowedError" ||
-            errorName === "PermissionDeniedError") &&
-          /dismissed/i.test(micResult.errorMessage ?? "");
-        const micLog = classifyMicrophoneUnavailableLog(promptDismissed);
+        const promptDismissed = isMicrophonePromptDismissed({
+          errorName,
+          errorMessage: micResult.errorMessage,
+          userActivationActive: micResult.userActivationActive,
+          durationMs,
+          diagnostics,
+        });
+        const micLog = classifyMicrophoneUnavailableLog({
+          promptDismissed,
+          errorName,
+          userActivationActive: micResult.userActivationActive,
+          diagnostics,
+        });
+        const errorMsg = getMicrophoneErrorMessage(errorName, t, {
+          errorMessage: micResult.errorMessage,
+          permissionState: diagnostics.permissionState,
+          promptDismissed,
+        });
+        setError(errorMsg);
+        onError?.(errorMsg, {
+          errorName,
+          permissionState: diagnostics.permissionState,
+          audioInputCount: diagnostics.audioInputCount,
+          isSecureContext: diagnostics.isSecureContext,
+          promptDismissed,
+          requestDurationMs: durationMs,
+          alreadyLogged: true,
+        });
         const logFn = (
           micLog.level === "info" ? logger.info : logger.warn
         ).bind(logger);
@@ -538,22 +677,13 @@ export function useEdenAISpeech({
           isSecureContext: diagnostics.isSecureContext,
           hasMediaDevices: diagnostics.hasMediaDevices,
           isEmbeddedDocument: diagnostics.isEmbeddedDocument,
+          microphoneDetail: {
+            policyAllowsMicrophone: diagnostics.microphoneAllowedByPolicy,
+            labelledAudioInputCount: diagnostics.labelledAudioInputCount,
+            guidanceShownFor: getDevicePlatform(),
+          },
           promptDismissed,
           durationMs,
-        });
-        const errorMsg = getMicrophoneErrorMessage(errorName, t, {
-          errorMessage: micResult.errorMessage,
-          permissionState: diagnostics.permissionState,
-        });
-        setError(errorMsg);
-        onError?.(errorMsg, {
-          errorName,
-          permissionState: diagnostics.permissionState,
-          audioInputCount: diagnostics.audioInputCount,
-          isSecureContext: diagnostics.isSecureContext,
-          promptDismissed,
-          requestDurationMs: durationMs,
-          alreadyLogged: true,
         });
         return;
       }
@@ -732,6 +862,7 @@ export function useEdenAISpeech({
       // Signal final stop before calling stop() so onstop routes to processRecording
       activeRecordingRef.current = false;
       mediaRecorderRef.current.stop();
+      setIsProcessing(true);
       setIsRecording(false);
       setIsPaused(false);
     }
@@ -885,7 +1016,13 @@ export function useEdenAISpeech({
     resumeRecording,
     toggleRecording,
     togglePause,
-    error,
+    error: typeof error === "string" ? error : (error?.needsCredits ?? null),
+    creditRecovery:
+      error !== null && typeof error !== "string"
+        ? user.isPublic
+          ? "guest"
+          : "member"
+        : undefined,
     transcript,
     stream: activeStream,
     clearError,

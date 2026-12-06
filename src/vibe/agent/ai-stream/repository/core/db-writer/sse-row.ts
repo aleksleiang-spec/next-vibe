@@ -43,6 +43,37 @@ export type SseMessageRowOverrides = Pick<
   Partial<SseMessageRow>;
 
 /**
+ * Strip inline base64 `data` from attachments before a message row crosses
+ * Redis pubsub / WebSocket broadcasts (prod 2026-12-06 jXGxnPbInJd19TRv:
+ * compaction reparent emitted a 16.8 MB inline PDF at 22.3M chars, blocking
+ * broadcastLocalToAll's JSON.stringify for 597 ms). Matches the byte-free
+ * storage contract in messages/repository.ts; id-based client cache merges
+ * preserve any local incognito bytes while still updating parentId and URLs.
+ */
+function projectSseMetadata(metadata: MessageMetadata): MessageMetadata {
+  const { attachments } = metadata;
+  if (!attachments || attachments.length === 0) {
+    return metadata;
+  }
+  const hasInlineBytes = attachments.some(
+    (attachment) => attachment.data !== undefined,
+  );
+  if (!hasInlineBytes) {
+    return metadata;
+  }
+  return {
+    ...metadata,
+    attachments: attachments.map((attachment) => ({
+      id: attachment.id,
+      url: attachment.url,
+      filename: attachment.filename,
+      mimeType: attachment.mimeType,
+      size: attachment.size,
+    })),
+  };
+}
+
+/**
  * Build a full SSE message row from the given overrides.
  * Defaults: null for all nullable fields, 0 votes, `{}` metadata, `new Date()`
  * timestamps, isAI false.
@@ -51,6 +82,9 @@ export function buildSseMessageRow(
   overrides: SseMessageRowOverrides,
 ): SseMessageRow {
   const now = new Date();
+  const metadata = overrides.metadata
+    ? projectSseMetadata(overrides.metadata)
+    : {};
   return {
     isAI: false,
     content: null,
@@ -58,7 +92,6 @@ export function buildSseMessageRow(
     sequenceId: null,
     model: null,
     skill: null,
-    metadata: {},
     createdAt: now,
     updatedAt: now,
     authorId: null,
@@ -70,5 +103,6 @@ export function buildSseMessageRow(
     downvotes: 0,
     searchVector: null,
     ...overrides,
+    metadata,
   };
 }

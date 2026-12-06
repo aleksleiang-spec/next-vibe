@@ -598,12 +598,16 @@ export const translations: typeof enTranslations = {
     rateLimitExceeded:
       "Zu viele Anfragen. Bitte warten Sie einen Moment und versuchen Sie es erneut.",
     insufficientCredits: "Nicht genügend Credits für diese Anfrage.",
+    balanceStoppedBeforeAnswer:
+      "Für die Antwort reicht das Guthaben nicht mehr: Sie braucht {{cost}} Credits, übrig sind {{balance}}. Laden Sie auf oder wählen Sie ein günstigeres Modell und senden Sie erneut.",
     connectionFailed:
       "Verbindung zum KI-Dienst fehlgeschlagen. Bitte überprüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
     upstreamConnectionClosed:
       "Die Verbindung zum KI-Anbieter ist während der Antwort abgebrochen. Versuchen Sie es erneut oder wählen Sie ein anderes Modell.",
     outputLimitBeforeAnswer:
       "Das Modell hat sein Ausgabelimit erreicht, ohne eine Antwort zu schreiben. Für die Modellnutzung fällt keine Plattformgebühr an. Kürzen Sie Ihre Anfrage oder wählen Sie ein anderes Modell.",
+    outputLimitBeforeAnswerBilled:
+      "Das Modell hat sein Ausgabelimit erreicht, bevor es eine Antwort geschrieben hat. Für diesen Durchlauf wurden Credits berechnet. Kürze deine Eingabe oder wechsle das Modell.",
     emptyAnswerFree:
       "Das Modell hat ohne Antwort beendet. Ihnen wurde nichts berechnet. Versuchen Sie es erneut oder wählen Sie ein anderes Modell.",
     outputLimitBeforeAnswerFree:
@@ -624,15 +628,24 @@ export const translations: typeof enTranslations = {
   info: {
     streamInterrupted:
       "Generierung wurde gestoppt. Teilantwort wurde gespeichert.",
+    repetitionLoop:
+      "Gestoppt: Das Modell hat sich im Kreis gedreht und immer wieder dasselbe geschrieben. Die Antwort bis dahin ist gespeichert.",
     billingFailed:
       "Gestoppt: Die Credits für diese Antwort ließen sich nicht abbuchen. Nichts ist verloren - senden Sie Ihre Nachricht gleich noch einmal.",
     budgetExceeded:
       "Gestoppt: Dieser Hintergrund-Task hat sein Credit-Limit erreicht. Erhöhen Sie das Limit unter Task-Budgetgrenzen, damit er weiterläuft.",
     taskWatchdog:
       "Gestoppt: Der Task-Wächter hat diesen Lauf beendet, weil er sein Zeit-, Runden- oder Tool-Aufruf-Limit überschritten hat.",
+    turnOutputLimit:
+      "Die Antwort hat ihre maximale Länge erreicht. Wähle „Weiter“, um hier anzuknüpfen.",
     turnStepLimit:
       "Die KI hat nach {{steps}} Schritten pausiert. Schreib „Mach weiter“, um an dieser Stelle fortzufahren.",
     raiseTurnStepLimit: "Schrittlimit in den Chat-Einstellungen erhöhen",
+    turnCreditLimit:
+      "Die KI hat pausiert: Diese Antwort hat {{used}} Credits verbraucht (Limit: {{limit}}). Schreib „Mach weiter“, um an dieser Stelle fortzufahren.",
+    raiseTurnCreditLimit: "Credit-Limit in den Chat-Einstellungen ändern",
+    repeatedToolCall:
+      "Die KI hat pausiert: Sie hat „{{tool}}“ {{count}}-mal mit derselben Eingabe aufgerufen und jedes Mal dasselbe Ergebnis bekommen. Schreib „Mach weiter“ für einen neuen Anlauf oder sag ihr, was sie tun soll.",
   },
   modelRetiredNotice:
     "{{model}} wurde eingestellt. {{successor}} ist der Nachfolger. Dein Chatverlauf bleibt erhalten.",
@@ -777,6 +790,8 @@ export const translations: typeof enTranslations = {
       whyCaller: "Gratis-Credits haben ein Tageslimit pro Gerät und Netzwerk.",
       whyPool:
         "Alle Besucher teilen sich ein Tageslimit für Gratis-Credits, und das ist für heute aufgebraucht.",
+      whyNewcomers:
+        "Das Gratis-Kontingent für heute ist fast leer. Was übrig ist, bekommen Erstbesucher.",
       kept: "Deine {{balance}} Gratis-Credits bleiben dir und funktionieren wieder ab {{time}} ({{relative}}).",
       keptNoBalance:
         "Deine Gratis-Credits bleiben dir und funktionieren wieder ab {{time}} ({{relative}}).",

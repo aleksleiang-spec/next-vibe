@@ -64,6 +64,25 @@ export const translations: typeof enTranslations = {
         description: "Tracciamento del piombo interno ID (auto-riempita)",
         placeholder: "lead_123",
       },
+      threadId: {
+        label: "Conversazione",
+        description:
+          "Conversazione da allegare a questa richiesta (facoltativa)",
+      },
+      threadRootFolderId: {
+        label: "Cartella della conversazione",
+        description: "Cartella principale della conversazione allegata",
+      },
+      threadExport: {
+        label: "Esportazione della conversazione",
+        description:
+          "Esportazione di una conversazione in incognito, caricata dal browser che la contiene",
+      },
+      shareThread: {
+        label: "Condividi questa conversazione con l'assistenza",
+        description:
+          "Allega l'intera chat, così vediamo esattamente quello che hai visto tu.",
+      },
     },
     submitButton: {
       label: "Invia messaggio",
@@ -278,6 +297,76 @@ export const translations: typeof enTranslations = {
     },
   },
 
+  threadAttachment: {
+    privacy:
+      "La conversazione condivisa la legge solo Thea, la nostra assistente di supporto, e solo per trovare il bug. Viene eliminata alla chiusura della tua richiesta, al più tardi dopo 30 giorni.",
+    errors: {
+      invalidUpload: "Impossibile leggere la conversazione allegata.",
+      tooLarge: "La conversazione è troppo grande per essere allegata.",
+      saveFailed: "Impossibile allegare la conversazione.",
+      notFound:
+        "A questa richiesta non è allegata nessuna conversazione, oppure è già stata eliminata.",
+      corrupt: "La conversazione allegata è danneggiata e non si può aprire.",
+      readFailed: "Impossibile caricare la conversazione allegata.",
+      cleanupFailed:
+        "Eliminazione delle conversazioni di supporto scadute non riuscita.",
+    },
+    get: {
+      title: "Conversazione di supporto",
+      titleShort: "Conversazione di supporto",
+      description:
+        "Apre la conversazione che un utente ha allegato a una richiesta di contatto: riepilogo, esportazione JSON e trascrizione leggibile.",
+      contactId: {
+        label: "ID richiesta",
+        description:
+          "ID della richiesta di contatto (indicato nella mail di supporto)",
+      },
+      response: {
+        attachmentId: "ID allegato",
+        threadId: "ID conversazione",
+        rootFolderId: "Cartella",
+        title: "Titolo",
+        messageCount: "Messaggi",
+        createdAt: "Allegata il",
+        expiresAt: "Eliminata il",
+        json: "Esportazione JSON",
+        jsonFilename: "Nome del file JSON",
+        markdown: "Trascrizione",
+        markdownFilename: "Nome del file Markdown",
+      },
+      success: {
+        title: "Conversazione caricata",
+        description: "La conversazione allegata è pronta da leggere",
+      },
+    },
+    cleanup: {
+      title: "Elimina le conversazioni di supporto scadute",
+      titleShort: "Pulizia conversazioni di supporto",
+      description:
+        "Elimina le conversazioni allegate alle richieste di contatto dopo 30 giorni o appena la richiesta è risolta o chiusa.",
+      dryRun: {
+        label: "Simulazione",
+        description: "Conta soltanto cosa verrebbe eliminato",
+      },
+      deleted: "Eliminate",
+      due: "Da eliminare",
+      success: {
+        title: "Pulizia completata",
+        description:
+          "Le conversazioni di supporto scadute sono state eliminate",
+      },
+      taskName: "Pulizia conversazioni di supporto",
+      taskDescription:
+        "Elimina le conversazioni allegate alle richieste di supporto alla chiusura del caso o dopo 30 giorni",
+    },
+    widget: {
+      summary: "{{count}} messaggi · eliminata il {{expires}}",
+      downloadJson: "Scarica JSON",
+      downloadMarkdown: "Scarica Markdown",
+      open: "Apri conversazione",
+    },
+  },
+
   noEmail: {
     warning: {
       title: "Manca l’indirizzo per la risposta",
@@ -373,6 +462,17 @@ export const translations: typeof enTranslations = {
       viewInAdmin: "Apri il pannello di amministrazione",
       replyToContact: "Rispondi al mittente",
       footer: "Notifica automatica di {{appName}}",
+      thread: {
+        title: "Conversazione allegata",
+        summary: "«{{title}}», {{count}} messaggi",
+        threadId: "ID conversazione",
+        attachmentId: "ID allegato",
+        open: "Per aprirla:",
+        retention:
+          "Eliminata automaticamente il {{date}} o alla chiusura di questo caso.",
+        failed:
+          "L'utente ha condiviso una conversazione, ma non è stato possibile allegarla: {{error}}",
+      },
     },
   },
 

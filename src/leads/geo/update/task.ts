@@ -6,7 +6,10 @@
  */
 import "server-only";
 
-import { CRON_SCHEDULES, TASK_TIMEOUTS } from "next-vibe/tasks/constants";
+import {
+  CRON_SCHEDULE_HELPERS,
+  TASK_TIMEOUTS,
+} from "next-vibe/tasks/constants";
 import { CronTaskPriority, TaskCategory } from "next-vibe/tasks/enum";
 import {
   createCronTask,
@@ -21,7 +24,7 @@ const geoUpdateTask = createCronTask(definitions.POST, tools.POST, {
   id: GEO_UPDATE_CRON_ID,
   name: "update.post.title",
   description: "update.task.description",
-  schedule: CRON_SCHEDULES.EVERY_HOUR,
+  schedule: CRON_SCHEDULE_HELPERS.hourlyAt(17),
   category: TaskCategory.MAINTENANCE,
   enabled: true,
   hidden: true,

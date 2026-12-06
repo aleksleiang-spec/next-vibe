@@ -23,17 +23,30 @@
  * After a socket drop the client replays the missed events (see
  * realtime/client.ts). When the gap is older than the server's replay buffer,
  * the owner of the cache key refetches the endpoint's data instead.
+ *
+ * The same holds across unmounts: switching to another chat thread closes the
+ * first thread's channel while its cached messages stay (staleTime Infinity).
+ * The channel cursors are kept with the cache key, and the next subscription
+ * resumes from them, so a stream that went on (or finished) meanwhile is
+ * replayed or refetched instead of freezing at the cached state.
  */
 
+import { isCancelledError } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { z } from "zod";
 
 import type { CreateApiEndpointAny } from "../../core/definition/endpoint-base";
 import type { CountryLanguage } from "../../core/i18n/core/config";
 import type { WidgetData } from "../../core/utils/json";
+import { parseError } from "../../core/utils/parse-error";
 import type { JwtPayloadType } from "../../identity/auth/types";
+import {
+  filterUserPermissionRoles,
+  UserPermissionRole,
+} from "../../identity/roles/enum";
 import type { EndpointLogger } from "../../logger/types";
 import {
+  getChannelCursor,
   onChannelResync,
   subscribeToChannel,
 } from "../../realtime/client/client";
@@ -51,11 +64,13 @@ import {
   removeFromCache,
 } from "./cache-merger";
 import {
+  type CachedEndpointResponse,
   type CacheWriteUpdater,
   enqueueCacheWrite,
   flushCacheWrites,
 } from "./coalesced-cache-writes";
 import { toCacheKeyParams } from "./query-key-builder";
+import { requireServerRefetch } from "./server-refetch";
 import { queryClient } from "./store";
 
 /**
@@ -93,6 +108,73 @@ function unregisterEventApplier(cacheKey: string, token: symbol): void {
 
 function isEventApplierOwner(cacheKey: string, token: symbol): boolean {
   return eventApplierRegistry.get(cacheKey)?.[0] === token;
+}
+
+/**
+ * Channel cursors per cache key from the subscription that last closed. The
+ * cached data contains every event up to them; a later subscription of the
+ * same key resumes there (replay, or refetch when the gap is too old). Dropped
+ * when the cached data is replaced by a successful server fetch or removed.
+ * A client-route read cannot supply events absent from the local cache.
+ */
+const resumeCursors = new Map<
+  string,
+  { cursors: Map<string, number>; canReadServerSnapshot: boolean }
+>();
+const MAX_RESUME_CURSORS = 200;
+let resumeCacheWatch: (() => void) | null = null;
+
+function watchResumeCursorInvalidation(): void {
+  if (resumeCacheWatch) {
+    return;
+  }
+  resumeCacheWatch = queryClient.getQueryCache().subscribe((event) => {
+    const key = event.query.queryKey[0];
+    if (typeof key !== "string") {
+      return;
+    }
+    const saved = resumeCursors.get(key);
+    if (!saved) {
+      return;
+    }
+    const fetched =
+      saved.canReadServerSnapshot &&
+      event.type === "updated" &&
+      event.action.type === "success" &&
+      !event.action.manual &&
+      queryClient.getQueryData<CachedEndpointResponse>([key])?.success === true;
+    if (event.type === "removed" || fetched) {
+      resumeCursors.delete(key);
+    }
+  });
+}
+
+function saveResumeCursors(
+  cacheKey: string,
+  cursors: Map<string, number>,
+  canReadServerSnapshot: boolean,
+): void {
+  if (cursors.size === 0 || !queryClient.getQueryData([cacheKey])) {
+    return;
+  }
+  watchResumeCursorInvalidation();
+  resumeCursors.delete(cacheKey);
+  resumeCursors.set(cacheKey, { cursors, canReadServerSnapshot });
+  if (resumeCursors.size > MAX_RESUME_CURSORS) {
+    const oldest = resumeCursors.keys().next().value;
+    if (oldest !== undefined) {
+      resumeCursors.delete(oldest);
+    }
+  }
+}
+
+function takeResumeCursors(cacheKey: string | undefined): Map<string, number> {
+  if (cacheKey === undefined) {
+    return new Map();
+  }
+  const saved = resumeCursors.get(cacheKey);
+  resumeCursors.delete(cacheKey);
+  return saved?.cursors ?? new Map();
 }
 
 export function useEndpointSubscription(
@@ -156,6 +238,44 @@ export function useEndpointSubscription(
     }
 
     const resolvedParams = resolvedUrlPathParams ?? {};
+    const clientRoles = filterUserPermissionRoles(
+      endpoint.allowedClientRoles ?? [],
+    );
+    // Cleanup can run after a new view has already updated the live refs.
+    const snapshotRequestData = requestDataRef.current;
+    const snapshotUser = userRef.current;
+    const reportRouteError = (error: ReturnType<typeof parseError>): void => {
+      logger.error("WebSocket snapshot route check failed", error, {
+        endpoint: endpoint.path.join("/"),
+      });
+    };
+    const canReadServerSnapshot = (): boolean => {
+      if (
+        (snapshotUser?.isPublic &&
+          clientRoles.includes(UserPermissionRole.PUBLIC)) ||
+        snapshotUser?.roles?.some((role) => clientRoles.includes(role))
+      ) {
+        return false;
+      }
+      try {
+        const clientRoute = endpoint.useClientRoute?.call(endpoint, {
+          data: snapshotRequestData,
+          urlPathParams: resolvedParams,
+          locale,
+          logger,
+        });
+        if (typeof clientRoute === "boolean" || clientRoute === undefined) {
+          return !clientRoute;
+        }
+        // Keep replay available while an async decision is unconfirmed.
+        void clientRoute.catch((error: Error) =>
+          reportRouteError(parseError(error)),
+        );
+      } catch (error) {
+        reportRouteError(parseError(error));
+      }
+      return false;
+    };
     const pathChannel = buildWsChannel(
       endpoint,
       resolvedParams,
@@ -313,6 +433,9 @@ export function useEndpointSubscription(
     }
 
     const unsubscribers: Array<() => void> = [];
+    // The cached data already holds every event up to these seqs (an earlier
+    // subscription of this key closed): resume there instead of from "now".
+    const resumeFrom = takeResumeCursors(cacheKey);
 
     // Every emit delivers a single `__event__` envelope (see createEndpointEmitter).
     // We listen on BOTH channels because the delivery channel is decided per
@@ -337,6 +460,8 @@ export function useEndpointSubscription(
           locale,
           logger,
           descriptor,
+          false,
+          resumeFrom.get(pathChannel),
         ),
       );
     }
@@ -351,6 +476,7 @@ export function useEndpointSubscription(
           logger,
           undefined,
           isGuest,
+          resumeFrom.get(userChannel),
         ),
       );
     }
@@ -359,6 +485,7 @@ export function useEndpointSubscription(
     // Only the applier owner does it, and both channels' resyncs of one
     // reconnect coalesce into a single invalidation.
     let resyncQueued = false;
+    let stopWatchingResync: (() => void) | undefined;
     const resync = (): void => {
       if (
         cacheKey === undefined ||
@@ -370,22 +497,116 @@ export function useEndpointSubscription(
       resyncQueued = true;
       queueMicrotask(() => {
         resyncQueued = false;
+        if (!isEventApplierOwner(cacheKey, applierToken)) {
+          return;
+        }
         flushCacheWrites(cacheKey);
-        void queryClient.invalidateQueries({ queryKey: [cacheKey] });
+        const cache = queryClient.getQueryCache();
+        const query = cache.find<CachedEndpointResponse>({
+          queryKey: [cacheKey],
+          exact: true,
+        });
+        if (!query) {
+          return;
+        }
+        // Invalidation can settle with a paused, failed or skipped refetch.
+        // Watch for actual query data before replaying a terminal side effect.
+        stopWatchingResync?.();
+        stopWatchingResync = cache.subscribe((event) => {
+          if (event.query !== query || event.type !== "updated") {
+            return;
+          }
+          if (event.action.type === "success" && !event.action.manual) {
+            stopWatchingResync?.();
+            stopWatchingResync = undefined;
+            const fresh = query.state.data;
+            if (fresh) {
+              queueMicrotask(() => replayMissedSideEffects(cacheKey, fresh));
+            }
+          } else if (
+            event.action.type === "error" &&
+            !isCancelledError(event.action.error)
+          ) {
+            stopWatchingResync?.();
+            stopWatchingResync = undefined;
+            logger.error("WebSocket replay gap refetch failed", {
+              endpoint: endpoint?.path.join("/"),
+              method: endpoint?.method,
+            });
+          }
+        });
+        // The cache missed events: answering this refetch from it (what
+        // staleTime: Infinity queries do) would keep the stale state.
+        requireServerRefetch(cacheKey);
+        void queryClient.invalidateQueries({
+          queryKey: [cacheKey],
+          exact: true,
+        });
       });
     };
+    // The refetch restores the cache, not what the missed events' onEvent
+    // did outside it (a finished stream's spinners and pending flags).
+    function replayMissedSideEffects(
+      key: string,
+      fresh: CachedEndpointResponse,
+    ): void {
+      const currentUser = userRef.current;
+      if (
+        !fresh?.success ||
+        !currentUser ||
+        !isEventApplierOwner(key, applierToken)
+      ) {
+        return;
+      }
+      for (const eventName of Object.keys(endpoint?.events ?? {})) {
+        const declaration = endpoint?.events?.[eventName];
+        if (declaration?.onEvent && declaration.replayOnResync?.(fresh.data)) {
+          void declaration.onEvent({
+            responseData: fresh.data,
+            requestData: requestDataRef.current,
+            urlPathParams: resolvedParams,
+            payload: undefined,
+            logger,
+            user: currentUser,
+            locale: localeRef.current,
+          });
+        }
+      }
+    }
     if (pathChannelLive) {
-      unsubscribers.push(onChannelResync(pathChannel, resync));
+      unsubscribers.push(
+        onChannelResync(pathChannel, resync, canReadServerSnapshot),
+      );
     }
     if (userChannel) {
-      unsubscribers.push(onChannelResync(userChannel, resync));
+      unsubscribers.push(
+        onChannelResync(userChannel, resync, canReadServerSnapshot),
+      );
     }
 
     return (): void => {
+      stopWatchingResync?.();
       if (cacheKey !== undefined) {
         // Never drop queued stream writes when the subscriber goes away.
         flushCacheWrites(cacheKey);
+        const wasOwner = isEventApplierOwner(cacheKey, applierToken);
         unregisterEventApplier(cacheKey, applierToken);
+        // Remember how far the cache got before the channels may close.
+        if (wasOwner) {
+          const cursors = new Map<string, number>();
+          for (const channel of [
+            pathChannelLive ? pathChannel : undefined,
+            userChannel,
+          ]) {
+            const cursor = channel ? getChannelCursor(channel) : null;
+            if (channel && cursor !== null) {
+              cursors.set(channel, cursor);
+            }
+          }
+          if (cursors.size > 0) {
+            saveResumeCursors(cacheKey, cursors, canReadServerSnapshot());
+          }
+        }
       }
       for (const unsub of unsubscribers) {
         unsub();

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { isStorageUrl } from "../chat/storage/storage-url";
 
 export const VIEW_IMAGE_REFERENCE_HINT =
-  "Copy the image URL from a previous tool result. Use a thread storage URL, a Cortex image upload path, or a base64 image.";
+  "Copy the image URL from a previous tool result. Use a thread storage URL, a Cortex image upload path, or a base64 image. For PDFs, use the attachment text in the conversation.";
 
 const inlineImage = /^data:image\/[a-z0-9.+-]+(?:;[^;,]+)*;base64,./i;
 const cortexImage = /^\/uploads\/images\/[\w-]+\/[\w-]+\.md$/;

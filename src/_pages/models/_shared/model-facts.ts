@@ -32,8 +32,8 @@ import {
   apiProviderDisplayNames,
   estimateReferenceChatTurnCredits,
   isApiProviderAvailable,
+  listedTokenRateToCredits,
   modelProviders,
-  providerUsdToCredits,
   type UncensoredModelMethod,
 } from "next-vibe/agent/models/models";
 import {
@@ -48,6 +48,7 @@ import {
 import type { IconKey } from "next-vibe/unified-ui/widgets/form-fields/icon-field/icons";
 
 import { canonicalComparisonPathForSlugs } from "./compare-canonical";
+import { EDITORIAL_LEGACY_COMPARISON_PAIRS } from "./editorial-comparison-pairs";
 
 /** Rough tokens per printed page of prose (~500 words). */
 const TOKENS_PER_PAGE = 650;
@@ -81,6 +82,7 @@ export interface ModelFacts extends ModelRef {
   providers: string[];
   /** Provider behind the displayed reference price and token rates. */
   priceProvider: string;
+  priceApiProvider: ApiProvider;
   supportsTools: boolean;
   /** Credits for one reference message on the cheapest public provider. */
   creditsPerMessage: number;
@@ -282,12 +284,21 @@ function roundCredits(value: number): number {
 }
 
 /** USD per 1M tokens (provider list price) → credits per 1M, markup included. */
-function perMillionCredits(usdPerMillion: number): number;
-function perMillionCredits(usdPerMillion: number | undefined): number | null;
-function perMillionCredits(usdPerMillion: number | undefined): number | null {
+function perMillionCredits(
+  usdPerMillion: number,
+  apiProvider: ApiProvider,
+): number;
+function perMillionCredits(
+  usdPerMillion: number | undefined,
+  apiProvider: ApiProvider,
+): number | null;
+function perMillionCredits(
+  usdPerMillion: number | undefined,
+  apiProvider: ApiProvider,
+): number | null {
   return usdPerMillion === undefined
     ? null
-    : providerUsdToCredits(usdPerMillion);
+    : listedTokenRateToCredits(usdPerMillion, apiProvider);
 }
 
 function buildModelFacts(
@@ -313,14 +324,30 @@ function buildModelFacts(
     typeof cheapest.inputTokenCost === "number" &&
     typeof cheapest.outputTokenCost === "number"
       ? {
-          inputCredits: perMillionCredits(cheapest.inputTokenCost),
-          outputCredits: perMillionCredits(cheapest.outputTokenCost),
-          cacheReadCredits: perMillionCredits(cheapest.cacheReadTokenCost),
-          cacheWriteCredits: perMillionCredits(cheapest.cacheWriteTokenCost),
+          inputCredits: perMillionCredits(
+            cheapest.inputTokenCost,
+            cheapest.apiProvider,
+          ),
+          outputCredits: perMillionCredits(
+            cheapest.outputTokenCost,
+            cheapest.apiProvider,
+          ),
+          cacheReadCredits: perMillionCredits(
+            cheapest.cacheReadTokenCost,
+            cheapest.apiProvider,
+          ),
+          cacheWriteCredits: perMillionCredits(
+            cheapest.cacheWriteTokenCost,
+            cheapest.apiProvider,
+          ),
           cacheWrite1hCredits: perMillionCredits(
             cheapest.cacheWrite1hTokenCost,
+            cheapest.apiProvider,
           ),
-          imageOutputCredits: perMillionCredits(cheapest.imageOutputTokenCost),
+          imageOutputCredits: perMillionCredits(
+            cheapest.imageOutputTokenCost,
+            cheapest.apiProvider,
+          ),
         }
       : null;
 
@@ -351,6 +378,7 @@ function buildModelFacts(
     supportsTools: def.supportsTools,
     creditsPerMessage,
     tokenPrice,
+    priceApiProvider: cheapest.apiProvider,
     pricingTiers: tokenTariffs(cheapest),
     parameterCount: def.parameterCount ?? null,
     strengths: def.utilities.filter((utility) =>
@@ -460,7 +488,7 @@ export const FEATURED_COMPARISON_PAIRS: readonly (readonly [
   [ChatModelId.UNCENSORED_LM_V1_2, ChatModelId.GLM_5_3_FLASH_UNCENSORED],
   // Own worldview vs the roleplay/fiction picks (dark and taboo scenes).
   [ChatModelId.UNCENSORED_LM_V1_2, ChatModelId.VENICE_UNCENSORED_ROLEPLAY],
-  [ChatModelId.UNCENSORED_LM_V1_2, ChatModelId.DRUMMER_ARTEMIS_31B],
+  [ChatModelId.UNCENSORED_LM_V1_2, ChatModelId.QWEN_3_8_27B_UNCENSORED],
   [
     ChatModelId.UNCENSORED_LM_V1_2,
     ChatModelId.VENICE_DEEPSEEK_V4_1_FLASH_UNCENSORED,
@@ -501,9 +529,9 @@ export function isLegacyUpgradeComparison(
 /**
  * True when a comparison page should be indexed (and eligible for the sitemap):
  * - two current models, OR
- * - a legacy model compared directly against its current successor ("old vs new" upgrade query).
- * Legacy-vs-unrelated and legacy-vs-legacy pairs stay reachable for users and
- * link-followable, but carry noindex, follow to avoid programmatic index bloat.
+ * - a legacy model compared directly against its current successor, OR
+ * - a curated legacy comparison with its own editorial answer.
+ * Other legacy pairs remain reachable with noindex, follow.
  */
 export function isIndexableComparison(
   left: Pick<ModelFacts, "id" | "isLegacy" | "successor">,
@@ -511,7 +539,13 @@ export function isIndexableComparison(
 ): boolean {
   return (
     (!left.isLegacy && !right.isLegacy) ||
-    isLegacyUpgradeComparison(left, right)
+    isLegacyUpgradeComparison(left, right) ||
+    (left.isLegacy !== right.isLegacy &&
+      EDITORIAL_LEGACY_COMPARISON_PAIRS.some(
+        ([a, b]) =>
+          (a === left.id && b === right.id) ||
+          (a === right.id && b === left.id),
+      ))
   );
 }
 

@@ -6,9 +6,9 @@ export const translations: typeof enTranslations = {
     subtitle:
       "Tiefgehende Einblicke in Architektur, Entscheidungen und die Ideen hinter next-vibe und {{appName}}.",
     meta: {
-      title: "Unzensierte KI-Guides, Modelltests & Blog | {{appName}}",
+      title: "Unzensierte KI Blog: Tests, Guides & API | {{appName}}",
       description:
-        "Praxis-Guides zu unzensiertem KI-Chat, abliterierten Modellen, Plattform-Alternativen, KI-APIs und Open-Source-Engineering von {{appName}}.",
+        "Praxisnahe Guides zu unzensierter KI auf {{appName}}: abliterierte Modelle, Plattform-Alternativen, OpenAI-API-Anleitungen und Open-Source-Technik.",
       category: "Blog",
       imageAlt: "next-vibe & {{appName}} Blog",
       keywords:
@@ -421,6 +421,58 @@ export const translations: typeof enTranslations = {
       excerpt:
         "So funktionieren das Empfehlungs- und das Skill-Programm: alle Provisionen pro Stufe, die Auszahlungsoptionen und der zusätzliche Skill-Bonus.",
       readTime: "4 Min. Lesezeit",
+    },
+    aiWithNoRestrictions: {
+      title: "KI ohne Einschränkungen: Diese Modelle antworten wirklich",
+      category: "Unzensierte KI",
+      excerpt:
+        "Welche Einschränkungen ein unzensiertes Modell entfernt und welche bleiben, welche Modelle beantworten, was ChatGPT verweigert, und wie du sie gratis ohne Konto nutzt.",
+      readTime: "7 Min. Lesezeit",
+    },
+    bestUncensoredAi: {
+      title: "Die beste unzensierte KI für das, was du vorhast",
+      category: "Unzensierte KI",
+      excerpt:
+        "Je ein Favorit für schwierige Fragen, Alltagschat, Code, Rollenspiel, Bilder und Video, mit Live-Preisen. Dazu: welche Art Plattform zu dir passt.",
+      readTime: "7 Min. Lesezeit",
+    },
+    askUncensoredAi: {
+      title: "Unzensierte KI fragen: Antwort statt Belehrung",
+      category: "Unzensierte KI",
+      excerpt:
+        "Welches unzensierte Modell du bei Fakten, Politik, Gesundheit oder Fiktion fragst, wie du die Frage stellst, was eine Frage kostet und wie du die Antwort prüfst.",
+      readTime: "7 Min. Lesezeit",
+    },
+    glmFlashVsDeepseekFlash: {
+      title:
+        "GLM 5.3 Flash vs. DeepSeek V4.1 Flash: welches unzensierte Flash?",
+      category: "Vergleich",
+      excerpt:
+        "Die zwei günstigsten abliterierten Modelle im Direktvergleich: Live-Preis pro Nachricht und pro Million Tokens, Kontext, Bilder, Tools und wann welches passt.",
+      readTime: "7 Min. Lesezeit",
+    },
+    gemini4VsGpt62: {
+      title: "Gemini 4 vs. GPT-6.2: welches Modell für welche Aufgabe",
+      category: "Vergleich",
+      excerpt:
+        "Hydrogen, Argon und Carbon gegen Sol und Astra: Live-Tokenpreise, Video- und Audio-Eingabe, der Aufschlag für lange Prompts und was tun, wenn sie verweigern.",
+      readTime: "8 Min. Lesezeit",
+    },
+    seedreamUncensoredGuide: {
+      title:
+        "Seedream unzensiert? Was 4.5 und 5.5 erlauben und was du stattdessen nimmst",
+      category: "Bildmodelle",
+      excerpt:
+        "Seedream ist ein starker Bildeditor mit leichten Filtern, kein unzensiertes Modell. Live-Stufen und Preise, dazu die Bildmodelle, die explizite Prompts annehmen.",
+      readTime: "6 Min. Lesezeit",
+    },
+    deepseekR1Guide: {
+      title:
+        "DeepSeek R1 2026: lohnt es sich noch, oder ist ein Wechsel fällig?",
+      category: "Modell-Guide",
+      excerpt:
+        "Was R1 ist, warum wir es als Legacy führen, welches DeepSeek-Modell es für Reasoning und Alltag ersetzt hat und die unzensierten Builds ohne antrainierte Verweigerung.",
+      readTime: "6 Min. Lesezeit",
     },
     veniceUncensored12Guide: {
       title: "Venice Uncensored 1.2: richtige ID, richtiger Einsatz",

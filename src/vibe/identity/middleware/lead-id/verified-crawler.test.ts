@@ -145,7 +145,11 @@ describe("verifyCrawler", () => {
         "213.180.203.10",
         { dnsResolver: resolver, cache },
       ),
-    ).toEqual({ id: "yandex", botFamily: BotFamily.OTHER_BOT, method: "fcrdns" });
+    ).toEqual({
+      id: "yandex",
+      botFamily: BotFamily.OTHER_BOT,
+      method: "fcrdns",
+    });
 
     expect(
       await verifyCrawler(
@@ -153,7 +157,11 @@ describe("verifyCrawler", () => {
         "220.181.108.91",
         { dnsResolver: resolver, cache },
       ),
-    ).toEqual({ id: "baidu", botFamily: BotFamily.OTHER_BOT, method: "fcrdns" });
+    ).toEqual({
+      id: "baidu",
+      botFamily: BotFamily.OTHER_BOT,
+      method: "fcrdns",
+    });
 
     expect(
       await verifyCrawler(
@@ -161,7 +169,11 @@ describe("verifyCrawler", () => {
         "114.119.129.14",
         { dnsResolver: resolver, cache },
       ),
-    ).toEqual({ id: "petal", botFamily: BotFamily.OTHER_BOT, method: "fcrdns" });
+    ).toEqual({
+      id: "petal",
+      botFamily: BotFamily.OTHER_BOT,
+      method: "fcrdns",
+    });
 
     // IP outside static Google CIDRs still verifies via FCrDNS.
     expect(
@@ -203,7 +215,14 @@ describe("verifyCrawler", () => {
     ).toBeNull();
 
     // Private / loopback / missing IPs never verify.
-    for (const ip of [undefined, "", "127.0.0.1", "10.0.0.1", "192.168.1.5", "::1"]) {
+    for (const ip of [
+      undefined,
+      "",
+      "127.0.0.1",
+      "10.0.0.1",
+      "192.168.1.5",
+      "::1",
+    ]) {
       expect(
         await verifyCrawler("Googlebot/2.1", ip, {
           dnsResolver: noopDns,
@@ -354,6 +373,90 @@ describe("lead-id middleware verified crawler bypass", () => {
     expect(headResp.status).toBe(200);
     expect(headResp.headers.has("set-cookie")).toBe(false);
     expect(recordVisitSpy).not.toHaveBeenCalled();
+  });
+
+  it("counts declared crawler document reads by family before guest provisioning", async () => {
+    const create = spyOn(leadOps, "createAnonymousLead");
+    const lookup = spyOn(geo, "geoCountryForIp");
+    const visit = spyOn(
+      crawlerVisitsModule,
+      "recordVerifiedCrawlerVisit",
+    ).mockImplementation(() => undefined);
+    const cases = [
+      ["Mozilla/5.0 (compatible; GPTBot/1.2)", "story", BotFamily.OPENAI],
+      ["Bytespider/1.0", "skills", BotFamily.OTHER_AI],
+      ["PerplexityBot/1.0", "models", BotFamily.PERPLEXITY],
+      ["ElevenLabsCrawler/1.0", "create/image", BotFamily.OTHER_AI],
+      ["Mozilla/5.0 (compatible; OAI-SearchBot/1.3)", "story", BotFamily.OPENAI],
+      ["ChatGPT-User/1.0", "skill/uncensored", BotFamily.OPENAI],
+      ["ExaSearchBot/1.0", "models", BotFamily.OTHER_BOT],
+      ["Mozilla/5.0 (compatible; DotBot/1.2)", "docs/api", BotFamily.OTHER_BOT],
+      [
+        "Mozilla/5.0 Chrome/156.0.0.0 HeadlessChrome/156.0.0.0 Safari/537.36",
+        "models",
+        BotFamily.AUTOMATION,
+      ],
+    ] as const;
+    for (const [userAgent, path, family] of cases) {
+      const request = new NextRequest(`https://example.test/en-US/${path}`, {
+        headers: { "user-agent": userAgent, "x-forwarded-for": "192.0.2.1" },
+      });
+      const response = await proxy(request);
+      expect(response.status).toBe(200);
+      expect(response.headers.has("set-cookie")).toBe(false);
+      expect(forwardVerifiedCrawlerDocument(new Headers(), response)).toBe(
+        true,
+      );
+      expect(forwardDegradedPublicDocument(new Headers(), response)).toBe(
+        false,
+      );
+      expect(visit).toHaveBeenLastCalledWith(family, expect.anything());
+    }
+
+    const head = await proxy(
+      new NextRequest("https://example.test/en-US/story", {
+        method: "HEAD",
+        headers: { "user-agent": "GPTBot/1.2" },
+      }),
+    );
+    expect(forwardVerifiedCrawlerDocument(new Headers(), head)).toBe(true);
+    expect(visit).toHaveBeenCalledTimes(cases.length);
+    expect(create).not.toHaveBeenCalled();
+    expect(lookup).not.toHaveBeenCalled();
+  });
+
+  it("keeps the identity path for declared crawlers outside anonymous document reads", async () => {
+    spyOn(geo, "geoCountryForIp").mockResolvedValue(null);
+    const create = spyOn(leadOps, "createAnonymousLead").mockResolvedValue(
+      "00000000-0000-4000-8000-000000000123",
+    );
+    const cases = [
+      ["/en-US/threads/private", "GET", {}],
+      ["/en-US/story", "POST", {}],
+      ["/en-US/story", "GET", { "next-action": "1" }],
+      ["/en-US/story", "GET", { authorization: "Bearer fixture" }],
+      ["/en-US/story", "GET", { cookie: `${AUTH_TOKEN_COOKIE_NAME}=fixture` }],
+      ["/en-US/story", "GET", { cookie: `${LEAD_ID_COOKIE_NAME}=fixture` }],
+      ["/en-US/story?id=fixture", "GET", {}],
+      ["/api/en-US/user/public/login", "GET", {}],
+      ["/en-US/story", "GET", { "user-agent": "otherGPTBot/1.0" }],
+      ["/en-US/user/login", "GET", { "user-agent": "HeadlessChrome/156.0.0.0" }],
+      ["/en-US/create/image", "GET", { "user-agent": "HeadlessChrome/156.0.0.0" }],
+      ["/en-US/models", "GET", { "user-agent": "Chrome/156.0.0.0" }],
+      ["/en-US/models", "GET", { "user-agent": "otherOAI-SearchBot/1.0" }],
+    ] as const;
+    for (const [path, method, headers] of cases) {
+      const request = new NextRequest(`https://example.test${path}`, {
+        method,
+        headers: { "user-agent": "GPTBot/1.2", ...headers },
+      });
+      const response = await createLeadId(request, defaultLocale);
+      expect(response.cookies.has(LEAD_ID_COOKIE_NAME)).toBe(true);
+      expect(forwardVerifiedCrawlerDocument(new Headers(), response)).toBe(
+        false,
+      );
+    }
+    expect(create).toHaveBeenCalledTimes(cases.length);
   });
 
   it("does not bypass spoofed crawlers, POST requests, API routes, or authenticated cookies, and strips forged headers", async () => {

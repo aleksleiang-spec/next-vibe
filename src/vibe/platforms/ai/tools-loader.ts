@@ -37,6 +37,7 @@ import { getUnavailableModelIds } from "../../agent/models/all-models";
 import { VIDEO_GEN_ALIAS } from "../../agent/video-generation/constants";
 import { AGENT_VIEW_IMAGE_ALIAS } from "../../agent/view-image/constants";
 import { viewImageToolReferenceSchema } from "../../agent/view-image/reference";
+import { WEB_SEARCH_ALIAS } from "../../agent/web-search/constants";
 import {
   endpointToToolName,
   getPreferredToolName,
@@ -756,11 +757,30 @@ export async function modelTargetIssues(
       ),
     );
   }
-  const issues = unknownToolFields(
-    toolInputToJsonSchema(schema),
-    modelInput,
-    "input",
-  );
+  const offeredSchema = toolInputToJsonSchema(schema);
+  const issues = unknownToolFields(offeredSchema, modelInput, "input");
+  if (
+    source === "model" &&
+    endpoint.aliases?.some(
+      (alias) =>
+        alias === WEB_SEARCH_ALIAS ||
+        alias === THREAD_RENAME_ALIAS ||
+        alias === CORTEX_READ_ALIAS ||
+        alias === CORTEX_WRITE_ALIAS ||
+        alias === CORTEX_EDIT_ALIAS ||
+        alias === FETCH_URL_ALIAS,
+    )
+  ) {
+    // These tools require their target in the model's own input. Name the
+    // missing field before dispatch so the next call can supply it.
+    const { missingRequiredFields } = toolFieldEvidence(
+      offeredSchema,
+      modelInput,
+    );
+    issues.push(
+      ...missingRequiredFields.map((field) => `input.${field}: required`),
+    );
+  }
   if (
     modelInput &&
     typeof modelInput === "object" &&
@@ -812,7 +832,8 @@ function buildSchemaSummary(
 /**
  * Build a tool catalog string for injection into the system prompt.
  * The AI uses this to know which tools are available and what inputs they expect.
- * All tools are called via: execute-tool({ toolName, input, callbackMode? })
+ * Native registrations advertise their input schemas directly. The other tools
+ * are called through execute-tool.
  */
 function buildToolCatalog(
   localEntries: Array<{
@@ -822,6 +843,7 @@ function buildToolCatalog(
     credits: number;
     schemaSummary: string;
     requiresConfirmation: boolean;
+    native: boolean;
   }>,
   remoteEntries: Array<{
     fullName: string;
@@ -839,11 +861,15 @@ function buildToolCatalog(
     [CallbackMode.APPROVE]: "request confirmation before execution",
   };
   const supportsCallbacks = callbackModes.length > 0;
+  const hasNativeTools = localEntries.some((entry) => entry.native);
   const lines: string[] = [
     "<tool-catalog>",
-    supportsCallbacks
-      ? "Execute any tool via: execute-tool({ toolName, input, callbackMode? })"
-      : "Execute any tool via: execute-tool({ toolName, input })",
+    ...(hasNativeTools
+      ? [
+          "Call tools marked [native] directly by their exact name with their fields at the top level.",
+        ]
+      : []),
+    `${hasNativeTools ? "Call the remaining tools" : "Execute any tool"} via: execute-tool({ toolName, input${supportsCallbacks ? ", callbackMode?" : ""} })`,
     EXECUTE_TOOL_ENVELOPE_HINT,
     "Omit instanceId for local tools. For remote tools, use the full name shown with its instance prefix.",
     supportsCallbacks
@@ -852,6 +878,7 @@ function buildToolCatalog(
     "",
   ];
   for (const e of localEntries) {
+    const native = e.native ? " [native]" : "";
     const confirm = e.requiresConfirmation ? " [confirm]" : "";
     const credits = e.credits > 0 ? ` | ${e.credits} credits` : "";
     const sourceHint =
@@ -859,27 +886,48 @@ function buildToolCatalog(
         ? ` ${AI_RUN_MODEL_SOURCE_HINT} ${AI_RUN_SKILL_REFERENCE_HINT}`
         : "";
     lines.push(
-      `${e.preferredName}${confirm} — ${e.description}${sourceHint} | input: ${e.schemaSummary}${credits}`,
+      `${e.preferredName}${native}${confirm} — ${e.description}${sourceHint} | input: ${e.schemaSummary}${credits}`,
     );
-    if (e.preferredName === CORTEX_WRITE_ALIAS) {
+    if (e.preferredName === WEB_SEARCH_ALIAS) {
       lines.push(
-        'Cortex write needs both the destination path and the complete file text as a JSON string. Example arguments: {"toolName":"cortex-write","input":{"path":"/documents/notes/plan.md","content":"# Plan\\n\\nDraft the outline."}}',
+        e.native
+          ? 'Call web-search with {"query":"Vienna train schedules"}.'
+          : 'Send the search terms in input.query. Example arguments: {"toolName":"web-search","input":{"query":"Vienna train schedules"}}.',
+      );
+    } else if (e.preferredName === CORTEX_WRITE_ALIAS) {
+      lines.push(
+        e.native
+          ? 'Call cortex-write with {"path":"/documents/notes/plan.md","content":"# Plan\\n\\nDraft the outline."}. Include the complete file text in content.'
+          : 'Cortex write needs both the destination path and the complete file text as a JSON string. Use hyphens in file and folder names in place of underscores or percent signs. Example arguments: {"toolName":"cortex-write","input":{"path":"/documents/notes/plan.md","content":"# Plan\\n\\nDraft the outline."}}',
       );
     } else if (e.preferredName === CORTEX_EDIT_ALIAS) {
       lines.push(
-        'Use input.path with the complete file path. For a text edit send find and replace. For a line edit send startLine, endLine, and newContent. Use one form per call. Example arguments: {"toolName":"cortex-edit","input":{"path":"/documents/notes/plan.md","find":"Draft","replace":"Final"}}',
+        e.native
+          ? 'Call cortex-edit with the complete path and one edit form. For a text edit, use {"path":"/documents/notes/plan.md","find":"Draft","replace":"Final"}. For a line edit, use {"path":"/documents/notes/plan.md","startLine":8,"endLine":8,"newContent":"Final"}. Line numbers start at 1. Omit fields from the other edit form.'
+          : 'Use input.path with the complete file path. For a text edit send find and replace. For a line edit send startLine, endLine, and newContent. Use one form per call. Example arguments: {"toolName":"cortex-edit","input":{"path":"/documents/notes/plan.md","find":"Draft","replace":"Final"}}',
       );
     } else if (e.preferredName === CORTEX_READ_ALIAS) {
       lines.push(
-        "Send the complete file path in input.path. Use maxLines to limit the number of lines returned. Omit startLine.",
+        e.native
+          ? 'Call cortex-read with {"path":"/documents/notes/plan.md"}. For an excerpt, set startLine to the first line to read, counting from 1, and use maxLines to limit the result.'
+          : 'Send the tool name and path in one call. Example: {"toolName":"cortex-read","input":{"path":"/documents/notes/plan.md"}}.',
       );
+      if (!e.native) {
+        lines.push(
+          "Send the complete file path in input.path. Use maxLines to limit the number of lines returned. Omit startLine.",
+        );
+      }
     } else if (e.preferredName === THREAD_RENAME_ALIAS) {
       lines.push(
-        'Rename the current thread. Omit threadId. Example arguments: {"toolName":"rename-thread","input":{"title":"Trip plans","description":"The user is comparing train routes."}}',
+        e.native
+          ? 'Call rename-thread with {"title":"Trip plans","description":"The user is comparing train routes."}. Omit threadId.'
+          : 'Rename the current thread. Omit threadId. Example arguments: {"toolName":"rename-thread","input":{"title":"Trip plans","description":"The user is comparing train routes."}}',
       );
     } else if (e.preferredName === IMAGE_GEN_ALIAS) {
       lines.push(
-        'Example arguments: {"toolName":"generate_image","input":{"prompt":"A goldfinch on a garden fence"}}',
+        e.native
+          ? 'Call generate_image with {"prompt":"A goldfinch on a garden fence"}.'
+          : 'Example arguments: {"toolName":"generate_image","input":{"prompt":"A goldfinch on a garden fence"}}',
       );
     } else if (e.preferredName === VIDEO_GEN_ALIAS) {
       lines.push(
@@ -902,12 +950,13 @@ function buildToolCatalog(
 
 /**
  * Load tools for AI streaming.
- * Returns a single execute-tool CoreTool (not per-tool registrations).
+ * Registers execute-tool and any explicitly promoted local tool schemas.
  * All tool metadata is collected into toolsMeta for UI/billing.
  * A tool catalog is injected into the system prompt so the AI knows available tools.
  */
 export async function loadTools(params: {
   requestedTools: string[] | null | undefined;
+  nativeToolAliases?: readonly string[];
   user: JwtPayloadType;
   locale: CountryLanguage;
   logger: EndpointLogger;
@@ -1000,6 +1049,7 @@ export async function loadTools(params: {
 
     // Track the execute-tool endpoint for CoreTool creation
     let executeToolEndpoint: CreateApiEndpointAny | undefined;
+    const nativeTools: ToolSet = {};
 
     const localCatalogEntries: Array<{
       preferredName: string;
@@ -1008,6 +1058,7 @@ export async function loadTools(params: {
       credits: number;
       schemaSummary: string;
       requiresConfirmation: boolean;
+      native: boolean;
     }> = [];
 
     stage = "local-tool-catalog";
@@ -1052,6 +1103,17 @@ export async function loadTools(params: {
           continue;
         }
 
+        const native =
+          params.nativeToolAliases?.includes(preferredToolName) ?? false;
+        if (native) {
+          nativeTools[preferredToolName] = createToolFromEndpoint(endpoint, {
+            user: params.user,
+            locale: params.locale,
+            logger: params.logger,
+            toolExecutionContext: params.toolExecutionContext,
+            requiresConfirmation,
+          });
+        }
         localCatalogEntries.push({
           preferredName: preferredToolName,
           label,
@@ -1063,6 +1125,7 @@ export async function loadTools(params: {
             unavailableModelIds,
           ),
           requiresConfirmation,
+          native,
         });
       }
     } finally {
@@ -1159,9 +1222,7 @@ export async function loadTools(params: {
       };
     }
 
-    // ── Single execute-tool CoreTool ───────────────────────────────────────────
-    // All tool calls go through execute-tool. The AI knows available tools via
-    // the catalog injected into the system prompt below.
+    // The catalog exposes the rest of the available tools through execute-tool.
     activeTool = EXECUTE_TOOL_ALIAS;
     stage = "dispatch-endpoint-discovery";
     if (!executeToolEndpoint) {
@@ -1196,6 +1257,7 @@ export async function loadTools(params: {
 
     const tools: ToolSet = {
       [EXECUTE_TOOL_ALIAS]: executeTool,
+      ...nativeTools,
     };
 
     // ── Inject tool catalog into system prompt ─────────────────────────────────

@@ -3,21 +3,32 @@ import { afterEach, beforeEach, describe, expect, it, spyOn } from "bun:test";
 import {
   handleChunkLoadFailure,
   isChunkLoadError,
+  isPagehideAbortedChunkLoad,
   observeChunkReloadOutcome,
   resetChunkReloadForTests,
+  wasChunkUrlHandledByReload,
 } from "./chunk-reload";
-import { chunkLoadDiagnostics, describeUrl, resourceTiming } from "./resource-diagnostics";
+import { CHUNK_RELOAD_KEY } from "./chunk-reload-policy";
+import { OperationalOutcome } from "./operational-outcomes";
+import {
+  chunkLoadDiagnostics,
+  describeUrl,
+  resourceTiming,
+  retriedChunkResourceTiming,
+} from "./resource-diagnostics";
 import type { EndpointLogger, LoggerMetadata } from "./types";
 
 interface LoggedCall {
-  level: "error" | "warn" | "debug";
+  level: "error" | "warn" | "debug" | "info";
   message: string;
   context: LoggerMetadata;
 }
 
 function createCapturingLogger(calls: LoggedCall[]): EndpointLogger {
   return {
-    info: () => undefined,
+    info: (message, context) => {
+      calls.push({ level: "info", message, context });
+    },
     vibe: () => undefined,
     debug: (message, context) => {
       calls.push({ level: "debug", message, context });
@@ -364,6 +375,74 @@ describe("handleChunkLoadFailure", () => {
     }
   });
 
+  it("joins a failed element only to nearby timing and a retried chunk only to an unambiguous asset", () => {
+    const original = Object.getOwnPropertyDescriptor(
+      globalThis,
+      "PerformanceResourceTiming",
+    );
+    class Sample {
+      readonly entryType = "resource";
+      readonly initiatorType = "script";
+      readonly decodedBodySize = 0;
+      readonly duration = 100;
+      readonly responseEnd: number;
+      constructor(
+        readonly name: string,
+        readonly startTime: number,
+        readonly responseStatus: number,
+      ) {
+        this.responseEnd = startTime + this.duration;
+      }
+      toJSON(): string {
+        return "";
+      }
+    }
+    const path = "/_next/static/chunks/current.js";
+    const src = `https://unbottled.ai${path}?dpl=sample`;
+    const failed = new Sample(src, 19_950, 503);
+    const older = new Sample(src, 1_000, 200);
+    const retry = new Sample(src, 20_050, 200);
+    Object.defineProperty(globalThis, "PerformanceResourceTiming", {
+      configurable: true,
+      value: Sample,
+    });
+    const byName = spyOn(performance, "getEntriesByName").mockImplementation(
+      (name) => (name === src ? [older, failed, retry] : []),
+    );
+    const byType = spyOn(performance, "getEntriesByType").mockReturnValue([
+      older,
+      failed,
+      retry,
+    ]);
+    const now = spyOn(performance, "now").mockReturnValue(20_500);
+    try {
+      expect(resourceTiming(src, undefined, 20_000)).toMatchObject({
+        responseStatus: 503,
+        resourceTimingCandidateCount: 1,
+      });
+      expect(retriedChunkResourceTiming(path).assetMatch).toBe("ambiguous");
+      byName.mockImplementation((name) => (name === src ? [retry] : []));
+      byType.mockReturnValue([retry]);
+      expect(retriedChunkResourceTiming(path)).toMatchObject({
+        assetMatch: "public-asset-path",
+        evidence: { responseStatus: 200 },
+      });
+    } finally {
+      now.mockRestore();
+      byType.mockRestore();
+      byName.mockRestore();
+      if (original) {
+        Object.defineProperty(
+          globalThis,
+          "PerformanceResourceTiming",
+          original,
+        );
+      } else {
+        Reflect.deleteProperty(globalThis, "PerformanceResourceTiming");
+      }
+    }
+  });
+
   it("reports each failed chunk and reloads only once when the failure recurs", async () => {
     const calls: LoggedCall[] = [];
     const logger = createCapturingLogger(calls);
@@ -377,35 +456,23 @@ describe("handleChunkLoadFailure", () => {
         error: chunkError("4522"),
       }),
     ).toBe(true);
-    // The first failure waits for its outcome; a second chunk failing while
-    // the reload is pending is reported at once.
-    expect(calls).toMatchObject([
-      {
-        level: "error",
-        message: "[chunk] Load failed while a reload is pending",
-        context: {
-          chunkId: "4522",
-          firstChunkId: "4521",
-          firstSource: "test",
-          firstFailKind: "error",
-          sameFailedAsset: false,
-          recoveredByReload: null,
-          reloadRequestedAt: null,
-        },
-      },
-    ]);
+    // Distinct sibling chunks failing while a reload is pending attach to the
+    // pending reload record instead of logging a premature error before the
+    // reload outcome is observed.
+    expect(calls).toHaveLength(0);
     await waitForReload();
     expect(reloads).toBe(1);
     // The reload's own pagehide does not send the stored report.
     pageEvents.dispatchEvent(new Event("pagehide"));
-    expect(calls).toHaveLength(1);
-    // The old document can still receive a failure after location.reload().
-    handleChunkLoadFailure(logger, { source: "test", error: chunkError("4523") });
-    expect(calls[1]?.context).toMatchObject({
-      reloadRequestedAt: expect.any(Number),
-      reloadTimerElapsedMs: expect.any(Number),
-      recoveredByReload: null,
-    });
+    expect(calls).toHaveLength(0);
+    // A secondary chunk failing after location.reload() also attaches cleanly.
+    expect(
+      handleChunkLoadFailure(logger, {
+        source: "window.onerror",
+        error: chunkError("4523"),
+      }),
+    ).toBe(true);
+    expect(calls).toHaveLength(0);
     const record: { at: number } = JSON.parse(
       session.getItem("vibe-chunk-reload") ?? "{}",
     );
@@ -414,18 +481,33 @@ describe("handleChunkLoadFailure", () => {
       "vibe-chunk-reload",
       JSON.stringify({
         ...record,
+        at: Math.floor(performance.timeOrigin) - 2,
+        reloadRequestedAt: Math.floor(performance.timeOrigin) - 1,
         edgeRequestId: originalRequestId,
         edgeTimingNode: "s1",
         resourceStartedAtMs: 1_795_390_000_000,
       }),
     );
 
-    // The reloaded page fails again: reported, no second reload
+    // The reloaded page fails again: reported, no second reload.
     resetChunkReloadForTests();
     buildId = "new-build";
-    expect(
-      handleChunkLoadFailure(logger, { source: "after", error: chunkError() }),
-    ).toBe(false);
+    const entry = {
+      name: "https://unbottled.ai/en-US/chat",
+      entryType: "navigation",
+      type: "reload",
+      startTime: 0,
+      duration: 0,
+      toJSON: (): string => "",
+    };
+    const navigation = spyOn(performance, "getEntriesByType").mockImplementation(
+      (kind) => (kind === "navigation" ? [entry] : []),
+    );
+    try {
+      expect(handleChunkLoadFailure(logger, { source: "after", error: chunkError() })).toBe(false);
+    } finally {
+      navigation.mockRestore();
+    }
     // A second handler seeing the exact same failed chunk (e.g. route-error
     // followed 12ms later by unhandledrejection) does not log a duplicate row.
     expect(
@@ -434,11 +516,11 @@ describe("handleChunkLoadFailure", () => {
         error: chunkError(),
       }),
     ).toBe(false);
-    expect(calls).toHaveLength(3);
-    expect(calls[2]?.message).toBe(
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.message).toBe(
       "[chunk] Load still failing after an automatic reload",
     );
-    expect(calls[2]?.context).toMatchObject({
+    expect(calls[0]?.context).toMatchObject({
       source: "after",
       firstSource: "test",
       sameFailedAsset: true,
@@ -449,6 +531,17 @@ describe("handleChunkLoadFailure", () => {
       firstEdgeRequestId: originalRequestId,
       firstEdgeTimingNode: "s1",
       firstResourceStartedAtMs: 1_795_390_000_000,
+      secondaryChunkFailures: [
+        expect.objectContaining({
+          chunkId: "4522",
+          afterReloadRequested: false,
+        }),
+        expect.objectContaining({
+          source: "window.onerror",
+          chunkId: "4523",
+          afterReloadRequested: true,
+        }),
+      ],
       chunkId: "4521",
       chunkFailKind: "error",
       buildIdBefore: "old-build",
@@ -462,96 +555,302 @@ describe("handleChunkLoadFailure", () => {
         error: chunkError("4524"),
       }),
     ).toBe(false);
-    expect(calls).toHaveLength(4);
-    expect(calls[3]?.context).toMatchObject({
+    expect(calls).toHaveLength(2);
+    expect(calls[1]?.context).toMatchObject({
       chunkId: "4524",
       sameFailedAsset: false,
     });
     expect(reloads).toBe(1);
   });
 
-  it.each(["reload", "navigate"])("reports %s startup at the original warning level", async (navigationType) => {
-    const calls: LoggedCall[] = [];
-    const logger = createCapturingLogger(calls);
-    const now = spyOn(Date, "now").mockReturnValue(
-      Math.floor(performance.timeOrigin) - 1,
-    );
-    const entry = {
-      name: "https://unbottled.ai/en-US/chat",
-      entryType: "navigation",
-      type: navigationType,
-      startTime: 0,
-      duration: 0,
-      toJSON: (): string => "",
-    };
-    const navigation = spyOn(performance, "getEntriesByType").mockReturnValue([
-      entry,
-    ]);
-    try {
-      expect(
-        handleChunkLoadFailure(logger, {
-          source: "icon-loader",
-          error: new TypeError(
-            "Failed to fetch dynamically imported module: /assets/icon-abc.js",
-          ),
-          level: "warn",
+  it.each([
+    { type: "reload", requestOffset: null },
+    { type: "navigate", requestOffset: -1 },
+    { type: "reload", requestOffset: 1 },
+  ])(
+    "keeps the reload outcome unverified for $type with request offset $requestOffset",
+    ({ type, requestOffset }) => {
+      const calls: LoggedCall[] = [];
+      const logger = createCapturingLogger(calls);
+      const origin = performance.timeOrigin;
+      session.setItem(
+        CHUNK_RELOAD_KEY,
+        JSON.stringify({
+          at: origin - 2,
+          reloadRequestedAt: requestOffset === null ? null : origin + requestOffset,
+          path: "/en-US/chat",
         }),
-      ).toBe(true);
-      expect(calls).toHaveLength(0);
-      await waitForReload();
-      expect(reloads).toBe(1);
-      resetChunkReloadForTests();
-      buildId = "new-build";
-      appRouter = true;
-      observeChunkReloadOutcome(logger);
-      observeChunkReloadOutcome(logger);
-      await waitForReload();
-      // One row per incident: the failure, merged with its observed outcome.
-      expect(calls).toHaveLength(1);
-      expect(calls[0]).toMatchObject({
-        level: "warn",
-        message:
-          navigationType === "reload"
-            ? "[chunk] Load failed, recovered by reload"
-            : "[chunk] Load failed, page started on a later navigation",
-        context: {
-          source: "icon-loader",
-          errorMessage: expect.stringContaining("icon-abc.js"),
-          chunkId: "icon-abc.js",
-          buildIdBefore: "old-build",
-          buildIdAfter: "new-build",
-          reloadRequestedAt: expect.any(Number),
-          retriedAssetStatus: null,
-          retriedAssetMediaType: null,
-          retriedAssetDeliveryType: null,
-          retriedAssetFailureKind: "no-resource-timing",
-          recoveredByReload: navigationType === "reload" ? true : null,
-          recoveryEvidence:
-            navigationType === "reload" ? "page-startup" : "later-navigation",
-          observedNavigationType: navigationType,
-        },
+      );
+      const entry = {
+        name: "https://unbottled.ai/en-US/chat",
+        entryType: "navigation",
+        type,
+        startTime: 0,
+        duration: 0,
+        toJSON: (): string => "",
+      };
+      const navigation = spyOn(performance, "getEntriesByType").mockImplementation(
+        (kind) => (kind === "navigation" ? [entry] : []),
+      );
+      try {
+        expect(handleChunkLoadFailure(logger, { source: "fixture", error: chunkError() })).toBe(
+          false,
+        );
+        expect(calls).toMatchObject([
+          {
+            level: "error",
+            message: "[chunk] Load failed during the reload guard window",
+            context: { observedNavigationType: type, recoveredByReload: null },
+          },
+        ]);
+        expect(reloads).toBe(0);
+      } finally {
+        navigation.mockRestore();
+      }
+    },
+  );
+
+  it.each(["reload", "navigate"])(
+    "counts verified %s recovery and keeps an unrelated navigation actionable",
+    async (navigationType) => {
+      const calls: LoggedCall[] = [];
+      const logger = createCapturingLogger(calls);
+      const now = spyOn(Date, "now").mockReturnValue(
+        Math.floor(performance.timeOrigin) - 1,
+      );
+      const original = Object.getOwnPropertyDescriptor(
+        globalThis,
+        "PerformanceNavigationTiming",
+      );
+      class NavigationSample {
+        readonly name = "https://unbottled.ai/en-US/chat";
+        readonly entryType = "navigation";
+        readonly startTime = 0;
+        readonly duration = 0;
+        readonly serverTiming: { name: string; description: string }[];
+
+        constructor(
+          readonly type: string,
+          node: "s1" | "s2",
+          requestId: string,
+        ) {
+          this.serverTiming = [
+            { name: "vibe-edge", description: node },
+            { name: "vibe-edge-request", description: requestId },
+          ];
+        }
+
+        toJSON(): string {
+          return "";
+        }
+      }
+      Object.defineProperty(globalThis, "PerformanceNavigationTiming", {
+        configurable: true,
+        value: NavigationSample,
       });
-    } finally {
-      navigation.mockRestore();
-      now.mockRestore();
-    }
-  });
+      const firstRequestId = "20000000-0000-4000-8000-000000000001";
+      const outcomeRequestId = "20000000-0000-4000-8000-000000000002";
+      const navigation = spyOn(performance, "getEntriesByType").mockReturnValue(
+        [new NavigationSample("navigate", "s1", firstRequestId)],
+      );
+      try {
+        expect(
+          handleChunkLoadFailure(logger, {
+            source: "icon-loader",
+            error: new TypeError(
+              "Failed to fetch dynamically imported module: /assets/icon-abc.js",
+            ),
+            level: "warn",
+          }),
+        ).toBe(true);
+        expect(calls).toHaveLength(0);
+        await waitForReload();
+        expect(reloads).toBe(1);
+        resetChunkReloadForTests();
+        buildId = "new-build";
+        appRouter = true;
+        navigation.mockReturnValue([
+          new NavigationSample(navigationType, "s2", outcomeRequestId),
+        ]);
+        observeChunkReloadOutcome(logger);
+        observeChunkReloadOutcome(logger);
+        await waitForReload();
+        // One row per incident: the failure, merged with its observed outcome.
+        expect(calls).toHaveLength(1);
+        expect(calls[0]).toMatchObject({
+          level: navigationType === "reload" ? "info" : "warn",
+          message:
+            navigationType === "reload"
+              ? "[chunk] Page started after reload"
+              : "[chunk] Load failed, page started on a later navigation",
+          context: {
+            source: "icon-loader",
+            errorMessage: expect.stringContaining("icon-abc.js"),
+            chunkId: "icon-abc.js",
+            buildIdBefore: "old-build",
+            buildIdAfter: "new-build",
+            reloadRequestedAt: expect.any(Number),
+            retriedAssetStatus: null,
+            retriedAssetMediaType: null,
+            retriedAssetDeliveryType: null,
+            retriedAssetFailureKind: "no-resource-timing",
+            recoveredByReload: navigationType === "reload" ? true : null,
+            recoveryEvidence:
+              navigationType === "reload" ? "page-startup" : "later-navigation",
+            observedNavigationType: navigationType,
+            documentEdgeRequestId:
+              navigationType === "reload" ? outcomeRequestId : firstRequestId,
+            outcomeDocumentEdgeRequestId: outcomeRequestId,
+            outcomeDocumentEdgeTimingNode: "s2",
+            outcomeDocumentStartedAfterFailureMs: expect.any(Number),
+          },
+        });
+      } finally {
+        if (original) {
+          Object.defineProperty(
+            globalThis,
+            "PerformanceNavigationTiming",
+            original,
+          );
+        } else {
+          Reflect.deleteProperty(globalThis, "PerformanceNavigationTiming");
+        }
+        navigation.mockRestore();
+        now.mockRestore();
+      }
+    },
+  );
 
   it("sends a stored failure when the page is left before the reload", () => {
     const calls: LoggedCall[] = [];
     const logger = createCapturingLogger(calls);
     expect(
-      handleChunkLoadFailure(logger, { source: "test", error: chunkError() }),
+      handleChunkLoadFailure(logger, {
+        source: "test",
+        error: chunkError(),
+        context: { transport: { attempts: ["initial"] } },
+      }),
     ).toBe(true);
     pageEvents.dispatchEvent(new Event("pagehide"));
     expect(calls).toMatchObject([
       {
         level: "error",
         message: "[chunk] Load failed, page left before the reload",
-        context: { chunkId: "4521", recoveryEvidence: "page-left" },
+        context: {
+          chunkId: "4521",
+          recoveryEvidence: "page-left",
+          errorName: "ChunkLoadError",
+          transport: { attempts: ["initial"] },
+        },
       },
     ]);
   });
+
+  it.each([
+    ["edge-request-id", "unhandledrejection", "route-error"],
+    ["browser-resource-entry", "unhandledrejection", "route-error"],
+    ["browser-resource-entry", "route-error", "unhandledrejection"],
+  ] as const)(
+    "keeps two observers on one transfer report using %s, with %s first",
+    (evidence, firstObserver, secondObserver) => {
+      const calls: LoggedCall[] = [];
+      const logger = createCapturingLogger(calls);
+      const original = Object.getOwnPropertyDescriptor(
+        globalThis,
+        "PerformanceResourceTiming",
+      );
+      class ScriptTiming {
+        readonly name = "https://unbottled.ai/_next/static/chunks/4521-abc.js";
+        readonly entryType = "resource";
+        readonly initiatorType = "script";
+        readonly duration = 10;
+        readonly responseStatus = evidence === "edge-request-id" ? 200 : 0;
+        readonly responseStart = evidence === "edge-request-id" ? 25 : 0;
+        readonly requestStart = evidence === "edge-request-id" ? 22 : 0;
+        readonly decodedBodySize = evidence === "edge-request-id" ? 100 : 0;
+        readonly serverTiming: PerformanceServerTiming[];
+
+        constructor(readonly startTime: number, requestId: string) {
+          this.serverTiming = evidence === "edge-request-id" ? [
+            {
+              name: "vibe-edge-request",
+              description: requestId,
+              duration: 0,
+              toJSON: () => ({}),
+            },
+          ] : [];
+        }
+
+        toJSON(): string {
+          return "";
+        }
+      }
+      Object.defineProperty(globalThis, "PerformanceResourceTiming", {
+        configurable: true,
+        value: ScriptTiming,
+      });
+      const first = new ScriptTiming(20, "eb3a8c4c-de39-4d30-baad-fa32f10d555e");
+      const second = new ScriptTiming(20, "376c0f68-aa4a-43e8-8595-7a82cd498831");
+      const byName = spyOn(performance, "getEntriesByName").mockReturnValue([first]);
+      const now = spyOn(performance, "now").mockReturnValue(70);
+      const wallClock = spyOn(Date, "now").mockReturnValue(1_795_390_000_000);
+      try {
+        expect(handleChunkLoadFailure(logger, {
+          source: firstObserver,
+          error: chunkError(),
+          level: "warn",
+        })).toBe(true);
+        expect(handleChunkLoadFailure(logger, {
+          source: secondObserver,
+          error: chunkError(),
+        })).toBe(true);
+        expect(calls).toHaveLength(0);
+
+        // Another entry at the same timestamp can be a different request.
+        byName.mockReturnValue([second]);
+        expect(handleChunkLoadFailure(logger, {
+          source: secondObserver,
+          error: chunkError(),
+        })).toBe(true);
+        byName.mockReturnValue([first, second]);
+        expect(handleChunkLoadFailure(logger, {
+          source: secondObserver,
+          error: chunkError(),
+        })).toBe(true);
+        pageEvents.dispatchEvent(new Event("pagehide"));
+        expect(calls).toMatchObject([
+          {
+            level: "error",
+            message: "[chunk] Load failed while a reload is pending",
+            context: { sameFailedAsset: true, source: secondObserver },
+          },
+          {
+            level: "error",
+            message: "[chunk] Load failed while a reload is pending",
+            context: { sameFailedAsset: true, source: secondObserver },
+          },
+          {
+            level: "error",
+            message: "[chunk] Load failed, page left before the reload",
+            context: {
+              source: firstObserver,
+              repeatedTransferObserver: secondObserver,
+              repeatedTransferEvidence: evidence,
+            },
+          },
+        ]);
+      } finally {
+        wallClock.mockRestore();
+        now.mockRestore();
+        byName.mockRestore();
+        if (original) {
+          Object.defineProperty(globalThis, "PerformanceResourceTiming", original);
+        } else {
+          Reflect.deleteProperty(globalThis, "PerformanceResourceTiming");
+        }
+      }
+    },
+  );
 
   it("sends a stored failure whose outcome a later page cannot observe", async () => {
     const calls: LoggedCall[] = [];
@@ -560,7 +859,11 @@ describe("handleChunkLoadFailure", () => {
       Math.floor(performance.timeOrigin) - 1,
     );
     try {
-      handleChunkLoadFailure(logger, { source: "test", error: chunkError() });
+      handleChunkLoadFailure(logger, {
+        source: "test",
+        error: chunkError(),
+        context: { transport: { attempts: ["initial"] } },
+      });
       await waitForReload();
       resetChunkReloadForTests();
       // The next document of this tab opened another route.
@@ -571,7 +874,12 @@ describe("handleChunkLoadFailure", () => {
         {
           level: "error",
           message: "[chunk] Load failed, reload outcome not observed",
-          context: { chunkId: "4521", recoveryEvidence: "not-observed" },
+          context: {
+            chunkId: "4521",
+            recoveryEvidence: "not-observed",
+            errorName: "ChunkLoadError",
+            transport: { attempts: ["initial"] },
+          },
         },
       ]);
     } finally {
@@ -590,11 +898,18 @@ describe("handleChunkLoadFailure", () => {
     handleChunkLoadFailure(logger, { source: "test", error: chunkError() });
     pageEvents.dispatchEvent(new Event("pagehide"));
     // The test process is seconds old, like the prod tab that "timed out" 4 s in.
-    expect(calls[1]?.context).toMatchObject({
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.context).toMatchObject({
       chunkFailKind: "timeout",
       timeoutBeforeLoaderLimit: true,
+      secondaryChunkFailures: [
+        expect.objectContaining({
+          chunkId: "4521",
+          failKind: "error",
+          timeoutBeforeLoaderLimit: null,
+        }),
+      ],
     });
-    expect(calls[0]?.context).toMatchObject({ timeoutBeforeLoaderLimit: null });
   });
 
   it("reports the failure when the reload guard cannot be stored", () => {
@@ -620,6 +935,307 @@ describe("handleChunkLoadFailure", () => {
       expect(reloads).toBe(0);
     } finally {
       setItem.mockRestore();
+    }
+  });
+
+  it("tracks handled chunk URLs so the script resource listener skips duplicate warnings", () => {
+    const calls: LoggedCall[] = [];
+    const logger = createCapturingLogger(calls);
+    const chunkUrl = "/_next/static/chunks/4521-abc.js";
+    const now = spyOn(Date, "now").mockReturnValue(1_796_558_871_026);
+    try {
+      expect(wasChunkUrlHandledByReload(chunkUrl, 1_796_558_871_023)).toBe(
+        false,
+      );
+      handleChunkLoadFailure(logger, {
+        source: "definition-loader:execute-tool",
+        error: chunkError(),
+      });
+      // Matches the exact chunk URL when <script> failed 3 ms earlier (UKPfGQ4O2Dx4ztjM)
+      expect(wasChunkUrlHandledByReload(chunkUrl, 1_796_558_871_023)).toBe(
+        true,
+      );
+      // Matches when ChunkLoadError arrived slightly before the <script> event
+      expect(wasChunkUrlHandledByReload(chunkUrl, 1_796_558_872_000)).toBe(
+        true,
+      );
+      // Unrelated initial bundle or non-chunk script is still reported
+      expect(
+        wasChunkUrlHandledByReload(
+          "/_next/static/chunks/main-app-123456.js",
+          1_796_558_871_023,
+        ),
+      ).toBe(false);
+      // Outside the correlation window returns false
+      expect(wasChunkUrlHandledByReload(chunkUrl, 1_796_558_890_000)).toBe(
+        false,
+      );
+      expect(wasChunkUrlHandledByReload(null, 1_796_558_871_023)).toBe(false);
+      resetChunkReloadForTests();
+      expect(wasChunkUrlHandledByReload(chunkUrl, 1_796_558_871_023)).toBe(
+        false,
+      );
+    } finally {
+      now.mockRestore();
+    }
+  });
+
+  it("attributes automatic reloads when SPA replaceState changes pathname before or after reload", async () => {
+    const calls: LoggedCall[] = [];
+    const logger = createCapturingLogger(calls);
+
+    // 1. SPA changes /threads/private/new -> /threads/private/:id during the
+    // 800 ms pre-reload delay (prod 2wdFMfzTRowCjNrL / 7tSxb_5CCEtL6wLd):
+    // requestReload() records the pathname actually reloaded.
+    pagePath = "/en-GLOBAL/threads/private/new";
+    expect(
+      handleChunkLoadFailure(logger, { source: "test", error: chunkError() }),
+    ).toBe(true);
+    pagePath = "/en-GLOBAL/threads/private/11111111-1111-4111-8111-111111111111";
+    await waitForReload();
+    const storedAfterRequest: { path?: string; at: number } = JSON.parse(
+      session.getItem("vibe-chunk-reload") ?? "{}",
+    );
+    expect(storedAfterRequest.path).toBe(
+      "/en-GLOBAL/threads/private/11111111-1111-4111-8111-111111111111",
+    );
+
+    // 2. Reload loads /threads/incognito/new, then SPA replaces URL to
+    // /threads/incognito/:id before a later chunk fails (prod eyvipln1ubvqw2zQ):
+    // matchesReloadPath still recognizes navigation[0].name as the automatic reload.
+    resetChunkReloadForTests();
+    const t0 = Math.floor(performance.timeOrigin);
+    session.setItem(
+      "vibe-chunk-reload",
+      JSON.stringify({
+        at: t0 - 10,
+        reloadRequestedAt: t0 - 3,
+        source: "unhandledrejection",
+        path: "/en-GLOBAL/threads/incognito/new",
+        level: "error",
+        buildId: "build-1",
+        chunkId: "996843",
+        chunkUrl: "/_next/static/chunks/996843-abc.js",
+        failKind: "error",
+        responseStatus: 200,
+        edgeRequestId: null,
+        edgeTimingNode: "s1",
+        resourceStartedAtMs: t0 - 500,
+        outcome: null,
+        report: JSON.stringify({ errorMessage: "Loading chunk 996843 failed." }),
+        reported: false,
+      }),
+    );
+    pagePath =
+      "/en-GLOBAL/threads/incognito/22222222-2222-4222-8222-222222222222";
+    const navEntry = {
+      name: "https://unbottled.ai/en-GLOBAL/threads/incognito/new",
+      entryType: "navigation",
+      type: "reload",
+      startTime: 0,
+      duration: 0,
+      toJSON: (): string => "",
+    };
+    const navigation = spyOn(performance, "getEntriesByType").mockImplementation(
+      (kind) => (kind === "navigation" ? [navEntry] : []),
+    );
+    try {
+      expect(
+        handleChunkLoadFailure(logger, {
+          source: "unhandledrejection",
+          error: chunkError("882513"),
+        }),
+      ).toBe(false);
+      expect(calls).toMatchObject([
+        {
+          level: "error",
+          message: "[chunk] Load still failing after an automatic reload",
+          context: {
+            recoveredByReload: false,
+            observedNavigationType: "reload",
+            sinceReloadMs: expect.any(Number),
+          },
+        },
+      ]);
+    } finally {
+      navigation.mockRestore();
+    }
+  });
+
+  it("counts verified unload-aborted lazy chunks on non-persisted pagehide while keeping real failures at error", () => {
+    expect(
+      isPagehideAbortedChunkLoad({
+        reloadRequestedAt: null,
+        persisted: false,
+        failKind: "error",
+        edgeRequestId: null,
+        responseStatus: 0,
+        responseSource: "never-sent",
+        resourceTimingPhase: "no-request-start",
+        nearbyAssetEdgeTransfers: 47,
+        nearbyAssetHttpErrors: 0,
+        elapsedSinceFailureMs: 12,
+      }),
+    ).toBe(true);
+    // Negative guards: timeout, HTTP 404, edge receipt, bfcache persisted, no nearby edge transfers
+    expect(
+      isPagehideAbortedChunkLoad({
+        reloadRequestedAt: null,
+        persisted: false,
+        failKind: "timeout",
+        edgeRequestId: null,
+        responseStatus: 0,
+        responseSource: "never-sent",
+        resourceTimingPhase: "no-request-start",
+        nearbyAssetEdgeTransfers: 47,
+        nearbyAssetHttpErrors: 0,
+        elapsedSinceFailureMs: 12,
+      }),
+    ).toBe(false);
+    expect(
+      isPagehideAbortedChunkLoad({
+        reloadRequestedAt: null,
+        persisted: true,
+        failKind: "error",
+        edgeRequestId: null,
+        responseStatus: 0,
+        responseSource: "never-sent",
+        resourceTimingPhase: "no-request-start",
+        nearbyAssetEdgeTransfers: 47,
+        nearbyAssetHttpErrors: 0,
+        elapsedSinceFailureMs: 12,
+      }),
+    ).toBe(false);
+    expect(
+      isPagehideAbortedChunkLoad({
+        reloadRequestedAt: null,
+        persisted: false,
+        failKind: "error",
+        edgeRequestId: null,
+        responseStatus: 0,
+        responseSource: "never-sent",
+        resourceTimingPhase: "no-request-start",
+        nearbyAssetEdgeTransfers: 0,
+        nearbyAssetHttpErrors: 0,
+        elapsedSinceFailureMs: 12,
+      }),
+    ).toBe(false);
+    expect(
+      isPagehideAbortedChunkLoad({
+        reloadRequestedAt: null,
+        persisted: false,
+        failKind: "error",
+        edgeRequestId: "9b141663-0371-4a3c-8fc6-4524f2d96f16",
+        responseStatus: 404,
+        responseSource: "edge",
+        resourceTimingPhase: "response",
+        nearbyAssetEdgeTransfers: 47,
+        nearbyAssetHttpErrors: 0,
+        elapsedSinceFailureMs: 12,
+      }),
+    ).toBe(false);
+
+    // End-to-end pagehide handler test (EYsDgcGufO6J_nR0)
+    const calls: LoggedCall[] = [];
+    const logger = createCapturingLogger(calls);
+    const original = Object.getOwnPropertyDescriptor(
+      globalThis,
+      "PerformanceResourceTiming",
+    );
+    class ScriptTiming {
+      readonly entryType = "resource";
+      readonly initiatorType = "script";
+      readonly duration = 943;
+      readonly requestStart: number;
+      readonly responseStart: number;
+      readonly responseEnd: number;
+      readonly decodedBodySize = 0;
+      readonly transferSize: number;
+      readonly serverTiming: PerformanceServerTiming[];
+
+      constructor(
+        readonly name: string,
+        readonly startTime: number,
+        readonly responseStatus: number,
+        edgeNode?: string,
+      ) {
+        this.requestStart = responseStatus === 0 ? 0 : startTime + 1;
+        this.responseStart = responseStatus === 0 ? 0 : startTime + 5;
+        this.responseEnd = startTime + 10;
+        this.transferSize = responseStatus === 0 ? 0 : 1200;
+        this.serverTiming = edgeNode
+          ? [
+              {
+                name: "vibe-edge",
+                description: edgeNode,
+                duration: 0,
+                toJSON: () => ({}),
+              },
+            ]
+          : [];
+      }
+
+      toJSON(): string {
+        return "";
+      }
+    }
+    Object.defineProperty(globalThis, "PerformanceResourceTiming", {
+      configurable: true,
+      value: ScriptTiming,
+    });
+    const aborted = new ScriptTiming(
+      "https://unbottled.ai/_next/static/chunks/4521-abc.js",
+      7000,
+      0,
+    );
+    const healthySibling = new ScriptTiming(
+      "https://unbottled.ai/_next/static/chunks/main-123.js",
+      6900,
+      200,
+      "s1",
+    );
+    const byName = spyOn(performance, "getEntriesByName").mockReturnValue([
+      aborted,
+    ]);
+    const byType = spyOn(performance, "getEntriesByType").mockImplementation(
+      (kind) => (kind === "resource" ? [healthySibling, aborted] : []),
+    );
+    const now = spyOn(performance, "now").mockReturnValue(8000);
+    try {
+      expect(
+        handleChunkLoadFailure(logger, {
+          source: "unhandledrejection",
+          error: chunkError(),
+        }),
+      ).toBe(true);
+      pageEvents.dispatchEvent(
+        Object.assign(new Event("pagehide"), { persisted: false }),
+      );
+      expect(calls).toMatchObject([
+        {
+          level: "info",
+          message: OperationalOutcome.CHUNK_ABORTED_ON_PAGEHIDE,
+          context: {
+            chunkId: "4521",
+            recoveryEvidence: "page-left-aborted",
+          },
+        },
+      ]);
+      // Guard record is cleared so the destination page is not locked into a reload guard
+      expect(session.getItem("vibe-chunk-reload")).toBeNull();
+    } finally {
+      now.mockRestore();
+      byType.mockRestore();
+      byName.mockRestore();
+      if (original) {
+        Object.defineProperty(
+          globalThis,
+          "PerformanceResourceTiming",
+          original,
+        );
+      } else {
+        Reflect.deleteProperty(globalThis, "PerformanceResourceTiming");
+      }
     }
   });
 });

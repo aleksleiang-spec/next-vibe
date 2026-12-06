@@ -7,18 +7,19 @@ export const translations: typeof enTranslations = {
   breadcrumb: "Pomoc",
   meta: {
     contact: {
-      title: "Pomoc {{appName}}: AI bez cenzury, kredyty i API FAQ",
+      title: "AI bez cenzury, pomoc: kredyty, modele i API | {{appName}}",
       description:
-        "Szybkie odpowiedzi o modelach AI bez cenzury, darmowych kredytach, planach, prywatności, kluczach API i self-hostingu na {{appName}} oraz kontakt.",
+        "Pomoc AI bez cenzury w {{appName}}: szybkie odpowiedzi o modelach abliterowanych, darmowych kredytach, planach, prywatności, API i self-hostingu.",
       category: "Wsparcie",
       imageAlt: "Centrum pomocy {{appName}}",
       keywords:
         "{{appName}} pomoc, {{appName}} FAQ, wsparcie czatu AI, AI bez cenzury pomoc, kredyty AI, dostęp do API AI",
-      ogTitle: "Centrum pomocy {{appName}}",
+      ogTitle: "Centrum pomocy AI bez cenzury | {{appName}}",
       ogDescription:
-        "Kredyty, płatności, prywatność, modele bez cenzury i dostęp do API: wszystko wyjaśnione.",
-      twitterTitle: "Centrum pomocy {{appName}}",
-      twitterDescription: "Odpowiedzi, poradniki i bezpośrednie wsparcie.",
+        "Szybkie odpowiedzi o modelach AI bez cenzury, darmowych kredytach, prywatności, API i self-hostingu plus kontakt.",
+      twitterTitle: "Centrum pomocy AI bez cenzury | {{appName}}",
+      twitterDescription:
+        "Odpowiedzi o modelach AI bez cenzury, kredytach, API i bezpośrednim wsparciu.",
     },
   },
   pages: {
@@ -121,7 +122,7 @@ export const translations: typeof enTranslations = {
           q10: {
             question: "Dlaczego odpowiedź czasem trwa długo?",
             answer:
-              "Niektóre modele najpierw myślą, potem piszą, a duże modele u obciążonych dostawców odpowiadają wolniej. Jeśli model milczy za długo, ponawiamy próbę raz, tam gdzie to pomaga. Jeśli zawiesi się w połowie odpowiedzi na 2 minuty, odpowiedź kończy się jasnym komunikatem i wyborem: kontynuuj, ponów albo zmień model. To, co już zrobione, zostaje. Zależy ci na szybkości? Wybierz mniejszy model.",
+              "Niektóre modele najpierw myślą, potem piszą, a duże modele u obciążonych dostawców odpowiadają wolniej. Gdy model pracuje, czat pokazuje „Trwa analiza…” albo „Odpowiedź napływa…”, więc widzisz, że wszystko idzie dalej. Gdy dostawca jest przeciążony albo wyczerpał limit, sami ponawiamy próbę. Jeśli połączenie z dostawcą zostanie zerwane, od razu dostajesz jasny komunikat i możesz ponowić albo zmienić model. To, co już zrobione, zostaje. Zależy ci na szybkości? Wybierz mniejszy model.",
           },
         },
       },

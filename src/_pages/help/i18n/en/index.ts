@@ -5,18 +5,19 @@ export const translations = {
   breadcrumb: "Help",
   meta: {
     contact: {
-      title: "{{appName}} Help: Uncensored AI, Credits & API FAQ",
+      title: "Uncensored AI Help: Credits, Models & API | {{appName}}",
       description:
-        "Fast answers on uncensored AI models, free credits, plans, privacy, API keys and self-hosting on {{appName}}, plus direct support by email and Discord.",
+        "Uncensored AI help on {{appName}}: fast answers on abliterated models, free credits, plans, privacy, API keys and self-hosting, plus direct support.",
       category: "Support",
       imageAlt: "{{appName}} help center",
       keywords:
         "{{appName}} help, {{appName}} FAQ, AI chat support, uncensored AI help, AI credits, AI API access",
-      ogTitle: "{{appName}} help center",
+      ogTitle: "Uncensored AI Help Center | {{appName}}",
       ogDescription:
-        "Credits, payments, privacy, uncensored models and API access, answered.",
-      twitterTitle: "{{appName}} help center",
-      twitterDescription: "Answers, guides and direct support.",
+        "Fast answers on uncensored AI models, free guest credits, privacy, API keys and self-hosting, plus email and Discord support.",
+      twitterTitle: "Uncensored AI Help Center | {{appName}}",
+      twitterDescription:
+        "Answers on uncensored AI models, free credits, API keys and direct support.",
     },
   },
   pages: {
@@ -32,7 +33,7 @@ export const translations = {
         },
         uncensored: {
           title: "Uncensored AI chat",
-          body: "Which models answer without the mainstream filters, and how to start.",
+          body: "Which uncensored models answer straight, and how to start.",
         },
         skills: {
           title: "Skills",
@@ -119,7 +120,7 @@ export const translations = {
           q10: {
             question: "Why does a reply sometimes take long?",
             answer:
-              "Some models think before they write, and big models on busy providers answer slower. If a model stays silent too long, we retry once where that helps. If it freezes mid-answer for 2 minutes, the turn ends with a clear message and options to continue, retry or switch models. Work already done is kept. Want speed? Pick a smaller model.",
+              "Some models think before they write, and big models on busy providers answer slower. While the model works, the chat shows Thinking… or Receiving response…, so you know it is still going. If a provider is overloaded or out of quota, we retry automatically. If the connection to a provider drops, you get a clear message right away and can retry or switch models. Work already done is kept. Want speed? Pick a smaller model.",
           },
         },
       },

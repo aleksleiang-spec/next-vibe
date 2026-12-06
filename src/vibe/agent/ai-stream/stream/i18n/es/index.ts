@@ -562,15 +562,25 @@ export const translations: typeof enTranslations = {
   info: {
     streamInterrupted:
       "Se detuvo la generación. Se ha salvado la respuesta parcial.",
+    repetitionLoop:
+      "Detenido: el modelo se quedó en bucle repitiendo lo mismo. Se guardó la respuesta hasta ese punto.",
     billingFailed:
       "Parada: no podíamos cobrar créditos para esta respuesta. Nada se perdió - enviar su mensaje de nuevo en un momento.",
     budgetExceeded:
       "Detenido: esta tarea de fondo alcanzó su límite de crédito. Aumente la tapa en los Caps de Presupuesto de Tareas para permitir que continúe.",
     taskWatchdog:
       "Se detuvo: el reloj de tarea terminó esta carrera porque superó su tiempo, su turno o límite de llamada de herramientas.",
+    turnOutputLimit:
+      "La respuesta llegó a su límite de longitud. Pulsa «Continuar» para retomarla donde se quedó.",
     turnStepLimit:
       "La IA hizo una pausa tras {{steps}} pasos. Escribe «Continúa» para retomar desde ahí.",
     raiseTurnStepLimit: "Sube el límite de pasos en los ajustes del chat",
+    turnCreditLimit:
+      "La IA hizo una pausa: esta respuesta ya gastó {{used}} créditos (límite: {{limit}}). Escribe «Continúa» para retomar desde ahí.",
+    raiseTurnCreditLimit:
+      "Cambia el límite de créditos en los ajustes del chat",
+    repeatedToolCall:
+      "La IA hizo una pausa: llamó a «{{tool}}» {{count}} veces con los mismos datos y obtuvo siempre el mismo resultado. Escribe «Continúa» para que pruebe otro camino, o dile qué hacer.",
   },
   errors: {
     toolExecutionError:
@@ -623,12 +633,16 @@ export const translations: typeof enTranslations = {
       "Demasiados pedidos. Por favor, espere un momento y vuelva a intentarlo.",
     insufficientCredits:
       "No hay suficientes créditos para completar esta solicitud.",
+    balanceStoppedBeforeAnswer:
+      "Te quedaste sin créditos antes de la respuesta. Escribirla cuesta {{cost}} créditos y te quedan {{balance}}. Recarga o elige un modelo más barato y vuelve a enviarlo.",
     connectionFailed:
       "No se conecta al servicio AI. Por favor, compruebe su conexión e inténtelo de nuevo.",
     upstreamConnectionClosed:
       "Se perdió la conexión con el proveedor de IA durante la respuesta. Inténtalo de nuevo o elige otro modelo.",
     outputLimitBeforeAnswer:
       "El modelo alcanzó su límite de generación antes de responder. El uso del modelo no tiene comisión de plataforma. Acorta tu solicitud o elige otro modelo.",
+    outputLimitBeforeAnswerBilled:
+      "El modelo agotó su límite de salida antes de responder. Esta consulta consumió créditos. Acorta el mensaje o cambia de modelo.",
     emptyAnswerFree:
       "El modelo terminó sin escribir una respuesta. No se te cobró nada. Prueba de nuevo o elige otro modelo.",
     outputLimitBeforeAnswerFree:
@@ -792,6 +806,8 @@ export const translations: typeof enTranslations = {
         "Los créditos gratis tienen un límite diario por dispositivo y red.",
       whyPool:
         "Todos los visitantes comparten un límite diario de créditos gratis, y el de hoy ya se agotó.",
+      whyNewcomers:
+        "El fondo gratuito de hoy está casi agotado. Lo que queda es para quienes llegan por primera vez.",
       kept: "Tus {{balance}} créditos gratis siguen siendo tuyos y vuelven a funcionar a las {{time}} ({{relative}}).",
       keptNoBalance:
         "Tus créditos gratis siguen siendo tuyos y vuelven a funcionar a las {{time}} ({{relative}}).",

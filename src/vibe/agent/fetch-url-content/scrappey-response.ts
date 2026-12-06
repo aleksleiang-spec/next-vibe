@@ -1,4 +1,4 @@
-import { runFetchWorker } from "./fetch-worker";
+import { type FetchWorkerEvidence, runFetchWorker } from "./fetch-worker";
 import {
   parseScrappeyBody,
   type ScrappeyEnvelope,
@@ -17,6 +17,7 @@ export async function decodeScrappeyBody(
   mode: "inline" | "worker";
   elapsedMs: number;
   envelope: ScrappeyEnvelope | undefined;
+  workerEvidence?: FetchWorkerEvidence;
 } | undefined> {
   const large = raw.length > INLINE_BODY_LIMIT;
   // Error bodies can contain arbitrary HTML and proxy credentials.
@@ -24,17 +25,19 @@ export async function decodeScrappeyBody(
     return undefined;
   }
   const start = performance.now();
-  const envelope = large
+  const worker = large
     ? await runFetchWorker(
         "scrappey-response.worker.ts",
         [raw, upstreamOk],
         scrappeyEnvelopeSchema,
         deadline,
       )
-    : parseScrappeyBody(raw, upstreamOk);
+    : undefined;
+  const envelope = worker ? worker.value : parseScrappeyBody(raw, upstreamOk);
   return {
     mode: large ? "worker" : "inline",
     elapsedMs: Math.round(performance.now() - start),
     envelope,
+    workerEvidence: worker?.evidence,
   };
 }

@@ -61,6 +61,23 @@ export const translations = {
         description: "Internal lead tracking ID (auto-filled)",
         placeholder: "lead_123",
       },
+      threadId: {
+        label: "Thread",
+        description: "Chat thread to attach to this request (optional)",
+      },
+      threadRootFolderId: {
+        label: "Thread folder",
+        description: "Root folder of the attached thread",
+      },
+      threadExport: {
+        label: "Thread export",
+        description:
+          "Export of an incognito thread, uploaded by the browser that holds it",
+      },
+      shareThread: {
+        label: "Share this thread with support",
+        description: "Attach the full chat so we can see exactly what you saw.",
+      },
     },
     submitButton: {
       label: "Send Message",
@@ -263,6 +280,73 @@ export const translations = {
     },
   },
 
+  threadAttachment: {
+    privacy:
+      "Only Thea, our support assistant, reads the shared thread, and only to find the bug. It is deleted when your case is closed, at the latest after 30 days.",
+    errors: {
+      invalidUpload: "The attached thread could not be read.",
+      tooLarge: "The thread is too large to attach.",
+      saveFailed: "The thread could not be attached.",
+      notFound:
+        "No thread is attached to this request, or it was already deleted.",
+      corrupt: "The attached thread is damaged and cannot be opened.",
+      readFailed: "The attached thread could not be loaded.",
+      cleanupFailed: "Deleting expired support threads failed.",
+    },
+    get: {
+      title: "Support thread",
+      titleShort: "Support thread",
+      description:
+        "Open the chat thread a user attached to a contact request: summary, JSON export and readable transcript.",
+      contactId: {
+        label: "Contact request ID",
+        description: "ID of the contact request (shown in the support mail)",
+      },
+      response: {
+        attachmentId: "Attachment ID",
+        threadId: "Thread ID",
+        rootFolderId: "Folder",
+        title: "Title",
+        messageCount: "Messages",
+        createdAt: "Attached",
+        expiresAt: "Deleted on",
+        json: "JSON export",
+        jsonFilename: "JSON file name",
+        markdown: "Transcript",
+        markdownFilename: "Markdown file name",
+      },
+      success: {
+        title: "Thread loaded",
+        description: "The attached thread is ready to read",
+      },
+    },
+    cleanup: {
+      title: "Delete expired support threads",
+      titleShort: "Support thread cleanup",
+      description:
+        "Deletes threads attached to contact requests after 30 days or once the request is resolved or closed.",
+      dryRun: {
+        label: "Dry run",
+        description: "Only count what would be deleted",
+      },
+      deleted: "Deleted",
+      due: "Due for deletion",
+      success: {
+        title: "Cleanup done",
+        description: "Expired support threads are deleted",
+      },
+      taskName: "Support thread cleanup",
+      taskDescription:
+        "Deletes threads attached to support requests after the case or after 30 days",
+    },
+    widget: {
+      summary: "{{count}} messages · deleted on {{expires}}",
+      downloadJson: "Download JSON",
+      downloadMarkdown: "Download Markdown",
+      open: "Open thread",
+    },
+  },
+
   noEmail: {
     warning: {
       title: "No reply address",
@@ -358,6 +442,17 @@ export const translations = {
       viewInAdmin: "View in Admin Panel",
       replyToContact: "Reply to Contact",
       footer: "This is an automated notification from {{appName}}",
+      thread: {
+        title: "Attached thread",
+        summary: '"{{title}}" with {{count}} messages',
+        threadId: "Thread ID",
+        attachmentId: "Attachment ID",
+        open: "Open it with:",
+        retention:
+          "Deleted automatically on {{date}} or when this case is closed.",
+        failed:
+          "The user shared a thread, but it could not be attached: {{error}}",
+      },
     },
   },
 

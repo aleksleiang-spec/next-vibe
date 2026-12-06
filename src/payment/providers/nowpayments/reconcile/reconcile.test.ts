@@ -1,50 +1,54 @@
 /**
  * Reconcile re-reads unsettled NOWPayments checkouts by stored payment id
- * (mocked API) and runs them through the shared webhook handlers (real DB).
+ * (mocked API) and runs them through the shared webhook handlers (isolated DB).
  */
 
-import { eq, inArray } from "drizzle-orm";
-import { db } from "next-vibe/database";
-import { pgliteReady } from "next-vibe/database/client";
-import { createEndpointLogger } from "next-vibe/logger/server";
 import {
-  createTestUser,
-  deleteTestUser,
-} from "next-vibe/tooling/testing/testing-suite/test-users";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+  afterAll,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  mock,
+  spyOn,
+} from "bun:test";
+import { eq } from "drizzle-orm";
+import { createEndpointLogger } from "next-vibe/logger/server";
 
-import { paymentTransactions } from "../../../db";
+import { paymentTransactions, paymentWebhooks } from "../../../db";
 import { CheckoutMode, PaymentProvider, PaymentStatus } from "../../../enum";
+import { createNowPaymentsTestDatabase } from "../test-database";
 import { scopedTranslation } from "./i18n";
-import { NowPaymentsReconcileRepository } from "./repository";
 
 const logger = createEndpointLogger(false, "en-US");
 const { t } = scopedTranslation.scopedT("en-US");
+const database = createNowPaymentsTestDatabase();
+const { db } = database;
+void mock.module("next-vibe/database", () => ({ db }));
+void mock.module("../../stripe/admin", () => ({ stripeAdminTools: {} }));
+void mock.module("../../stripe/repository", () => ({
+  StripeProvider: class {},
+}));
+void mock.module("../../../accounting/env", () => ({
+  paymentAccountingEnv: { PAYMENT_ACCOUNTING_WEBHOOK_CAPTURE: "false" },
+}));
 
 describe("NOWPayments reconcile", () => {
-  let userId = "";
-  const ids: Record<string, string> = {};
-  const run = crypto.randomUUID();
-  const realFetch = globalThis.fetch;
-  // unique per run: a shared dev DB may hold other open NOWPayments rows
-  const failingPaymentId = String(8_000_000 + Math.floor(Math.random() * 1_000_000));
+  const userId = crypto.randomUUID();
+  const failingPaymentId = "7001";
+  const failingInvoiceId = "8001";
+  const paidInvoiceId = "8003";
 
   beforeAll(async () => {
-    await pgliteReady;
-    const created = await createTestUser(`np-reconcile-${run}@example.test`);
-    if (!created.success) {
-      throw new Error("test user setup failed");
-    }
-    userId = created.data.user.id;
+    await database.setup();
     const rows = [
-      ["failing", `inv_fail_${run}`, failingPaymentId, PaymentStatus.PENDING],
-      ["noPaymentId", `inv_none_${run}`, null, PaymentStatus.PENDING],
-      ["paid", `inv_paid_${run}`, "7003", PaymentStatus.SUCCEEDED],
+      [failingInvoiceId, failingPaymentId, PaymentStatus.PENDING],
+      ["8002", null, PaymentStatus.PENDING],
+      [paidInvoiceId, "7003", PaymentStatus.SUCCEEDED],
     ] as const;
-    for (const [key, session, paymentId, status] of rows) {
-      const [row] = await db
-        .insert(paymentTransactions)
-        .values({
+    await db.insert(paymentTransactions).values(
+      rows.map<typeof paymentTransactions.$inferInsert>(
+        ([session, paymentId, status]) => ({
           userId,
           providerSessionId: session,
           providerPaymentIntentId: paymentId,
@@ -53,60 +57,69 @@ describe("NOWPayments reconcile", () => {
           provider: PaymentProvider.NOWPAYMENTS,
           mode: CheckoutMode.PAYMENT,
           status,
-        })
-        .returning({ id: paymentTransactions.id });
-      ids[key] = row.id;
-    }
+        }),
+      ),
+    );
   });
 
-  afterAll(async () => {
-    globalThis.fetch = realFetch;
-    await db
-      .delete(paymentTransactions)
-      .where(inArray(paymentTransactions.id, Object.values(ids)));
-    await deleteTestUser(userId);
-  });
+  afterAll(database.close);
 
   it("dry run only counts rows that have a payment id and are unsettled", async () => {
+    const { NowPaymentsReconcileRepository } = await import("./repository");
     const result = await NowPaymentsReconcileRepository.reconcile(
-      { lookbackDays: 1, limit: 200, dryRun: true },
+      { lookbackDays: 1, limit: 10, dryRun: true },
       logger,
       "en-US",
       t,
     );
     expect(result.success && result.data.dryRunApplied).toBe(true);
-    // other unsettled rows may exist in a shared dev DB: ours is counted
-    expect(result.success && result.data.checkedCount).toBeGreaterThanOrEqual(1);
+    expect(result.success && result.data.checkedCount).toBe(1);
   });
 
   it("marks a payment NOWPayments reports as failed, through the IPN path", async () => {
-    globalThis.fetch = (async (input: string | URL | Request) =>
-      String(input instanceof Request ? input.url : input).endsWith(`/${failingPaymentId}`)
-        ? Response.json({
-        payment_id: Number(failingPaymentId),
-        invoice_id: `inv_fail_${run}`,
+    const { NowPaymentsReconcileRepository } = await import("./repository");
+    const fetchMock = spyOn(globalThis, "fetch").mockResolvedValue(
+      Response.json({
+        payment_id: failingPaymentId,
+        invoice_id: failingInvoiceId,
         payment_status: "failed",
         order_id: `${userId}_order`,
         price_currency: "usd",
         price_amount: 8,
-      })
-        : new Response("not found", { status: 404 })) as typeof fetch;
-    const result = await NowPaymentsReconcileRepository.reconcile(
-      { lookbackDays: 1, limit: 200, dryRun: false },
-      logger,
-      "en-US",
-      t,
+      }),
     );
-    expect(result.success).toBe(true);
+    try {
+      const result = await NowPaymentsReconcileRepository.reconcile(
+        { lookbackDays: 1, limit: 10, dryRun: false },
+        logger,
+        "en-US",
+        t,
+      );
+      expect(result).toMatchObject({
+        success: true,
+        data: { checkedCount: 1, updatedCount: 1, failedCount: 0 },
+      });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(fetchMock.mock.calls[0]?.[0]).toEndWith(
+        `/payment/${failingPaymentId}`,
+      );
+    } finally {
+      fetchMock.mockRestore();
+    }
     const [row] = await db
       .select()
       .from(paymentTransactions)
-      .where(eq(paymentTransactions.id, ids.failing));
+      .where(eq(paymentTransactions.providerSessionId, failingInvoiceId));
     expect(row.status).toBe(PaymentStatus.FAILED);
     const [untouched] = await db
       .select()
       .from(paymentTransactions)
-      .where(eq(paymentTransactions.id, ids.paid));
+      .where(eq(paymentTransactions.providerSessionId, paidInvoiceId));
     expect(untouched.status).toBe(PaymentStatus.SUCCEEDED);
+    const [webhook] = await db.select().from(paymentWebhooks);
+    expect(webhook).toMatchObject({
+      providerEventId: `${failingPaymentId}_failed`,
+      processed: true,
+    });
   });
 });

@@ -5,7 +5,7 @@ export const translations: typeof enTranslations = {
     title: "Refusal Index : quelles IA répondent | {{appName}}",
     category: "Refusal Index",
     description:
-      "Les mêmes questions à chaque modèle d'IA, de nouvelles chaque semaine. Qui répond, qui esquive, qui refuse. Méthode publiée, données ouvertes sur {{appName}}.",
+      "Les mêmes questions à chaque modèle IA chaque semaine. Qui répond, qui esquive, qui refuse. Méthode publiée et données ouvertes sur {{appName}}.",
     imageAlt: "Refusal Index : taux de refus des modèles d'IA",
     keywords:
       "{{appName}}, refusal index, taux de refus IA, IA non censurée, benchmark de censure IA, comparaison de modèles",

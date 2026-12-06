@@ -147,8 +147,11 @@ export const translations: typeof enTranslations = {
     balanceGap: "UTC की आधी रात का एक बैलेंस रिकॉर्ड मौजूद नहीं है।",
     invalidBalance: "UTC की आधी रात के एक बैलेंस की पुष्टि नहीं हो सकी।",
     credentialChanged: "बैलेंस दर्ज करने के बीच API कुंजी बदल गई।",
-    fundingUnresolved: "इस अवधि के टॉप-अप और बैलेंस में किए गए बदलावों की पुष्टि बाकी है।",
+    fundingUnresolved:
+      "इस अवधि के टॉप-अप और बैलेंस में किए गए बदलावों की पुष्टि बाकी है।",
     missingAttempts: "अनुरोध के प्रयासों की लागत का रिकॉर्ड उपलब्ध नहीं है या अधूरा है।",
+    partialComparison:
+      "वॉलेट से {{actual}} कटे और दर्ज प्रयासों पर {{recorded}} खर्च हुए ({{drift}})। कुछ प्रयासों की लागत दर्ज नहीं है, इसलिए 5% की सीमा की जाँच बाकी है।",
     withinLimit:
       "बैलेंस से {{actual}} कटे और प्रयासों की दर्ज लागत {{recorded}} रही। {{drift}} का अंतर 5% की सीमा के भीतर है।",
     drift:
@@ -256,6 +259,7 @@ export const translations: typeof enTranslations = {
       disputeSpike: "डिस्प्यूट में उछाल",
       cancellationSpike: "कैंसलेशन में उछाल",
       billingGap: "बिलिंग गैप",
+      checkoutStall: "चेकआउट पूरे नहीं हो रहे",
     },
     severity: {
       warning: "चेतावनी",
@@ -270,7 +274,8 @@ export const translations: typeof enTranslations = {
       nanoGptAutoTopUpFloorUsd: "NanoGPT ऑटो टॉप-अप अलर्ट सीमा (USD)",
       nanoGptAutoTopUpGraceHours: "NanoGPT ऑटो टॉप-अप ग्रेस पीरियड (घंटे)",
       veniceAutoTopUpFloorUsd: "Venice ऑटो टॉप-अप अलर्ट सीमा (USD)",
-      modelsLabLowBalanceUsd: "ModelsLab बैलेंस सीमा (USD)",
+      modelsLabAutoTopUpFloorUsd: "ModelsLab ऑटो टॉप-अप अलर्ट सीमा (USD)",
+      modelsLabAutoTopUpGraceHours: "ModelsLab ऑटो टॉप-अप ग्रेस पीरियड (घंटे)",
       edenAiLowBalanceUsd: "Eden AI बैलेंस सीमा (USD)",
       mojeekLowBalanceUsd: "Mojeek बैलेंस सीमा (USD)",
       yepLowBalanceUsd: "Yep बैलेंस सीमा (USD)",
@@ -325,6 +330,33 @@ export const translations: typeof enTranslations = {
       paidMarginUsd: "पेड उपयोग मार्जिन ($)",
       paidMarginPct: "पेड उपयोग मार्जिन (%)",
       alerts: "उठाए गए अलर्ट",
+    },
+  },
+  marginGuard: {
+    title: "प्रोवाइडर मार्जिन गार्ड",
+    titleShort: "मार्जिन गार्ड",
+    description:
+      "पिछले 24 घंटों की रोज़ाना जाँच: हर प्रोवाइडर के वॉलेट खर्च की तुलना हमारे लेजर से, और हर मीडिया मॉडल की दर्ज लागत की तुलना वसूले गए क्रेडिट से। कोई भी 30% नेट मार्जिन से नीचे जाए तो hi@ और thea@ को मेल जाता है।",
+    taskName: "प्रोवाइडर मार्जिन गार्ड",
+    taskDescription:
+      "रोज़ाना: पिछले 24 घंटों में 30% नेट मार्जिन से नीचे रहे हर प्रोवाइडर और मीडिया मॉडल को चिह्नित करता है।",
+    fields: {
+      dryRun: {
+        label: "ड्राई रन",
+        description: "गणना करें और दिखाएँ, मेल न भेजें",
+      },
+    },
+    response: {
+      windowFrom: "अवधि शुरू (UTC)",
+      windowTo: "अवधि समाप्त (UTC)",
+      providersChecked: "जाँचे गए प्रोवाइडर",
+      modelsChecked: "जाँचे गए मीडिया मॉडल",
+      belowTarget: "30% नेट से नीचे",
+      alertsSent: "भेजे गए अलर्ट",
+    },
+    success: {
+      title: "मार्जिन जाँच पूरी",
+      description: "प्रोवाइडर और मीडिया मॉडल 30% नेट लक्ष्य पर जाँचे गए",
     },
   },
   ingest: {

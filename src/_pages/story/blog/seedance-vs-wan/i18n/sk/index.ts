@@ -120,7 +120,7 @@ export const translations: typeof enTranslations = {
   policy: {
     title: "„Seedance uncensored“, „Wan 3 uncensored“: pravidlá poskytovateľov",
     intro: "Filtruje služba, ktorá úlohu vykonáva. Overené 3. decembra 2026:",
-    ours: "Na {{appName}}: všetky {{count}} modely sú v našej otvorenej úrovni. Žiadny filter od nás, platí moderácia poskytovateľa a odmietnutá úloha nič nestojí.",
+    ours: "Na {{appName}}: všetky {{count}} modely sú v našej otvorenej úrovni. My sami necenzurujeme, platí moderácia poskytovateľa a odmietnutá úloha nič nestojí.",
     openrouter:
       "OpenRouter (Seedance 2.5 cez ByteDance Seed, Wan 3.0 cez Alibabu): jeho podmienky vyžadujú dodržiavať podmienky modelu a poskytovateľa a dovoľujú mu kontrolovať vstupy.",
     venice:

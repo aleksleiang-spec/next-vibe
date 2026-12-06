@@ -24,6 +24,7 @@ import { AlertCircle } from "next-vibe/ui/components/icons/AlertCircle";
 import { Bot } from "next-vibe/ui/components/icons/Bot";
 import { Brain } from "next-vibe/ui/components/icons/Brain";
 import { ChevronDown } from "next-vibe/ui/components/icons/ChevronDown";
+import { Coins } from "next-vibe/ui/components/icons/Coins";
 import { DollarSign } from "next-vibe/ui/components/icons/DollarSign";
 import { ExternalLink } from "next-vibe/ui/components/icons/ExternalLink";
 import { Globe } from "next-vibe/ui/components/icons/Globe";
@@ -89,6 +90,7 @@ import type { AgentEnvAvailability } from "../../env-availability";
 import { useProviderAvailability } from "../../env-availability-store";
 import { ModelCreditDisplay } from "../../models/widget/model-credit-display";
 import { SpeechLanguageSelect } from "../../shared/speech-language-select";
+import { TurnCreditLimitInput } from "../../shared/turn-credit-limit-input";
 import { DEFAULT_SKILLS } from "../../skills/config";
 import { getBestChatModelForFavorite } from "../../skills/favorites/[id]/definition";
 import { useFavoriteCreate } from "../../skills/favorites/create/hooks";
@@ -104,6 +106,14 @@ import { parseSkillId } from "../slugify";
 import { turnStepLimitSchema } from "./constants";
 import type { ChatSettingsUpdateRequestOutput } from "./definition";
 import definition from "./definition";
+import {
+  DETAILS_DISPLAY_BETA,
+  DetailsDisplay,
+  DetailsDisplaySelectableDB,
+  DetailsDisplaySelectableOptions,
+  type DetailsDisplayValue,
+  normalizeDetailsDisplay,
+} from "./enum";
 import { useChatSettings } from "./hooks";
 import { scopedTranslation } from "./i18n";
 import {
@@ -1201,6 +1211,42 @@ interface ChatSettingsWidgetProps {
   field: (typeof definition.POST)["fields"] | (typeof definition.GET)["fields"];
 }
 
+/**
+ * A "Thinking and tool calls" choice: its name, plus a small Beta badge for
+ * options still in beta. Shared with the profile's chat section.
+ */
+export function DetailsDisplayOptionLabel({
+  value,
+  locale,
+}: {
+  value: typeof DetailsDisplayValue;
+  locale: CountryLanguage;
+}): JSX.Element {
+  const { t } = scopedTranslation.scopedT(locale);
+  const option = DetailsDisplaySelectableOptions.find(
+    (opt) => opt.value === value,
+  );
+  if (!DETAILS_DISPLAY_BETA.has(value)) {
+    return <Span>{option ? t(option.label) : value}</Span>;
+  }
+  return (
+    <Span className="inline-flex items-center gap-1.5">
+      <Span>
+        {value === DetailsDisplay.COMPACT
+          ? t("post.detailsDisplay.compactName")
+          : option
+            ? t(option.label)
+            : value}
+      </Span>
+      <Badge
+        variant="secondary"
+        className="px-1.5 py-0 text-[10px] font-semibold uppercase leading-4 tracking-wide"
+      >
+        {t("post.detailsDisplay.beta")}
+      </Badge>
+    </Span>
+  );
+}
 export function ChatSettingsWidget({
   field,
 }: ChatSettingsWidgetProps): JSX.Element {
@@ -1458,6 +1504,57 @@ export function ChatSettingsWidget({
               {t("post.turnStepLimit.save")}
             </Button>
           </Div>
+        </SettingsSection>
+      )}
+
+      {!automationOnly && !user.isPublic && (
+        <SettingsSection
+          icon={<Coins className="h-4 w-4 text-primary" />}
+          title={t("post.turnCreditLimit.label")}
+          description={t("post.turnCreditLimit.description")}
+        >
+          <TurnCreditLimitInput
+            locale={locale}
+            value={settings.turnCreditLimit}
+            disabled={isSaving}
+            onSave={(turnCreditLimit) => void handleUpdate({ turnCreditLimit })}
+          />
+        </SettingsSection>
+      )}
+
+      {/* Thinking + tool calls in the linear chat view */}
+      {!automationOnly && (
+        <SettingsSection
+          icon={<Brain className="h-4 w-4 text-primary" />}
+          title={t("post.detailsDisplay.label")}
+          description={t("post.detailsDisplay.description")}
+        >
+          <Select
+            value={normalizeDetailsDisplay(settings.detailsDisplay)}
+            onValueChange={(value) => {
+              const next = DetailsDisplaySelectableDB.find((v) => v === value);
+              if (next && next !== settings.detailsDisplay) {
+                void handleUpdate({ detailsDisplay: next });
+              }
+            }}
+          >
+            <SelectTrigger
+              className="w-full sm:w-80 h-8 text-sm"
+              aria-label={t("post.detailsDisplay.label")}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {DetailsDisplaySelectableOptions.map((opt) => (
+                <SelectItem key={opt.value} value={opt.value}>
+                  <DetailsDisplayOptionLabel
+                    value={opt.value}
+                    locale={locale}
+                  />
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </SettingsSection>
       )}
 

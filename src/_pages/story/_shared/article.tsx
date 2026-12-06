@@ -36,6 +36,7 @@ import {
   buildBreadcrumbTrail,
 } from "./breadcrumbs";
 import { CtaRow } from "./marketing";
+import { SearchTopicLinks } from "./search-topics/content";
 
 /**
  * Reading column: the site container (aligned with navbar/footer) with a 3xl
@@ -378,7 +379,13 @@ export function ArticleEnd({
         <RelatedModels locale={post.locale} links={relatedModels} />
       )}
       {post !== undefined && (
-        <RelatedGuides locale={post.locale} slug={post.slug} />
+        <>
+          <RelatedGuides locale={post.locale} slug={post.slug} />
+          <SearchTopicLinks
+            path={`/story/blog/${post.slug}`}
+            locale={post.locale}
+          />
+        </>
       )}
       <Div className="rounded-2xl border border-primary/20 bg-linear-to-b from-primary/[0.07] to-card p-6 md:p-10">
         <H2 className="border-none pb-0 text-2xl font-semibold tracking-tight text-balance md:text-3xl">

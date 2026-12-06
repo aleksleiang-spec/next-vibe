@@ -5,7 +5,7 @@ export const translations: typeof enTranslations = {
     title: "Crea apps de IA open source con next-vibe | {{appName}}",
     category: "Desarrolladores",
     description:
-      "next-vibe convierte cada endpoint en formulario web, comando CLI, herramienta MCP, pantalla nativa y skill para IA. Automatiza todo tu trabajo en el ordenador.",
+      "next-vibe convierte cada endpoint en formulario web, comando CLI, herramienta MCP, pantalla nativa y skill de IA. Automatiza tu trabajo diario.",
     imageAlt: "next-vibe, plataforma para desarrolladores: {{appName}}",
     keywords:
       "next-vibe, automatización con IA, plataforma para desarrolladores, automatización de negocios, integración ERP, automatización de producción, {{appName}}",

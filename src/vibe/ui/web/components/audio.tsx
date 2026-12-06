@@ -14,11 +14,12 @@ export function Audio({
   ...props
 }: AudioProps): JSX.Element {
   return (
+    // oxlint-disable-next-line jsx-a11y/media-has-caption -- The caller supplies the source when captions are available.
     <audio
       {...props}
       src={typeof src === "string" ? audioPlaybackHref(src) : src}
     >
-      <track kind="captions" {...track} />
+      {track?.src?.trim() ? <track kind="captions" {...track} /> : null}
       {children}
     </audio>
   );

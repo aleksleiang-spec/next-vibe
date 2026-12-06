@@ -117,10 +117,11 @@ const FAQ_KEYS: readonly (
   | "best"
   | "free"
   | "arya"
+  | "gabApi"
   | "adult"
   | "private"
   | "api"
-)[] = ["best", "free", "arya", "adult", "private", "api"];
+)[] = ["best", "free", "arya", "gabApi", "adult", "private", "api"];
 
 export interface GabAiAlternativesPageData {
   locale: CountryLanguage;
@@ -196,7 +197,13 @@ export function TanstackPage({
       key,
       question: t(`faq.${key}.q`, stats),
       answer: t(
-        key === "arya" && !servesArya ? "faq.arya.aOff" : `faq.${key}.a`,
+        servesArya
+          ? `faq.${key}.a`
+          : key === "arya"
+            ? "faq.arya.aOff"
+            : key === "gabApi"
+              ? "faq.gabApi.aOff"
+              : `faq.${key}.a`,
         stats,
       ),
     })),

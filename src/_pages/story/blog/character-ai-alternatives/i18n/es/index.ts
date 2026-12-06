@@ -5,7 +5,7 @@ export const translations: typeof enTranslations = {
     title: "Alternativas sin censura a Character.AI para roleplay",
     category: "Rol con IA",
     description:
-      "Compara alternativas sin censura a Character.AI para roleplay y ficción: {{appName}}, Janitor AI, SpicyChat, DreamGen y SillyTavern. Memoria, reglas y precios.",
+      "Compara alternativas sin censura a Character.AI para rol y ficción: {{appName}}, Janitor AI, SpicyChat, DreamGen y SillyTavern. Memoria y precios.",
     imageAlt: "Alternativas a Character.AI para rol y compañía virtual",
     keywords:
       "alternativas a Character AI, Character AI sin filtros, rol con IA, Janitor AI, SillyTavern",

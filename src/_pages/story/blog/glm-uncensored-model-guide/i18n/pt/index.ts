@@ -119,7 +119,7 @@ export const translations: typeof enTranslations = {
     none: "Não disponível",
     base: "Os IDs da Z.ai e os repositórios do Hugging Face são os modelos originais, com recusas. A página do Flash na Z.ai também lista glm-5.3-flashx e glm-5.3-flashx-legal; esses também são originais. O Hugging Face publica os pesos do Flash sob licença MIT.",
     local:
-      "Para rodar por conta própria: existem versões GGUF abliterated dos dois feitas pela comunidade no Hugging Face, por exemplo da huihui-ai. Só o Flash precisa de cerca de {{flashQ4}} GB para os pesos em 4 bits, muito além de um PC gamer.",
+      "Para rodar por conta própria: existem versões GGUF abliteradas dos dois feitas pela comunidade no Hugging Face, por exemplo da huihui-ai. Só o Flash precisa de cerca de {{flashQ4}} GB para os pesos em 4 bits, muito além de um PC gamer.",
     noGpuLink: "Rode um LLM sem censura online, sem GPU",
   },
   builds: {
@@ -127,9 +127,9 @@ export const translations: typeof enTranslations = {
     intro:
       '"GLM 5.3 Uncensored" não é um arquivo só. Cada provedor serve a sua própria versão.',
     venice:
-      "A Venice descreve o seu GLM 5.3 Flash Uncensored como uma variante abliterated do GLM-5.3 Flash que lê imagens e texto.",
+      "A Venice descreve o seu GLM 5.3 Flash Uncensored como uma variante abliterada do GLM-5.3 Flash que lê imagens e texto.",
     nano: "A NanoGPT descreve a sua versão Flash como um fine-tune sem censura e chama o seu GLM 5.3 Uncensored completo de experimental, com possível comportamento estranho ou qualidade irregular.",
-    ours: "O {{appName}} pode servir um mesmo ID de modelo por mais de um provedor. O nosso catálogo classifica os dois IDs como abliterated.",
+    ours: "O {{appName}} pode servir um mesmo ID de modelo por mais de um provedor. O nosso catálogo classifica os dois IDs como abliterados.",
     callout:
       "O tamanho máximo da resposta depende do provedor que atende a requisição. A janela de contexto continua em 1M de tokens.",
     explainerLink: "Modelos abliterados vs sem censura, explicado",
@@ -164,12 +164,12 @@ export const translations: typeof enTranslations = {
       a: "No {{appName}}: {{flashId}} e {{fullId}}, no chat e pela API. Os IDs da própria Z.ai, glm-5.3-flash e glm-5.3, são os modelos originais, com recusas.",
     },
     abliterated: {
-      q: "O GLM 5.3 Uncensored é abliterated?",
-      a: "O nosso catálogo classifica as duas versões como abliterated. Os provedores descrevem as suas versões de formas diferentes: a Venice chama a sua versão Flash de abliterated, a NanoGPT chama a sua de fine-tune.",
+      q: "O GLM 5.3 Uncensored é abliterado?",
+      a: "O nosso catálogo classifica as duas versões como abliteradas. Os provedores descrevem as suas versões de formas diferentes: a Venice chama a sua versão Flash de abliterada, a NanoGPT chama a sua de fine-tune.",
     },
     local: {
       q: "Posso rodar o GLM 5.3 sem censura localmente?",
-      a: "Existem versões GGUF abliterated da comunidade no Hugging Face, mas só o Flash precisa de cerca de {{flashQ4}} GB de pesos em 4 bits. As versões hospedadas dispensam o hardware.",
+      a: "Existem versões GGUF abliteradas da comunidade no Hugging Face, mas só o Flash precisa de cerca de {{flashQ4}} GB de pesos em 4 bits. As versões hospedadas dispensam o hardware.",
     },
     api: {
       q: "Existe uma API do GLM 5.3 sem censura?",
@@ -195,7 +195,7 @@ export const translations: typeof enTranslations = {
     nanoFull: "NanoGPT: página do GLM 5.3 Uncensored",
     nanoFlash: "NanoGPT: página do GLM 5.3 Flash Uncensored",
     hfSearch:
-      "Hugging Face: versões abliterated do GLM 5.3 feitas pela comunidade",
+      "Hugging Face: versões abliteradas do GLM 5.3 feitas pela comunidade",
   },
   cta: {
     title: "GLM 5.3. Sem as recusas.",

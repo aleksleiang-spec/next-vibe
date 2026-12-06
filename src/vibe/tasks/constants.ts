@@ -38,6 +38,45 @@ export const CRON_SCHEDULES = {
 } as const;
 
 /**
+ * Staggered Cron Schedule Builders
+ * Keeps system tasks off minute 0 (where shared hypervisor CPU steal and host
+ * timers spike) and spreads same-cadence jobs across distinct pulse ticks.
+ */
+export const CRON_SCHEDULE_HELPERS = {
+  /** Every hour at a fixed minute (1..59), e.g. hourlyAt(11) -> "11 * * * *". */
+  hourlyAt(minute: number): string {
+    return `${minute} * * * *`;
+  },
+  /** Every N hours at a fixed minute, e.g. everyHoursAt(6, 20) -> every 6h at :20. */
+  everyHoursAt(hours: number, minute: number): string {
+    return `${minute} */${hours} * * *`;
+  },
+  /** Once daily at hour:minute UTC, e.g. dailyAt(6, 22) -> "22 6 * * *". */
+  dailyAt(hour: number, minute: number): string {
+    return `${minute} ${hour} * * *`;
+  },
+  /** Once weekly on dayOfWeek (0=Sun..6=Sat) at hour:minute UTC. */
+  weeklyAt(dayOfWeek: number, hour: number, minute: number): string {
+    return `${minute} ${hour} * * ${dayOfWeek}`;
+  },
+  /**
+   * Every `interval` minutes starting at `offset` (1 <= offset < interval).
+   * Intervals >= 15 use explicit minute lists ("7,22,37,52 * * * *") for clean
+   * rendering in formatCronSchedule; shorter intervals use `offset/interval`.
+   */
+  everyMinutesFrom(interval: number, offset: number): string {
+    if (interval >= 15) {
+      const minutes: number[] = [];
+      for (let m = offset; m < 60; m += interval) {
+        minutes.push(m);
+      }
+      return `${minutes.join(",")} * * * *`;
+    }
+    return `${offset}/${interval} * * * *`;
+  },
+} as const;
+
+/**
  * Default Task Timeouts (in milliseconds)
  */
 export const TASK_TIMEOUTS = {

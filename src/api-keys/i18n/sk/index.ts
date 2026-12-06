@@ -132,6 +132,7 @@ export const translations: typeof enTranslations = {
       isPaid: "Platený plán",
       keys: "Kľúče",
       spendResetsAt: "Nulovanie limitov výdavkov",
+      apiUnlock: "Stav odomknutia API",
     },
     success: {
       title: "Kľúče API načítané",

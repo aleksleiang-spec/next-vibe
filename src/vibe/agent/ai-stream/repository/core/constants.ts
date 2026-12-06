@@ -32,6 +32,12 @@ export enum StreamErrorType {
   /** User explicitly cancelled the generation - shown as a neutral "stopped" indicator */
   STREAM_INTERRUPTED = "STREAM_INTERRUPTED",
   TURN_STEP_LIMIT = "TURN_STEP_LIMIT",
+  /** Paused: the provider reached its output limit after writing part of an answer. */
+  TURN_OUTPUT_LIMIT = "TURN_OUTPUT_LIMIT",
+  /** Paused: the turn spent the user's per-turn credit limit. */
+  TURN_CREDIT_LIMIT = "TURN_CREDIT_LIMIT",
+  /** Paused: the model repeated an identical tool call with an identical outcome. */
+  TURN_REPEATED_TOOL_CALL = "TURN_REPEATED_TOOL_CALL",
   MEDIA_ROUTE_UNAVAILABLE = "MEDIA_ROUTE_UNAVAILABLE",
   /**
    * The provider's content filter refused the turn. The server logs it once
@@ -39,7 +45,16 @@ export enum StreamErrorType {
    * finish reasons and request ids); the bubble does not re-report it as a fault.
    */
   CONTENT_FILTERED = "CONTENT_FILTERED",
+  /**
+   * The model fell into a repetition loop ("Done. Done. ..."): the stream cut
+   * the repeated text, stopped the provider request and kept the answer so
+   * far. Shown as a neutral "stopped" notice, not a fault.
+   */
+  REPETITION_LOOP = "REPETITION_LOOP",
 }
+
+/** Finish reason stored on an answer the repetition-loop guard stopped. */
+export const REPETITION_LOOP_FINISH_REASON = "repetition-loop";
 
 /**
  * Stream abort reasons - typed enum for control flow.
@@ -72,6 +87,12 @@ export enum AbortReason {
    * resume/retry.
    */
   SERVER_SHUTDOWN = "server_shutdown",
+  /**
+   * The model's answer fell into a repetition loop. The provider request is
+   * aborted like a user stop so the looping tokens are no longer generated or
+   * billed; the delivered answer is kept and the cut step bills what streamed.
+   */
+  REPETITION_LOOP = "repetition_loop",
 }
 
 const streamAbortMarker = Symbol.for("next-vibe.agent.StreamAbortError");

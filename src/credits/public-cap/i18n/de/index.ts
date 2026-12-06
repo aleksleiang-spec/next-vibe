@@ -13,6 +13,8 @@ export const translations: typeof enTranslations = {
     leadCap: "Besucherlimit erreicht",
     ipCap: "IP-Limit erreicht",
     singleRequest: "Anfrage zu teuer",
+    taper: "Drosselung: leichteres Modell angeboten",
+    newcomerOnly: "Reserve für Erstnutzer",
     failClosed: "Blockiert, Limitprüfung fehlgeschlagen",
     poolReserved: "Credits reserviert",
     threshold80: "80 % des Limits verbraucht",
@@ -175,6 +177,8 @@ export const translations: typeof enTranslations = {
       "Das heutige Gratiskontingent reicht für diese Anfrage nicht aus. Versuch es morgen erneut oder nutze bezahlte Credits.",
     leadCapExceeded:
       "Tageslimit für Gratis-Nutzung auf diesem Gerät oder Netzwerk erreicht. Deine Gratis-Credits bleiben erhalten und funktionieren morgen wieder. Bezahlte Credits gehen sofort.",
+    newcomersOnly:
+      "Die Gratis-Credits für heute sind fast aufgebraucht, der Rest bleibt Erstbesuchern vorbehalten. Deine Gratis-Credits funktionieren nach dem täglichen Reset wieder. Bezahlte Credits gehen sofort.",
     reservedByRunningReply:
       "Deine Gratis-Credits decken gerade noch eine laufende Antwort. Warte, bis sie fertig ist, und sende dann erneut.",
     heldByRunningReply:

@@ -63,7 +63,10 @@ import {
   createAnonymousLead,
   validateLeadIdExists,
 } from "../../lead/middleware-ops";
-import { verifyCrawler } from "./verified-crawler";
+import {
+  describeDeclaredCrawlerRequest,
+  verifyCrawler,
+} from "./verified-crawler";
 
 export const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -261,6 +264,7 @@ export function leadFailureResponse(
       databaseDeadlinePhase: databaseDeadline?.phase,
       databaseDeadlinePhaseElapsedMs: databaseDeadline?.phaseElapsedMs,
       databaseDeadlinePhaseStartBudgetMs: databaseDeadline?.phaseStartBudgetMs,
+      refusalDetail: databaseDeadline?.evidence,
       poolTotal: databaseDeadline?.poolTotal,
       poolIdle: databaseDeadline?.poolIdle,
       poolWaiting: databaseDeadline?.poolWaiting,
@@ -347,20 +351,26 @@ export async function createLeadId(
 
   const ipAddress = clientIpFromHeaders(request.headers);
   const userAgent = request.headers.get("user-agent");
+  const declaredCrawler = describeDeclaredCrawlerRequest(request);
 
-  // Verified search & social crawlers render full SSR HTML on public pages
-  // without minting a guest lead row or setting a lead cookie. Visits are
-  // still counted as bots in hourly analytics buckets.
+  // Crawlers get full SSR HTML without a lead or a cookie. UA-only
+  // classification applies to public document routes with no carried identity.
+  // The broader crawler path continues to require network verification.
   if (
     anonymousRead &&
-    !request.nextUrl.pathname.startsWith("/api/") &&
+    !/^\/api(?:\/|$)/.test(request.nextUrl.pathname) &&
     !request.headers.has("next-action")
   ) {
     const remainingMs = Math.max(0, deadlineMs - performance.now());
-    const verifiedCrawler = await verifyCrawler(userAgent, ipAddress, {
-      timeoutMs: Math.min(150, remainingMs),
-    });
-    if (verifiedCrawler) {
+    const botFamily =
+      declaredCrawler?.scope === "public-document"
+        ? declaredCrawler.botFamily
+        : (
+            await verifyCrawler(userAgent, ipAddress, {
+              timeoutMs: Math.min(150, remainingMs),
+            })
+          )?.botFamily;
+    if (botFamily) {
       const isDocumentGet =
         request.method === "GET" &&
         request.headers.get("rsc") === null &&
@@ -368,7 +378,7 @@ export async function createLeadId(
         !request.headers.get("purpose")?.includes("prefetch") &&
         !request.headers.get("sec-purpose")?.includes("prefetch");
       if (isDocumentGet) {
-        recordVerifiedCrawlerVisit(verifiedCrawler.botFamily, logger);
+        recordVerifiedCrawlerVisit(botFamily, logger);
       }
       const response = NextResponseClass.next();
       markVerifiedCrawlerDocument(response);
@@ -417,7 +427,7 @@ export async function createLeadId(
     const clientInfo = {
       browserSession: !request.nextUrl.pathname.startsWith("/api/"),
       userAgent: userAgent || undefined,
-        ipAddress,
+      ipAddress,
       acceptLanguage: acceptLang.primary,
       acceptLanguages: acceptLang.top,
       geoCountry,
@@ -434,6 +444,17 @@ export async function createLeadId(
       provisionLogger,
       deadlineMs,
     );
+    if (declaredCrawler) {
+      provisionLogger.info("Declared crawler reached guest lead provisioning", {
+        crawler: declaredCrawler.crawler,
+        crawlerScope: declaredCrawler.scope,
+        method: request.method,
+        path: sanitizeRoutePath(request.nextUrl.pathname),
+        navigation: request.headers.get("sec-fetch-mode") === "navigate",
+        flight: request.headers.get("rsc") === "1",
+        browserSession: clientInfo.browserSession,
+      });
+    }
   } catch (error) {
     return leadFailureResponse(
       request,

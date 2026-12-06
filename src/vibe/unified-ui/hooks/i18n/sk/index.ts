@@ -187,6 +187,8 @@ export const translations: typeof enTranslations = {
         "Nahrávané súbory sú príliš veľké. Odstráň alebo zmenši súbory a skús to znova.",
       netFreeBlocked:
         "NetFree zablokoval túto požiadavku. Kontaktuj správcu siete.",
+      networkPortalBlocked:
+        "Tvoja sieť alebo prihlasovacia stránka Wi-Fi zachytila túto požiadavku. Prihlás sa do siete alebo zmeň pripojenie a skús to znova.",
       // Bare labels - kept placeholder-free for generic rendering.
       http_error: "Chyba HTTP",
       validation_error: "Chyba overenia údajov",

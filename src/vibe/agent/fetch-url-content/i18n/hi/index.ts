@@ -69,6 +69,8 @@ export const translations: typeof enTranslations = {
       scraperUnavailable:
         "यह पेज लोड नहीं हो सका। बाद में फिर कोशिश करें या किसी दूसरे स्रोत का इस्तेमाल करें।",
       target: {
+        noContent:
+          "इस पते से कोई सामग्री नहीं मिली (HTTP 204)। जिस पेज को पढ़ना है, उसका सीधा लिंक इस्तेमाल करें।",
         httpStatus:
           "साइट ने HTTP {{status}} लौटाया। बाद में फिर कोशिश करें या दूसरा स्रोत चुनें।",
         network: {

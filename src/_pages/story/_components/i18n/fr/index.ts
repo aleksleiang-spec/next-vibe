@@ -127,7 +127,7 @@ export const translations: typeof enTranslations = {
       or: "OU",
       clickToExplore: "Cliquez pour explorer",
       badge: "Petite équipe · Open source · Développé en public",
-      header: "Une IA qui ne vous dit pas quoi penser.",
+      header: "Chat IA sans censure. À vous de choisir le modèle.",
       subheader:
         "Aucun refus. Personne ne lit vos chats. Votre IA, pas la nôtre.",
       chipChat: "Chat",
@@ -745,7 +745,7 @@ export const translations: typeof enTranslations = {
       title: "Plateforme",
       features: "Fonctionnalités",
       featuresUncensoredAi: "IA sans censure",
-      featuresAbliterated: "Modèles IA abliterated",
+      featuresAbliterated: "Modèles IA ablitérés",
       featuresSelfHosted: "Agent auto-hébergé",
       featuresApiDocs: "Doc de l'API",
       featuresOpenSource: "Framework open source",

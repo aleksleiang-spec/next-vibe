@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 import { describe, expect, it } from "bun:test";
 
 import {
@@ -5,6 +7,7 @@ import {
   readEdgeTimingHeader,
   readProxyTimingHeader,
 } from "../realtime/core/proxy-timing";
+import { attachmentTargetTag } from "./attachment-target";
 import {
   recordApplicationScriptFailure,
   recordBrowserTransportFailure,
@@ -20,10 +23,62 @@ import {
   resourceSourceKind,
   resourceTiming,
   responseMediaType,
+  scriptLocationEvidence,
   transferredResourceAfter,
 } from "./resource-diagnostics";
 
 describe("browser failure attribution", () => {
+  it("joins only local attachment targets across locales and image loaders", async () => {
+    const origin = "https://example.test";
+    const file = "/api/en-GLOBAL/vibe/agent/chat/threads/files/thread/image.webp";
+    const viaLoader = `/_next/image?url=${encodeURIComponent(file)}&w=640`;
+    const server = await attachmentTargetTag(
+      `${origin}${file}?download=example`,
+      origin,
+    );
+    expect(server).toBe(
+      createHash("sha256").update("thread/image.webp").digest("base64url").slice(0, 12),
+    );
+    expect(await attachmentTargetTag(viaLoader, origin)).toBe(server);
+    expect(
+      await attachmentTargetTag(file.replace("en-GLOBAL", "de-DE"), origin),
+    ).toBe(server);
+    expect(
+      await attachmentTargetTag(`https://foreign.test${file}`, origin),
+    ).toBeNull();
+    expect(
+      await attachmentTargetTag(file.replace("image.webp", "other.webp"), origin),
+    ).not.toBe(server);
+  });
+
+  it("keeps script attribution bounded to public bundle paths and foreign origins", () => {
+    const origin = "https://unbottled.ai";
+    expect(
+      scriptLocationEvidence(
+        "https://cdn.test/private.js?token=fixture",
+        origin,
+      ),
+    ).toEqual({
+      kind: "cross-origin",
+      origin: "https://cdn.test",
+      applicationAsset: null,
+    });
+    expect(
+      scriptLocationEvidence(
+        "/_next/static/chunks/runtime.js?v=fixture",
+        origin,
+      ),
+    ).toEqual({
+      kind: "application-bundle",
+      origin: null,
+      applicationAsset: "/_next/static/chunks/runtime.js",
+    });
+    expect(
+      scriptLocationEvidence("chrome-extension://fixture/injected.js", origin),
+    ).toEqual({ kind: "non-http", origin: null, applicationAsset: null });
+    expect(scriptLocationEvidence(null, origin)).toBeNull();
+  });
+
   it("correlates a route render failure with a nearby script and connection failure", () => {
     const script = {
       resource: "/_next/static/chunks/renderer.js",
@@ -106,6 +161,16 @@ describe("browser failure attribution", () => {
     expect(identifyBrowserAutomation("Google-Safety")).toBe(
       "google-safety-scanner",
     );
+    expect(
+      identifyBrowserAutomation(
+        "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Mobile Safari/537.36 (compatible; Google-Read-Aloud; +https://support.google.com/webmasters/answer/1061943)",
+      ),
+    ).toBe("other-crawler");
+    expect(
+      identifyBrowserAutomation(
+        "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; HubSpot Crawler; +https://www.hubspot.com/) Chrome/131.0.0.0 Safari/537.36",
+      ),
+    ).toBe("other-crawler");
     expect(
       identifyBrowserAutomation("Mozilla/5.0 Chrome/143.0 Safari/537.36"),
     ).toBeNull();

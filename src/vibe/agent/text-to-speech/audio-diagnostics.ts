@@ -9,6 +9,8 @@
  *    1 ABORTED, 2 NETWORK, 3 DECODE, 4 SRC_NOT_SUPPORTED.
  */
 
+import { resourceTiming } from "../../logger/resource-diagnostics";
+
 /** 10 ms of silence, played inside the click to unlock the shared player. */
 export const SILENT_WAV_DATA_URI =
   "data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
@@ -68,28 +70,83 @@ export function classifyPlayRejection(
   return "unknown";
 }
 
+/** Inspect only enough base64 for container signatures. Never retain the bytes. */
+function inlineAudioPayloadKind(base64Prefix: string): string {
+  if (!base64Prefix) {
+    return "empty";
+  }
+  let prefix: string;
+  try {
+    prefix = atob(base64Prefix);
+  } catch {
+    return "unreadable-prefix";
+  }
+  if (prefix.startsWith("ID3")) {
+    return "id3";
+  }
+  const firstByte = prefix.charCodeAt(0);
+  const secondByte = prefix.charCodeAt(1);
+  if (firstByte === 0xff && (secondByte & 0xe0) === 0xe0) {
+    return "mpeg-sync";
+  }
+  if (prefix.startsWith("RIFF") && prefix.slice(8, 12) === "WAVE") {
+    return "wave";
+  }
+  if (prefix.startsWith("OggS")) {
+    return "ogg";
+  }
+  if (prefix.startsWith("fLaC")) {
+    return "flac";
+  }
+  if (prefix.slice(4, 8) === "ftyp") {
+    return "mp4";
+  }
+  const leading = prefix.trimStart()[0];
+  if (leading === "<") {
+    return "markup";
+  }
+  return leading === "{" || leading === "[" ? "json-like" : "unrecognized";
+}
+
 /**
  * What the player was handed, safe to log: the data URI header (never the
  * base64 payload) or the URL path (never the query, which may carry tokens),
  * plus whether this browser claims it can decode the declared format.
  */
 export function describeAudioSource(
-  audio: HTMLAudioElement,
+  audio: Pick<HTMLAudioElement, "canPlayType" | "currentSrc" | "src">,
   audioData: string,
+  observedSource = audio.currentSrc || audio.src,
 ): {
   audioDataLength: number;
   srcPrefix: string;
   declaredMime: string | null;
+  inlinePayloadKind: string | null;
   canPlayDeclared: string | null;
   canPlayMpeg: string;
+  browserTransportDetail?: {
+    audioResource: ReturnType<typeof resourceTiming>;
+  };
 } {
   let srcPrefix = "";
   let declaredMime: string | null = null;
+  let inlinePayloadKind: string | null = null;
+  let audioResource: ReturnType<typeof resourceTiming> | undefined;
   if (audioData.startsWith("data:")) {
     const comma = audioData.indexOf(",");
-    srcPrefix = audioData.slice(0, comma === -1 ? 40 : comma + 1).slice(0, 40);
-    const mime = audioData.slice(5, comma === -1 ? 5 : comma).split(";")[0];
-    declaredMime = mime && mime.length > 0 ? mime : null;
+    const header = comma === -1 ? "" : audioData.slice(5, comma);
+    const mime = header.split(";")[0];
+    const hasBase64Header = /;base64$/i.test(header);
+    inlinePayloadKind = hasBase64Header
+      ? inlineAudioPayloadKind(audioData.slice(comma + 1, comma + 25))
+      : "no-base64-header";
+    declaredMime =
+      mime && /^audio\/[a-z0-9][a-z0-9.+-]{0,40}$/i.test(mime)
+        ? mime.toLowerCase()
+        : null;
+    srcPrefix = declaredMime
+      ? `data:${declaredMime}${hasBase64Header ? ";base64" : ""},`
+      : "data:";
   } else if (audioData.startsWith("blob:")) {
     srcPrefix = "blob:";
   } else if (audioData.length > 0) {
@@ -97,13 +154,22 @@ export function describeAudioSource(
     srcPrefix = (
       queryStart === -1 ? audioData : audioData.slice(0, queryStart)
     ).slice(0, 120);
+    if (/^https?:\/\//i.test(observedSource)) {
+      audioResource = resourceTiming(
+        observedSource,
+        undefined,
+        typeof performance === "undefined" ? undefined : performance.now(),
+      );
+    }
   }
   return {
     audioDataLength: audioData.length,
     srcPrefix,
     declaredMime,
+    inlinePayloadKind,
     canPlayDeclared: declaredMime ? audio.canPlayType(declaredMime) : null,
     canPlayMpeg: audio.canPlayType("audio/mpeg"),
+    ...(audioResource && { browserTransportDetail: { audioResource } }),
   };
 }
 

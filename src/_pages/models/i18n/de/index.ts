@@ -22,13 +22,11 @@ export const translations: typeof enTranslations = {
       titleMin: "{{model}} online chatten",
       titleUncensored: "{{model}} unzensiert: online chatten | {{appName}}",
       titleUncensoredShort: "{{model}} unzensiert: online chatten",
-      titleLegacyLab:
-        "{{lab}} {{model}} (ersetzt durch {{successor}}): online chatten",
+      titleLegacyLab: "{{lab}} {{model}} (jetzt {{successor}}): online testen",
       titleLegacy:
-        "{{model}} (ersetzt durch {{successor}}): online chatten | {{appName}}",
-      titleLegacyShort:
-        "{{model}} (ersetzt durch {{successor}}): online chatten",
-      titleLegacyMin: "{{model}}, jetzt {{successor}}: online chatten",
+        "{{model}} (jetzt {{successor}}): online testen | {{appName}}",
+      titleLegacyShort: "{{model}} (jetzt {{successor}}): online testen",
+      titleLegacyMin: "{{model}}, jetzt {{successor}}: online",
       titleLegacyNoSuccessor:
         "{{model}}: Preis, Kontext und Alternativen | {{appName}}",
       titleLegacyNoSuccessorShort: "{{model}}: Preis, Kontext und Alternativen",
@@ -41,7 +39,7 @@ export const translations: typeof enTranslations = {
       descriptionUncensoredFlat:
         "Unzensierter KI-Chat mit {{model}} im Browser, ohne Installation, oder per API: ~{{credits}} Credits ({{money}}) pro Nachricht, {{context}} Kontext. {{hook}}",
       descriptionLegacy:
-        "{{model}} von {{lab}} ist veraltet, Nachfolger: {{successor}}. {{context}} Kontext, ~{{credits}} Credits pro Nachricht. Daten, Preis und Nachfolger.",
+        "Nutze {{successor}} (Nachfolger von {{lab}} {{model}}) online auf {{appName}}: {{context}} Kontext, ~{{credits}} Credits/Nachricht und unzensierte KI-Modelle.",
       descriptionLegacyNoSuccessor:
         "{{model}} von {{lab}} ist veraltet. {{context}} Kontext, ~{{credits}} Credits pro Nachricht. Daten, Preis und aktuelle Alternativen.",
       titleUncensoredNamed:
@@ -62,7 +60,7 @@ export const translations: typeof enTranslations = {
       descriptionUncensoredNamedShort:
         "{{model}} im Browser chatten oder per API nutzen: ~{{credits}} Credits pro Nachricht, {{context}} Kontext. {{hook}}",
       descriptionLegacyShort:
-        "{{model}} von {{lab}} ist veraltet, Nachfolger: {{successor}}. {{context}} Kontext, ~{{credits}} Credits pro Nachricht.",
+        "Nutze {{successor}} statt {{model}} auf {{appName}}: {{context}} Kontext, ~{{credits}} Credits/Nachricht plus unzensierte KI-Modelle.",
       descriptionLegacyNoSuccessorShort:
         "{{model}} von {{lab}} ist veraltet. {{context}} Kontext, ~{{credits}} Credits pro Nachricht. Dazu aktuelle Alternativen.",
       imageAlt: "{{model}} auf {{appName}}",
@@ -386,6 +384,8 @@ export const translations: typeof enTranslations = {
       yes: "Ja.",
       consent:
         "Für unzensierte Chatmodelle musst du einmalig bestätigen, dass du mindestens 18 Jahre alt bist.",
+      ownFilter:
+        "{{appName}} legt weder eine eigene Ablehnungsschicht noch einen eigenen Inhaltsfilter darüber.",
     },
     api: {
       q: "Kann ich {{model}} per API nutzen?",
@@ -698,6 +698,36 @@ export const translations: typeof enTranslations = {
       science: "Wissenschaft",
       fiction: "Fiktion",
       satire: "Satire",
+    },
+  },
+  uncensoredList: {
+    heading: "Liste aller unzensierten KI-Modelle",
+    intro:
+      "{{chatCount}} unzensierte Chat-Modelle und {{imageCount}} unzensierte Bildmodelle laufen nach einmaliger 18+-Bestätigung direkt im Browser, ohne zusätzliche Verweigerungsschicht von uns.",
+    kinds:
+      "Zwei Sorten sind live: abliterierte oder feingetunte Modelle (Mainstream- und offene Gewichte ohne Verweigerungen, gleiches Training und Weltbild) sowie UncensoredLM (trainiert mit Büchern und Dokumenten, die im Mainstream-Internet verbannt sind, mit politischen Gegenpositionen).",
+    colModel: "Modell",
+    colType: "Art",
+    colContext: "Kontext",
+    colCredits: "Credits / Nachr.",
+    colApiId: "API-ID",
+    colTry: "Testen",
+    creditsValue: "~{{credits}} ({{money}})",
+    tryLink: "{{model}} testen",
+    faqHeading: "Unzensierte Modelle: schnelle Antworten",
+    faq: {
+      available: {
+        q: "Welche unzensierten KI-Modelle sind verfügbar?",
+        a: "Auf {{appName}} sind gerade {{chatCount}} unzensierte Chat-Modelle und {{imageCount}} unzensierte Bildmodelle live, darunter {{sample}}. Dazu zählen abliterierte und feingetunte Builds sowie UncensoredLM.",
+      },
+      cost: {
+        q: "Was kosten unzensierte Modelle pro Nachricht?",
+        a: "Die laufenden unzensierten Chat-Modelle kosten zwischen {{minCredits}} ({{minMoney}}) und {{maxCredits}} ({{maxMoney}}) Credits pro Referenznachricht. Gäste erhalten ohne Konto {{guestCredits}} Gratis-Credits im Monat.",
+      },
+      api: {
+        q: "Sind diese Modelle über eine API nutzbar?",
+        a: "Ja. {{apiCount}} unzensierte Chat-Modelle sind direkt über OpenAI- und Anthropic-kompatible Endpunkte auf {{appName}} abrufbar. API-Schlüssel werden mit jedem bezahlten Tarif freigeschaltet, ab {{apiSubPrice}} im Monat. Gratis-Credits schalten die API nicht frei.",
+      },
     },
   },
 };

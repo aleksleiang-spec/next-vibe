@@ -2,24 +2,26 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "AI senza censura gratis: cosa ti danno davvero (2026)",
+    title: "Chat AI senza censura gratis: cosa dà ogni offerta (2026)",
     description:
-      "AI senza censura gratis, verificata: Venice, uncensored.ai, FreedomGPT, Gab AI, NanoGPT, OpenRouter, LM Studio, Ollama e {{appName}}. Limiti, filtri, trappole.",
+      "IA senza censura gratis, testata: Venice, uncensored.ai, FreedomGPT, Gab AI, NanoGPT, OpenRouter, LM Studio, Ollama e {{appName}}. Limiti e insidie.",
     category: "Guida",
     imageAlt: "Le AI senza censura gratis a confronto",
     keywords:
-      "AI senza censura gratis, IA senza censura gratis, chat AI senza censura gratis, intelligenza artificiale senza censura gratis, AI senza filtri gratis, AI senza limiti gratis, AI senza censura senza registrazione, AI senza censura in italiano, {{appName}}",
+      "AI senza censura gratis, chat AI senza censura gratis, chat IA senza censura gratis, AI senza censura chat gratis, IA senza censura gratis, intelligenza artificiale senza censura gratis, AI senza filtri gratis, AI senza limiti gratis, AI senza censura senza registrazione, AI senza censura in italiano, {{appName}}",
   },
   hero: {
     backToBlog: "Torna al blog",
     category: "Guida",
     readTime: "8 min di lettura",
-    title: "AI senza censura gratis. Cosa vuol dire davvero gratis.",
+    title: "Chat AI senza censura gratis. Cosa vuol dire davvero gratis.",
     subtitle:
       "{{count}} offerte gratuite e {{appName}}, verificate sulle loro pagine di prezzi, filtri e privacy. Con tutti i limiti che la home page non dice.",
   },
   intro: {
-    lead: "Gratis e senza censura: lo promettono in tanti. Poi arriva il limite giornaliero dopo tre risposte, il modello base al posto di quello buono, la conferma dell'email prima di qualsiasi credito o un download da 40 GB.",
+    lead: "Sì, puoi chattare gratis con un'AI senza censura: {{appName}} ti dà {{guestCredits}} crediti al mese senza account, circa {{cheapMessages}} messaggi con {{cheapName}}. Gratis e senza censura lo promettono anche tanti altri siti; poi arrivano il limite giornaliero, il modello base al posto di quello buono o un download da 40 GB.",
+    leadNone:
+      "Gratis e senza censura: lo promettono in tanti. Poi arriva il limite giornaliero dopo tre risposte, il modello base al posto di quello buono, la conferma dell'email prima di qualsiasi credito o un download da 40 GB.",
     p2: "Ecco cosa ti dà davvero gratis ogni offerta, secondo le sue stesse pagine (ultimo controllo il {{date}}). Per trasparenza: compriamo modelli da alcuni di questi fornitori e li offriamo nella nostra chat. Quando gratis danno di più, lo diciamo.",
   },
   short: {
@@ -45,6 +47,20 @@ export const translations: typeof enTranslations = {
       "L'hardware: in locale un messaggio non costa nulla, ma un buon modello vuole tanta memoria e una scheda grafica potente.",
     callout:
       "Ogni modello online vede il tuo prompt, gratis o a pagamento. Solo un'app locale lo tiene sul tuo dispositivo.",
+  },
+  budget: {
+    title: "Quanto durano i crediti gratis",
+    intro:
+      "I tre modelli senza censura più economici, con prezzi in tempo reale. Un messaggio di riferimento ciascuno; chat lunghe e risposte lunghe costano di più.",
+    colModel: "Modello",
+    colPrice: "Per messaggio",
+    colGuest: "Con {{guestCredits}} crediti ospite",
+    colAccount: "Con {{freeCredits}} crediti dell'account",
+    messages: "circa {{count}} messaggi",
+    footnote:
+      "I crediti gratis si rinnovano ogni mese. Finiti a metà mese? Aspetta il rinnovo, crea un account gratuito o scegli un piano.",
+    restrictionsLink: "AI senza restrizioni: cosa sparisce, cosa resta",
+    bestLink: "La migliore AI senza censura per ogni lavoro",
   },
   table: {
     title: "Tutte le offerte gratuite fianco a fianco",

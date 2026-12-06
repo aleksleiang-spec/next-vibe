@@ -355,6 +355,12 @@ export async function resolveModelSkill(params: {
       logger.warn("[resolveModelSkill] Skill not found", {
         skill,
         isPublic: user.isPublic,
+        refusalDetail: {
+          hasExplicitModel: model !== undefined,
+          requestedVariant: parseSkillId(skill).variantId !== null,
+          skillLength: skill.length,
+          resolution: "skill-variant-lookup",
+        },
       });
       return fail({
         message: t("run.post.skillNotFound", { skill }),

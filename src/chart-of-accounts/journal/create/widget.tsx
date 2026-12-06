@@ -369,69 +369,6 @@ export function CoaJournalCreateWidget({
         }
       />
       <FormAlertWidget field={{}} />
-      <SectionGroup title={t("journalCreate.widget.entryTotals")}>
-        <DetailGrid columns={3} className="grid-cols-3 gap-x-2">
-          <DetailField
-            label={t("journalCreate.widget.totalDebits")}
-            value={money(debitUnits)}
-          />
-          <DetailField
-            label={t("journalCreate.widget.totalCredits")}
-            value={money(creditUnits)}
-          />
-          <DetailField
-            label={t("journalCreate.widget.difference")}
-            value={residual}
-          />
-        </DetailGrid>
-        {previewLines.length > 0 && (
-          <Div
-            data-testid="journal-balance-preview"
-            className="flex min-w-0 flex-col gap-1 border-t pt-2 @md:hidden"
-          >
-            <Div className="grid grid-cols-[minmax(0,1fr)_5.25rem_5.25rem] gap-2 text-xs font-medium text-muted-foreground">
-              <Span>{t("journalCreate.widget.account")}</Span>
-              <Span className="text-right">{t(LineType.DEBIT)}</Span>
-              <Span className="text-right">{t(LineType.CREDIT)}</Span>
-            </Div>
-            {previewLines.map(({ id, account, side, amount }) => (
-              <Div
-                key={id}
-                data-testid="journal-balance-preview-line"
-                className="grid grid-cols-[minmax(0,1fr)_5.25rem_5.25rem] items-start gap-2 text-xs"
-              >
-                <Span className="[overflow-wrap:anywhere]">
-                  {account.code} {account.name}
-                </Span>
-                <Span className="text-right tabular-nums [overflow-wrap:anywhere]">
-                  {side === LineType.DEBIT ? amount : emptyAmount}
-                </Span>
-                <Span className="text-right tabular-nums [overflow-wrap:anywhere]">
-                  {side === LineType.CREDIT ? amount : emptyAmount}
-                </Span>
-              </Div>
-            ))}
-          </Div>
-        )}
-        {!balanced && (
-          <Div aria-live="polite">
-            {!invalidAmounts && difference !== BigInt(0) ? (
-              <Span className="text-sm font-medium text-destructive">
-                {t(missingSide)}:{" "}
-                {subcentDifference
-                  ? t("journalCreate.widget.offByLessThan", {
-                      amount: money(cent),
-                    })
-                  : t("journalCreate.widget.offBy", { amount: residual })}
-              </Span>
-            ) : (
-              <Span className="text-sm text-muted-foreground">
-                {t("journalCreate.widget.incomplete")}
-              </Span>
-            )}
-          </Div>
-        )}
-      </SectionGroup>
       <SectionGroup title={t("journalCreate.widget.details")}>
         <Div className="grid min-w-0 gap-3 @md:grid-cols-2 @xl:grid-cols-3">
           {!toolCompanyId && (
@@ -694,6 +631,69 @@ export function CoaJournalCreateWidget({
           <Plus className="h-4 w-4" />
           {t("journalCreate.widget.addLine")}
         </Button>
+      </SectionGroup>
+      <SectionGroup title={t("journalCreate.widget.entryTotals")}>
+        <DetailGrid columns={3} className="grid-cols-3 gap-x-2">
+          <DetailField
+            label={t("journalCreate.widget.totalDebits")}
+            value={money(debitUnits)}
+          />
+          <DetailField
+            label={t("journalCreate.widget.totalCredits")}
+            value={money(creditUnits)}
+          />
+          <DetailField
+            label={t("journalCreate.widget.difference")}
+            value={residual}
+          />
+        </DetailGrid>
+        {previewLines.length > 0 && (
+          <Div
+            data-testid="journal-balance-preview"
+            className="flex min-w-0 flex-col gap-1 border-t pt-2 @md:hidden"
+          >
+            <Div className="grid grid-cols-[minmax(0,1fr)_5.25rem_5.25rem] gap-2 text-xs font-medium text-muted-foreground">
+              <Span>{t("journalCreate.widget.account")}</Span>
+              <Span className="text-right">{t(LineType.DEBIT)}</Span>
+              <Span className="text-right">{t(LineType.CREDIT)}</Span>
+            </Div>
+            {previewLines.map(({ id, account, side, amount }) => (
+              <Div
+                key={id}
+                data-testid="journal-balance-preview-line"
+                className="grid grid-cols-[minmax(0,1fr)_5.25rem_5.25rem] items-start gap-2 text-xs"
+              >
+                <Span className="[overflow-wrap:anywhere]">
+                  {account.code} {account.name}
+                </Span>
+                <Span className="text-right tabular-nums [overflow-wrap:anywhere]">
+                  {side === LineType.DEBIT ? amount : emptyAmount}
+                </Span>
+                <Span className="text-right tabular-nums [overflow-wrap:anywhere]">
+                  {side === LineType.CREDIT ? amount : emptyAmount}
+                </Span>
+              </Div>
+            ))}
+          </Div>
+        )}
+        {!balanced && (
+          <Div aria-live="polite">
+            {!invalidAmounts && difference !== BigInt(0) ? (
+              <Span className="text-sm font-medium text-destructive">
+                {t(missingSide)}:{" "}
+                {subcentDifference
+                  ? t("journalCreate.widget.offByLessThan", {
+                      amount: money(cent),
+                    })
+                  : t("journalCreate.widget.offBy", { amount: residual })}
+              </Span>
+            ) : (
+              <Span className="text-sm text-muted-foreground">
+                {t("journalCreate.widget.incomplete")}
+              </Span>
+            )}
+          </Div>
+        )}
       </SectionGroup>
     </WidgetShell>
   );

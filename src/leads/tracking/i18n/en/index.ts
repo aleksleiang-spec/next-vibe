@@ -275,6 +275,9 @@ export const translations = {
       consentDeclined: "18+ consent declined",
       checkoutOpened: "Checkout opened",
       formBlocked: "Form submit blocked",
+      consentShown: "18+ consent shown",
+      consentAccepted: "18+ consent given",
+      consentSendBlocked: "Send blocked: no 18+ consent",
     },
     emailCampaignStage: {
       notStarted: "Not Started",

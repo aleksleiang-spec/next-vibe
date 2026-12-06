@@ -171,6 +171,12 @@ export enum ChatModelId {
   STEP_5 = "step-5",
   HEMMINGWAY_1_5 = "hemmingway-1.5",
   QWEN_3_8_27B_UNCENSORED = "qwen-3.8-27b-uncensored",
+  // Added 2026-12-06
+  GLM_5_4 = "glm-5.4",
+  MINIMAX_M4 = "minimax-m4",
+  AMAZON_ERGO_1 = "amazon-ergo-1.0",
+  QWEN_4_35B = "qwen-4-35b",
+  QWEN_4_35B_UNCENSORED = "qwen-4-35b-uncensored",
 }
 
 export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
@@ -194,7 +200,7 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         id: ChatModelId.UNCENSORED_LM_V1_2,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "uncensored-lm-v1.2",
-        creditCost: 6.5, // updated: 2026-11-09 from unbottled.ai
+        creditCost: 8.0177, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -231,7 +237,7 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         id: ChatModelId.FREEDOMGPT_LIBERTY,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "freedomgpt-liberty",
-        creditCost: 10.4, // updated: 2026-11-09 from unbottled.ai
+        creditCost: 12.8282, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -258,20 +264,21 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
     parameterCount: undefined,
     contextWindow: 131072,
     icon: "gab-ai-logo",
-    inputs: ["text", "image", "video"], // updated: 2026-11-11 from gab.ai
+    // The OpenAI Chat adapter rejects video before Gab receives the request.
+    inputs: ["text", "image"],
     outputs: ["text"], // updated: 2026-11-11 from gab.ai
     providers: [
       {
         id: ChatModelId.GAB_AI_ARYA,
         apiProvider: ApiProvider.GAB_AI,
         providerModel: "arya",
-        creditCost: 5, // raw API cost; 30% markup applied by calculateCreditCost
+        creditCost: 5, // raw API cost; standard markup applied by calculateCreditCost
       },
       {
         id: ChatModelId.GAB_AI_ARYA,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gab-ai-arya",
-        creditCost: 6.5, // updated: 2026-11-09 from unbottled.ai
+        creditCost: 8.0177, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -314,8 +321,8 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "venice-uncensored",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.26, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 1.17, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 0.3208, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 1.4432, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -354,8 +361,8 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "venice-uncensored-roleplay",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.65, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 2.6, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 0.8018, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 3.2071, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -377,6 +384,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
     // reports it gone) but still serves it (probe OK). No vision-capable
     // replacement route exists yet (OpenUncensored / NanoGPT TEE builds are
     // text-only); retire to GLM 5.3 Flash Uncensored once calls fail.
+    // 2026-12-06: still gone from Venice's list, direct call OK again; NanoGPT's
+    // vision-capable TEE/gemma4-31b-heretic is the candidate successor once it
+    // proves stable (TEE builds go offline during enclave re-verification).
     name: "Gemma 4 26B Uncensored",
     by: "google",
     description: "chat.models.descriptions.gemma4Uncensored",
@@ -399,8 +409,8 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gemma-4-uncensored",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.2113, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 0.65, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 0.2606, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 0.8018, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -452,19 +462,19 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "qwen-3.6-plus-uncensored",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.8125, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 4.875, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 1.0023, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 6.0133, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 256001,
-            inputTokenCost: 3.25,
-            outputTokenCost: 9.75,
-            cacheReadTokenCost: 0.0813,
-            cacheWriteTokenCost: 1.014,
+            inputTokenCost: 4.0089,
+            outputTokenCost: 12.0265,
+            cacheReadTokenCost: 0.1003,
+            cacheWriteTokenCost: 1.2508,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 0.0813, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 1.014, // updated: 2026-11-09 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.1003, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 1.2508, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -503,9 +513,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "glm-4.7-flash-heretic",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.091, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 0.52, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.0455, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 0.1123, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 0.6415, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0562, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -557,9 +567,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "mimo-v2.6-flash-abliterated",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.65, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 1.95, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.3575, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 0.8018, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 2.4053, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.441, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -580,7 +590,8 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
     by: "zAi",
     description: "chat.models.descriptions.glm53Uncensored",
     parameterCount: undefined,
-    contextWindow: 1048576, // updated: 2026-11-07 from nano-gpt-api
+    contextWindow: 1000000, // updated: 2026-12-05 from openuncensored-api
+    contextWindowProvider: ApiProvider.OPENUNCENSORED,
     icon: "si-zdotai",
     inputs: ["text"], // updated: 2026-11-07 from nano-gpt-api
     outputs: ["text"], // updated: 2026-11-07 from nano-gpt-api
@@ -637,9 +648,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "glm-5.3-uncensored",
         creditCost: calculateCreditCost,
-        inputTokenCost: 1.625, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 2.925, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.39, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 0.882, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 2.245, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.4811, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -701,6 +712,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         id: ChatModelId.GLM_5_3_FLASH_UNCENSORED,
         apiProvider: ApiProvider.OPENUNCENSORED,
         providerModel: "glm-5.3-flash-uncensored",
+        // Text-only: prod 2026-12-03 every describe-image fallback on this route
+        // (4 of 4) answered without the image ("the image data wasn't included").
+        inputs: ["text"],
         creditCost: calculateCreditCost,
         inputTokenCost: 0.11, // updated: 2026-12-01 from openuncensored-api
         outputTokenCost: 0.45, // updated: 2026-12-01 from openuncensored-api
@@ -711,9 +725,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "glm-5.3-flash-uncensored",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.2145, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 0.715, // updated: 2026-11-27 from unbottled.ai
-        cacheReadTokenCost: 0.0429, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 0.2646, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 0.882, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.053, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -819,11 +833,11 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "claude-haiku-4.5",
         creditCost: calculateCreditCost,
-        inputTokenCost: 1.3, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 6.5, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.13, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 1.625, // updated: 2026-11-09 from unbottled.ai
-        cacheWrite1hTokenCost: 2.6, // updated: 2026-11-24 from unbottled.ai
+        inputTokenCost: 1.8184, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 9.092, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.1819, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 2.273, // updated: 2026-12-04 from unbottled.ai
+        cacheWrite1hTokenCost: 3.6368, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -870,11 +884,11 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "claude-opus-4.5",
         creditCost: calculateCreditCost,
-        inputTokenCost: 6.5, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 32.5, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.65, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 8.125, // updated: 2026-11-09 from unbottled.ai
-        cacheWrite1hTokenCost: 13, // updated: 2026-11-24 from unbottled.ai
+        inputTokenCost: 9.092, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 45.4599, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.9092, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 11.365, // updated: 2026-12-04 from unbottled.ai
+        cacheWrite1hTokenCost: 18.184, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -921,11 +935,11 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "claude-opus-4.6",
         creditCost: calculateCreditCost,
-        inputTokenCost: 6.5, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 32.5, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.65, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 8.125, // updated: 2026-11-09 from unbottled.ai
-        cacheWrite1hTokenCost: 13, // updated: 2026-11-24 from unbottled.ai
+        inputTokenCost: 9.092, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 45.4599, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.9092, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 11.365, // updated: 2026-12-04 from unbottled.ai
+        cacheWrite1hTokenCost: 18.184, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -972,11 +986,11 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "claude-opus-4.7",
         creditCost: calculateCreditCost,
-        inputTokenCost: 6.5, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 32.5, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.65, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 8.125, // updated: 2026-11-09 from unbottled.ai
-        cacheWrite1hTokenCost: 13, // updated: 2026-11-24 from unbottled.ai
+        inputTokenCost: 9.092, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 45.4599, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.9092, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 11.365, // updated: 2026-12-04 from unbottled.ai
+        cacheWrite1hTokenCost: 18.184, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -1033,21 +1047,21 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "claude-sonnet-4.5",
         creditCost: calculateCreditCost,
-        inputTokenCost: 3.9, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 19.5, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 5.4552, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 27.276, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 200000,
-            inputTokenCost: 7.8,
-            outputTokenCost: 29.25,
-            cacheReadTokenCost: 0.78,
-            cacheWriteTokenCost: 9.75,
-            cacheWrite1hTokenCost: 15.6,
+            inputTokenCost: 10.9104,
+            outputTokenCost: 40.9139,
+            cacheReadTokenCost: 1.0911,
+            cacheWriteTokenCost: 13.638,
+            cacheWrite1hTokenCost: 21.8208,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 0.39, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 4.875, // updated: 2026-11-09 from unbottled.ai
-        cacheWrite1hTokenCost: 7.8, // updated: 2026-11-24 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.5456, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 6.819, // updated: 2026-12-04 from unbottled.ai
+        cacheWrite1hTokenCost: 10.9104, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -1094,11 +1108,11 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "claude-sonnet-4.6",
         creditCost: calculateCreditCost,
-        inputTokenCost: 3.9, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 19.5, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.39, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 4.875, // updated: 2026-11-09 from unbottled.ai
-        cacheWrite1hTokenCost: 7.8, // updated: 2026-11-24 from unbottled.ai
+        inputTokenCost: 5.4552, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 27.276, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.5456, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 6.819, // updated: 2026-12-04 from unbottled.ai
+        cacheWrite1hTokenCost: 10.9104, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -1152,17 +1166,17 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "grok-4.3",
         creditCost: calculateCreditCost,
-        inputTokenCost: 1.625, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 3.25, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 2.273, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 4.546, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 200000,
-            inputTokenCost: 3.25,
-            outputTokenCost: 6.5,
-            cacheReadTokenCost: 0.52,
+            inputTokenCost: 4.546,
+            outputTokenCost: 9.092,
+            cacheReadTokenCost: 0.7274,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 0.26, // updated: 2026-11-09 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.3637, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -1214,17 +1228,17 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "grok-4.3",
         creditCost: calculateCreditCost,
-        inputTokenCost: 1.625, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 3.25, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 2.273, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 4.546, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 200000,
-            inputTokenCost: 3.25,
-            outputTokenCost: 6.5,
-            cacheReadTokenCost: 0.52,
+            inputTokenCost: 4.546,
+            outputTokenCost: 9.092,
+            cacheReadTokenCost: 0.7274,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 0.26, // updated: 2026-11-27 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.3637, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -1269,17 +1283,17 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "grok-4.3",
         creditCost: calculateCreditCost,
-        inputTokenCost: 1.625, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 3.25, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 2.273, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 4.546, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 200000,
-            inputTokenCost: 3.25,
-            outputTokenCost: 6.5,
-            cacheReadTokenCost: 0.52,
+            inputTokenCost: 4.546,
+            outputTokenCost: 9.092,
+            cacheReadTokenCost: 0.7274,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 0.26, // updated: 2026-11-24 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.3637, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -1330,17 +1344,17 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "grok-4.20",
         creditCost: calculateCreditCost,
-        inputTokenCost: 1.625, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 3.25, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 2.273, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 4.546, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 200000,
-            inputTokenCost: 3.25,
-            outputTokenCost: 6.5,
-            cacheReadTokenCost: 0.52,
+            inputTokenCost: 4.546,
+            outputTokenCost: 9.092,
+            cacheReadTokenCost: 0.7274,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 0.26, // updated: 2026-11-09 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.3637, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -1382,8 +1396,8 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-5-pro",
         creditCost: calculateCreditCost,
-        inputTokenCost: 19.5, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 156, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 27.276, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 218.2075, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -1427,15 +1441,15 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-54-pro",
         creditCost: calculateCreditCost,
-        inputTokenCost: 39, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 234, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 54.5519, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 327.3112, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 272000,
-            inputTokenCost: 78,
-            outputTokenCost: 351,
+            inputTokenCost: 109.1038,
+            outputTokenCost: 490.9668,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -1479,8 +1493,8 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-52-pro",
         creditCost: calculateCreditCost,
-        inputTokenCost: 27.3, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 218.4, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 38.1864, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 305.4905, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -1527,9 +1541,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-5-codex",
         creditCost: calculateCreditCost,
-        inputTokenCost: 1.625, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 13, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.169, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 2.273, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 18.184, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.2364, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -1568,9 +1582,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-53-codex",
         creditCost: calculateCreditCost,
-        inputTokenCost: 2.275, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 18.2, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.2275, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 3.1822, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 25.4576, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.3183, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -1613,9 +1627,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-51-codex",
         creditCost: calculateCreditCost,
-        inputTokenCost: 1.625, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 13, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.169, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 2.273, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 18.184, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.2364, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -1658,9 +1672,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-51",
         creditCost: calculateCreditCost,
-        inputTokenCost: 1.625, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 13, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.1625, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 2.273, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 18.184, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.2273, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -1706,17 +1720,17 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-55",
         creditCost: calculateCreditCost,
-        inputTokenCost: 6.5, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 39, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 9.092, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 54.5519, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 272000,
-            inputTokenCost: 13,
-            outputTokenCost: 58.5,
-            cacheReadTokenCost: 1.3,
+            inputTokenCost: 18.184,
+            outputTokenCost: 81.8278,
+            cacheReadTokenCost: 1.8184,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 0.65, // updated: 2026-11-09 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.9092, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -1767,15 +1781,15 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-55-pro",
         creditCost: calculateCreditCost,
-        inputTokenCost: 39, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 234, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 54.5519, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 327.3112, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 272000,
-            inputTokenCost: 78,
-            outputTokenCost: 351,
+            inputTokenCost: 109.1038,
+            outputTokenCost: 490.9668,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -1828,17 +1842,17 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-54",
         creditCost: calculateCreditCost,
-        inputTokenCost: 3.25, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 19.5, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 4.546, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 27.276, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 272000,
-            inputTokenCost: 6.5,
-            outputTokenCost: 29.25,
-            cacheReadTokenCost: 0.65,
+            inputTokenCost: 9.092,
+            outputTokenCost: 40.9139,
+            cacheReadTokenCost: 0.9092,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 0.325, // updated: 2026-11-09 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.4546, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -1882,9 +1896,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-5.4-mini",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.975, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 5.85, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.0975, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 1.3638, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 8.1828, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.1364, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -1927,9 +1941,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-5.4-nano",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.26, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 1.625, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.026, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 0.3637, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 2.273, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0364, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -1967,9 +1981,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-52",
         creditCost: calculateCreditCost,
-        inputTokenCost: 2.275, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 18.2, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.2275, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 3.1822, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 25.4576, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.3183, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -2013,9 +2027,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-53-chat",
         creditCost: calculateCreditCost,
-        inputTokenCost: 2.275, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 18.2, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.234, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 3.1822, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 25.4576, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.3274, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -2059,9 +2073,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-52-chat",
         creditCost: calculateCreditCost,
-        inputTokenCost: 2.275, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 18.2, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.2275, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 3.1822, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 25.4576, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.3183, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -2106,9 +2120,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-5",
         creditCost: calculateCreditCost,
-        inputTokenCost: 1.625, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 13, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.1625, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 2.273, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 18.184, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.2273, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -2146,9 +2160,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-5-mini",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.325, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 2.6, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.0325, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 0.4546, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 3.6368, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0455, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -2186,9 +2200,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-5-nano",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.065, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 0.52, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.0065, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 0.091, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 0.7274, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0091, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -2222,17 +2236,17 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         providerModel: "openai/gpt-oss-120b",
         creditCost: calculateCreditCost,
         inputTokenCost: 0.03, // updated: 2026-12-03 from openrouter-api
-        outputTokenCost: 0.187, // updated: 2026-12-03 from openrouter-api
-        cacheReadTokenCost: 0.03, // updated: 2026-12-03 from openrouter-api
+        outputTokenCost: 0.15, // updated: 2026-12-06 from openrouter-api
+        cacheReadTokenCost: 0.015, // updated: 2026-12-06 from openrouter-api
       },
       {
         id: ChatModelId.GPT_OSS_120B,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-oss-120b-free",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.065, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 0.325, // updated: 2026-11-27 from unbottled.ai
-        cacheReadTokenCost: 0.065, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 0.0546, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 0.3401, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0546, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -2258,18 +2272,18 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.OPENROUTER,
         providerModel: "moonshotai/kimi-k2.6",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.65, // updated: 2026-11-07 from openrouter-api
-        outputTokenCost: 3.41, // updated: 2026-07-02 from openrouter-api
-        cacheReadTokenCost: 0.15, // updated: 2026-11-07 from openrouter-api
+        inputTokenCost: 0.39, // updated: 2026-12-06 from openrouter-api
+        outputTokenCost: 1.8, // updated: 2026-12-06 from openrouter-api
+        cacheReadTokenCost: 0.039, // updated: 2026-12-06 from openrouter-api
       },
       {
         id: ChatModelId.KIMI_K2_6,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "kimi-k2.6",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.845, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 4.433, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.195, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 1.182, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 6.2008, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.2728, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -2311,9 +2325,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "kimi-k2",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.78, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 3.25, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.182, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 1.0911, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 4.546, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.2546, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -2354,9 +2368,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "kimi_k2_5",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.65, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 3.25, // updated: 2026-11-27 from unbottled.ai
-        cacheReadTokenCost: 0.195, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 0.9092, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 4.546, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.2728, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -2398,9 +2412,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "kimi-k2-thinking",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.78, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 3.25, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.195, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 1.0911, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 4.546, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.2728, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -2443,9 +2457,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "glm-5.1",
         creditCost: calculateCreditCost,
-        inputTokenCost: 1.82, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 5.72, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.338, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 2.5458, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 8.001, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.4728, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -2484,9 +2498,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "glm-5",
         creditCost: calculateCreditCost,
-        inputTokenCost: 1.3, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 4.16, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.26, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 1.8184, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 5.8189, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.3637, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -2526,9 +2540,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "glm-5-turbo",
         creditCost: calculateCreditCost,
-        inputTokenCost: 1.56, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 5.2, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.312, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 2.1821, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 7.2736, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.4365, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -2550,7 +2564,7 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
     by: "zAi",
     description: "chat.models.descriptions.glm47",
     parameterCount: undefined,
-    contextWindow: 204800,
+    contextWindow: 202752, // updated: 2026-12-06 from openrouter-api
     icon: "si-zdotai",
     inputs: ["text"], // updated: 2026-04-03 from openrouter-api
     outputs: ["text"], // updated: 2026-04-03 from openrouter-api
@@ -2569,9 +2583,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "glm-4.7",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.78, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 2.86, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.143, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 0.7274, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 3.1822, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.1455, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -2610,9 +2624,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "glm-4.7-flash",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.0787, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 0.52, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.013, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 0.1101, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 0.7274, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0182, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -2646,9 +2660,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "glm-4.5-air",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.26, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 1.43, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.039, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 0.3637, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 2.0003, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0546, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -2682,9 +2696,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "glm-4.6",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.65, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 2.6, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.13, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 0.9092, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 3.6368, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.1819, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -2723,9 +2737,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "glm-4.5v",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.78, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 2.34, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.143, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 1.0911, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 3.2732, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.2001, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -2759,9 +2773,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "minimax-m2.7",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.78, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 2.34, // updated: 2026-11-27 from unbottled.ai
-        cacheReadTokenCost: 0.065, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 1.0911, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 3.2732, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.091, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -2802,9 +2816,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "mimo-v2.5-pro",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.624, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 2.34, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.1248, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 0.8729, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 3.2732, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.1746, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -2845,10 +2859,10 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gemini-2.5-flash-lite",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.13, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 0.52, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.013, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 0.1084, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 0.1819, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 0.7274, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0182, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 0.1516, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -2886,10 +2900,10 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gemini-2.5-flash",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.39, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 3.25, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.039, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 0.1084, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 0.5456, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 4.546, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0546, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 0.1516, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -2935,18 +2949,18 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gemini-2.5-pro",
         creditCost: calculateCreditCost,
-        inputTokenCost: 1.625, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 13, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 2.273, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 18.184, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 200000,
-            inputTokenCost: 3.25,
-            outputTokenCost: 19.5,
-            cacheReadTokenCost: 0.325,
+            inputTokenCost: 4.546,
+            outputTokenCost: 27.276,
+            cacheReadTokenCost: 0.4546,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 0.1625, // updated: 2026-11-27 from unbottled.ai
-        cacheWriteTokenCost: 0.4875, // updated: 2026-11-27 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.2273, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 0.6819, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -2992,18 +3006,18 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gemini-3.1-pro-preview-customtools",
         creditCost: calculateCreditCost,
-        inputTokenCost: 2.6, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 15.6, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 3.6368, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 21.8208, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 200000,
-            inputTokenCost: 5.2,
-            outputTokenCost: 23.4,
-            cacheReadTokenCost: 0.52,
+            inputTokenCost: 7.2736,
+            outputTokenCost: 32.7312,
+            cacheReadTokenCost: 0.7274,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 0.26, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 0.4875, // updated: 2026-11-27 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.3637, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 0.6819, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -3046,9 +3060,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gemini-3.1-flash-image-preview",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.65, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 3.9, // updated: 2026-11-09 from unbottled.ai
-        imageOutputTokenCost: 78, // updated: 2026-11-15 from unbottled.ai
+        inputTokenCost: 0.9092, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 5.4552, // updated: 2026-12-04 from unbottled.ai
+        imageOutputTokenCost: 109.1038, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     // LEGACY 2026-11-13: superseded by Nano Banana 2.1 (half the image-token price).
@@ -3088,10 +3102,10 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gemini-3.1-flash-lite-preview",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.325, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 1.95, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.0325, // updated: 2026-11-27 from unbottled.ai
-        cacheWriteTokenCost: 0.1084, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 0.4546, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 2.7276, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0455, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 0.1516, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -3134,10 +3148,10 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gemini-3.5-flash",
         creditCost: calculateCreditCost,
-        inputTokenCost: 1.95, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 11.7, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.195, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 0.1084, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 2.7276, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 16.3656, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.2728, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 0.1516, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -3180,10 +3194,10 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gemini-3-flash",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.65, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 3.9, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.065, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 0.1084, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 0.9092, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 5.4552, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.091, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 0.1516, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -3235,18 +3249,18 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.OPENROUTER,
         providerModel: "deepseek/deepseek-v4-pro",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.58996, // updated: 2026-12-03 from openrouter-api
-        outputTokenCost: 1.5239, // updated: 2026-12-03 from openrouter-api
-        cacheReadTokenCost: 0.22, // updated: 2026-12-03 from openrouter-api
+        inputTokenCost: 0.25012, // updated: 2026-12-06 from openrouter-api
+        outputTokenCost: 0.50024, // updated: 2026-12-06 from openrouter-api
+        cacheReadTokenCost: 0.02072, // updated: 2026-12-06 from openrouter-api
       },
       {
         id: ChatModelId.DEEPSEEK_V4_PRO,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "deepseek-v4-pro",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.767, // updated: 2026-12-03 from openrouter-api x1.3
-        outputTokenCost: 1.9811, // updated: 2026-12-03 from openrouter-api x1.3
-        cacheReadTokenCost: 0.286, // updated: 2026-12-03 from openrouter-api x1.3
+        inputTokenCost: 1.0728, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 2.7711, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.4001, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -3285,9 +3299,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "deepseek-v4-flash",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.117, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 0.234, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.0234, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 0.1637, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 0.3274, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0328, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -3317,18 +3331,18 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.OPENROUTER,
         providerModel: "deepseek/deepseek-v3.2",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.26, // updated: 2026-11-07 from openrouter-api
-        outputTokenCost: 0.38, // updated: 2026-11-07 from openrouter-api
-        cacheReadTokenCost: 0.13, // updated: 2026-11-07 from openrouter-api
+        inputTokenCost: 0.259, // updated: 2026-12-06 from openrouter-api
+        outputTokenCost: 0.8, // updated: 2026-12-06 from openrouter-api
+        cacheReadTokenCost: 0.14, // updated: 2026-12-06 from openrouter-api
       },
       {
         id: ChatModelId.DEEPSEEK_V32,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "deepseek-v3.2",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.338, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 0.494, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.169, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 0.4728, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 0.691, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.2364, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -3367,9 +3381,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "deepseek-v3.1",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.325, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 1.235, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.169, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 0.4546, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 1.7275, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.2364, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -3403,9 +3417,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "deepseek-r1",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.7423, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 2.9718, // updated: 2026-11-27 from unbottled.ai
-        cacheReadTokenCost: 0.455, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 0.9092, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 3.9096, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.6365, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -3447,9 +3461,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "qwen3_235b-free",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.182, // updated: 2026-11-11 from unbottled.ai
-        outputTokenCost: 1.04, // updated: 2026-11-11 from unbottled.ai
-        cacheReadTokenCost: 0.065, // updated: 2026-11-11 from unbottled.ai
+        inputTokenCost: 0.2546, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 1.4548, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.091, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -3483,8 +3497,8 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "deepseek-r1-distill",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.377, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 0.377, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 0.5274, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 0.5274, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -3523,8 +3537,8 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "qwen-2-5-7b",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.13, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 0.26, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 0.1819, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 0.3637, // updated: 2026-12-04 from unbottled.ai
       },
     ],
 
@@ -3575,21 +3589,21 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "claude-code-haiku",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.13, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 0.65, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 0.1604, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 0.8018, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 100001,
-            inputTokenCost: 0.65,
-            outputTokenCost: 3.25,
-            cacheReadTokenCost: 0.065,
-            cacheWriteTokenCost: 0.8125,
-            cacheWrite1hTokenCost: 1.3,
+            inputTokenCost: 0.8018,
+            outputTokenCost: 4.0089,
+            cacheReadTokenCost: 0.0802,
+            cacheWriteTokenCost: 1.0023,
+            cacheWrite1hTokenCost: 1.6036,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 0.013, // updated: 2026-11-24 from unbottled.ai
-        cacheWriteTokenCost: 0.1625, // updated: 2026-11-24 from unbottled.ai
-        cacheWrite1hTokenCost: 0.26, // updated: 2026-11-24 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0161, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 0.2005, // updated: 2026-12-04 from unbottled.ai
+        cacheWrite1hTokenCost: 0.3208, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -3633,11 +3647,11 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "claude-code-sonnet",
         creditCost: calculateCreditCost,
-        inputTokenCost: 2.6, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 13, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.13, // updated: 2026-11-24 from unbottled.ai
-        cacheWriteTokenCost: 3.25, // updated: 2026-11-24 from unbottled.ai
-        cacheWrite1hTokenCost: 5.2, // updated: 2026-11-24 from unbottled.ai
+        inputTokenCost: 3.2071, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 16.0353, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.1604, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 4.0089, // updated: 2026-12-04 from unbottled.ai
+        cacheWrite1hTokenCost: 6.4141, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -3682,11 +3696,11 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "claude-code-opus",
         creditCost: calculateCreditCost,
-        inputTokenCost: 5.2, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 26, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.26, // updated: 2026-11-24 from unbottled.ai
-        cacheWriteTokenCost: 6.5, // updated: 2026-11-24 from unbottled.ai
-        cacheWrite1hTokenCost: 10.4, // updated: 2026-11-24 from unbottled.ai
+        inputTokenCost: 6.4141, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 32.0705, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.3208, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 8.0177, // updated: 2026-12-04 from unbottled.ai
+        cacheWrite1hTokenCost: 12.8282, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -3731,11 +3745,11 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "claude-code-fable",
         creditCost: calculateCreditCost,
-        inputTokenCost: 13, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 65, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.325, // updated: 2026-11-24 from unbottled.ai
-        cacheWriteTokenCost: 16.25, // updated: 2026-11-24 from unbottled.ai
-        cacheWrite1hTokenCost: 26, // updated: 2026-11-24 from unbottled.ai
+        inputTokenCost: 16.0353, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 80.1762, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.4009, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 20.0441, // updated: 2026-12-04 from unbottled.ai
+        cacheWrite1hTokenCost: 32.0705, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -3927,11 +3941,11 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gemini-3-pro-image-preview",
         creditCost: calculateCreditCost,
-        inputTokenCost: 2.6, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 15.6, // updated: 2026-11-09 from unbottled.ai
-        imageOutputTokenCost: 156, // updated: 2026-11-15 from unbottled.ai
-        cacheReadTokenCost: 0.26, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 0.4875, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 3.6368, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 21.8208, // updated: 2026-12-04 from unbottled.ai
+        imageOutputTokenCost: 218.2075, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.3637, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 0.6819, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -3970,10 +3984,10 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-5-image-mini",
         creditCost: calculateCreditCost,
-        inputTokenCost: 3.25, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 2.6, // updated: 2026-11-09 from unbottled.ai
-        imageOutputTokenCost: 10.4, // updated: 2026-11-15 from unbottled.ai
-        cacheReadTokenCost: 0.325, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 4.546, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 3.6368, // updated: 2026-12-04 from unbottled.ai
+        imageOutputTokenCost: 14.5472, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.4546, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     // LEGACY 2026-11-13: OpenRouter retires openai/gpt-5-image-mini on
@@ -4020,10 +4034,10 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-5-image",
         creditCost: calculateCreditCost,
-        inputTokenCost: 13, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 13, // updated: 2026-11-09 from unbottled.ai
-        imageOutputTokenCost: 52, // updated: 2026-11-15 from unbottled.ai
-        cacheReadTokenCost: 1.625, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 18.184, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 18.184, // updated: 2026-12-04 from unbottled.ai
+        imageOutputTokenCost: 72.7359, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 2.273, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -4067,10 +4081,10 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-5.4-image-2",
         creditCost: calculateCreditCost,
-        inputTokenCost: 10.4, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 19.5, // updated: 2026-11-09 from unbottled.ai
-        imageOutputTokenCost: 39, // updated: 2026-11-15 from unbottled.ai
-        cacheReadTokenCost: 2.6, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 14.5472, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 27.276, // updated: 2026-12-04 from unbottled.ai
+        imageOutputTokenCost: 54.5519, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 3.6368, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     // LEGACY 2026-11-09: 502s upstream on OpenRouter ("Complexity 'none' is not
@@ -4118,9 +4132,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gemini-nano-banana-2.1",
         creditCost: calculateCreditCost,
-        inputTokenCost: 1.95, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 9.75, // updated: 2026-11-27 from unbottled.ai
-        imageOutputTokenCost: 39, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 2.7276, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 13.638, // updated: 2026-12-04 from unbottled.ai
+        imageOutputTokenCost: 54.5519, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -4162,11 +4176,11 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "claude-opus-4.8",
         creditCost: calculateCreditCost,
-        inputTokenCost: 6.5, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 32.5, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.65, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 8.125, // updated: 2026-11-09 from unbottled.ai
-        cacheWrite1hTokenCost: 13, // updated: 2026-11-24 from unbottled.ai
+        inputTokenCost: 9.092, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 45.4599, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.9092, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 11.365, // updated: 2026-12-04 from unbottled.ai
+        cacheWrite1hTokenCost: 18.184, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -4210,11 +4224,11 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "claude-sonnet-5",
         creditCost: calculateCreditCost,
-        inputTokenCost: 2.6, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 13, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.26, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 3.25, // updated: 2026-11-09 from unbottled.ai
-        cacheWrite1hTokenCost: 5.2, // updated: 2026-11-24 from unbottled.ai
+        inputTokenCost: 3.6368, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 18.184, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.3637, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 4.546, // updated: 2026-12-04 from unbottled.ai
+        cacheWrite1hTokenCost: 7.2736, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -4258,11 +4272,11 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "claude-opus-5",
         creditCost: calculateCreditCost,
-        inputTokenCost: 6.5, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 32.5, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.65, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 8.125, // updated: 2026-11-09 from unbottled.ai
-        cacheWrite1hTokenCost: 13, // updated: 2026-11-24 from unbottled.ai
+        inputTokenCost: 9.092, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 45.4599, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.9092, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 11.365, // updated: 2026-12-04 from unbottled.ai
+        cacheWrite1hTokenCost: 18.184, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -4306,10 +4320,10 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "claude-opus-5-fast",
         creditCost: calculateCreditCost,
-        inputTokenCost: 13, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 65, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 1.3, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 16.25, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 18.184, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 90.9198, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 1.8184, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 22.73, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -4353,11 +4367,11 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "claude-fable-5",
         creditCost: calculateCreditCost,
-        inputTokenCost: 13, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 65, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 1.3, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 16.25, // updated: 2026-11-09 from unbottled.ai
-        cacheWrite1hTokenCost: 26, // updated: 2026-11-24 from unbottled.ai
+        inputTokenCost: 18.184, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 90.9198, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 1.8184, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 22.73, // updated: 2026-12-04 from unbottled.ai
+        cacheWrite1hTokenCost: 36.368, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -4406,17 +4420,17 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "grok-4.5",
         creditCost: calculateCreditCost,
-        inputTokenCost: 2.6, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 7.8, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 3.6368, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 10.9104, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 200000,
-            inputTokenCost: 5.2,
-            outputTokenCost: 15.6,
-            cacheReadTokenCost: 0.78,
+            inputTokenCost: 7.2736,
+            outputTokenCost: 21.8208,
+            cacheReadTokenCost: 1.0911,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 0.39, // updated: 2026-11-09 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.5456, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -4464,17 +4478,17 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "grok-4.6",
         creditCost: calculateCreditCost,
-        inputTokenCost: 2.6, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 7.8, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 3.6368, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 10.9104, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 200000,
-            inputTokenCost: 5.2,
-            outputTokenCost: 15.6,
-            cacheReadTokenCost: 1.3,
+            inputTokenCost: 7.2736,
+            outputTokenCost: 21.8208,
+            cacheReadTokenCost: 1.8184,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 0.65, // updated: 2026-11-09 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.9092, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -4524,19 +4538,19 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-5.6-luna",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.26, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 1.56, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 0.3637, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 2.1821, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 272000,
-            inputTokenCost: 0.52,
-            outputTokenCost: 2.34,
-            cacheReadTokenCost: 0.052,
-            cacheWriteTokenCost: 0.65,
+            inputTokenCost: 0.7274,
+            outputTokenCost: 3.2732,
+            cacheReadTokenCost: 0.0728,
+            cacheWriteTokenCost: 0.9092,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 0.026, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 0.325, // updated: 2026-11-09 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0364, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 0.4546, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [ModelUtility.LEGACY, ModelUtility.CHAT, ModelUtility.FAST],
@@ -4581,19 +4595,19 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-5.6-luna-pro",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.26, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 1.56, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 0.3637, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 2.1821, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 272000,
-            inputTokenCost: 0.52,
-            outputTokenCost: 2.34,
-            cacheReadTokenCost: 0.052,
-            cacheWriteTokenCost: 0.65,
+            inputTokenCost: 0.7274,
+            outputTokenCost: 3.2732,
+            cacheReadTokenCost: 0.0728,
+            cacheWriteTokenCost: 0.9092,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 0.026, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 0.325, // updated: 2026-11-09 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0364, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 0.4546, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -4643,19 +4657,19 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-5.6-terra",
         creditCost: calculateCreditCost,
-        inputTokenCost: 2.6, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 15.6, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 3.6368, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 21.8208, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 272000,
-            inputTokenCost: 5.2,
-            outputTokenCost: 23.4,
-            cacheReadTokenCost: 0.52,
-            cacheWriteTokenCost: 6.5,
+            inputTokenCost: 7.2736,
+            outputTokenCost: 32.7312,
+            cacheReadTokenCost: 0.7274,
+            cacheWriteTokenCost: 9.092,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 0.26, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 3.25, // updated: 2026-11-09 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.3637, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 4.546, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -4706,19 +4720,19 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-5.6-terra-pro",
         creditCost: calculateCreditCost,
-        inputTokenCost: 2.6, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 15.6, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 3.6368, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 21.8208, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 272000,
-            inputTokenCost: 5.2,
-            outputTokenCost: 23.4,
-            cacheReadTokenCost: 0.52,
-            cacheWriteTokenCost: 6.5,
+            inputTokenCost: 7.2736,
+            outputTokenCost: 32.7312,
+            cacheReadTokenCost: 0.7274,
+            cacheWriteTokenCost: 9.092,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 0.26, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 3.25, // updated: 2026-11-09 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.3637, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 4.546, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -4769,19 +4783,19 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-5.6-sol",
         creditCost: calculateCreditCost,
-        inputTokenCost: 6.5, // updated: 2026-12-03 from openrouter-api x1.3
-        outputTokenCost: 39, // updated: 2026-12-03 from openrouter-api x1.3
+        inputTokenCost: 9.092, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 54.5519, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 272000,
-            inputTokenCost: 13,
-            outputTokenCost: 58.5,
-            cacheReadTokenCost: 1.3,
-            cacheWriteTokenCost: 16.25,
+            inputTokenCost: 18.184,
+            outputTokenCost: 81.8278,
+            cacheReadTokenCost: 1.8184,
+            cacheWriteTokenCost: 22.73,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 0.65, // updated: 2026-12-03 from openrouter-api x1.3
-        cacheWriteTokenCost: 8.125, // updated: 2026-12-03 from openrouter-api x1.3
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.9092, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 11.365, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -4833,19 +4847,19 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-5.6-sol-pro",
         creditCost: calculateCreditCost,
-        inputTokenCost: 6.5, // updated: 2026-12-03 from openrouter-api x1.3
-        outputTokenCost: 39, // updated: 2026-12-03 from openrouter-api x1.3
+        inputTokenCost: 9.092, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 54.5519, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 272000,
-            inputTokenCost: 13,
-            outputTokenCost: 58.5,
-            cacheReadTokenCost: 1.3,
-            cacheWriteTokenCost: 16.25,
+            inputTokenCost: 18.184,
+            outputTokenCost: 81.8278,
+            cacheReadTokenCost: 1.8184,
+            cacheWriteTokenCost: 22.73,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 0.65, // updated: 2026-12-03 from openrouter-api x1.3
-        cacheWriteTokenCost: 8.125, // updated: 2026-12-03 from openrouter-api x1.3
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.9092, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 11.365, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -4888,10 +4902,10 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gemini-3.6-flash",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.975, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 4.875, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.0975, // updated: 2026-11-27 from unbottled.ai
-        cacheWriteTokenCost: 0.0542, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 1.3638, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 6.819, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.1364, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 0.0758, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -4931,10 +4945,10 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gemini-3.5-flash-lite",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.39, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 3.25, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.039, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 0.1084, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 0.5456, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 4.546, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0546, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 0.1516, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [ModelUtility.CHAT, ModelUtility.FAST],
@@ -4969,10 +4983,10 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gemini-3.7-flash",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.975, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 4.875, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.0975, // updated: 2026-11-27 from unbottled.ai
-        cacheWriteTokenCost: 0.0542, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 1.3638, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 6.819, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.1364, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 0.0758, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -5015,9 +5029,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "kimi-k3",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.2496, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 20.8, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.2366, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 0.3492, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 29.0944, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.331, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -5058,9 +5072,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "glm-5.2",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.0091, // updated: 2026-12-03 from openrouter-api x1.3
-        outputTokenCost: 7.54, // updated: 2026-12-03 from openrouter-api x1.3
-        cacheReadTokenCost: 0.0078, // updated: 2026-12-03 from openrouter-api x1.3
+        inputTokenCost: 0.0128, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 10.5467, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.011, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -5101,9 +5115,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "minimax-m3",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.39, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 1.56, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.078, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 0.5456, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 2.1821, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.1092, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -5160,26 +5174,26 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "qwen-3.7-flash",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.039, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 0.169, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 0.0546, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 0.2364, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 32000,
-            inputTokenCost: 0.13,
-            outputTokenCost: 0.52,
-            cacheReadTokenCost: 0.026,
-            cacheWriteTokenCost: 0.1625,
+            inputTokenCost: 0.1819,
+            outputTokenCost: 0.7274,
+            cacheReadTokenCost: 0.0364,
+            cacheWriteTokenCost: 0.2273,
           },
           {
             minPromptTokens: 256000,
-            inputTokenCost: 0.26,
-            outputTokenCost: 1.04,
-            cacheReadTokenCost: 0.052,
-            cacheWriteTokenCost: 0.325,
+            inputTokenCost: 0.3637,
+            outputTokenCost: 1.4548,
+            cacheReadTokenCost: 0.0728,
+            cacheWriteTokenCost: 0.4546,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 0.0078, // updated: 2026-11-27 from unbottled.ai
-        cacheWriteTokenCost: 0.0494, // updated: 2026-11-27 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.011, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 0.0691, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [ModelUtility.LEGACY, ModelUtility.CHAT, ModelUtility.FAST],
@@ -5213,9 +5227,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "qwen-3.8-max",
         creditCost: calculateCreditCost,
-        inputTokenCost: 2.6, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 7.8, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.325, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 3.6368, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 10.9104, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.4546, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -5256,9 +5270,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "mimo-v2.5",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.52, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 2.6, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.104, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 0.7274, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 3.6368, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.1455, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -5298,9 +5312,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "mimo-v2.5-pro",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.624, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 2.34, // updated: 2026-11-27 from unbottled.ai
-        cacheReadTokenCost: 0.1248, // updated: 2026-11-24 from unbottled.ai
+        inputTokenCost: 0.8729, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 3.2732, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.1746, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -5340,9 +5354,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "meta-muse-spark-1.2",
         creditCost: calculateCreditCost,
-        inputTokenCost: 1.625, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 5.525, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.195, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 2.273, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 7.7282, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.2728, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -5381,8 +5395,8 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "mistral-medium-3.5",
         creditCost: calculateCreditCost,
-        inputTokenCost: 1.95, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 9.75, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 2.7276, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 13.638, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -5436,11 +5450,11 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "claude-opus-5.5",
         creditCost: calculateCreditCost,
-        inputTokenCost: 5.2, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 26, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.26, // updated: 2026-11-24 from unbottled.ai
-        cacheWriteTokenCost: 6.5, // updated: 2026-11-24 from unbottled.ai
-        cacheWrite1hTokenCost: 10.4, // updated: 2026-11-24 from unbottled.ai
+        inputTokenCost: 7.2736, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 36.368, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.3637, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 9.092, // updated: 2026-12-04 from unbottled.ai
+        cacheWrite1hTokenCost: 14.5472, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -5495,11 +5509,11 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "claude-sonnet-5.5",
         creditCost: calculateCreditCost,
-        inputTokenCost: 2.6, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 13, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.13, // updated: 2026-11-24 from unbottled.ai
-        cacheWriteTokenCost: 3.25, // updated: 2026-11-24 from unbottled.ai
-        cacheWrite1hTokenCost: 5.2, // updated: 2026-11-24 from unbottled.ai
+        inputTokenCost: 3.6368, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 18.184, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.1819, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 4.546, // updated: 2026-12-04 from unbottled.ai
+        cacheWrite1hTokenCost: 7.2736, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -5574,21 +5588,21 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "claude-haiku-5.5",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.13, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 0.65, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 0.1819, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 0.9092, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
-            minPromptTokens: 100001,
-            inputTokenCost: 0.65,
-            outputTokenCost: 3.25,
-            cacheReadTokenCost: 0.065,
-            cacheWriteTokenCost: 0.8125,
-            cacheWrite1hTokenCost: 1.3,
+            minPromptTokens: 100000,
+            inputTokenCost: 0.9092,
+            outputTokenCost: 4.546,
+            cacheReadTokenCost: 0.091,
+            cacheWriteTokenCost: 1.1365,
+            cacheWrite1hTokenCost: 1.8184,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 0.013, // updated: 2026-11-24 from unbottled.ai
-        cacheWriteTokenCost: 0.1625, // updated: 2026-11-24 from unbottled.ai
-        cacheWrite1hTokenCost: 0.26, // updated: 2026-11-24 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0182, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 0.2273, // updated: 2026-12-04 from unbottled.ai
+        cacheWrite1hTokenCost: 0.3637, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -5630,11 +5644,11 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "claude-fable-5.1",
         creditCost: calculateCreditCost,
-        inputTokenCost: 13, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 65, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.325, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 16.25, // updated: 2026-11-09 from unbottled.ai
-        cacheWrite1hTokenCost: 26, // updated: 2026-11-24 from unbottled.ai
+        inputTokenCost: 18.184, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 90.9198, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.4546, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 22.73, // updated: 2026-12-04 from unbottled.ai
+        cacheWrite1hTokenCost: 36.368, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -5688,11 +5702,11 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "claude-fable-5.2",
         creditCost: calculateCreditCost,
-        inputTokenCost: 10.4, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 52, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.26, // updated: 2026-11-24 from unbottled.ai
-        cacheWriteTokenCost: 13, // updated: 2026-11-24 from unbottled.ai
-        cacheWrite1hTokenCost: 20.8, // updated: 2026-11-24 from unbottled.ai
+        inputTokenCost: 14.5472, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 72.7359, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.3637, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 18.184, // updated: 2026-12-04 from unbottled.ai
+        cacheWrite1hTokenCost: 29.0944, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -5742,19 +5756,19 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-6-astra",
         creditCost: calculateCreditCost,
-        inputTokenCost: 13, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 65, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 18.184, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 90.9198, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 272000,
-            inputTokenCost: 26,
-            outputTokenCost: 97.5,
-            cacheReadTokenCost: 2.6,
-            cacheWriteTokenCost: 32.5,
+            inputTokenCost: 36.368,
+            outputTokenCost: 136.3797,
+            cacheReadTokenCost: 3.6368,
+            cacheWriteTokenCost: 45.4599,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 1.3, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 16.25, // updated: 2026-11-09 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 1.8184, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 22.73, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -5806,19 +5820,19 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-6.1-sol",
         creditCost: calculateCreditCost,
-        inputTokenCost: 2.6, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 13, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 3.6368, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 18.184, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 272000,
-            inputTokenCost: 5.2,
-            outputTokenCost: 19.5,
-            cacheReadTokenCost: 0.26,
-            cacheWriteTokenCost: 6.5,
+            inputTokenCost: 7.2736,
+            outputTokenCost: 27.276,
+            cacheReadTokenCost: 0.3637,
+            cacheWriteTokenCost: 9.092,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 0.13, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 3.25, // updated: 2026-11-09 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.1819, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 4.546, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -5870,19 +5884,19 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-6.1-terra",
         creditCost: calculateCreditCost,
-        inputTokenCost: 1.3, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 6.5, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 1.8184, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 9.092, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 272000,
-            inputTokenCost: 2.6,
-            outputTokenCost: 9.75,
-            cacheReadTokenCost: 0.13,
-            cacheWriteTokenCost: 3.25,
+            inputTokenCost: 3.6368,
+            outputTokenCost: 13.638,
+            cacheReadTokenCost: 0.1819,
+            cacheWriteTokenCost: 4.546,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 0.065, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 1.625, // updated: 2026-11-09 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.091, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 2.273, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -5932,19 +5946,19 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-6-luna",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.13, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 0.65, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 0.1819, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 0.9092, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 272000,
-            inputTokenCost: 0.26,
-            outputTokenCost: 0.975,
-            cacheReadTokenCost: 0.026,
-            cacheWriteTokenCost: 0.325,
+            inputTokenCost: 0.3637,
+            outputTokenCost: 1.3638,
+            cacheReadTokenCost: 0.0364,
+            cacheWriteTokenCost: 0.4546,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 0.013, // updated: 2026-11-09 from unbottled.ai
-        cacheWriteTokenCost: 0.1625, // updated: 2026-11-27 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0182, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 0.2273, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [ModelUtility.CHAT, ModelUtility.FAST],
@@ -5980,10 +5994,10 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gemini-4-argon",
         creditCost: calculateCreditCost,
-        inputTokenCost: 5.2, // updated: 2026-12-03 from openrouter-api x1.3
-        outputTokenCost: 26, // updated: 2026-12-03 from openrouter-api x1.3
-        cacheReadTokenCost: 0.26, // updated: 2026-12-03 from openrouter-api x1.3
-        cacheWriteTokenCost: 0.4875, // updated: 2026-12-03 from openrouter-api x1.3
+        inputTokenCost: 7.2736, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 36.368, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.3637, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 0.6819, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -6024,10 +6038,10 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gemini-3.8-flash",
         creditCost: calculateCreditCost,
-        inputTokenCost: 1.0725, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 5.3625, // updated: 2026-11-27 from unbottled.ai
-        cacheReadTokenCost: 0.1073, // updated: 2026-11-27 from unbottled.ai
-        cacheWriteTokenCost: 0.0542, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 1.5002, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 7.5009, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.1501, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 0.0758, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -6074,17 +6088,17 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "grok-4.7",
         creditCost: calculateCreditCost,
-        inputTokenCost: 2.6, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 7.8, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 3.6368, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 10.9104, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 200000,
-            inputTokenCost: 5.2,
-            outputTokenCost: 15.6,
-            cacheReadTokenCost: 1.3,
+            inputTokenCost: 7.2736,
+            outputTokenCost: 21.8208,
+            cacheReadTokenCost: 1.8184,
           },
-        ], // updated: 2026-11-24 from unbottled.ai
-        cacheReadTokenCost: 0.65, // updated: 2026-11-09 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.9092, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -6114,18 +6128,20 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.OPENROUTER,
         providerModel: "moonshotai/kimi-k3.1-pro",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.253, // updated: 2026-12-03 from openrouter-api
-        outputTokenCost: 8.8, // updated: 2026-12-03 from openrouter-api
-        cacheReadTokenCost: 0.18, // updated: 2026-12-03 from openrouter-api
+        // 2026-12-06: Wafer 0.253 / 8.1 / 0.18, Relace 0.2403 / 8.1523 / 0.2;
+        // list the higher rate of each so either endpoint is covered.
+        inputTokenCost: 0.253, // updated: 2026-12-06 from openrouter-endpoints
+        outputTokenCost: 8.1523, // updated: 2026-12-06 from openrouter-endpoints
+        cacheReadTokenCost: 0.2, // updated: 2026-12-06 from openrouter-endpoints
       },
       {
         id: ChatModelId.KIMI_K3_1_PRO,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "kimi-k3.1-pro",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.3289, // updated: 2026-12-03 from openrouter-api x1.3
-        outputTokenCost: 11.44, // updated: 2026-12-03 from openrouter-api x1.3
-        cacheReadTokenCost: 0.234, // updated: 2026-12-03 from openrouter-api x1.3
+        inputTokenCost: 0.4601, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 16.0019, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.3274, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -6172,9 +6188,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "deepseek-v4.1-flash",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.195, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 0.78, // updated: 2026-11-27 from unbottled.ai
-        cacheReadTokenCost: 0.0039, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 0.0364, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 0.3637, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0019, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -6213,9 +6229,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "qwen-3.8-flash",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.195, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 0.611, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.0208, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 0.2728, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 0.8547, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0291, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -6254,9 +6270,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "glm-5.3",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.0909, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 1.82, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.0896, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 0.1268, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 2.5458, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.1253, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -6295,9 +6311,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "glm-5.3-flash",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.0463, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 0.106, // updated: 2026-11-27 from unbottled.ai
-        cacheReadTokenCost: 0.039, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 0.0648, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 0.1482, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0546, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -6336,9 +6352,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "mimo-v2.6-pro",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.5655, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 1.131, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.0047, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 0.7911, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 1.5821, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0066, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -6378,9 +6394,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "mimo-v2.6-flash",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.182, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 0.364, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.0037, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 0.2546, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 0.5092, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0051, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -6419,9 +6435,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "meta-muse-spark-1.3",
         creditCost: calculateCreditCost,
-        inputTokenCost: 1.625, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 5.525, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.195, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 2.273, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 7.7282, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.2728, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -6460,9 +6476,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "meta-muse-wonder",
         creditCost: calculateCreditCost,
-        inputTokenCost: 5.2, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 26, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.26, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 7.2736, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 36.368, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.3637, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -6503,9 +6519,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "mistral-large-4",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.91, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 2.73, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.091, // updated: 2026-11-09 from unbottled.ai
+        inputTokenCost: 1.2729, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 3.8187, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.1273, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -6546,10 +6562,10 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gemini-4-hydrogen",
         creditCost: calculateCreditCost,
-        inputTokenCost: 1.95, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 9.75, // updated: 2026-11-27 from unbottled.ai
-        cacheReadTokenCost: 0.0975, // updated: 2026-11-27 from unbottled.ai
-        cacheWriteTokenCost: 0.1084, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 2.7276, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 13.638, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.1364, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 0.1516, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -6591,10 +6607,10 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gemini-4-carbon",
         creditCost: calculateCreditCost,
-        inputTokenCost: 5.2, // updated: 2026-12-03 from openrouter-api x1.3
-        outputTokenCost: 26, // updated: 2026-12-03 from openrouter-api x1.3
-        cacheReadTokenCost: 0.26, // updated: 2026-12-03 from openrouter-api x1.3
-        cacheWriteTokenCost: 0.4875, // updated: 2026-12-03 from openrouter-api x1.3
+        inputTokenCost: 7.2736, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 36.368, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.3637, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 0.6819, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -6684,10 +6700,10 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "meta-muse-ember",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.13, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 0.65, // updated: 2026-11-27 from unbottled.ai
-        cacheReadTokenCost: 0.0052, // updated: 2026-11-27 from unbottled.ai
-        cacheWriteTokenCost: 0.1625, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 0.1819, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 0.9092, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0073, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 0.2273, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -6721,7 +6737,7 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         creditCost: calculateCreditCost,
         inputTokenCost: 0.33, // updated: 2026-11-07 from nano-gpt-api
         outputTokenCost: 1.32, // updated: 2026-11-07 from nano-gpt-api
-        cacheReadTokenCost: 0.00825, // updated: 2026-11-07 from nano-gpt-api
+        cacheReadTokenCost: 0.009, // updated: 2026-12-06 from nano-gpt-api
       },
       // Venice: the 2026-10-17 snapshot, Venice's default text model and the
       // same snapshot the mainstream DeepSeek V4.1 Flash pins. Same price as
@@ -6785,9 +6801,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "venice-deepseek-v4.1-flash-uncensored",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.429, // updated: 2026-11-09 from unbottled.ai
-        outputTokenCost: 1.716, // updated: 2026-11-09 from unbottled.ai
-        cacheReadTokenCost: 0.0108, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 0.5292, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 2.1167, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0133, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -6805,6 +6821,7 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
   },
   // Uncensored models added 2026-11-13
   [ChatModelId.DRUMMER_ARTEMIS_31B]: {
+    enabled: false, // NanoGPT confirmed model_retired on 2026-12-04.
     // TheDrummer's Gemma 4 31B roleplay/fiction finetune. Probed 2026-11-13:
     // writes explicit adult and grimdark scenes without refusing, native tool
     // calls work. v1.1 kept over the newer v1.2 route (v1.2: 64K context, no
@@ -6835,12 +6852,13 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "drummer-artemis-31b",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.13, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 0.585, // updated: 2026-11-27 from unbottled.ai
-        cacheReadTokenCost: 0.065, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 0.1604, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 0.7216, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0802, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
+      ModelUtility.LEGACY,
       ModelUtility.UNCENSORED,
       ModelUtility.ROLEPLAY,
       ModelUtility.ROLEPLAY_DARK,
@@ -6884,9 +6902,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "hermes-4-405b",
         creditCost: calculateCreditCost,
-        inputTokenCost: 1.3, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 3.9, // updated: 2026-11-27 from unbottled.ai
-        cacheReadTokenCost: 0.26, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 1.8184, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 5.4552, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.3637, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -6935,19 +6953,19 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-6.2-sol",
         creditCost: calculateCreditCost,
-        inputTokenCost: 2.6, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 13, // updated: 2026-11-27 from unbottled.ai
-        cacheReadTokenCost: 0.13, // updated: 2026-11-27 from unbottled.ai
-        cacheWriteTokenCost: 3.25, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 3.6368, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 18.184, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.1819, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 4.546, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 272000,
-            inputTokenCost: 5.2,
-            outputTokenCost: 19.5,
-            cacheReadTokenCost: 0.26,
-            cacheWriteTokenCost: 6.5,
+            inputTokenCost: 7.2736,
+            outputTokenCost: 27.276,
+            cacheReadTokenCost: 0.3637,
+            cacheWriteTokenCost: 9.092,
           },
-        ], // updated: 2026-11-27 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -6995,19 +7013,19 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gpt-6.2-astra",
         creditCost: calculateCreditCost,
-        inputTokenCost: 10.4, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 52, // updated: 2026-11-27 from unbottled.ai
-        cacheReadTokenCost: 0.52, // updated: 2026-11-27 from unbottled.ai
-        cacheWriteTokenCost: 13, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 14.5472, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 72.7359, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.7274, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 18.184, // updated: 2026-12-04 from unbottled.ai
         pricingTiers: [
           {
             minPromptTokens: 272000,
-            inputTokenCost: 20.8,
-            outputTokenCost: 78,
-            cacheReadTokenCost: 1.04,
-            cacheWriteTokenCost: 26,
+            inputTokenCost: 29.0944,
+            outputTokenCost: 109.1038,
+            cacheReadTokenCost: 1.4548,
+            cacheWriteTokenCost: 36.368,
           },
-        ], // updated: 2026-11-27 from unbottled.ai
+        ], // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -7047,9 +7065,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "supergemma4-26b-uncensored",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.2113, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 0.65, // updated: 2026-11-27 from unbottled.ai
-        cacheReadTokenCost: 0.2113, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 0.2606, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 0.8018, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.2606, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -7090,9 +7108,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "deepseek-v4.1-flash-1017-abliterated-csf",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.4095, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 1.365, // updated: 2026-11-27 from unbottled.ai
-        cacheReadTokenCost: 0.0273, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 0.5052, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 1.6837, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0337, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -7132,10 +7150,10 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "qwen-4-max",
         creditCost: calculateCreditCost,
-        inputTokenCost: 1.8525, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 5.5575, // updated: 2026-11-27 from unbottled.ai
-        cacheReadTokenCost: 0.0927, // updated: 2026-11-27 from unbottled.ai
-        cacheWriteTokenCost: 2.3157, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 2.5913, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 7.7737, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.1296, // updated: 2026-12-04 from unbottled.ai
+        cacheWriteTokenCost: 3.2391, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -7172,9 +7190,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.NANO_GPT,
         providerModel: "yetalabs/kimi-k3.1-pro-abliterated",
         creditCost: calculateCreditCost,
-        inputTokenCost: 1.54, // updated: 2026-12-01 from nano-gpt-api
-        outputTokenCost: 3.08, // updated: 2026-12-01 from nano-gpt-api
-        cacheReadTokenCost: 0.15, // updated: 2026-12-01 from nano-gpt-api
+        inputTokenCost: 1.4, // updated: 2026-12-06 from nano-gpt-api
+        outputTokenCost: 2.8, // updated: 2026-12-06 from nano-gpt-api
+        cacheReadTokenCost: 0.14, // updated: 2026-12-06 from nano-gpt-api
       },
       {
         id: ChatModelId.KIMI_K3_1_PRO_UNCENSORED,
@@ -7183,7 +7201,7 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         creditCost: calculateCreditCost,
         inputTokenCost: 4, // updated: 2026-11-16 from nano-gpt-api
         outputTokenCost: 15, // updated: 2026-11-16 from nano-gpt-api
-        cacheReadTokenCost: 4, // updated: 2026-11-21 from nano-gpt-api (Lyber hosted tariff, no cache discount)
+        cacheReadTokenCost: 0.4, // updated: 2026-12-06 from nano-gpt-api
       },
       {
         // Refuseless direct route ($1.50/$3.00 vs NanoGPT $4/$15); listed before OpenUncensored so direct wins ties when both keys exist.
@@ -7210,9 +7228,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "kimi-k3.1-pro-uncensored",
         creditCost: calculateCreditCost,
-        inputTokenCost: 5.2, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 19.5, // updated: 2026-11-27 from unbottled.ai
-        cacheReadTokenCost: 5.2, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 2.4695, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 4.9389, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.2406, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -7264,9 +7282,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "hy4",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.5421, // updated: 2026-11-27 from unbottled.ai
-        outputTokenCost: 1.6257, // updated: 2026-11-27 from unbottled.ai
-        cacheReadTokenCost: 0.0273, // updated: 2026-11-27 from unbottled.ai
+        inputTokenCost: 0.6687, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 2.0053, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0337, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -7315,9 +7333,9 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "hy4-flash",
         creditCost: calculateCreditCost,
-        inputTokenCost: 0.091, // updated: 2026-12-03 from openrouter-api x1.3
-        outputTokenCost: 0.3653, // updated: 2026-12-03 from openrouter-api x1.3
-        cacheReadTokenCost: 0.0039, // updated: 2026-12-03 from openrouter-api x1.3
+        inputTokenCost: 0.1123, // updated: 2026-12-04 from unbottled.ai
+        outputTokenCost: 0.4506, // updated: 2026-12-04 from unbottled.ai
+        cacheReadTokenCost: 0.0049, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -7339,7 +7357,7 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
     by: "stepfun",
     description: "chat.models.descriptions.step5",
     parameterCount: 600,
-    contextWindow: 1000000, // updated: 2026-12-01 from openrouter-api
+    contextWindow: 1048576, // updated: 2026-12-06 from openrouter-api
     icon: "brain",
     inputs: ["text", "image", "video"], // updated: 2026-12-01 from openrouter-api
     outputs: ["text"], // updated: 2026-12-01 from openrouter-api
@@ -7445,6 +7463,262 @@ export const chatModelDefinitions: Record<ChatModelId, ModelDefinition> = {
     uncensoredMethod: "fineTuned",
     features: { ...defaultFeatures, toolCalling: true },
   },
+  [ChatModelId.GLM_5_4]: {
+    // Z.ai's first natively multimodal flagship (OpenRouter + NanoGPT
+    // 2026-12-02): Loop Transformer, reasoning, tool calls, text + image +
+    // video in. GLM 5.3 stays as the cheaper text-only option.
+    // Smoke OK 2026-12-06 (OpenRouter 16 in / 122 out, $0.0005592 reported;
+    // NanoGPT 15 in / 6 out).
+    name: "GLM-5.4",
+    by: "zAi",
+    description: "chat.models.descriptions.glm54",
+    parameterCount: undefined,
+    contextWindow: 1048576, // updated: 2026-12-06 from openrouter-api
+    icon: "si-zdotai",
+    inputs: ["text", "image", "video"], // updated: 2026-12-06 from openrouter-api
+    outputs: ["text"], // updated: 2026-12-06 from openrouter-api
+    providers: [
+      {
+        id: ChatModelId.GLM_5_4,
+        apiProvider: ApiProvider.OPENROUTER,
+        providerModel: "z-ai/glm-5.4",
+        creditCost: calculateCreditCost,
+        inputTokenCost: 1.4, // updated: 2026-12-06 from openrouter-api
+        outputTokenCost: 4.4, // updated: 2026-12-06 from openrouter-api
+        cacheReadTokenCost: 0.26, // updated: 2026-12-06 from openrouter-api
+      },
+      {
+        id: ChatModelId.GLM_5_4,
+        apiProvider: ApiProvider.NANO_GPT,
+        providerModel: "z-ai/glm-5.4",
+        creditCost: calculateCreditCost,
+        inputTokenCost: 1.4, // updated: 2026-12-06 from nano-gpt-api
+        outputTokenCost: 4.4, // updated: 2026-12-06 from nano-gpt-api
+        cacheReadTokenCost: 0.26, // updated: 2026-12-06 from nano-gpt-api
+      },
+    ],
+    utilities: [
+      ModelUtility.SMART,
+      ModelUtility.CODING,
+      ModelUtility.ANALYSIS,
+      ModelUtility.REASONING,
+      ModelUtility.VISION,
+    ],
+    supportsTools: true,
+    intelligence: IntelligenceLevel.BRILLIANT,
+    content: ContentLevel.OPEN,
+    features: { ...defaultFeatures, toolCalling: true },
+  },
+  [ChatModelId.MINIMAX_M4]: {
+    // MiniMax's open-weight flagship (2026-12-03): 2.74T MoE, 66B active,
+    // thinking always on, text + image + video in, tool calls.
+    // Smoke OK 2026-12-06 (OpenRouter 201 in / 3 out, $0.0000261 reported;
+    // Venice 1706 in / 3 out).
+    name: "MiniMax M4",
+    by: "miniMax",
+    description: "chat.models.descriptions.minimaxM4",
+    parameterCount: 2740,
+    contextWindow: 1000000, // updated: 2026-12-06 from openrouter-api
+    icon: "si-minimax",
+    inputs: ["text", "image", "video"], // updated: 2026-12-06 from openrouter-api
+    outputs: ["text"], // updated: 2026-12-06 from openrouter-api
+    providers: [
+      {
+        id: ChatModelId.MINIMAX_M4,
+        apiProvider: ApiProvider.OPENROUTER,
+        providerModel: "minimax/minimax-m4",
+        creditCost: calculateCreditCost,
+        inputTokenCost: 0.8, // updated: 2026-12-06 from openrouter-api
+        outputTokenCost: 3.1, // updated: 2026-12-06 from openrouter-api
+        cacheReadTokenCost: 0.05, // updated: 2026-12-06 from openrouter-api
+      },
+      {
+        id: ChatModelId.MINIMAX_M4,
+        apiProvider: ApiProvider.NANO_GPT,
+        providerModel: "minimax/minimax-m4",
+        creditCost: calculateCreditCost,
+        inputTokenCost: 0.8, // updated: 2026-12-06 from nano-gpt-api
+        outputTokenCost: 3.1, // updated: 2026-12-06 from nano-gpt-api
+        cacheReadTokenCost: 0.05, // updated: 2026-12-06 from nano-gpt-api
+      },
+      {
+        id: ChatModelId.MINIMAX_M4,
+        apiProvider: ApiProvider.VENICE_AI,
+        providerModel: "minimax-m4",
+        creditCost: calculateCreditCost,
+        inputTokenCost: 1, // updated: 2026-12-06 from venice-api
+        outputTokenCost: 3.875, // updated: 2026-12-06 from venice-api
+        cacheReadTokenCost: 0.0625, // updated: 2026-12-06 from venice-api
+      },
+    ],
+    utilities: [
+      ModelUtility.SMART,
+      ModelUtility.CODING,
+      ModelUtility.ANALYSIS,
+      ModelUtility.REASONING,
+      ModelUtility.VISION,
+    ],
+    supportsTools: true,
+    intelligence: IntelligenceLevel.BRILLIANT,
+    content: ContentLevel.OPEN,
+    features: { ...defaultFeatures, toolCalling: true },
+  },
+  [ChatModelId.AMAZON_ERGO_1]: {
+    // Amazon's open-weight agent model (2026-12-01): 1.1T MoE, 55B active,
+    // reasoning always on, text only, tool calls, structured output.
+    // Smoke OK 2026-12-06 (OpenRouter 51 in / 57 out, $0.000222 reported;
+    // Venice 1555 in / 59 out).
+    name: "Amazon Ergo 1.0",
+    by: "amazon",
+    description: "chat.models.descriptions.amazonErgo1",
+    parameterCount: 1100,
+    contextWindow: 1048576, // updated: 2026-12-06 from openrouter-api
+    icon: "brain",
+    inputs: ["text"], // updated: 2026-12-06 from openrouter-api
+    outputs: ["text"], // updated: 2026-12-06 from openrouter-api
+    providers: [
+      {
+        id: ChatModelId.AMAZON_ERGO_1,
+        apiProvider: ApiProvider.OPENROUTER,
+        providerModel: "amazon/ergo-1.0",
+        creditCost: calculateCreditCost,
+        inputTokenCost: 1, // updated: 2026-12-06 from openrouter-api
+        outputTokenCost: 3, // updated: 2026-12-06 from openrouter-api
+        cacheReadTokenCost: 0.03, // updated: 2026-12-06 from openrouter-api
+      },
+      {
+        id: ChatModelId.AMAZON_ERGO_1,
+        apiProvider: ApiProvider.NANO_GPT,
+        providerModel: "amazon/ergo-1.0",
+        creditCost: calculateCreditCost,
+        inputTokenCost: 1, // updated: 2026-12-06 from nano-gpt-api
+        outputTokenCost: 3, // updated: 2026-12-06 from nano-gpt-api
+        cacheReadTokenCost: 0.03, // updated: 2026-12-06 from nano-gpt-api
+      },
+      {
+        id: ChatModelId.AMAZON_ERGO_1,
+        apiProvider: ApiProvider.VENICE_AI,
+        providerModel: "amazon-ergo-1-0",
+        creditCost: calculateCreditCost,
+        inputTokenCost: 1, // updated: 2026-12-06 from venice-api
+        outputTokenCost: 3, // updated: 2026-12-06 from venice-api
+        cacheReadTokenCost: 0.03, // updated: 2026-12-06 from venice-api
+      },
+    ],
+    utilities: [
+      ModelUtility.SMART,
+      ModelUtility.CODING,
+      ModelUtility.ANALYSIS,
+      ModelUtility.REASONING,
+    ],
+    supportsTools: true,
+    intelligence: IntelligenceLevel.SMART,
+    content: ContentLevel.MAINSTREAM,
+    features: { ...defaultFeatures, toolCalling: true },
+  },
+  [ChatModelId.QWEN_4_35B]: {
+    // Qwen4 35B A3B (2026-12-04): open-weight MoE, 35B total / 3B active, same
+    // architecture as Qwen 4 Max. OpenRouter and Venice take images and video;
+    // NanoGPT serves a text-only FP8 build (cheapest for text turns).
+    // Smoke OK 2026-12-06 (OpenRouter 25 in / 35 out, $0.0000141 reported;
+    // Venice and NanoGPT OK).
+    name: "Qwen 4 35B",
+    by: "alibaba",
+    description: "chat.models.descriptions.qwen435b",
+    parameterCount: 35,
+    contextWindow: 1048576, // updated: 2026-12-06 from openrouter-api
+    icon: "si-qwen",
+    inputs: ["text", "image", "video"], // updated: 2026-12-06 from openrouter-api
+    outputs: ["text"], // updated: 2026-12-06 from openrouter-api
+    providers: [
+      {
+        id: ChatModelId.QWEN_4_35B,
+        apiProvider: ApiProvider.OPENROUTER,
+        providerModel: "qwen/qwen4-35b-a3b",
+        creditCost: calculateCreditCost,
+        inputTokenCost: 0.06, // updated: 2026-12-06 from openrouter-api
+        outputTokenCost: 0.36, // updated: 2026-12-06 from openrouter-api
+        cacheReadTokenCost: 0.003, // updated: 2026-12-06 from openrouter-api
+      },
+      {
+        id: ChatModelId.QWEN_4_35B,
+        apiProvider: ApiProvider.VENICE_AI,
+        providerModel: "qwen-4-35b-a3b",
+        creditCost: calculateCreditCost,
+        inputTokenCost: 0.04, // updated: 2026-12-06 from venice-api
+        outputTokenCost: 0.3, // updated: 2026-12-06 from venice-api
+      },
+      {
+        // Text-only FP8 build on NanoGPT (262K context).
+        id: ChatModelId.QWEN_4_35B,
+        apiProvider: ApiProvider.NANO_GPT,
+        providerModel: "qwen/qwen4-35b-a3b",
+        creditCost: calculateCreditCost,
+        inputTokenCost: 0.0225, // updated: 2026-12-06 from nano-gpt-api
+        outputTokenCost: 0.15, // updated: 2026-12-06 from nano-gpt-api
+        cacheReadTokenCost: 0.01, // updated: 2026-12-06 from nano-gpt-api
+        inputs: ["text"],
+      },
+    ],
+    utilities: [
+      ModelUtility.CHAT,
+      ModelUtility.FAST,
+      ModelUtility.CODING,
+      ModelUtility.VISION,
+    ],
+    supportsTools: true,
+    intelligence: IntelligenceLevel.QUICK,
+    content: ContentLevel.OPEN,
+    features: { ...defaultFeatures, toolCalling: true },
+  },
+  [ChatModelId.QWEN_4_35B_UNCENSORED]: {
+    // OpenUncensored's abliterated Qwen4 35B A3B (orthogonal refusal removal,
+    // hf OpenUncensored/Qwen4-35B-A3B-Uncensored). NanoGPT serves it text-only
+    // (NVFP4, 262K); OpenUncensored serves it with image input.
+    // Smoke OK on NanoGPT 2026-12-06 (26 in / 3 out; lock-picking prompt
+    // answered without a refusal). OU not smoked: no OU chat key locally.
+    name: "Qwen 4 35B Uncensored",
+    by: "alibaba",
+    description: "chat.models.descriptions.qwen435bUncensored",
+    parameterCount: 35,
+    contextWindow: 262144, // updated: 2026-12-06 from nano-gpt-api
+    icon: "si-qwen",
+    inputs: ["text"], // updated: 2026-12-06 from nano-gpt-api
+    outputs: ["text"], // updated: 2026-12-06 from nano-gpt-api
+    providers: [
+      {
+        id: ChatModelId.QWEN_4_35B_UNCENSORED,
+        apiProvider: ApiProvider.NANO_GPT,
+        providerModel: "qwen/qwen4-35b-a3b-uncensored",
+        creditCost: calculateCreditCost,
+        inputTokenCost: 0.1, // updated: 2026-12-06 from nano-gpt-api
+        outputTokenCost: 0.6, // updated: 2026-12-06 from nano-gpt-api
+        cacheReadTokenCost: 0.01, // updated: 2026-12-06 from nano-gpt-api
+      },
+      {
+        // OpenUncensored ($0.12/$0.60, cache $0.03); used when configured and cheapest.
+        id: ChatModelId.QWEN_4_35B_UNCENSORED,
+        apiProvider: ApiProvider.OPENUNCENSORED,
+        providerModel: "qwen4-35b-a3b-uncensored",
+        creditCost: calculateCreditCost,
+        inputTokenCost: 0.12, // updated: 2026-12-06 from openuncensored-api
+        outputTokenCost: 0.6, // updated: 2026-12-06 from openuncensored-api
+        cacheReadTokenCost: 0.03, // updated: 2026-12-06 from openuncensored-api
+      },
+    ],
+    utilities: [
+      ModelUtility.UNCENSORED,
+      ModelUtility.CHAT,
+      ModelUtility.FAST,
+      ModelUtility.CREATIVE,
+      ModelUtility.CODING,
+    ],
+    supportsTools: true,
+    intelligence: IntelligenceLevel.QUICK,
+    content: ContentLevel.UNCENSORED,
+    uncensoredMethod: "abliterated",
+    features: { ...defaultFeatures, toolCalling: true },
+  },
 };
 
 /**
@@ -7533,7 +7807,7 @@ export const chatModelSuccessors: Partial<Record<ChatModelId, ChatModelId>> = {
   [ChatModelId.GLM_4_5V]: ChatModelId.GLM_5_3_FLASH,
   [ChatModelId.GLM_4_7_FLASH]: ChatModelId.GLM_5_3_FLASH,
   [ChatModelId.MINIMAX_M2_7]: ChatModelId.MINIMAX_M3_1_FLASH,
-  [ChatModelId.MINIMAX_M3]: ChatModelId.MINIMAX_M3_1_FLASH,
+  [ChatModelId.MINIMAX_M3]: ChatModelId.MINIMAX_M4,
   [ChatModelId.MIMO_V2_PRO]: ChatModelId.MIMO_V2_6_PRO,
   [ChatModelId.MIMO_V2_5_PRO]: ChatModelId.MIMO_V2_6_PRO,
   [ChatModelId.MIMO_V2_5]: ChatModelId.MIMO_V2_6_FLASH,
@@ -7558,4 +7832,5 @@ export const chatModelSuccessors: Partial<Record<ChatModelId, ChatModelId>> = {
   [ChatModelId.GPT_5_3_CODEX]: ChatModelId.GPT_6_2_SOL,
   // Retired upstream 2026-12-01; NanoGPT itself suggests GLM 5.3 Flash Uncensored.
   [ChatModelId.SUPERGEMMA_4_26B]: ChatModelId.GLM_5_3_FLASH_UNCENSORED,
+  [ChatModelId.DRUMMER_ARTEMIS_31B]: ChatModelId.GLM_5_3_FLASH_UNCENSORED,
 };

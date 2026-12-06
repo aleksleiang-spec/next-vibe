@@ -290,6 +290,13 @@ export const translations: typeof enTranslations = {
           "Doładuj i za chwilę piszesz dalej. Kredyty z pakietu nigdy nie wygasają.",
         offersHintPlans: "Wybierz plan i za chwilę piszesz dalej.",
       },
+      packNudge: {
+        title: "Niskie saldo: zostało {{count}} kredytów",
+        description:
+          "Dokup jednorazowy pakiet {{packCredits}} stałych kredytów za {{packPrice}}. Nigdy nie wygasają, bez automatycznego zakupu.",
+        buyTabDescription:
+          "Dokup jednorazowy pakiet poniżej: {{packCredits}} stałych kredytów za {{packPrice}}. Nigdy nie wygasają, bez automatycznego zakupu.",
+      },
       freePlan: "Korzystasz z planu darmowego",
       guestPlan: "Saldo gościa",
       signUp: "Załóż darmowe konto",

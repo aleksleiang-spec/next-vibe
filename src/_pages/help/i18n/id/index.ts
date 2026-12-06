@@ -7,18 +7,19 @@ export const translations: typeof enTranslations = {
   breadcrumb: "Bantuan",
   meta: {
     contact: {
-      title: "Bantuan {{appName}}: AI tanpa sensor, kredit & FAQ API",
+      title: "Bantuan AI Tanpa Sensor: Kredit, Model & API | {{appName}}",
       description:
-        "Jawaban cepat soal AI tanpa sensor, kredit gratis, langganan, privasi, kunci API, dan self-hosting di {{appName}}, plus dukungan via email dan Discord.",
+        "Bantuan AI tanpa sensor di {{appName}}: jawaban cepat soal model abliterated, kredit gratis, paket, privasi, kunci API, self-hosting, dan dukungan.",
       category: "Dukungan",
       imageAlt: "Pusat bantuan {{appName}}",
       keywords:
         "bantuan {{appName}}, FAQ {{appName}}, dukungan chat AI, bantuan AI tanpa sensor, kredit AI, akses API AI",
-      ogTitle: "Pusat bantuan {{appName}}",
+      ogTitle: "Pusat Bantuan AI Tanpa Sensor | {{appName}}",
       ogDescription:
-        "Kredit, pembayaran, privasi, model tanpa sensor, dan akses API. Semua ada jawabannya.",
-      twitterTitle: "Pusat bantuan {{appName}}",
-      twitterDescription: "Jawaban, panduan, dan bantuan langsung.",
+        "Jawaban cepat soal model AI tanpa sensor, kredit gratis, privasi, kunci API, dan self-hosting plus dukungan.",
+      twitterTitle: "Pusat Bantuan AI Tanpa Sensor | {{appName}}",
+      twitterDescription:
+        "Jawaban soal model AI tanpa sensor, kredit gratis, API, dan dukungan langsung.",
     },
   },
   pages: {
@@ -120,7 +121,7 @@ export const translations: typeof enTranslations = {
           q10: {
             question: "Kenapa balasan kadang lama?",
             answer:
-              "Beberapa model berpikir dulu sebelum menulis, dan model besar di penyedia yang sibuk menjawab lebih lambat. Jika model diam terlalu lama, kami mencoba ulang sekali bila itu membantu. Jika model macet di tengah jawaban selama 2 menit, giliran itu berakhir dengan pesan yang jelas dan pilihan untuk melanjutkan, mencoba ulang, atau ganti model. Pekerjaan yang sudah selesai tetap tersimpan. Mau cepat? Pilih model yang lebih kecil.",
+              'Beberapa model berpikir dulu sebelum menulis, dan model besar di penyedia yang sibuk menjawab lebih lambat. Selama model bekerja, chat menampilkan "Berpikir…" atau "Menerima respons…", jadi kamu tahu prosesnya masih jalan. Jika penyedia sedang kelebihan beban atau kuotanya habis, kami mencoba ulang secara otomatis. Jika koneksi ke penyedia terputus, kamu langsung melihat pesan yang jelas dan bisa mencoba ulang atau ganti model. Pekerjaan yang sudah selesai tetap tersimpan. Mau cepat? Pilih model yang lebih kecil.',
           },
         },
       },

@@ -122,7 +122,7 @@ export const translations: typeof enTranslations = {
       "« Seedance uncensored », « Wan 3 uncensored » : les règles des fournisseurs",
     intro:
       "C'est le service qui exécute le travail qui filtre. Vérifié le 3 décembre 2026 :",
-    ours: "Sur {{appName}} : les {{count}} modèles sont dans notre niveau ouvert. Pas de filtre de notre part, la modération du fournisseur s'applique, et un travail refusé ne coûte rien.",
+    ours: "Sur {{appName}} : les {{count}} modèles sont dans notre niveau ouvert. Nous n'ajoutons aucune censure, la modération du fournisseur s'applique, et un travail refusé ne coûte rien.",
     openrouter:
       "OpenRouter (Seedance 2.5 via ByteDance Seed, Wan 3.0 via Alibaba) : ses conditions exigent de respecter celles du modèle et du fournisseur, et l'autorisent à contrôler les entrées.",
     venice:

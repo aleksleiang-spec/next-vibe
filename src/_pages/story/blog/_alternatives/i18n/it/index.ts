@@ -217,7 +217,7 @@ export const translations: typeof enTranslations = {
     sandbase:
       "Riunisce modelli, dati web e ambienti isolati per il codice in un’API. Le chiamate gratuite hanno un limite giornaliero.",
     openUncensored:
-      "Chiave prepagata, niente account, niente email: 58 modelli di testo, quasi tutti abliterated, più fine-tune per il roleplay, 20 modelli di immagini e 3 di video. Prezzo del provider senza commissioni, ricariche da 5 USD che non scadono mai. Nessun piano gratuito, nessuna chat web.",
+      "Chiave prepagata, niente account, niente email: 58 modelli di testo, quasi tutti abliterati, più fine-tune per il roleplay, 20 modelli di immagini e 3 di video. Prezzo del provider senza commissioni, ricariche da 5 USD che non scadono mai. Nessun piano gratuito, nessuna chat web.",
     risuAi:
       "Client open source per chat con personaggi, con lorebook, chat di gruppo, immagini delle emozioni e TTS. L’API del modello la porti e la paghi tu.",
     agnai:
@@ -227,7 +227,7 @@ export const translations: typeof enTranslations = {
     talemate:
       "Motore di gioco di ruolo multi-agente con narratore, regista e tracciamento dello stato del mondo. Uno strumento da installare per utenti esperti.",
     featherless:
-      "Oltre 50.000 modelli Hugging Face dietro una sola chiave, 1.398 etichettati abliterated e 1.605 uncensored. Il piano Chat da 25 USD ha token illimitati, ma contesto da 32K, poca concorrenza e solo uso personale.",
+      "Oltre 50.000 modelli Hugging Face dietro una sola chiave, 1.398 etichettati «abliterated» e 1.605 uncensored. Il piano Chat da 25 USD ha token illimitati, ma contesto da 32K, poca concorrenza e solo uso personale.",
     arliAi:
       "Token illimitati con piani a tariffa fissa da 15 USD: circa 121 modelli di testo, molti fine-tune derestricted o senza censura, più generazione di immagini. Core e Plus eseguono una richiesta alla volta.",
     infermatic:
@@ -241,15 +241,15 @@ export const translations: typeof enTranslations = {
     ourDream:
       "Creatore di compagni per adulti con chat, immagini e video. I media funzionano a monete che puoi comprare solo con un piano attivo.",
     refuseless:
-      "Host solo API per GLM 5.3, DeepSeek V4.1 Flash e Kimi K3.1 Pro abliterated con contesto da 1M, nei formati OpenAI, Responses e Anthropic Messages. Serve un'email verificata, nessuna app di chat.",
+      "Host solo API per GLM 5.3, DeepSeek V4.1 Flash e Kimi K3.1 Pro abliterati con contesto da 1M, nei formati OpenAI, Responses e Anthropic Messages. Serve un'email verificata, nessuna app di chat.",
     nearAi:
-      "API in confidential compute con due modelli abliterated e attestazione hardware. Nessuna richiesta di accesso, nessun controllo dell'identità, si paga per token.",
+      "API in confidential compute con due modelli abliterati e attestazione hardware. Nessuna richiesta di accesso, nessun controllo dell'identità, si paga per token.",
     uncensoredLlmAi:
-      "Gateway prepagato con 332 modelli di chat abliterated e senza censura e un controllo giornaliero dei rifiuti. Carta o cripto da 3 USD, rivendita vietata senza consenso scritto.",
+      "Gateway prepagato con 332 modelli di chat abliterati e senza censura e un controllo giornaliero dei rifiuti. Carta o cripto da 3 USD, rivendita vietata senza consenso scritto.",
     abliterationAi:
-      "Modelli abliterated propri nei formati OpenAI e Anthropic, una regione UE e uno strato di policy per le tue regole. Piani da 20 USD al mese.",
+      "Modelli abliterati propri nei formati OpenAI e Anthropic, una regione UE e uno strato di policy per le tue regole. Piani da 20 USD al mese.",
     mancer:
-      "Fine-tune per il roleplay come MythoMax e Magnum con un piano gratuito MythoLite. Nessun modello abliterated, e i termini vietano il materiale osceno o lascivo.",
+      "Fine-tune per il roleplay come MythoMax e Magnum con un piano gratuito MythoLite. Nessun modello abliterato, e i termini vietano il materiale osceno o lascivo.",
   },
   articles: {
     "uncensored-ai-alternatives": {
@@ -277,7 +277,7 @@ export const translations: typeof enTranslations = {
     "openrouter-alternatives": {
       question: "Quale alternativa a OpenRouter è adatta alla produzione?",
       answer:
-        "Per il traffico senza censura: OpenUncensored, Refuseless o NEAR AI Cloud per pesi abliterated a prezzo del provider, {{appName}} se ti servono anche modelli mainstream, media e una chat con la stessa chiave. Per instradare i tuoi account provider: LiteLLM o Bifrost in self-hosting, Vercel in hosting senza ricarico sui token. Controlla fallback, conservazione dei dati e commissioni prima di spostare il traffico.",
+        "Per il traffico senza censura: OpenUncensored, Refuseless o NEAR AI Cloud per pesi abliterati a prezzo del provider, {{appName}} se ti servono anche modelli mainstream, media e una chat con la stessa chiave. Per instradare i tuoi account provider: LiteLLM o Bifrost in self-hosting, Vercel in hosting senza ricarico sui token. Controlla fallback, conservazione dei dati e commissioni prima di spostare il traffico.",
     },
     "venice-ai-alternatives": {
       question:

@@ -41,11 +41,51 @@ export const QUERY_TIMEOUT_MARGIN_MS = 5_000;
 /** Small on purpose: long jobs must never starve the request pool. */
 export const LONG_RUNNING_POOL_MAX = 3;
 
+/** Env var selecting the process-level Postgres application_name (e.g. vibe-app, vibe-tasks). */
+export const PG_APP_NAME_ENV = "VIBE_PG_APP_NAME";
+
+/** PostgreSQL NAMEDATALEN - 1 byte limit for application_name. */
+const PG_APPLICATION_NAME_MAX_LENGTH = 63;
+
+/**
+ * Sanitize and cap a PostgreSQL `application_name` to printable ASCII within
+ * the server's 63-byte identifier limit.
+ */
+export function sanitizePgApplicationName(name: string): string {
+  const cleaned = name
+    .replaceAll(/[^\x20-\x7e]/g, "_")
+    .trim()
+    .slice(0, PG_APPLICATION_NAME_MAX_LENGTH);
+  return cleaned.length > 0 ? cleaned : "vibe-app";
+}
+
+/**
+ * Resolve the PostgreSQL `application_name` for a pool.
+ * Precedence: explicit option -> VIBE_PG_APP_NAME / PGAPPNAME (with optional
+ * pool suffix) -> defaultName.
+ */
+export function resolvePgApplicationName(
+  defaultName: string,
+  explicit?: string,
+  suffix?: string,
+): string {
+  if (explicit && explicit.trim().length > 0) {
+    return sanitizePgApplicationName(explicit);
+  }
+  const envName =
+    process.env[PG_APP_NAME_ENV]?.trim() || process.env["PGAPPNAME"]?.trim();
+  const base = envName || defaultName;
+  const combined = suffix && !base.endsWith(suffix) ? `${base}${suffix}` : base;
+  return sanitizePgApplicationName(combined);
+}
+
 export interface StandardPoolOptions {
   connectionString: string;
   max: number;
   /** Server statement_timeout in ms, 0 = off. */
   statementTimeoutMs: number;
+  /** PostgreSQL application_name for server log and pg_stat_activity attribution. */
+  applicationName?: string;
   /** Client read timeout in ms, 0 = off. Defaults to DATABASE_QUERY_TIMEOUT_MS. */
   queryTimeoutMs?: number;
   connectionTimeoutMs?: number;
@@ -330,6 +370,10 @@ export function buildStandardPoolConfig(opts: StandardPoolOptions): PoolConfig {
     databaseEnv.DATABASE_IDLE_IN_TRANSACTION_TIMEOUT_MS;
   return {
     connectionString: opts.connectionString,
+    application_name: resolvePgApplicationName(
+      "vibe-app",
+      opts.applicationName,
+    ),
     // `timestamp` columns hold UTC wall-clock (Drizzle writes Dates as UTC), so
     // `DEFAULT now()` must run in UTC too — a host-local server zone skews
     // default-stamped rows (user messages) by the zone offset.

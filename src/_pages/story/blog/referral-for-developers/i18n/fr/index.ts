@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Vous avez construit avec l'IA ? Gagnez en le partageant",
     description:
-      "Développeurs : vos READMEs, articles et tutoriels ont déjà un potentiel de parrainage. Le calcul, bonus compétence de 5 % compris quand d'autres la partagent.",
+      "Développeurs : vos READMEs, articles et tutos peuvent déjà rapporter. Le calcul complet, bonus skill de 5 % inclus quand d'autres le partagent.",
     category: "Programme d'affiliation",
     imageAlt:
       "Le terminal d'un développeur avec des statistiques de gains à côté du code",

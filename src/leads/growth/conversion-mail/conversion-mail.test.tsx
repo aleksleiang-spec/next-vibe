@@ -67,6 +67,7 @@ const empty: ConversionMailProps = {
   purchases: "",
   revenue: "",
   balance: "",
+  firstModel: "",
   topModel: "",
   abuse: "",
   adminUserUrl: "",

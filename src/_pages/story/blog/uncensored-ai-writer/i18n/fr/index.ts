@@ -122,7 +122,7 @@ export const translations: typeof enTranslations = {
     incognito:
       "Les chats incognito sont stockés dans votre navigateur, pas sur nos serveurs. Le fournisseur qui fait tourner le modèle voit quand même chaque prompt pour y répondre.",
     kindsLink:
-      "Abliterated, affiné ou vision du monde propre : ce qui distingue les modèles",
+      "Ablitéré, affiné ou vision du monde propre : ce qui distingue les modèles",
   },
   pairs: {
     title: "Comparez les modèles de fiction côte à côte",
@@ -153,8 +153,8 @@ export const translations: typeof enTranslations = {
       a: "Sur {{appName}}, à vous. Nos conditions précisent que vous gardez tous les droits sur vos conversations et que nous ne revendiquons aucune propriété sur votre contenu. Vérifiez les règles de droit d'auteur sur les œuvres assistées par IA là où vous publiez.",
     },
     kinds: {
-      q: "Modèle abliterated ou UncensoredLM pour la fiction ?",
-      a: "Les modèles abliterated sont des modèles grand public dont on a retiré les refus : même talent, même vision du monde, ils écrivent la scène, c'est tout. {{ownModel}} est entraîné sur des livres et des documents bannis de l'internet grand public. Résultat : un modèle aux opinions politiques à contre-courant. Sa mémoire est plus petite : environ {{ownPages}} pages.",
+      q: "Modèle ablitéré ou UncensoredLM pour la fiction ?",
+      a: "Les modèles ablitérés sont des modèles grand public dont on a retiré les refus : même talent, même vision du monde, ils écrivent la scène, c'est tout. {{ownModel}} est entraîné sur des livres et des documents bannis de l'internet grand public. Résultat : un modèle aux opinions politiques à contre-courant. Sa mémoire est plus petite : environ {{ownPages}} pages.",
     },
     bestLink: "Le meilleur LLM non censuré, choisi par tâche",
     jailbreakLink:

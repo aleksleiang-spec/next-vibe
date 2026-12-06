@@ -1,5 +1,6 @@
 "use client";
 
+import { Platform } from "next-vibe/platforms/platforms";
 import { AnalyticsSegmented } from "next-vibe/ui/components/analytics";
 import { DatePicker } from "next-vibe/ui/components/date-picker";
 import { Div } from "next-vibe/ui/components/div";
@@ -11,7 +12,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "next-vibe/ui/components/select";
-import { useWidgetLocale } from "next-vibe/unified-ui/_shared/use-widget-context";
+import { cn } from "next-vibe/unified-ui/_shared/cn";
+import { useWidgetLocale, useWidgetPlatform } from "next-vibe/unified-ui/_shared/use-widget-context";
 import {
   pickerDateFromUtcDay,
   utcDayFromPickerDate,
@@ -59,17 +61,38 @@ function PeriodButtons({
   onSelect: (value: ReportPeriodChoice) => void;
 }): JSX.Element {
   const { t } = scopedTranslation.scopedT(useWidgetLocale());
+  const platform = useWidgetPlatform();
+  const web = platform === Platform.NEXT_PAGE || platform === Platform.ELECTRON || platform === Platform.FRAME;
+  const id = useId();
+  const label = t("reports.widget.quickDates");
+  const options = choices.map((choice) => ({ value: choice, label: t(labels[choice]) }));
   return (
-    <Div className="max-w-full overflow-x-auto pb-0.5">
-      <AnalyticsSegmented
-        label={t("reports.widget.quickDates")}
-        value={value}
-        onSelect={onSelect}
-        options={choices.map((choice) => ({
-          value: choice,
-          label: t(labels[choice]),
-        }))}
-      />
+    <Div className="w-full min-w-0 @lg:w-auto">
+      {web && (
+        <Div className="flex min-w-0 flex-col gap-1.5 @lg:hidden">
+          <Label htmlFor={id}>{label}</Label>
+          <Select value={value} onValueChange={onSelect}>
+            <SelectTrigger id={id} className="min-h-11 w-full">
+              <SelectValue>{t(labels[value])}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {options.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Div>
+      )}
+      <Div className={cn("max-w-full overflow-x-auto pb-0.5", web && "hidden @lg:block")}>
+        <AnalyticsSegmented
+          label={label}
+          value={value}
+          onSelect={onSelect}
+          options={options}
+        />
+      </Div>
     </Div>
   );
 }

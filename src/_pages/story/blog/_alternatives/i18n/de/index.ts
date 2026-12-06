@@ -226,7 +226,7 @@ export const translations: typeof enTranslations = {
     talemate:
       "Rollenspiel-Engine mit mehreren Agenten: Erzähler, Regisseur und Verfolgung des Weltzustands. Ein Werkzeug zum Selbstinstallieren für Power-User.",
     featherless:
-      "Über 50.000 Hugging-Face-Modelle hinter einem Schlüssel, 1.398 als abliterated und 1.605 als uncensored getaggt. Der Tarif Chat für 25 USD bietet unbegrenzte Tokens, aber nur 32K Kontext, wenig parallele Anfragen und ausschließlich private Nutzung.",
+      "Über 50.000 Hugging-Face-Modelle hinter einem Schlüssel, 1.398 als „abliterated“ und 1.605 als „uncensored“ getaggt. Der Tarif Chat für 25 USD bietet unbegrenzte Tokens, aber nur 32K Kontext, wenig parallele Anfragen und ausschließlich private Nutzung.",
     arliAi:
       "Unbegrenzte Tokens in Flatrate-Tarifen ab 15 USD: rund 121 Textmodelle, viele davon derestricted oder unzensierte Feintunes, dazu Bildgenerierung. Core und Plus bearbeiten nur eine Anfrage gleichzeitig.",
     infermatic:

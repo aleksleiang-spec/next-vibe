@@ -12,7 +12,7 @@ export const translations: typeof enTranslations = {
     container: {
       title: "Pripomienka registrácie",
       description:
-        "Nepotvrdené registrácie, pri ktorých posledný e-mail odišiel pred 2 až 24 hodinami",
+        "Nepotvrdené registrácie, pri ktorých posledný e-mail odišiel pred 40 minútami až 24 hodinami",
     },
     fields: {
       batchSize: {
@@ -60,6 +60,6 @@ export const translations: typeof enTranslations = {
   task: {
     name: "Pripomienka registrácie",
     description:
-      "Každých 30 minút skontroluje nepotvrdené registrácie. Jednu pripomienku odošle, ak od posledného e-mailu uplynuli aspoň 2 hodiny.",
+      "Každých 30 minút skontroluje nepotvrdené registrácie. Jednu pripomienku odošle, ak od posledného e-mailu uplynulo aspoň 40 minút.",
   },
 };

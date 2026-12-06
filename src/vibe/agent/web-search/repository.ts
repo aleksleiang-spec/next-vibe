@@ -35,6 +35,7 @@ import {
   resolveSearchProviderChain,
   SEARCH_PROVIDER_REGISTRY,
   type SearchProviderConfig,
+  type SearchSupplierEvidence,
   type WebSearchResponse,
 } from "./provider";
 
@@ -166,6 +167,7 @@ export class WebSearchRepository {
       provider: SearchProviderValue;
       outcome: "empty" | "failed";
       errorKey?: string;
+      supplier?: SearchSupplierEvidence;
     }> = [];
     let lastResult: ResponseType<WebSearchResponse> | null = null;
     let lastProvider: SearchProviderValue | null = null;
@@ -176,9 +178,13 @@ export class WebSearchRepository {
       });
 
       lastProvider = providerConfig.id;
+      let supplier: SearchSupplierEvidence | undefined;
       const result = await providerConfig.search(
         data.query,
-        options,
+        {
+          ...options,
+          observeSupplier: (evidence) => { supplier = evidence; },
+        },
         logger,
         locale,
         user,
@@ -202,7 +208,11 @@ export class WebSearchRepository {
       }
       unsuccessfulAttempts.push(
         result.success
-          ? { provider: providerConfig.id, outcome: "empty" }
+          ? {
+              provider: providerConfig.id,
+              outcome: "empty",
+              ...(supplier && { supplier }),
+            }
           : {
               provider: providerConfig.id,
               outcome: "failed",

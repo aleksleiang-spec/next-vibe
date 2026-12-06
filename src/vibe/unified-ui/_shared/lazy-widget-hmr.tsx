@@ -11,10 +11,11 @@
  * both sides render the same output and hydration succeeds.
  */
 
-import React, { use, useEffect, useRef, useState } from "react";
+import React, { use, useContext, useEffect, useRef, useState } from "react";
 
 import type { UpdateCallback } from "./lazy-widget";
 import { ensureGlobals } from "./lazy-widget";
+import { RootWidgetSuspenseContext } from "./widget-suspense";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- dispatch-boundary
 type AnyComponent = React.ComponentType<any>;
@@ -55,6 +56,8 @@ export function HmrWrapper({
   factory,
   getModulePromise,
 }: HmrWrapperProps): React.ReactElement {
+  const hasTemplateBoundary =
+    useContext(RootWidgetSuspenseContext) && widgetProps.fieldName === "";
   // On first render, getModulePromise() creates and caches the promise on state.
   // Subsequent renders (and client hydration) get the same cached instance.
   // A prewarmed widget starts on the direct path. HMR intentionally replaces
@@ -118,5 +121,7 @@ export function HmrWrapper({
         widgetProps,
       })
     : React.createElement(current.component, widgetProps);
-  return React.createElement(React.Suspense, { fallback: null }, child);
+  return hasTemplateBoundary
+    ? child
+    : React.createElement(React.Suspense, { fallback: null }, child);
 }

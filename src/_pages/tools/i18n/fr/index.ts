@@ -24,6 +24,12 @@ export const translations: typeof enTranslations = {
     requiresConfirmation: "confirmation requise",
     loadingTools: "Chargement des outils...",
   },
+  guest: {
+    description:
+      "Gérez votre compte, consultez vos crédits et créez avec l’IA.",
+    signIn: "Connectez-vous pour accéder à vos outils",
+    publicTools: "En accès libre",
+  },
   loadError: {
     title: "L’administration n’a pas pu se charger",
     message:

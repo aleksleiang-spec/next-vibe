@@ -38,7 +38,8 @@ export function CortexReadWidget({ field }: CliWidgetProps): JSX.Element {
       ]
         .filter(Boolean)
         .join(" | ");
-      return `${meta}\n\n${v.content}`;
+      const link = v.downloadUrl ? `\ndownload: ${v.downloadUrl}` : "";
+      return `${meta}${link}\n\n${v.content}`;
     }
 
     // CLI
@@ -52,7 +53,8 @@ export function CortexReadWidget({ field }: CliWidgetProps): JSX.Element {
     const flagStr = flags.length > 0 ? ` ${flags.join(" ")}` : "";
 
     const header = `${chalk.bold(v.responsePath)} ${chalk.dim(`${v.size}B`)}${flagStr}`;
-    return `${header}\n${"─".repeat(40)}\n${v.content}`;
+    const link = v.downloadUrl ? `\n${chalk.dim(v.downloadUrl)}` : "";
+    return `${header}${link}\n${"─".repeat(40)}\n${v.content}`;
   }, [field.value, isMcp]);
 
   if (!output) {

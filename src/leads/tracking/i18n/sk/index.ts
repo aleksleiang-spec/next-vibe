@@ -279,6 +279,9 @@ export const translations: typeof enTranslations = {
       consentDeclined: "Vek 18+ nepotvrdený",
       checkoutOpened: "Checkout otvorený",
       formBlocked: "Odoslanie formulára zablokované",
+      consentShown: "Zobrazená výzva na vek 18+",
+      consentAccepted: "Vek 18+ potvrdený",
+      consentSendBlocked: "Odoslanie zablokované: chýba potvrdenie veku 18+",
     },
     emailCampaignStage: {
       notStarted: "Nespustené",

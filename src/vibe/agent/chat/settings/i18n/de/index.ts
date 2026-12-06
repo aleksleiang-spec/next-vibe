@@ -18,6 +18,13 @@ export const translations: typeof enTranslations = {
       flat: "Flach",
       debug: "Debug",
     },
+    detailsDisplay: {
+      auto: "Automatisch (offen, solange die KI arbeitet)",
+      compact: "Kompakt (Beta)",
+      expanded: "Immer aufgeklappt",
+      collapsed: "Immer zugeklappt",
+      hidden: "Ausgeblendet (nur Fragen und Antworten)",
+    },
     provider: {
       AUTO: "Automatisch",
       BRAVE: "Brave",
@@ -128,11 +135,25 @@ export const translations: typeof enTranslations = {
       tools: "Tools",
       toolsInherited: "geerbt",
     },
+    detailsDisplay: {
+      label: "Denkprozess und Werkzeugaufrufe",
+      description:
+        "So erscheinen Denkschritte und Werkzeugaufrufe im Chat. „Kompakt“ bündelt alle Schritte in einer Zeile über der Antwort.",
+      compactName: "Kompakt",
+      beta: "Beta",
+    },
     turnStepLimit: {
       save: "Speichern",
       label: "Schritte pro Antwort",
       description:
         "So viele Runden mit Werkzeugaufrufen darf die KI ausführen, bevor sie pausiert. Wähle 5 bis 500.",
+    },
+    turnCreditLimit: {
+      label: "Credits pro Antwort",
+      description:
+        "So viele Credits darf eine Antwort samt Werkzeugaufrufen verbrauchen, bevor die KI pausiert. 0 heißt: kein Limit.",
+      save: "Speichern",
+      noLimit: "Kein Limit",
     },
     searchProvider: {
       label: "Suchanbieter",

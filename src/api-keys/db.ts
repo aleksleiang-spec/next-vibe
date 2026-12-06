@@ -42,6 +42,13 @@ export const userApiKeys = pgTable(
     spendInPeriod: doublePrecision("spend_in_period").notNull().default(0),
     /** Credits billed through this key since it was created. */
     spentTotal: doublePrecision("spent_total").notNull().default(0),
+    /**
+     * UTC day ("YYYY-MM-DD") that spendInDay counts. "" = never billed. The
+     * daily /v1 cap of a not-yet-unlocked account sums this over its keys.
+     */
+    spendDay: text("spend_day").notNull().default(""),
+    /** Credits billed through this key during spendDay. */
+    spendInDay: doublePrecision("spend_in_day").notNull().default(0),
   },
   (table) => [index("user_api_keys_user_id_idx").on(table.userId)],
 );

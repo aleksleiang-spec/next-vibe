@@ -23,12 +23,19 @@ import type {
 } from "./definition";
 import type { IpMatchLinkingT } from "./i18n";
 
+function yieldEventLoopTurn(): Promise<void> {
+  return new Promise<void>((resolve) => {
+    setTimeout(resolve, 0);
+  });
+}
+
 export class IpMatchLinkingRepository {
   static async run(
     data: IpMatchLinkingPostRequestOutput,
     logger: EndpointLogger,
     t: IpMatchLinkingT,
     locale: CountryLanguage,
+    abortSignal?: AbortSignal,
   ): Promise<ResponseType<IpMatchLinkingPostResponseOutput>> {
     const { t: leadsT } = leadsScopedTranslation.scopedT(locale);
     try {
@@ -47,7 +54,13 @@ export class IpMatchLinkingRepository {
       }
 
       let pairsLinked = 0;
-      for (const pair of pairs) {
+      for (const [index, pair] of pairs.entries()) {
+        if (abortSignal?.aborted) {
+          break;
+        }
+        if (index > 0) {
+          await yieldEventLoopTurn();
+        }
         const linkResult = await LeadsRepository.linkLeadToLead(
           pair.leadId1,
           pair.leadId2,

@@ -445,11 +445,11 @@ export const translations = {
         destinationLabel: "Destination",
         actionSaved: "Payout action saved.",
         approveDetail:
-          "Approval keeps the earned credits reserved for this payout.",
+          "Approval deducts the earned credits for this payout. Approve first, then send the transfer.",
         rejectDetail:
           "Rejection releases the earned credits reserved for this payout.",
         completeDetail:
-          "Mark the payout complete after sending the transfer. This deducts the corresponding earned credits.",
+          "Mark the payout complete once the transfer has gone out.",
         approve: "Approve",
         reject: "Reject",
         complete: "Complete",

@@ -194,6 +194,22 @@ export class StaleRunReaperRepository {
           remoteCandidates: candidates.filter((c) => c.loopInstanceId !== null)
             .length,
           threadIds: candidates.map((c) => c.id).join(","),
+          refusalDetail: {
+            batchLimitReached: candidates.length === data.batchSize,
+            candidates: candidates.slice(0, 8).map((candidate) => ({
+              threadId: candidate.id,
+              rootFolderId: candidate.rootFolderId,
+              streamingState: candidate.streamingState,
+              hasRunId: candidate.streamingRunId !== null,
+              isRemote: candidate.loopInstanceId !== null,
+              heartbeatAgeMs: candidate.streamingHeartbeatAt
+                ? startTime - candidate.streamingHeartbeatAt.getTime()
+                : null,
+              lastUpdatedAgeMs: candidate.updatedAt
+                ? startTime - candidate.updatedAt.getTime()
+                : null,
+            })),
+          },
         });
       }
 
@@ -437,6 +453,7 @@ export class StaleRunReaperRepository {
           id: chatMessages.id,
           role: chatMessages.role,
           sequenceId: chatMessages.sequenceId,
+          updatedAt: chatMessages.updatedAt,
         })
         .from(chatMessages)
         .where(
@@ -518,6 +535,9 @@ export class StaleRunReaperRepository {
           lastThreadUpdateAt: candidate.updatedAt?.toISOString() ?? null,
           lastHeartbeatAt:
             candidate.streamingHeartbeatAt?.toISOString() ?? null,
+          latestTurnMessageRole: leaf?.role ?? null,
+          latestTurnMessageUpdatedAt: leaf?.updatedAt.toISOString() ?? null,
+          previousClaimPresent: candidate.streamingRunId !== null,
           localCutoff: cutoffs.local.toISOString(),
           remoteCutoff: cutoffs.remote.toISOString(),
           cutoffScope: candidate.loopInstanceId === null ? "local" : "remote",

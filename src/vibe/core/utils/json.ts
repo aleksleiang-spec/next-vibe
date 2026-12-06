@@ -36,3 +36,45 @@ export const WidgetDataSchema: z.ZodType<WidgetData, WidgetData> = z.lazy(() =>
     z.record(z.string(), WidgetDataSchema),
   ]),
 );
+
+/**
+ * Repair lone UTF-16 surrogates (e.g. from a mid-emoji UTF-16 slice or external
+ * page text) with U+FFFD so PostgreSQL JSONB never rejects the serialized value
+ * with "Unicode low surrogate must follow a high surrogate".
+ * Returns the original reference untouched when already well-formed.
+ */
+export function sanitizeWidgetDataForJsonb(value: WidgetData): WidgetData {
+  if (typeof value === "string") {
+    return value.isWellFormed() ? value : value.toWellFormed();
+  }
+  if (
+    value === null ||
+    value === undefined ||
+    typeof value !== "object" ||
+    value instanceof Date
+  ) {
+    return value;
+  }
+  if (Array.isArray(value)) {
+    let changed = false;
+    const next: WidgetData[] = value.map((item) => {
+      const sanitized = sanitizeWidgetDataForJsonb(item);
+      if (sanitized !== item) {
+        changed = true;
+      }
+      return sanitized;
+    });
+    return changed ? next : value;
+  }
+  let changed = false;
+  const next: { [key: string]: WidgetData } = {};
+  for (const [k, v] of Object.entries(value)) {
+    const cleanKey = k.isWellFormed() ? k : k.toWellFormed();
+    const cleanVal = sanitizeWidgetDataForJsonb(v);
+    if (cleanKey !== k || cleanVal !== v) {
+      changed = true;
+    }
+    next[cleanKey] = cleanVal;
+  }
+  return changed ? next : value;
+}

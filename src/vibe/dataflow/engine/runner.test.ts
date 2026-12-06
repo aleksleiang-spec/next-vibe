@@ -4,6 +4,7 @@ import { EVALUATOR_DROP_ALIAS } from "@/analytics/evaluators/drop/constants";
 import { DropEvaluatorRepository } from "@/analytics/evaluators/drop/repository";
 import { EMA_ALIAS } from "@/analytics/indicators/ema/constants";
 import { EmaIndicatorRepository } from "@/analytics/indicators/ema/repository";
+import { NEWSLETTER_UNSUBSCRIBES_ALIAS } from "@/newsletter/data-sources/newsletter-unsubscribes/constants";
 
 import { defaultLocale } from "../../core/i18n/core/config";
 import { scopedTranslation } from "../../core/i18n/shared";
@@ -13,10 +14,46 @@ import {
   success,
 } from "../../core/route/response.schema";
 import { RouteExecutionExecutor } from "../../execute-tool/repository/core";
+import { RunningTaskRegistry } from "../../tasks/watchdog/registry";
 import { GraphResolution } from "../enum";
 import { DataPointSchema } from "../shared/fields";
 import { scaleUpSeries } from "../shared/range";
 import { runGraph } from "./runner";
+
+it("closes the registered endpoint phase after dispatch", async () => {
+  const before = Date.now();
+  const label = `dataflow-dispatch:${NEWSLETTER_UNSUBSCRIBES_ALIAS}`;
+  const dispatch = spyOn(
+    RouteExecutionExecutor,
+    "executeGenericHandler",
+  ).mockResolvedValueOnce(success({ result: [] }));
+  const range = {
+    from: new Date("2026-11-01T00:00:00Z"),
+    to: new Date("2026-11-02T00:00:00Z"),
+  };
+  try {
+    const running = runGraph(
+      "dispatch-phase-fixture",
+      {
+        trigger: { type: "manual" },
+        nodes: { source: { endpointPath: NEWSLETTER_UNSUBSCRIBES_ALIAS } },
+        edges: [],
+      },
+      range,
+      undefined,
+      { readOnly: true },
+    );
+    expect(RunningTaskRegistry.activeSince(before)).toContainEqual(
+      expect.objectContaining({ label, endedAt: null }),
+    );
+    await running;
+    expect(RunningTaskRegistry.activeSince(before)).toContainEqual(
+      expect.objectContaining({ label, endedAt: expect.any(Number) }),
+    );
+  } finally {
+    dispatch.mockRestore();
+  }
+});
 
 it("records a failed source and keeps dispatching unrelated nodes", async () => {
   const range = {

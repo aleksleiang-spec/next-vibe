@@ -8,15 +8,60 @@ import {
   success,
 } from "next-vibe/core/route/response.schema";
 import { db } from "next-vibe/database";
-import type { EndpointLogger } from "next-vibe/logger/types";
+import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
+import type { EndpointLogger, LoggerMetadata } from "next-vibe/logger/types";
 
 import { chatMessages, chatThreads } from "../../chat/db";
 import { ChatMessageRole } from "../../chat/enum";
 import { stripThinkTags } from "../../text-to-speech/content-processing";
 import type { AiStreamRunPostResponseOutput } from "../run/definition";
 import type { AiStreamT } from "../stream/i18n";
+import { AbortReason } from "./core/constants";
 import { providerErrorTranslationKey } from "./errors/provider-error-key";
 import type { HeadlessAiStreamResult } from "./setup/setup";
+
+/** Return true when the parent explicitly stopped a child before it produced output. */
+export function logHeadlessMissingAssistant(
+  logger: EndpointLogger,
+  evidence: Record<string, LoggerMetadata> & {
+    missingAssistantCause: string;
+    streamFailureEvidence: Record<string, LoggerMetadata> & {
+      aborted: boolean;
+      creditsDeducted: number;
+    };
+  },
+): boolean {
+  const failure = evidence.streamFailureEvidence;
+  if (
+    evidence.missingAssistantCause === AbortReason.USER_CANCELLED &&
+    evidence.isIncognito === true &&
+    typeof evidence.parentThreadId === "string" &&
+    !evidence.providerError &&
+    failure.aborted &&
+    failure.abortHandled === true &&
+    failure.cancelSource === "cancel-request" &&
+    failure.completedSteps === 0 &&
+    failure.answerTextStreamed === false &&
+    failure.pendingToolCount === 0 &&
+    failure.creditsDeducted === 0
+  ) {
+    logger.info(OperationalOutcome.HEADLESS_USER_CANCELLED, evidence);
+    return true;
+  }
+  if (
+    evidence.missingAssistantCause === "provider-content-filter" &&
+    !evidence.streamFailureEvidence.aborted &&
+    evidence.streamFailureEvidence.creditsDeducted === 0
+  ) {
+    logger.info(OperationalOutcome.HEADLESS_CONTENT_FILTER, evidence);
+  } else {
+    logger.warn(
+      "[AI Stream] Headless stream completed with no assistant message written",
+      evidence,
+    );
+  }
+  return false;
+}
 
 /**
  * Shape the headless turn result into the ai-run response: read the last
@@ -51,14 +96,20 @@ export async function shapeRunResult(params: {
   let promptTokens: number | null = null;
   let completionTokens: number | null = null;
   const creditCost = headlessResult.totalCreditsDeducted ?? null;
-  const providerError = headlessResult.providerErrorText;
+  const providerError = headlessResult.providerErrorText ?? null;
+  const providerFailure = headlessResult.providerFailureFinishReason;
+  const contentFiltered = providerFailure === "content-filter";
+  const providerFailed = Boolean(providerFailure || providerError);
   // With no assistant write, lastAiMessageId may be a committed user,
   // error or previous-turn message for callers that need a continuation ID.
   // Only this run's own visible text can turn a provider failure into a partial answer.
-  if (providerError && !stripThinkTags(rawText ?? "")) {
+  if (providerFailed && !stripThinkTags(rawText ?? "")) {
     return fail({
       message: t(
-        providerErrorTranslationKey(providerError) ?? "errors.streamError",
+        contentFiltered
+          ? "errors.contentFiltered"
+          : (providerErrorTranslationKey(providerError) ??
+              "errors.streamError"),
       ),
       errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
     });
@@ -79,7 +130,7 @@ export async function shapeRunResult(params: {
       )
       .limit(1);
 
-    rawText = providerError ? rawText : (aiMessage?.content ?? rawText);
+    rawText = providerFailed ? rawText : (aiMessage?.content ?? rawText);
     promptTokens = aiMessage?.metadata?.promptTokens ?? null;
     completionTokens = aiMessage?.metadata?.completionTokens ?? null;
   }

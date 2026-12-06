@@ -235,7 +235,7 @@ export const translations: typeof enTranslations = {
     ourDream:
       "चैट, इमेज और वीडियो वाला एडल्ट कंपैनियन बिल्डर। मीडिया coins से चलता है, जो सिर्फ़ एक्टिव प्लान के साथ खरीदे जा सकते हैं।",
     refuseless:
-      "abliterated GLM 5.3, DeepSeek V4.1 Flash और Kimi K3.1 Pro के लिए सिर्फ़ API वाला होस्ट, 1M context के साथ, OpenAI, Responses और Anthropic Messages फ़ॉर्मैट पर। वेरिफ़ाइड ईमेल चाहिए, कोई चैट ऐप नहीं।",
+      "Abliterated GLM 5.3, DeepSeek V4.1 Flash और Kimi K3.1 Pro के लिए सिर्फ़ API वाला होस्ट, 1M context के साथ, OpenAI, Responses और Anthropic Messages फ़ॉर्मैट पर। वेरिफ़ाइड ईमेल चाहिए, कोई चैट ऐप नहीं।",
     nearAi:
       "दो abliterated मॉडल और hardware attestation वाला confidential-compute API। न आवेदन, न पहचान की जाँच, प्रति टोकन पेमेंट।",
     uncensoredLlmAi:

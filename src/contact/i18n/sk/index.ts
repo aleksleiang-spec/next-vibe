@@ -63,6 +63,24 @@ export const translations: typeof enTranslations = {
           "Interné ID na sledovanie kontaktu (vyplní sa automaticky)",
         placeholder: "lead_123",
       },
+      threadId: {
+        label: "Konverzácia",
+        description:
+          "Konverzácia z chatu priložená k tejto požiadavke (nepovinné)",
+      },
+      threadRootFolderId: {
+        label: "Priečinok konverzácie",
+        description: "Hlavný priečinok priloženej konverzácie",
+      },
+      threadExport: {
+        label: "Export konverzácie",
+        description:
+          "Export inkognito konverzácie, nahraný z prehliadača, v ktorom je uložená",
+      },
+      shareThread: {
+        label: "Zdieľať túto konverzáciu s podporou",
+        description: "Priložte celý chat, aby sme videli presne to, čo vy.",
+      },
     },
     submitButton: {
       label: "Odoslať správu",
@@ -276,6 +294,73 @@ export const translations: typeof enTranslations = {
     },
   },
 
+  threadAttachment: {
+    privacy:
+      "Zdieľanú konverzáciu číta iba Thea, naša asistentka podpory, a iba preto, aby našla chybu. Zmažeme ju po uzavretí vašej požiadavky, najneskôr po 30 dňoch.",
+    errors: {
+      invalidUpload: "Priloženú konverzáciu sa nepodarilo prečítať.",
+      tooLarge: "Konverzácia je na priloženie príliš veľká.",
+      saveFailed: "Konverzáciu sa nepodarilo priložiť.",
+      notFound:
+        "K tejto požiadavke nie je priložená žiadna konverzácia, alebo už bola zmazaná.",
+      corrupt: "Priložená konverzácia je poškodená a nedá sa otvoriť.",
+      readFailed: "Priloženú konverzáciu sa nepodarilo načítať.",
+      cleanupFailed: "Mazanie expirovaných konverzácií podpory zlyhalo.",
+    },
+    get: {
+      title: "Konverzácia pre podporu",
+      titleShort: "Konverzácia pre podporu",
+      description:
+        "Otvorí konverzáciu, ktorú používateľ priložil ku kontaktnej požiadavke: prehľad, export JSON a čitateľný prepis.",
+      contactId: {
+        label: "ID požiadavky",
+        description: "ID kontaktnej požiadavky (uvedené v e-maile pre podporu)",
+      },
+      response: {
+        attachmentId: "ID prílohy",
+        threadId: "ID konverzácie",
+        rootFolderId: "Priečinok",
+        title: "Názov",
+        messageCount: "Správy",
+        createdAt: "Priložené",
+        expiresAt: "Zmaže sa",
+        json: "Export JSON",
+        jsonFilename: "Názov súboru JSON",
+        markdown: "Prepis",
+        markdownFilename: "Názov súboru Markdown",
+      },
+      success: {
+        title: "Konverzácia načítaná",
+        description: "Priložená konverzácia je pripravená na čítanie",
+      },
+    },
+    cleanup: {
+      title: "Zmazať expirované konverzácie podpory",
+      titleShort: "Upratanie konverzácií podpory",
+      description:
+        "Zmaže konverzácie priložené ku kontaktným požiadavkám po 30 dňoch alebo hneď, ako je požiadavka vyriešená či uzavretá.",
+      dryRun: {
+        label: "Skúšobný beh",
+        description: "Iba spočítať, čo by sa zmazalo",
+      },
+      deleted: "Zmazané",
+      due: "Na zmazanie",
+      success: {
+        title: "Upratané",
+        description: "Expirované konverzácie podpory sú zmazané",
+      },
+      taskName: "Upratanie konverzácií podpory",
+      taskDescription:
+        "Zmaže konverzácie priložené k požiadavkám na podporu po uzavretí prípadu alebo po 30 dňoch",
+    },
+    widget: {
+      summary: "Správy: {{count}} · zmaže sa {{expires}}",
+      downloadJson: "Stiahnuť JSON",
+      downloadMarkdown: "Stiahnuť Markdown",
+      open: "Otvoriť konverzáciu",
+    },
+  },
+
   noEmail: {
     warning: {
       title: "Chýba adresa na odpoveď",
@@ -370,6 +455,17 @@ export const translations: typeof enTranslations = {
       viewInAdmin: "Zobraziť v správcovskom rozhraní",
       replyToContact: "Odpovedať kontaktu",
       footer: "Automatické oznámenie od {{appName}}",
+      thread: {
+        title: "Priložená konverzácia",
+        summary: "„{{title}}“, správy: {{count}}",
+        threadId: "ID konverzácie",
+        attachmentId: "ID prílohy",
+        open: "Otvoríte ju takto:",
+        retention:
+          "Automaticky sa zmaže {{date}} alebo po uzavretí tohto prípadu.",
+        failed:
+          "Používateľ zdieľal konverzáciu, ale nepodarilo sa ju priložiť: {{error}}",
+      },
     },
   },
 

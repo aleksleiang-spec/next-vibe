@@ -1,6 +1,8 @@
 import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
+  reverseChargeServices:
+    "Hitung sendiri PPN Jerman tarif standar atas jasa pemasok ini",
   category: "Pembelian",
   orderAction: {
     backToOrder: "Kembali ke pesanan",

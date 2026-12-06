@@ -9,7 +9,10 @@
 
 import "server-only";
 
-import { CRON_SCHEDULES, TASK_TIMEOUTS } from "next-vibe/tasks/constants";
+import {
+  CRON_SCHEDULE_HELPERS,
+  TASK_TIMEOUTS,
+} from "next-vibe/tasks/constants";
 import { CronTaskPriority, TaskCategory } from "next-vibe/tasks/enum";
 import {
   createCronTask,
@@ -28,7 +31,7 @@ const staleRunReaperTask = createCronTask(definitions.POST, tools.POST, {
   id: "stale-run-reaper",
   name: "task.name",
   description: "task.description",
-  schedule: CRON_SCHEDULES.EVERY_5_MINUTES,
+  schedule: CRON_SCHEDULE_HELPERS.everyMinutesFrom(5, 2),
   category: TaskCategory.MAINTENANCE,
   enabled: true,
   hidden: true,

@@ -1,5 +1,7 @@
 # The remote edge accepts one hop and runs its own local admission check.
 bind 127.0.0.1
+@ws_close_trace path /ws
+vars @ws_close_trace ws_close_hop peer-relay
 reverse_proxy https://{args[0]} {
 	header_up Host unbottled.ai
 	header_up X-HA-Relay 1

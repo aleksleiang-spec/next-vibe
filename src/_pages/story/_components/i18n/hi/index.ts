@@ -125,7 +125,7 @@ export const translations: typeof enTranslations = {
       or: "या",
       clickToExplore: "क्लिक करके देखें",
       badge: "छोटी टीम · ओपन सोर्स · सबके सामने बना",
-      header: "AI जो आपको यह नहीं बताता कि क्या सोचना है।",
+      header: "अनसेंसर्ड AI चैट। मॉडल आप चुनें।",
       subheader: "कोई इनकार नहीं। आपकी चैट कोई नहीं पढ़ता। आपका AI, आपका कंट्रोल।",
       chipChat: "चैट",
       chipSelfHost: "सेल्फ़-होस्ट",

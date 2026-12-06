@@ -13,6 +13,12 @@ export const translations: typeof enTranslations = {
       "Una bozza bancaria o un documento del fornitore ha dati simili. Collega il documento o conferma che si tratta di una spesa distinta.",
   },
   reverseCharge: {
+    automatic:
+      "Per questo fornitore si applica il reverse charge tedesco al 19%. Verifica la data e, se necessario, l’imponibile in EUR.",
+    eurBase: "Base imponibile in EUR al cambio previsto dal § 16, comma 6 UStG",
+    taxDate: "Data IVA ai sensi del § 13b se diversa dalla data della fattura",
+    review:
+      "Verifica il paese del fornitore. Se la fattura riporta imposte, inserisci la base imponibile e l’aliquota verificate.",
     title: "Inversione contabile (facoltativa)",
     base: "Imponibile nella valuta della fattura",
     rate: "Aliquota IVA (%)",

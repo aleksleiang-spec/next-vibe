@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 
 import { expect, it, mock, spyOn } from "bun:test";
+import { ErrorResponseTypes } from "next-vibe/core/route/response.schema";
 import { createEndpointLogger } from "next-vibe/logger/server";
 
 import { ProductIds } from "../../../products/repository-client";
@@ -272,5 +273,45 @@ it("maps a payment fetched from the API to the same event as the IPN", async () 
     expect((await provider.fetchPaymentEvent("99", "4242", logger, locale)).success).toBe(false);
   } finally {
     globalThis.fetch = realFetch;
+  }
+});
+
+it("keeps a missing payment at error level with payment and invoice context", async () => {
+  const { NOWPaymentsProvider } = await import("./repository");
+  const error = mock(logger.error).mockImplementation(() => undefined);
+  const body = JSON.stringify({
+    status: false,
+    statusCode: 404,
+    code: "NOT_FOUND",
+    message: "Payment not found",
+  });
+  const fetchMock = spyOn(globalThis, "fetch").mockResolvedValue(
+    new Response(body, { status: 404 }),
+  );
+  try {
+    const result = await new NOWPaymentsProvider().fetchPaymentEvent(
+      "99",
+      "4242",
+      { ...logger, error },
+      locale,
+    );
+    expect(result).toMatchObject({
+      success: false,
+      errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
+    });
+    expect(error.mock.calls).toEqual([
+      [
+        "NOWPayments payment status request failed",
+        {
+          paymentId: "99",
+          expectedInvoiceId: "4242",
+          apiUrl: "https://example.test",
+          status: 404,
+          error: body,
+        },
+      ],
+    ]);
+  } finally {
+    fetchMock.mockRestore();
   }
 });

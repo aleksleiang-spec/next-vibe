@@ -2,26 +2,43 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "DeepSeek senza censura: abliterated online | {{appName}}",
+    title: "DeepSeek V4 senza censura: build abliterate online, no GPU",
     description:
-      "Dove sta davvero la censura di DeepSeek, perché cambiare host risolve solo metà e quali build senza censura usare nel browser. Niente GPU, niente account.",
+      "DeepSeek V4.1 Flash senza censura online, senza GPU né account: quali build V4 tolgono i rifiuti, che ne è di V4 Pro e prezzi aggiornati. Provale gratis.",
     category: "Guida ai modelli",
     imageAlt:
-      "DeepSeek senza censura: il DeepSeek originale accanto alle build abliterated",
+      "DeepSeek senza censura: il DeepSeek originale accanto alle build abliterate",
     keywords:
-      "DeepSeek senza censura, DeepSeek uncensored, DeepSeek abliterated, DeepSeek senza filtri, DeepSeek V4.1 Flash Uncensored, censura DeepSeek, DeepSeek Tiananmen, DeepSeek senza censura online, alternativa al jailbreak di DeepSeek, {{appName}}",
+      "DeepSeek senza censura, DeepSeek uncensored, DeepSeek V4 senza censura, DeepSeek V4 Pro senza censura, DeepSeek V4.1 senza censura, DeepSeek Flash senza censura, DeepSeek abliterated, DeepSeek senza filtri, DeepSeek V4.1 Flash Uncensored, censura DeepSeek, DeepSeek Tiananmen, DeepSeek senza censura online, alternativa al jailbreak di DeepSeek, {{appName}}",
   },
   hero: {
     backToBlog: "Torna al blog",
     category: "Guida ai modelli",
     readTime: "7 min di lettura",
-    title: "DeepSeek senza censura. Cosa toglie davvero il filtro.",
+    title: "DeepSeek senza censura: quali build V4 tolgono il filtro",
     subtitle:
       "{{count}} build senza censura di DeepSeek accanto al DeepSeek originale. Da {{buildPrice}} a messaggio, nel browser.",
   },
   intro: {
-    lead: "DeepSeek è veloce, economico e forte sul codice. Fagli la domanda sbagliata e tace, cambia argomento o cancella la sua stessa risposta.",
+    lead: "Oggi DeepSeek senza censura vuol dire DeepSeek V4.1 Flash: {{count}} build senza rifiuti, a partire da {{buildName}} a {{buildPrice}} a messaggio, nel tuo browser. {{proName}} non ha ancora una build senza censura: gira in versione originale, con i rifiuti appresi in addestramento.",
+    leadNone:
+      "DeepSeek è veloce, economico e forte sul codice. Fagli la domanda sbagliata e tace, cambia argomento o cancella la sua stessa risposta.",
     p2: "Questo comportamento ha due origini, e quasi tutte le soluzioni ne toccano una sola. Qui sotto: dove sta la censura, i tre modi per aggirarla e le build senza censura di DeepSeek che girano adesso su {{appName}}, con prezzi in tempo reale.",
+  },
+  versions: {
+    title: "Quale versione di DeepSeek ha una build senza censura?",
+    intro: "In breve, modello per modello.",
+    flash:
+      "{{flashName}}: sì. {{count}} build senza censura, elencate qui sotto con prezzi in tempo reale. Stessa finestra di contesto dell'originale, rifiuti rimossi.",
+    pro: "{{proName}}: per ora nessuna build senza censura. Gira in versione originale nella nostra categoria {{proTier}}: non aggiungiamo filtri, ma i rifiuti appresi in addestramento restano.",
+    proUnlisted:
+      "{{proName}}: per ora nessuna build senza censura. Usa al suo posto una build senza censura di V4.1 Flash.",
+    r1: "DeepSeek R1: ormai un modello superato. I modelli DeepSeek più recenti hanno preso il suo posto nel ragionamento, e le build senza censura qui sopra si basano su di loro.",
+    api: "Via API: invia l'ID modello {{buildId}} a un endpoint compatibile con OpenAI. Le chiavi si attivano con qualsiasi acquisto.",
+    r1Link: "DeepSeek R1 nel 2026: vale ancora la pena?",
+    apiLink:
+      "API di DeepSeek senza censura: la prima richiesta in cinque minuti",
+    glmLink: "GLM 5.3 Flash vs DeepSeek V4.1 Flash senza censura",
   },
   where: {
     title: "Dove sta la censura di DeepSeek",
@@ -45,7 +62,7 @@ export const translations: typeof enTranslations = {
       "Niente più cancellazioni in diretta, le schivate apprese restano. Ottimo per codice e lavoro quotidiano. Non è la soluzione se il problema sono i rifiuti.",
     buildTitle: "3. Usare una build senza censura",
     build:
-      "Qualcuno ha preso i pesi di DeepSeek e ha rimosso il comportamento di rifiuto, di solito con l'abliteration. Stesso modello, stessa velocità, stessa finestra di contesto. Smette di schivare. Ospitato, quindi niente da installare.",
+      "Qualcuno ha preso i pesi di DeepSeek e ha rimosso il comportamento di rifiuto, di solito con l'abliterazione. Stesso modello, stessa velocità, stessa finestra di contesto. Smette di schivare. Ospitato, quindi niente da installare.",
     noGpuLink: "Un LLM senza censura online, senza GPU",
   },
   models: {
@@ -66,11 +83,11 @@ export const translations: typeof enTranslations = {
     intro: "Stessa famiglia, mani diverse.",
     venice:
       "Servita da Venice.ai, rifiuti rimossi, chiamate agli strumenti intatte. Punti forti: {{strengths}}. Un messaggio di riferimento costa {{price}}.",
-    csf: "Una build abliterated dello sviluppatore indipendente jcartu, con ragionamento e chiamate agli strumenti. Punti forti: {{strengths}}. Un messaggio di riferimento costa {{price}}.",
+    csf: "Una build abliterata dello sviluppatore indipendente jcartu, con ragionamento e chiamate agli strumenti. Punti forti: {{strengths}}. Un messaggio di riferimento costa {{price}}.",
     chatLink: "Chatta con {{model}}",
     abliteration:
-      "L'abliteration individua nelle attivazioni del modello la direzione che fa scattare un rifiuto e la rimuove dai pesi. Il resto di ciò che il modello ha imparato resta dov'era. Per questo un DeepSeek abliterated programma ancora come DeepSeek.",
-    explainerLink: "Modelli abliterated e senza censura, spiegati",
+      "L'abliterazione individua nelle attivazioni del modello la direzione che fa scattare un rifiuto e la rimuove dai pesi. Il resto di ciò che il modello ha imparato resta dov'era. Per questo un DeepSeek abliterato programma ancora come DeepSeek.",
+    explainerLink: "Modelli abliterati e senza censura, spiegati",
   },
   compare: {
     title: "Originale contro senza censura, fianco a fianco",
@@ -84,7 +101,7 @@ export const translations: typeof enTranslations = {
     knowledge:
       "Le conoscenze. Il modello sa ciò che c'era nei dati di addestramento. Togliere un rifiuto non aggiunge fatti che non ha mai visto.",
     slant:
-      "L'orientamento. L'abliteration toglie i rifiuti, non le inclinazioni dei dati di addestramento. Se vuoi un modello che contraddice il mainstream di proposito: {{ownModel}} è addestrato su libri e documenti banditi dall'internet mainstream, e per questo ha opinioni politiche controcorrente.",
+      "L'orientamento. L'abliterazione toglie i rifiuti, non le inclinazioni dei dati di addestramento. Se vuoi un modello che contraddice il mainstream di proposito: {{ownModel}} è addestrato su libri e documenti banditi dall'internet mainstream, e per questo ha opinioni politiche controcorrente.",
     mistakes:
       "Gli errori. Un modello senza censura sbaglia quanto l'originale. Controlla i fatti che contano.",
     callout:
@@ -106,7 +123,7 @@ export const translations: typeof enTranslations = {
     },
     china: {
       q: "DeepSeek senza censura risponde alle domande sulla Cina?",
-      a: "Le schivate apprese su questi temi sono proprio il tipo di rifiuto che l'abliteration rimuove. La qualità della risposta dipende comunque da ciò che il modello ha imparato. Fai la stessa domanda a {{stockName}} e a una build senza censura e confronta.",
+      a: "Le schivate apprese su questi temi sono proprio il tipo di rifiuto che l'abliterazione rimuove. La qualità della risposta dipende comunque da ciò che il modello ha imparato. Fai la stessa domanda a {{stockName}} e a una build senza censura e confronta.",
     },
     api: {
       q: "Posso usare DeepSeek senza censura via API?",
@@ -116,7 +133,7 @@ export const translations: typeof enTranslations = {
       q: "Posso provarlo gratis?",
       a: "Sì. {{guestCredits}} crediti gratuiti al mese senza account, {{freeCredits}} con un account gratuito, {{maxCredits}} con la newsletter. Bastano per molti messaggi con le build più economiche.",
     },
-    directoryLink: "Tutti i modelli abliterated, con contesto e prezzo",
+    directoryLink: "Tutti i modelli abliterati, con contesto e prezzo",
     bestLink: "Il miglior LLM senza censura, scelto per compito",
     refusalLink: "Refusal Index: chi risponde, chi rifiuta",
   },

@@ -9,11 +9,17 @@ import { Badge } from "next-vibe/ui/components/badge";
 import { Button } from "next-vibe/ui/components/button";
 import { Div } from "next-vibe/ui/components/div";
 import { Copy } from "next-vibe/ui/components/icons/Copy";
+import { Download } from "next-vibe/ui/components/icons/Download";
 import { FileText } from "next-vibe/ui/components/icons/FileText";
 import { Loader2 } from "next-vibe/ui/components/icons/Loader2";
 import { Markdown } from "next-vibe/ui/components/markdown";
 import { Span } from "next-vibe/ui/components/span";
 import { copyToClipboard } from "next-vibe/ui/lib/clipboard";
+import {
+  downloadFile,
+  downloadFromUrl,
+  supportsTextFileDownload,
+} from "next-vibe/ui/lib/download";
 import {
   useWidgetDisabled,
   useWidgetLogger,
@@ -28,6 +34,10 @@ import { FormAlertWidget } from "next-vibe/unified-ui/widgets/interactive/form-a
 import { SubmitButtonWidget } from "next-vibe/unified-ui/widgets/interactive/submit-button/widget";
 
 import { CortexNav } from "../_shared/cortex-nav";
+import {
+  cortexDocumentFilename,
+  cortexDocumentMimeType,
+} from "../_shared/document-download";
 import { DomainEnrichment } from "../_shared/domain-enrichment";
 import { formatBytes } from "../_shared/format-bytes";
 import type definition from "./definition";
@@ -50,6 +60,7 @@ export function CortexReadWidget({
   // Opened via navigation.push there is no form: show the fetch state here,
   // otherwise the viewer is an empty panel until (or if) the read lands.
   const hasError = response?.success === false;
+  const canWriteFromPreview = value && !value.readonly && !value.truncated;
 
   const handleCopy = (): void => {
     if (value?.content) {
@@ -68,6 +79,28 @@ export function CortexReadWidget({
     }
   };
 
+  // Whole file loaded: save it as is. A cut-short view downloads through the
+  // read endpoint's ?download=true link (the whole file, owner-only).
+  const handleDownload = (): void => {
+    if (!value) {
+      return;
+    }
+    const filename = cortexDocumentFilename(value.responsePath);
+    if (!value.truncated) {
+      downloadFile(
+        filename,
+        value.content,
+        cortexDocumentMimeType(value.responsePath),
+      );
+    } else if (value.downloadUrl) {
+      downloadFromUrl(filename, value.downloadUrl);
+    }
+  };
+  const canDownload =
+    supportsTextFileDownload &&
+    value?.nodeType === "file" &&
+    (!value.truncated || Boolean(value.downloadUrl));
+
   return (
     <Div className="flex flex-col gap-4">
       {/* Top nav - always shown, back + context actions when we have a path */}
@@ -77,7 +110,13 @@ export function CortexReadWidget({
           // Read-only nodes (virtual mounts like /threads) reject edit/write/
           // move/delete with 403 "Read-Only": never offer them there.
           value && !value.readonly
-            ? ["list", "edit", "write", "move", "delete"]
+            ? [
+                "list",
+                "edit",
+                ...(canWriteFromPreview ? ["write" as const] : []),
+                "move",
+                "delete",
+              ]
             : ["list"]
         }
         actionData={
@@ -98,6 +137,12 @@ export function CortexReadWidget({
         <Div className="flex flex-col gap-3 px-4">
           <TextFieldWidget fieldName="path" field={children.path} />
           <Div className="grid grid-cols-12 gap-4">
+            <Div className="col-span-6">
+              <NumberFieldWidget
+                fieldName="startLine"
+                field={children.startLine}
+              />
+            </Div>
             <Div className="col-span-6">
               <NumberFieldWidget
                 fieldName="maxLines"
@@ -158,6 +203,19 @@ export function CortexReadWidget({
                 </Badge>
               )}
               <Badge variant="outline">{formatBytes(value.size)}</Badge>
+              {canDownload && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleDownload}
+                  className="h-7 w-7 p-0"
+                  title={t("get.download.label")}
+                  aria-label={t("get.download.label")}
+                  data-testid="cortex-read-download"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                </Button>
+              )}
               <Button
                 variant="ghost"
                 size="sm"

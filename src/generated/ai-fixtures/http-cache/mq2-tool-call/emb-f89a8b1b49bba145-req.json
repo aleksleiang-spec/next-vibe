@@ -1,0 +1,15 @@
+{
+  "url": "https://openrouter.ai/api/v1/embeddings",
+  "method": "POST",
+  "headers": {
+    "Authorization": "[redacted]",
+    "Content-Type": "application/json",
+    "HTTP-Referer": "https://unbottled.ai",
+    "X-Title": "Unbottled AI"
+  },
+  "body": {
+    "model": "baai/bge-m3",
+    "input": "[MQ2-stream2] You are a strict test assistant. Reply with ONLY the word: QUEUED_TOOL_DONE. No preamble, no explanation, no punctuation beyond that. If you add anything else, the test FAILS. CRITICAL: Do NOT call any tools. A tool call here would cause the test to fail.",
+    "encoding_format": "float"
+  }
+}

@@ -2,18 +2,18 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Über {{appName}}: Unzensierter KI-Chat & Open Source",
+    title: "Unzensierte KI, Open Source: Über {{appName}}",
     category: "Über uns",
     description:
-      "Das Team hinter {{appName}}: Open-Source-Plattform für unzensierten KI-Chat mit Mainstream- und abliterierten Modellen. Den Filter wählst du.",
+      "Unzensierte KI ohne Blackbox: Wer hinter {{appName}} steckt, wie freie Filterstufen funktionieren, offener Code auf GitHub und echter Datenschutz.",
     imageAlt: "Über {{appName}}",
     keywords: "über {{appName}}, unzensierte KI, KI-Mission, KI-Werte",
-    ogTitle: "Über {{appName}}: Unzensierte KI-Plattform",
+    ogTitle: "Unzensierte KI, Open Source: Über {{appName}}",
     ogDescription:
-      "Das Team hinter {{appName}}: Open-Source-Plattform für unzensierten KI-Chat, bei der du Modell und Filterstufe selbst bestimmst.",
-    twitterTitle: "Über {{appName}}",
+      "Das Team hinter {{appName}}: Open-Source-KI-Chat ohne Zensur, mit frei wählbarem Filter und öffentlichem Code.",
+    twitterTitle: "Unzensierte KI, Open Source: Über {{appName}}",
     twitterDescription:
-      "Das Team hinter {{appName}}: Open-Source-KI-Chat für Meinungsfreiheit, Datenschutz und selbst gewählte Filter.",
+      "Open-Source-KI-Chat ohne Zensur: Wer hinter {{appName}} steckt und wie deine Privatsphäre geschützt bleibt.",
   },
   hero: {
     eyebrow: "Über {{appName}}",

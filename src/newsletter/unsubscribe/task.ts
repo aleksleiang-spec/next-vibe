@@ -4,7 +4,10 @@
  */
 import "server-only";
 
-import { CRON_SCHEDULES, TASK_TIMEOUTS } from "next-vibe/tasks/constants";
+import {
+  CRON_SCHEDULE_HELPERS,
+  TASK_TIMEOUTS,
+} from "next-vibe/tasks/constants";
 import { CronTaskPriority, TaskCategory } from "next-vibe/tasks/enum";
 import {
   createCronTask,
@@ -21,7 +24,7 @@ const newsletterUnsubscribeSyncTask = createCronTask(
     id: "newsletter-unsubscribe-sync",
     name: "unsubscribe.sync.post.title",
     description: "unsubscribe.sync.post.description",
-    schedule: CRON_SCHEDULES.EVERY_6_HOURS,
+    schedule: CRON_SCHEDULE_HELPERS.everyHoursAt(6, 44),
     category: TaskCategory.MAINTENANCE,
     enabled: false,
     hidden: true,

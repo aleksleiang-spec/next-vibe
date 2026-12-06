@@ -20,6 +20,7 @@ import type { EndpointLogger } from "next-vibe/logger/types";
 import { z } from "zod";
 
 import type { V1T } from "../../i18n";
+import { withV1Outcome } from "../../request-outcomes/recorder";
 import {
   CHARS_PER_TOKEN,
   prepareV1Call,
@@ -263,7 +264,24 @@ function stopSequences(
 }
 
 export class V1ChatCompletionsRepository {
+  /** Runs one request and records its outcome row (request-outcomes). */
   static async complete(params: CompleteParams): Promise<StreamingResponse> {
+    return await withV1Outcome(
+      {
+        endpoint: "chat.completions",
+        stream: params.data.stream === true,
+        requestedModel: params.data.model,
+        request: params.request,
+        user: params.user,
+        logger: params.logger,
+      },
+      () => V1ChatCompletionsRepository.handle(params),
+    );
+  }
+
+  private static async handle(
+    params: CompleteParams,
+  ): Promise<StreamingResponse> {
     const { data, user, locale, logger, request, t, toolExecutionContext } =
       params;
     const runner = params.runner ?? aiSdkRunner;

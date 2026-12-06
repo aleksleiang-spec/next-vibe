@@ -159,7 +159,7 @@ export const translations: typeof enTranslations = {
     title: "Die Grenzen, ohne Umschweife",
     intro: "Kenn sie, bevor du Credits ausgibst.",
     filter:
-      "Offene Stufe: kein Filter von uns, aber die Moderation des Anbieters greift. Explizite Inhalte können vorher abgelehnt werden.",
+      "Offene Stufe: wir zensieren selbst nicht, aber die Moderation des Anbieters greift. Explizite Inhalte können vorher abgelehnt werden.",
     chat: "Im Chat bleiben Länge, Auflösung und Seitenverhältnis auf Standard. Volle Kontrolle hast du im Videogenerator.",
     time: "Ein Clip braucht etwa eine bis mehrere Minuten.",
     references:

@@ -92,7 +92,7 @@ export const translations: typeof enTranslations = {
     },
     spelling: {
       q: "Abliterated czy obliterated: jak poprawnie?",
-      a: "Abliterated. Słowo łączy ablację, czyli usunięcie części sieci neuronowej, z angielskim obliterate (zniszczyć). Wiele osób szuka „obliterated AI chat”. Chodzi o tę samą technikę i te same modele, które są tutaj.",
+      a: "Abliterated, po polsku abliterowany. Słowo łączy ablację, czyli usunięcie części sieci neuronowej, z angielskim obliterate (zniszczyć). Wiele osób szuka „obliterated AI chat”. Chodzi o tę samą technikę i te same modele, które są tutaj.",
     },
     firstPick: {
       q: "Od którego abliterowanego modelu zacząć?",

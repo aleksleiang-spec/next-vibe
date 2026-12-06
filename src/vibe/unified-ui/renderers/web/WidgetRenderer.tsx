@@ -1,6 +1,6 @@
 "use client";
 
-import React, { type JSX, Suspense } from "react";
+import React, { type JSX, Suspense, useContext } from "react";
 import type { z } from "zod";
 
 import type { CreateApiEndpointAny } from "../../../core/definition/endpoint-base";
@@ -13,6 +13,7 @@ import type {
   FieldUsageConfig,
 } from "../../_shared/types";
 import { useWidgetLocale } from "../../_shared/use-widget-context";
+import { RootWidgetSuspenseContext } from "../../_shared/widget-suspense";
 import { WidgetErrorBoundary } from "./ErrorBoundary";
 
 /**
@@ -34,14 +35,15 @@ export function WidgetRenderer<TEndpoint extends CreateApiEndpointAny>({
   >
 >): JSX.Element {
   const locale = useWidgetLocale();
+  const hasTemplateBoundary =
+    useContext(RootWidgetSuspenseContext) && fieldName === "";
 
   return (
     <WidgetErrorBoundary locale={locale!}>
-      {renderWidget({
-        fieldName,
-        field,
-        inlineButtonInfo,
-      })}
+      {renderWidget(
+        { fieldName, field, inlineButtonInfo },
+        hasTemplateBoundary,
+      )}
     </WidgetErrorBoundary>
   );
 }
@@ -360,6 +362,7 @@ function w<TEndpoint extends CreateApiEndpointAny>(
       AnyChildrenConstrain<string, ConstrainedChildUsage<FieldUsageConfig>>
     >
   >,
+  hasTemplateBoundary: boolean,
 ): JSX.Element {
   const W = entry.resolved ?? entry.Component;
   const el = (
@@ -369,7 +372,11 @@ function w<TEndpoint extends CreateApiEndpointAny>(
       inlineButtonInfo={props.inlineButtonInfo}
     />
   );
-  return entry.resolved ? el : <Suspense fallback={null}>{el}</Suspense>;
+  return entry.resolved || hasTemplateBoundary ? (
+    el
+  ) : (
+    <Suspense fallback={null}>{el}</Suspense>
+  );
 }
 
 /**
@@ -386,6 +393,7 @@ function renderWidget<TEndpoint extends CreateApiEndpointAny>(
       AnyChildrenConstrain<string, ConstrainedChildUsage<FieldUsageConfig>>
     >
   >,
+  hasTemplateBoundary: boolean,
 ): JSX.Element {
   if (props.field.type === WidgetType.CUSTOM_WIDGET) {
     const customField = props.field as typeof props.field & {
@@ -396,14 +404,17 @@ function renderWidget<TEndpoint extends CreateApiEndpointAny>(
     if (!CustomRender) {
       return <></>;
     }
-    return (
-      <Suspense fallback={null}>
-        <CustomRender
-          fieldName={props.fieldName}
-          field={props.field}
-          inlineButtonInfo={props.inlineButtonInfo}
-        />
-      </Suspense>
+    const widget = (
+      <CustomRender
+        fieldName={props.fieldName}
+        field={props.field}
+        inlineButtonInfo={props.inlineButtonInfo}
+      />
+    );
+    return hasTemplateBoundary ? (
+      widget
+    ) : (
+      <Suspense fallback={null}>{widget}</Suspense>
     );
   }
 
@@ -413,7 +424,7 @@ function renderWidget<TEndpoint extends CreateApiEndpointAny>(
   if (!entry) {
     return <></>;
   }
-  return w(entry, props);
+  return w(entry, props, hasTemplateBoundary);
 }
 
 WidgetRenderer.displayName = "WidgetRenderer";

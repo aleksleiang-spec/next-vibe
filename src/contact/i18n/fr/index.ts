@@ -59,6 +59,24 @@ export const translations: typeof enTranslations = {
         description: "ID interne de suivi du lead (rempli automatiquement)",
         placeholder: "lead_123",
       },
+      threadId: {
+        label: "Conversation",
+        description: "Conversation à joindre à cette demande (facultatif)",
+      },
+      threadRootFolderId: {
+        label: "Dossier de la conversation",
+        description: "Dossier racine de la conversation jointe",
+      },
+      threadExport: {
+        label: "Export de la conversation",
+        description:
+          "Export d'une conversation en navigation privée, envoyé par le navigateur qui la contient",
+      },
+      shareThread: {
+        label: "Partager cette conversation avec le support",
+        description:
+          "Joignez le chat complet pour que nous voyions exactement ce que vous avez vu.",
+      },
     },
     submitButton: {
       label: "Envoyer le message",
@@ -269,6 +287,76 @@ export const translations: typeof enTranslations = {
     },
   },
 
+  threadAttachment: {
+    privacy:
+      "Seule Thea, notre assistante support, lit la conversation partagée, et uniquement pour trouver le bug. Elle est supprimée dès la clôture de votre demande, au plus tard après 30 jours.",
+    errors: {
+      invalidUpload: "Impossible de lire la conversation jointe.",
+      tooLarge: "La conversation est trop volumineuse pour être jointe.",
+      saveFailed: "Impossible de joindre la conversation.",
+      notFound:
+        "Aucune conversation n'est jointe à cette demande, ou elle a déjà été supprimée.",
+      corrupt:
+        "La conversation jointe est endommagée et ne peut pas être ouverte.",
+      readFailed: "Impossible de charger la conversation jointe.",
+      cleanupFailed:
+        "La suppression des conversations support expirées a échoué.",
+    },
+    get: {
+      title: "Conversation support",
+      titleShort: "Conversation support",
+      description:
+        "Ouvre la conversation qu'un utilisateur a jointe à une demande de contact : résumé, export JSON et transcription lisible.",
+      contactId: {
+        label: "ID de la demande",
+        description:
+          "ID de la demande de contact (indiqué dans l'e-mail du support)",
+      },
+      response: {
+        attachmentId: "ID de la pièce jointe",
+        threadId: "ID de la conversation",
+        rootFolderId: "Dossier",
+        title: "Titre",
+        messageCount: "Messages",
+        createdAt: "Jointe le",
+        expiresAt: "Supprimée le",
+        json: "Export JSON",
+        jsonFilename: "Nom du fichier JSON",
+        markdown: "Transcription",
+        markdownFilename: "Nom du fichier Markdown",
+      },
+      success: {
+        title: "Conversation chargée",
+        description: "La conversation jointe est prête à être lue",
+      },
+    },
+    cleanup: {
+      title: "Supprimer les conversations support expirées",
+      titleShort: "Nettoyage des conversations support",
+      description:
+        "Supprime les conversations jointes aux demandes de contact après 30 jours ou dès que la demande est résolue ou close.",
+      dryRun: {
+        label: "Simulation",
+        description: "Compter seulement ce qui serait supprimé",
+      },
+      deleted: "Supprimées",
+      due: "À supprimer",
+      success: {
+        title: "Nettoyage terminé",
+        description: "Les conversations support expirées sont supprimées",
+      },
+      taskName: "Nettoyage des conversations support",
+      taskDescription:
+        "Supprime les conversations jointes aux demandes de support à la clôture du dossier ou après 30 jours",
+    },
+    widget: {
+      summary: "{{count}} messages · supprimée le {{expires}}",
+      downloadJson: "Télécharger le JSON",
+      downloadMarkdown: "Télécharger le Markdown",
+      open: "Ouvrir la conversation",
+    },
+  },
+
   noEmail: {
     warning: {
       title: "Pas d'adresse de réponse",
@@ -366,6 +454,17 @@ export const translations: typeof enTranslations = {
       viewInAdmin: "Voir dans le panneau d'admin",
       replyToContact: "Répondre au contact",
       footer: "Ceci est une notification automatique de {{appName}}",
+      thread: {
+        title: "Conversation jointe",
+        summary: "« {{title}} », {{count}} messages",
+        threadId: "ID de la conversation",
+        attachmentId: "ID de la pièce jointe",
+        open: "Pour l'ouvrir :",
+        retention:
+          "Supprimée automatiquement le {{date}} ou à la clôture de cette demande.",
+        failed:
+          "L'utilisateur a partagé une conversation, mais elle n'a pas pu être jointe : {{error}}",
+      },
     },
   },
 

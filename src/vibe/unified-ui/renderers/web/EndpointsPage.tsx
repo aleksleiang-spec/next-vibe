@@ -32,6 +32,7 @@ import {
 import { endpointToUrlSegment } from "../../../core/core-utils/path";
 import type { NavigationStackEntry } from "../../../core/definition/endpoint";
 import type { CreateApiEndpointAny } from "../../../core/definition/endpoint-base";
+import type { UiKind } from "../../../core/definition/ui-metadata";
 import type { CountryLanguage } from "../../../core/i18n/core/config";
 import type {
   ErrorResponseType,
@@ -91,6 +92,14 @@ interface ToolEndpointTemplateProps {
   children: ReactNode;
 }
 
+const canvasWidths = {
+  action: "max-w-3xl",
+  collection: "max-w-7xl",
+  dashboard: "max-w-7xl",
+  record: "max-w-6xl",
+  report: "max-w-6xl",
+} satisfies Record<UiKind, string>;
+
 function EndpointPageContent({
   template,
   children,
@@ -136,7 +145,9 @@ function ToolEndpointTemplate({
         (ui.kind === "collection" ? readCollectionFacts(data) : undefined))
       : undefined;
   const state = resolveToolPageState({
-    response,
+    // The page state describes the record read. A failed action still
+    // belongs to its form, so the user can see the refusal and correct it.
+    response: read?.response,
     missingArgument:
       response?.success !== true &&
       needsEndpointArgument(endpoint, pathParams, values),
@@ -164,7 +175,7 @@ function ToolEndpointTemplate({
       />
     );
   }
-  return (
+  const content = (
     <Template
       endpoint={endpoint}
       ui={ui}
@@ -177,28 +188,19 @@ function ToolEndpointTemplate({
       {children}
     </Template>
   );
-}
-
-/**
- * Extracts mutation options from an endpoint, stripping onSuccess
- * (navigation stack handles its own onSuccess logic).
- * Returns ApiMutationOptions<unknown, unknown, unknown> to avoid type narrowing issues
- * when accessing options through the erased CreateApiEndpointAny generic.
- */
-function extractMutationOptions(
-  endpoint: CreateApiEndpointAny,
-): ApiMutationOptions<WidgetData, WidgetData, WidgetData> | undefined {
-  const opts = endpoint.options?.mutationOptions as
-    | ApiMutationOptions<WidgetData, WidgetData, WidgetData>
-    | undefined;
-  if (!opts) {
-    return undefined;
+  if (pickerMode) {
+    return content;
   }
-  const { onError, invalidateQueries } = opts;
-  if (!onError && !invalidateQueries) {
-    return undefined;
-  }
-  return { onError, invalidateQueries };
+  return (
+    <Div
+      className={cn(
+        "mx-auto flex w-full min-w-0 flex-1 flex-col",
+        ui.canvas === "workspace" ? canvasWidths.collection : canvasWidths[ui.kind],
+      )}
+    >
+      {content}
+    </Div>
+  );
 }
 
 interface EndpointsPagePropsBase<
@@ -1368,6 +1370,7 @@ function StackEntryLayer({
   // Expose the current entry as a single-element stack so that
   // mutationOptionsWithNav inside the stacked EndpointsPageInternal can read
   // popNavigationOnSuccess, replaceOnSuccess, onSuccessCallback from it.
+  // The endpoint hooks already apply definition callbacks.
   const entryStack = useMemo(() => [entry], [entry]);
 
   const navigationOverride = useMemo(() => {
@@ -1506,7 +1509,6 @@ function StackEntryLayer({
               create: {
                 urlPathParams: entry.params.urlPathParams,
                 autoPrefillData: entry.params.data,
-                mutationOptions: extractMutationOptions(entry.endpoint),
               },
             }}
             submitButton={submitButton}
@@ -1548,7 +1550,6 @@ function StackEntryLayer({
               update: {
                 urlPathParams: entry.params.urlPathParams,
                 autoPrefillData: entry.params.data,
-                mutationOptions: extractMutationOptions(entry.endpoint),
                 // When prefillFromGet provides data, also pass as initialState
                 // so it takes priority over the GET response shape
                 ...(entry.params.data
@@ -1592,7 +1593,6 @@ function StackEntryLayer({
               update: {
                 urlPathParams: entry.params.urlPathParams,
                 autoPrefillData: entry.params.data,
-                mutationOptions: extractMutationOptions(entry.endpoint),
               },
             }}
             submitButton={submitButton}
@@ -1632,23 +1632,6 @@ function StackEntryLayer({
                 autoPrefillData: {
                   ...entry.params.urlPathParams,
                   ...entry.params.data,
-                },
-                mutationOptions: {
-                  ...extractMutationOptions(entry.endpoint),
-                  onSuccess: async (ctx) => {
-                    const base = extractMutationOptions(entry.endpoint);
-                    if (base?.onSuccess) {
-                      await base.onSuccess(ctx);
-                    }
-                    if (
-                      entry.popNavigationOnSuccess &&
-                      entry.popNavigationOnSuccess > 0
-                    ) {
-                      for (let i = 0; i < entry.popNavigationOnSuccess; i++) {
-                        navigationOverride?.pop?.();
-                      }
-                    }
-                  },
                 },
               },
             }}

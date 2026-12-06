@@ -4,6 +4,7 @@ import type { NextRequest } from "next-vibe/ui/lib/request";
 
 import type { CountryLanguage } from "../core/i18n/core/config";
 import type { ErrorResponseType } from "../core/route/response.schema";
+import { copyToolRefusalEvidence } from "../core/route/tool-refusal-evidence";
 import { forwardedHttpClientIp } from "./http-client-address";
 import {
   describeHttpCaller,
@@ -39,6 +40,10 @@ export function logSecurityRejection(
     keys: readonly string[];
     ip: string | null;
     requestId?: string;
+    inputSource?: "query-string" | "request-body" | "schema";
+    unsafeKeyCount?: number;
+    authorityKeyCount?: number;
+    frameValidation?: "json" | "schema";
   },
 ): void {
   const keys = [
@@ -56,12 +61,20 @@ export function logSecurityRejection(
   });
 }
 
+type HttpRequestBodyEvidence = {
+  contentTypeFamily: "multipart" | "urlencoded" | "json" | "other" | "none";
+  contentLength: number | null;
+  receivedCharacters: number | null;
+  parsedShape: "empty" | "record" | "array" | "null" | "primitive";
+};
+
 const httpRejectionContext = new WeakMap<
   EndpointLogger,
   {
     headers: Headers;
     request?: NextRequest;
     describeRequest?: () => LoggerMetadata;
+    bodyEvidence?: HttpRequestBodyEvidence;
     identity?: { userId: string | null; leadId: string | null };
     identityResolved?: boolean;
   }
@@ -79,6 +92,7 @@ interface HttpFailureSource {
     | "response-validation"
     | "credit-settlement";
   denialCode?: string;
+  evidence?: LoggerMetadata;
 }
 
 const httpFailureSources = new WeakMap<ErrorResponseType, HttpFailureSource>();
@@ -88,6 +102,7 @@ export function withHttpFailureSource(
   error: ErrorResponseType,
   stage: HttpFailureSource["stage"],
   denialCode?: string,
+  evidence?: LoggerMetadata,
 ): ErrorResponseType {
   if (
     !httpRejectionContext.get(logger)?.request ||
@@ -97,7 +112,12 @@ export function withHttpFailureSource(
   }
   // Copy the result so two requests can safely return the same error.
   const result = { ...error };
-  httpFailureSources.set(result, { stage, denialCode });
+  copyToolRefusalEvidence(error, result);
+  httpFailureSources.set(result, {
+    stage,
+    denialCode,
+    ...(evidence ? { evidence } : {}),
+  });
   if (reportedRefusals.has(error)) {
     reportedRefusals.add(result);
   }
@@ -134,6 +154,16 @@ export function setHttpRefusalIdentity(
   }
 }
 
+export function setHttpRequestBodyEvidence(
+  logger: EndpointLogger,
+  evidence: HttpRequestBodyEvidence,
+): void {
+  const context = httpRejectionContext.get(logger);
+  if (context) {
+    context.bodyEvidence = evidence;
+  }
+}
+
 export async function resolveHttpRefusalIdentity(
   logger: EndpointLogger,
   locale: CountryLanguage,
@@ -161,9 +191,12 @@ export function httpCallerForLogger(
 export function httpRefusalForLogger(
   logger: EndpointLogger,
   refusalClass: string,
+  shape?: Parameters<typeof httpRefusalMetadata>[3],
 ): HttpRefusalLog | undefined {
   const caller = httpCallerForLogger(logger);
-  return caller ? httpRefusalMetadata(refusalClass, caller) : undefined;
+  return caller
+    ? httpRefusalMetadata(refusalClass, caller, undefined, shape)
+    : undefined;
 }
 
 export function httpValidationEvidence(
@@ -171,14 +204,16 @@ export function httpValidationEvidence(
   disposition?: "rejected" | "forwarded",
 ): {
   [HTTP_VALIDATION_DETAIL_KEY]?: LoggerMetadata;
+  httpRequestBody?: HttpRequestBodyEvidence;
 } {
-  const describeRequest = httpRejectionContext.get(logger)?.describeRequest;
-  if (!describeRequest) {
+  const context = httpRejectionContext.get(logger);
+  if (!context?.describeRequest) {
     return {};
   }
-  const request = describeRequest();
+  const request = context.describeRequest();
   return {
     ...callerEvidence(logger),
+    ...(context.bodyEvidence && { httpRequestBody: context.bodyEvidence }),
     [HTTP_VALIDATION_DETAIL_KEY]: disposition
       ? { request, disposition }
       : request,
@@ -204,14 +239,17 @@ export function logRejectedAuthorityKeys(
   error: ErrorResponseType,
 ): ErrorResponseType | null {
   const context = httpRejectionContext.get(logger);
-  if (!context || !unknownKeys.some(isAuthorityKey)) {
+  const authorityKeys = unknownKeys.filter(isAuthorityKey);
+  if (!context || authorityKeys.length === 0) {
     return null;
   }
 
   logSecurityRejection(logger, {
     endpoint,
     reason: "unexpected-authority-keys",
-    keys: unknownKeys.filter(isAuthorityKey),
+    keys: authorityKeys,
+    inputSource: "schema",
+    authorityKeyCount: authorityKeys.length,
     ip: context.request
       ? (httpCallerForLogger(logger)?.ip ?? null)
       : securityClientIp(context.headers),

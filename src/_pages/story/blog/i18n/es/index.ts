@@ -6,9 +6,9 @@ export const translations: typeof enTranslations = {
     subtitle:
       "Cómo construimos {{appName}} y next-vibe. Las decisiones de arquitectura, los caminos sin salida y lo que terminó marcando la diferencia.",
     meta: {
-      title: "Guías de IA sin censura, comparativas y blog | {{appName}}",
+      title: "Blog IA sin censura: pruebas, guías y API | {{appName}}",
       description:
-        "Guías sobre chat de IA sin censura, modelos abliterados, alternativas a plataformas, API compatible con OpenAI e ingeniería open source de {{appName}}.",
+        "Guías de IA sin censura con precios reales: modelos abliterados, comparativas de plataformas, tutoriales de API OpenAI e ingeniería open source.",
       category: "Blog",
       imageAlt: "Blog de next-vibe y {{appName}}",
       keywords:
@@ -352,10 +352,10 @@ export const translations: typeof enTranslations = {
       readTime: "6 min de lectura",
     },
     whatsNewApril2026: {
-      title: "123 modelos. Todos los formatos. Un solo compañero.",
+      title: "Nuevas formas de crear desde el chat",
       category: "Novedades del producto",
       excerpt:
-        "Soporte multimodal en 123 modelos, compañeros de IA con personalidad, un sistema para ganar con habilidades y una revisión de lo que no iba bien. Esto cambió.",
+        "Cambia de modelo sin perder el hilo y crea imágenes, vídeos o música en la conversación. La actualización de abril también trae compañeros de IA con personalidad y un mercado de habilidades.",
       readTime: "7 min de lectura",
     },
     oneCodebase: {
@@ -424,6 +424,57 @@ export const translations: typeof enTranslations = {
       excerpt:
         "Cómo funciona el programa de ingresos por referidos y habilidades: niveles de la cadena, porcentajes exactos, opciones de pago y cómo se suma la bonificación por habilidades.",
       readTime: "4 min de lectura",
+    },
+    aiWithNoRestrictions: {
+      title: "IA sin restricciones: cuáles responden de verdad",
+      category: "IA sin censura",
+      excerpt:
+        "Qué restricciones quita un modelo sin censura y cuáles se quedan, los modelos que responden lo que ChatGPT rechaza y cómo usarlos gratis sin cuenta.",
+      readTime: "7 min de lectura",
+    },
+    bestUncensoredAi: {
+      title: "La mejor IA sin censura, según lo que quieras crear",
+      category: "IA sin censura",
+      excerpt:
+        "Una elección para preguntas difíciles, chat diario, código, roleplay, imágenes y vídeo, con precios en directo, y qué tipo de plataforma te encaja.",
+      readTime: "7 min de lectura",
+    },
+    askUncensoredAi: {
+      title:
+        "Pregunta lo que quieras a una IA sin censura: respuestas, no sermones",
+      category: "IA sin censura",
+      excerpt:
+        "Qué modelo sin censura elegir para hechos, política, salud o ficción, cómo plantear la pregunta, cuánto cuesta cada una y cómo comprobar la respuesta.",
+      readTime: "7 min de lectura",
+    },
+    glmFlashVsDeepseekFlash: {
+      title: "GLM 5.3 Flash o DeepSeek V4.1 Flash: ¿qué Flash sin censura?",
+      category: "Comparativa",
+      excerpt:
+        "Los dos modelos abliterados más baratos, cara a cara: precio en vivo por mensaje y por millón de tokens, contexto, imágenes, herramientas y cuándo elegir cada uno.",
+      readTime: "7 min de lectura",
+    },
+    gemini4VsGpt62: {
+      title: "Gemini 4 o GPT-6.2: qué modelo para cada tarea",
+      category: "Comparativa",
+      excerpt:
+        "Hydrogen, Argon y Carbon contra Sol y Astra: precios por token en vivo, entrada de vídeo y audio, el recargo por prompts largos y qué hacer cuando se niegan.",
+      readTime: "8 min de lectura",
+    },
+    seedreamUncensoredGuide: {
+      title:
+        "¿Seedream sin censura? Qué permiten 4.5 y 5.5, y qué usar en su lugar",
+      category: "Modelos de imagen",
+      excerpt:
+        "Seedream es un gran editor con filtros ligeros, no un modelo sin censura. Niveles y precios en vivo, y los modelos de imagen que sí aceptan prompts explícitos.",
+      readTime: "6 min de lectura",
+    },
+    deepseekR1Guide: {
+      title: "DeepSeek R1 en 2026: ¿sigue valiendo la pena o toca cambiar?",
+      category: "Guía de modelos",
+      excerpt:
+        "Qué es R1, por qué lo marcamos como heredado, qué modelo DeepSeek lo sustituye para razonar y para el día a día, y las versiones sin censura sin rechazos entrenados.",
+      readTime: "6 min de lectura",
     },
     veniceUncensored12Guide: {
       title: "Venice Uncensored 1.2: el ID correcto para cada tarea",

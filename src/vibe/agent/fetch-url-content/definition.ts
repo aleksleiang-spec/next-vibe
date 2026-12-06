@@ -59,7 +59,7 @@ const { GET } = createEndpoint({
     },
   },
 
-  // Credit cost - Scrappey with 30% markup
+  // Credit cost - Scrappey with standard markup
   credits: FEATURE_COSTS.FETCH_URL_CONTENT, // 0.13 credits per fetch
   icon: "globe",
 

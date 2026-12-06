@@ -324,7 +324,7 @@ export const translations: typeof enTranslations = {
     widget: {
       entryTotals: "Buchungssummen",
       lineDescription: "Buchungstext",
-      incomplete: "Geben Sie für jede Zeile einen Soll- oder Habenbetrag ein.",
+      incomplete: "Gib für jede Zeile einen Soll- oder Habenbetrag ein.",
       offByLessThan: "Abweichung unter {{amount}}",
       offBy: "Differenz {{amount}}",
 

@@ -20,14 +20,26 @@ export const translations: typeof enTranslations = {
         description:
           "Cesta k súboru. Použi koreňový priečinok svojho jazyka. V slovenčine napríklad /pamäte/ alebo /dokumenty/. Príklad: /dokumenty/notes/ideas.md.",
       },
+      startLine: {
+        label: "Začiatočný riadok",
+        description:
+          "Čítanie sa začne na tomto riadku. Riadky sa počítajú od 1.",
+      },
       maxLines: {
         label: "Maximálny počet riadkov",
         description: "Zobrazí najviac tento počet riadkov.",
+      },
+      download: {
+        label: "Stiahnuť",
+        description: "Vráti samotný súbor namiesto zobrazenia",
       },
     },
     submitButton: {
       label: "Načítať",
       loadingText: "Číta sa…",
+    },
+    download: {
+      label: "Stiahnuť súbor",
     },
     emptyFile: "Tento súbor je prázdny.",
     response: {
@@ -38,6 +50,7 @@ export const translations: typeof enTranslations = {
       readonly: { text: "Iba na čítanie" },
       nodeType: { text: "Typ" },
       updatedAt: { content: "Aktualizované" },
+      downloadUrl: { content: "Odkaz na stiahnutie" },
     },
     errors: {
       validation: { title: "Neplatný vstup", description: "Skontroluj cestu." },

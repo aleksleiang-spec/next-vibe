@@ -23,6 +23,12 @@ import "server-only";
  *                    written every second while `request` exists, one per
  *                    process: `next` (the Next.js child: AI loops) and
  *                    `server` (the vibe start process: WS hub, task runner).
+ *                    Besides the counters it lists every loop and run with
+ *                    `idleMs` (time since its last progress), the async
+ *                    tasks with their age, and the HTTP request that has gone
+ *                    longest without progress. `scripts/ha-drain-policy.py`
+ *                    decides from that whether the deploy keeps waiting (all
+ *                    work progressing) or fails fast (stalled work = leak).
  *
  * Removing `request` (undrain without a recreate) stops the reporting and
  * deletes the status files.
@@ -30,7 +36,12 @@ import "server-only";
 import { existsSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { oldestInFlightRequest } from "./in-flight-requests";
+import { activeAiWork } from "../../agent/ai-stream/repository/loop/active-loops";
+import { RunningTaskRegistry } from "../../tasks/watchdog/registry";
+import {
+  oldestInFlightRequest,
+  stalestInFlightRequest,
+} from "./in-flight-requests";
 
 /** Drain control directory, relative to the process cwd. */
 export const DRAIN_DIR = join(".tmp", "drain");
@@ -93,7 +104,11 @@ function writeStatus(
       at: new Date().toISOString(),
       counts,
       wsClosed,
+      activeAiWork: activeAiWork(),
+      tasksDetail: RunningTaskRegistry.describeRunning(),
       oldestHttpRequest: role === "next" ? oldestInFlightRequest() : undefined,
+      stalestHttpRequest:
+        role === "next" ? stalestInFlightRequest() : undefined,
     }),
   );
   // Atomic replace: the deploy script never reads a half-written file.
@@ -140,11 +155,11 @@ export function startDrainWatcher(options: {
         onDrainStart?.();
       }
       if (onWsClose && !wsClosed && existsSync(wsCloseFile)) {
-        onWsClose();
-        wsClosed = true;
         if (role === "server") {
           wsDrainActive = true;
         }
+        onWsClose();
+        wsClosed = true;
       }
       writeStatus(dir, role, counts(), wsClosed);
     } catch {

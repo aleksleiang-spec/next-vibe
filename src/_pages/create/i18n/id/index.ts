@@ -181,14 +181,14 @@ export const translations: typeof enTranslations = {
     },
     video: {
       heading: "Ada generator video AI tanpa sensor di sini?",
-      lead: "Tidak. Saat ini belum ada model video tanpa sensor di {{appName}}. Semua {{modelCount}} model video berjalan di balik filter lab dan penyedianya, mulai {{cheapestPrice}} per detik dengan {{cheapestName}}, tanpa watermark dari kami. Untuk karya tanpa sensor dengan saldo yang sama, pakai model gambar tanpa sensor atau chat tanpa sensor: model abliterated dan UncensoredLM, yang dilatih dengan buku dan dokumen yang dilarang di internet mainstream.",
+      lead: "Ya, untuk ketelanjangan dan adegan sensual. Seedance 2.5 Uncensored dan versi cepatnya, Flash, menampilkan apa yang ditolak model video arus utama, setelah konfirmasi 18+ satu kali. Adegan seks eksplisit tetap keluar dalam versi yang diperhalus. Semua model video lain berjalan di balik filter lab dan penyedianya. Video mulai {{cheapestPrice}} per detik dengan {{cheapestName}}, tanpa watermark dari kami. Untuk konten yang sepenuhnya eksplisit dengan saldo yang sama, pakai model gambar tanpa sensor atau chat tanpa sensor: model abliterated dan UncensoredLM, yang dilatih dengan buku dan dokumen yang dilarang di internet arus utama.",
       tableTitle: "Perbandingan semua {{modelCount}} model video aktif",
       guideLink:
         "Perbandingan lengkap generator video AI: durasi klip, audio, dan frame",
       faq: {
         uncensored: {
           q: "Ada generator video AI tanpa sensor di {{appName}}?",
-          a: "Belum. Semua {{modelCount}} model video berjalan di balik filter penyedianya, dan proses yang gagal tidak dikenai biaya. Generasi tanpa sensor tersedia untuk gambar dan chat.",
+          a: "Ya. Seedance 2.5 Uncensored dan Seedance 2.5 Flash Uncensored menampilkan ketelanjangan dan adegan sensual setelah konfirmasi 18+ satu kali. Adegan seks eksplisit keluar dalam versi yang diperhalus. Setiap model video lain berjalan di balik filter penyedianya, dan pekerjaan yang ditolak tidak ditagih.",
         },
         free: {
           q: "Bisakah saya mencoba generasi video AI tanpa akun?",

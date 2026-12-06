@@ -25,6 +25,12 @@ export const translations: typeof enTranslations = {
     requiresConfirmation: "richiede conferma",
     loadingTools: "Strumenti di caricamento...",
   },
+  guest: {
+    description:
+      "Gestisci il tuo account, controlla il saldo dei crediti e crea con l’IA.",
+    signIn: "Accedi per vedere i tuoi strumenti",
+    publicTools: "Disponibili senza accedere",
+  },
   loadError: {
     title: "Impossibile caricare l’area admin",
     message:

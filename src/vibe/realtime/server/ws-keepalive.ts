@@ -9,10 +9,55 @@
 import type { WsConnectionData } from "../core/types";
 
 export const WS_PING_INTERVAL_MS = 20_000;
+export const WS_MIN_PERIODIC_PING_GAP_MS = WS_PING_INTERVAL_MS / 2;
 export const WS_IDLE_TIMEOUT_SECONDS = 75;
 export const WS_HEARTBEAT_TIMEOUT_CODE = 4002;
 export const WS_HEARTBEAT_TIMEOUT_REASON = "heartbeat-timeout";
+export const WS_PERIODIC_PING_PAYLOAD = "vibe";
+export const WS_OPEN_PING_PAYLOAD = "vibe-open";
 const WS_ABNORMAL_CLOSE_CODE = 1006;
+const OPEN_PING_BYTES = new TextEncoder().encode(WS_OPEN_PING_PAYLOAD);
+
+/**
+ * True when a pong echoes the immediate open-handshake probe ping rather than
+ * a periodic heartbeat ping. Open probes establish ping/pong support on the
+ * empty initial pipe without emitting a duplicate browser-heartbeat text frame
+ * right after open(), which would otherwise skew client heartbeat-gap timing.
+ */
+export function isOpenProbePong(
+  payload: Uint8Array | string | undefined,
+): boolean {
+  if (payload === undefined) {
+    return false;
+  }
+  if (typeof payload === "string") {
+    return payload === WS_OPEN_PING_PAYLOAD;
+  }
+  if (payload.byteLength !== OPEN_PING_BYTES.byteLength) {
+    return false;
+  }
+  for (let i = 0; i < OPEN_PING_BYTES.byteLength; i++) {
+    if (payload[i] !== OPEN_PING_BYTES[i]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Avoid sending a periodic ping immediately after an open-probe ping so a
+ * socket opened milliseconds before a shared timer tick does not trigger two
+ * back-to-back browser heartbeats.
+ */
+export function shouldSendPeriodicWsPing(
+  data: Pick<WsConnectionData, "lastPingAt">,
+  now: number,
+): boolean {
+  return (
+    data.lastPingAt === undefined ||
+    now - data.lastPingAt >= WS_MIN_PERIODIC_PING_GAP_MS
+  );
+}
 
 export function recordWsPingWrite(
   data: WsConnectionData,
@@ -204,4 +249,69 @@ export function diagnoseWsClose(
       connector: data.connectorInstanceId !== undefined,
     },
   };
+}
+
+/**
+ * A healthy browser socket that previously answered pings and then stopped
+ * answering (device slept / lost network without TCP FIN) is normal keepalive
+ * reaping whether the TCP close arrives just before the next 20 s heartbeat
+ * tick ("silent-window") or the server reaps it ("heartbeat-timeout").
+ * Keep never-answered pings, backpressured writes, server lag, non-browser
+ * handshakes and remote connectors at warn.
+ */
+export function isCleanIdleBrowserSleep(
+  diagnosis: WsCloseDiagnosis,
+  browserHandshake: boolean,
+): boolean {
+  return (
+    diagnosis.kind === "idle-timeout" &&
+    browserHandshake &&
+    (diagnosis.meta.idleEvidence === "heartbeat-timeout" ||
+      diagnosis.meta.idleEvidence === "silent-window") &&
+    diagnosis.meta.heartbeatDelivery === "previously-answered" &&
+    diagnosis.meta.lastPingBackpressured === false &&
+    (diagnosis.meta.heartbeatLagMs ?? 0) < 1000 &&
+    !diagnosis.meta.connector
+  );
+}
+
+export interface WsAbandonedHandshakeEvidence {
+  browserHandshake: boolean;
+  originRelation: string | null | undefined;
+  selfHub: boolean;
+  deniedSubscriptions: number;
+}
+
+/**
+ * A public-app browser handshake whose tab unloaded or froze mid-upgrade
+ * (e.g. pagehide during a deploy-drain reconnect) never reaches open, sends
+ * zero subscribe frames and answers zero pings until the heartbeat reaper
+ * closes it. Live tabs facing a broken tunnel already report via client-side
+ * subscription recovery (20 s) and heartbeat deadlines (65 s). Keep any
+ * socket with application traffic, denied subscriptions, a non-sent heartbeat
+ * write, backpressure, server lag, non-public origin, non-browser handshake,
+ * self-hub or connector at warn.
+ */
+export function isAbandonedBrowserHandshake(
+  diagnosis: WsCloseDiagnosis,
+  evidence: WsAbandonedHandshakeEvidence,
+): boolean {
+  return (
+    diagnosis.kind === "idle-timeout" &&
+    (diagnosis.meta.idleEvidence === "heartbeat-timeout" ||
+      diagnosis.meta.idleEvidence === "silent-window") &&
+    evidence.browserHandshake &&
+    evidence.originRelation === "public-app" &&
+    !evidence.selfHub &&
+    !diagnosis.meta.connector &&
+    diagnosis.meta.inboundActivity === "silent" &&
+    diagnosis.meta.lastInboundFrame === null &&
+    diagnosis.meta.pongCount === 0 &&
+    diagnosis.meta.channelCount === 0 &&
+    evidence.deniedSubscriptions === 0 &&
+    diagnosis.meta.heartbeatDelivery === "no-pong-received" &&
+    diagnosis.meta.lastPingBackpressured === false &&
+    (diagnosis.meta.heartbeatLagMs ?? 0) < 1000 &&
+    diagnosis.meta.browserHeartbeatWrite?.status === "sent"
+  );
 }

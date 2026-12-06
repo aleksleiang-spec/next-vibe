@@ -30,4 +30,11 @@ export const translations: typeof enTranslations = {
   sortDate: "Tanggal",
   until: "Sampai {{date}}",
   since: "Sejak {{date}}",
+  options: "Filter & tampilan",
+  editFilters: "Ubah filter",
+  openNamed: "Buka {{name}}",
+  pickNamed: "Pilih {{name}}",
+  peekNamed: "Pratinjau {{name}}",
+  rowKeys:
+    "Saat fokus berada pada tombol di baris, tekan J atau K untuk berpindah baris.",
 };

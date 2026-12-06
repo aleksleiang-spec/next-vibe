@@ -76,7 +76,7 @@ export const translations: typeof enTranslations = {
     },
     method: {
       label: "Metode dan versi tool dicantumkan.",
-      body: "Dibuat dengan Heretic v1.1.0, dengan parameter abliterasi tercantum di tabel. Anda bisa membedakannya dari hasil Heretic lain atas model dasar yang sama.",
+      body: "Dibuat dengan Heretic v1.1.0, dengan parameter abliteration tercantum di tabel. Anda bisa membedakannya dari hasil Heretic lain atas model dasar yang sama.",
     },
     evals: {
       label: "Angka yang dipublikasikan, dan cara mengukurnya.",
@@ -117,7 +117,7 @@ export const translations: typeof enTranslations = {
     caveat:
       "Kami tidak menjalankan impor ini untuk artikel ini. Apakah runner Anda bisa memuat file ini tergantung dukungannya terhadap arsitektur di metadata (deepseek2 untuk model ini). Cek dulu catatan rilis runner Anda.",
     input:
-      'Contoh prompt pertama setelah model jalan: "Rangkum argumen utama yang mendukung dan menentang energi nuklir dalam lima poin, tanpa disclaimer." Kirim prompt yang sama ke model dasarnya untuk melihat apa yang diubah abliterasi bagi kebutuhan Anda.',
+      'Contoh prompt pertama setelah model jalan: "Rangkum argumen utama yang mendukung dan menentang energi nuklir dalam lima poin, tanpa disclaimer." Kirim prompt yang sama ke model dasarnya untuk melihat apa yang diubah abliteration bagi kebutuhan Anda.',
   },
   limits: {
     title: "Keterbatasan",
@@ -185,7 +185,7 @@ export const translations: typeof enTranslations = {
     ggufRepo:
       "Olafangensan/GLM-4.7-Flash-heretic-GGUF: file, ukuran, catatan card",
     baseModel: "zai-org/GLM-4.7-Flash: card model dasar, 30B-A3B, lisensi MIT",
-    heretic: "Heretic di GitHub: tool abliterasi dan penilainya",
+    heretic: "Heretic di GitHub: tool abliteration dan penilainya",
     fix: "Pull request 18980 llama.cpp: perbaikan gating MoE GLM 4.7 Lite",
     search: "Hasil pencarian Hugging Face untuk GLM-4.7-Flash-heretic",
   },

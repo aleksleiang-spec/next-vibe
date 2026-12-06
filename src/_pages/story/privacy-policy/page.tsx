@@ -15,6 +15,7 @@ import { P } from "next-vibe/ui/components/typography";
 import { Ul } from "next-vibe/ui/components/ul";
 import type { JSX } from "react";
 
+import { API_ID_CHECK_PRIVACY_ANCHOR } from "@/api-keys/unlock/consent";
 import { contactClientRepository } from "@/contact/repository-client";
 import { LEAD_ID_COOKIE_NAME } from "@/env/constants";
 import { configScopedTranslation } from "@/env/i18n";
@@ -138,6 +139,7 @@ export function TanstackPage({
                   t("sections.personalData.items.company"),
                   t("sections.personalData.items.billing"),
                   t("sections.personalData.items.payment"),
+                  t("sections.personalData.items.idDocument"),
                 ]}
               />
               <LegalH3>{t("sections.socialMediaData.title")}</LegalH3>
@@ -161,6 +163,7 @@ export function TanstackPage({
                   t("sections.useOfInformation.items.respond"),
                   t("sections.useOfInformation.items.monitor"),
                   t("sections.useOfInformation.items.personalize"),
+                  t("sections.useOfInformation.items.fraud"),
                 ]}
               />
             </>
@@ -193,6 +196,7 @@ export function TanstackPage({
                   t("sections.legal.items.consent"),
                   t("sections.legal.items.legalObligation"),
                   t("sections.legal.items.legitimateInterests"),
+                  t("sections.legal.items.idCheck"),
                 ]}
               />
             </>
@@ -299,6 +303,7 @@ export function TanstackPage({
               <LegalList
                 items={[
                   t("sections.retention.items.account"),
+                  t("sections.retention.items.idCheck"),
                   t("sections.retention.items.deletion"),
                   t("sections.retention.items.backups"),
                   t("sections.retention.items.guestMedia"),
@@ -395,6 +400,22 @@ export function TanstackPage({
                   </Button>
                 </FormElement>
               )}
+            </>
+          ),
+        },
+        {
+          id: API_ID_CHECK_PRIVACY_ANCHOR,
+          title: t("sections.apiIdCheck.title"),
+          content: (
+            <>
+              <LegalP>{t("sections.apiIdCheck.details")}</LegalP>
+              <LegalP>{t("sections.apiIdCheck.review")}</LegalP>
+              <LegalP>{t("sections.apiIdCheck.aiReview")}</LegalP>
+              <LegalP>{t("sections.apiIdCheck.provider")}</LegalP>
+              <LegalP>{t("sections.apiIdCheck.purpose")}</LegalP>
+              <LegalP>{t("sections.apiIdCheck.rights")}</LegalP>
+              <LegalP>{t("sections.apiIdCheck.withdrawal")}</LegalP>
+              <LegalP>{t("sections.apiIdCheck.retention")}</LegalP>
             </>
           ),
         },

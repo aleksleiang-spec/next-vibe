@@ -41,6 +41,14 @@ export const translations: typeof enTranslations = {
       "Príliš veľa požiadaviek v krátkom slede pre tento kľúč. Skús znova o {{seconds}} s.",
     tooManyStreams:
       "Príliš veľa súbežných streamov pre tento kľúč (limit {{limit}}). Zatvor aktívny stream alebo skús znova o {{seconds}} s.",
+    apiUnlockRequired:
+      "Kredity zaplatené kartou odomknú neobmedzené používanie API {{days}} dní po prvej platbe kartou ({{unlocksAt}} UTC), alebo hneď po overení dokladu. Dovtedy API účtuje najviac {{cap}} kreditov denne a dnešné sú minuté (obnovia sa {{resetsAt}} UTC). Chat v aplikácii obmedzený nie je. Odomkni API hneď na {{url}}.",
+    apiUnlockRequiredNoId:
+      "Kredity zaplatené kartou odomknú neobmedzené používanie API {{days}} dní po prvej platbe kartou ({{unlocksAt}} UTC). Dovtedy API účtuje najviac {{cap}} kreditov denne a dnešné sú minuté (obnovia sa {{resetsAt}} UTC). Chat v aplikácii nie je obmedzený. Podrobnosti: {{url}}.",
+    apiUnlockRejected:
+      "Používanie API na tomto účte je obmedzené na {{cap}} kreditov denne, lebo overenie dokladu bolo zamietnuté. Dnešné sú minuté (obnovia sa {{resetsAt}} UTC). Chat v aplikácii nie je obmedzený. O preskúmanie požiadaš tu: {{url}}.",
+    apiUnlockAfterRefund:
+      "Platba kartou na tomto účte bola vrátená alebo napadnutá, preto API účtuje najviac {{cap}} kreditov denne až do {{days}} dní po ďalšej platbe kartou. Dnešné sú minuté (obnovia sa {{resetsAt}} UTC). Chat v aplikácii nie je obmedzený. Podrobnosti: {{url}}.",
     keySpendLimitReached:
       "Tento kľúč dosiahol mesačný limit výdavkov {{limit}} kreditov (minuté: {{spent}}). Znova funguje od {{resetsAt}}, alebo si limit zvýš na {{url}}.",
     upstreamRateLimited:

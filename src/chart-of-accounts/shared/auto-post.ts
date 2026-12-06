@@ -77,15 +77,16 @@ export async function postJournalEntry(
   const hasForeignLine = lines.some(
     (l) => l.currency.toUpperCase() !== functionalCurrency,
   );
-  const nativeCurrency = lines[0]?.currency.toUpperCase();
-  const translateTogether =
-    hasForeignLine &&
-    lines.every(
-      (line) =>
-        line.currency.toUpperCase() === nativeCurrency &&
-        line.functionalAmount === undefined &&
-        line.exchangeRate === undefined,
-    );
+  const foreignLines = lines.filter(
+    (line) => line.currency.toUpperCase() !== functionalCurrency,
+  );
+  const nativeCurrency = foreignLines[0]?.currency.toUpperCase();
+  const translateTogether = foreignLines.every(
+    (line) =>
+      line.currency.toUpperCase() === nativeCurrency &&
+      line.functionalAmount === undefined &&
+      line.exchangeRate === undefined,
+  );
   const nativeTotals = new Map<AutoPostLine["type"], bigint>();
   let sharedRate: number | undefined;
 

@@ -131,6 +131,7 @@ export const translations: typeof enTranslations = {
       isPaid: "पेड प्लान",
       keys: "कीज़",
       spendResetsAt: "खर्च सीमाओं का रीसेट",
+      apiUnlock: "API अनलॉक की स्थिति",
     },
     success: {
       title: "API कीज़ लोड हो गईं",

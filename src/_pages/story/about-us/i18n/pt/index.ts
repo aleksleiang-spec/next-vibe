@@ -2,19 +2,19 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Sobre o {{appName}}: chat de IA sem censura e open source",
+    title: "IA sem censura e código aberto: sobre o {{appName}}",
     category: "Sobre",
     description:
-      "Conheça o time por trás do {{appName}}: chat de IA sem censura, open source e privado, com modelos mainstream e abliterados. Você escolhe o filtro.",
+      "IA sem censura feita em aberto: veja quem está por trás do {{appName}}, como funcionam os filtros sob seu controle, o código no GitHub e nossa privacidade.",
     imageAlt: "Sobre o {{appName}}",
     keywords:
       "sobre o {{appName}}, IA sem censura, missão de IA, valores de IA",
-    ogTitle: "Sobre o {{appName}}: plataforma de IA sem censura",
+    ogTitle: "IA sem censura e código aberto: sobre o {{appName}}",
     ogDescription:
-      "Conheça o time por trás do {{appName}}: chat de IA sem censura, open source e privado, onde você escolhe o modelo e o nível de filtro.",
-    twitterTitle: "Sobre o {{appName}}",
+      "Conheça o time do {{appName}}: chat de IA sem censura open source onde você escolhe o filtro.",
+    twitterTitle: "IA sem censura e código aberto: sobre o {{appName}}",
     twitterDescription:
-      "Conheça o time por trás do {{appName}}: chat de IA sem censura e open source, onde cada pessoa escolhe o modelo e o nível de filtro.",
+      "Chat de IA sem censura open source com filtro sob seu controle. Conheça o {{appName}}.",
   },
   hero: {
     eyebrow: "Sobre o {{appName}}",

@@ -8,6 +8,7 @@ import {
   unlinkSync,
 } from "node:fs";
 import { join, resolve as resolvePath } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { PGlite } from "@electric-sql/pglite";
@@ -23,16 +24,22 @@ import { serverFileLog } from "../logger/file";
 import type { LoggerMetadata } from "../logger/types";
 import { resolveEffectiveDatabaseUrl } from "./effective-url";
 import { databaseEnv } from "./env";
-import { PglitePoolClient } from "./pglite-pool-client";
+import {
+  observePgliteQueryFailures,
+  PglitePoolClient,
+} from "./pglite-pool-client";
 import {
   APP_POOL_KEY,
   createStandardPool,
   isTransientConnectError,
   LONG_RUNNING_POOL_MAX,
   observePgPoolCheckouts,
+  PG_APP_NAME_ENV,
   processSharedPool,
   ResilientPool,
   resolveConnectRetryOptions,
+  resolvePgApplicationName,
+  sanitizePgApplicationName,
   setProcessSharedPool,
 } from "./pool";
 
@@ -177,6 +184,7 @@ export function createPool(): Pool {
     connectionString: DATABASE_URL,
     max: databaseEnv.DATABASE_POOL_MAX,
     statementTimeoutMs: databaseEnv.DATABASE_STATEMENT_TIMEOUT_MS,
+    applicationName: resolvePgApplicationName("vibe-app"),
   });
 }
 
@@ -191,7 +199,19 @@ export function createLongRunningPool(): Pool {
     connectionString: DATABASE_URL,
     max: LONG_RUNNING_POOL_MAX,
     statementTimeoutMs: databaseEnv.DATABASE_LONG_STATEMENT_TIMEOUT_MS,
+    applicationName: resolvePgApplicationName("vibe-app", undefined, "-long"),
   });
+}
+
+function resolvePgliteProxyApplicationName(
+  poolName: "app" | "guest-lead",
+): string {
+  const envName =
+    process.env[PG_APP_NAME_ENV]?.trim() || process.env["PGAPPNAME"]?.trim();
+  const base = envName ? `vibe-pglite-proxy:${envName}` : "vibe-pglite-proxy";
+  return sanitizePgApplicationName(
+    poolName === "guest-lead" ? `${base}:guest` : base,
+  );
 }
 
 function pgliteConnectionErrorDetails(error: Error): LoggerMetadata {
@@ -212,9 +232,18 @@ async function recoverPgliteAfterIdleError(
   port: number,
   resolvedUrl: string,
   poolName: "app" | "guest-lead",
+  socketPool: Pool,
 ): Promise<void> {
   try {
     await ensurePgliteOwner(port, resolvedUrl, "idle-recovery");
+    // The old owner can drop idle clients before it releases the listening
+    // port. Recheck once after it has had time to finish closing.
+    if (!g[PGLITE_GLOBAL_KEY] && !socketPool.ending) {
+      await delay(250);
+      if (!socketPool.ending) {
+        await ensurePgliteOwner(port, resolvedUrl, "idle-recovery");
+      }
+    }
   } catch (error) {
     pgliteLogger.error(
       "[pglite] Loopback recovery after idle connection failure failed",
@@ -239,6 +268,7 @@ function createSocketPool(
       database: "postgres",
       user: "postgres",
       password: "postgres",
+      application_name: resolvePgliteProxyApplicationName(poolName),
       max: poolName === "guest-lead" ? 2 : 10,
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 30_000,
@@ -253,6 +283,7 @@ function createSocketPool(
             port,
             poolName,
             processId: process.pid,
+            ownsListener: !!g[PGLITE_GLOBAL_KEY],
             attempt: attempt + 1,
             delayMs,
           },
@@ -288,9 +319,10 @@ function createSocketPool(
       !globalThis.__vibePgliteOwnership &&
       isTransientConnectError(error)
     ) {
-      void recoverPgliteAfterIdleError(port, resolvedUrl, poolName);
+      void recoverPgliteAfterIdleError(port, resolvedUrl, poolName, socketPool);
     }
   });
+  observePgliteQueryFailures(socketPool, port);
   observePgPoolCheckouts(socketPool);
   return socketPool;
 }
@@ -334,11 +366,16 @@ async function ensurePgliteOwner(
         }
         servePgliteOn(claimed, fresh);
         g[PGLITE_GLOBAL_KEY] = fresh;
-        pgliteLogger.debug("[pglite] Loopback ownership acquired", {
+        const ownership = {
           port,
           processId: process.pid,
           reason,
-        });
+        };
+        if (reason === "startup") {
+          pgliteLogger.debug("[pglite] Loopback ownership acquired", ownership);
+        } else {
+          pgliteLogger.info("[pglite] Loopback ownership recovered", ownership);
+        }
       } catch (error) {
         try {
           await fresh?.close();
@@ -401,11 +438,18 @@ export let pgliteClient: PGlite | null = null;
  * `processSharedPool` every copy opened its own pool, multiplying
  * DATABASE_POOL_MAX per process (prod incident 2026-11-18: S2's app held 92
  * of S1's 100 connections). Also keeps dev HMR from orphaning the old pool.
- * PGlite mode: pool → Unix socket served by pglite-server.ts.
+ * PGlite mode: pool → TCP loopback served by pglite-server.ts.
  */
 export let pool: Pool | null = isPglite
   ? null
   : processSharedPool(APP_POOL_KEY, createPool);
+
+/** Let the dev host hear its peer disconnect between task pulses. */
+export function retainPgliteIdleConnection(): void {
+  if (isPglite && pool) {
+    pool.options.min = 1;
+  }
+}
 
 /** PGlite runs statements serially, but unrelated requests can also exhaust
  * the app pool before a guest lookup reaches the wire server. Reserve a

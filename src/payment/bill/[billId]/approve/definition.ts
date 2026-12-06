@@ -3,6 +3,7 @@
  * POST — advance bill status DRAFT→RECEIVED→APPROVED and post journal entry on APPROVED
  */
 
+import { dateSchema } from "next-vibe/core/definition/common.schema";
 import { createEndpoint } from "next-vibe/core/definition/create-i18n";
 import {
   EndpointErrorTypes,
@@ -78,6 +79,18 @@ const { POST } = createEndpoint({
         fieldType: FieldDataType.NUMBER,
         label: "reverseCharge.rate",
         schema: z.number().positive().max(100).optional(),
+      }),
+      reverseChargeEurBase: requestField(scopedTranslation, {
+        type: WidgetType.FORM_FIELD,
+        fieldType: FieldDataType.NUMBER,
+        label: "reverseCharge.eurBase",
+        schema: z.number().positive().optional(),
+      }),
+      reverseChargeTaxDate: requestField(scopedTranslation, {
+        type: WidgetType.FORM_FIELD,
+        fieldType: FieldDataType.DATE,
+        label: "reverseCharge.taxDate",
+        schema: dateSchema.optional(),
       }),
       confirmNoSupplierDocument: requestField(scopedTranslation, {
         type: WidgetType.FORM_FIELD,

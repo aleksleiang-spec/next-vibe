@@ -2,13 +2,13 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "API IA senza censura, MCP e framework | next-vibe",
+    title: "Framework IA senza censura: API, MCP, self-host | next-vibe",
     description:
-      "Sviluppa con un'API IA senza censura compatibile con OpenAI e Anthropic, server MCP e stack TypeScript open source: un solo endpoint ovunque.",
+      "Stack IA senza censura in self-hosting: API compatibile OpenAI e Anthropic, server MCP nativo e un solo endpoint TypeScript per web, CLI, mobile e IA.",
     category: "Sviluppatori",
     imageAlt: "unbottled.ai per sviluppatori: API, MCP e self-hosting",
     keywords:
-      "API IA senza censura, API compatibile OpenAI, API compatibile Anthropic, API modelli abliterated, API UncensoredLM, server MCP, IA self-hosted, next-vibe",
+      "API IA senza censura, API compatibile OpenAI, API compatibile Anthropic, API modelli abliterati, API modelli abliterated, API UncensoredLM, server MCP, IA self-hosted, next-vibe",
   },
   hero: {
     eyebrow: "Per sviluppatori",
@@ -131,7 +131,7 @@ export const translations: typeof enTranslations = {
     intro:
       "Quasi tutta l'IA senza censura è un modello mainstream con i rifiuti tagliati o eliminati con l'addestramento. Noi offriamo quelli, più uno addestrato in modo diverso fin dall'inizio. Scegli a ogni richiesta con l'id del modello.",
     abliterated: {
-      label: "Abliterated e fine-tuned",
+      label: "Abliterati e fine-tuned",
       title: "Modelli mainstream che smettono di schivare",
       body: "Rifiuti tagliati dai pesi o eliminati con l'addestramento. Stesse conoscenze, risposte dirette.",
     },
@@ -251,7 +251,7 @@ export const translations: typeof enTranslations = {
     },
     uncensored: {
       q: "Posso chiamare i modelli senza censura via API?",
-      a: "Sì. Conferma una volta nella pagina delle chiavi API di avere almeno 18 anni, poi li chiami come qualsiasi altro modello. I modelli abliterated e UncensoredLM usano gli stessi endpoint.",
+      a: "Sì. Conferma una volta nella pagina delle chiavi API di avere almeno 18 anni, poi li chiami come qualsiasi altro modello. I modelli abliterati e UncensoredLM usano gli stessi endpoint.",
     },
     media: {
       q: "Anche immagini, voce, video e musica?",

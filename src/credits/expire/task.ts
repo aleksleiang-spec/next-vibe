@@ -4,7 +4,10 @@
  */
 import "server-only";
 
-import { CRON_SCHEDULES, TASK_TIMEOUTS } from "next-vibe/tasks/constants";
+import {
+  CRON_SCHEDULE_HELPERS,
+  TASK_TIMEOUTS,
+} from "next-vibe/tasks/constants";
 import { CronTaskPriority, TaskCategory } from "next-vibe/tasks/enum";
 import {
   createCronTask,
@@ -21,7 +24,7 @@ const creditExpirationTask = createCronTask(
     id: "credits-expire",
     name: "expire.post.title",
     description: "expire.task.description",
-    schedule: CRON_SCHEDULES.DAILY_MIDNIGHT,
+    schedule: CRON_SCHEDULE_HELPERS.dailyAt(0, 8),
     category: TaskCategory.MAINTENANCE,
     enabled: true,
     hidden: true,

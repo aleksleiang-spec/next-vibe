@@ -1,6 +1,8 @@
 import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
+  reverseChargeServices:
+    "Reverse Charge nach § 13b für Dienstleistungen zum Regelsatz anwenden",
   category: "Einkauf",
   orderAction: {
     backToOrder: "Zurück zur Bestellung",

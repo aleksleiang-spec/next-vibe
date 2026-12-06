@@ -155,6 +155,7 @@ export async function emitErrorMessage(
     user: JwtPayloadType;
     content?: TranslatedKeyType;
     turnStepLimit?: number;
+    turnCreditLimit?: { limit: number; used: number };
     /** Skip DB write regardless of incognito mode (e.g. credit errors) */
     skipDb?: boolean;
   },
@@ -162,9 +163,11 @@ export async function emitErrorMessage(
   const { threadId, errorType, error, parentId, sequenceId, user } = params;
   const errorMessageId = params.messageId ?? crypto.randomUUID();
   const serializedError = params.content ?? serializeError(error);
+  const runId = w.toolExecutionContext.streamRunId;
   const streamError = {
     key: error.errorType.errorKey,
     status: error.errorType.errorCode,
+    ...(runId ? { runId } : {}),
     ...(error.allowance ? { allowance: error.allowance } : {}),
   };
   w.deps.logger.info("AI stream error bubble created", {
@@ -172,6 +175,7 @@ export async function emitErrorMessage(
     threadId,
     parentId,
     sequenceId,
+    runId,
     streamErrorType: errorType,
     errorKey: error.errorType.errorKey,
     causeKey: error.cause?.errorType.errorKey ?? null,
@@ -196,7 +200,11 @@ export async function emitErrorMessage(
           sequenceId: sequenceId ?? null,
           authorId: user.id ?? null,
           errorType: errorType ?? null,
-          metadata: { streamError, turnStepLimit: params.turnStepLimit },
+          metadata: {
+            streamError,
+            turnStepLimit: params.turnStepLimit,
+            turnCreditLimit: params.turnCreditLimit,
+          },
         }),
       ],
     },
@@ -227,6 +235,7 @@ export async function emitErrorMessage(
       errorType,
       streamError,
       turnStepLimit: params.turnStepLimit,
+      turnCreditLimit: params.turnCreditLimit,
       parentId,
       user,
       sequenceId,

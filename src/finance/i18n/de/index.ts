@@ -159,18 +159,24 @@ export const translations: typeof enTranslations = {
   openUncensoredReconciliation: {
     window: "OpenUncensored am {{day}} (UTC). {{outcome}}",
     balanceGap: "Ein Guthabenstand zur UTC-Mitternacht fehlt.",
-    invalidBalance: "Ein Guthabenstand zur UTC-Mitternacht ließ sich nicht verifizieren.",
-    credentialChanged: "Zwischen den Messungen wurde der API-Schlüssel gewechselt.",
+    invalidBalance:
+      "Ein Guthabenstand zur UTC-Mitternacht ließ sich nicht verifizieren.",
+    credentialChanged:
+      "Zwischen den Messungen wurde der API-Schlüssel gewechselt.",
     fundingUnresolved:
       "Aufladungen und Korrekturbuchungen sind für diesen Zeitraum nicht bestätigt.",
-    missingAttempts: "Die Kostennachweise für die Anfragen fehlen oder sind unvollständig.",
+    missingAttempts:
+      "Die Kostennachweise für die Anfragen fehlen oder sind unvollständig.",
+    partialComparison:
+      "Vom Guthaben wurden {{actual}} abgebucht. Die erfassten Anfragen kosteten {{recorded}} ({{drift}}). Für die Prüfung der 5-%-Toleranz fehlen Kostennachweise.",
     withinLimit:
       "Vom Guthaben gingen {{actual}} ab. Die erfassten Anfragen kosteten {{recorded}}. Die Abweichung von {{drift}} liegt innerhalb der Toleranz von 5 %.",
     drift:
       "Vom Guthaben gingen {{actual}} ab. Die erfassten Anfragen kosteten {{recorded}}. Die Abweichung von {{drift}} liegt außerhalb der Toleranz von 5 %.",
     zeroSpend:
       "Vom Guthaben ging nichts ab. Für die erfassten Anfragen stehen {{recorded}} zu Buche.",
-    readFailed: "Die Daten für den Kostenabgleich konnten nicht abgerufen werden.",
+    readFailed:
+      "Die Daten für den Kostenabgleich konnten nicht abgerufen werden.",
   },
   spendAlert: {
     explained: "Das Ledger erklärt die Nutzungsspitze bei {{provider}}.",
@@ -275,6 +281,7 @@ export const translations: typeof enTranslations = {
       disputeSpike: "Rückbuchungsspitze",
       cancellationSpike: "Kündigungsspitze",
       billingGap: "Abrechnungslücke",
+      checkoutStall: "Checkouts ohne Zahlung",
     },
     severity: {
       warning: "Warnung",
@@ -295,7 +302,10 @@ export const translations: typeof enTranslations = {
         "NanoGPT Wartezeit für automatische Aufladung (Stunden)",
       veniceAutoTopUpFloorUsd:
         "Venice Alarmschwelle bei automatischer Aufladung (USD)",
-      modelsLabLowBalanceUsd: "ModelsLab-Guthabenuntergrenze (USD)",
+      modelsLabAutoTopUpFloorUsd:
+        "ModelsLab Alarmschwelle bei automatischer Aufladung (USD)",
+      modelsLabAutoTopUpGraceHours:
+        "ModelsLab Wartezeit für automatische Aufladung (Stunden)",
       edenAiLowBalanceUsd: "Eden-AI-Guthabenuntergrenze (USD)",
       mojeekLowBalanceUsd: "Mojeek-Guthabenuntergrenze (USD)",
       yepLowBalanceUsd: "Yep-Guthabenuntergrenze (USD)",
@@ -351,6 +361,34 @@ export const translations: typeof enTranslations = {
       paidMarginUsd: "Marge bezahlter Nutzung ($)",
       paidMarginPct: "Marge bezahlter Nutzung (%)",
       alerts: "Ausgelöste Alarme",
+    },
+  },
+  marginGuard: {
+    title: "Margenwächter Anbieter",
+    titleShort: "Margenwächter",
+    description:
+      "Tägliche Prüfung der letzten 24 Stunden: Wallet-Ausgaben je Anbieter gegen unser Ledger, gebuchte Kosten je Medienmodell gegen berechnete Credits. Meldet an hi@ und thea@, sobald etwas unter 30 % Nettomarge fällt.",
+    taskName: "Margenwächter Anbieter",
+    taskDescription:
+      "Täglich: jeden Anbieter und jedes Medienmodell unter 30 % Nettomarge der letzten 24 Stunden melden.",
+    fields: {
+      dryRun: {
+        label: "Probelauf",
+        description: "Berechnen und anzeigen, keine Mail senden",
+      },
+    },
+    response: {
+      windowFrom: "Zeitraum ab (UTC)",
+      windowTo: "Zeitraum bis (UTC)",
+      providersChecked: "Geprüfte Anbieter",
+      modelsChecked: "Geprüfte Medienmodelle",
+      belowTarget: "Unter 30 % netto",
+      alertsSent: "Gesendete Warnungen",
+    },
+    success: {
+      title: "Margenprüfung abgeschlossen",
+      description:
+        "Anbieter und Medienmodelle gegen das 30-%-Nettoziel geprüft",
     },
   },
   ingest: {

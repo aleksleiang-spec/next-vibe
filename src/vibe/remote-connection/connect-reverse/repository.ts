@@ -148,20 +148,22 @@ export class RemoteConnectionRegisterRepository {
         });
       }
     }
-    const wasRegistered = isCustomer
-      ? (
-          await db
-            .select({ id: remoteConnections.id })
-            .from(remoteConnections)
-            .where(
-              and(
-                eq(remoteConnections.userId, user.id),
-                eq(remoteConnections.instanceId, instanceId),
-              ),
-            )
-            .limit(1)
-        ).length > 0
-      : false;
+    const [existingRow] = await db
+      .select({
+        id: remoteConnections.id,
+        isActive: remoteConnections.isActive,
+        isReverseEntry: remoteConnections.isReverseEntry,
+        remoteUserId: remoteConnections.remoteUserId,
+      })
+      .from(remoteConnections)
+      .where(
+        and(
+          eq(remoteConnections.userId, user.id),
+          eq(remoteConnections.instanceId, instanceId),
+        ),
+      )
+      .limit(1);
+    const wasRegistered = isCustomer && existingRow !== undefined;
     const pinnedTransport = isCustomer ? CUSTOMER_TRANSPORT : null;
 
     const selfInstanceId = await RemoteConnectionRepository.getLocalInstanceId(
@@ -174,6 +176,33 @@ export class RemoteConnectionRegisterRepository {
         userId: user.id,
         instanceId,
         selfInstanceId,
+      });
+      return fail({
+        message: t("post.errors.conflict.title"),
+        errorType: ErrorResponseTypes.CONFLICT,
+      });
+    }
+
+    // Reject if an outbound connection on this host already owns that instanceId
+    // (never overwrite an outbound row with a reverse entry), OR if another
+    // distinct local install (different remoteUserId) is already actively
+    // registered under the same instanceId. Legacy rows with remoteUserId=null
+    // and same-install reconnects (matching remoteUserId) stay allowed so
+    // existing "atlas" connections migrate cleanly.
+    if (
+      existingRow &&
+      (!existingRow.isReverseEntry ||
+        (existingRow.isActive &&
+          existingRow.remoteUserId !== null &&
+          selfUserId !== undefined &&
+          existingRow.remoteUserId !== selfUserId))
+    ) {
+      logger.warn("[REGISTER] Instance ID collides with another connection", {
+        userId: user.id,
+        instanceId,
+        isReverseEntry: existingRow.isReverseEntry,
+        existingRemoteUserId: existingRow.remoteUserId,
+        incomingSelfUserId: selfUserId ?? null,
       });
       return fail({
         message: t("post.errors.conflict.title"),
@@ -223,7 +252,8 @@ export class RemoteConnectionRegisterRepository {
           remoteUrl: localUrl,
           isActive: true,
           isReverseEntry: true,
-          remoteUserId: selfUserId ?? null,
+          // Preserve existing remoteUserId if a legacy caller omits selfUserId.
+          ...(selfUserId !== undefined ? { remoteUserId: selfUserId } : {}),
           token: encryptedReverseToken,
           leadId: reverseLeadId,
           // Re-register mirrors the initiator's current scope ONLY when it sent

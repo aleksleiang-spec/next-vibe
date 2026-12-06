@@ -1,11 +1,15 @@
 import type { generateText } from "ai";
 import { describe, expect, mock, test } from "bun:test";
+import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
 import { createEndpointLogger } from "next-vibe/logger/server";
+
+import { ApiProvider } from "../../../models/models";
 
 import {
   type ImageVisionModelOption,
   imageVisionModelOptions,
 } from "../../vision-models";
+import { AbortReason, StreamAbortError } from "../core/constants";
 import { describeWithVisionFallback } from "./vision-describe";
 
 type GenerateResult = Awaited<ReturnType<typeof generateText>>;
@@ -58,6 +62,7 @@ describe("describeWithVisionFallback", () => {
 
   test("a moderation error falls back; both failing returns the reasons", async () => {
     const warn = mock(logger.warn);
+    const error = mock<typeof logger.error>();
     const outcome = await describeWithVisionFallback<ImageVisionModelOption>({
       model: primary!,
       mediaSource: "remote-url",
@@ -73,7 +78,7 @@ describe("describeWithVisionFallback", () => {
         }
         return fakeResult("", "content-filter");
       },
-      logger: { ...logger, warn },
+      logger: { ...logger, warn, error },
       logTag: "[Test]",
     });
     expect(warn).toHaveBeenCalledWith(
@@ -90,6 +95,33 @@ describe("describeWithVisionFallback", () => {
             requestedMimeType: "video/mp4",
           },
         }),
+      }),
+    );
+    expect(error).toHaveBeenCalledWith(
+      "[Test] No vision model produced a description",
+      expect.objectContaining({
+        visionAttempt: {
+          attemptedModels: [primary!.id, fallback!.id],
+          failedAttempts: [
+            {
+              apiProvider: primary!.apiProvider,
+              providerModel: primary!.providerModel,
+              isFallback: false,
+              outcome: "moderation",
+              upstreamStatus: undefined,
+              upstreamRetryable: undefined,
+              errorName: "Error",
+            },
+            {
+              apiProvider: fallback!.apiProvider,
+              providerModel: fallback!.providerModel,
+              isFallback: true,
+              outcome: "unusable-output",
+              finishReason: "content-filter",
+              outputEmpty: true,
+            },
+          ],
+        },
       }),
     );
     expect(outcome.ok).toBe(false);
@@ -153,7 +185,50 @@ describe("describeWithVisionFallback", () => {
         }),
       }),
     );
+    expect(warn).toHaveBeenCalledWith(
+      "[Test] Retrying with fallback vision model",
+      expect.objectContaining({
+        visionAttempt: expect.objectContaining({
+          failedAttempt: expect.objectContaining({
+            outcome: "deadline",
+            errorName: "TimeoutError",
+          }),
+        }),
+      }),
+    );
     expect(outcome).toMatchObject({ ok: true, text: "Red bicycle." });
+  });
+
+  test("counts a user Stop on the primary NanoGPT description and never starts fallback", async () => {
+    if (!primary) {
+      expect.unreachable("expected a vision route");
+    }
+    const caller = new AbortController();
+    const resolveFallback = mock(() => null);
+    const warn = mock<typeof logger.warn>();
+    const info = mock<typeof logger.info>();
+    const abort = new StreamAbortError(AbortReason.USER_CANCELLED, undefined, "cancel-request");
+    const outcome = await describeWithVisionFallback({
+      model: { ...primary, apiProvider: ApiProvider.NANO_GPT },
+      mediaSource: "storage-file",
+      resolveFallback,
+      attemptBudget: { timeoutMs: 1_000, callerSignal: caller.signal },
+      run: (_model, signal) => {
+        caller.abort(abort);
+        expect(signal?.reason).toBe(abort);
+        return Promise.reject(abort);
+      },
+      logger: { ...logger, info, warn },
+      logTag: "[DescribeImage]",
+    });
+
+    expect(outcome).toEqual({ ok: false, reason: "Vision description cancelled", cancelledByUser: true });
+    expect(resolveFallback).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
+    expect(info).toHaveBeenCalledWith(
+      OperationalOutcome.VISION_DESCRIPTION_USER_CANCELLED,
+      expect.objectContaining({ visionAttempt: expect.objectContaining({ endReason: "caller-cancelled" }) }),
+    );
   });
 
   test("a caller cancellation ends the description without starting fallback", async () => {

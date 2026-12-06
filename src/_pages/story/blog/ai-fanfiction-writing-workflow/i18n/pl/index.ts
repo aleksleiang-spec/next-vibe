@@ -132,7 +132,7 @@ export const translations: typeof enTranslations = {
   faq: {
     title: "FAQ",
     best: {
-      q: "Jakie AI do fanfików bez filtra jest najlepsze?",
+      q: "Jakie AI bez cenzury do fanfików jest najlepsze?",
       a: "Do długich fanfików takie, które mieści naraz biblię i ostatnie rozdziały: na {{appName}} to {{longestName}}, około {{longestPages}} stron. Do szkiców i kontroli wystarczy tańszy model, jak {{cheapestName}}. Wszystkie {{fictionCount}} modele do fikcji są niecenzurowane i działają w tym samym czacie.",
     },
     canon: {
@@ -156,7 +156,7 @@ export const translations: typeof enTranslations = {
       a: "Tak, po jednorazowym potwierdzeniu 18+. Niecenzurowane modele piszą mroczny kanon bez cięć. Nielegalne treści pozostają zakazane przez nasz regulamin, niezależnie od fandomu.",
     },
     writerLink: "Niecenzurowane AI do pisania opowiadań: modele i ceny",
-    roleplayLink: "Roleplay z AI bez filtra",
+    roleplayLink: "Roleplay z AI bez cenzury",
     bestLink: "Najlepszy niecenzurowany LLM, dobrany do zadania",
   },
   sources: {

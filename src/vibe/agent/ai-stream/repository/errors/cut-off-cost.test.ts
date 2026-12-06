@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 
 import { ApiProvider } from "../../../models/models";
 import {
+  CUT_OFF_COST_LATE_RETRY_DELAYS_MS,
   CUT_OFF_COST_RETRY_DELAYS_MS,
   readOpenRouterGenerationId,
   reconcileCutOffStepCost,
@@ -99,6 +100,32 @@ describe("reconcileCutOffStepCost", () => {
       kind: "unavailable",
       reason: "stats-not-ready",
       attempts: CUT_OFF_COST_RETRY_DELAYS_MS.length,
+      responseStatuses: CUT_OFF_COST_RETRY_DELAYS_MS.map(() => 404),
+    });
+  });
+
+  it("waits the late schedule when one is given", async () => {
+    const waits: number[] = [];
+    const fetchImpl = fetchSequence([
+      (): Response => new Response(null, { status: 404 }),
+    ]);
+    const result = await reconcileCutOffStepCost({
+      apiProvider: ApiProvider.OPENROUTER,
+      generationId: GEN_ID,
+      fetchImpl,
+      sleep: (ms) => {
+        waits.push(ms);
+        return Promise.resolve();
+      },
+      production: true,
+      apiKey: "test-key",
+      delaysMs: CUT_OFF_COST_LATE_RETRY_DELAYS_MS,
+    });
+    expect(waits).toEqual([...CUT_OFF_COST_LATE_RETRY_DELAYS_MS]);
+    expect(result).toMatchObject({
+      kind: "unavailable",
+      reason: "stats-not-ready",
+      attempts: CUT_OFF_COST_LATE_RETRY_DELAYS_MS.length,
     });
   });
 
@@ -119,6 +146,7 @@ describe("reconcileCutOffStepCost", () => {
       reason: "lookup-failed",
       attempts: 1,
       lastFailure: "HTTP 401",
+      responseStatuses: [401],
     });
   });
 

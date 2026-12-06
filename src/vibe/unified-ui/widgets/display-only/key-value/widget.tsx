@@ -6,12 +6,14 @@ import type { JSX } from "react";
 
 import type { CreateApiEndpointAny } from "../../../../core/definition/endpoint-base";
 import { cn } from "../../../_shared/cn";
+import { exactNumberFormat } from "../../../_shared/format-number";
 import type { ReactRequestResponseWidgetProps } from "../../../_shared/react-types";
 import type { FieldUsageConfig } from "../../../_shared/types";
 import {
   useWidgetContext,
   useWidgetForm,
   useWidgetLocale,
+  useWidgetResponseOnly,
   useWidgetTranslation,
 } from "../../../_shared/use-widget-context";
 import type { KeyValueWidgetConfig, KeyValueWidgetSchema } from "./types";
@@ -31,7 +33,7 @@ import type { KeyValueWidgetConfig, KeyValueWidgetSchema } from "./types";
  *
  * Data Format:
  * - Record<string, string | number> - Key-value pairs
- * - null/undefined: Shows "—" placeholder
+ * - null/undefined: Shows a placeholder
  */
 export function KeyValueWidget<
   TEndpoint extends CreateApiEndpointAny,
@@ -52,14 +54,19 @@ export function KeyValueWidget<
   const t = useWidgetTranslation<TEndpoint>();
   const { t: tContext } = useWidgetContext();
   const form = useWidgetForm();
+  const responseOnly = useWidgetResponseOnly();
   const { label: labelKey, className, usage } = field;
   const label = labelKey ? t(labelKey) : undefined;
 
+  if (responseOnly && !usage.response) {
+    return <></>;
+  }
+
   // Get value from form for request fields, otherwise from field.value
   let value;
-  if (usage.request && fieldName && form) {
+  if (!responseOnly && usage.request && fieldName && form) {
     value = form.watch(fieldName);
-    if (!value) {
+    if (value === undefined && !usage.response) {
       value = field.value;
     }
   } else {
@@ -74,7 +81,7 @@ export function KeyValueWidget<
             {label}
           </Span>
         )}
-        <Span className="text-sm">—</Span>
+        <Span className="text-sm">-</Span>
       </Div>
     );
   }
@@ -90,11 +97,12 @@ export function KeyValueWidget<
             {label}
           </Span>
         )}
-        <Span className="text-sm">—</Span>
+        <Span className="text-sm">-</Span>
       </Div>
     );
   }
 
+  const numberFormat = exactNumberFormat(locale);
   return (
     <Div className={cn("flex flex-col gap-2", className)}>
       {label && (
@@ -106,17 +114,20 @@ export function KeyValueWidget<
         {entries.map(([key, val]) => {
           const translatedKey = tContext(key);
           const displayValue =
-            typeof val === "number" ? val.toLocaleString(locale) : String(val);
+            typeof val === "number" ? numberFormat.format(val) : String(val);
 
           return (
             <Div
               key={key}
-              className="flex items-center gap-2 rounded-lg bg-muted/50 px-3 py-2"
+              className="flex min-w-0 flex-wrap items-center gap-2 rounded-lg bg-muted/50 px-3 py-2"
             >
-              <Span className="text-sm text-muted-foreground">
+              <Span className="wrap-anywhere text-sm text-muted-foreground">
                 {translatedKey}:
               </Span>
-              <Badge variant="secondary" className="font-semibold">
+              <Badge
+                variant="secondary"
+                className="wrap-anywhere font-semibold tabular-nums"
+              >
                 {displayValue}
               </Badge>
             </Div>

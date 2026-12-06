@@ -9,6 +9,8 @@ import type { JSX } from "react";
 
 import type { CreditsGetResponseOutput } from "@/credits/definition";
 import { scopedTranslation as creditsScopedTranslation } from "@/credits/i18n";
+import { resolveBillingLowCreditPackNudge } from "@/credits/low-credit-pack-nudge";
+import type { LowCreditPackNudgeData } from "@/credits/low-credit-pack-nudge-threshold";
 import { CreditRepository } from "@/credits/repository";
 
 import { generateSubscriptionMetadata } from "../metadata";
@@ -31,6 +33,7 @@ export interface BuyPageData {
   locale: CountryLanguage;
   user: JwtPayloadType;
   initialCredits: CreditsGetResponseOutput | null;
+  packNudge: LowCreditPackNudgeData | null;
   platform: Platform;
 }
 
@@ -45,19 +48,29 @@ export async function tanstackLoader({
     searchParams: query,
   });
   const { t } = creditsScopedTranslation.scopedT(locale);
+  const logger = createEndpointLogger(false, locale);
   const balance = await CreditRepository.getCreditBalanceForUser(
     data.user,
     locale,
-    createEndpointLogger(false, locale),
+    logger,
     t,
   );
-  return { ...data, initialCredits: balance.success ? balance.data : null };
+  const initialCredits = balance.success ? balance.data : null;
+  const packNudge = await resolveBillingLowCreditPackNudge({
+    user: data.user,
+    locale,
+    surface: "billing_buy",
+    balanceTotal: initialCredits?.total,
+    logger,
+  });
+  return { ...data, initialCredits, packNudge };
 }
 
 export function TanstackPage({
   locale,
   user,
   initialCredits,
+  packNudge,
   platform,
 }: BuyPageData): JSX.Element {
   return (
@@ -65,6 +78,7 @@ export function TanstackPage({
       locale={locale}
       user={user}
       initialCredits={initialCredits}
+      packNudge={packNudge}
       platform={platform}
     />
   );

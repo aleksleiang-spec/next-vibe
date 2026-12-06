@@ -19,7 +19,7 @@ export const translations: typeof enTranslations = {
       "Um nome, vários modelos diferentes no Hugging Face. Aqui está a cadeia exata de pesos, o que está documentado sobre eles, como a versão hospedada difere de um arquivo local e o formato de prompt.",
   },
   intro: {
-    lead: "GLM 4.7 Flash Heretic é uma versão sem censura, abliterated, do GLM-4.7-Flash da Z.ai. Pesquise o nome no Hugging Face e aparece uma lista longa de repositórios com o mesmo nome. Só alguns deles são o modelo que um serviço hospedado realmente roda.",
+    lead: "GLM 4.7 Flash Heretic é uma versão sem censura, abliterada, do GLM-4.7-Flash da Z.ai. Pesquise o nome no Hugging Face e aparece uma lista longa de repositórios com o mesmo nome. Só alguns deles são o modelo que um serviço hospedado realmente roda.",
     p2: "Este guia identifica o checkpoint, separa o que o card documenta do que ninguém mediu e mostra o formato de chat com um exemplo inofensivo. Cada fato tem link para uma fonte primária no fim da página.",
   },
   checkpoint: {
@@ -36,7 +36,7 @@ export const translations: typeof enTranslations = {
     },
     heretic: {
       step: "Pesos Heretic",
-      what: "A versão abliterated, feita com o Heretic v1.1.0. Safetensors em BF16.",
+      what: "A versão abliterada, feita com o Heretic v1.1.0. Safetensors em BF16.",
     },
     gguf: {
       step: "Arquivos GGUF",
@@ -70,7 +70,7 @@ export const translations: typeof enTranslations = {
       "Raciocínio suportado, com níveis de esforço none, low, medium e high. Padrão: low.",
     oursTitle: "No {{appName}}",
     oursName:
-      "Listado como {{name}}, marcado como abliterated no nosso catálogo.",
+      "Listado como {{name}}, marcado como abliterado no nosso catálogo.",
     oursContext: "Janela de contexto no nosso registro: {{tokens}} tokens.",
     oursProviders: "Rotas: {{providers}}.",
     oursLegacy:
@@ -140,7 +140,7 @@ export const translations: typeof enTranslations = {
     privacy:
       "Privacidade: o local mantém todos os prompts na sua máquina. O hospedado envia os prompts ao provedor que roda o modelo.",
     legacy:
-      "Atualidade: existem modelos GLM abliterated mais novos. Se você não tem motivo para querer exatamente este checkpoint, compare com o atual primeiro.",
+      "Atualidade: existem modelos GLM abliterados mais novos. Se você não tem motivo para querer exatamente este checkpoint, compare com o atual primeiro.",
   },
   next: {
     title: "Guias relacionados",
@@ -155,7 +155,7 @@ export const translations: typeof enTranslations = {
     title: "Perguntas frequentes",
     what: {
       q: "O que é o GLM 4.7 Flash Heretic?",
-      a: "Uma versão abliterated do GLM-4.7-Flash da Z.ai, feita com a ferramenta Heretic (v1.1.0) e publicada como Olafangensan/GLM-4.7-Flash-heretic. As recusas foram reduzidas, o formato de chat não mudou, e o card informa uma divergência KL de 0,0039 em relação ao original.",
+      a: "Uma versão abliterada do GLM-4.7-Flash da Z.ai, feita com a ferramenta Heretic (v1.1.0) e publicada como Olafangensan/GLM-4.7-Flash-heretic. As recusas foram reduzidas, o formato de chat não mudou, e o card informa uma divergência KL de 0,0039 em relação ao original.",
     },
     online: {
       q: "Onde posso usar o GLM 4.7 Flash Heretic online?",

@@ -213,6 +213,13 @@ export const translations: typeof enTranslations = {
           "Isi ulang kredit dan lanjutkan dalam hitungan detik. Kredit dari paket isi ulang tidak kedaluwarsa.",
         offersHintPlans: "Pilih paket dan lanjutkan dalam hitungan detik.",
       },
+      packNudge: {
+        title: "Saldo menipis: tersisa {{count}} kredit",
+        description:
+          "Tambahkan paket sekali beli berisi {{packCredits}} kredit permanen seharga {{packPrice}}. Tidak kedaluwarsa dan tanpa pembelian otomatis.",
+        buyTabDescription:
+          "Tambahkan paket sekali beli di bawah: {{packCredits}} kredit permanen seharga {{packPrice}}. Tidak kedaluwarsa dan tanpa pembelian otomatis.",
+      },
       freePlan: "Anda memakai paket gratis",
       guestPlan: "Saldo tamu",
       signUp: "Buat akun gratis",

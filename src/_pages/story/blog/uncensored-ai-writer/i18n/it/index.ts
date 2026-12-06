@@ -122,7 +122,7 @@ export const translations: typeof enTranslations = {
     incognito:
       "Le chat in incognito sono salvate nel tuo browser, non sui nostri server. Il fornitore che fa girare il modello vede comunque ogni prompt per poter rispondere.",
     kindsLink:
-      "Abliterated, fine-tuned o con una visione propria: come si distinguono i modelli",
+      "Abliterati, fine-tuned o con una visione propria: come si distinguono i modelli",
   },
   pairs: {
     title: "Confronta i modelli per la narrativa fianco a fianco",
@@ -153,8 +153,8 @@ export const translations: typeof enTranslations = {
       a: "Su {{appName}} è tuo. I nostri termini dicono che conservi tutti i diritti sulle tue conversazioni e che non rivendichiamo alcuna proprietà sui tuoi contenuti. Verifica le regole sul diritto d'autore per le opere scritte con l'IA dove pubblichi.",
     },
     kinds: {
-      q: "Modello abliterated o UncensoredLM per la narrativa?",
-      a: "I modelli abliterated sono modelli mainstream a cui sono stati tagliati i rifiuti: stessa abilità, stessa visione del mondo, scrivono la scena e basta. {{ownModel}} è addestrato su libri e documenti banditi dall'internet mainstream. Il risultato è un modello con opinioni politiche controcorrente. La sua memoria è più piccola: circa {{ownPages}} pagine.",
+      q: "Modello abliterato o UncensoredLM per la narrativa?",
+      a: "I modelli abliterati sono modelli mainstream a cui sono stati tagliati i rifiuti: stessa abilità, stessa visione del mondo, scrivono la scena e basta. {{ownModel}} è addestrato su libri e documenti banditi dall'internet mainstream. Il risultato è un modello con opinioni politiche controcorrente. La sua memoria è più piccola: circa {{ownPages}} pagine.",
     },
     bestLink: "Il miglior LLM senza censura, scelto per compito",
     jailbreakLink:

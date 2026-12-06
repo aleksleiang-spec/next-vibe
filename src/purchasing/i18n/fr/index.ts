@@ -1,6 +1,8 @@
 import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
+  reverseChargeServices:
+    "Autoliquider la TVA allemande au taux normal sur les services de ce fournisseur",
   category: "Achats",
   orderAction: {
     backToOrder: "Retour à la commande",

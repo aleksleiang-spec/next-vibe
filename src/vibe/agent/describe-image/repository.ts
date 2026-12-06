@@ -28,22 +28,27 @@ import {
   type OpenUncensoredCharge,
   takeOpenUncensoredCharge,
 } from "../ai-stream/providers/openuncensored";
+import { isPdfMedia } from "../ai-stream/repository/context/image-media-type";
 import { ProviderFactory } from "../ai-stream/repository/core/infra";
 import { ModalityResolver } from "../ai-stream/repository/core/modality-resolver";
 import { describeWithVisionFallback } from "../ai-stream/repository/handlers/vision-describe";
 import { TokenAccumulator } from "../ai-stream/repository/loop/token-accumulator";
+import { scopedTranslation as aiStreamTranslation } from "../ai-stream/stream/i18n";
 import { mimeFromUrl } from "../chat/storage/url-utils";
 import { getEnvAvailability } from "../env-availability";
 import { VISION_MINIMUM_BALANCE } from "../shared/constants";
 import { downloadVisionMedia } from "../shared/fixture-download";
 import {
   parseBase64DataUri,
+  rejectMissingRemoteImage,
+  rejectPdfInImageTool,
   resolveMediaReference,
 } from "../shared/media-generation";
 import {
   extractLanguageModelRequestId,
   mergeProviderJobIds,
 } from "../shared/provider-job-id";
+import { describeOwnMediaPath } from "../shared/remote-media-reference";
 import {
   resolveActiveFavoriteConfig,
   resolveFavoriteConfig,
@@ -72,25 +77,6 @@ export class DescribeImageRepository {
     const tCredits = creditsScopedTranslation.scopedT(locale).t;
     const userId = !user.isPublic && "id" in user ? user.id : undefined;
 
-    // Resolve favorite on demand from favoriteId - picks up latest DB state
-    const favorite =
-      (await resolveFavoriteConfig(favoriteId, userId)) ??
-      (await resolveActiveFavoriteConfig(userId));
-
-    // Resolve vision model
-    const availability = await getEnvAvailability();
-    const visionModel = ModalityResolver.resolveImageVisionModel(
-      { skill: null, favorite },
-      user,
-      availability,
-    );
-    if (!visionModel) {
-      return fail({
-        message: t("post.errors.noVisionModel"),
-        errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
-      });
-    }
-
     // Own storage files sit behind the auth-gated files route: read them with
     // the caller's permissions and send the bytes. The provider fetching our
     // URL has no session, so a private-thread file 404s for it.
@@ -107,11 +93,31 @@ export class DescribeImageRepository {
       });
     }
     const inlineFile = parseBase64DataUri(fileReference);
+    if (inlineFile && isPdfMedia(inlineFile.mimeType, inlineFile.base64)) {
+      return rejectPdfInImageTool("describe-image", locale, logger);
+    }
     const remoteUrl = inlineFile ? null : URL.parse(fileReference);
     if (!inlineFile && !remoteUrl) {
       return fail({
         message: t("post.errors.not_found.description"),
         errorType: ErrorResponseTypes.NOT_FOUND,
+      });
+    }
+
+    // Resolve favorite on demand from favoriteId - picks up latest DB state
+    const favorite =
+      (await resolveFavoriteConfig(favoriteId, userId)) ??
+      (await resolveActiveFavoriteConfig(userId));
+    const availability = await getEnvAvailability();
+    const visionModel = ModalityResolver.resolveImageVisionModel(
+      { skill: null, favorite },
+      user,
+      availability,
+    );
+    if (!visionModel) {
+      return fail({
+        message: t("post.errors.noVisionModel"),
+        errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
       });
     }
 
@@ -145,10 +151,31 @@ export class DescribeImageRepository {
         ? await downloadVisionMedia(remoteUrl, toolExecutionContext, logger)
         : undefined;
       if (downloaded && !downloaded.ok) {
+        const { evidence } = downloaded;
+        const ownPath = describeOwnMediaPath(remoteUrl);
+        const redirectedAppPage =
+          ownPath.ownPathKind === "app-page" &&
+          evidence.terminalOwnPathKind === "app-page";
+        const directPublicLink =
+          evidence.redirectHops === 0 &&
+          (ownPath.ownPathKind === null || ownPath.ownPathKind === "app-page");
+        if (
+          evidence.disposition === "http-failure" &&
+          evidence.status === 404 &&
+          (directPublicLink || redirectedAppPage)
+        ) {
+          return rejectMissingRemoteImage(
+            "describe-image",
+            locale,
+            logger,
+            redirectedAppPage,
+          );
+        }
         logger.warn("[DescribeImage] Remote media could not be loaded", {
-          mediaDownload: downloaded.evidence,
+          mediaDownload: evidence,
+          ...ownPath,
         });
-        return downloaded.evidence.disposition === "policy-refusal"
+        return evidence.disposition === "policy-refusal"
           ? fail({
               message: t("post.errors.validation_failed.description"),
               errorType: ErrorResponseTypes.VALIDATION_ERROR,
@@ -157,6 +184,9 @@ export class DescribeImageRepository {
               message: t("post.errors.not_found.description"),
               errorType: ErrorResponseTypes.NOT_FOUND,
             });
+      }
+      if (downloaded?.ok && isPdfMedia(downloaded.mediaType, downloaded.data)) {
+        return rejectPdfInImageTool("describe-image", locale, logger);
       }
       const mediaData = inlineFile?.base64 ?? downloaded?.data;
       if (!mediaData) {
@@ -278,6 +308,13 @@ export class DescribeImageRepository {
       if (!outcome.ok) {
         if (outcome.creditRefusal) {
           return outcome.creditRefusal;
+        }
+        if (outcome.cancelledByUser) {
+          const { t: aiStreamT } = aiStreamTranslation.scopedT(locale);
+          return fail({
+            message: aiStreamT("errors.userDeclinedTool"),
+            errorType: ErrorResponseTypes.VALIDATION_ERROR,
+          });
         }
         return fail({
           message: t("post.errors.descriptionFailed", {

@@ -16,6 +16,7 @@ import type { JwtPayloadType } from "next-vibe/identity/auth/types";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
 import type { V1T } from "../i18n";
+import { withV1Outcome } from "../request-outcomes/recorder";
 import { anthropicErrorResponse } from "../shared/anthropic";
 import { v1Error } from "../shared/errors";
 import {
@@ -54,7 +55,24 @@ export interface MessagesParams {
 }
 
 export class V1MessagesRepository {
+  /** Runs one request and records its outcome row (request-outcomes). */
   static async create(params: MessagesParams): Promise<StreamingResponse> {
+    return await withV1Outcome(
+      {
+        endpoint: "messages",
+        stream: params.data.stream === true,
+        requestedModel: params.data.model,
+        request: params.request,
+        user: params.user,
+        logger: params.logger,
+      },
+      () => V1MessagesRepository.handle(params),
+    );
+  }
+
+  private static async handle(
+    params: MessagesParams,
+  ): Promise<StreamingResponse> {
     const { data, user, locale, logger, request, t, toolExecutionContext } =
       params;
     const runner = params.runner ?? aiSdkRunner;

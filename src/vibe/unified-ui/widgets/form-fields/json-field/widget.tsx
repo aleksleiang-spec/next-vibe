@@ -4,22 +4,14 @@
 
 "use client";
 
-import { Badge } from "next-vibe/ui/components/badge";
 import { Div } from "next-vibe/ui/components/div";
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "next-vibe/ui/components/form/form";
-import { AlertCircle } from "next-vibe/ui/components/icons/AlertCircle";
-import { Info } from "next-vibe/ui/components/icons/Info";
-import { Span } from "next-vibe/ui/components/span";
+import { FormField } from "next-vibe/ui/components/form/form";
 import { Textarea } from "next-vibe/ui/components/textarea";
-import type { JSX } from "react";
+import { type JSX, useState } from "react";
+import { z } from "zod";
 
 import type { CreateApiEndpointAny } from "../../../../core/definition/endpoint-base";
+import type { WidgetData } from "../../../../core/utils/json";
 import { cn } from "../../../_shared/cn";
 import type { ReactFormFieldProps } from "../../../_shared/react-types";
 import type { StringWidgetSchema } from "../../../_shared/schema-constraints";
@@ -31,12 +23,45 @@ import {
   useWidgetLocale,
 } from "../../../_shared/use-widget-context";
 import { scopedTranslation as unifiedInterfaceScopedTranslation } from "../../../hooks/i18n";
+import { formatValueSource } from "../../display-only/text/shared";
 import { getTheme } from "../_shared/constants";
-import { FieldInfoTooltip } from "../_shared/field-info-tooltip";
+import { FieldFrame } from "../_shared/field-frame";
+import {
+  FieldValue,
+  type FieldValueSource,
+  useFieldReadRole,
+} from "../_shared/field-value";
 import { renderPrefillDisplay } from "../_shared/prefill";
 import { getFieldStyleClassName } from "../_shared/styling";
 import { getFieldValidationState } from "../_shared/validation";
+import { scopedTranslation as fieldTranslation } from "../i18n";
 import type { JsonFieldWidgetConfig } from "./types";
+
+function parseJsonSource(source: string): { value: WidgetData } | undefined {
+  try {
+    const value: WidgetData = JSON.parse(source);
+    return { value };
+  } catch {
+    return undefined;
+  }
+}
+
+/** Use structured drafts only for schemas with a declared structured input. */
+function usesStructuredInput(schema: z.ZodType): boolean {
+  if (
+    schema instanceof z.ZodOptional ||
+    schema instanceof z.ZodNullable ||
+    schema instanceof z.ZodDefault
+  ) {
+    const inner = schema.unwrap();
+    return inner instanceof z.ZodType && usesStructuredInput(inner);
+  }
+  return (
+    schema instanceof z.ZodObject ||
+    schema instanceof z.ZodRecord ||
+    schema instanceof z.ZodArray
+  );
+}
 
 export function JsonFieldWidget<
   TEndpoint extends CreateApiEndpointAny,
@@ -52,20 +77,35 @@ export function JsonFieldWidget<
   TEndpoint,
   TUsage,
   JsonFieldWidgetConfig<TKey, TSchema, TUsage>
->): JSX.Element {
+> & { field: FieldValueSource }): JSX.Element {
   const { t: tField } = useWidgetContext();
   const locale = useWidgetLocale();
   const form = useWidgetForm();
   const isDisabled = useWidgetDisabled();
+  const readRole = useFieldReadRole(field.usage);
+  const [draft, setDraft] = useState<{ source: string; value: WidgetData }>();
 
   const { t: widgetT } = unifiedInterfaceScopedTranslation.scopedT(locale);
+  const { t: fieldT } = fieldTranslation.scopedT(locale);
+  const label = field.label ? tField(field.label) : undefined;
+
+  if (readRole) {
+    return (
+      <FieldValue
+        field={field}
+        label={label}
+        className={field.className}
+        source
+      />
+    );
+  }
 
   if (!form || !fieldName) {
     return <Div>{widgetT("widgets.formField.requiresContext")}</Div>;
   }
   const theme = getTheme(field.theme);
-  const descriptionStyle = theme.descriptionStyle;
   const isRequired = !field.schema.isOptional();
+  const structured = usesStructuredInput(field.schema);
 
   return (
     <FormField
@@ -78,52 +118,31 @@ export function JsonFieldWidget<
           isRequired,
         );
         const styleClassName = getFieldStyleClassName(validationState, theme);
-        const { style } = theme;
+        const source =
+          draft && Object.is(draft.value, formField.value)
+            ? draft.source
+            : formatValueSource(formField.value);
+        const validationMessage =
+          fieldState.invalid && source.trim() && !parseJsonSource(source)
+            ? fieldT("jsonSyntax")
+            : undefined;
 
         return (
-          <FormItem
-            className={cn(styleClassName.containerClassName, field.className)}
+          <FieldFrame
+            label={label}
+            description={
+              field.description ? tField(field.description) : undefined
+            }
+            required={isRequired}
+            theme={theme}
+            styles={styleClassName}
+            className={field.className}
+            persistentHelp
+            validationMessage={validationMessage}
+            t={tField}
           >
-            <Div className="flex flex-col gap-1">
-              <Div className="flex flex-row items-center gap-1.5">
-                <FormLabel
-                  className={cn(
-                    styleClassName.labelClassName,
-                    "flex items-center gap-1.5",
-                  )}
-                >
-                  <Span>{field.label && tField(field.label)}</Span>
-                  {field.label && style === "asterisk" && isRequired && (
-                    <Span className="text-info font-bold">*</Span>
-                  )}
-                  {field.description && descriptionStyle === "tooltip" && (
-                    <FieldInfoTooltip
-                      text={tField(field.description)}
-                      label={field.label ? tField(field.label) : undefined}
-                    />
-                  )}
-                </FormLabel>
-                {style === "badge" && isRequired && (
-                  <Badge
-                    variant="secondary"
-                    className="text-xs px-2 py-0.5 bg-info/10 text-info border-info/20"
-                  >
-                    {widgetT("widgets.formFields.common.required")}
-                  </Badge>
-                )}
-              </Div>
-              {field.description && descriptionStyle === "inline" && (
-                <Div className={styleClassName.inlineDescriptionClassName}>
-                  <Info className="h-3.5 w-3.5 flex-shrink-0 mt-0.5" />
-                  <Span>{tField(field.description)}</Span>
-                </Div>
-              )}
-            </Div>
-
-            <FormControl>
-              {field.prefillDisplay &&
-              formField.value &&
-              !fieldState.isDirty ? (
+            {(accessibility) =>
+              field.prefillDisplay && formField.value && !fieldState.isDirty ? (
                 renderPrefillDisplay(
                   formField.value,
                   field.label,
@@ -132,8 +151,18 @@ export function JsonFieldWidget<
                 )
               ) : (
                 <Textarea
-                  value={String(formField.value ?? "")}
-                  onChange={(e) => formField.onChange(e.target.value)}
+                  {...accessibility}
+                  ref={formField.ref}
+                  value={source}
+                  onChange={(e) => {
+                    const nextSource = e.target.value;
+                    const parsed = structured
+                      ? parseJsonSource(nextSource)
+                      : undefined;
+                    const value = parsed ? parsed.value : nextSource;
+                    setDraft({ source: nextSource, value });
+                    formField.onChange(value);
+                  }}
                   onBlur={formField.onBlur}
                   placeholder={
                     field.placeholder ? tField(field.placeholder) : undefined
@@ -143,16 +172,9 @@ export function JsonFieldWidget<
                   className={cn(styleClassName.inputClassName, "font-mono")}
                   name={formField.name}
                 />
-              )}
-            </FormControl>
-
-            {fieldState.error && (
-              <Div className={styleClassName.errorClassName}>
-                <AlertCircle className="h-4 w-4" />
-                <FormMessage t={tField} />
-              </Div>
-            )}
-          </FormItem>
+              )
+            }
+          </FieldFrame>
         );
       }}
     />

@@ -175,6 +175,12 @@ export class RefuselessPriceFetcher extends PriceFetcher {
         signal: AbortSignal.timeout(10_000),
       });
       if (!response.ok) {
+        logger.warn("Refuseless pricing catalog request failed", {
+          url,
+          status: response.status,
+          sentBearerToken: Boolean(headers.Authorization),
+          upstreamRequestId: response.headers.get("cf-ray") ?? undefined,
+        });
         return {
           provider: this.providerName,
           modelsFound: 0,

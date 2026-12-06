@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Deux façons de gagner. Inutile de choisir.",
     description:
-      "Le parrainage {{appName}} expliqué simplement. Partagez un lien, gagnez 10 %. Créez une compétence, gagnez 5 % en passif, même quand d'autres la partagent.",
+      "Le parrainage {{appName}} expliqué simplement. Partagez un lien, gagnez 10 %. Créez un skill et touchez 5 % même quand d'autres le partagent.",
     category: "Programme d'affiliation",
     imageAlt: "Une personne qui partage un lien et gagne de l'argent en passif",
     keywords:

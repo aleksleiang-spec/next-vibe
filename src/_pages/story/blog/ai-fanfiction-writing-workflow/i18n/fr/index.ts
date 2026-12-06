@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Fanfiction et IA : de la bible à la révision | {{appName}}",
     description:
-      "Des fanfics IA qui respectent le canon : une bible relue par le modèle à chaque tour, un contrôle de continuité par chapitre et une révision. Prompts inclus.",
+      "Des fanfics IA fidèles au canon : une bible relue à chaque tour, un contrôle de continuité par chapitre et une passe de révision. Prompts inclus.",
     category: "Guide d'écriture",
     imageAlt:
       "Bible de l'histoire, contrôle de continuité et révision pour fanfiction IA",
@@ -137,7 +137,7 @@ export const translations: typeof enTranslations = {
   faq: {
     title: "FAQ",
     best: {
-      q: "Quelle est la meilleure IA pour écrire des fanfics sans filtre ?",
+      q: "Quelle est la meilleure IA sans censure pour écrire des fanfics ?",
       a: "Pour les longues fanfics, celle qui garde la bible et les derniers chapitres en même temps : sur {{appName}}, c'est {{longestName}}, environ {{longestPages}} pages. Pour les brouillons et les contrôles, un modèle moins cher comme {{cheapestName}} suffit. Les {{fictionCount}} modèles de fiction sont non censurés et tournent dans la même conversation.",
     },
     canon: {
@@ -161,7 +161,7 @@ export const translations: typeof enTranslations = {
       a: "Oui, après une confirmation 18+ unique. Les modèles non censurés écrivent le canon sombre sans le couper. Les contenus illégaux restent interdits par nos conditions, quel que soit le fandom.",
     },
     writerLink: "IA non censurée pour écrire des histoires : modèles et prix",
-    roleplayLink: "Jeu de rôle avec l'IA sans filtre",
+    roleplayLink: "Jeu de rôle IA sans censure",
     bestLink: "Le meilleur LLM non censuré, choisi selon la tâche",
   },
   sources: {

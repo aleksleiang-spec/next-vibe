@@ -38,7 +38,7 @@ export const translations: typeof enTranslations = {
     uncensored:
       "Sem censura: zero recusas. Explícito, violento, tabu: a cena acontece do jeito que foi escrita.",
     twoKinds:
-      "Existem dois tipos de sem censura. A maioria dos modelos sem censura são modelos mainstream com as recusas removidas, por abliteration ou por um fine-tune de descensura. Eles param de dizer não, mas mantêm a visão de mundo do modelo base, então uma cena sombria ainda pode escorregar para algo mais manso. O {{ownName}} é do outro tipo: treinado com livros e documentos banidos da internet mainstream. Visão de mundo própria, nada empurrando a história de volta para o terreno seguro.",
+      "Existem dois tipos de sem censura. A maioria dos modelos sem censura são modelos mainstream com as recusas removidas, por abliteração ou por um fine-tune de descensura. Eles param de dizer não, mas mantêm a visão de mundo do modelo base, então uma cena sombria ainda pode escorregar para algo mais manso. O {{ownName}} é do outro tipo: treinado com livros e documentos banidos da internet mainstream. Visão de mundo própria, nada empurrando a história de volta para o terreno seguro.",
   },
   table: {
     title: "Os modelos de roleplay, lado a lado",

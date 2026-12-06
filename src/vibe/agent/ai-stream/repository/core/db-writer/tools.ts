@@ -6,7 +6,7 @@
 
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import {
   type ErrorResponseType,
   ErrorResponseTypes,
@@ -18,7 +18,11 @@ import type { EndpointLogger } from "next-vibe/logger/types";
 
 import { chatMessages, chatThreads, type ToolCall } from "../../../../chat/db";
 import { ChatMessageRole, ThreadStreamingState } from "../../../../chat/enum";
-import { MessagesRepository } from "../../../../chat/threads/[threadId]/messages/repository";
+import { findDeletedThreadNamespaces } from "../../../../chat/storage/storage-purge/thread-deletion";
+import {
+  MessagesRepository,
+  sanitizeToolCallForJsonb,
+} from "../../../../chat/threads/[threadId]/messages/repository";
 import type { ChatModelId } from "../../../models";
 import { type DbWriterState, noteThreadGoneWrite } from "./shared";
 import { buildSseMessageRow } from "./sse-row";
@@ -36,25 +40,86 @@ export async function restorePendingToolMessage(params: {
 }): Promise<void> {
   const { messageId, threadId, parentId, userId, sequenceId, model, toolCall } =
     params;
+  const safeToolCall = sanitizeToolCallForJsonb(toolCall);
   try {
-    await db
-      .insert(chatMessages)
-      .values({
-        id: messageId,
-        threadId,
-        role: ChatMessageRole.TOOL,
-        content: null,
-        parentId,
-        authorId: userId ?? null,
-        sequenceId,
-        isAI: true,
-        model,
-        skill: null,
-        metadata: { toolCall },
-      })
-      // The pending map tracks result delivery. emitToolCall already writes
-      // the row, and a result writer might have updated it by the time we abort.
-      .onConflictDoNothing({ target: chatMessages.id });
+    await db.transaction(async (tx) => {
+      // Deleting a thread commits before it cancels the stream. Lock the
+      // thread through the insert so either restoration or deletion wins.
+      const [thread] = await tx
+        .select({ id: chatThreads.id })
+        .from(chatThreads)
+        .where(eq(chatThreads.id, threadId))
+        .for("key share");
+      if (!thread) {
+        const deleted = await findDeletedThreadNamespaces(tx, [threadId]);
+        if (deleted.size === 0) {
+          params.logger.error(
+            "[AI Stream] Failed to save pending tool message on abort",
+            {
+              threadId,
+              messageId,
+              parentId,
+              reason: "thread-missing-without-deletion",
+            },
+          );
+        }
+        return;
+      }
+
+      // On abort, the preceding assistant/tool row referenced by parentId may
+      // never have been committed to chat_messages. Fall back to the thread's
+      // last committed message so restoration never trips the parent_id FK.
+      let resolvedParentId = parentId;
+      if (resolvedParentId) {
+        const [parent] = await tx
+          .select({ id: chatMessages.id })
+          .from(chatMessages)
+          .where(
+            and(
+              eq(chatMessages.id, resolvedParentId),
+              eq(chatMessages.threadId, threadId),
+            ),
+          )
+          .limit(1);
+        if (!parent) {
+          const [lastCommitted] = await tx
+            .select({ id: chatMessages.id })
+            .from(chatMessages)
+            .where(eq(chatMessages.threadId, threadId))
+            .orderBy(desc(chatMessages.createdAt))
+            .limit(1);
+          params.logger.debug(
+            "[AI Stream] Pending tool parent missing on abort, using last committed message",
+            {
+              threadId,
+              messageId,
+              requestedParentId: resolvedParentId,
+              resolvedParentId: lastCommitted?.id ?? null,
+            },
+          );
+          resolvedParentId = lastCommitted?.id ?? null;
+        }
+      }
+
+      await tx
+        .insert(chatMessages)
+        .values({
+          id: messageId,
+          threadId,
+          role: ChatMessageRole.TOOL,
+          content: null,
+          parentId: resolvedParentId,
+          authorId: userId ?? null,
+          sequenceId,
+          isAI: true,
+          model,
+          skill: null,
+          metadata: { toolCall: safeToolCall },
+        })
+        // The pending map tracks result delivery. emitToolCall already writes
+        // the row, and a result writer might have updated it by the time we abort.
+        .onConflictDoNothing({ target: chatMessages.id });
+    });
   } catch (error) {
     params.logger.error(
       "[AI Stream] Failed to save pending tool message on abort",
@@ -259,9 +324,10 @@ export async function emitToolResult(
       return;
     }
 
+    const safeToolCall = sanitizeToolCallForJsonb(toolCall);
     const updateResult = await db
       .update(chatMessages)
-      .set({ metadata: { toolCall }, updatedAt: new Date() })
+      .set({ metadata: { toolCall: safeToolCall }, updatedAt: new Date() })
       .where(eq(chatMessages.id, toolMessageId))
       .returning({ id: chatMessages.id });
 
@@ -277,7 +343,7 @@ export async function emitToolResult(
       const fallbackResult = await MessagesRepository.createToolMessage({
         messageId: toolMessageId,
         threadId,
-        toolCall,
+        toolCall: safeToolCall,
         parentId,
         userId: params.userId,
         sequenceId,

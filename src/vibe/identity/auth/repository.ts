@@ -6,7 +6,8 @@
 import "server-only";
 
 import { eq } from "drizzle-orm";
-import { jwtVerify, SignJWT } from "jose";
+import { SignJWT } from "jose/jwt/sign";
+import { jwtVerify } from "jose/jwt/verify";
 import {
   ErrorResponseTypes,
   fail,
@@ -34,7 +35,6 @@ import {
   BEARER_LEAD_ID_SEPARATOR,
   LEAD_ID_COOKIE_NAME,
 } from "@/env/constants";
-import { clientIpFromHeaders } from "@/leads/geo/lookup";
 
 import { coreEnv } from "../../core/env";
 import type { CountryLanguage } from "../../core/i18n/core/config";
@@ -616,7 +616,10 @@ export class AuthRepository {
     acceptLanguages: string | null;
   } | null> {
     try {
-      const requestHeaders = await headers();
+      const [{ clientIpFromHeaders }, requestHeaders] = await Promise.all([
+        import("@/leads/geo/lookup"),
+        headers(),
+      ]);
       const ipAddress = clientIpFromHeaders(requestHeaders);
       const userAgent = requestHeaders.get("user-agent") || undefined;
       if (!ipAddress && !userAgent) {

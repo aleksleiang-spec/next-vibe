@@ -22,7 +22,7 @@ import { z } from "zod";
 
 import { CREDIT_VALUE_USD } from "@/products/constants";
 
-import { agentEnv } from "../../env";
+import { resolveUncensoredAiApiKey } from "../../env";
 import {
   ApiProvider,
   calculateTokenCostUsd,
@@ -699,7 +699,7 @@ export function createUncensoredAI(
 ): {
   chat: (modelId: string) => OpenAICompatibleChatLanguageModel;
 } {
-  const apiKey = agentEnv.UNCENSORED_AI_API_KEY;
+  const apiKey = resolveUncensoredAiApiKey();
   const provider = ApiProvider.UNCENSORED_AI;
 
   const customFetch = async (
@@ -866,8 +866,12 @@ export function createUncensoredAI(
           provider: provider,
           headers: () => ({
             "Content-Type": "application/json",
-            // eslint-disable-next-line i18next/no-literal-string
-            Authorization: `Bearer ${apiKey}`,
+            ...(apiKey
+              ? {
+                  // eslint-disable-next-line i18next/no-literal-string
+                  Authorization: `Bearer ${apiKey}`,
+                }
+              : {}),
           }),
           includeUsage: true,
           metadataExtractor: uncensoredAiCostExtractor,
@@ -906,7 +910,9 @@ function normalizeMessageContent(messages: OpenAIMessage[]): OpenAIMessage[] {
       return msg;
     }
     const text = msg.content
-      ?.flatMap((part) => (part.type === "text" && part.text ? [part.text] : []))
+      ?.flatMap((part) =>
+        part.type === "text" && part.text ? [part.text] : [],
+      )
       .join("\n");
     return { ...msg, content: text ?? "" };
   });

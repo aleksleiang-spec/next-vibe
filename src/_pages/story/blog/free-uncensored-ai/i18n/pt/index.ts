@@ -2,24 +2,26 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "IA sem censura grátis: o que cada plano grátis dá (2026)",
+    title: "Chat de IA sem censura grátis: o que cada plano dá (2026)",
     description:
-      "IA sem censura grátis, conferida: Venice, uncensored.ai, FreedomGPT, Gab AI, NanoGPT, OpenRouter, LM Studio, Ollama, {{appName}}. Limites, filtros, o porém.",
+      "IA sem censura grátis: Venice, uncensored.ai, FreedomGPT, Gab AI, NanoGPT, OpenRouter, LM Studio, Ollama, {{appName}}. Limites, filtros, o porém.",
     category: "Guia",
     imageAlt: "Opções de IA sem censura grátis comparadas",
     keywords:
-      "IA sem censura grátis, IA sem censura gratuita, chat de IA sem censura grátis, IA sem censura sem cadastro grátis, IA grátis sem restrições, chatbot sem censura grátis, IA sem censura ilimitada, {{appName}}",
+      "IA sem censura grátis, chat de IA sem censura grátis, IA sem censura chat grátis, chat IA sem censura grátis, IA sem censura gratuita, IA sem censura sem cadastro grátis, IA grátis sem restrições, chatbot sem censura grátis, IA sem censura ilimitada, {{appName}}",
   },
   hero: {
     backToBlog: "Voltar ao blog",
     category: "Guia",
     readTime: "8 min de leitura",
-    title: "IA sem censura grátis. O que grátis realmente significa.",
+    title: "Chat de IA sem censura grátis. O que grátis realmente significa.",
     subtitle:
       "{{count}} opções grátis e {{appName}}, conferidas nas próprias páginas de preço, filtro e privacidade. Todos os limites que a landing page não conta.",
   },
   intro: {
-    lead: "Grátis e sem censura: muito site promete. Aí vem o limite diário depois de três respostas, o modelo básico no lugar do bom, a confirmação de email antes de qualquer crédito ou um download de 40 GB.",
+    lead: "Sim, dá para conversar com IA sem censura de graça: o {{appName}} dá {{guestCredits}} créditos por mês sem conta, cerca de {{cheapMessages}} mensagens no {{cheapName}}. Muito site também promete grátis e sem censura; aí vem o limite diário, o modelo básico no lugar do bom ou um download de 40 GB.",
+    leadNone:
+      "Grátis e sem censura: muito site promete. Aí vem o limite diário depois de três respostas, o modelo básico no lugar do bom, a confirmação de email antes de qualquer crédito ou um download de 40 GB.",
     p2: "Aqui está o que cada opção realmente dá de graça, segundo as próprias páginas (última conferência em {{date}}). Transparência total: compramos modelos de alguns desses provedores e oferecemos no nosso chat. Quando eles dão mais de graça, a gente diz.",
   },
   short: {
@@ -45,6 +47,20 @@ export const translations: typeof enTranslations = {
       "O hardware: mensagens locais não custam nada, mas modelos bons precisam de muita memória e de uma placa de vídeo forte.",
     callout:
       "Todo modelo hospedado vê seu prompt, grátis ou pago. Só um app local mantém tudo no seu dispositivo.",
+  },
+  budget: {
+    title: "Até onde vão os créditos grátis",
+    intro:
+      "Os três modelos sem censura mais baratos, com preços ao vivo. Uma mensagem de referência para cada; chats longos e respostas longas custam mais.",
+    colModel: "Modelo",
+    colPrice: "Por mensagem",
+    colGuest: "Com {{guestCredits}} créditos de visitante",
+    colAccount: "Com {{freeCredits}} créditos da conta",
+    messages: "cerca de {{count}} mensagens",
+    footnote:
+      "Os créditos grátis renovam todo mês. Acabaram no meio do mês? Espere a renovação, crie uma conta grátis ou escolha um plano.",
+    restrictionsLink: "IA sem restrições: o que some, o que fica",
+    bestLink: "A melhor IA sem censura para cada tarefa",
   },
   table: {
     title: "Todas as opções grátis lado a lado",
@@ -121,7 +137,7 @@ export const translations: typeof enTranslations = {
     },
     noSignUpLink: "Chat de IA grátis sem cadastro: como funciona",
     kindsLink:
-      "Abliterated, fine-tuned ou visão de mundo própria: os três tipos",
+      "Abliterados, fine-tuned ou visão de mundo própria: os três tipos",
   },
   cta: {
     title: "Teste grátis. Sem conta.",

@@ -6,10 +6,15 @@ export const translations: typeof enTranslations = {
   checking: "Memeriksa syarat…",
   confirming: "Mengonfirmasi…",
   checkStatus: "Periksa status",
-  uncertain: "Hasil konfirmasi belum diketahui. Periksa status sebelum mencoba lagi.",
+  uncertain:
+    "Hasil konfirmasi belum diketahui. Periksa status sebelum mencoba lagi.",
   unavailable: "Tindakan ini tidak dapat diperiksa. Coba lagi.",
   invalidSelection: "Pilihan telah berubah. Tinjau lagi.",
+  latestResult: "Hasil terakhir",
+  previousResult: "Hasil sebelumnya",
+  resultReady: "Hasil sudah siap",
   result: "Hasil",
+  resultWithTitle: "{{title}} selesai",
   reference: "Referensi",
   entered: "Dimasukkan",
   fromRecord: "Dari catatan",
@@ -23,7 +28,8 @@ export const translations: typeof enTranslations = {
   keyCreateUncapped: "Buat {{name}} tanpa batas bulanan",
   keyCreated: "Kunci API {{name}} sudah dibuat.",
   keyNameInvalid: "Masukkan nama sepanjang 1 sampai 100 karakter.",
-  keyCapInvalid: "Masukkan bilangan bulat dari 1 hingga 100.000 atau kosongkan batasnya.",
+  keyCapInvalid:
+    "Masukkan bilangan bulat dari 1 hingga 100.000 atau kosongkan batasnya.",
   keyIneligible: "Akun ini perlu akses berbayar untuk membuat kunci API.",
   keyActiveLimit: "Cabut satu kunci aktif sebelum membuat kunci baru.",
   keyRevokeReview: "Tinjau pencabutan",
@@ -32,5 +38,6 @@ export const translations: typeof enTranslations = {
   keyUnavailable: "Kunci ini tidak dapat dicabut lagi.",
   keyTarget: "{{name}} ({{prefix}})",
   newGrant: "Beri kredit lagi",
-  keySecretUnavailable: "Kunci sudah terdaftar. Nilai rahasianya hanya ditampilkan sekali.",
+  keySecretUnavailable:
+    "Kunci sudah terdaftar. Nilai rahasianya hanya ditampilkan sekali.",
 };

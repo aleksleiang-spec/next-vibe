@@ -7,24 +7,15 @@
 // CLI output messages don't need internationalization
 // Process environment access is required for server configuration
 
-// agentPublicFlags side-effect: populates process.env.NEXT_PUBLIC_AGENT_* from
-// server API keys so patchRuntimeEnvPlaceholders() can replace Docker-build
-// sentinels with the real derived values. Must be imported before that call.
-import "../../../agent/env";
-
 import type { ChildProcess } from "node:child_process";
 import { spawn } from "node:child_process";
-import {
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { loadavg } from "node:os";
 import { monitorEventLoopDelay } from "node:perf_hooks";
 import { setTimeout as waitForTimer } from "node:timers/promises";
 
+// Also populates NEXT_PUBLIC_AGENT_* before runtime env patching.
+import { agentEnv } from "../../../agent/env";
 import { coreEnv } from "../../../core/env";
 import type { CountryLanguage } from "../../../core/i18n/core/config";
 import {
@@ -41,11 +32,15 @@ import {
   largePgDispatchesDuring,
   summarizePgResultDecodes,
 } from "../../../database/pg-result-diagnostics";
+import { PG_APP_NAME_ENV } from "../../../database/pool";
 import { scopedTranslation as dockerOperationsScopedTranslation } from "../../../database/utils/docker-operations/i18n";
 import { scopedTranslation as dbUtilsScopedTranslation } from "../../../database/utils/i18n";
+import { isDevCommand } from "../../../env/detect";
 import { Environment } from "../../../env/env-util";
 import type { JwtPayloadType } from "../../../identity/auth/types";
 import { formatLogPrefix } from "../../../logger/create-logger";
+import { isErrorLogAlertEnabled } from "../../../logger/error-monitor/alert/task-runner";
+import { recordOperationalOutcome } from "../../../logger/error-monitor/operational-outcome-counter";
 import {
   appendRawToServerLog,
   truncateClientLogs,
@@ -65,6 +60,7 @@ import {
   formatWarning,
 } from "../../../logger/formatters";
 import { resolveLogTarget } from "../../../logger/log-target";
+import { OperationalOutcome } from "../../../logger/operational-outcomes";
 import type { EndpointLogger } from "../../../logger/types";
 import { takeWsActivitySummary } from "../../../realtime/server/activity";
 import {
@@ -74,7 +70,14 @@ import {
   summarizeRecentRequests,
 } from "../../../realtime/server/http-proxy";
 import { PhaseProfiler } from "../../../tasks/watchdog/phase-profiler";
+import { RunningTaskRegistry as SnapshotTaskRegistry } from "../../../tasks/watchdog/registry";
 import { ServerFramework } from "../enum";
+import {
+  buildSupervisedChildEnv,
+  formatHeapResolutionSummary,
+  replaceNodeOptionsHeap,
+  resolveStartNodeOptionsDetail,
+} from "../node-options";
 import {
   addPidToFile,
   cleanupPidFile,
@@ -102,6 +105,7 @@ import {
   describeSchedulerEvidence,
   hostCpuStealPercent,
   hostCpuWindow,
+  isHostCpuStealLag,
   readCgroupCpuSample,
   readCpuPressureSample,
   readHostCpuSample,
@@ -112,11 +116,13 @@ import {
   schedulerStallBounds,
   threadSchedulerDelta,
 } from "./event-loop-scheduler";
+import { writeHealthSnapshot } from "./health-snapshot";
 import type { ServerStartT } from "./i18n";
 import { scopedTranslation as serverStartScopedTranslation } from "./i18n";
 import { NextRendererWatchdog } from "./next-renderer-watchdog";
 import { findPortHolders } from "./port-holders";
 import { patchRuntimeEnvPlaceholders } from "./runtime-env-patch";
+import { warmS3Sdk } from "./s3-sdk-warmup";
 import {
   childPidsFromProcStat,
   CrashLoopTracker,
@@ -124,6 +130,7 @@ import {
   NextUptimeTracker,
   OutputTail,
 } from "./self-heal";
+import { startupPhasesDuring, trackStartupPhase } from "./startup-phases";
 
 /**
  * Signal the direct children of a process on Linux. The supervisor uses this
@@ -345,6 +352,8 @@ export class ServerStartRepository {
   private static supervisedChild: ChildProcess | null = null;
   /** The server-process deploy drain watcher runs once per process. */
   private static drainWatcherStarted = false;
+  /** The resolved Next.js heap limit is logged once per process startup. */
+  private static nextHeapLogged = false;
   /** Handle for the health-snapshot interval (only set in the child/server process) */
   private static healthSnapshotInterval: ReturnType<typeof setInterval> | null =
     null;
@@ -440,15 +449,14 @@ export class ServerStartRepository {
    */
   private static async runSupervisor(logger: EndpointLogger): Promise<never> {
     // Cap the supervisor's own heap so it can never OOM even if the child is
-    // thrashing memory. Strips any large --max-old-space-size inherited from the
-    // parent environment, replacing it with the supervisor-specific cap.
-    const existingNodeOptions = process.env["NODE_OPTIONS"] ?? "";
-    const strippedNodeOptions = existingNodeOptions
-      .replaceAll(/--max-old-space-size=\d+/g, "")
-      .trim();
+    // thrashing memory. Snapshot the caller's NODE_OPTIONS first so spawnChild
+    // restores it verbatim (including any explicit --max-old-space-size).
+    const inheritedNodeOptions = process.env["NODE_OPTIONS"];
     Object.assign(process.env, {
-      NODE_OPTIONS:
-        `${strippedNodeOptions} --max-old-space-size=${SUPERVISOR_MAX_HEAP_MB}`.trim(),
+      NODE_OPTIONS: replaceNodeOptionsHeap(
+        inheritedNodeOptions,
+        SUPERVISOR_MAX_HEAP_MB,
+      ),
     });
 
     // Kill any existing supervisor, then register our own PID.
@@ -499,19 +507,13 @@ export class ServerStartRepository {
     const spawnChild = (): ChildProcess => {
       childStartedAt = Date.now();
       killedByWatchdog = false;
-      // Restore full heap cap for the child - it runs the actual application.
-      // NODE_OPTIONS was already modified above for the supervisor; the child
-      // inherits the stripped version and startNextServer re-applies 8GB via
-      // NODE_OPTIONS on the Next.js spawn. This env entry ensures the Bun child
-      // (the server process wrapper itself) also gets the full cap back.
-      const childEnv = {
-        ...process.env,
-        VIBE_SUPERVISED: "1",
-        // Remove the supervisor's small cap so the child isn't artificially limited
-        NODE_OPTIONS: (process.env["NODE_OPTIONS"] ?? "")
-          .replaceAll(/--max-old-space-size=\d+/g, "")
-          .trim(),
-      };
+      // Restore the original caller NODE_OPTIONS verbatim for the supervised
+      // child so the supervisor's 256 MB cap neither leaks into the child nor
+      // strips an operator or container --max-old-space-size override.
+      const childEnv = buildSupervisedChildEnv(
+        process.env,
+        inheritedNodeOptions,
+      );
 
       const child = spawn(
         process.execPath,
@@ -735,8 +737,16 @@ export class ServerStartRepository {
     // Track which pressure level we last logged to avoid repeating the same
     // message on every tick when the server is consistently under pressure.
     let lastPressureLevel = 0;
+    let writingSnapshot = false;
+    ServerStartRepository.runningTasksProbe ??=
+      SnapshotTaskRegistry.describeWindow;
 
-    const writeSnapshot = (): void => {
+    const writeSnapshot = async (): Promise<void> => {
+      if (writingSnapshot) {
+        return;
+      }
+      writingSnapshot = true;
+      const endPhase = SnapshotTaskRegistry.beginPhase("health-snapshot");
       try {
         const mem = process.memoryUsage();
         const heapUsedMb = Math.round(mem.heapUsed / 1024 / 1024);
@@ -756,8 +766,7 @@ export class ServerStartRepository {
             )
           : null;
 
-        mkdirSync(".tmp", { recursive: true });
-        writeFileSync(
+        await writeHealthSnapshot(
           HEALTH_SNAPSHOT_FILE,
           JSON.stringify({
             heapUsedMb,
@@ -771,7 +780,6 @@ export class ServerStartRepository {
               ServerStartRepository.taskRunnerRestartCount,
             taskRunnerRunning: ServerStartRepository.taskRunnerStarted,
           }),
-          "utf-8",
         );
 
         // Memory pressure warnings - only log when crossing a new threshold.
@@ -811,20 +819,24 @@ export class ServerStartRepository {
           // Reset so warnings fire again if pressure rises
           lastPressureLevel = 0;
         }
-      } catch {
-        // Ignore fs errors (read-only fs, etc.)
+      } catch (error) {
+        logger.warn("[Memory] Could not write watchdog health snapshot", {
+          errorType: parseError(error).name,
+        });
+      } finally {
+        writingSnapshot = false;
+        endPhase();
       }
     };
 
     // Store handle only to guard against double-initialization.
     // No unref() needed: all shutdown paths call process.exit() explicitly.
-    ServerStartRepository.healthSnapshotInterval = setInterval(
-      writeSnapshot,
-      60_000,
-    );
+    ServerStartRepository.healthSnapshotInterval = setInterval(() => {
+      void writeSnapshot();
+    }, 60_000);
 
     // Write immediately so there is data even if the process crashes before 60s
-    writeSnapshot();
+    void writeSnapshot();
 
     // Event loop lag monitoring: detect when the event loop is blocked.
     // Uses perf_hooks histogram which samples lag every 20ms.
@@ -907,6 +919,7 @@ export class ServerStartRepository {
         taskOverlaps: { label: string; overlapMs: number }[];
         webProxyBound: boolean;
         recentRequests: string;
+        inFlightRequestsAtRecovery: string;
         largeResponses: string | undefined;
         nativeBodyReads: string | undefined;
         pgResultDecodes: ReturnType<typeof summarizePgResultDecodes>;
@@ -974,6 +987,7 @@ export class ServerStartRepository {
             taskOverlaps: probed?.overlaps ?? [],
             webProxyBound: ServerStartRepository.wsServerHandle !== null,
             recentRequests: summarizeRecentRequests(),
+            inFlightRequestsAtRecovery: summarizeInFlightRequests(),
             largeResponses: summarizeLargeResponses(startedAt, endedAt),
             nativeBodyReads: summarizeNativeBodyReads(startedAt, endedAt),
             pgResultDecodes: summarizePgResultDecodes(startedAt, endedAt),
@@ -985,6 +999,14 @@ export class ServerStartRepository {
       }, STALL_TICK_MS);
       void stallTicker;
 
+      const reportsHostCpuSteal =
+        resolveLogTarget() === "db" &&
+        isErrorLogAlertEnabled(
+          coreEnv.NODE_ENV,
+          coreEnv.IS_PREVIEW_MODE,
+          isDevCommand,
+          coreEnv.NEXT_PUBLIC_APP_URL,
+        );
       let lastLagLevel = 0;
       // CPU this process burned in the window. A stall with high own CPU is
       // in-process work (sync code, GC); a stall with ~0 own CPU means the
@@ -1108,19 +1130,43 @@ export class ServerStartRepository {
             : maxMs >= EL_LAG_WARN_MS
               ? summarizePgResultDecodes(windowStartedAt, windowEndedAt)
               : undefined;
-          // The hypervisor ran other guests on this vCPU for a large share of
-          // the window (S1 2026-11-25..27: 20-48 % steal in most lag rows, the
-          // sampled stack is then whatever woke up first). These windows get
-          // their own message so the host-capacity problem is one row that
-          // counts up instead of hiding among per-stack code stalls.
           const stallHostCpuStealPct = scheduler?.stallHostCpuStealPct;
           const hostCpuStealEvidence = describeHostCpuSteal(
             windowHostCpuStealPct,
             stallHostCpuStealPct,
           );
-          const lagSuffix = hostCpuStealEvidence
-            ? " while the host stole CPU"
-            : "";
+          const schedulerEvidence = stall
+            ? describeSchedulerEvidence(
+                scheduler?.counters,
+                stall.ms,
+                scheduler?.outsideStallMs,
+              )
+            : "no-timer-sample";
+          const hostCpuStealLag = isHostCpuStealLag(
+            hostCpuStealEvidence,
+            schedulerEvidence,
+          );
+          const lagSuffix = hostCpuStealLag ? " while the host stole CPU" : "";
+          // Keep the 500 ms service-impact threshold when the ticker measures
+          // a longer stall than the histogram. Shorter external observations
+          // are counted separately from application warnings.
+          const observedLagMs = hostCpuStealLag
+            ? Math.max(maxMs, stall?.ms ?? 0)
+            : maxMs;
+          if (
+            reportsHostCpuSteal &&
+            hostCpuStealLag &&
+            observedLagMs >= EL_LAG_WARN_MS
+          ) {
+            void recordOperationalOutcome(
+              OperationalOutcome.HOST_CPU_STEAL,
+              1,
+              stall?.endedAt ?? windowEndedAt,
+            );
+            if (observedLagMs < EL_LAG_ERROR_MS) {
+              return;
+            }
+          }
           // Shared context for every lag level: when, how big the heap was
           // (a full GC on a large heap is one candidate), what ran.
           const lagContext = {
@@ -1142,6 +1188,12 @@ export class ServerStartRepository {
             prevHeapMb,
             rssMb: Math.round(mem.rss / 1024 / 1024),
             uptime: uptime2,
+            startupPhaseOverlaps: hostCpuStealLag
+              ? undefined
+              : startupPhasesDuring(
+                  stall?.startedAt ?? windowStartedAt,
+                  stall?.endedAt ?? windowEndedAt,
+                ),
             taskRunnerRunning: ServerStartRepository.taskRunnerStarted,
             nextRestartCount: ServerStartRepository.nextRestartCount,
             stallMs: stall ? Math.round(stall.ms) : undefined,
@@ -1161,13 +1213,7 @@ export class ServerStartRepository {
                     scheduler.outsideStallMs,
                   )
                 : undefined,
-            schedulerEvidence: stall
-              ? describeSchedulerEvidence(
-                  scheduler?.counters,
-                  stall.ms,
-                  scheduler?.outsideStallMs,
-                )
-              : "no-timer-sample",
+            schedulerEvidence,
             stallStartedAt: stall
               ? new Date(stall.startedAt).toISOString()
               : undefined,
@@ -1210,29 +1256,32 @@ export class ServerStartRepository {
           };
           // Host capacity incidents group by severity. Keep the latest
           // measurements with the row for comparison with the host logs.
-          const lagLogMetadata = hostCpuStealEvidence
+          const lagLogMetadata = hostCpuStealLag
             ? {
                 windowHostCpuStealPct,
                 stallHostCpuStealPct,
                 hostCpuStealEvidence,
                 hostLagMeasurements: lagMeasurements,
               }
-            : lagMeasurements;
+            : {
+                ...lagMeasurements,
+                inFlightRequestsAtRecovery: stall?.inFlightRequestsAtRecovery,
+              };
           // Dynamic values go in metadata, not the message text - see the
           // [Memory] logging above for why (fingerprint groups on message).
-          if (maxMs >= EL_LAG_CRITICAL_MS && lastLagLevel < 3) {
+          if (observedLagMs >= EL_LAG_CRITICAL_MS && lastLagLevel < 3) {
             lastLagLevel = 3;
             logger.error(
               `[EventLoop] CRITICAL lag - server may appear frozen${lagSuffix}`,
               lagLogMetadata,
             );
-          } else if (maxMs >= EL_LAG_ERROR_MS && lastLagLevel < 2) {
+          } else if (observedLagMs >= EL_LAG_ERROR_MS && lastLagLevel < 2) {
             lastLagLevel = 2;
             logger.error(
               `[EventLoop] High lag - requests may be timing out${lagSuffix}`,
               lagLogMetadata,
             );
-          } else if (maxMs >= EL_LAG_WARN_MS && lastLagLevel < 1) {
+          } else if (observedLagMs >= EL_LAG_WARN_MS && lastLagLevel < 1) {
             lastLagLevel = 1;
             logger.warn(`[EventLoop] Elevated lag${lagSuffix}`, lagLogMetadata);
           } else if (maxMs < EL_LAG_WARN_MS / 2) {
@@ -1390,7 +1439,9 @@ export class ServerStartRepository {
 
       // Auto-open all active reverse-ws connectors so cross-instance sync works
       // after server restart without requiring the user to reconnect manually.
-      void ServerStartRepository.openReverseWsConnectors(logger);
+      void trackStartupPhase("reverse-ws-connectors", () =>
+        ServerStartRepository.openReverseWsConnectors(logger),
+      );
     } catch (error) {
       const parsedError = parseError(error);
       logger.vibe(formatError("Database setup failed (continuing anyway)"));
@@ -1481,8 +1532,10 @@ export class ServerStartRepository {
   ): Promise<void> {
     try {
       logger.debug(formatTask("Starting task runner"));
-      const { UnifiedTaskRunnerRepository } =
-        await import("../../../tasks/unified-runner/repository");
+      const { UnifiedTaskRunnerRepository } = await trackStartupPhase(
+        "task-runner-import",
+        () => import("../../../tasks/unified-runner/repository"),
+      );
 
       UnifiedTaskRunnerRepository.environment = "production";
       const { RunningTaskRegistry } =
@@ -1609,6 +1662,12 @@ export class ServerStartRepository {
     const runSeed = data.seed && (mode === "all" || mode === "tasks");
     const runNext = data.nextServer && (mode === "all" || mode === "web");
 
+    // Attribute Postgres connections from this parent process (pre-tasks +
+    // task runner) distinctly from the spawned Next.js/TanStack web server.
+    if (!process.env[PG_APP_NAME_ENV]) {
+      process.env[PG_APP_NAME_ENV] = runTasks ? "vibe-tasks" : "vibe-start";
+    }
+
     // Write offline hint on behalf of the previous instance BEFORE truncating —
     // prevents the old process's own shutdown handler from appending the hint
     // after the new session has already cleared the log.
@@ -1687,12 +1746,14 @@ export class ServerStartRepository {
         if (ServerStartRepository.nextServerShuttingDown) {
           return;
         }
-        await ServerStartRepository.startTaskRunnerIfEnabled(
-          user,
-          locale,
-          logger,
-          data.framework !== ServerFramework.TANSTACK,
-          skipDataflowSeed,
+        await trackStartupPhase("task-runner-start", () =>
+          ServerStartRepository.startTaskRunnerIfEnabled(
+            user,
+            locale,
+            logger,
+            data.framework !== ServerFramework.TANSTACK,
+            skipDataflowSeed,
+          ),
         );
         if (
           ServerStartRepository.taskRunnerStarted &&
@@ -1700,7 +1761,9 @@ export class ServerStartRepository {
           !ServerStartRepository.emailRendererWarmup
         ) {
           void waitForTimer(1000, undefined, { ref: false }).then(() =>
-            ServerStartRepository.warmEmailRendererOnce(logger),
+            trackStartupPhase("deferred-email-renderer-warmup", () =>
+              ServerStartRepository.warmEmailRendererOnce(logger),
+            ),
           );
         }
       };
@@ -1751,7 +1814,9 @@ export class ServerStartRepository {
     // TanStack inlines NEXT_PUBLIC_APP_URL via Vite's `define` at build time
     // instead - no sentinel involved there.
     if (data.framework !== ServerFramework.TANSTACK) {
-      await patchRuntimeEnvPlaceholders(logger);
+      await trackStartupPhase("runtime-env-patch", () =>
+        patchRuntimeEnvPlaceholders(logger),
+      );
     }
 
     if (data.framework === ServerFramework.TANSTACK) {
@@ -1975,6 +2040,7 @@ export class ServerStartRepository {
         const { Pool } = await import("pg");
         const pool = new Pool({
           connectionString: databaseEnv.DATABASE_URL,
+          application_name: "vibe-start-probe",
           connectionTimeoutMillis: 5000,
         });
 
@@ -2041,6 +2107,7 @@ export class ServerStartRepository {
           PORT: String(port),
           NODE_ENV: "production",
           VIBE_LOG_TARGET: resolveLogTarget(),
+          [PG_APP_NAME_ENV]: "vibe-app",
         },
       },
     );
@@ -2228,30 +2295,57 @@ export class ServerStartRepository {
         if (proxyOpening) {
           return proxyOpening;
         }
-        proxyOpening = (async (): Promise<void> => {
+        proxyOpening = trackStartupPhase("web-proxy-open", async () => {
+          if (!disableProxy && agentEnv.CHAT_STORAGE_TYPE === "s3") {
+            // Prime the modules before this process can serve requests. The
+            // first live S3 import otherwise blocks HTTP and WS together.
+            await warmS3Sdk().catch((error: Error) => {
+              logger.warn("S3 SDK warmup failed", {
+                errorType: parseError(error).name,
+              });
+            });
+          }
           if (warmEmailBeforeProxy && !disableProxy) {
             // A cold React DOM require can stall the Bun proxy after the
             // node joins rotation. Keep the profiler running and warm before binding.
-            await ServerStartRepository.warmEmailRendererOnce(logger);
+            await trackStartupPhase("email-renderer-warmup", () =>
+              ServerStartRepository.warmEmailRendererOnce(logger),
+            );
           }
           if (ServerStartRepository.nextServerShuttingDown) {
             return;
           }
           const wsHandle = await startWebProxy({
             port: wsPort,
-            isRendererReady: (): boolean => rendererWatchdog?.isReady() ?? false,
+            isRendererReady: (): boolean =>
+              rendererWatchdog?.isReady() ?? false,
             logger,
           });
           ServerStartRepository.wsServerHandle = wsHandle ?? null;
           proxyStarted = true;
           onReady?.();
-        })();
+        });
         try {
           await proxyOpening;
         } finally {
           proxyOpening = null;
         }
       };
+
+      const resolvedNodeOptions = resolveStartNodeOptionsDetail(
+        process.env["NODE_OPTIONS"],
+      );
+      if (!ServerStartRepository.nextHeapLogged) {
+        ServerStartRepository.nextHeapLogged = true;
+        logger.info(
+          `Next.js heap limit: ${formatHeapResolutionSummary(resolvedNodeOptions)}`,
+          {
+            heapMb: resolvedNodeOptions.heapMb,
+            source: resolvedNodeOptions.source,
+            cgroupLimitMb: resolvedNodeOptions.cgroupLimitMb,
+          },
+        );
+      }
 
       /** Spawn Next.js, wire stdio, register exit→restart handler. Returns the child process. */
       const spawnNextProcess = (startupGraceMs: number): ChildProcess => {
@@ -2278,15 +2372,15 @@ export class ServerStartRepository {
               // error_logs from its first request (it never loads
               // logger/env.ts itself, see logger/log-target.ts).
               VIBE_LOG_TARGET: resolveLogTarget(),
+              [PG_APP_NAME_ENV]: "vibe-app",
               // Next's own SIGTERM handler exits as soon as no HTTP request is
               // open, which kills the detached AI runs (tokens go over WS, not
               // the request). src/instrumentation.ts owns shutdown instead:
               // stop accepting, drain the runs, then exit.
               NEXT_MANUAL_SIG_HANDLE: "true",
-              // 8 GB heap for Next.js - leaves headroom for Bun proxy + OS + Postgres on 16 GB server.
-              // Without this Node defaults to ~4 GB and gets OOM-killed under load.
-              NODE_OPTIONS:
-                `${process.env["NODE_OPTIONS"] ?? ""} --max-old-space-size=8192`.trim(),
+              // Respect any operator/container --max-old-space-size in NODE_OPTIONS;
+              // otherwise use the cgroup-derived heap cap (capped at 8192 MB when unlimited).
+              NODE_OPTIONS: resolvedNodeOptions.nodeOptions,
               ...profilingEnv,
             } as NodeJS.ProcessEnv,
           },
@@ -2486,17 +2580,21 @@ export class ServerStartRepository {
       // the Next child reports its AI loops itself (src/instrumentation.ts).
       if (!ServerStartRepository.drainWatcherStarted) {
         ServerStartRepository.drainWatcherStarted = true;
-        await ServerStartRepository.startServerDrainWatcher(logger);
+        await trackStartupPhase("server-drain-watcher-start", () =>
+          ServerStartRepository.startServerDrainWatcher(logger),
+        );
       }
 
       // Start writing periodic health snapshots so the supervisor has pre-crash memory data
       ServerStartRepository.startHealthSnapshot(logger);
 
       // Wait for Next.js to be ready on its port
-      const nextUp = await ServerStartRepository.waitForNextServer(
-        `http://127.0.0.1:${nextPort}`,
-        NEXT_STARTUP_GRACE_MS,
-        logger,
+      const nextUp = await trackStartupPhase("renderer-readiness-wait", () =>
+        ServerStartRepository.waitForNextServer(
+          `http://127.0.0.1:${nextPort}`,
+          NEXT_STARTUP_GRACE_MS,
+          logger,
+        ),
       );
       if (
         ServerStartRepository.nextServerProcess !== nextProcess ||

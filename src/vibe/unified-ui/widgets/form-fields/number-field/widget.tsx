@@ -5,19 +5,9 @@
 
 "use client";
 
-import { Badge } from "next-vibe/ui/components/badge";
 import { Div } from "next-vibe/ui/components/div";
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "next-vibe/ui/components/form/form";
-import { AlertCircle } from "next-vibe/ui/components/icons/AlertCircle";
-import { Info } from "next-vibe/ui/components/icons/Info";
+import { FormField } from "next-vibe/ui/components/form/form";
 import { NumberInput } from "next-vibe/ui/components/number-input";
-import { Span } from "next-vibe/ui/components/span";
 import type { JSX } from "react";
 import { z } from "zod";
 
@@ -34,11 +24,16 @@ import {
 } from "../../../_shared/use-widget-context";
 import { scopedTranslation as unifiedInterfaceScopedTranslation } from "../../../hooks/i18n";
 import { getTheme } from "../_shared/constants";
-import { useFormFieldDescriptionStyle } from "../_shared/description-style";
-import { FieldInfoTooltip } from "../_shared/field-info-tooltip";
+import { FieldFrame } from "../_shared/field-frame";
+import {
+  FieldValue,
+  type FieldValueSource,
+  useFieldReadRole,
+} from "../_shared/field-value";
 import { renderPrefillDisplay } from "../_shared/prefill";
 import { getFieldStyleClassName } from "../_shared/styling";
 import { getFieldValidationState } from "../_shared/validation";
+import { scopedTranslation as fieldTranslation } from "../i18n";
 import { DecimalInput } from "./decimal-input";
 import type { DecimalPresentation } from "./decimal-value";
 import type { NumberFieldWidgetConfig } from "./types";
@@ -55,8 +50,6 @@ function numberSchema(schema: z.ZodType | undefined): z.ZodNumber | undefined {
   }
   return undefined;
 }
-
-const PERCENT_FIELD_NAME = /(percent|percentage|pct)$/i;
 
 /**
  * `z.number().int()` reports the safe-integer range as its bounds: that is no
@@ -76,13 +69,14 @@ export function NumberFieldWidget<
 >({
   field,
   fieldName,
-  presentation: presentationProp,
+  presentation,
   currency,
 }: ReactFormFieldProps<
   TEndpoint,
   TUsage,
   NumberFieldWidgetConfig<TKey, TSchema, TUsage>
 > & {
+  field: FieldValueSource;
   presentation?: DecimalPresentation;
   currency?: string | null;
 }): JSX.Element {
@@ -90,20 +84,24 @@ export function NumberFieldWidget<
   const locale = useWidgetLocale();
   const form = useWidgetForm();
   const isDisabled = useWidgetDisabled();
+  const readRole = useFieldReadRole(field.usage);
 
   const { t: widgetT } = unifiedInterfaceScopedTranslation.scopedT(locale);
+  const { t: fieldT } = fieldTranslation.scopedT(locale);
 
   const theme = getTheme(field.theme);
-  const descriptionStyle = useFormFieldDescriptionStyle(theme.descriptionStyle);
+
+  const label = field.label ? tField(field.label) : undefined;
+
+  if (readRole) {
+    return (
+      <FieldValue field={field} label={label} className={field.className} />
+    );
+  }
 
   if (!form || !fieldName) {
     return <Div>{widgetT("widgets.formField.requiresContext")}</Div>;
   }
-  // Percent fields (`vatPercent`, `discountPct`, `ratePercentage`) get a
-  // percent input with a % suffix instead of a stepper that starts at 0.
-  const presentation =
-    presentationProp ??
-    (PERCENT_FIELD_NAME.test(fieldName) ? "percent" : undefined);
   const isRequired = !field.schema.isOptional();
   // An explicit field config wins; otherwise fall back to what the schema
   // already declares, so `.min(1)` clamps the stepper without being restated.
@@ -133,55 +131,33 @@ export function NumberFieldWidget<
           isRequired,
         );
         const styleClassName = getFieldStyleClassName(validationState, theme);
-        const { style } = theme;
+        const validationMessage =
+          presentation &&
+          (fieldState.isTouched || fieldState.invalid) &&
+          Number.isNaN(formField.value)
+            ? fieldT("numberFormat", {
+                example: new Intl.NumberFormat(locale).format(12_345.6),
+              })
+            : undefined;
 
         return (
-          <FormItem
-            className={cn(styleClassName.containerClassName, field.className)}
+          <FieldFrame
+            label={label}
+            description={
+              field.description ? tField(field.description) : undefined
+            }
+            required={isRequired}
+            theme={theme}
+            styles={styleClassName}
+            className={field.className}
+            persistentHelp={presentation !== undefined}
+            validationMessage={validationMessage}
+            t={tField}
           >
-            <Div className="flex flex-col gap-1">
-              <Div className="flex flex-row items-center gap-1.5">
-                <FormLabel
-                  className={cn(
-                    styleClassName.labelClassName,
-                    "flex items-center gap-1.5",
-                  )}
-                >
-                  <Span>{field.label && tField(field.label)}</Span>
-                  {field.label && style === "asterisk" && isRequired && (
-                    <Span className="text-info font-bold">*</Span>
-                  )}
-                </FormLabel>
-                {!presentationProp &&
-                  field.description &&
-                  descriptionStyle === "tooltip" && (
-                    <FieldInfoTooltip
-                      text={tField(field.description)}
-                      label={field.label ? tField(field.label) : undefined}
-                    />
-                  )}
-                {style === "badge" && isRequired && (
-                  <Badge
-                    variant="secondary"
-                    className="text-xs px-2 py-0.5 bg-info/10 text-info border-info/20"
-                  >
-                    {widgetT("widgets.formFields.common.required")}
-                  </Badge>
-                )}
-              </Div>
-              {!presentationProp &&
-                field.description &&
-                descriptionStyle === "inline" && (
-                  <Div className={styleClassName.inlineDescriptionClassName}>
-                    <Info className="h-3.5 w-3.5 flex-shrink-0 mt-0.5" />
-                    <Span>{tField(field.description)}</Span>
-                  </Div>
-                )}
-            </Div>
-
-            <FormControl>
-              {field.prefillDisplay &&
-              formField.value &&
+            {(accessibility) =>
+              field.prefillDisplay &&
+              formField.value !== null &&
+              formField.value !== undefined &&
               !fieldState.isDirty ? (
                 renderPrefillDisplay(
                   formField.value,
@@ -191,12 +167,13 @@ export function NumberFieldWidget<
                 )
               ) : presentation ? (
                 <DecimalInput
+                  {...accessibility}
                   ref={formField.ref}
                   name={formField.name}
                   aria-label={field.label && tField(field.label)}
-                  aria-invalid={fieldState.invalid}
                   locale={locale}
                   presentation={presentation}
+                  currency={currency}
                   suffix={
                     presentation === "percent" ? "%" : (currency ?? undefined)
                   }
@@ -204,10 +181,11 @@ export function NumberFieldWidget<
                   onChange={formField.onChange}
                   onBlur={formField.onBlur}
                   disabled={isDisabled || field.disabled || field.readonly}
-                  className={styleClassName.inputClassName}
+                  className={cn(styleClassName.inputClassName, "tabular-nums")}
                 />
               ) : (
                 <NumberInput
+                  {...accessibility}
                   ref={formField.ref}
                   aria-label={field.label && tField(field.label)}
                   locale={locale}
@@ -222,16 +200,9 @@ export function NumberFieldWidget<
                   disabled={isDisabled || field.disabled || field.readonly}
                   className={styleClassName.inputClassName}
                 />
-              )}
-            </FormControl>
-
-            {fieldState.error && (
-              <Div className={styleClassName.errorClassName}>
-                <AlertCircle className="h-4 w-4" />
-                <FormMessage t={tField} />
-              </Div>
-            )}
-          </FormItem>
+              )
+            }
+          </FieldFrame>
         );
       }}
     />

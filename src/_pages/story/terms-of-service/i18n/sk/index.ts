@@ -39,7 +39,7 @@ export const translations: typeof enTranslations = {
     age: {
       title: "Minimálny vek a maloletí",
       content:
-        "Na používanie služby {{appName}} musíte mať aspoň 13 rokov. Modely bez cenzúry vrátane abliterated modelov a obsah pre dospelých sú len pre plnoleté osoby (od 18 rokov). Pred prvým použitím modelu bez cenzúry jednorazovo potvrdíte, že máte aspoň 18 rokov. Ak ste mladší, toto potvrdenie nesmiete dať ani žiadať obsah pre dospelých.",
+        "Na používanie služby {{appName}} musíte mať aspoň 13 rokov. Modely bez cenzúry vrátane abliterovaných modelov a obsah pre dospelých sú len pre plnoleté osoby (od 18 rokov). Pred prvým použitím modelu bez cenzúry jednorazovo potvrdíte, že máte aspoň 18 rokov. Ak ste mladší, toto potvrdenie nesmiete dať ani žiadať obsah pre dospelých.",
       minors:
         "Ak ste mladší ako 18 rokov, platené zmluvy (predplatné a balíky kreditov) môžete uzavrieť len so súhlasom rodičov alebo iného zákonného zástupcu (§ 106 a nasl. nemeckého Občianskeho zákonníka, BGB). Ak ste mladší ako 16 rokov, súhlas so spracúvaním vašich údajov, napríklad pre newsletter, je platný len vtedy, ak ho udelí alebo schváli nositeľ rodičovských práv a povinností (čl. 8 GDPR). Podrobnosti nájdete v zásadách ochrany osobných údajov.",
     },

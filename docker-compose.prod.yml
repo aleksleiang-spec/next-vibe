@@ -44,6 +44,8 @@ services:
         "max_replication_slots=${PG_MAX_REPLICATION_SLOTS:-10}",
         "-c",
         "max_wal_senders=${PG_MAX_WAL_SENDERS:-10}",
+        "-c",
+        "log_line_prefix=${PG_LOG_LINE_PREFIX:-%m [%p] %q%u@%d/%h app=%a }",
       ]
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}

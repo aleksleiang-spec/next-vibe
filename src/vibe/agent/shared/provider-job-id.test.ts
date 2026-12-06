@@ -227,6 +227,46 @@ describe("media provider adapters capture providerJobId", () => {
     );
   });
 
+  test("OpenRouter image does not report an upstream 400 as an outage", async () => {
+    const requestLogger = createEndpointLogger(false, locale);
+    const logError = spyOn(requestLogger, "error").mockImplementation(
+      () => undefined,
+    );
+    const result = await generateWithOpenRouter({
+      providerModel: "black-forest-labs/flux.2-klein",
+      prompt: "cube",
+      logger: requestLogger,
+      locale,
+      fetchImpl: makeFetch([
+        Response.json(
+          {
+            error: {
+              message: "Gateway rejected private fixture detail",
+              code: 400,
+            },
+          },
+          { status: 400 },
+        ),
+      ]),
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.message).toContain("HTTP 400");
+      expect(result.message).not.toContain("overloaded");
+      expect(result.message).not.toContain("private fixture detail");
+    }
+    expect(logError).toHaveBeenCalledWith(
+      "[OpenRouter Image] API error",
+      expect.objectContaining({
+        failureKind: "other",
+        streamFailureEvidence: expect.objectContaining({
+          reportedFailureKind: "outage",
+          requestFailureClass: "upstream-rejected-request",
+        }),
+      }),
+    );
+  });
+
   test.each([
     ["Request flagged for sexual content.", "sexual-content"],
     ["Seedream blocked this request through content moderation.", "unclassified"],

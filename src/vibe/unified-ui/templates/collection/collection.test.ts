@@ -27,10 +27,12 @@ import {
   collectionAmounts,
   collectionExport,
   collectionRecordKey,
+  collectionSelectionScope,
   currentCollectionExport,
   eligibleCollectionBulkAction,
   toggleCollectionSelection,
 } from "./model";
+import { formatCollectionAmount } from "./workspace";
 
 const personA = "22cca261-5789-4d02-aa9c-26d1b6b986af";
 const personB = "9dcfcdaa-6f32-4ea7-8180-4d662aaef27f";
@@ -44,6 +46,28 @@ const customer: JwtPrivatePayloadType = {
 const admin: JwtPrivatePayloadType = { ...customer, roles: [UserRole.ADMIN] };
 
 describe("collection workspace", () => {
+  it("scopes selection to the authorized page, independent of display and export options", () => {
+    const initial = collectionSelectionScope("scope", {});
+    expect(
+      collectionSelectionScope("scope", {
+        page: 1,
+        search: "",
+        columns: ["id"],
+        export: true,
+      }),
+    ).toBe(initial);
+    expect(collectionSelectionScope("another-scope", {})).not.toBe(initial);
+    expect(collectionSelectionScope("scope", { page: 2 })).not.toBe(initial);
+    expect(collectionSelectionScope("scope", { search: "samira" })).not.toBe(
+      initial,
+    );
+    expect(
+      collectionSelectionScope("scope", {
+        sort: { column: "date", direction: "desc" },
+      }),
+    ).not.toBe(initial);
+  });
+
   it("adds exact decimals per currency and keeps full record identity in selection", () => {
     const payment = { recordOf: "payment", id: transactionId };
     const bill = { recordOf: "bill", id: transactionId };
@@ -74,8 +98,14 @@ describe("collection workspace", () => {
     const query = { export: true, columns: ["id", "amount"] };
     const result = collectionExport(
       [
-        { key: transactionId, cells: { id: transactionId, amount: "10.25", currency: "EUR" } },
-        { key: personB, cells: { id: personB, amount: "0.30", currency: "USD" } },
+        {
+          key: transactionId,
+          cells: { id: transactionId, amount: "10.25", currency: "EUR" },
+        },
+        {
+          key: personB,
+          cells: { id: personB, amount: "0.30", currency: "USD" },
+        },
       ],
       ["id", "amount", "currency"],
       query,
@@ -89,24 +119,54 @@ describe("collection workspace", () => {
       `id,amount,currency\r\n${transactionId},10.25,EUR\r\n${personB},0.30,USD`,
     );
     expect(currentCollectionExport(result, query, filters)).toBe(result);
-    expect(currentCollectionExport(result, { ...query, columns: ["id"] }, filters)).toBeUndefined();
     expect(
-      currentCollectionExport(result, query, paymentCollectionScope({ ...input, userId: personB })),
+      currentCollectionExport(result, { ...query, columns: ["id"] }, filters),
+    ).toBeUndefined();
+    expect(
+      currentCollectionExport(
+        result,
+        query,
+        paymentCollectionScope({ ...input, userId: personB }),
+      ),
     ).toBeUndefined();
   });
 
   it("keeps existing users-list cache callers valid", () => {
-    const cacheFields: CacheKeyRequestData<typeof users.GET> = { payer: undefined };
-    expect(users.GET.requestSchema.parse(cacheFields).collection).toBeUndefined();
+    const cacheFields: CacheKeyRequestData<typeof users.GET> = {
+      payer: undefined,
+    };
+    expect(
+      users.GET.requestSchema.parse(cacheFields).collection,
+    ).toBeUndefined();
+  });
+
+  it("declares the collection options as a read cache key", () => {
+    for (const endpoint of [users.GET, processor.GET, billList.GET]) {
+      expect(endpoint.fields.children.collection.includeInCacheKey).toBe(true);
+    }
   });
 
   it("keeps the normal authorization and exact record destinations", () => {
-    for (const endpoint of [processor.GET, users.GET, userRecord, billList.GET, billRecord.GET]) {
+    for (const endpoint of [
+      processor.GET,
+      users.GET,
+      userRecord,
+      billList.GET,
+      billRecord.GET,
+    ]) {
       expect(
-        permissionsRegistry.validateEndpointAccess(endpoint, customer, Platform.NEXT_API).allowed,
+        permissionsRegistry.validateEndpointAccess(
+          endpoint,
+          customer,
+          Platform.NEXT_API,
+        ).allowed,
       ).toBe(false);
       expect(
-        permissionsRegistry.validateEndpointAccess(endpoint, admin, Platform.NEXT_API).allowed,
+        permissionsRegistry.validateEndpointAccess(
+          endpoint,
+          admin,
+          Platform.NEXT_API,
+        ).allowed,
       ).toBe(true);
     }
     const input = processor.GET.requestSchema.parse({
@@ -134,9 +194,13 @@ describe("collection workspace", () => {
       page: 1,
     });
     expect(
-      userRecord.requestSchema.parse(userCollectionDestination({ id: personB })),
+      userRecord.requestSchema.parse(
+        userCollectionDestination({ id: personB }),
+      ),
     ).toMatchObject({ userId: personB });
-    expect(billCollectionDestination({ id: transactionId })).toEqual({ billId: transactionId });
+    expect(billCollectionDestination({ id: transactionId })).toEqual({
+      billId: transactionId,
+    });
   });
 
   it("requires the server decision for the current selection and refund subject", () => {
@@ -161,9 +225,13 @@ describe("collection workspace", () => {
         outcome: { status: "ineligible", reason: "refunded" },
       }),
     ).toBe(false);
-    expect(eligibleCollectionBulkAction([{ ...record, id: personB }], request, allowed)).toBe(
-      false,
-    );
+    expect(
+      eligibleCollectionBulkAction(
+        [{ ...record, id: personB }],
+        request,
+        allowed,
+      ),
+    ).toBe(false);
     expect(
       eligibleCollectionBulkAction(
         [record],
@@ -184,5 +252,14 @@ describe("collection workspace", () => {
         providerSessionId: null,
       }),
     ).toBe(false);
+  });
+
+  it("trims trailing zeros past two decimals while preserving exact sub-cent amounts", () => {
+    expect(
+      formatCollectionAmount({ currency: "EUR", amount: "297.5000" }, "en-US"),
+    ).toBe("EUR\u00a0297.50");
+    expect(
+      formatCollectionAmount({ currency: "EUR", amount: "0.0099" }, "en-US"),
+    ).toBe("EUR\u00a00.0099");
   });
 });

@@ -9,7 +9,6 @@
 import { getEnvAvailability } from "next-vibe/agent/env-availability";
 import {
   getAvailableChatModelCount,
-  getAvailableChatModelCountsByContentLevel,
   getAvailableChatProviderCount,
   getCurrentChatModelCountsByContentLevel,
 } from "next-vibe/agent/models/all-models";
@@ -106,12 +105,12 @@ export async function loadUsFacts(locale: CountryLanguage): Promise<UsFacts> {
   const availability = await getEnvAvailability();
   const { t: configT } = configScopedTranslation.scopedT(locale);
   const { t: productT } = productsScopedTranslation.scopedT(locale);
-  // One definition everywhere: modelCount is every offered chat model (the
-  // /models page figure) and the tiers sum to it. currentCount is the
-  // non-legacy subset.
-  const tiers = getAvailableChatModelCountsByContentLevel(false, availability);
-  const current = getCurrentChatModelCountsByContentLevel(false, availability);
-  const currentCount = current.mainstream + current.open + current.uncensored;
+  // modelCount is every offered chat model (the /models page figure, legacy
+  // included). Public tier counts use current (non-legacy) models only, the
+  // same rule as the live lineups on the uncensored hub and FAQ, so the tiers
+  // sum to currentCount.
+  const tiers = getCurrentChatModelCountsByContentLevel(false, availability);
+  const currentCount = tiers.mainstream + tiers.open + tiers.uncensored;
   const models = listModelFacts(availability).filter((m) => !m.isLegacy);
   const media = listMediaFacts(availability).filter((m) => !m.isLegacy);
   const countMedia = (types: readonly string[]): number =>

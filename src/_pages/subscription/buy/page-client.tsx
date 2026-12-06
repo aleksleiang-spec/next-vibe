@@ -14,12 +14,15 @@ import { useMemo } from "react";
 
 import { InitialCreditBalanceContext } from "@/credits/balance-context";
 import type { CreditsGetResponseOutput } from "@/credits/definition";
+import { LowCreditPackNudgeContext } from "@/credits/low-credit-pack-nudge-context";
+import type { LowCreditPackNudgeData } from "@/credits/low-credit-pack-nudge-threshold";
 import subscriptionCreateDefinition from "@/subscription/create/definition";
 
 interface Props {
   locale: CountryLanguage;
   user: JwtPayloadType;
   initialCredits: CreditsGetResponseOutput | null;
+  packNudge: LowCreditPackNudgeData | null;
   platform: Platform;
 }
 
@@ -32,6 +35,7 @@ export function BuyPageClient({
   locale,
   user,
   initialCredits,
+  packNudge,
   platform,
 }: Props): JSX.Element {
   const logger = useLogger();
@@ -62,15 +66,17 @@ export function BuyPageClient({
   return (
     <Container className="min-h-[calc(100dvh-4rem)] max-w-6xl px-0 py-4 sm:px-2 sm:py-8 lg:px-2">
       <InitialCreditBalanceContext.Provider value={initialCredits ?? undefined}>
-        <EndpointsPage
-          urlNavigation
-          logger={logger}
-          endpoint={subscriptionCreateDefinition}
-          user={user}
-          locale={locale}
-          platform={platform}
-          navigationOverride={navigationOverride}
-        />
+        <LowCreditPackNudgeContext.Provider value={packNudge}>
+          <EndpointsPage
+            urlNavigation
+            logger={logger}
+            endpoint={subscriptionCreateDefinition}
+            user={user}
+            locale={locale}
+            platform={platform}
+            navigationOverride={navigationOverride}
+          />
+        </LowCreditPackNudgeContext.Provider>
       </InitialCreditBalanceContext.Provider>
     </Container>
   );

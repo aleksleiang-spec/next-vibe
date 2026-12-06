@@ -24,4 +24,8 @@ export const translations = {
   yes: "Yes",
   no: "No",
   missing: "No value",
+  clearSearch: "Clear search",
+  peek: "Preview",
+  loading: "Loading rows…",
+  exportMatchingCsv: "Export matching rows as CSV",
 };

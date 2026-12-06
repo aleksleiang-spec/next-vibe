@@ -244,15 +244,15 @@ export async function tanstackLoader({
     redirect(incognitoTarget);
   }
 
-  // Fetch credit balance for all users (both authenticated and public)
-  // Always fetch credits if we have a user (even public users have leadId)
-  const creditsResponse = await CreditRepository.getCreditBalanceForUser(
-    user,
-    locale,
-    logger,
-    creditsT,
-  );
-  const initialCredits = creditsResponse.success ? creditsResponse.data : null;
+  const creditsResponse = user.leadId
+    ? await CreditRepository.getCreditBalanceForUser(
+        user,
+        locale,
+        logger,
+        creditsT,
+      )
+    : null;
+  const initialCredits = creditsResponse?.success ? creditsResponse.data : null;
 
   // Parse URL server-side to get navigation state
   // This prevents hydration mismatch - URL is the single source of truth

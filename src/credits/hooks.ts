@@ -35,8 +35,7 @@ export function useCredits(
   // the server-side load failed, so never seed a fake zero balance.
   initialData: CreditsGetResponseOutput | null | undefined,
 ): UseCreditsReturn | null {
-  // Determine if hook is enabled
-  const isEnabled = initialData !== null;
+  const isEnabled = initialData !== null && Boolean(user.leadId);
 
   const endpoint = useEndpoint(
     definitions,

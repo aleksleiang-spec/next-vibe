@@ -7,6 +7,11 @@ interface TruncateResult {
 /** Maximum chars to return. Middle section is shown when truncated. */
 const MAX_CHARS = 12_000;
 
+/** A UTF-16 cut can split an emoji. PostgreSQL rejects the lone surrogate. */
+function previewSlice(text: string, start: number, length: number): string {
+  return text.slice(start, start + length).toWellFormed();
+}
+
 /**
  * Filter content paragraphs by regex query, returning top matches up to MAX_CHARS.
  */
@@ -58,7 +63,7 @@ function filterByQuery(content: string, query: string): TruncateResult {
           Math.max(0, match - Math.floor(remaining / 2)),
           p.length - remaining,
         );
-        result = p.slice(start, start + remaining);
+        result = previewSlice(p, start, remaining);
         sections++;
       }
       break;
@@ -86,7 +91,7 @@ export function truncateFetchUrlContent(content: string): TruncateResult {
   }
 
   const skip = Math.floor((content.length - MAX_CHARS) / 2);
-  const middle = content.slice(skip, skip + MAX_CHARS);
+  const middle = previewSlice(content, skip, MAX_CHARS);
 
   return {
     content: middle,

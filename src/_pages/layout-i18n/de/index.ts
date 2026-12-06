@@ -3,10 +3,10 @@ import type { translations as enTranslations } from "../en";
 export const translations: typeof enTranslations = {
   breadcrumbs: { home: "Startseite" },
   meta: {
-    defaultTitle: "unbottled.ai: Unzensierter KI-Chat",
+    defaultTitle: "Unzensierter KI-Chat | unbottled.ai",
     category: "KI-Chat-Plattform",
     description:
-      "Chatten Sie auf unbottled.ai mit {{modelCount}} Mainstream-, offenen und unzensierten KI-Modellen. Filterstufe frei wählbar, Gratis-Credits zum Start.",
+      "Unzensierter KI-Chat mit {{modelCount}} Mainstream-, offenen und abliterierten Modellen auf unbottled.ai. Filter pro Chat frei wählbar, Gratis-Credits zum Start.",
     imageAlt: "unbottled.ai: Unzensierte KI-Chat-Plattform",
     keywords:
       "unzensierte KI, KI-Chat, GPT-4, Claude, Gemini, KI-Modelle, keine Filter, ehrliche KI, KI-Gespräche",
@@ -17,7 +17,7 @@ export const translations: typeof enTranslations = {
         "KI-Chat mit {{modelCount}} Modellen von {{providerCount}} Laboren: Mainstream, offen und unzensiert. Du wählst die Filterstufe pro Chat. Bezahlt wird pro Nutzung mit Credits. Open Source und selbst hostbar.",
       freeOffer:
         "{{guest}} Gratis-Credits im Monat ohne Konto, {{signedIn}} mit kostenlosem Konto, {{max}} mit kostenlosem Konto und Newsletter. Keine Karte nötig.",
-      yearlyName: "Jahresabo",
+      yearlyName: "{{plan}} mit Jahreszahlung",
       yearlyDescription:
         "{{subCredits}} Credits pro Monat, jährliche Abrechnung",
       features: {

@@ -665,6 +665,18 @@ export async function canViewThread(
           thread.userId === null ? "unassigned" : "different-account",
         actor: user.isPublic ? "guest" : "authenticated",
         hasParentFolder: thread.folderId !== null,
+        refusalDetail: {
+          leadRelationship:
+            thread.leadId === null
+              ? "unassigned"
+              : thread.leadId === user.leadId
+                ? "same-lead"
+                : user.leadId
+                  ? "different-lead"
+                  : "caller-lead-absent",
+          moderationStatus: thread.moderationStatus,
+          parentFolderFound: folder !== null,
+        },
       });
     }
     return false;

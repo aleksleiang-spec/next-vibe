@@ -14,12 +14,13 @@ import {
 } from "./decimal-value";
 
 interface DecimalInputProps {
-  value: number | undefined;
+  value: number | string | null | undefined;
   locale: CountryLanguage;
   presentation: DecimalPresentation;
   onChange: (value: number) => void;
   onBlur?: () => void;
   suffix?: string;
+  currency?: string | null;
   disabled?: boolean;
   name?: string;
   id?: string;
@@ -37,10 +38,13 @@ export function DecimalInput({
   onChange,
   onBlur,
   suffix,
+  currency,
   className,
   ...inputProps
 }: DecimalInputProps): JSX.Element {
-  const [editing, setEditing] = useState<string>();
+  const [draft, setDraft] = useState<string>();
+  const [focused, setFocused] = useState(false);
+  const invalid = Number.isNaN(value);
   return (
     <Div className="relative min-w-0">
       <Input
@@ -52,16 +56,20 @@ export function DecimalInput({
           suffix && "pr-12",
           className,
         )}
-        value={editing ?? decimalInputText(value, locale, presentation, false)}
-        onFocus={() =>
-          setEditing(decimalInputText(value, locale, presentation, true))
+        value={
+          (focused || invalid ? draft : undefined) ??
+          decimalInputText(value, locale, presentation, focused, currency)
         }
+        onFocus={() => setFocused(true)}
         onBlur={() => {
-          setEditing(undefined);
+          setFocused(false);
+          if (!invalid) {
+            setDraft(undefined);
+          }
           onBlur?.();
         }}
         onChangeText={(text) => {
-          setEditing(text);
+          setDraft(text);
           onChange(parseDecimalInput(text, locale, presentation));
         }}
       />

@@ -451,11 +451,11 @@ export const translations: typeof enTranslations = {
         destinationLabel: "Destinazione",
         actionSaved: "Azione di pagamento salvata.",
         approveDetail:
-          "Approvazione mantiene i crediti guadagnati riservati per questa vincita.",
+          "Con l'approvazione i crediti guadagnati vengono scalati per questo pagamento. Prima approva, poi invia il bonifico.",
         rejectDetail:
           "Rejection rilascia i crediti guadagnati riservati per questa vincita.",
         completeDetail:
-          "Contrassegnare la vincita completa dopo l'invio del trasferimento. Questo deduce i crediti corrispondenti guadagnati.",
+          "Segna il pagamento come completato dopo aver inviato il bonifico.",
         approve: "Approvo",
         reject: "Rifiuti",
         complete: "Completato",

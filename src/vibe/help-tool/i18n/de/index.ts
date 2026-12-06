@@ -2,15 +2,15 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   taskHome: {
-    startView: "Startansicht",
+    startView: "Aufgabenbereiche",
     all: "Alle Aufgaben",
-    accountant: "Buchhaltungsteam",
-    ceo: "Geschäftsführung",
-    support: "Kasse und Support",
+    accountant: "Buchhaltung",
+    ceo: "Geschäftszahlen",
+    support: "Verkauf und Support",
     nextTasks: "Aufgabe starten",
     moreTasks: "Weitere Aufgaben",
     noTasks: "Für diese Ansicht sind keine Aufgaben verfügbar.",
-    selectCompany: "Wählen Sie ein Unternehmen aus, um die Aufgabe zu öffnen.",
+    selectCompany: "Wähle ein Unternehmen aus, um die Aufgabe zu öffnen.",
     searchPlaceholder: "Aufgabe suchen, z. B. Rechnung buchen",
     today: "Kassenvorgänge heute (UTC)",
     orders: "Abgeschlossene Verkäufe",
@@ -24,7 +24,7 @@ export const translations: typeof enTranslations = {
     firstChats: "Erste Chats",
     metricUnavailable: "Nicht verfügbar",
     platformTodayError: "Die heutigen Plattformzahlen sind nicht verfügbar.",
-    recentHint: "Sobald Sie eine Aufgabe öffnen, erscheint sie hier.",
+    recentHint: "Sobald du eine Aufgabe öffnest, erscheint sie hier.",
     jobs: {
       checkTrialBalance: {
         title: "Summen- und Saldenliste prüfen",
@@ -82,20 +82,19 @@ export const translations: typeof enTranslations = {
         title: "Eingangsrechnung buchen",
         terms:
           "Rechnung buchen, Eingangsrechnung erfassen, Lieferantenrechnung, Beleg erfassen, Kreditoren",
-        description:
-          "Wählen Sie die Rechnung aus oder erfassen Sie den Beleg neu.",
+        description: "Wähle die Rechnung aus oder erfasse den Beleg neu.",
       },
       refundPayment: {
         title: "Zahlung suchen oder Erstattung starten",
         terms:
           "refund, erstatten, Rückzahlung, Zahlungsfehler, Transaktion, Stripe",
         description:
-          "Öffnen Sie die Zahlung, um zu prüfen, ob sie erstattet werden kann.",
+          "Öffne die Zahlung, um zu prüfen, ob sie erstattet werden kann.",
       },
       refundTill: {
         title: "Kassenverkauf erstatten",
         terms: "Barerstattung, Kassenrückgabe, Warenrückgabe, Retoure",
-        description: "Suchen Sie zuerst den Bon für die Rückgabe.",
+        description: "Suche zuerst den Bon für die Rückgabe.",
       },
       revenueRefunds: {
         title: "Erstattungen dieses Monats prüfen",
@@ -144,7 +143,7 @@ export const translations: typeof enTranslations = {
         title: "Verkauf starten und kassieren",
         terms: "Kassiervorgang, Ladenkasse, Kartenzahlung, Barverkauf",
         description:
-          "Öffnen Sie die Kasse, um zu kassieren oder die Schicht einzusehen.",
+          "Öffne die Kasse, um zu kassieren oder die Schicht einzusehen.",
       },
       topCustomers: {
         title: "Kunden nach bisherigen Zahlungen sortieren (USD)",
@@ -159,11 +158,11 @@ export const translations: typeof enTranslations = {
   uncategorized: "Sonstige",
   admin: {
     recordBackTo: "Zur Übersicht „{{section}}“",
-    recordAccessDenied: "Sie haben keinen Zugriff auf diesen Datensatz",
+    recordAccessDenied: "Du hast keinen Zugriff auf diesen Datensatz",
     overviewLoadError: "Die Übersicht konnte nicht geladen werden",
     accountMenu: "Kontoeinstellungen",
     homeDescription:
-      "Verwalten Sie die Plattform und sehen Sie offene Aufgaben.",
+      "Verwalte die Plattform und behalte offene Aufgaben im Blick.",
     new: "Neu",
     destinations: "Listen und Berichte",
     noDestinations:
@@ -171,7 +170,7 @@ export const translations: typeof enTranslations = {
     automations: "Automatisierungen",
     developer: "Entwicklerwerkzeuge",
     openDeveloper: "Entwicklerkatalog öffnen",
-    title: "Was möchten Sie erledigen?",
+    title: "Was möchtest du erledigen?",
     workspaces: "Arbeitsbereiche",
     pinned: "Angeheftete Werkzeuge",
     categoryTools: "Werkzeuge in diesem Bereich",
@@ -191,8 +190,8 @@ export const translations: typeof enTranslations = {
     },
     overview: {
       noCompany:
-        "Legen Sie ein Unternehmen an oder treten Sie einem bei, um dieses Werkzeug zu nutzen.",
-      chooseCompany: "Wählen Sie ein Unternehmen für diesen Bericht.",
+        "Lege ein Unternehmen an oder tritt einem bei, um dieses Werkzeug zu nutzen.",
+      chooseCompany: "Wähle ein Unternehmen für diesen Bericht.",
       loading: "Unternehmensübersicht wird geladen",
       loadError: "Die Unternehmensübersicht konnte nicht geladen werden",
     },
@@ -282,7 +281,7 @@ export const translations: typeof enTranslations = {
     recent: "Zuletzt geöffnet",
     noRecent: "Noch keine Werkzeuge geöffnet",
     rolePreview:
-      "Katalogvorschau für {{role}}. Werkzeuge verwenden die Rechte Ihres Kontos.",
+      "Katalogvorschau für {{role}}. Werkzeuge verwenden die Rechte deines Kontos.",
     hidden: "Ausgeblendete Werkzeuge",
     restoreTool: "Wieder einblenden",
     toolOptions: "Werkzeugoptionen",
@@ -293,7 +292,7 @@ export const translations: typeof enTranslations = {
     enableAi: "Für KI aktivieren",
     aiRestricted: "Durch das aktuelle KI-Profil eingeschränkt",
     preferenceError:
-      "Die Einstellung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+      "Die Einstellung konnte nicht gespeichert werden. Versuche es erneut.",
     moreMatches: "Weitere Treffer ({{count}})",
     title: "Toolkatalog",
     searchLabel: "Toolkatalog durchsuchen",
@@ -301,7 +300,7 @@ export const translations: typeof enTranslations = {
     clearSearch: "Toolsuche leeren",
     overview: "Geschäftsübersicht",
     allTools: "Alle Tools",
-    selectRecord: "Wählen Sie einen Eintrag aus, um seine Details zu sehen.",
+    selectRecord: "Wähle einen Eintrag aus, um seine Details zu sehen.",
     openRecord: "Eintrag öffnen",
     findRecord: "Datensatz finden",
     recordPlaceholder: "Name, E-Mail-Adresse oder Referenz",
@@ -321,7 +320,7 @@ export const translations: typeof enTranslations = {
     browse: "Tools durchsuchen",
     backHome: "Zur Admin-Startseite",
     toolUnavailableHint:
-      "Der Link ist möglicherweise veraltet oder Ihre Rolle hat keinen Zugriff. Öffnen Sie die Übersicht Ihrer verfügbaren Werkzeuge.",
+      "Der Link ist möglicherweise veraltet oder deine Rolle hat keinen Zugriff. Öffne die Übersicht deiner verfügbaren Werkzeuge.",
     openError: "Das Werkzeug konnte nicht geöffnet werden",
     toolNotFound: "Dieses Tool ist nicht verfügbar",
     localInstance: "Lokale Instanz",

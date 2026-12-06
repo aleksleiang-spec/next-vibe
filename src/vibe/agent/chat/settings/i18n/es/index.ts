@@ -18,6 +18,13 @@ export const translations: typeof enTranslations = {
       flat: "Plana",
       debug: "Depuración",
     },
+    detailsDisplay: {
+      auto: "Automático (abierto mientras la IA trabaja)",
+      compact: "Compacto (beta)",
+      expanded: "Siempre desplegado",
+      collapsed: "Siempre plegado",
+      hidden: "Oculto (solo preguntas y respuestas)",
+    },
     provider: {
       AUTO: "Automático",
       BRAVE: "Brave",
@@ -127,11 +134,25 @@ export const translations: typeof enTranslations = {
       tools: "Herramientas",
       toolsInherited: "heredadas",
     },
+    detailsDisplay: {
+      label: "Razonamiento y herramientas",
+      description:
+        "Cómo se muestran en el chat el razonamiento y las llamadas a herramientas. «Compacto» agrupa todos los pasos en una sola línea sobre la respuesta.",
+      compactName: "Compacto",
+      beta: "Beta",
+    },
     turnStepLimit: {
       save: "Guardar",
       label: "Pasos por respuesta",
       description:
         "Número de rondas de llamadas a herramientas antes de que la IA haga una pausa. Elige entre 5 y 500.",
+    },
+    turnCreditLimit: {
+      label: "Créditos por respuesta",
+      description:
+        "Cuántos créditos puede gastar una respuesta, incluidas las llamadas a herramientas, antes de que la IA haga una pausa. 0 significa sin límite.",
+      save: "Guardar",
+      noLimit: "Sin límite",
     },
     searchProvider: {
       label: "Motor de búsqueda",

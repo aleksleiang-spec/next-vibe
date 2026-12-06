@@ -16,6 +16,7 @@ export interface Processor {
     | "stripe"
     | "paypal"
     | "nowpayments"
+    | "anthropic"
     | "openrouter"
     | "nanogpt"
     | "venice"
@@ -38,6 +39,7 @@ export interface Processor {
 /** Providers that receive AI or search requests: the policy states what each one publishes about storing and training on them. */
 export type RequestProcessorId = Extract<
   Processor["id"],
+  | "anthropic"
   | "openrouter"
   | "nanogpt"
   | "venice"
@@ -57,6 +59,7 @@ export type RequestProcessorId = Extract<
 const REQUEST_PROCESSOR_IDS: ReadonlySet<Processor["id"]> = new Set<
   Processor["id"]
 >([
+  "anthropic",
   "openrouter",
   "nanogpt",
   "venice",
@@ -134,6 +137,11 @@ export const PROCESSOR_GROUPS: readonly ProcessorGroup[] = [
   {
     id: "ai",
     processors: [
+      {
+        id: "anthropic",
+        name: "Anthropic, PBC",
+        privacyUrl: "https://www.anthropic.com/legal/privacy",
+      },
       {
         id: "openrouter",
         name: "OpenRouter, Inc.",

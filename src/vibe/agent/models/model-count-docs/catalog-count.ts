@@ -1,9 +1,8 @@
 /**
  * Model count for copy that lives outside the running app (README, docs,
- * directory listings). The site itself counts live per request with
+ * directory listings). The site itself counts per request with
  * {@link getAvailableChatModelCount}; static copy uses the same rule against
- * the production provider set, rounded down to a "125+" style claim so it
- * never overstates the catalog between two regenerations.
+ * the production provider set.
  */
 
 import type { AgentEnvAvailability } from "../../env-availability";

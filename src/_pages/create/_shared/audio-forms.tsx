@@ -165,9 +165,12 @@ export function StudioSpeech({
       models={models}
       model={model}
       cost={
-        model && text.trim()
+        model?.providerApi && text.trim()
           ? calculateTtsCreditCost(
-              { creditCostPerCharacter: model.providerRate },
+              {
+                apiProvider: model.providerApi,
+                creditCostPerCharacter: model.providerRate,
+              },
               text.length,
             )
           : undefined
@@ -261,9 +264,12 @@ export function StudioTranscribe({
       models={models}
       model={model}
       cost={
-        duration && model
+        duration && model?.providerApi
           ? calculateSttCreditCost(
-              { creditCostPerSecond: model.providerRate },
+              {
+                apiProvider: model.providerApi,
+                creditCostPerSecond: model.providerRate,
+              },
               duration,
             )
           : undefined

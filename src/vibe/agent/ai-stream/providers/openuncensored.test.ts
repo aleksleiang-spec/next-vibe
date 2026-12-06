@@ -5,6 +5,7 @@
  */
 
 import { generateText, streamText, tool } from "ai";
+import { OPENUNCENSORED_SETTLEMENT_MULTIPLIER } from "./openuncensored-pricing";
 import { describe, expect, it, mock, spyOn } from "bun:test";
 import { defaultLocale } from "next-vibe/core/i18n/core/config";
 import { createEndpointLogger } from "next-vibe/logger/server";
@@ -120,7 +121,10 @@ describe("OpenUncensored chat model", () => {
       fakeFetch(seen, () =>
         Response.json(
           { error: { message: "Upstream rejected the request body" } },
-          { status: 413 },
+          {
+            status: 413,
+            headers: { "x-request-id": "fixture-provider-413" },
+          },
         ),
       ),
     );
@@ -139,7 +143,76 @@ describe("OpenUncensored chat model", () => {
       "[OpenUncensored] API Error",
       expect.objectContaining({
         status: 413,
-        providerStepEvidence: { requestBytes: Buffer.byteLength(body) },
+        providerStepEvidence: expect.objectContaining({
+          providerRequestId: "fixture-provider-413",
+          receiptSource: "header",
+          requestBytes: Buffer.byteLength(body),
+          requestedModel: "fixture",
+          attemptKind: "sdk-request",
+          responseBodyKind: "json-error",
+        }),
+      }),
+    );
+  });
+
+  it("records the failed stream retry and its body-only receipt", async () => {
+    const seen: SeenRequest[] = [];
+    const failureLogger = createEndpointLogger(false, defaultLocale);
+    const loggedError = spyOn(failureLogger, "error").mockImplementation(() => {
+      // Capture the provider log without persisting a fixture error.
+    });
+    spyOn(failureLogger, "warn").mockImplementation(() => undefined);
+    const provider = createOpenUncensored(
+      failureLogger,
+      fakeFetch(seen, () =>
+        seen.length === 1
+          ? new Response(
+              'data: {"error":{"message":"Model stopped responding"}}\n\n',
+              { headers: { "content-type": "text/event-stream" } },
+            )
+          : Response.json(
+              {
+                error: {
+                  type: "gateway_error",
+                  code: "upstream_unavailable",
+                  message: "Upstream unavailable",
+                },
+                ou: { request_id: "fixture-ou-retry" },
+              },
+              {
+                status: 502,
+                headers: { "x-request-id": "invalid receipt header" },
+              },
+            ),
+      ),
+    );
+
+    const result = streamText({
+      model: provider.chat("fixture"),
+      prompt: "fixture",
+      maxRetries: 0,
+    });
+    let errors = 0;
+    for await (const part of result.fullStream) {
+      if (part.type === "error") {
+        errors++;
+      }
+    }
+
+    expect(seen).toHaveLength(2);
+    expect(errors).toBe(1);
+    expect(loggedError).toHaveBeenCalledWith(
+      "[OpenUncensored] API Error",
+      expect.objectContaining({
+        status: 502,
+        providerStepEvidence: expect.objectContaining({
+          providerRequestId: "fixture-ou-retry",
+          receiptSource: "body",
+          requestedModel: "fixture",
+          attemptKind: "mid-stream-retry",
+          upstreamErrorType: "gateway_error",
+          upstreamErrorCode: "upstream_unavailable",
+        }),
       }),
     );
   });
@@ -392,7 +465,7 @@ describe("OpenUncensored chat model", () => {
     const metadata = await result.providerMetadata;
     const upstream = readStepUpstreamCost(metadata);
     expect(upstream.provider).toBe("served-host");
-    const costUsd = ((10 * 1 + 2 * 0.25 + 3 * 2) * 1.2) / 1_000_000;
+    const costUsd = ((10 * 1 + 2 * 0.25 + 3 * 2) * OPENUNCENSORED_SETTLEMENT_MULTIPLIER) / 1_000_000;
     expect(upstream.costUsd).toBeCloseTo(costUsd, 12);
 
     if (!BILLING_ROUTE) {
@@ -460,7 +533,7 @@ describe("OpenUncensored chat model", () => {
     const result = streamText({ model: provider.chat("glm-5.3-uncensored"), prompt: "Hi" });
     expect(await result.text).toBe("Hi");
     const metadata = await result.providerMetadata;
-    const costUsd = ((10 * 0.39 + 2 * 0.15 + 3 * 1.32) * 1.2) / 1_000_000;
+    const costUsd = ((10 * 0.39 + 2 * 0.15 + 3 * 1.32) * OPENUNCENSORED_SETTLEMENT_MULTIPLIER) / 1_000_000;
     const upstream = readStepUpstreamCost(metadata);
     expect(upstream).toMatchObject({
       costUsd: null,
@@ -568,7 +641,7 @@ describe("OpenUncensored chat model", () => {
       });
     const metadata = await result.providerMetadata;
     const upstream = readStepUpstreamCost(metadata);
-    const serverCost = ((10 * 1.2 + 2 * 0.3 + 3 * 3) * 1.2) / 1_000_000;
+    const serverCost = ((10 * 1.2 + 2 * 0.3 + 3 * 3) * OPENUNCENSORED_SETTLEMENT_MULTIPLIER) / 1_000_000;
     expect(upstream.costUsd).toEqual(priced ? expect.closeTo(serverCost, 12) : null);
     expect(metadata?.[ApiProvider.OPENUNCENSORED]?.requestId).toBe(
       "req_priced_fixture",
@@ -658,7 +731,7 @@ describe("OpenUncensored chat model", () => {
       expect(await step.text).toBe("Hi");
       expect(readStepUpstreamCost(await step.providerMetadata)).toMatchObject({
         costUsd: expect.closeTo(
-          ((12 * 0.39 + 3 * 1.32) * 1.2) / 1_000_000,
+          ((12 * 0.39 + 3 * 1.32) * OPENUNCENSORED_SETTLEMENT_MULTIPLIER) / 1_000_000,
           12,
         ),
         provider: "uncensuredai",
@@ -682,6 +755,10 @@ describe("OpenUncensored chat model", () => {
         hostPriceStatus: "router-name-unlisted",
         estimatedInput: false,
         estimatedOutput: false,
+        estimatePricingInputs: expect.objectContaining({
+          rateSource: "listed-route",
+          requestStartedAt: expect.any(Number),
+        }),
         routingQuote: {
           status: "catalog-unavailable",
           quotedHost: null,
@@ -760,7 +837,7 @@ describe("OpenUncensored chat model", () => {
       routing: { only: ["uncensuredai"], allow_fallbacks: false },
     });
     expect(readStepUpstreamCost(await result.providerMetadata)).toMatchObject({
-      costUsd: expect.closeTo(((12 * 0.39 + 3 * 1.32) * 1.2) / 1_000_000, 12),
+      costUsd: expect.closeTo(((12 * 0.39 + 3 * 1.32) * OPENUNCENSORED_SETTLEMENT_MULTIPLIER) / 1_000_000, 12),
       provider: "uncensuredai",
       reportedUsage: { quoteStatus: "found" },
     });
@@ -845,7 +922,7 @@ describe("OpenUncensored chat model", () => {
     expect(await result.text).toBe("Hi");
     const usage = await result.usage;
     const metadata = await result.providerMetadata;
-    const expectedCost = (((usage.inputTokens ?? 0) + 2) * 1.2) / 1_000_000;
+    const expectedCost = (((usage.inputTokens ?? 0) + 2) * OPENUNCENSORED_SETTLEMENT_MULTIPLIER) / 1_000_000;
     expect(await result.finishReason).toBe(finishReason);
     expect(usage.outputTokens).toBe(1);
     const warn = mock<typeof logger.warn>();
@@ -878,6 +955,14 @@ describe("OpenUncensored chat model", () => {
         receivedUsage: usageReported,
         reportedInputTokens: usageReported ? 12 : null,
         reportedOutputTokens: null,
+        wireAttempts: {
+          samples: [
+            expect.objectContaining({
+              wireFinishReason: finishReason,
+              wireError: null,
+            }),
+          ],
+        },
       },
     });
 
@@ -942,7 +1027,7 @@ describe("OpenUncensored chat model", () => {
     const upstream = readStepUpstreamCost(result.providerMetadata);
     expect(upstream.provider).toBe("self-hosted-deepseek");
     expect(upstream.costUsd).toBeCloseTo(
-      ((12 * 0.28 + 3 * 1.12) * 1.2) / 1_000_000,
+      ((12 * 0.28 + 3 * 1.12) * OPENUNCENSORED_SETTLEMENT_MULTIPLIER) / 1_000_000,
       12,
     );
     expect(upstream.reportedUsage).toMatchObject({
@@ -1034,7 +1119,7 @@ describe("OpenUncensored chat model", () => {
     });
     const upstream = readStepUpstreamCost(result.providerMetadata);
     expect(upstream.costUsd).toBeCloseTo(
-      ((12 * 1.5 + 3 * 3) * 1.2) / 1_000_000,
+      ((12 * 1.5 + 3 * 3) * OPENUNCENSORED_SETTLEMENT_MULTIPLIER) / 1_000_000,
       12,
     );
     expect(upstream.reportedUsage).toMatchObject({
@@ -1047,9 +1132,14 @@ describe("OpenUncensored chat model", () => {
     {
       endKind: "read-timeout",
       errorFrame: 'data: {"error":{"message":"stream stalled (ReadTimeout)"}}\n\n',
+      wireError: {
+        shape: "record",
+        status: null,
+        category: "errors.upstreamConnectionClosed",
+      },
     },
-    { endKind: "eof-before-finish", errorFrame: "" },
-  ])("attributes estimated billing to $endKind", async ({ endKind, errorFrame }) => {
+    { endKind: "eof-before-finish", errorFrame: "", wireError: null },
+  ])("attributes estimated billing to $endKind", async ({ endKind, errorFrame, wireError }) => {
     if (!BILLING_ROUTE) {
       expect.unreachable("missing OpenUncensored GLM 5.3 route");
     }
@@ -1098,7 +1188,7 @@ describe("OpenUncensored chat model", () => {
     const estimated = readStepUpstreamCost(metadata).reportedUsage;
     expect(isJsonRecord(estimated) ? estimated.estimatedCost : null).toBeCloseTo(
       ((Math.ceil(prompt.length / 3.5) * 0.39 +
-        (usage.outputTokens ?? 0) * 1.32) * 1.2) /
+        (usage.outputTokens ?? 0) * 1.32) * OPENUNCENSORED_SETTLEMENT_MULTIPLIER) /
         1_000_000,
       12,
     );
@@ -1127,6 +1217,10 @@ describe("OpenUncensored chat model", () => {
             sawSseDone: true,
             streamUsageRequested: true,
             usagePayloadCount: 0,
+            sawNullUsage: false,
+            sawNonObjectUsage: false,
+            wireFinishReason: null,
+            wireError,
             invalidDataEventCount: 0,
             readErrorName: null,
           },
@@ -1146,7 +1240,10 @@ describe("OpenUncensored chat model", () => {
     };
     expect(providerWarn).toHaveBeenCalledWith(
       "[OpenUncensored] Stream missing output usage",
-      expect.objectContaining({ streamFailureEvidence }),
+      expect.objectContaining({
+        providerReceiptId: "req_missing_usage_fixture",
+        streamFailureEvidence,
+      }),
     );
     const warn = mock<typeof logger.warn>();
     TokenAccumulator.chargeSingleCall(

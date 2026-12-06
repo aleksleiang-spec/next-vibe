@@ -5102,6 +5102,9 @@ export const translations: typeof enTranslations = {
       consentDeclined: "Persetujuan 18+ ditolak",
       checkoutOpened: "Halaman pembayaran dibuka",
       formBlocked: "Pengiriman formulir diblokir",
+      consentShown: "Dialog persetujuan 18+ tampil",
+      consentAccepted: "Persetujuan 18+ diberikan",
+      consentSendBlocked: "Pengiriman diblokir: belum ada persetujuan 18+",
     },
     leadStatus: {
       new: "Baru",

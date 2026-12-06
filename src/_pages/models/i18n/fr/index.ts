@@ -11,7 +11,7 @@ export const translations: typeof enTranslations = {
     index: {
       title: "{{count}} modèles IA sans censure et top : prix | {{appName}}",
       description:
-        "Comparez modèles de chat IA majeurs, ouverts et sans censure, plus image, vidéo et voix sur {{appName}}. Prix réels par message, contexte et crédits offerts.",
+        "Comparez modèles IA majeurs, ouverts et sans censure, plus image, vidéo et voix sur {{appName}}. Prix réels par message, contexte et crédits offerts.",
       imageAlt: "Catalogue des modèles d'IA sur {{appName}}",
       keywords:
         "modèles d'IA, comparatif LLM, IA non censurée, IA open source, prix IA, {{appName}}",
@@ -23,25 +23,24 @@ export const translations: typeof enTranslations = {
       titleUncensored: "{{model}} sans censure : chat en ligne | {{appName}}",
       titleUncensoredShort: "{{model}} sans censure : chat en ligne",
       titleLegacyLab:
-        "{{lab}} {{model}} (remplacé par {{successor}}) : chat en ligne",
+        "{{lab}} {{model}} (devenu {{successor}}) : chat en ligne",
       titleLegacy:
-        "{{model}} (remplacé par {{successor}}) : chat en ligne | {{appName}}",
-      titleLegacyShort:
-        "{{model}} (remplacé par {{successor}}) : chat en ligne",
-      titleLegacyMin: "{{model}}, devenu {{successor}} : chat en ligne",
+        "{{model}} (devenu {{successor}}) : chat en ligne | {{appName}}",
+      titleLegacyShort: "{{model}} (devenu {{successor}}) : chat en ligne",
+      titleLegacyMin: "{{model}}, devenu {{successor}} : chat",
       titleLegacyNoSuccessor:
         "{{model}} : prix, contexte et alternatives | {{appName}}",
       titleLegacyNoSuccessorShort: "{{model}} : prix, contexte et alternatives",
       description:
         "Discutez avec {{model}} ({{lab}}) en ligne, sans installation, ou via l'API : {{input}} en entrée, {{output}} en sortie par million de tokens, contexte {{context}}. {{hook}}",
       descriptionFlat:
-        "Discutez avec {{model}} ({{lab}}) en ligne, sans installation, ou via l'API : ~{{credits}} crédits ({{money}}) par message, contexte {{context}}. {{hook}}",
+        "Testez {{model}} ({{lab}}) en ligne, sans installation, ou par API : ~{{credits}} crédits ({{money}}) par message, contexte {{context}}. {{hook}}",
       descriptionUncensored:
         "Chat IA non censuré avec {{model}} en ligne, sans installation, ou via l'API : {{input}} en entrée, {{output}} en sortie par million de tokens, contexte {{context}}. {{hook}}",
       descriptionUncensoredFlat:
         "Chat IA non censuré avec {{model}} en ligne, sans installation, ou via l'API : ~{{credits}} crédits ({{money}}) par message, contexte {{context}}. {{hook}}",
       descriptionLegacy:
-        "{{model}} par {{lab}} est un ancien modèle, remplacé par {{successor}}. Contexte {{context}}, ~{{credits}} crédits par message. Specs, prix et successeur.",
+        "Utilisez {{successor}} (remplace {{lab}} {{model}}) en ligne sur {{appName}} : contexte {{context}}, ~{{credits}} crédits/msg, plus modèles IA sans censure.",
       descriptionLegacyNoSuccessor:
         "{{model}} par {{lab}} est un ancien modèle. Contexte {{context}}, ~{{credits}} crédits par message. Specs, prix et alternatives actuelles.",
       titleUncensoredNamed:
@@ -62,7 +61,7 @@ export const translations: typeof enTranslations = {
       descriptionUncensoredNamedShort:
         "Discutez avec {{model}} en ligne ou via l'API : ~{{credits}} crédits par message, contexte {{context}}. {{hook}}",
       descriptionLegacyShort:
-        "{{model}} ({{lab}}) est un ancien modèle, remplacé par {{successor}}. Contexte {{context}}, ~{{credits}} crédits par message.",
+        "Utilisez {{successor}} au lieu de {{model}} sur {{appName}} : contexte {{context}}, ~{{credits}} crédits/msg et modèles IA sans censure.",
       descriptionLegacyNoSuccessorShort:
         "{{model}} ({{lab}}) est un ancien modèle. Contexte {{context}}, ~{{credits}} crédits par message. Voir les alternatives actuelles.",
       imageAlt: "{{model}} sur {{appName}}",
@@ -385,6 +384,8 @@ export const translations: typeof enTranslations = {
       yes: "Oui.",
       consent:
         "Pour utiliser un modèle de chat non censuré, confirmez une fois que vous avez au moins 18 ans.",
+      ownFilter:
+        "{{appName}} n’ajoute ni couche de refus ni filtre de contenu.",
     },
     api: {
       q: "Puis-je utiliser {{model}} via API ?",
@@ -468,7 +469,7 @@ export const translations: typeof enTranslations = {
           "Tous les modèles non censurés sur une page : contexte, prix par message et lien direct vers le chat.",
       },
       abliterated: {
-        title: "Modèles IA abliterated à tester en ligne",
+        title: "Modèles IA ablitérés à tester en ligne",
         excerpt:
           "Des modèles grand public sans refus. Contexte, prix par message et lien direct vers le chat.",
       },
@@ -701,6 +702,36 @@ export const translations: typeof enTranslations = {
       science: "Science",
       fiction: "Fiction",
       satire: "Satire",
+    },
+  },
+  uncensoredList: {
+    heading: "Liste des modèles d'IA non censurés",
+    intro:
+      "{{chatCount}} modèles de chat non censurés et {{imageCount}} modèles d'image sans censure tournent dans votre navigateur après une confirmation 18+ unique, sans couche de refus ajoutée par nos soins.",
+    kinds:
+      "Deux familles sont en ligne : les modèles ablitérés ou affinés (poids grand public ou ouverts débarrassés des refus, même entraînement et même vision du monde) et UncensoredLM (entraîné sur des livres et des documents bannis de l'internet grand public, avec des opinions politiques à contre-courant).",
+    colModel: "Modèle",
+    colType: "Type",
+    colContext: "Contexte",
+    colCredits: "Crédits / msg",
+    colApiId: "ID API",
+    colTry: "Essayer",
+    creditsValue: "~{{credits}} ({{money}})",
+    tryLink: "Essayer {{model}}",
+    faqHeading: "Modèles non censurés : réponses rapides",
+    faq: {
+      available: {
+        q: "Quels modèles d'IA non censurés sont disponibles ?",
+        a: "{{chatCount}} modèles de chat non censurés et {{imageCount}} modèles d'image sans censure sont en ligne sur {{appName}}, dont {{sample}}. L'offre couvre les modèles ablitérés ou affinés ainsi qu'UncensoredLM.",
+      },
+      cost: {
+        q: "Combien coûtent les modèles non censurés par message ?",
+        a: "Les modèles de chat non censurés en ligne coûtent entre {{minCredits}} ({{minMoney}}) et {{maxCredits}} ({{maxMoney}}) crédits par message de référence. En invité sans compte, vous recevez {{guestCredits}} crédits gratuits par mois.",
+      },
+      api: {
+        q: "Ces modèles sont-ils accessibles via une API ?",
+        a: "Oui. {{apiCount}} modèles de chat non censurés répondent dès maintenant via des endpoints compatibles OpenAI et Anthropic sur {{appName}}. Les clés API s'activent avec toute formule payante, dès {{apiSubPrice}} par mois. Les crédits gratuits ne débloquent pas l'API.",
+      },
     },
   },
 };

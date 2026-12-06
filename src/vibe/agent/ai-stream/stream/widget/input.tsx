@@ -611,7 +611,8 @@ export function ChatInput({ className }: ChatInputProps): JSX.Element {
     logger,
     draftKey,
     canSend: (): boolean => canSendWithModel(selectedModel, logger),
-    canSendMedia: (content, files): boolean => checkMedia(content, files).canSend,
+    canSendMedia: (content, files): boolean =>
+      checkMedia(content, files).canSend,
   });
   const { handleSubmit, submitWithContent, submitWithAudio, handleKeyDown } =
     inputHandlers;
@@ -737,6 +738,7 @@ export function ChatInput({ className }: ChatInputProps): JSX.Element {
 
   // Voice recording state
   const voice = useVoiceRecording({
+    offersCreditRecovery: true,
     user,
     currentValue: input,
     onValueChange: setInput,
@@ -850,6 +852,7 @@ export function ChatInput({ className }: ChatInputProps): JSX.Element {
         hasExistingInput={voice.hasExistingInput}
         existingInputText={input}
         error={voice.error}
+        creditRecovery={voice.creditRecovery}
         hasSavedAudio={voice.hasSavedAudio}
         onCancel={voice.cancelRecording}
         onTogglePause={voice.togglePause}

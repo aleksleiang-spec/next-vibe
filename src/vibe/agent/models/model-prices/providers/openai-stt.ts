@@ -1,14 +1,5 @@
 /**
- * OpenAI STT price fetcher.
- *
- * Uses Playwright headless browser to scrape pricing from
- * https://developers.openai.com/api/docs/pricing
- * (the page is JS-rendered by Astro and plain fetch returns no pricing data).
- *
- * After clicking "All models" buttons to expand all sections, extracts:
- *   Whisper (whisper-1):              $0.006 / minute
- *   gpt-4o-transcribe:               $0.006 / minute
- *   gpt-4o-mini-transcribe:          $0.003 / minute
+ * OpenAI STT prices per minute from each configured model's documentation.
  */
 
 import "server-only";
@@ -19,52 +10,7 @@ import { sttModelDefinitions } from "../../../speech-to-text/models";
 import { ApiProvider } from "../../models";
 import type { ProviderPriceResult } from "./base";
 import { PriceFetcher } from "./base";
-import { fetchOpenAiPricingPage, OPENAI_PRICING_URL } from "./browser-scraper";
-
-/** Map page label → providerModel id */
-const LABEL_TO_MODEL: Record<string, string> = {
-  whisper: "whisper-1",
-  "gpt-4o-transcribe": "gpt-4o-transcribe",
-  "gpt-4o-mini-transcribe": "gpt-4o-mini-transcribe",
-  "gpt-4o-transcribe-diarize": "gpt-4o-transcribe",
-};
-
-/**
- * Parse STT pricing from the full page text (line-by-line).
- *
- * The expanded pricing page renders lines like:
- *   "Whisper\tTranscription\t-\t-\t$0.006 / minute"
- *   "gpt-4o-transcribe\tTranscription\t$2.50\t$10.00\t$0.006 / minute"
- */
-function parseSttPricing(
-  pageText: string,
-  logger: EndpointLogger,
-): Map<string, number> {
-  const priceMap = new Map<string, number>();
-
-  for (const line of pageText.split("\n")) {
-    // Match: line starting with a model label (up to first tab), containing $X.XXX / minute
-    const match = line.match(/^([^\t]+)\t.*\$(\d+(?:\.\d+)?)\s*\/\s*minute/i);
-    if (match) {
-      const label = match[1].toLowerCase().trim();
-      const modelId = LABEL_TO_MODEL[label];
-      if (modelId && !priceMap.has(modelId)) {
-        const usdPerMin = parseFloat(match[2]);
-        if (!isNaN(usdPerMin) && usdPerMin > 0) {
-          const usdPerSec = usdPerMin / 60;
-          priceMap.set(modelId, usdPerSec);
-          logger.debug("OpenAI STT: parsed price", {
-            label,
-            modelId,
-            usdPerMin,
-          });
-        }
-      }
-    }
-  }
-
-  return priceMap;
-}
+import { fetchOpenAiAudioPrice } from "./openai-audio-price";
 
 export class OpenAiSttPriceFetcher extends PriceFetcher {
   readonly providerName = "openai-stt";
@@ -73,21 +19,11 @@ export class OpenAiSttPriceFetcher extends PriceFetcher {
     const updates: ProviderPriceResult["updates"] = [];
     const failures: ProviderPriceResult["failures"] = [];
 
-    const pageText = await fetchOpenAiPricingPage(logger);
-
-    if (!pageText) {
-      return {
-        provider: this.providerName,
-        modelsFound: 0,
-        modelsUpdated: 0,
-        updates,
-        failures,
-        error: `Could not render ${OPENAI_PRICING_URL}`,
-        // Could not check: keep prior verified state instead of disabling.
-        failedApiProviders: [ApiProvider.OPENAI_STT],
-      };
-    }
-    const priceMap = parseSttPricing(pageText, logger);
+    const prices = new Map<
+      string,
+      Awaited<ReturnType<typeof fetchOpenAiAudioPrice>>
+    >();
+    const errors: string[] = [];
 
     for (const def of Object.values(sttModelDefinitions)) {
       for (const providerConfig of def.providers) {
@@ -98,12 +34,24 @@ export class OpenAiSttPriceFetcher extends PriceFetcher {
           continue;
         }
 
-        const usdPerSec = priceMap.get(providerConfig.providerModel);
-        if (usdPerSec === undefined) {
+        const modelId = providerConfig.providerModel;
+        let price = prices.get(modelId);
+        if (price === undefined) {
+          price = await fetchOpenAiAudioPrice(modelId, "minute");
+          prices.set(modelId, price);
+          if ("error" in price) {
+            errors.push(price.error);
+            logger.warn("OpenAI STT price verification failed", {
+              modelId,
+              error: price.error,
+            });
+          }
+        }
+        if ("error" in price) {
           failures.push({
             modelId: providerConfig.id,
             provider: ApiProvider.OPENAI_STT,
-            reason: `Model "${providerConfig.providerModel}" not found on pricing page - check ${OPENAI_PRICING_URL}`,
+            reason: price.error,
           });
           continue;
         }
@@ -113,8 +61,8 @@ export class OpenAiSttPriceFetcher extends PriceFetcher {
           name: def.name,
           provider: ApiProvider.OPENAI_STT,
           field: "creditCostPerSecond",
-          value: this.usdToCredits(usdPerSec),
-          source: OPENAI_PRICING_URL,
+          value: this.usdToCredits(price.usd / 60),
+          source: price.source,
           providerModel: providerConfig.providerModel,
         });
       }
@@ -122,10 +70,16 @@ export class OpenAiSttPriceFetcher extends PriceFetcher {
 
     return {
       provider: this.providerName,
-      modelsFound: priceMap.size,
+      modelsFound: prices.size - errors.length,
       modelsUpdated: updates.length,
       updates,
       failures,
+      ...(errors.length > 0
+        ? {
+            error: errors.join("; "),
+            failedApiProviders: [ApiProvider.OPENAI_STT],
+          }
+        : {}),
     };
   }
 }

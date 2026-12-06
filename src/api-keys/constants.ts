@@ -40,6 +40,27 @@ export const API_KEY_SPEND_LIMIT_MIN = 1;
 /** Largest monthly spend cap a key can have, in credits. */
 export const API_KEY_SPEND_LIMIT_MAX = 10_000_000;
 
+/**
+ * Days after the first card purchase (or the first card purchase after a
+ * refund or dispute) before card-funded credits unlock the full /v1 API (card
+ * fraud: stolen cards burn credits through the API before the bank flags the
+ * charge). Configurable via API_UNLOCK_CARD_WAIT_DAYS.
+ */
+export const API_UNLOCK_DEFAULT_CARD_WAIT_DAYS = 7;
+
+/**
+ * Credits a locked account may spend through /v1 per UTC day: enough for a
+ * developer to test, too little to be worth a stolen card. Configurable via
+ * API_LOCKED_DAILY_CREDITS.
+ */
+export const API_UNLOCK_DEFAULT_LOCKED_DAILY_CREDITS = 800;
+
+/**
+ * ID checks (and document uploads on appeals) stay off until the privacy
+ * policy covers them. Configurable via API_UNLOCK_ID_CHECK_ENABLED.
+ */
+export const API_UNLOCK_DEFAULT_ID_CHECK_ENABLED = false;
+
 /** Max active keys per user. */
 export const API_KEY_MAX_ACTIVE = 20;
 

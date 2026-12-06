@@ -1,14 +1,14 @@
 import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
-  title: "IA sin censura: modelos que responden, en tu navegador",
+  title: "IA sin censura: modelos que sí responden, en tu navegador",
   metaTitle: "Chat de IA sin censura online: gratis | {{appName}}",
   description:
-    "Chat de IA sin censura en tu navegador sin registro y con créditos gratis. Elige modelos abliterados o UncensoredLM, compara costes por mensaje y empieza ya.",
+    "Chat de IA sin censura en tu navegador sin registro y con créditos gratis. Elige modelos abliterados o UncensoredLM, compara precios y empieza ya.",
   keywords:
-    "IA sin censura, IA sin restricciones, ChatGPT sin censura, chat IA sin filtros, IA sin límites, chatbot sin censura, inteligencia artificial sin censura, IA abliterada",
+    "IA sin censura, IA sin censura chat, chat de IA sin censura, IA sin restricciones, ChatGPT sin censura, chatbot sin censura, inteligencia artificial sin censura, IA abliterada",
   intro:
-    "Un chat de IA sin censura usa modelos que responden en vez de negarse. Chatea en el navegador como invitado: créditos gratis, sin registro y una sola confirmación de edad. Sin sermones. Tú decides qué lees.",
+    "Un chat de IA sin censura te da modelos que responden en vez de bloquearte. Chatea en tu navegador como invitado con créditos gratis, sin registro y con una sola confirmación de mayoría de edad. Sin sermones. Tú decides qué lees.",
   tryModel: "Prueba {{model}}",
   chooseModel: "Compara los modelos",
   choose:
@@ -21,13 +21,35 @@ export const translations: typeof enTranslations = {
   empty:
     "En esta instancia no hay modelos de chat sin censura disponibles en este momento.",
   context: "Ventana de contexto: {{tokens}} tokens",
-  price: "Créditos estimados por intercambio: {{credits}}",
+  price: "Créditos estimados por mensaje: {{credits}}",
   chat: "Chatea con {{model}}",
   questions: "IA sin censura: preguntas frecuentes",
   faq: {
+    cost: {
+      q: "¿Cuánto cuesta el chat de IA sin censura?",
+      a: "Primero, los créditos gratis de cada mes. Después, los planes cuestan {{planList}} al mes, desde {{subCredits}} créditos. Los paquetes de créditos ({{packPrice}} por {{packCredits}} créditos) recargan un plan activo y nunca caducan.",
+      cheapest:
+        "El modelo sin censura más barato, {{model}}, cuesta unos {{credits}} créditos por mensaje, así que el plan de {{subPrice}} te da para unos {{messages}} mensajes.",
+    },
+    models: {
+      q: "¿Qué modelos de IA sin censura puedo usar?",
+      a: "Modelos de chat sin censura disponibles ahora ({{count}}), del más barato al más caro: {{models}}. La página de cada modelo muestra su precio por mensaje, su ventana de contexto y qué tipo de modelo sin censura es.",
+    },
+    ownFilter: {
+      q: "¿{{appName}} filtra los modelos sin censura?",
+      a: "No. Sobre los modelos sin censura no ponemos ninguna capa de rechazos ni filtro de contenido propio. Los modelos convencionales como GPT y Claude mantienen los filtros de su fabricante, y solo el fabricante puede quitarlos.",
+    },
+    consent: {
+      q: "¿Cómo funciona la confirmación de +18?",
+      a: "La primera vez que eliges un modelo sin censura, {{appName}} te pregunta una sola vez: ¿tienes 18 años o más y aceptas que estos modelos pueden escribir contenido ofensivo o falso? Tu respuesta se guarda en tu cuenta o, si entras como invitado, en tu sesión hasta que te registres. Vale para el chat, la generación de imágenes y la API. Los modelos convencionales y abiertos no la necesitan. Puedes retirarla cuando quieras.",
+    },
     access: {
       q: "¿Puedo usar una IA sin censura gratis?",
       a: "Sin cuenta puedes recibir hasta {{credits}} créditos gratis al mes. La cantidad de mensajes depende del modelo y de la duración de la conversación.",
+    },
+    noSignUp: {
+      q: "¿Puedo usar una IA sin censura sin registro?",
+      a: "Sí. Como invitado tienes hasta {{credits}} créditos gratis al mes sin crear cuenta, sin correo y sin tarjeta. Confirma una sola vez que tienes 18 años o más, elige un modelo sin censura y empieza a chatear en el navegador.",
     },
     outOfCredits: {
       q: "¿Qué pasa si se me acaban los créditos como visitante?",
@@ -74,9 +96,9 @@ export const translations: typeof enTranslations = {
   },
   guides: "Compara modelos y plataformas",
   chatgptGuide: "Alternativa a ChatGPT sin censura",
-  abliteratedChat: "Prueba en el chat un modelo con ablación de rechazos",
+  abliteratedChat: "Chatea con un modelo de IA abliterado",
   compare: "Compara plataformas de chat de IA sin censura",
-  benchmark: "Consulta las respuestas de varios modelos a las mismas preguntas",
+  benchmark: "Mira qué modelos respondieron a las mismas preguntas de prueba",
   breadcrumb: "IA sin censura",
   guidesTitle: "Guías: IA sin censura",
   guidesIntro:

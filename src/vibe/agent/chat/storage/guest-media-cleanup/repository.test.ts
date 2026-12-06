@@ -30,7 +30,11 @@ const user = randomUUID();
 const old = new Date("2024-01-01T12:00:00Z");
 const young = new Date();
 
-function makeFile(leadId: string, uploadedAt = old, threadId = namespace): FileMetadata {
+function makeFile(
+  leadId: string,
+  uploadedAt = old,
+  threadId = namespace,
+): FileMetadata {
   const id = randomUUID();
   return {
     id,
@@ -48,17 +52,22 @@ const expired = makeFile(guest);
 const unavailable = makeFile(guest);
 const metadataFailure = makeFile(guest);
 const newFile = makeFile(guest, young);
+const newIncognitoFile = makeFile(converted, young);
 const newerStudioRow = makeFile(guest);
-const savedFile = makeFile(guest, old, savedNamespace);
+const savedFile = makeFile(converted, old, savedNamespace);
+const accountFile = { ...makeFile(converted), uploadedBy: user };
+const unknownLeadFile = makeFile(randomUUID());
 const guestIpMatch = makeFile(ipNeighbor);
-const protectedFiles = [
+const accountIncognitoFiles = [
   makeFile(directlyLinked),
   makeFile(converted),
   makeFile(viaMerge),
+];
+const protectedStudioFiles = [
+  makeFile(converted),
   makeFile(viaReferral),
   makeFile(formerAccount),
   makeFile(viaSignupHistory),
-  guestIpMatch,
 ];
 const removedContent = new Set<string>();
 const removedMetadata = new Set<string>();
@@ -74,7 +83,19 @@ mock.module("../index", () => ({
     listFilesByThread: async (threadId: string) =>
       (threadId === savedNamespace
         ? [savedFile]
-        : [expired, unavailable, metadataFailure, newFile, newerStudioRow, ...protectedFiles]
+        : [
+            expired,
+            unavailable,
+            metadataFailure,
+            newFile,
+            newIncognitoFile,
+            newerStudioRow,
+            accountFile,
+            unknownLeadFile,
+            ...accountIncognitoFiles,
+            ...protectedStudioFiles,
+            guestIpMatch,
+          ]
       ).filter((file) => !removedMetadata.has(file.id)),
     deleteFileContent: async (file: FileMetadata) => {
       if (file.id === unavailable.id && !storageAvailable) {
@@ -85,7 +106,9 @@ mock.module("../index", () => ({
     deleteFileMetadata: async (file: FileMetadata) => {
       removedMetadata.add(file.id);
       if (file.id === metadataFailure.id && !storageAvailable) {
-        return Promise.reject(new Error("fixture metadata delete response lost"));
+        return Promise.reject(
+          new Error("fixture metadata delete response lost"),
+        );
       }
     },
     writeFileMetadata: async (file: FileMetadata) => {
@@ -136,25 +159,47 @@ beforeAll(async () => {
       ipNeighbor,
     ],
   ]);
-  await pg.query("INSERT INTO user_lead_links VALUES ($1, $2, 'login')", [directlyLinked, user]);
-  await pg.query("UPDATE leads SET converted_user_id = $2 WHERE id = $1", [converted, user]);
-  await pg.query("UPDATE leads SET metadata = '{\"hadAccount\":true}' WHERE id = $1", [
-    formerAccount,
+  await pg.query("INSERT INTO user_lead_links VALUES ($1, $2, 'login')", [
+    directlyLinked,
+    user,
   ]);
+  await pg.query("UPDATE leads SET converted_user_id = $2 WHERE id = $1", [
+    converted,
+    user,
+  ]);
+  await pg.query(
+    "UPDATE leads SET metadata = '{\"hadAccount\":true}' WHERE id = $1",
+    [formerAccount],
+  );
   await pg.query(
     "INSERT INTO lead_lead_links VALUES ($1, $2, 'track_page'), ($2, $3, 'referral'), ($4, $3, 'ip_match')",
     [viaMerge, mergeIntermediate, directlyLinked, ipNeighbor],
   );
   await pg.query("INSERT INTO lead_referrals VALUES ($1)", [viaReferral]);
-  await pg.query("INSERT INTO signup_events VALUES ($1, 'events.confirmed')", [viaSignupHistory]);
-  await pg.query("INSERT INTO chat_threads (id, lead_id) VALUES ($1, $2)", [savedNamespace, guest]);
-  for (const file of [expired, unavailable, metadataFailure, newerStudioRow, ...protectedFiles]) {
-    await pg.query("INSERT INTO studio_generations VALUES ($1, $2, NULL, 'completed', $3, $4)", [
-      file.id,
-      file.leadId,
-      file.id === newerStudioRow.id ? young.toISOString() : old.toISOString(),
-      buildStorageFilePath(file.threadId, file.filename),
-    ]);
+  await pg.query("INSERT INTO signup_events VALUES ($1, 'events.confirmed')", [
+    viaSignupHistory,
+  ]);
+  await pg.query("INSERT INTO chat_threads (id, lead_id) VALUES ($1, $2)", [
+    savedNamespace,
+    guest,
+  ]);
+  for (const file of [
+    expired,
+    unavailable,
+    metadataFailure,
+    newerStudioRow,
+    ...protectedStudioFiles,
+    guestIpMatch,
+  ]) {
+    await pg.query(
+      "INSERT INTO studio_generations VALUES ($1, $2, NULL, 'completed', $3, $4)",
+      [
+        file.id,
+        file.leadId,
+        file.id === newerStudioRow.id ? young.toISOString() : old.toISOString(),
+        buildStorageFilePath(file.threadId, file.filename),
+      ],
+    );
   }
 });
 
@@ -174,13 +219,15 @@ test("counts all eligible files and bytes without writing", async () => {
     defaultLocale,
   );
   expect(result.success && result.data).toMatchObject({
-    eligibleFiles: 4,
-    eligibleBytes: 400,
+    eligibleFiles: 7,
+    eligibleBytes: 700,
     filesDeleted: 0,
     rowsDeleted: 0,
     scanComplete: true,
-    skippedAccountLead: 6,
-    skippedTooNew: 1,
+    skippedAccountLead: 4,
+    skippedTooNew: 2,
+    skippedUserOwned: 1,
+    skippedUnowned: 1,
     storedThreadNamespaces: 1,
   });
   expect(removedContent.size + removedMetadata.size).toBe(0);
@@ -188,7 +235,14 @@ test("counts all eligible files and bytes without writing", async () => {
 
 test("only the production guest media task can delete files", async () => {
   const data = { batchSize: 10, dryRun: false };
-  const manual = await cleanup(data, Platform.CLI, undefined, undefined, logger, defaultLocale);
+  const manual = await cleanup(
+    data,
+    Platform.CLI,
+    undefined,
+    undefined,
+    logger,
+    defaultLocale,
+  );
   expect(manual.success).toBe(false);
   const differentTask = await cleanup(
     data,
@@ -216,7 +270,7 @@ test("only the production guest media task can delete files", async () => {
   expect(removedContent.size + removedMetadata.size).toBe(0);
 });
 
-test("deletes expired orphans and their rows, retaining linked, young and failed files", async () => {
+test("expires guest and signed-in incognito media while protecting saved results and retrying failed deletes", async () => {
   const run = async (batchSize: number): ReturnType<typeof cleanup> =>
     cleanup(
       { batchSize, dryRun: false },
@@ -228,29 +282,51 @@ test("deletes expired orphans and their rows, retaining linked, young and failed
     );
   const first = await run(3);
   expect(first.success && first.data).toMatchObject({
-    eligibleFiles: 4,
+    eligibleFiles: 7,
     filesDeleted: 1,
     bytesDeleted: 100,
     rowsDeleted: 1,
     failed: 2,
-    deferred: 1,
+    deferred: 4,
   });
   expect(removedContent).toEqual(new Set([expired.id, metadataFailure.id]));
   expect(removedMetadata).toEqual(new Set([expired.id]));
-  const remaining = await pg.query<{ id: string }>("SELECT id FROM studio_generations");
+  const remaining = await pg.query<{ id: string }>(
+    "SELECT id FROM studio_generations",
+  );
   expect(new Set(remaining.rows.map((row) => row.id))).toEqual(
     new Set([
       unavailable.id,
       metadataFailure.id,
       newerStudioRow.id,
-      ...protectedFiles.map((file) => file.id),
+      guestIpMatch.id,
+      ...protectedStudioFiles.map((file) => file.id),
     ]),
   );
 
   storageAvailable = true;
   const retry = await run(10);
-  expect(retry.success && retry.data).toMatchObject({ filesDeleted: 3, rowsDeleted: 3, failed: 0 });
-  expect(removedContent).toEqual(
-    new Set([expired.id, unavailable.id, metadataFailure.id, guestIpMatch.id]),
+  expect(retry.success && retry.data).toMatchObject({
+    filesDeleted: 6,
+    rowsDeleted: 3,
+    failed: 0,
+  });
+  const deletedIds = new Set([
+    expired.id,
+    unavailable.id,
+    metadataFailure.id,
+    guestIpMatch.id,
+    ...accountIncognitoFiles.map((file) => file.id),
+  ]);
+  expect(removedContent).toEqual(deletedIds);
+  expect(removedMetadata).toEqual(deletedIds);
+  const remainingAfterRetry = await pg.query<{ id: string }>(
+    "SELECT id FROM studio_generations",
+  );
+  expect(new Set(remainingAfterRetry.rows.map((row) => row.id))).toEqual(
+    new Set([
+      newerStudioRow.id,
+      ...protectedStudioFiles.map((file) => file.id),
+    ]),
   );
 });

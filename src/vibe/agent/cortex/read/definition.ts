@@ -12,6 +12,7 @@ import {
   WidgetType,
 } from "next-vibe/core/definition/enums";
 import { UserRole } from "next-vibe/identity/roles/enum";
+import { Platform } from "next-vibe/platforms/platforms";
 import { lazyWidget } from "next-vibe/unified-ui/_shared/lazy-widget";
 import { customWidgetObject } from "next-vibe/unified-ui/_shared/utils";
 import {
@@ -92,6 +93,15 @@ const { GET } = createEndpoint({
         // new read lands.
         includeInCacheKey: true,
       }),
+      startLine: requestField(scopedTranslation, {
+        type: WidgetType.FORM_FIELD,
+        fieldType: FieldDataType.NUMBER,
+        label: "get.fields.startLine.label" as const,
+        description: "get.fields.startLine.description" as const,
+        columns: 6,
+        schema: z.coerce.number().int().min(1).optional(),
+        includeInCacheKey: true,
+      }),
       maxLines: requestField(scopedTranslation, {
         type: WidgetType.FORM_FIELD,
         fieldType: FieldDataType.NUMBER,
@@ -99,6 +109,18 @@ const { GET } = createEndpoint({
         description: "get.fields.maxLines.description" as const,
         columns: 6,
         schema: z.coerce.number().int().min(1).max(10000).optional(),
+        includeInCacheKey: true,
+      }),
+      // `?download=true` answers with the file itself (see
+      // _shared/document-download.ts). A link, not a tool argument.
+      download: requestField(scopedTranslation, {
+        type: WidgetType.FORM_FIELD,
+        fieldType: FieldDataType.BOOLEAN,
+        label: "get.fields.download.label" as const,
+        description: "get.fields.download.description" as const,
+        columns: 12,
+        hiddenForPlatforms: [Platform.AI, Platform.MCP],
+        schema: z.boolean().optional(),
       }),
 
       // === RESPONSE ===
@@ -132,6 +154,11 @@ const { GET } = createEndpoint({
         type: WidgetType.BADGE,
         text: "get.response.nodeType.text" as const,
         schema: z.string(),
+      }),
+      downloadUrl: responseField(scopedTranslation, {
+        type: WidgetType.TEXT,
+        label: "get.response.downloadUrl.content" as const,
+        schema: z.string().optional(),
       }),
       updatedAt: responseField(scopedTranslation, {
         type: WidgetType.TEXT,
@@ -188,6 +215,11 @@ const { GET } = createEndpoint({
   examples: {
     requests: {
       readDocument: { path: "/documents/notes/meeting.md" },
+      readExcerpt: {
+        path: "/documents/notes/meeting.md",
+        startLine: 3,
+        maxLines: 5,
+      },
       readThread: { path: "/threads/private/auth-redesign.md" },
       readMemory: { path: "/memories/3" },
     },
@@ -199,6 +231,8 @@ const { GET } = createEndpoint({
         truncated: false,
         readonly: false,
         nodeType: "file",
+        downloadUrl:
+          "https://unbottled.ai/api/en-US/vibe/agent/cortex/read?path=%2Fdocuments%2Fnotes%2Fmeeting.md&download=true",
         updatedAt: "2026-04-17T14:30:00Z",
       },
     },

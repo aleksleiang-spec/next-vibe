@@ -14,10 +14,12 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { LEAD_ID_COOKIE_NAME } from "@/env/constants";
 
+import { coreEnv } from "../../core/env";
 import { defaultLocale } from "../../core/i18n/core/config";
 import { createEndpointLogger } from "../../logger/server";
 import { getLocalBroadcast } from "../core/local-broadcast";
 import type { AnyEndpointEventEnvelope } from "../core/structured-events";
+import { WS_DOCUMENT_BUILD_PARAM } from "../core/types";
 import { DEFAULT_REPLAY_LIMITS } from "./replay-buffer";
 import type { WebSocketServerHandle } from "./server";
 
@@ -31,21 +33,25 @@ vi.mock("next-vibe/ui/lib/location", () => ({
 const LEAD_ID = "6c4d6f2e-1b7a-4c1e-9a55-2d1f6f0b9a11";
 const STREAM_CHANNEL = `user/${LEAD_ID}/ws-replay-test-stream`;
 
+function socketWithLead(url: string | URL, origin?: string): WebSocket {
+  const options: Bun.WebSocketOptions = {
+    headers: {
+      Cookie: `${LEAD_ID_COOKIE_NAME}=${LEAD_ID}`,
+      ...(origin === undefined ? {} : { Origin: origin }),
+    },
+  };
+  return Reflect.construct(originalWebSocket, [url, options]);
+}
+
+const originalWebSocket = globalThis.WebSocket;
+
 // The DOM constructor type cannot supply cookies. Bun's test runtime accepts
 // headers so the fixture can send the current HttpOnly lead cookie at upgrade.
 let latestSocket: WebSocket | undefined;
 const LeadWebSocket = new Proxy(WebSocket, {
-  construct(target, [url]: [string | URL], newTarget): WebSocket {
-    const options: Bun.WebSocketOptions = {
-      headers: { Cookie: `${LEAD_ID_COOKIE_NAME}=${LEAD_ID}` },
-    };
-    const socket: WebSocket = Reflect.construct(
-      target,
-      [url, options],
-      newTarget,
-    );
-    latestSocket = socket;
-    return socket;
+  construct(_target, [url]: [string | URL]): WebSocket {
+    latestSocket = socketWithLead(url);
+    return latestSocket;
   },
 });
 
@@ -113,7 +119,6 @@ const delay = (ms: number): Promise<void> =>
 describe("WS reconnect catch-up (real client + real server)", () => {
   const logger = createEndpointLogger(false, defaultLocale);
   let server: WebSocketServerHandle | null = null;
-  const originalWebSocket = globalThis.WebSocket;
 
   beforeAll(async () => {
     const port = await freePort();
@@ -288,6 +293,42 @@ describe("WS reconnect catch-up (real client + real server)", () => {
     selfHub.ws.close();
   });
 
+  it("refreshes a same-origin signed-in document after its socket becomes a guest", async () => {
+    const accountChannel =
+      "user/7fb79c07-413d-4c0c-9f4b-15dbbc4cd795/ws-replay-test-account";
+    const guestChannel = `user/${LEAD_ID}/ws-replay-test-guest`;
+    const query = `?${WS_DOCUMENT_BUILD_PARAM}=signed-document`;
+    const caller = await openRawSocket(query, new URL(coreEnv.NEXT_PUBLIC_APP_URL).origin);
+    const foreign = await openRawSocket(query, "https://different.example.test");
+    const notice = JSON.stringify({ type: "guest-identity-changed" });
+    const subscribeAsListener = JSON.stringify({
+      type: "subscribe",
+      channel: accountChannel,
+      locale: defaultLocale,
+      replay: true,
+      browserSubscribeSource: "listener",
+    });
+    try {
+      foreign.send(subscribeAsListener);
+      foreign.send(subscribeFrame(guestChannel, undefined));
+      expect((await foreign.nextAck(guestChannel)).channel).toBe(guestChannel);
+      expect(foreign.frames).not.toContain(notice);
+
+      caller.send(subscribeAsListener);
+      await waitFor(() => caller.frames.includes(notice), 1_000);
+      expect(caller.frames).toEqual([notice]);
+
+      caller.send(subscribeAsListener);
+      caller.send(subscribeFrame(guestChannel, undefined));
+      expect((await caller.nextAck(guestChannel)).channel).toBe(guestChannel);
+      expect(caller.frames.filter((frame) => frame === notice)).toHaveLength(1);
+      expect(getLocalBroadcast()?.isChannelLive(accountChannel)).toBe(false);
+    } finally {
+      caller.ws.close();
+      foreign.ws.close();
+    }
+  });
+
   it("refreshes stale guest subscriptions once and binds the new lead on the same socket", async () => {
     const client = await import("../client/client");
     const staleLead = "2a694531-5f2a-41bc-b5e1-7acb04e05486";
@@ -357,13 +398,13 @@ function subscribeFrame(channel: string, since: number | undefined): string {
   });
 }
 
-async function openRawSocket(query = ""): Promise<{
+async function openRawSocket(query = "", origin?: string): Promise<{
   ws: WebSocket;
   frames: string[];
   send: (frame: string) => void;
   nextAck: (channel: string) => Promise<SubscribedAck>;
 }> {
-  const ws = new LeadWebSocket(`ws://${location.host}/ws${query}`);
+  const ws = socketWithLead(`ws://${location.host}/ws${query}`, origin);
   const frames: string[] = [];
   ws.addEventListener("message", (event) => {
     if (typeof event.data === "string") {

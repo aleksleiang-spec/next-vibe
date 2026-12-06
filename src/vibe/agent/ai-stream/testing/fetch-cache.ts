@@ -85,6 +85,40 @@ export function isFixtureReplayOnly(threadId: string | undefined): boolean {
   );
 }
 
+/**
+ * True when the execution context belongs to an active fixture-replay-only run
+ * (fixtures enabled, strict replay-only mode on, and a seeded `fixtures` row
+ * exists for the scope/thread). Lets fixture tests replay recorded provider
+ * responses without needing a live API key in `.env`. Always false in prod.
+ */
+export async function hasActiveFixtureReplay(
+  toolExecutionContext:
+    | Partial<
+        Pick<
+          ToolExecutionContext,
+          "fixtureScopeId" | "threadId" | "parentThreadId"
+        >
+      >
+    | undefined,
+): Promise<boolean> {
+  if (!fixturesEnabled() || !toolExecutionContext) {
+    return false;
+  }
+  const scopeId =
+    toolExecutionContext.fixtureScopeId ??
+    (toolExecutionContext.threadId
+      ? await resolveFixtureRootThreadId(
+          toolExecutionContext.threadId,
+          toolExecutionContext.parentThreadId,
+        )
+      : null);
+  if (!scopeId || !isFixtureReplayOnly(scopeId)) {
+    return false;
+  }
+  const prefix = await readFixturePrefix(scopeId);
+  return prefix !== null;
+}
+
 // ── Context ────────────────────────────────────────────────────────────────────
 
 /**
@@ -336,19 +370,18 @@ export function fileStem(
   return `${n}-${instance}-${modelName}`;
 }
 
-/** Resolve THIS instance's short name (atlas / hermes) for the fixture stem. */
+/** Resolve THIS instance's short role name (atlas / hermes / thea) for the fixture stem. */
 export async function resolveInstanceName(): Promise<string> {
   try {
     // The pure helper, not RemoteConnectionRepository: the repository drags
     // the whole endpoint registry (and every widget) into each page whose
     // server graph reaches this file, e.g. the public skill pages.
-    const { deriveDefaultSelfInstanceId } =
+    // Use the canonical role (not the per-install random suffix) so recorded
+    // fixture filenames (`0001-atlas-...`) match across every local clone.
+    const { deriveInstanceRole } =
       await import("next-vibe/remote-connection/instance-identity");
     return slugify(
-      deriveDefaultSelfInstanceId(
-        coreEnv.NEXT_PUBLIC_APP_URL,
-        coreEnv.IS_PREVIEW_MODE,
-      ),
+      deriveInstanceRole(coreEnv.NEXT_PUBLIC_APP_URL, coreEnv.IS_PREVIEW_MODE),
     );
   } catch {
     return "atlas";

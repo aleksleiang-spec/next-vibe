@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Janitor AI o SillyTavern: installazione, costi, privacy",
     description:
-      "Janitor AI è un sito di personaggi già pronto. SillyTavern è un'app gratuita da far girare tu, più un'API di modelli. Installazione, costi, export a confronto.",
+      "Janitor AI è un sito di personaggi pronto all'uso. SillyTavern è un'app gratuita locale con la tua API. Confronto su setup, costi ed export.",
     category: "Confronto",
     imageAlt:
       "Janitor AI o SillyTavern: chat di personaggi in hosting contro frontend in proprio",

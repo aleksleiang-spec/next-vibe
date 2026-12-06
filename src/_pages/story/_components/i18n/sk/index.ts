@@ -127,7 +127,7 @@ export const translations: typeof enTranslations = {
       or: "ALEBO",
       clickToExplore: "Preskúmať",
       badge: "Malý tím · Otvorený kód · Verejný vývoj",
-      header: "AI, ktorá ti nehovorí, čo si máš myslieť.",
+      header: "AI čet bez cenzúry. Model si vyberáš ty.",
       subheader:
         "Vyber si model, ktorý tvoju otázku neodmietne. Tvoje čety sú súkromné. O filtroch rozhoduješ ty.",
       chipChat: "Čet",

@@ -8,7 +8,7 @@ import { describe, expect, it, spyOn } from "bun:test";
 import { defaultLocale } from "next-vibe/core/i18n/core/config";
 import { createEndpointLogger } from "next-vibe/logger/server";
 
-import { chatModelDefinitions } from "../../../ai-stream/models";
+import { chatModelDefinitions, ChatModelId } from "../../../ai-stream/models";
 import { ApiProvider } from "../../models";
 import {
   cheapestServingHost,
@@ -16,6 +16,7 @@ import {
   fetchOpenUncensoredPricedHost,
   OpenUncensoredPriceFetcher,
 } from "./openuncensored";
+import { collectTokenPriceUpdates } from "./token-price-collector";
 
 const HOSTS = [
   {
@@ -94,6 +95,47 @@ describe("cheapestServingHost", () => {
 });
 
 describe("OpenUncensoredPriceFetcher", () => {
+  it("uses OpenUncensored for the shared GLM 5.3 Uncensored context window", () => {
+    const modelId = ChatModelId.GLM_5_3_UNCENSORED;
+    const nanoGpt = collectTokenPriceUpdates({
+      apiProvider: ApiProvider.NANO_GPT,
+      source: "nano-gpt-api",
+      label: "NanoGPT",
+      lookup: (providerModel) =>
+        providerModel === "z-ai/glm-5.3-uncensored"
+          ? {
+              input: 0.55,
+              output: 1.4,
+              contextWindow: 1_048_576,
+              inputs: ["text"],
+              outputs: ["text"],
+            }
+          : undefined,
+    });
+    const openUncensored = collectTokenPriceUpdates({
+      apiProvider: ApiProvider.OPENUNCENSORED,
+      source: "openuncensored-api",
+      label: "OpenUncensored",
+      lookup: (providerModel) =>
+        providerModel === "glm-5.3-uncensored"
+          ? {
+              input: 0.39,
+              output: 1.32,
+              contextWindow: 1_000_000,
+              inputs: ["text"],
+              outputs: ["text"],
+            }
+          : undefined,
+    });
+
+    expect(chatModelDefinitions[modelId].contextWindow).toBe(1_000_000);
+    expect(
+      [...nanoGpt.updates, ...openUncensored.updates]
+        .filter((update) => update.modelId === modelId && update.field === "contextWindow")
+        .map((update) => [update.provider, update.value]),
+    ).toEqual([[ApiProvider.OPENUNCENSORED, 1_000_000]]);
+  });
+
   it("prices every OpenUncensored route from its serving host", async () => {
     expect(ouProviderModels.length).toBeGreaterThan(0);
     const fetchMock = spyOn(globalThis, "fetch").mockImplementation(

@@ -11,6 +11,13 @@ export const translations = {
       "A bank draft or supplier document has matching details. Link the document or confirm this is a separate charge.",
   },
   reverseCharge: {
+    automatic:
+      "This supplier is set up for 19% German reverse charge. Review the tax date and the EUR base when applicable.",
+    eurBase:
+      "Taxable base in EUR (§ 16(6) UStG rate for the service or advance)",
+    taxDate: "VAT reporting date under § 13b, if different from the bill date",
+    review:
+      "Check the supplier country and enter the confirmed taxable base and rate if supplier tax appears on the invoice.",
     title: "Reverse charge (optional)",
     base: "Taxable base in bill currency",
     rate: "VAT rate (%)",

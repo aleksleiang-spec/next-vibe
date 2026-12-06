@@ -6,10 +6,15 @@ export const translations: typeof enTranslations = {
   checking: "Verificando os requisitos…",
   confirming: "Confirmando…",
   checkStatus: "Verificar o status",
-  uncertain: "Ainda não sabemos se a confirmação deu certo. Verifique o status antes de tentar novamente.",
+  uncertain:
+    "Ainda não sabemos se a confirmação deu certo. Verifique o status antes de tentar novamente.",
   unavailable: "Não foi possível verificar esta ação. Tente novamente.",
   invalidSelection: "A seleção mudou. Revise novamente.",
+  latestResult: "Último resultado",
+  previousResult: "Resultado anterior",
+  resultReady: "O resultado está pronto",
   result: "Resultado",
+  resultWithTitle: "{{title}}: concluído",
   reference: "Referência",
   entered: "Digitado",
   fromRecord: "Do registro",
@@ -23,8 +28,10 @@ export const translations: typeof enTranslations = {
   keyCreateUncapped: "Criar {{name}} sem limite mensal",
   keyCreated: "A chave de API {{name}} está pronta.",
   keyNameInvalid: "Digite um nome de 1 a 100 caracteres.",
-  keyCapInvalid: "Digite um número inteiro de 1 a 100.000 ou deixe o limite em branco.",
-  keyIneligible: "Esta conta precisa de acesso pago para criar uma chave de API.",
+  keyCapInvalid:
+    "Digite um número inteiro de 1 a 100.000 ou deixe o limite em branco.",
+  keyIneligible:
+    "Esta conta precisa de acesso pago para criar uma chave de API.",
   keyActiveLimit: "Revogue uma chave ativa antes de criar outra.",
   keyRevokeReview: "Revisar a revogação",
   keyRevokeConfirm: "Revogar {{name}}",
@@ -32,5 +39,6 @@ export const translations: typeof enTranslations = {
   keyUnavailable: "Esta chave não pode mais ser revogada.",
   keyTarget: "{{name}} ({{prefix}})",
   newGrant: "Conceder mais créditos",
-  keySecretUnavailable: "A chave já existe. O valor secreto só aparece uma vez.",
+  keySecretUnavailable:
+    "A chave já existe. O valor secreto só aparece uma vez.",
 };

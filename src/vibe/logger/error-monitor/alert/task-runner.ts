@@ -28,7 +28,7 @@ export function isErrorLogAlertEnabled(
 const errorLogAlertRunner: TaskRunner<string> = {
   type: "task-runner",
   name: "error-log-alert",
-  description: "Production unresolved error log alert",
+  description: "Production unresolved error and recovery volume alerts",
   category: TaskCategory.MAINTENANCE,
   enabled: isErrorLogAlertEnabled(
     coreEnv.NODE_ENV,
@@ -38,13 +38,20 @@ const errorLogAlertRunner: TaskRunner<string> = {
   ),
   priority: CronTaskPriority.LOW,
   async run({ logger, signal }) {
-    const { checkErrorLogAlert } = await import("./repository");
+    const {
+      checkErrorLogAlert,
+      checkOperationalOutcomeAlert,
+      reportDailyHostCpuSteal,
+    } =
+      await import("./repository");
     while (!signal.aborted) {
       const startedAt = Date.now();
       await checkErrorLogAlert(
         errorLogAlertEnv.ERROR_LOG_ALERT_THRESHOLD,
         logger,
       );
+      await checkOperationalOutcomeAlert(logger);
+      await reportDailyHostCpuSteal(logger);
       try {
         await setTimeout(
           Math.max(0, INTERVAL_MS - (Date.now() - startedAt)),

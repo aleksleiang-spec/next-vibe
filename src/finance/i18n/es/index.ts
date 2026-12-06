@@ -160,10 +160,16 @@ export const translations: typeof enTranslations = {
   openUncensoredReconciliation: {
     window: "OpenUncensored del {{day}} (UTC). {{outcome}}",
     balanceGap: "Falta una lectura del saldo a medianoche UTC.",
-    invalidBalance: "No se pudo validar una lectura del saldo a medianoche UTC.",
-    credentialChanged: "La clave de API cambió entre las dos lecturas del saldo.",
-    fundingUnresolved: "Falta confirmar las recargas y los ajustes del saldo de este periodo.",
-    missingAttempts: "Faltan datos sobre el coste de los intentos o están incompletos.",
+    invalidBalance:
+      "No se pudo validar una lectura del saldo a medianoche UTC.",
+    credentialChanged:
+      "La clave de API cambió entre las dos lecturas del saldo.",
+    fundingUnresolved:
+      "Falta confirmar las recargas y los ajustes del saldo de este periodo.",
+    missingAttempts:
+      "Faltan datos sobre el coste de los intentos o están incompletos.",
+    partialComparison:
+      "El monedero registró un gasto de {{actual}} y los intentos documentados suman {{recorded}} ({{drift}}). Faltan costes para comprobar el umbral del 5 %.",
     withinLimit:
       "Se descontaron {{actual}} del saldo. Los intentos registrados costaron {{recorded}}. La desviación del {{drift}} está dentro del margen del 5 %.",
     drift:
@@ -273,7 +279,8 @@ export const translations: typeof enTranslations = {
       refundSpike: "Gancho de reembolso",
       disputeSpike: "Diferencia",
       cancellationSpike: "Punto de cancelación",
-      billingGap: "Baje de la facturación",
+      billingGap: "Desfase de facturación",
+      checkoutStall: "Pagos que no se completan",
     },
     severity: {
       warning: "Advertencia",
@@ -290,7 +297,10 @@ export const translations: typeof enTranslations = {
       nanoGptAutoTopUpFloorUsd: "NanoGPT auto planta de alerta superior (USD)",
       nanoGptAutoTopUpGraceHours: "NanoGPT autotop período de gracia (horas)",
       veniceAutoTopUpFloorUsd: "Venice planta de alerta superior (USD)",
-      modelsLabLowBalanceUsd: "Umbral de saldo de ModelsLab (USD)",
+      modelsLabAutoTopUpFloorUsd:
+        "Umbral de alerta de recarga automática de ModelsLab (USD)",
+      modelsLabAutoTopUpGraceHours:
+        "Margen para la recarga automática de ModelsLab (horas)",
       edenAiLowBalanceUsd: "Umbral de saldo de Eden AI (USD)",
       mojeekLowBalanceUsd: "Umbral de saldo de Mojeek (USD)",
       yepLowBalanceUsd: "Umbral de saldo de Yep (USD)",
@@ -349,6 +359,34 @@ export const translations: typeof enTranslations = {
       paidMarginUsd: "Margen del uso pagado ($)",
       paidMarginPct: "Margen del uso pagado (%)",
       alerts: "Alertas elevadas",
+    },
+  },
+  marginGuard: {
+    title: "Control de margen por proveedor",
+    titleShort: "Control de margen",
+    description:
+      "Revisión diaria de las últimas 24 horas: gasto de cada monedero de proveedor frente a nuestro registro, y coste registrado de cada modelo multimedia frente a los créditos cobrados. Avisa a hi@ y thea@ cuando algo baja del 30 % de margen neto.",
+    taskName: "Control de margen por proveedor",
+    taskDescription:
+      "Cada día: señala cada proveedor y modelo multimedia por debajo del 30 % de margen neto en las últimas 24 horas.",
+    fields: {
+      dryRun: {
+        label: "Simulación",
+        description: "Calcula y muestra, sin enviar correo",
+      },
+    },
+    response: {
+      windowFrom: "Inicio del periodo (UTC)",
+      windowTo: "Fin del periodo (UTC)",
+      providersChecked: "Proveedores revisados",
+      modelsChecked: "Modelos multimedia revisados",
+      belowTarget: "Por debajo del 30 % neto",
+      alertsSent: "Avisos enviados",
+    },
+    success: {
+      title: "Revisión de margen hecha",
+      description:
+        "Proveedores y modelos multimedia revisados frente al objetivo del 30 % neto",
     },
   },
   ingest: {

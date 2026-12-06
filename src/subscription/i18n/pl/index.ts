@@ -806,7 +806,7 @@ export const translations: typeof enTranslations = {
       credit: {
         question: "Ile jest wart kredyt?",
         answer:
-          "Jeden kredyt to {{unitPrice}}. Lekkie modele kosztują mniej niż kredyt za wiadomość, najlepsze kilka. Przykłady powyżej liczą prawdziwe ceny modeli.",
+          "Jeden kredyt to {{unitPrice}}. Lekkie modele kosztują mniej niż kredyt za wiadomość, czołowe więcej. Przykłady powyżej liczą prawdziwe ceny modeli.",
       },
       unused: {
         question: "Co z niewykorzystanymi kredytami?",

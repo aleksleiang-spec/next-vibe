@@ -174,9 +174,9 @@ export const translations: typeof enTranslations = {
     weak: "Unsere Modellnotizen bewerten es bei Text im Bild, komplexen Szenen und Kunststilen als schwach.",
     commercial:
       "Kommerzielle Nutzung: Unser Katalog führt sie als eingeschränkt durch eine Community-Lizenz, und die Civitai-Seite nennt die eigenen Lizenzbedingungen des Urhebers. Lies beides, bevor du etwas damit Erstelltes verkaufst.",
-    law: "Kein Filter von uns heißt: Für das Gesetz bist du selbst verantwortlich. Sexuelle Darstellungen Minderjähriger sind überall strafbar. In vielen Ländern auch sexuelle Bilder einer realen Person ohne deren Einwilligung.",
+    law: "Unzensiert heißt: Für das Gesetz bist du selbst verantwortlich. Sexuelle Darstellungen Minderjähriger sind überall strafbar. In vielen Ländern auch sexuelle Bilder einer realen Person ohne deren Einwilligung.",
     callout:
-      "Unzensiert heißt, wir setzen keinen Filter. Es heißt nicht, dass das Modell alles kann. Setz es da ein, wo es stark ist.",
+      "Unzensiert heißt, wir zensieren deine Prompts und Bilder nicht. Es heißt nicht, dass das Modell alles kann. Setz es da ein, wo es stark ist.",
   },
   faq: {
     title: "FAQ",

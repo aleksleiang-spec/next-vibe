@@ -110,7 +110,7 @@ export const translations: typeof enTranslations = {
     },
     filter: {
       q: "Quelles alternatives autorisent le jeu de rôle non censuré ?",
-      a: "Les interfaces héritent des règles du modèle : choisissez donc un modèle non censuré. En local, KoboldCpp ou LM Studio font tourner des modèles abliterated. Côté hébergé, {{appName}} propose {{uncensored}} modèles non censurés après une confirmation 18+ unique. Janitor AI et Chub autorisent le jeu de rôle adulte selon leurs propres règles.",
+      a: "Les interfaces héritent des règles du modèle : choisissez donc un modèle non censuré. En local, KoboldCpp ou LM Studio font tourner des modèles ablitérés. Côté hébergé, {{appName}} propose {{uncensored}} modèles non censurés après une confirmation 18+ unique. Janitor AI et Chub autorisent le jeu de rôle adulte selon leurs propres règles.",
     },
     privacy: {
       q: "Une alternative hébergée est-elle aussi privée que SillyTavern ?",

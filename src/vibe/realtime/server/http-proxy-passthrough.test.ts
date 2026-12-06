@@ -4,6 +4,8 @@
  * the Node pipe they replaced; other methods keep the Node pipe.
  */
 
+import { once } from "node:events";
+import { createServer as createHttpServer } from "node:http";
 import { createServer } from "node:net";
 
 import { afterAll, beforeAll, describe, expect, it, mock } from "bun:test";
@@ -23,7 +25,7 @@ for (let i = 0; i < FILE_BYTES; i++) {
 
 const seen: { method: string; range: string | null; host: string | null }[] =
   [];
-let cancelled = false;
+let bodyCancelled = Promise.withResolvers<void>();
 
 let upstream: ReturnType<typeof Bun.serve>;
 let nextPort = 0;
@@ -107,7 +109,7 @@ beforeAll(() => {
               controller.enqueue(new Uint8Array(16 * 1024));
             },
             cancel(): void {
-              cancelled = true;
+              bodyCancelled.resolve();
             },
           }),
         );
@@ -252,7 +254,7 @@ describe("framing and headers", () => {
 
 describe("cancellation", () => {
   it("stops reading the upstream when the client cancels a chunked body", async () => {
-    cancelled = false;
+    bodyCancelled = Promise.withResolvers<void>();
     const error = mock<EndpointLogger["error"]>();
     const res = await proxy("/api/endless", undefined, {
       logger: { ...logger, error },
@@ -262,15 +264,12 @@ describe("cancellation", () => {
     const pendingRead = reader?.read();
     await reader?.cancel();
     expect((await pendingRead)?.done).toBe(true);
-    for (let i = 0; i < 80 && !cancelled; i++) {
-      await Bun.sleep(25);
-    }
-    expect(cancelled).toBe(true);
+    await bodyCancelled.promise;
     expect(error).not.toHaveBeenCalled();
   });
 
   it("aborts the upstream when the client leaves a native-passthrough body", async () => {
-    let upstreamClosed = false;
+    const upstreamClosed = Promise.withResolvers<void>();
     const trickle = createServer((socket) => {
       socket.once("data", () => {
         socket.write(
@@ -280,7 +279,7 @@ describe("cancellation", () => {
           socket.write(Buffer.alloc(16 * 1024, 2));
         }, 5);
         socket.once("close", () => {
-          upstreamClosed = true;
+          upstreamClosed.resolve();
           clearInterval(timer);
         });
         socket.on("error", () => undefined);
@@ -302,10 +301,7 @@ describe("cancellation", () => {
       const reader = res.body?.getReader();
       await reader?.read();
       controller.abort();
-      for (let i = 0; i < 80 && !upstreamClosed; i++) {
-        await Bun.sleep(25);
-      }
-      expect(upstreamClosed).toBe(true);
+      await upstreamClosed.promise;
       await reader?.cancel().catch(() => undefined);
     } finally {
       trickle.close();
@@ -447,6 +443,42 @@ describe("error cases", () => {
       expect((await pending).status).toBe(499);
     } finally {
       await slow.stop(true);
+    }
+  });
+
+  it("closes the renderer socket when a buffered POST caller disconnects before headers", async () => {
+    const requestReceived = Promise.withResolvers<void>();
+    const responseClosed = Promise.withResolvers<boolean>();
+    const renderer = createHttpServer((request, response) => {
+      request.once("end", () => requestReceived.resolve());
+      response.once("close", () => responseClosed.resolve(response.writableFinished));
+      request.resume();
+    });
+    renderer.listen(0, "127.0.0.1");
+    await once(renderer, "listening");
+    const controller = new AbortController();
+    try {
+      const address = renderer.address();
+      if (!address || typeof address === "string") {
+        expect(address).toMatchObject({ port: expect.any(Number) });
+        return;
+      }
+      const pending = proxy("/api/en-US/vibe/agent/ai-stream/stream", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ fixture: true }),
+        signal: controller.signal,
+      }, { nextPort: address.port });
+      await requestReceived.promise;
+      controller.abort();
+      expect((await pending).status).toBe(499);
+      expect(await responseClosed.promise).toBe(false);
+    } finally {
+      controller.abort();
+      const closed = once(renderer, "close");
+      renderer.closeAllConnections();
+      renderer.close();
+      await closed;
     }
   });
 });

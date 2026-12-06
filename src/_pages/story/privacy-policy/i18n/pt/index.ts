@@ -20,7 +20,7 @@ export const translations: typeof enTranslations = {
   onThisPage: "Nesta página",
   printButton: "Imprimir",
   title: "Política de Privacidade",
-  lastUpdated: "Última atualização: 3 de dezembro de 2026",
+  lastUpdated: "Última atualização: 5 de dezembro de 2026",
   bindingVersionNotice:
     "Esta tradução serve apenas para informação. A versão em alemão deste documento é a juridicamente vinculante.",
   introduction:
@@ -41,6 +41,8 @@ export const translations: typeof enTranslations = {
         company: "Nome da empresa (opcional)",
         billing: "Informações de faturamento e pagamento",
         payment: "Forma de pagamento e detalhes da transação",
+        idDocument:
+          "Foto de um documento de identidade e uma selfie segurando o documento (somente se você escolher a verificação de identidade para a API; apagadas logo após a decisão)",
       },
     },
     socialMediaData: {
@@ -64,6 +66,8 @@ export const translations: typeof enTranslations = {
         respond: "Para responder às suas dúvidas e oferecer suporte ao cliente",
         monitor: "Para monitorar e analisar padrões de uso",
         personalize: "Para personalizar sua experiência",
+        fraud:
+          "Para evitar fraudes de pagamento e chargebacks, incluindo o limite da API para novos pagamentos com cartão e a verificação de identidade voluntária analisada pela nossa assistente de IA",
       },
     },
     hosting: {
@@ -119,12 +123,12 @@ export const translations: typeof enTranslations = {
         hosttech: {
           purpose:
             "Aluga para nós o servidor virtual em que operamos nosso próprio servidor de e-mail (mailcow). Ele envia códigos de cadastro, recibos e newsletters e recebe os e-mails que você nos envia.",
-          data: "Endereço de e-mail, nome, conteúdo dos e-mails.",
+          data: "Endereço de e-mail, nome, conteúdo dos e-mails. Na verificação de identidade para a API, também a foto do seu documento e sua selfie até a decisão.",
           location: "Suíça (decisão de adequação da UE)",
         },
         whop: {
           purpose:
-            "Pagamentos com cartão de assinaturas e pacotes de créditos, e as respectivas faturas.",
+            "Pagamentos com cartão de assinaturas e pacotes de créditos, e as respectivas faturas. Para a verificação de identidade para a API, obtemos o nome do titular e os dados do cartão que a Whop registrou dos seus pagamentos.",
           data: "Nome, endereço de e-mail, endereço de cobrança, dados de pagamento, valores, ID da sua conta. Nunca vemos o número completo do seu cartão.",
           location: "EUA",
         },
@@ -144,6 +148,14 @@ export const translations: typeof enTranslations = {
           purpose: "Pagamentos com criptomoedas.",
           data: "ID da sua conta no número do pedido, produto e valor, dados da carteira e da transação. Em pagamentos recorrentes com cripto, também seu endereço de e-mail.",
           location: "São Vicente e Granadinas",
+        },
+        anthropic: {
+          purpose:
+            "Nossa assistente de IA Thea funciona com modelos Claude da Anthropic. Thea faz as verificações de identidade para a API e decide sobre elas.",
+          data: "Em uma verificação: foto do documento, selfie, dados da conta e dos pagamentos com cartão, como descrito na seção Verificação de identidade para a API.",
+          location: "EUA",
+          training:
+            "A Anthropic afirma que não treina modelos de IA com dados da sua API comercial e que os apaga após um prazo de retenção limitado.",
         },
         openrouter: {
           purpose:
@@ -274,6 +286,8 @@ export const translations: typeof enTranslations = {
         logs: "Logs de erro, que podem conter o ID da sua conta: 180 dias. Quando você exclui sua conta, seu ID neles é substituído por um pseudônimo aleatório.",
         billing:
           "Faturas e registros de pagamento: guardados pelos nossos provedores de pagamento e na nossa contabilidade pelo prazo exigido pela legislação tributária e comercial. Nós os guardamos por 8 anos, após a exclusão da conta sem nenhum vínculo com sua conta.",
+        idCheck:
+          "Verificação de identidade para a API: o e-mail com as imagens do seu documento é apagado da caixa de verificação logo após a decisão. A decisão, suas datas, a prova do seu consentimento e o hash do arquivo ficam guardados enquanto sua conta existir.",
       },
     },
     legal: {
@@ -289,6 +303,8 @@ export const translations: typeof enTranslations = {
           "Obrigação legal (art. 6, n.º 1, alínea c, do GDPR): a guarda de faturas e registros de pagamento exigida pela legislação tributária e comercial, e informações a autoridades quando a lei exigir.",
         legitimateInterests:
           "Interesses legítimos (art. 6, n.º 1, alínea f, do GDPR): a segurança da plataforma, a prevenção de abusos e fraudes, logs de erro, a melhoria do serviço com dados de uso agregados e a contabilização de indicações quando você informa um código de indicação no cadastro.",
+        idCheck:
+          "Consentimento explícito (art. 6, n.º 1, alínea a, art. 9, n.º 2, alínea a, e art. 22, n.º 2, alínea c, do GDPR): a verificação de identidade para a API, incluindo a análise automatizada pela nossa assistente de IA e a comparação facial. Interesses legítimos (art. 6, n.º 1, alínea f, do GDPR): o limite da API para novos pagamentos com cartão e a guarda do resultado, da prova de consentimento e do hash do arquivo de uma verificação.",
       },
     },
     security: {
@@ -343,6 +359,25 @@ export const translations: typeof enTranslations = {
       saved: "A medição de visitas está desativada neste navegador.",
       error:
         "Não foi possível salvar sua oposição. Recarregue a página e tente de novo.",
+    },
+    apiIdCheck: {
+      title: "Verificação de identidade para a API",
+      details:
+        "Para evitar fraudes com cartão e chargebacks, os créditos pagos com cartão em uma conta nova só podem ser usados pela API (/v1) até um limite diário durante os primeiros 7 dias após o primeiro pagamento com cartão. O chat não é afetado, e créditos pagos com criptomoedas ou concedidos por nós não têm limite. Depois de um reembolso ou chargeback, os 7 dias recomeçam no seu próximo pagamento com cartão. Se não quiser esperar, você pode liberar a API antes com uma verificação de identidade na página de chaves de API. A verificação é voluntária.",
+      review:
+        "Para a verificação, você envia uma foto do seu passaporte, documento de identidade ou carteira de motorista e uma selfie segurando o documento ao lado de um código de uso único que mostramos na tela e que você escreve à mão. A selfie mostra que é você quem segura o documento neste momento e que a foto foi tirada para esta verificação. Você pode cobrir o número do documento e tudo o mais, exceto seu nome e sua foto. Enviamos as imagens por e-mail para nossa própria caixa de verificação, no nosso servidor de e-mail na Suíça, junto com seu endereço de e-mail, o nome, a data de criação e o ID de usuário da sua conta, o código mostrado, a informação de se o mesmo arquivo de documento já foi enviado por outra conta e os dados que nosso provedor de pagamentos Whop registrou dos seus pagamentos com cartão: data, valor, status, nome do titular, bandeira do cartão, quatro últimos dígitos, país de emissão e de cobrança, resultado do 3-D Secure e alertas de disputa.",
+      aiReview:
+        "A verificação é feita pela nossa assistente de IA Thea, não por uma pessoa. Thea lê o nome no documento e o compara com o nome do titular dos seus pagamentos com cartão. Ela confere se o arquivo mostra um passaporte, documento de identidade ou carteira de motorista legível e dentro da validade, compara o rosto da selfie com a foto do documento, confere o código escrito à mão e leva em conta os dados de pagamento citados acima. Em seguida, Thea aprova ou recusa a verificação por conta própria. Uma recusa indica um destes motivos: o nome não confere, a foto está ilegível, o arquivo não é um documento de identidade, o documento está vencido ou não foi possível confirmar. Uma aprovação libera a API completa na hora; depois de uma recusa, o limite diário continua. Trata-se de uma decisão tomada exclusivamente com base em tratamento automatizado, nos termos do art. 22 do GDPR. Não usamos nenhum serviço externo de verificação de identidade.",
+      provider:
+        "Thea funciona com modelos Claude do nosso provedor de modelos de IA, a Anthropic, PBC (EUA). Para a verificação, o e-mail com suas imagens e os dados acima é enviado à Anthropic, diretamente ou pela OpenRouter, Inc. (EUA). A Anthropic trata esse conteúdo apenas para fazer a verificação e, segundo seus termos comerciais, não o usa para treinar modelos de IA. Os termos comerciais da Anthropic incluem um acordo de tratamento de dados com as cláusulas contratuais-padrão da Comissão Europeia (art. 46, n.º 2, alínea c, do GDPR); sobre a OpenRouter, veja a lista de prestadores de serviços. Autoridades dos EUA podem acessar dados com base na lei local. Não guardamos as imagens no nosso banco de dados nem no nosso armazenamento de arquivos.",
+      purpose:
+        "A base legal para o envio, a transferência ao nosso provedor de modelos de IA e a análise do seu documento e dos seus dados de pagamento é o seu consentimento explícito (art. 6, n.º 1, alínea a, do GDPR). Comparar o rosto da selfie com a foto do documento pode ser tratamento de dados biométricos (art. 9, n.º 1, do GDPR); para isso pedimos um consentimento explícito separado (art. 9, n.º 2, alínea a, do GDPR). A decisão automatizada é permitida porque você consente explicitamente com ela (art. 22, n.º 2, alínea c, e n.º 4, do GDPR). Você dá os dois consentimentos marcando duas caixas separadas, que não vêm marcadas; sem os dois, não aceitamos nenhum envio. Registramos qual versão do texto de consentimento você aceitou e quando. Se você não consentir, a única consequência é esperar até os 7 dias terminarem.",
+      rights:
+        'Você tem o direito de obter intervenção humana, de manifestar seu ponto de vista e de contestar a decisão (art. 22, n.º 3, do GDPR). Se Thea recusar sua verificação, informamos o motivo por e-mail. Você pode então pedir uma revisão na página de chaves de API e explicar por que a decisão está errada: uma pessoa, o operador do serviço, revisa a decisão pessoalmente e envia o resultado por e-mail. Você também pode pedir uma revisão humana por e-mail. Seus demais direitos estão na seção "Seus Direitos de Proteção de Dados".',
+      withdrawal:
+        "Você pode revogar seus consentimentos a qualquer momento, com efeito para o futuro, por e-mail ou excluindo sua conta. Se ainda não houver decisão, apagamos o e-mail com suas imagens sem analisá-lo. Se a verificação já tiver liberado sua API, a liberação termina e voltam a valer as regras normais: a API é liberada 7 dias após o seu primeiro pagamento com cartão. A revogação não afeta a licitude do tratamento feito antes dela.",
+      retention:
+        "Logo após a decisão, aprovada ou recusada, apagamos o e-mail com suas imagens de todas as pastas da caixa de verificação. A Anthropic apaga a solicitação de verificação após o prazo de retenção definido nos seus termos comerciais. Guardamos apenas a decisão, o motivo em caso de recusa, o tipo de documento, se havia selfie, as datas de envio, decisão e exclusão, a versão e o horário dos seus consentimentos e um hash SHA-256 do arquivo do documento. O hash não permite reconstruir a imagem; usamos ele apenas para detectar o mesmo arquivo de documento em várias contas. Guardamos esses dados enquanto sua conta existir e os apagamos junto com ela. A base legal para guardá-los, para o limite diário e para manter a prova do seu consentimento (art. 7, n.º 1, do GDPR) é o nosso interesse legítimo em evitar fraudes de pagamento e chargebacks (art. 6, n.º 1, alínea f, do GDPR). Você pode se opor com base no art. 21 do GDPR.",
     },
     guestMedia: {
       title: "Mídia Criada sem Conta",

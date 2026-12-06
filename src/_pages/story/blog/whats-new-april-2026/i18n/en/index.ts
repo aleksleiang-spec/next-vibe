@@ -1,19 +1,19 @@
 export const translations = {
   meta: {
-    title: "123 models. Eyes, ears, hands. One companion.",
+    title: "Chat, images, video and music in one place",
     description:
-      "unbottled rebuilt everything that was rough. 123 models that can see, hear, speak, generate images, video and music: with companions that actually push back.",
+      "Switch between chat models, talk to AI companions, and make images, videos or music without leaving the conversation. Here’s what changed in April.",
     category: "Product Update",
     imageAlt: "unbottled.ai: April 2026 product update",
     keywords:
-      "unbottled ai, multimodal AI, 123 models, AI companions, skill economy, image generation, free speech AI, Thea, Hermes",
+      "unbottled ai, multimodal AI, AI model catalog, AI companions, skill economy, image generation, free speech AI, Thea, Hermes",
   },
 
   hero: {
     backToBlog: "Back to Blog",
     category: "Product Update",
     readTime: "7 min read",
-    title: "123 models. Eyes, ears, hands. One companion.",
+    title: "Chat, images, video and music in one place",
     subtitle:
       "We rebuilt the parts that were broken and shipped something we've been quietly working toward. Here's what's actually different now.",
     quote:
@@ -28,7 +28,7 @@ export const translations = {
 
   whatsNew: {
     label: "What changed",
-    item1: "123 models: mainstream, open, uncensored",
+    item1: "Mainstream, open and uncensored models",
     item2: "Every model can now see, hear, watch video, and create",
     item3: "Image, video, and music generation (beta)",
     item4:
@@ -128,7 +128,7 @@ export const translations = {
 
   selfHost: {
     title: "Launch your own AI platform. Day one.",
-    p1: "{{appName}} is open source and self-hostable. Run all 123 models, companions, skills, media generation, error monitoring, and the skill economy on your own server.",
+    p1: "{{appName}} is open source. Run your own instance with the model catalog, companions, skills, media generation, error monitoring and the skill economy.",
     p2: "If you're building an AI-based product or startup, you don't have to start from scratch. Self-host next-vibe and you're at unbottled level from day one. Your brand, your models, your rules.",
     note: "The self-hosted variant is actively maintained. Docs, deployment guides, and community support included.",
   },
@@ -167,7 +167,7 @@ export const translations = {
   },
 
   cta: {
-    title: "123 models. One chat. Go break it.",
+    title: "Pick a model and start a chat",
     subtitle:
       "Pick a companion, throw any file at it, and tell us what still feels rough.",
   },

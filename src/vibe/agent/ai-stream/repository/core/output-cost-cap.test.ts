@@ -17,6 +17,7 @@ import {
   type ChatModelOption,
   getChatModelById,
 } from "../../models";
+import { OPENUNCENSORED_SETTLEMENT_MULTIPLIER } from "../../providers/openuncensored-pricing";
 import { requestHoldCredits } from "../loop/credit-holds";
 import { worstCaseInputCredits } from "./input-cost-gate";
 import {
@@ -70,7 +71,7 @@ describe("computeOutputCap", () => {
       return;
     }
     const settled = upstreamCostToCredits(
-      calculateTokenCostUsd(model, inputTokens, cap.maxOutputTokens, 0) * 1.2,
+      calculateTokenCostUsd(model, inputTokens, cap.maxOutputTokens, 0) * OPENUNCENSORED_SETTLEMENT_MULTIPLIER,
     );
     const hold = requestHoldCredits({ ...pricing, cap });
     expect(cap.maxOutputTokens).toBeLessThan(18_065);
@@ -78,26 +79,25 @@ describe("computeOutputCap", () => {
     expect(hold.desired).toBeLessThanOrEqual(remainingCredits);
   });
 
-  it("20 credits on kimi-k3 bounds the output well below a runaway reasoning turn", () => {
+  it("30 credits on kimi-k3 bounds the output well below a runaway reasoning turn", () => {
     const inputTokens = 20_000;
     const cap = computeOutputCap({
       model: kimi,
       modelCost: 2.5,
-      remainingCredits: 20,
+      remainingCredits: 30,
       inputTokens,
     });
     expect(cap.kind).toBe("capped");
     if (cap.kind !== "capped") {
       return;
     }
-    // 20 credits - 11.7 input = 8.3 credits of output at $24/M = ~2.7k tokens
     expect(cap.maxOutputTokens).toBeGreaterThan(MIN_AFFORDABLE_OUTPUT_TOKENS);
-    expect(cap.maxOutputTokens).toBeLessThan(3_000);
+    expect(cap.maxOutputTokens).toBeLessThan(4_000);
     const worstTurn =
       worstCaseInputCredits(kimi, inputTokens) +
       worstCaseOutputCredits(kimi, cap.maxOutputTokens);
     // Worst case stays inside the wallet (input rounds up to 0.1 credit).
-    expect(worstTurn).toBeLessThanOrEqual(20);
+    expect(worstTurn).toBeLessThanOrEqual(30);
   });
 
   it("a big balance is not capped at all", () => {
@@ -124,16 +124,14 @@ describe("computeOutputCap", () => {
   });
 
   it("refuses when the input leaves less than the minimum output", () => {
-    // 10k tokens input = 5.9 credits; kimi-k3 reasons, so its 2048-token
-    // floor adds ~6.4
     const base = { model: kimi, modelCost: 2.5, inputTokens: 10_000 };
     const refused = computeOutputCap({ ...base, remainingCredits: 7 });
     expect(refused.kind).toBe("unaffordable");
     if (refused.kind === "unaffordable") {
-      expect(refused.requiredCredits).toBeGreaterThan(12);
-      expect(refused.requiredCredits).toBeLessThan(13);
+      expect(refused.requiredCredits).toBeGreaterThan(17);
+      expect(refused.requiredCredits).toBeLessThan(19);
     }
-    expect(computeOutputCap({ ...base, remainingCredits: 13 }).kind).toBe(
+    expect(computeOutputCap({ ...base, remainingCredits: 19 }).kind).toBe(
       "capped",
     );
   });

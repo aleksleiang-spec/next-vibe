@@ -4,9 +4,9 @@ export const translations = {
     subtitle:
       "How {{appName}} and next-vibe got built. The architecture decisions, the dead ends, the things that turned out to matter.",
     meta: {
-      title: "Uncensored AI Guides, Model Reviews & Blog | {{appName}}",
+      title: "Uncensored AI Blog: Model Tests, Guides & API | {{appName}}",
       description:
-        "Guides on uncensored AI chat, abliterated models, platform alternatives, OpenAI-compatible APIs and open-source engineering from {{appName}}.",
+        "Uncensored AI guides with real prices and prompts: abliterated models, platform alternatives, OpenAI-compatible API docs and open-source engineering.",
       category: "Blog",
       imageAlt: "next-vibe & {{appName}} Build Log",
       keywords:
@@ -339,10 +339,10 @@ export const translations = {
       readTime: "6 min read",
     },
     whatsNewApril2026: {
-      title: "123 models. Any modality. One companion.",
+      title: "New ways to create in chat",
       category: "Product Update",
       excerpt:
-        "True multimodal across 123 models, real AI companions with actual character, a skill economy, and a complete rework of everything that was rough. Here's what changed.",
+        "Talk to an AI companion, switch models mid-chat and make images, video or music in the same conversation. April also brings a marketplace for skills.",
       readTime: "7 min read",
     },
     oneCodebase: {
@@ -409,6 +409,56 @@ export const translations = {
       excerpt:
         "How referrals and skills earn you money: what each level of the chain pays, how to cash out, and how the skill bonus stacks.",
       readTime: "4 min read",
+    },
+    aiWithNoRestrictions: {
+      title: "AI with no restrictions: which ones actually answer",
+      category: "Uncensored AI",
+      excerpt:
+        "Which restrictions an uncensored model removes and which stay, the models that answer what ChatGPT refuses, and how to use them free without an account.",
+      readTime: "7 min read",
+    },
+    bestUncensoredAi: {
+      title: "The best uncensored AI, picked by what you make",
+      category: "Uncensored AI",
+      excerpt:
+        "One pick each for hard questions, everyday chat, code, roleplay, images and video, with live prices, plus which platform type fits you.",
+      readTime: "7 min read",
+    },
+    askUncensoredAi: {
+      title: "Ask uncensored AI anything: get the answer, not the lecture",
+      category: "Uncensored AI",
+      excerpt:
+        "Which uncensored model to ask for facts, politics, health or fiction, how to phrase the question, what one question costs and how to check the answer.",
+      readTime: "7 min read",
+    },
+    glmFlashVsDeepseekFlash: {
+      title: "GLM 5.3 Flash vs DeepSeek V4.1 Flash: which uncensored Flash?",
+      category: "Comparison",
+      excerpt:
+        "The two cheapest abliterated models side by side: live price per message and per million tokens, context, images, tools, and when to pick which.",
+      readTime: "7 min read",
+    },
+    gemini4VsGpt62: {
+      title: "Gemini 4 vs GPT-6.2: which model for which job",
+      category: "Comparison",
+      excerpt:
+        "Hydrogen, Argon and Carbon against Sol and Astra: live token prices, video and audio input, the long-prompt surcharge, and what to do when they refuse.",
+      readTime: "8 min read",
+    },
+    seedreamUncensoredGuide: {
+      title:
+        "Seedream uncensored? What 4.5 and 5.5 allow, and what to use instead",
+      category: "Image models",
+      excerpt:
+        "Seedream is a strong editor with light filters, not an uncensored model. Live tiers and prices, plus the image models that take explicit prompts.",
+      readTime: "6 min read",
+    },
+    deepseekR1Guide: {
+      title: "DeepSeek R1 in 2026: still worth it, or time to switch?",
+      category: "Model guide",
+      excerpt:
+        "What R1 is, why we list it as legacy, which DeepSeek model replaced it for reasoning and everyday work, and the uncensored builds without trained refusals.",
+      readTime: "6 min read",
     },
     veniceUncensored12Guide: {
       title: "Venice Uncensored 1.2: the right ID, the right job",

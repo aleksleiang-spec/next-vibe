@@ -70,6 +70,7 @@ export const templateMetadataMap: Record<
       purchases: "",
       revenue: "",
       balance: "20",
+      firstModel: "glm-5.3-uncensored",
       topModel: "glm-5.3-uncensored (412 credits)",
       abuse: "",
       adminUserUrl:
@@ -110,6 +111,7 @@ export const templateMetadataMap: Record<
       purchases: "",
       revenue: "",
       balance: "20",
+      firstModel: "glm-5.3-uncensored",
       topModel: "glm-5.3-uncensored (412 credits)",
       abuse: "",
       adminUserUrl:
@@ -150,6 +152,7 @@ export const templateMetadataMap: Record<
       purchases: "0 before this one",
       revenue: "$8.00",
       balance: "820",
+      firstModel: "glm-5.3-uncensored",
       topModel: "glm-5.3-uncensored (412 credits)",
       abuse: "",
       adminUserUrl:
@@ -206,6 +209,7 @@ export const templateMetadataMap: Record<
       purchases: "1 before this one",
       revenue: "$18.00",
       balance: "5,640",
+      firstModel: "glm-5.3-uncensored",
       topModel: "glm-5.3-uncensored (412 credits)",
       abuse: "",
       adminUserUrl:
@@ -590,6 +594,7 @@ export const templateMetadataMap: Record<
       purchases: "",
       revenue: "",
       balance: "20",
+      firstModel: "glm-5.3-uncensored",
       topModel: "glm-5.3-uncensored (412 credits)",
       abuse: "",
       adminUserUrl:

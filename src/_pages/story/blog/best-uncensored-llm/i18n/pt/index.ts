@@ -2,32 +2,45 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Melhor LLM sem censura 2026: modelos abliterated e NSFW",
+    title: "Melhor LLM sem censura 2026: o top por tarefa e preço",
     description:
-      "Compare os melhores LLMs sem censura para raciocínio, código, ficção NSFW e visões contrárias: GLM 5.3, DeepSeek V4.1 Flash e UncensoredLM. Teste grátis.",
+      "LLMs sem censura por tarefa: GLM 5.3, DeepSeek V4.1 Flash e UncensoredLM para código, raciocínio, ficção NSFW e debate. Preços reais, teste grátis.",
     category: "Guia de modelos",
     imageAlt: "Os melhores LLMs sem censura, ranqueados por tarefa",
     keywords:
-      "melhor LLM sem censura, melhor modelo de IA sem censura, melhor modelo abliterated, LLM sem censura 2026, GLM sem censura vs DeepSeek sem censura, GLM 5.3 uncensored, DeepSeek V4.1 Flash uncensored, melhor modelo sem censura para roleplay, melhor modelo sem censura para programar, ranking de LLM sem censura, {{appName}}",
+      "melhor LLM sem censura, melhor LLM sem censura 2026, melhor modelo sem censura, melhores modelos abliterados, melhor modelo abliterado, melhores modelos abliterated, melhor modelo de IA sem censura, LLM sem censura 2026, GLM sem censura vs DeepSeek sem censura, GLM 5.3 uncensored, DeepSeek V4.1 Flash uncensored, melhor modelo sem censura para roleplay, melhor modelo sem censura para programar, ranking de LLM sem censura, {{appName}}",
   },
   hero: {
     backToBlog: "Voltar ao blog",
     category: "Guia de modelos",
     readTime: "8 min de leitura",
-    title: "O melhor LLM sem censura. Escolhido pela tarefa, não pelo hype.",
+    title: "O melhor LLM sem censura em 2026: um vencedor por tarefa",
     subtitle:
       "Um vencedor por tarefa entre {{count}} modelos sem censura ativos, mais o duelo GLM vs DeepSeek. Contexto e preço lidos ao vivo do nosso registro de modelos.",
   },
   intro: {
-    lead: 'Toda lista de "melhor LLM sem censura" coroa um único modelo. Aí você testa no seu trabalho e ele é o errado. Um modelo que escreve bem ficção sombria não é o que você quer para código. O mais barato não é o que você quer para um argumento difícil.',
-    p2: "Por isso esta lista aponta um vencedor por tarefa. Todos rodam no {{appName}} numa aba do navegador, todo número vem do nosso registro e você pode alternar entre eles no mesmo chat.",
+    lead: "Em 2026, o melhor LLM sem censura é o {{reasoningModel}} para raciocínio e o {{everydayModel}} para o chat rápido do dia a dia. Para o resto, escolha pela tarefa: {{codingModel}} para código, {{fictionModel}} para roleplay e ficção sombria, {{viewpointModel}} para visões políticas contrárias e {{visionModel}} para imagens. Todos os {{count}} modelos sem censura ativos rodam em um único chat no {{appName}}, com {{guestCredits}} créditos grátis por mês para visitantes.",
+    p2: "Cada número abaixo vem ao vivo do nosso registro de modelos, e você pode trocar de modelo no meio da conversa.",
+  },
+  quickPick: {
+    title: "Melhor LLM sem censura por tarefa",
+    colJob: "Tarefa",
+    colPick: "Escolha nº 1",
+    jobs: {
+      reasoning: "Raciocínio e análise",
+      everyday: "Chat do dia a dia",
+      coding: "Programação",
+      fiction: "Roleplay e ficção sombria",
+      viewpoint: "Opiniões contrárias",
+      vision: "Visão e imagens",
+    },
   },
   method: {
     title: "Como escolhemos",
     intro: "Quatro perguntas por modelo. Nenhum benchmark inventado.",
     answers:
       "Ele responde? Todo modelo aqui está no nível sem censura: encara a pergunta em vez de te dar sermão.",
-    base: "Quão forte é a base? Flagships abliterated mantêm a inteligência do laboratório de origem. Fine-tunes pequenos trocam parte dela por estilo.",
+    base: "Quão forte é a base? Flagships abliterados mantêm a inteligência do laboratório de origem. Fine-tunes pequenos trocam parte dela por estilo.",
     context:
       "Quanto ele lembra? O contexto decide se ele segura um documento longo ou esquece a primeira página.",
     price:
@@ -71,13 +84,22 @@ export const translations: typeof enTranslations = {
   versus: {
     title: "{{a}} vs {{b}}",
     intro:
-      "Os dois flagships abliterated mais comparados. Mesma ideia, recusas removidas, pontos fortes diferentes.",
-    glm: "{{model}}: a versão abliterated do GLM-5.3. Escolha quando a resposta precisa de profundidade: raciocínio, análise, código.",
+      "Os dois flagships abliterados mais comparados. Mesma ideia, recusas removidas, pontos fortes diferentes.",
+    glm: "{{model}}: a versão abliterada do GLM-5.3. Escolha quando a resposta precisa de profundidade: raciocínio, análise, código.",
     deepseek:
-      "{{model}}: a versão abliterated do DeepSeek V4.1 Flash. Um modelo Flash: mais barato por mensagem, rápido e também marcado para roleplay. Escolha para volume.",
+      "{{model}}: a versão abliterada do DeepSeek V4.1 Flash. Um modelo Flash: mais barato por mensagem, rápido e também marcado para roleplay. Escolha para volume.",
     verdict:
       "Resumindo: trabalho de raciocínio vai para o GLM, volume e roleplay vão para o DeepSeek. Os dois respondem. Troque no meio do chat e compare com a sua própria pergunta.",
     compareLink: "Comparação completa: {{a}} vs {{b}}",
+  },
+  abliterated: {
+    title: "Melhores modelos abliterados",
+    intro:
+      "{{abliteratedCount}} dos modelos sem censura ativos são abliterados: um modelo mainstream ou aberto com a direção da recusa removida dos pesos. O mesmo conhecimento do original, sem fugir das perguntas.",
+    footnote:
+      "O modelo abliterado mais barato agora: {{abliteratedCheapest}}, a {{abliteratedCheapestPrice}} por mensagem. Escolha um modelo abliterado quando quiser a habilidade do original sem as recusas; escolha o {{ownModel}} quando quiser outra visão de mundo.",
+    ggufLink: "Downloads GGUF abliterados: qual rodar localmente",
+    bestAiLink: "A melhor IA sem censura para imagens, vídeo e chat",
   },
   all: {
     title:
@@ -99,9 +121,9 @@ export const translations: typeof enTranslations = {
     title: "Dois tipos de sem censura. Saiba qual você escolhe.",
     intro: "O rótulo esconde uma diferença real.",
     abliterated:
-      "Versões abliterated e fine-tuned: modelos mainstream ou abertos levemente alterados para pararem de fugir das perguntas. Mesmo treinamento, mesma visão de mundo. Eles só respondem.",
+      "Versões abliteradas e fine-tuned: modelos mainstream ou abertos levemente alterados para pararem de fugir das perguntas. Mesmo treinamento, mesma visão de mundo. Eles só respondem.",
     own: "{{ownModel}}: treinado com livros e documentos banidos da internet mainstream, o que resulta em um modelo com opiniões políticas contrárias.",
-    explainerLink: "O que é abliteration e como difere de outros métodos",
+    explainerLink: "O que é abliteração e como difere de outros métodos",
     tourLink: "Todos os modelos sem censura, um a um",
   },
   local: {
@@ -119,7 +141,7 @@ export const translations: typeof enTranslations = {
   pairs: {
     title: "Mais duelos",
     intro:
-      "Visão de mundo própria contra abliterated, e modelos base contra suas versões sem censura.",
+      "Visão de mundo própria contra abliterados, e modelos base contra suas versões sem censura.",
     link: "{{a}} vs {{b}}",
   },
   faq: {
@@ -142,18 +164,18 @@ export const translations: typeof enTranslations = {
     },
     coding: {
       q: "Qual é o melhor modelo sem censura para programar?",
-      a: "Uma versão abliterated de um modelo forte em código. Mantém a habilidade do modelo base e larga as recusas que travam pesquisa de segurança e outras perguntas que os assistentes mainstream evitam.",
+      a: "Uma versão abliterada de um modelo forte em código. Mantém a habilidade do modelo base e larga as recusas que travam pesquisa de segurança e outras perguntas que os assistentes mainstream evitam.",
     },
     quality: {
-      q: "Modelos abliterated perdem qualidade?",
-      a: "Um pouco, dependendo do método. A abliteration remove dos pesos a direção da recusa. Bem feita, o modelo mantém quase toda a habilidade. Fine-tunes pequenos podem perder mais. Compare um modelo base e a versão sem censura lado a lado antes de decidir.",
+      q: "Modelos abliterados perdem qualidade?",
+      a: "Um pouco, dependendo do método. A abliteração remove dos pesos a direção da recusa. Bem feita, o modelo mantém quase toda a habilidade. Fine-tunes pequenos podem perder mais. Compare um modelo base e a versão sem censura lado a lado antes de decidir.",
     },
     api: {
       q: "Posso usar esses modelos sem censura via API?",
       a: "Sim. Todos os modelos de texto daqui funcionam em endpoints compatíveis com OpenAI e Anthropic. As chaves de API são liberadas com qualquer compra.",
     },
     writerLink: "A melhor IA sem censura para escritores de ficção",
-    directoryLink: "Todos os modelos abliterated, hospedados",
+    directoryLink: "Todos os modelos abliterados, hospedados",
     platformsLink: "Plataformas de IA sem censura comparadas",
   },
   cta: {

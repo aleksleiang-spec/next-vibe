@@ -2,33 +2,45 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Meilleur LLM sans censure 2026 : ablitérés et NSFW",
+    title: "Meilleur LLM sans censure 2026 : top par tâche, prix à jour",
     description:
-      "Comparez les meilleurs LLM sans censure en ligne pour le code, l'analyse, la fiction NSFW et le débat : GLM 5.3, DeepSeek V4.1 Flash et UncensoredLM.",
+      "LLM sans censure testés par usage : GLM 5.3, DeepSeek V4.1 Flash et UncensoredLM pour code, raisonnement, fiction NSFW et débat. Prix réels, essai gratuit.",
     category: "Guide des modèles",
     imageAlt: "Les meilleurs LLM non censurés, classés par tâche",
     keywords:
-      "meilleur LLM non censuré, meilleure IA sans censure, meilleur modèle IA non censuré, meilleur modèle abliterated, LLM non censuré 2026, GLM uncensored vs DeepSeek uncensored, GLM 5.3 uncensored, DeepSeek V4.1 Flash uncensored, meilleur modèle non censuré pour le jeu de rôle, meilleur modèle non censuré pour coder, classement LLM non censurés, {{appName}}",
+      "meilleur LLM sans censure, meilleur LLM sans censure 2026, meilleur LLM non censuré, meilleur modèle sans censure, meilleure IA sans censure, meilleur modèle IA non censuré, meilleurs modèles ablitérés, meilleur modèle abliterated, LLM non censuré 2026, GLM uncensored vs DeepSeek uncensored, GLM 5.3 uncensored, DeepSeek V4.1 Flash uncensored, meilleur modèle non censuré pour le jeu de rôle, meilleur modèle non censuré pour coder, classement LLM non censurés, {{appName}}",
   },
   hero: {
     backToBlog: "Retour au blog",
     category: "Guide des modèles",
     readTime: "8 min de lecture",
-    title:
-      "Le meilleur LLM non censuré. Choisi par tâche, pas par effet de mode.",
+    title: "Le meilleur LLM sans censure en 2026 : un gagnant par tâche",
     subtitle:
       "Un gagnant par tâche parmi {{count}} modèles non censurés en ligne, plus le duel GLM contre DeepSeek. Contexte et prix lus en direct dans notre registre de modèles.",
   },
   intro: {
-    lead: "Chaque liste des « meilleurs LLM non censurés » sacre un seul modèle. Puis vous l'essayez sur votre travail et ce n'est pas le bon. Un modèle qui écrit bien la fiction sombre n'est pas celui qu'il vous faut pour du code. Le moins cher n'est pas celui qu'il vous faut pour une argumentation serrée.",
-    p2: "Cette liste désigne donc un gagnant par tâche. Chaque choix tourne sur {{appName}} dans un onglet du navigateur, chaque chiffre vient de notre registre, et vous passez de l'un à l'autre dans la même conversation.",
+    lead: "Le meilleur LLM sans censure en 2026, c'est {{reasoningModel}} pour le raisonnement et {{everydayModel}} pour le chat quotidien rapide. Pour le reste, choisissez selon la tâche : {{codingModel}} pour le code, {{fictionModel}} pour le jeu de rôle et la fiction sombre, {{viewpointModel}} pour les points de vue politiques à contre-courant et {{visionModel}} pour l'analyse d'images. Les {{count}} modèles non censurés en ligne tournent dans un même chat sur {{appName}} avec {{guestCredits}} crédits invités offerts chaque mois.",
+    p2: "Chaque chiffre ci-dessous est lu en direct depuis notre registre de modèles, et vous passez d'un modèle à l'autre en pleine conversation.",
+  },
+  quickPick: {
+    title: "Meilleur LLM non censuré par tâche",
+    colJob: "Tâche",
+    colPick: "Choix n° 1",
+    jobs: {
+      reasoning: "Raisonnement et analyse",
+      everyday: "Chat quotidien",
+      coding: "Code",
+      fiction: "Jeu de rôle et fiction sombre",
+      viewpoint: "Points de vue à contre-courant",
+      vision: "Vision et images",
+    },
   },
   method: {
     title: "Comment nous avons choisi",
     intro: "Quatre questions par modèle. Aucun score de benchmark inventé.",
     answers:
       "Est-ce qu'il répond ? Chaque modèle ici appartient au niveau non censuré : il prend la question au lieu de vous faire la leçon.",
-    base: "Quelle est la force de la base ? Les modèles phares abliterated gardent l'intelligence de leur labo. Les petits fine-tunes en échangent une partie contre du style.",
+    base: "Quelle est la force de la base ? Les modèles phares ablitérés gardent l'intelligence de leur labo. Les petits fine-tunes en échangent une partie contre du style.",
     context:
       "Combien retient-il ? Le contexte décide s'il garde un long document en tête ou oublie la première page.",
     price:
@@ -73,13 +85,23 @@ export const translations: typeof enTranslations = {
   versus: {
     title: "{{a}} vs {{b}}",
     intro:
-      "Les deux modèles phares abliterated que l'on compare le plus. Même idée, refus retirés, points forts différents.",
-    glm: "{{model}} : la version abliterated de GLM-5.3. Choisissez-la quand la réponse demande de la profondeur : raisonnement, analyse, code.",
+      "Les deux modèles phares ablitérés que l'on compare le plus. Même idée, refus retirés, points forts différents.",
+    glm: "{{model}} : la version ablitérée de GLM-5.3. Choisissez-la quand la réponse demande de la profondeur : raisonnement, analyse, code.",
     deepseek:
-      "{{model}} : la version abliterated de DeepSeek V4.1 Flash. Un modèle Flash : moins cher par message, rapide, également orienté jeu de rôle. Choisissez-le pour le volume.",
+      "{{model}} : la version ablitérée de DeepSeek V4.1 Flash. Un modèle Flash : moins cher par message, rapide, également orienté jeu de rôle. Choisissez-le pour le volume.",
     verdict:
       "En bref : le travail de réflexion pour GLM, le volume et le jeu de rôle pour DeepSeek. Les deux répondent. Changez en pleine conversation et comparez sur votre propre question.",
     compareLink: "Comparaison complète : {{a}} vs {{b}}",
+  },
+  abliterated: {
+    title: "Les meilleurs modèles ablitérés",
+    intro:
+      "{{abliteratedCount}} des modèles non censurés en ligne sont ablitérés : un modèle grand public ou ouvert dont on a retiré de ses poids la direction du refus. Les mêmes connaissances que l'original, sans dérobade.",
+    footnote:
+      "Le modèle ablitéré le moins cher en ce moment : {{abliteratedCheapest}}, à {{abliteratedCheapestPrice}} le message. Prenez un modèle ablitéré si vous voulez le savoir-faire de l'original sans ses refus ; prenez {{ownModel}} si vous voulez une autre vision du monde.",
+    ggufLink: "Modèles ablitérés en GGUF : lequel faire tourner en local",
+    bestAiLink:
+      "La meilleure IA sans censure pour les images, la vidéo et le chat",
   },
   all: {
     title: "Les {{count}} modèles non censurés, du moins cher au plus cher",
@@ -100,10 +122,10 @@ export const translations: typeof enTranslations = {
     title: "Deux sortes de non-censuré. Sachez laquelle vous choisissez.",
     intro: "L'étiquette cache une vraie différence.",
     abliterated:
-      "Les versions abliterated et affinées : des modèles grand public ou ouverts, légèrement modifiés pour ne plus esquiver les questions. Même entraînement, même vision du monde. Ils répondent, c'est tout.",
+      "Les versions ablitérées et affinées : des modèles grand public ou ouverts, légèrement modifiés pour ne plus esquiver les questions. Même entraînement, même vision du monde. Ils répondent, c'est tout.",
     own: "{{ownModel}} : entraîné sur des livres et des documents bannis de l'internet grand public. Résultat : un modèle aux opinions politiques à contre-courant.",
     explainerLink:
-      "Ce qu'est l'abliteration et en quoi elle diffère des autres méthodes",
+      "Ce qu'est l'ablitération et en quoi elle diffère des autres méthodes",
     tourLink: "Chaque modèle non censuré, un par un",
   },
   local: {
@@ -121,7 +143,7 @@ export const translations: typeof enTranslations = {
   pairs: {
     title: "D'autres duels",
     intro:
-      "Vision du monde propre contre abliterated, et modèles de base contre leurs versions non censurées.",
+      "Vision du monde propre contre ablitération, et modèles de base contre leurs versions non censurées.",
     link: "{{a}} vs {{b}}",
   },
   faq: {
@@ -144,18 +166,18 @@ export const translations: typeof enTranslations = {
     },
     coding: {
       q: "Quel est le meilleur modèle non censuré pour coder ?",
-      a: "Une version abliterated d'un bon modèle de code. Elle garde le savoir-faire du modèle de base et perd les refus qui bloquent la recherche en sécurité et d'autres questions que les assistants grand public esquivent.",
+      a: "Une version ablitérée d'un bon modèle de code. Elle garde le savoir-faire du modèle de base et perd les refus qui bloquent la recherche en sécurité et d'autres questions que les assistants grand public esquivent.",
     },
     quality: {
-      q: "Les modèles abliterated perdent-ils en qualité ?",
-      a: "Un peu, selon la méthode. L'abliteration retire la direction du refus dans les poids. Bien faite, elle laisse au modèle presque tout son savoir-faire. Les petits fine-tunes peuvent perdre davantage. Comparez un modèle de base et sa version non censurée côte à côte avant de décider.",
+      q: "Les modèles ablitérés perdent-ils en qualité ?",
+      a: "Un peu, selon la méthode. L'ablitération retire la direction du refus dans les poids. Bien faite, elle laisse au modèle presque tout son savoir-faire. Les petits fine-tunes peuvent perdre davantage. Comparez un modèle de base et sa version non censurée côte à côte avant de décider.",
     },
     api: {
       q: "Puis-je utiliser ces modèles non censurés via une API ?",
       a: "Oui. Chaque modèle de texte ici fonctionne via des endpoints compatibles OpenAI et Anthropic. Les clés API se débloquent avec n'importe quel achat.",
     },
     writerLink: "La meilleure IA sans censure pour les auteurs de fiction",
-    directoryLink: "Tous les modèles abliterated, hébergés",
+    directoryLink: "Tous les modèles ablitérés, hébergés",
     platformsLink: "Les plateformes d'IA sans censure comparées",
   },
   cta: {

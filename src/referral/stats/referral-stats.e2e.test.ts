@@ -7,6 +7,7 @@ import { db } from "next-vibe/database";
 import { UserRole } from "next-vibe/identity/roles/enum";
 import { userRoles } from "next-vibe/identity/user/db";
 import { useE2E } from "next-vibe/tooling/testing/e2e/harness";
+import { scopedTranslation as toolStateTranslation } from "next-vibe/unified-ui/templates/states/i18n";
 import {
   createTestUser,
   deleteTestUser,
@@ -353,6 +354,7 @@ describe("Authenticated referral statistics", () => {
       await page.setViewportSize({ width: 390, height: 844 });
       for (const locale of locales) {
         const { t } = scopedTranslation.scopedT(locale);
+        const { t: stateT } = toolStateTranslation.scopedT(locale);
         const api = `**/api/${locale}/referral/stats*`;
         const held = Promise.withResolvers<Route>();
         let holdNext = true;
@@ -374,10 +376,10 @@ describe("Authenticated referral statistics", () => {
           waitUntil: "domcontentloaded",
         });
         expect(navigation?.ok()).toBe(true);
-        const loading = page.getByText(t("stats.widget.loading"), {
-          exact: true,
-        });
-        await loading.waitFor();
+        await page
+          .locator('[aria-busy="true"]')
+          .filter({ visible: true })
+          .waitFor();
         const heldRequest = await held.promise;
         if (capture) {
           await saveAdminViewMatrix(
@@ -388,15 +390,14 @@ describe("Authenticated referral statistics", () => {
         }
         await heldRequest.fulfill(failure);
         const retry = page.getByRole("button", {
-          name: t("stats.widget.retry"),
+          name: stateT("retry"),
           exact: true,
         });
         await retry.waitFor();
         await page
-          .getByRole("heading", {
-            name: t("stats.widget.loadError"),
-            exact: true,
-          })
+          .getByText(stateT("failed"), { exact: true })
+          .filter({ visible: true })
+          .first()
           .waitFor();
         if (capture) {
           await saveAdminViewMatrix(

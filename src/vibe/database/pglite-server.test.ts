@@ -9,11 +9,17 @@
 import { connect, type Server, type Socket } from "node:net";
 
 import { PGlite } from "@electric-sql/pglite";
+import { sql } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/node-postgres";
 import { Client, type PoolClient } from "pg";
 import { serialize } from "pg-protocol";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { PglitePoolClient } from "./pglite-pool-client";
+import { databaseFailureDiagnostics } from "./error-diagnostics";
+import {
+  observePgliteQueryFailures,
+  PglitePoolClient,
+} from "./pglite-pool-client";
 import { serialisePglite, startPgliteServer } from "./pglite-server";
 import { ResilientPool, resolveConnectRetryOptions } from "./pool";
 
@@ -44,9 +50,15 @@ describe("pglite-server", () => {
     await pg.close();
   });
 
-  it("identifies the loopback owner when a pooled client connects", async () => {
+  it("identifies the loopback owner and application_name when a pooled client connects", async () => {
     const pool = new ResilientPool(
-      { Client: PglitePoolClient, host: "127.0.0.1", port, user: "postgres" },
+      {
+        Client: PglitePoolClient,
+        host: "127.0.0.1",
+        port,
+        user: "postgres",
+        application_name: "vibe-pglite-proxy",
+      },
       resolveConnectRetryOptions({ retries: 0 }),
     );
     try {
@@ -54,6 +66,44 @@ describe("pglite-server", () => {
       pooled.release();
       expect(pooled).toBeInstanceOf(PglitePoolClient);
       expect(pooled).toHaveProperty("loopbackOwnerPid", process.pid);
+      expect(pooled).toHaveProperty(
+        "reportedApplicationName",
+        "vibe-pglite-proxy",
+      );
+    } finally {
+      await pool.end();
+    }
+  });
+
+  it("retains the serving PID when a checked-out query loses its socket", async () => {
+    const pool = new ResilientPool(
+      { Client: PglitePoolClient, host: "127.0.0.1", port, user: "postgres" },
+      resolveConnectRetryOptions({ retries: 0 }),
+    );
+    observePgliteQueryFailures(pool, port);
+    try {
+      const peer = new Promise<Socket>((resolve) => {
+        server.once("connection", resolve);
+      });
+      const pooled = await pool.connect();
+      pooled.release();
+      const socket = await peer;
+      socket.prependOnceListener("data", () => socket.destroy());
+
+      const privateParam = "private-bound-query-value";
+      const diagnostics = await drizzle(pool)
+        .execute(sql`SELECT ${privateParam}::text`)
+        .catch((error: Error) => databaseFailureDiagnostics(error));
+
+      expect(diagnostics).toMatchObject({
+        driverFailure: "Connection terminated unexpectedly",
+        pglite: {
+          port,
+          processId: process.pid,
+          listenerProcessId: process.pid,
+        },
+      });
+      expect(JSON.stringify(diagnostics)).not.toContain(privateParam);
     } finally {
       await pool.end();
     }
@@ -91,9 +141,10 @@ describe("pglite-server", () => {
       client.query("INSERT INTO missing_wire_table VALUES (1) RETURNING *"),
     ).rejects.toMatchObject(missing);
     await expect(
-      client.query("INSERT INTO missing_wire_table VALUES ($1) RETURNING *", [
-        1,
-      ]),
+      client.query(
+        "INSERT INTO missing_wire_table VALUES ($1) RETURNING *",
+        [1],
+      ),
     ).rejects.toMatchObject(missing);
   });
 

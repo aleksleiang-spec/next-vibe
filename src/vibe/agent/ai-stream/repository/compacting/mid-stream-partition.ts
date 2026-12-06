@@ -13,12 +13,40 @@ import { findUnansweredToolCalls } from "../loop/tool-pairing";
 /** How many recent non-system messages to preserve verbatim (not summarized). */
 export const RECENT_TURNS_TO_KEEP = 8;
 
+/**
+ * Prefix of the system message a mid-stream compacting puts in place of the
+ * turns it summarized. The next compacting finds it by this prefix and folds
+ * it into the new summary instead of keeping it as a fixed system message.
+ */
+export const MID_STREAM_SUMMARY_PREFIX = "Previous conversation summary:\n\n";
+
 export interface MidStreamPartition {
   systemMessages: ModelMessage[];
   /** Original task prompt, plus the tool results its tool calls need. */
   head: ModelMessage[];
+  /** Summaries of earlier mid-stream compactings in this turn. They are
+   *  summarized again with the middle turns and replaced by ONE new summary. */
+  priorSummaries: ModelMessage[];
   middleTurns: ModelMessage[];
   recentTurns: ModelMessage[];
+}
+
+export interface MidStreamPartitionOptions {
+  /**
+   * Upper bound for the verbatim recent tail, in estimated tokens. Older
+   * recent messages move into the summarized middle (on clean tool-call
+   * boundaries) until the tail fits; the newest assistant step always stays.
+   */
+  recentTokenBudget?: number;
+  estimateTokens?: (message: ModelMessage) => number;
+}
+
+function isPriorSummary(message: ModelMessage): boolean {
+  return (
+    message.role === "system" &&
+    typeof message.content === "string" &&
+    message.content.startsWith(MID_STREAM_SUMMARY_PREFIX)
+  );
 }
 
 function hasToolCalls(message: ModelMessage | undefined): boolean {
@@ -31,8 +59,16 @@ function hasToolCalls(message: ModelMessage | undefined): boolean {
 
 export function partitionForMidStreamCompacting(
   stepMessages: readonly ModelMessage[],
+  options: MidStreamPartitionOptions = {},
 ): MidStreamPartition {
-  const systemMessages = stepMessages.filter((m) => m.role === "system");
+  // Earlier summaries of THIS turn are not fixed system context: kept as
+  // system messages they stacked up, one per compacting, and every later
+  // step and summarizer call paid for all of them (prod 2026-12-04: 22
+  // compactings in one turn, the prompt grew ~3k tokens per step).
+  const priorSummaries = stepMessages.filter(isPriorSummary);
+  const systemMessages = stepMessages.filter(
+    (m) => m.role === "system" && !isPriorSummary(m),
+  );
   const nonSystemMessages = stepMessages.filter((m) => m.role !== "system");
 
   // Always preserve the first non-system message (the original task prompt)
@@ -66,9 +102,37 @@ export function partitionForMidStreamCompacting(
     }
   }
 
+  // A few huge messages (a long tool argument, a large tool result) can make
+  // the verbatim tail alone exceed the trigger, so every step compacts again
+  // without freeing anything. Move the cut forward on clean boundaries until
+  // the tail fits its budget.
+  const { recentTokenBudget, estimateTokens } = options;
+  if (recentTokenBudget !== undefined && estimateTokens) {
+    const tokensFrom = (index: number): number =>
+      afterHead
+        .slice(index)
+        .reduce((sum, message) => sum + estimateTokens(message), 0);
+    let candidate = cutIndex;
+    while (tokensFrom(candidate) > recentTokenBudget) {
+      let next = candidate + 1;
+      while (
+        next < afterHead.length &&
+        (afterHead[next]?.role === "tool" || hasToolCalls(afterHead[next - 1]))
+      ) {
+        next++;
+      }
+      if (next >= afterHead.length) {
+        break;
+      }
+      candidate = next;
+    }
+    cutIndex = candidate;
+  }
+
   return {
     systemMessages,
     head,
+    priorSummaries,
     middleTurns: afterHead.slice(0, cutIndex),
     recentTurns: afterHead.slice(cutIndex),
   };
@@ -84,7 +148,7 @@ export function buildMidStreamCompactedMessages(
     ...partition.head,
     {
       role: "system" as const,
-      content: `Previous conversation summary:\n\n${compactedSummary}`,
+      content: `${MID_STREAM_SUMMARY_PREFIX}${compactedSummary}`,
     },
     ...partition.recentTurns,
   ];

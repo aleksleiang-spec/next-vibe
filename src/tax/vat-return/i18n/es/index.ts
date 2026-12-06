@@ -12,7 +12,8 @@ export const translations: typeof enTranslations = {
   },
   period: {
     label: "Periodo",
-    description: "Mes o trimestre de la declaración",
+    description:
+      "Mes o trimestre. Las pequeñas empresas alemanas también pueden indicar el año natural.",
     month: "{{month}} {{year}}",
     quarter: "T{{quarter}} {{year}}",
   },
@@ -20,6 +21,7 @@ export const translations: typeof enTranslations = {
     "Revisa los importes antes de presentar la declaración en el portal tributario.",
   summary: "{{company}}, del {{from}} al {{to}}",
   formats: {
+    DE_UST_ANNUAL: "Declaración anual del IVA alemán (§ 13b)",
     SK_DPH: "Casillas de la declaración DPH (DPHv25)",
     DE_USTVA: "Umsatzsteuer-Voranmeldung (UStVA)",
     DE_EUR_SMALL_BUSINESS: "Resumen EÜR (exención § 19 UStG)",
@@ -28,6 +30,8 @@ export const translations: typeof enTranslations = {
     GENERIC_VAT: "Resumen de IVA por tipo",
   },
   dueByFormat: {
+    DE_UST_ANNUAL:
+      "Presenta la declaración anual en ELSTER tras conciliar los pagos a cuenta.",
     SK_DPH: "Vence el día 25 del mes siguiente, por vía electrónica.",
     DE_USTVA: "Vence el día 10 del mes siguiente mediante ELSTER.",
     DE_EUR_SMALL_BUSINESS: "Resumen anual EÜR con la declaración de renta.",
@@ -38,10 +42,11 @@ export const translations: typeof enTranslations = {
   smallBusiness: {
     title: "No se requiere declaración de IVA (régimen de pequeña empresa)",
     body: {
+      DE_UST_ANNUAL: "",
       SK_DPH: "Esta empresa no está dada de alta en el IVA.",
       DE_USTVA: "No se requiere UStVA periódica.",
       DE_EUR_SMALL_BUSINESS:
-        "Esta empresa aplica la exención § 19 UStG. No necesita presentar UStVA periódica. Abajo tiene su resumen EÜR del período.",
+        "La exención del § 19 cubre tus ventas. Declara el IVA del § 13b en los periodos en que se devengue. El resumen EÜR aparece abajo.",
       AT_UVA: "No se requiere UVA periódica.",
       AT_EA_SMALL_BUSINESS:
         "Esta empresa aplica la exención § 6 ap. 1 Z 27 UStG. Abajo tiene su resumen de ingresos y gastos.",
@@ -113,6 +118,8 @@ export const translations: typeof enTranslations = {
     D2: "D.2 Otras entregas (clientes sin NIF-IVA)",
   },
   warnings: {
+    unclassifiedReverseCharge:
+      "Antes de declarar, comprueba la base en EUR y el país del proveedor en {{count}} apuntes de inversión del sujeto pasivo.",
     noVatId:
       "La empresa no tiene un NIF-IVA válido configurado. Añádalo antes de presentar.",
     noTaxId:
@@ -125,6 +132,7 @@ export const translations: typeof enTranslations = {
       "El IVA deducido de facturas simplificadas ha llegado a 3.000 EUR. Detállelas por proveedor en B.3.2 antes de presentar.",
   },
   actions: {
+    downloadEur: "Descargar EÜR en CSV",
     openPortal: "Abrir {{portal}}",
     downloadXml: "Descargar XML",
     downloadCsv: "Descargar CSV",
@@ -139,7 +147,8 @@ export const translations: typeof enTranslations = {
   },
   back: "Volver",
   loading: "Preparando borrador de IVA…",
-  pickCompany: "Elige una empresa para preparar su borrador de declaración de IVA.",
+  pickCompany:
+    "Elige una empresa para preparar su borrador de declaración de IVA.",
   empty: "No hay documentos relevantes en este periodo.",
   errors: {
     validation: {

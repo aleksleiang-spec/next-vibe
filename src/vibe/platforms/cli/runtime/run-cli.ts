@@ -300,6 +300,7 @@ export function runCli({
               logger,
               debug ?? false,
               helpResult,
+              baseRouteOptions.output === "json",
             );
             return;
           }
@@ -397,6 +398,7 @@ export function runCli({
             logger,
             debug ?? false,
             result,
+            baseRouteOptions.output === "json",
           );
         } catch (error) {
           const handled = ErrorHandler.handleError(parseError(error), logger);

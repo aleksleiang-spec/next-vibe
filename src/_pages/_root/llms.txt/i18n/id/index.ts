@@ -2,13 +2,13 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   summary:
-    "{{appName}} adalah platform chat AI dengan {{modelCount}} model chat dari {{providerCount}} lab: mainstream, terbuka, dan tanpa sensor. Anda memilih tingkat filter di setiap chat. Bayar sesuai pemakaian dengan kredit. Open source dan bisa di-host sendiri.",
+    "Di {{appName}}, tersedia {{modelCountClaim}} model chat dari {{providerCount}} lab, mulai dari model populer dan terbuka hingga yang tanpa sensor. Atur tingkat penyaringan di tiap percakapan dan bayar sesuai pemakaian dengan kredit. Kodenya terbuka dan platformnya bisa Anda jalankan di server sendiri.",
   intro:
     "Model chat, gambar, video, musik, suara, dan transkripsi dalam satu saldo kredit. Pakai di browser, dari command line, sebagai server MCP, atau lewat API yang kompatibel dengan OpenAI dan Anthropic. Dibangun di atas next-vibe, framework TypeScript open source tempat satu definisi endpoint menjadi UI web, perintah CLI, tool AI, dan tool MCP sekaligus.",
   facts: {
     heading: "Detail",
     models:
-      "Model: {{modelCount}} model chat ({{mainstream}} mainstream, {{open}} terbuka, {{uncensored}} tanpa sensor; {{legacyCount}} lawas) dari {{providerCount}} lab, plus {{mediaCount}} model gambar, video, musik, suara, dan transkripsi.",
+      "Model: {{modelCount}} model chat ({{currentCount}} terkini: {{mainstream}} mainstream, {{open}} terbuka, {{uncensored}} tanpa sensor; plus {{legacyCount}} lawas) dari {{providerCount}} lab, plus {{mediaCount}} model gambar, video, musik, suara, dan transkripsi.",
     free: "Kredit gratis setiap bulan: {{guest}} tanpa akun, {{signedIn}} dengan akun gratis, {{max}} dengan akun gratis dan langganan newsletter yang sudah dikonfirmasi. Tanpa kartu.",
     paid: "Paket berbayar: {{plans}}. Setiap paket juga bisa ditagih tahunan seharga {{yearMonths}} bulan (Starter: {{subYearPrice}} per tahun). Pelanggan bisa isi ulang dengan paket kredit sekali beli seharga {{packPrice}} untuk {{packCredits}} kredit. Kredit paket tidak pernah kedaluwarsa.",
     planItem: "{{name}} {{price}} per bulan untuk {{credits}} kredit",
@@ -17,6 +17,8 @@ export const translations: typeof enTranslations = {
     api: "API: format OpenAI chat completions, OpenAI Responses, dan Anthropic Messages di satu base URL ({{apiBaseUrl}}). Kunci yang sama memanggil {{mediaCount}} model media lewat endpoint berformat OpenAI: /v1/images/generations, /v1/images/edits, /v1/audio/speech, /v1/audio/transcriptions, /v1/audio/translations, /v1/videos, /v1/music (video dan musik berjalan sebagai job asinkron). Embedding teks untuk pencarian dan RAG: /v1/embeddings. Butuh akun berbayar: paket apa pun, mulai {{subPrice}} per bulan. Akun gratis menerima HTTP 402. Tanpa rate limit tetap: setiap request ditagih dari kredit Anda, dengan perlindungan penyalahgunaan yang longgar.",
     uncensored:
       "Tingkat tanpa sensor: dua jenis model. Model abliterated adalah model mainstream yang penolakannya dipotong dari bobotnya, jadi mereka menjawab alih-alih mengelak. UncensoredLM dilatih dengan buku dan dokumen yang dilarang di internet arus utama, sehingga menjadi model dengan pandangan politik yang berseberangan. Tingkat tanpa sensor butuh konfirmasi 18+ satu kali.",
+    consent:
+      "Konfirmasi 18+ dan filter: saat model tanpa sensor pertama dipilih, {{appName}} bertanya sekali apakah pengguna berusia 18 tahun ke atas dan menerima bahwa model ini bisa menulis konten yang menyinggung atau keliru. Jawabannya tersimpan di akun (atau di sesi tamu sampai mendaftar) dan berlaku untuk chat, pembuatan gambar, dan API. Model mainstream dan terbuka tidak memerlukannya. {{appName}} tidak menambahkan lapisan penolakan atau filter konten sendiri di atas model tanpa sensor.",
     uncensoredLineup:
       "Model tanpa sensor yang aktif sekarang ({{count}}, termurah dulu): {{models}}.",
     lineupItem: "{{name}} ({{credits}} kredit per pesan)",
@@ -30,6 +32,23 @@ export const translations: typeof enTranslations = {
       "Bahasa situs: Inggris ({{en}}), Jerman ({{de}}), Polandia ({{pl}}), Prancis ({{fr}}), Italia ({{it}}), Spanyol ({{es}}), Slovakia ({{sk}}), Hindi ({{hi}}), Portugis ({{pt}}), dan Indonesia ({{id}}).",
     founded:
       "Didirikan: {{foundedYear}}. Dibangun di atas framework open source next-vibe.",
+  },
+  languages: {
+    heading: "Bahasa dan halaman lokal",
+    uncensoredHub: "AI tanpa sensor",
+    row: "{{name}} ({{locale}}): [{{homeLabel}}]({{homeUrl}}) | [{{hubLabel}}]({{hubUrl}}) | [llms.txt]({{llmsUrl}})",
+    names: {
+      en: "Inggris",
+      de: "Jerman",
+      pl: "Polandia",
+      fr: "Prancis",
+      it: "Italia",
+      es: "Spanyol",
+      sk: "Slovakia",
+      hi: "Hindi",
+      pt: "Portugis",
+      id: "Indonesia",
+    },
   },
   pages: {
     heading: "Halaman utama",

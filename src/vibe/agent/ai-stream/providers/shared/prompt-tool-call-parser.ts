@@ -266,15 +266,15 @@ export function normalizePromptToolCalls(
 // JSON parsing with repair
 // ---------------------------------------------------------------------------
 
+const adjacentToolCallObject = z.object({
+  name: z.string().min(1),
+  arguments: z.record(z.string(), z.json()),
+});
+
+const adjacentToolCallObjects = z.array(adjacentToolCallObject).min(2);
+
 const adjacentToolCallArrays = z
-  .array(
-    z.array(
-      z.object({
-        name: z.string().min(1),
-        arguments: z.record(z.string(), z.json()),
-      }),
-    ),
-  )
+  .array(z.array(adjacentToolCallObject))
   .min(2);
 
 /**
@@ -296,6 +296,23 @@ function parseJson(text: string): JSONValue | undefined {
   }
 }
 
+function jsonFailureToken(text: string, offset: number): string | null {
+  if (offset < 0 || offset > text.length) {
+    return null;
+  }
+  const token = text[offset];
+  if (token === undefined) {
+    return "end";
+  }
+  if ('[]{}:,"'.includes(token)) {
+    return token;
+  }
+  if (/\s/.test(token)) {
+    return "space";
+  }
+  return /[0-9]/.test(token) ? "digit" : "other";
+}
+
 /**
  * Parse a tool-call JSON body with progressive cleanup. `logger` null keeps
  * it quiet (used for speculative formats where a failure just means "text").
@@ -307,9 +324,11 @@ export function tryParseToolCallsJson(
 ): ParsedToolCall[] | null {
   const normalize = (value: JSONValue | undefined): ParsedToolCall[] | null =>
     value === undefined ? null : normalizePromptToolCalls(value, logger, tools);
+  const trimmed = raw.trim();
 
   // First attempt: minimal cleanup (strip invalid control chars, trailing commas)
-  let jsonStr = stripControlChars(raw.trim());
+  const stripped = stripControlChars(trimmed);
+  let jsonStr = stripped;
   jsonStr = jsonStr.replaceAll(/,(\s*[}\]])/g, "$1");
   const first = normalize(parseJson(jsonStr));
   if (first) {
@@ -318,11 +337,10 @@ export function tryParseToolCallsJson(
 
   // Some models repeat the array wrapper instead of adding calls to the
   // existing array. Join complete arrays without changing argument strings.
-  const adjacentArrays = raw
-    .trim()
-    .replaceAll(/"(?:[^"\\]|\\[\s\S])*"|\]\s*\[/g, (part) =>
-      part.startsWith('"') ? part : "],[",
-    );
+  const adjacentArrays = trimmed.replaceAll(
+    /"(?:[^"\\]|\\[\s\S])*"|\]\s*\[/g,
+    (part) => (part.startsWith('"') ? part : "],["),
+  );
   const adjacent = adjacentToolCallArrays.safeParse(
     parseJson(`[${adjacentArrays}]`),
   );
@@ -335,8 +353,32 @@ export function tryParseToolCallsJson(
     return toolCalls;
   }
 
+  // Some models emit multiple tool-call objects inside one array (or back to
+  // back) without a comma between `}` and `{` (prod 2026-12-06: UncensoredLM
+  // closed array failing at `{` with Expected ','). Insert the missing comma
+  // outside quoted strings and require every entry to be a complete tool call.
+  const adjacentObjects = jsonStr.replaceAll(
+    /"(?:[^"\\]|\\[\s\S])*"|\}\s*\{/g,
+    (part) => (part.startsWith('"') ? part : "},{"),
+  );
+  if (adjacentObjects !== jsonStr) {
+    const wrappedObjects =
+      trimmed.startsWith("[") && trimmed.endsWith("]")
+        ? adjacentObjects
+        : `[${adjacentObjects}]`;
+    const parsedObjects = adjacentToolCallObjects.safeParse(
+      parseJson(wrappedObjects),
+    );
+    if (parsedObjects.success) {
+      logger?.info("Parsed adjacent tool-call objects", {
+        toolCallCount: parsedObjects.data.length,
+      });
+      return parsedObjects.data;
+    }
+  }
+
   // Second attempt: aggressive cleanup
-  jsonStr = stripControlChars(raw.trim()).replaceAll(/\s+/g, " ");
+  jsonStr = stripped.replaceAll(/\s+/g, " ");
   jsonStr = jsonStr.replaceAll(/,(\s*[}\]])/g, "$1");
   const openBraces = (jsonStr.match(/{/g) || []).length;
   const closeBraces = (jsonStr.match(/}/g) || []).length;
@@ -361,7 +403,7 @@ export function tryParseToolCallsJson(
 
   // Fourth attempt: repair unescaped quotes / raw newlines inside strings and
   // close anything a truncated generation left open.
-  const repaired = repairToolCallsJson(stripControlChars(raw.trim()));
+  const { text: repaired, shape } = repairToolCallsJson(stripped);
   try {
     const parsed = normalizePromptToolCalls(
       z.json().parse(JSON.parse(repaired)),
@@ -377,7 +419,9 @@ export function tryParseToolCallsJson(
       const parsedError = parseError(error);
       const message = parsedError.message;
       const position = Number(/position (\d+)/.exec(message)?.[1] ?? -1);
-      logger.error("Failed to parse tool calls JSON", parsedError, {
+      // The parser message carries the offset. As the logged error it became
+      // part of the stored message, so every failure opened its own row.
+      logger.error("Failed to parse tool calls JSON", {
         rawLength: raw.length,
         repairedLength: repaired.length,
         parserStage: "structural-repair",
@@ -389,15 +433,17 @@ export function tryParseToolCallsJson(
               ? "unexpected-token"
               : "other",
         parserErrorOffset: position >= 0 ? position : null,
-        startsWithArray: raw.trimStart().startsWith("["),
-        endsWithArray: raw.trimEnd().endsWith("]"),
-        rawSnippet: raw.slice(0, 200),
-        // Where JSON.parse choked - the head alone rarely shows the real cause
-        aroundError:
-          position >= 0
-            ? raw.slice(Math.max(0, position - 80), position + 80)
-            : undefined,
-        rawTail: raw.slice(-120),
+        startsWithArray: trimmed.startsWith("["),
+        endsWithArray: trimmed.endsWith("]"),
+        parserRepairEvidence: {
+          ...shape,
+          adjacentArraySeparator: adjacentArrays !== trimmed,
+          // Bun's parser can name an expected delimiter without an offset.
+          // Do not save an unexpected token, identifier or error excerpt.
+          expectedDelimiter: /Expected '(]|}|,|:)'/.exec(message)?.[1] ?? null,
+          tokenAtOffset: jsonFailureToken(repaired, position),
+          unrecognizedToken: /unrecognized token/i.test(message),
+        },
       });
     }
   }
@@ -413,11 +459,20 @@ const VALID_JSON_ESCAPES = '"\\/bfnrtu';
  * - an unterminated string and unclosed `{`/`[` (truncated output) are closed
  * - invalid escapes (`\'`) lose their backslash
  */
-function repairToolCallsJson(input: string): string {
+function repairToolCallsJson(input: string): {
+  text: string;
+  shape: {
+    openContainers: number;
+    unmatchedClosingDelimiters: number;
+    unclosedString: boolean;
+    danglingEscape: boolean;
+  };
+} {
   const closers: string[] = [];
   let out = "";
   let inString = false;
   let escaped = false;
+  let unmatchedClosingDelimiters = 0;
 
   for (let i = 0; i < input.length; i++) {
     const ch = input[i];
@@ -460,7 +515,9 @@ function repairToolCallsJson(input: string): string {
     } else if (ch === "[") {
       closers.push("]");
     } else if (ch === "}" || ch === "]") {
-      closers.pop();
+      if (closers.pop() !== ch) {
+        unmatchedClosingDelimiters++;
+      }
     }
     out += ch;
   }
@@ -469,7 +526,15 @@ function repairToolCallsJson(input: string): string {
     out += '"';
   }
   out = out.replaceAll(/,(\s*)$/g, "$1");
-  return out + closers.toReversed().join("");
+  return {
+    text: out + closers.toReversed().join(""),
+    shape: {
+      openContainers: closers.length,
+      unmatchedClosingDelimiters,
+      unclosedString: inString,
+      danglingEscape: escaped,
+    },
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -684,7 +749,9 @@ function classifyAt(ctx: ScanContext, start: number): Classified {
 function classifyCanonical(ctx: ScanContext, start: number): Classified {
   const { content } = ctx;
   const bodyStart = start + CANONICAL_TAG.length;
-  const close = /<\/tool_calls?\s*>/g;
+  // `</tool_calls]`: the closing tag finished with the array bracket and the
+  // array itself left open (venice-uncensored-1-2, prod 2026-12-04).
+  const close = /<\/tool_calls?\s*[>\]]/g;
   close.lastIndex = bodyStart;
   const closeMatch = close.exec(content);
   if (!closeMatch && !ctx.final) {
@@ -1283,7 +1350,7 @@ function bodyArguments(
   params: ReadonlyMap<string, string> | undefined,
 ): JSONRecord | null {
   if (body.startsWith("{")) {
-    const value = parseJson(body) ?? parseJson(repairToolCallsJson(body));
+    const value = parseJson(body) ?? parseJson(repairToolCallsJson(body).text);
     return asRecord(value) ?? null;
   }
   const pairs: Array<[string, string]> = [];

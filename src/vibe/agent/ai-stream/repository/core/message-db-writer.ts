@@ -25,7 +25,11 @@ import type { WidgetData } from "next-vibe/core/utils/json";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
-import type { UsageCacheTokens, UsageUpstreamCost } from "@/credits/db";
+import type {
+  UsageAttribution,
+  UsageCacheTokens,
+  UsageUpstreamCost,
+} from "@/credits/db";
 import type { CreditsT as ModuleT } from "@/credits/i18n";
 
 import type { ToolExecutionContext } from "../../../../core/execution-context";
@@ -123,6 +127,7 @@ export class MessageDbWriter {
    */
   emitMessageCreated(params: {
     messageId: string;
+    onEmitted?: () => void;
     threadId: string;
     content: string;
     parentId: string | null;
@@ -478,6 +483,7 @@ export class MessageDbWriter {
     uncachedInputTokens: number;
     tokenUsage?: UsageCacheTokens;
     model: ChatModelId;
+    apiProvider?: UsageAttribution["apiProvider"];
     messagesToCompact: Array<{ createdAt: Date; id: string }>;
     user: JwtPayloadType;
     creditCost: number;
@@ -574,6 +580,7 @@ export class MessageDbWriter {
     user: JwtPayloadType;
     content?: TranslatedKeyType;
     turnStepLimit?: number;
+    turnCreditLimit?: { limit: number; used: number };
     /** Skip DB write regardless of incognito mode (e.g. credit errors) */
     skipDb?: boolean;
   }): Promise<void> {
@@ -651,6 +658,7 @@ export class MessageDbWriter {
       timeToFirstToken?: number | null;
       streamingTime?: number | null;
       creditCost?: number | null;
+      turnTiming?: MessageMetadata["turnTiming"];
     },
   ): Promise<void> {
     return this.engine.writeTokenMetadataOnly(messageId, tokens);

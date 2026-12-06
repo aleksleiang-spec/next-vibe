@@ -24,7 +24,29 @@ import {
   getUserAgent,
 } from "next-vibe/ui/lib/media";
 
+import { takeClientEnvPlaceholderLeaks } from "../env/define-env-client";
 import {
+  EDGE_REQUEST_TIMING_METRIC,
+  readEdgeRequestId,
+} from "../realtime/core/proxy-timing";
+import { attachmentTargetTag } from "./attachment-target";
+import {
+  exceptionStackShape,
+  isExtensionOnlyExceptionStack,
+  isHostInjectedAnonymousExceptionStack,
+} from "./browser-exception-stack";
+import {
+  isResizeObserverLoopMessage,
+  isSettledResizeObserverDelivery,
+  observeResizeObserverDelivery,
+} from "./browser-resize-observer";
+import {
+  observeApplicationScriptFailure,
+  recordApplicationScriptElementLoad,
+  recordApplicationScriptPolicyBlock,
+} from "./browser-script-load";
+import {
+  browserTransportComparison,
   nearbyBrowserTransportFailure,
   recordApplicationScriptFailure,
   routeRenderTransportEvidence,
@@ -34,23 +56,32 @@ import {
   handleChunkLoadFailure,
   isChunkLoadError,
   observeChunkReloadOutcome,
+  wasChunkUrlHandledByReload,
 } from "./chunk-reload";
-import { claimErrorReport } from "./client-context";
+import {
+  claimErrorReport,
+  hasVisibleMarkdownImageFallback,
+  identifyBrowserAutomation,
+} from "./client-context";
 import type { ErrorSourceResult } from "./error-source";
 import {
   browserExtensionFailureKind,
   classifyErrorSource,
   errorSourceTag,
   isForeignErrorSource,
+  scriptProxyFromFrame,
   serverRenderErrorEvidence,
 } from "./error-source";
+import { OperationalOutcome } from "./operational-outcomes";
 import { renderLoopMetadata } from "./render-loop-monitor";
 import {
   describeUrl,
+  executingScriptEvidence,
   isApplicationBundlePath,
   navigationTimingEvidence,
   resourceSourceKind,
   resourceTiming,
+  scriptLocationEvidence,
   transferredResourceAfter,
   urlExtension,
 } from "./resource-diagnostics";
@@ -256,6 +287,15 @@ function attributeErrorSource(input: {
   });
 }
 
+function readExceptionStackShape(
+  stack: string | null | undefined,
+): ReturnType<typeof exceptionStackShape> {
+  return exceptionStackShape(stack, getCurrentOrigin(), [
+    getCurrentUrl(),
+    performance.getEntriesByType("navigation")[0]?.name,
+  ]);
+}
+
 /**
  * How often each foreign error class (injected global, extension, opaque
  * script) fired on this document. Brave/Firefox for iOS re-run their page
@@ -360,7 +400,8 @@ export function foreignPageEvidence(
           : null,
     },
     nearbyForeignSources:
-      nearbyForeignSourceDetail.map(({ source: name }) => name).join(",") || null,
+      nearbyForeignSourceDetail.map(({ source: name }) => name).join(",") ||
+      null,
     nearbyForeignSourceDetail,
     foreignDocumentState: {
       readyState: typeof document === "undefined" ? null : getReadyState(),
@@ -373,6 +414,182 @@ export function foreignPageEvidence(
   };
 }
 
+/** Count frame origins and repetition after the browser has redacted a stack. */
+export function browserStackEvidence(stack: string | undefined): {
+  applicationFrames: number;
+  extensionFrames: number;
+  nativeFrames: number;
+  otherFrames: number;
+  longestRepeatedFrame: number;
+} {
+  const evidence = {
+    applicationFrames: 0,
+    extensionFrames: 0,
+    nativeFrames: 0,
+    otherFrames: 0,
+    longestRepeatedFrame: 0,
+  };
+  const frames = new Map<string, number>();
+  for (const line of stack?.split("\n").slice(0, 64) ?? []) {
+    const frame = line.trim();
+    if (
+      !frame.startsWith("at ") &&
+      !/@(?:\S+:\d+|\[native code\])/.test(frame)
+    ) {
+      continue;
+    }
+    if (extensionOrigin(frame)) {
+      evidence.extensionFrames++;
+    } else if (frame.includes("/_next/static/")) {
+      evidence.applicationFrames++;
+    } else if (/\[native code\]|\(native\)|<anonymous>/.test(frame)) {
+      evidence.nativeFrames++;
+    } else {
+      evidence.otherFrames++;
+    }
+    const count = (frames.get(frame) ?? 0) + 1;
+    frames.set(frame, count);
+    evidence.longestRepeatedFrame = Math.max(
+      evidence.longestRepeatedFrame,
+      count,
+    );
+  }
+  return evidence;
+}
+
+function recordExtensionException(
+  logger: EndpointLogger,
+  source: "window.onerror" | "unhandledrejection",
+  attributed: ErrorSourceResult,
+  message: string,
+  stack: string | null | undefined,
+  filename?: string,
+): boolean {
+  if (
+    attributed.errorSource !== "browser-extension" ||
+    !attributed.extensionOrigin ||
+    (filename && !filename.startsWith(`${attributed.extensionOrigin}/`)) ||
+    !isExtensionOnlyExceptionStack(stack)
+  ) {
+    return false;
+  }
+
+  logger.info(OperationalOutcome.EXTENSION_EXCEPTION, {
+    source,
+    extensionName: attributed.extensionName,
+    extensionScheme: attributed.extensionScheme,
+    extensionFailureKind: browserExtensionFailureKind(message),
+  });
+  return true;
+}
+
+const BRAVE_WALLET_INJECTION_MESSAGES: ReadonlySet<string> = new Set([
+  "undefined is not an object (evaluating 'window.ethereum.selectedAddress = undefined')",
+  "undefined is not an object (evaluating 'window.ethereum.emit')",
+]);
+
+export function isBraveWalletInjectionException(params: {
+  isTrusted: boolean;
+  fromDocument: boolean;
+  lineno: number;
+  colno: number;
+  filename: string;
+  errorName: string;
+  errorMessage: string;
+  errorStack: string | undefined;
+  userAgent: string;
+  maxTouchPoints: number;
+}): boolean {
+  // Brave's iOS native wallet helper evaluates standalone `window.ethereum.*`
+  // snippets at column 16 even when provider injection was skipped
+  // (brave/brave-browser#58670; prod N2JigZK0TxOy_mES: `.selectedAddress = undefined`
+  // and `.emit`).
+  return (
+    params.isTrusted &&
+    params.fromDocument &&
+    params.lineno === 1 &&
+    params.colno === 16 &&
+    params.errorName === "TypeError" &&
+    BRAVE_WALLET_INJECTION_MESSAGES.has(params.errorMessage) &&
+    params.errorStack?.trim() === `global code@${params.filename}:1:16` &&
+    isIosBraveWebKit(params.userAgent, params.maxTouchPoints)
+  );
+}
+
+export function isHostWebViewBridgeException(params: {
+  isTrusted: boolean;
+  fromDocument: boolean;
+  errorName: string;
+  attributed: ErrorSourceResult;
+  stack: string | null | undefined;
+  documentUrls: readonly (string | undefined)[];
+}): boolean {
+  // Mobile in-app WebViews (HiBrowser/UWS, WKWebView hosts) evaluate injected
+  // scripts referencing WebViewJavascriptBridge before the native bridge is
+  // attached. Keep any error that touches an app/script/extension frame.
+  return (
+    params.isTrusted &&
+    params.fromDocument &&
+    params.errorName === "ReferenceError" &&
+    params.attributed.errorSource === "injected-global" &&
+    params.attributed.injectedGlobal === "WebViewJavascriptBridge" &&
+    isHostInjectedAnonymousExceptionStack(params.stack, params.documentUrls)
+  );
+}
+
+export function isIosBraveOpaqueScriptError(params: {
+  isTrusted: boolean;
+  message: string;
+  filename: string;
+  lineno: number;
+  colno: number;
+  hasErrorObject: boolean;
+  errorSource: ErrorSourceResult["errorSource"];
+  opaqueDiag: Pick<
+    OpaqueCrossOriginDiagnostics,
+    | "opaqueErrorHint"
+    | "crossOriginScripts"
+    | "crossOriginScriptsWithoutCors"
+    | "crossOriginIframes"
+    | "isEmbeddedDocument"
+  > | null;
+  opaqueScriptTiming: Pick<
+    OpaqueScriptTiming,
+    "crossOriginScript" | "nonHttpScript"
+  > | null;
+  scriptElementLoads: readonly { kind: ScriptElementLoad["kind"] }[];
+  executingScript: ReturnType<typeof executingScriptEvidence>;
+}): boolean {
+  // Brave for iOS injects native WKUserScript helpers (Shields, Wallet,
+  // Playlist, Farbling) whose uncaught exceptions WebKit mutes to "Script
+  // error." (filename "", line 0, col 0, error null). Same-origin app scripts
+  // never mute under HTML Standard error sanitization; when zero cross-origin
+  // scripts/iframes and no executing DOM <script> are present, the muted event
+  // is provably from Brave's host injection.
+  return (
+    params.isTrusted &&
+    !params.hasErrorObject &&
+    params.message === "Script error." &&
+    !params.filename &&
+    params.lineno === 0 &&
+    params.colno === 0 &&
+    params.errorSource === "opaque-cross-origin" &&
+    params.opaqueDiag !== null &&
+    params.opaqueDiag.opaqueErrorHint === "ios-brave-webkit" &&
+    params.opaqueDiag.crossOriginScripts === "" &&
+    params.opaqueDiag.crossOriginScriptsWithoutCors === "" &&
+    params.opaqueDiag.crossOriginIframes === "" &&
+    !params.opaqueDiag.isEmbeddedDocument &&
+    params.opaqueScriptTiming?.crossOriginScript === null &&
+    params.opaqueScriptTiming?.nonHttpScript === null &&
+    params.executingScript === null &&
+    params.scriptElementLoads.every(
+      (load) =>
+        load.kind === "application-bundle" || load.kind === "same-origin",
+    )
+  );
+}
+
 /** Metadata fields + tagged message prefix for an attributed error. */
 function sourceReport(
   prefix: string,
@@ -380,6 +597,7 @@ function sourceReport(
   source: ErrorSourceResult,
 ): { text: string; meta: Record<string, string | null> } {
   const tag = errorSourceTag(source);
+  const scriptProxy = scriptProxyFromFrame(source.topFrameUrl);
   return {
     text: `${prefix}${tag ? ` ${tag}` : ""}: ${message}`,
     meta: {
@@ -388,6 +606,7 @@ function sourceReport(
       injectedBy: source.injectedBy,
       extensionScheme: source.extensionScheme,
       extensionName: source.extensionName,
+      ...(scriptProxy ? { scriptProxy } : {}),
       ...(source.errorSource === "browser-extension"
         ? { extensionFailureKind: browserExtensionFailureKind(message) }
         : {}),
@@ -516,6 +735,55 @@ export function isPagehideCancelledResource(details: {
   );
 }
 
+/**
+ * Headless crawlers and text-to-speech readers (Google-Read-Aloud, HubSpot
+ * Crawler) execute page scripts cleanly while suppressing `<img>` downloads
+ * before request start. Count those skipped image fetches only when the page
+ * loaded other assets cleanly from our edge with zero HTTP errors.
+ */
+export function isCrawlerSkippedImageResource(details: {
+  tag: string;
+  browserAutomation: string | null;
+  responseSource: string | null;
+  responseStatus: number | null;
+  resourceTimingPhase: string;
+  nearbyAssetResponses?: number | null;
+  nearbyAssetHttpErrors?: number | null;
+}): boolean {
+  return (
+    details.tag === "img" &&
+    details.browserAutomation !== null &&
+    details.responseSource === "never-sent" &&
+    details.responseStatus === 0 &&
+    details.resourceTimingPhase === "no-request-start" &&
+    (details.nearbyAssetResponses ?? 0) > 0 &&
+    (details.nearbyAssetHttpErrors ?? 0) === 0
+  );
+}
+
+/**
+ * Browser extensions and ad blockers (e.g. Adblock 360 injecting
+ * `filtering.adblock360.com/config/...` into `<head>`) insert foreign
+ * cross-origin `<script>` elements that our app never creates. Count their
+ * failed loads separately while keeping every same-origin, React-rendered, or
+ * application-bundle script failure at warning level.
+ */
+export function isForeignCrossOriginScriptResource(details: {
+  tag: string;
+  applicationBundle: boolean;
+  foreignElement: boolean;
+  resourceOrigin: string | null;
+  resourceExtensionOrigin: string | null;
+}): boolean {
+  return (
+    details.tag === "script" &&
+    !details.applicationBundle &&
+    details.foreignElement &&
+    (details.resourceOrigin === "cross-origin" ||
+      details.resourceExtensionOrigin !== null)
+  );
+}
+
 function handleWindowError(logger: EndpointLogger, event: Event): void {
   // Resource load failure (script/img/link/media): fires on the element,
   // reaches window only in the capture phase, and is not an ErrorEvent.
@@ -525,6 +793,11 @@ function handleWindowError(logger: EndpointLogger, event: Event): void {
       const failedAt =
         typeof performance === "undefined" ? null : performance.now();
       const tag = target.tagName.toLowerCase();
+      const track =
+        typeof HTMLTrackElement !== "undefined" &&
+        target instanceof HTMLTrackElement
+          ? target
+          : null;
       const src =
         target instanceof HTMLImageElement || target instanceof HTMLMediaElement
           ? target.currentSrc || target.src
@@ -534,27 +807,42 @@ function handleWindowError(logger: EndpointLogger, event: Event): void {
             ? target.src
             : target instanceof HTMLLinkElement
               ? target.href
-              : null;
+              : (track?.src ?? null);
       const resource = describeUrl(src);
       const applicationBundle = isApplicationBundlePath(resource);
       const image = target instanceof HTMLImageElement ? target : null;
+      let failedAttachmentTag: string | null = null;
+      if (image && src) {
+        void attachmentTargetTag(src, getCurrentUrl()).then((value) => {
+          failedAttachmentTag = value;
+          return value;
+        });
+      }
       const script = target instanceof HTMLScriptElement ? target : null;
+      const scriptOrLink = script !== null || target instanceof HTMLLinkElement;
       const resourceFailedAt = Date.now();
-      const scriptContext = script
+      const resourceContext = scriptOrLink
         ? {
-            scriptAsync: script.async,
-            scriptDefer: script.defer,
-            scriptIsModule: script.type === "module",
+            ...(script
+              ? {
+                  scriptAsync: script.async,
+                  scriptDefer: script.defer,
+                  scriptIsModule: script.type === "module",
+                }
+              : {}),
             documentReadyStateAtFailure: getReadyState(),
             visibilityAtFailure: getVisibilityState(),
             nearbyHttpFailureAtFailure:
               nearbyBrowserTransportFailure("http", resourceFailedAt) ?? null,
             nearbyWebSocketFailureAtFailure:
-              nearbyBrowserTransportFailure("websocket", resourceFailedAt) ?? null,
+              nearbyBrowserTransportFailure("websocket", resourceFailedAt) ??
+              null,
           }
         : undefined;
       const media =
-        target instanceof HTMLSourceElement ? target.parentElement : target;
+        track || target instanceof HTMLSourceElement
+          ? target.parentElement
+          : target;
       const mediaDiagnostics =
         media instanceof HTMLMediaElement
           ? {
@@ -579,14 +867,15 @@ function handleWindowError(logger: EndpointLogger, event: Event): void {
             target instanceof HTMLLinkElement ? "href" : "src",
           ),
         ),
-        imageUsesSrcset:
-          image
-            ? Boolean(
-                image.getAttribute("srcset") ||
-                image.parentElement?.tagName === "PICTURE",
-              )
-            : null,
-        ...(image ? { imageHadLayoutBox: image.getClientRects().length > 0 } : {}),
+        imageUsesSrcset: image
+          ? Boolean(
+              image.getAttribute("srcset") ||
+              image.parentElement?.tagName === "PICTURE",
+            )
+          : null,
+        ...(image
+          ? { imageHadLayoutBox: image.getClientRects().length > 0 }
+          : {}),
         // ids are redacted from `resource`; a missing extension on a file URL
         // means the src was cut short (e.g. a markdown image mid-stream)
         resourceExt: urlExtension(src),
@@ -606,6 +895,12 @@ function handleWindowError(logger: EndpointLogger, event: Event): void {
         applicationBundle,
         // Native media errors can identify decode, network, and unsupported
         // sources even when the failed load has no Resource Timing entry.
+        ...(track
+          ? {
+              mediaTrackReadyState: track.readyState,
+              mediaTrackMode: track.track.mode,
+            }
+          : {}),
         ...mediaDiagnostics,
         ...navigationTimingEvidence(),
         ...resourceTiming(src),
@@ -613,6 +908,19 @@ function handleWindowError(logger: EndpointLogger, event: Event): void {
         foreignElement: !applicationBundle && !isReactRendered(target),
         ancestors: ancestorChain(target),
       };
+      if (
+        event.isTrusted &&
+        isForeignCrossOriginScriptResource({
+          tag,
+          applicationBundle,
+          foreignElement: details.foreignElement,
+          resourceOrigin: details.resourceOrigin,
+          resourceExtensionOrigin: details.resourceExtensionOrigin,
+        })
+      ) {
+        logger.info(OperationalOutcome.FOREIGN_SCRIPT_LOAD_FAILED);
+        return;
+      }
       if (script && applicationBundle) {
         recordApplicationScriptFailure(
           {
@@ -624,30 +932,113 @@ function handleWindowError(logger: EndpointLogger, event: Event): void {
           resourceFailedAt,
         );
       }
-      // A load the browser never sent, or an image whose body arrived, is
-      // often cancelled (navigation, lazy swap, memory pressure) and loads
-      // fine right after. Re-check once and say so, so a cancelled load is
-      // told apart from a broken asset.
+      const readScriptLifecycle =
+        script && applicationBundle && event.isTrusted && failedAt !== null
+          ? observeApplicationScriptFailure(
+              script,
+              getCurrentOrigin(),
+              failedAt,
+              true,
+            )
+          : null;
+      // A transport receipt describes the bytes. The browser's load and CSP
+      // events can arrive after the element error, even with HTTP 200.
       const recheck =
+        readScriptLifecycle !== null ||
         details.responseSource === "never-sent" ||
         (applicationBundle && (details.responseStatus ?? 0) === 0) ||
-        target instanceof HTMLImageElement;
+        image !== null;
+      const scriptLifecycleMetadata = (): {
+        browserTransportDetail?: {
+          scriptLoadLifecycle: ReturnType<
+            NonNullable<typeof readScriptLifecycle>
+          >;
+        };
+      } =>
+        readScriptLifecycle
+          ? {
+              browserTransportDetail: {
+                scriptLoadLifecycle: readScriptLifecycle(),
+              },
+            }
+          : {};
       if (!recheck) {
+        if (
+          script &&
+          applicationBundle &&
+          wasChunkUrlHandledByReload(resource, resourceFailedAt)
+        ) {
+          logger.debug(
+            "Resource failed to load: <script> already handled by chunk-reload",
+            { resource },
+          );
+          return;
+        }
         logger.warn(`Resource failed to load: <${tag}>`, {
           ...details,
-          ...(scriptContext ? { resourceLoadContext: scriptContext } : {}),
+          ...scriptLifecycleMetadata(),
+          resourceLoadContext: resourceContext,
         });
         return;
       }
       const reportRecheck = (completed: boolean): void => {
         clearTimeout(timer);
         removePageHide();
+        if (
+          script &&
+          applicationBundle &&
+          wasChunkUrlHandledByReload(resource, resourceFailedAt)
+        ) {
+          logger.debug(
+            "Resource failed to load: <script> already handled by chunk-reload",
+            { resource, completed },
+          );
+          return;
+        }
+        if (
+          completed &&
+          event.isTrusted &&
+          image &&
+          resource !== null &&
+          !resource.startsWith("/") &&
+          hasVisibleMarkdownImageFallback(event)
+        ) {
+          logger.info(OperationalOutcome.MARKDOWN_IMAGE_FALLBACK);
+          return;
+        }
+        if (
+          completed &&
+          image &&
+          isCrawlerSkippedImageResource({
+            tag,
+            browserAutomation: identifyBrowserAutomation(getUserAgent()),
+            responseSource: details.responseSource,
+            responseStatus: details.responseStatus,
+            resourceTimingPhase: details.resourceTimingPhase,
+            nearbyAssetResponses: details.nearbyAssetResponses,
+            nearbyAssetHttpErrors: details.nearbyAssetHttpErrors,
+          })
+        ) {
+          logger.info(OperationalOutcome.CRAWLER_IMAGE_SKIPPED);
+          return;
+        }
         const log =
           !completed && isPagehideCancelledResource(details)
             ? logger.info.bind(logger)
             : logger.warn.bind(logger);
+        // Timing can be published after the element event. Exclude an old
+        // load of this URL and any retry started after the failure.
+        const failedTransferAtRecheck =
+          completed && scriptOrLink && failedAt !== null
+            ? resourceTiming(src, undefined, failedAt)
+            : null;
+        const scriptEvidence = scriptLifecycleMetadata();
         log(`Resource failed to load: <${tag}>`, {
           ...details,
+          ...scriptEvidence,
+          ...(failedAttachmentTag
+            ? { attachmentTargetTag: failedAttachmentTag }
+            : {}),
           ...(image && completed
             ? {
                 imageStaysConnected: image.isConnected,
@@ -656,27 +1047,30 @@ function handleWindowError(logger: EndpointLogger, event: Event): void {
                 imageDecodedAtRecheck: image.complete && image.naturalWidth > 0,
               }
             : {}),
-          ...(script && scriptContext
-            ? {
-                resourceLoadContext: {
-                  ...scriptContext,
-                  scriptStaysConnected: script.isConnected,
-                  documentReadyStateAtRecheck: getReadyState(),
-                  visibilityAtRecheck: getVisibilityState(),
-                  nearbyHttpFailure:
-                    nearbyBrowserTransportFailure("http", resourceFailedAt) ??
-                    null,
-                  nearbyWebSocketFailure:
-                    nearbyBrowserTransportFailure(
-                      "websocket",
-                      resourceFailedAt,
-                    ) ?? null,
-                },
-              }
-            : {}),
+          resourceLoadContext: {
+            ...resourceContext,
+            ...(scriptOrLink
+              ? { assetStaysConnected: target.isConnected }
+              : {}),
+            ...(script ? { scriptSourceChanged: script.src !== src } : {}),
+            documentReadyStateAtRecheck: getReadyState(),
+            visibilityAtRecheck: getVisibilityState(),
+            failedTransferAtRecheck: failedTransferAtRecheck
+              ? { ...failedTransferAtRecheck }
+              : null,
+            nearbyHttpFailure:
+              nearbyBrowserTransportFailure("http", resourceFailedAt) ?? null,
+            nearbyWebSocketFailure:
+              nearbyBrowserTransportFailure("websocket", resourceFailedAt) ??
+              null,
+          },
           ...(completed
             ? {
-                recoveredLater: resourceRecovered(target, src, failedAt),
+                recoveredLater:
+                  applicationBundle && script
+                    ? scriptEvidence.browserTransportDetail?.scriptLoadLifecycle
+                        .elementLoad?.element === "failed-element"
+                    : resourceRecovered(target, src, failedAt),
                 recheckAfterMs: RESOURCE_RECHECK_MS,
               }
             : { recheckInterruptedBy: "pagehide" }),
@@ -712,6 +1106,61 @@ function handleWindowError(logger: EndpointLogger, event: Event): void {
     fromNavigationDocument,
   };
   if (error) {
+    if (
+      isBraveWalletInjectionException({
+        isTrusted: event.isTrusted,
+        fromDocument: fromPageDocument || fromNavigationDocument,
+        lineno: event.lineno,
+        colno: event.colno,
+        filename: event.filename,
+        errorName: error.name,
+        errorMessage: error.message,
+        errorStack: error.stack,
+        userAgent: getUserAgent(),
+        maxTouchPoints: getMaxTouchPoints(),
+      })
+    ) {
+      logger.info(OperationalOutcome.BRAVE_WALLET_EXCEPTION);
+      return;
+    }
+    const attributed = attributeErrorSource({
+      message: error.message,
+      filename: event.filename,
+      lineno: event.lineno,
+      stack: error.stack,
+    });
+    if (
+      recordExtensionException(
+        logger,
+        "window.onerror",
+        attributed,
+        error.message,
+        error.stack,
+        event.filename,
+      )
+    ) {
+      return;
+    }
+    const navigationDocumentUrl = navigation.documentNavigationPath
+      ? `${getCurrentOrigin()}${navigation.documentNavigationPath}`
+      : undefined;
+    if (
+      isHostWebViewBridgeException({
+        isTrusted: event.isTrusted,
+        fromDocument: fromPageDocument || fromNavigationDocument,
+        errorName: error.name,
+        attributed,
+        stack: error.stack,
+        documentUrls: [getCurrentUrl(), navigationDocumentUrl],
+      })
+    ) {
+      logger.info(OperationalOutcome.WEBVIEW_BRIDGE_EXCEPTION, {
+        source: "window.onerror",
+        injectedGlobal: attributed.injectedGlobal,
+        injectedBy: attributed.injectedBy,
+      });
+      return;
+    }
     if (isChunkLoadError(error)) {
       handleChunkLoadFailure(logger, {
         source: "window.onerror",
@@ -724,12 +1173,6 @@ function handleWindowError(logger: EndpointLogger, event: Event): void {
       fromPageDocument || fromNavigationDocument || error.name === "RangeError"
         ? getDomEnvironmentHints()
         : null;
-    const attributed = attributeErrorSource({
-      message: error.message,
-      filename: event.filename,
-      lineno: event.lineno,
-      stack: error.stack,
-    });
     const report = sourceReport("Uncaught error", error.message, attributed);
     const foreignPage = foreignPageEvidence(
       attributed,
@@ -747,11 +1190,16 @@ function handleWindowError(logger: EndpointLogger, event: Event): void {
     logger.error(report.text, error, {
       ...context,
       ...report.meta,
+      browserTransportDetail: {
+        ...context.browserTransportDetail,
+        exceptionStackShape: readExceptionStackShape(error.stack),
+      },
       ...renderLoopMetadata(error.message),
       ...serverRenderErrorEvidence(error),
       ...(inlineElse ?? {}),
       ...(foreignPage ?? {}),
       extensionOrigin: extensionOrigin(error.stack),
+      browserStackEvidence: browserStackEvidence(error.stack),
       ...(dom
         ? {
             translatedClass: dom.translatedClass,
@@ -789,7 +1237,37 @@ function handleWindowError(logger: EndpointLogger, event: Event): void {
     opaqueDiag?.opaqueErrorHint ?? null,
     getCurrentPathname(),
   );
-  logger.error(report.text, {
+  const scriptElementLoads =
+    attributed.errorSource === "opaque-cross-origin"
+      ? opaqueScriptElementLoads()
+      : null;
+  const opaqueExecutingScript =
+    attributed.errorSource === "opaque-cross-origin" && event.isTrusted
+      ? executingScriptEvidence()
+      : null;
+  if (
+    isIosBraveOpaqueScriptError({
+      isTrusted: event.isTrusted,
+      message,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+      hasErrorObject: Boolean(event.error),
+      errorSource: attributed.errorSource,
+      opaqueDiag,
+      opaqueScriptTiming,
+      scriptElementLoads: scriptElementLoads?.latest ?? [],
+      executingScript: opaqueExecutingScript,
+    })
+  ) {
+    logger.info(OperationalOutcome.IOS_BRAVE_OPAQUE_SCRIPT_ERROR, {
+      source: "window.onerror",
+      opaqueErrorHint: opaqueDiag?.opaqueErrorHint ?? null,
+      pageOccurrence: foreignPage?.pageOccurrence ?? null,
+    });
+    return;
+  }
+  const metadata = {
     ...context,
     ...report.meta,
     ...(foreignPage ?? {}),
@@ -800,6 +1278,12 @@ function handleWindowError(logger: EndpointLogger, event: Event): void {
             ...context.browserTransportDetail,
             opaqueErrorEventTrusted: event.isTrusted,
             opaqueScriptTiming,
+            opaqueScriptElementLoads: scriptElementLoads,
+            opaqueExecutingScript,
+            opaqueInteraction: event.isTrusted ? readOpaqueInteraction() : null,
+            opaqueNearbyHttp: event.isTrusted
+              ? (browserTransportComparison("http", Date.now()) ?? null)
+              : null,
           },
         }
       : {}),
@@ -820,10 +1304,8 @@ function handleWindowError(logger: EndpointLogger, event: Event): void {
           extensionMarkers: opaqueDom.extensionMarkers,
         }
       : {}),
-    // Our own observers apply sizes on the next frame (use-resize-observer,
-    // chat input, messages list); a loop now points at a library observer.
-    // Radix poppers (tooltip/select/popover) and scroll areas set state
-    // inside their ResizeObserver callbacks.
+    // The browser message provides no observer or observed element. These
+    // surfaces narrow the available scenarios for a local reproduction.
     ...(message.includes("ResizeObserver loop")
       ? {
           radixPopperOpen:
@@ -841,7 +1323,31 @@ function handleWindowError(logger: EndpointLogger, event: Event): void {
           activeElement: describeActiveElement(),
         }
       : {}),
-  });
+  };
+  if (isResizeObserverLoopMessage(message)) {
+    observeResizeObserverDelivery(event.isTrusted, (resizeObserverDelivery) => {
+      if (
+        event.isTrusted &&
+        !opaqueCrossOrigin &&
+        isSettledResizeObserverDelivery(resizeObserverDelivery)
+      ) {
+        logger.info(OperationalOutcome.RESIZE_OBSERVER_SETTLED, {
+          source: "window.onerror",
+          elapsedMs: resizeObserverDelivery.elapsedMs ?? null,
+        });
+        return;
+      }
+      logger.error(report.text, {
+        ...metadata,
+        browserTransportDetail: {
+          ...context.browserTransportDetail,
+          resizeObserverDelivery,
+        },
+      });
+    });
+    return;
+  }
+  logger.error(report.text, metadata);
 }
 
 /** A document URL cannot name the script. Record positional evidence without
@@ -914,6 +1420,54 @@ function isIosBraveWebKit(userAgent: string, maxTouchPoints: number): boolean {
   );
 }
 
+const INTERACTION_CAPTURE_WINDOW_MS = 10_000;
+let lastTrustedInteraction: {
+  type: "click" | "submit";
+  control: string | null;
+  path: string;
+  at: number;
+} | null = null;
+
+function recordTrustedInteraction(
+  event: Event,
+  type: "click" | "submit",
+): void {
+  if (!event.isTrusted) {
+    return;
+  }
+  const control =
+    event.target instanceof Element
+      ? event.target.closest("a,button,input,select,textarea,form")
+      : null;
+  lastTrustedInteraction = {
+    type,
+    control: control?.localName ?? null,
+    path: getCurrentPathname(),
+    at: performance.now(),
+  };
+}
+
+function readOpaqueInteraction(): {
+  type: "click" | "submit";
+  control: string | null;
+  samePath: boolean;
+  ageMs: number;
+} | null {
+  if (lastTrustedInteraction === null) {
+    return null;
+  }
+  const ageMs = Math.round(performance.now() - lastTrustedInteraction.at);
+  if (ageMs > INTERACTION_CAPTURE_WINDOW_MS) {
+    return null;
+  }
+  return {
+    type: lastTrustedInteraction.type,
+    control: lastTrustedInteraction.control,
+    samePath: lastTrustedInteraction.path === getCurrentPathname(),
+    ageMs,
+  };
+}
+
 /**
  * Pure classification of the most likely source behind an opaque cross-origin
  * "Script error." so triage can distinguish missing CORS attributes on real
@@ -963,7 +1517,15 @@ interface OpaqueCrossOriginDiagnostics {
 type OpaqueScriptResource = Pick<
   PerformanceResourceTiming,
   "name" | "initiatorType" | "responseEnd"
-> & { responseStatus?: number };
+> & {
+  responseStatus?: number;
+  serverTiming?: readonly Pick<
+    PerformanceServerTiming,
+    "name" | "description"
+  >[];
+};
+
+type ScriptPolicy = "module" | "classic-cors" | "classic-no-cors" | "mixed";
 
 type OpaqueScriptKind =
   | "applicationBundle"
@@ -973,7 +1535,15 @@ type OpaqueScriptKind =
 
 type OpaqueScriptTiming = Record<
   OpaqueScriptKind,
-  { responseEndAgeMs: number; responseStatus: number | null } | null
+  {
+    responseEndAgeMs: number;
+    responseStatus: number | null;
+    initiator: string;
+    domPolicy: ScriptPolicy | null;
+    applicationAsset: string | null;
+    edgeRequestId: string | null;
+    scriptProxy: ReturnType<typeof scriptProxyFromFrame>;
+  } | null
 >;
 
 /** Record the nearest observed transfers for each script kind. Resource timing
@@ -982,7 +1552,25 @@ export function opaqueScriptTimingEvidence(
   entries: readonly OpaqueScriptResource[],
   pageOrigin: string,
   reportedAt: number,
+  scripts?: Iterable<Pick<HTMLScriptElement, "src" | "type" | "crossOrigin">>,
 ): OpaqueScriptTiming {
+  const domPolicies = new Map<string, ScriptPolicy>();
+  for (const script of scripts ?? []) {
+    if (!script.src) {
+      continue;
+    }
+    const policy =
+      script.type === "module"
+        ? "module"
+        : script.crossOrigin !== null
+          ? "classic-cors"
+          : "classic-no-cors";
+    const previous = domPolicies.get(script.src);
+    domPolicies.set(
+      script.src,
+      previous && previous !== policy ? "mixed" : policy,
+    );
+  }
   const latest: OpaqueScriptTiming = {
     applicationBundle: null,
     sameOriginScript: null,
@@ -1022,6 +1610,18 @@ export function opaqueScriptTimingEvidence(
       latest[kind] = {
         responseEndAgeMs: age,
         responseStatus: entry.responseStatus ?? null,
+        initiator: entry.initiatorType,
+        domPolicy: domPolicies.get(entry.name) ?? null,
+        applicationAsset: applicationBundle ? url.pathname : null,
+        edgeRequestId:
+          url.origin === pageOrigin
+            ? readEdgeRequestId(
+                entry.serverTiming?.find(
+                  ({ name }) => name === EDGE_REQUEST_TIMING_METRIC,
+                )?.description,
+              )
+            : null,
+        scriptProxy: scriptProxyFromFrame(entry.name),
       };
     }
   }
@@ -1033,6 +1633,72 @@ export function opaqueScriptTimingEvidence(
   return latest;
 }
 
+type ScriptElementLoad = NonNullable<
+  ReturnType<typeof scriptLocationEvidence>
+> & {
+  script: WeakRef<HTMLScriptElement> | null;
+  loadedAt: number;
+  policy: Exclude<ScriptPolicy, "mixed">;
+};
+
+const latestScriptLoads = new Map<
+  ScriptElementLoad["kind"],
+  ScriptElementLoad
+>();
+let scriptLoadCaptureStartedAtMs: number | null = null;
+
+function recordScriptElementLoad(event: Event): void {
+  if (!event.isTrusted || !(event.target instanceof HTMLScriptElement)) {
+    return;
+  }
+  const script = event.target;
+  const origin = getCurrentOrigin();
+  const loadedAt = performance.now();
+  recordApplicationScriptElementLoad(script, origin, loadedAt);
+  const location = scriptLocationEvidence(script.src, origin);
+  if (!location || location.kind === "inline") {
+    return;
+  }
+  latestScriptLoads.set(location.kind, {
+    ...location,
+    script: typeof WeakRef === "undefined" ? null : new WeakRef(script),
+    loadedAt,
+    policy:
+      script.type === "module"
+        ? "module"
+        : script.crossOrigin !== null
+          ? "classic-cors"
+          : "classic-no-cors",
+  });
+}
+
+/** Element load observations complement transfer timing. They can survive
+ * removal of a script from the DOM, and do not identify the throwing script. */
+function opaqueScriptElementLoads(): {
+  captureStartedAtMs: number | null;
+  latest: {
+    kind: ScriptElementLoad["kind"];
+    origin: string | null;
+    applicationAsset: string | null;
+    loadAgeMs: number;
+    connectedAtReport: boolean | null;
+    policy: ScriptElementLoad["policy"];
+  }[];
+} {
+  const reportedAt = performance.now();
+  return {
+    captureStartedAtMs: scriptLoadCaptureStartedAtMs,
+    latest: Array.from(latestScriptLoads.values(), (load) => ({
+      kind: load.kind,
+      origin: load.origin,
+      applicationAsset: load.applicationAsset,
+      loadAgeMs: Math.round(reportedAt - load.loadedAt),
+      connectedAtReport: load.script?.deref()?.isConnected ?? null,
+      policy: load.policy,
+    })),
+  };
+}
+
 function readOpaqueScriptTiming(): OpaqueScriptTiming | null {
   try {
     if (typeof PerformanceResourceTiming === "undefined") {
@@ -1042,7 +1708,14 @@ function readOpaqueScriptTiming(): OpaqueScriptTiming | null {
     const entries = performance
       .getEntriesByType("resource")
       .filter((entry) => entry instanceof PerformanceResourceTiming);
-    return opaqueScriptTimingEvidence(entries, getCurrentOrigin(), reportedAt);
+    const scripts =
+      querySelector("html")?.querySelectorAll<HTMLScriptElement>("script[src]");
+    return opaqueScriptTimingEvidence(
+      entries,
+      getCurrentOrigin(),
+      reportedAt,
+      scripts,
+    );
   } catch {
     return null;
   }
@@ -1199,6 +1872,21 @@ function handleUnhandledRejection(
     if (!claimErrorReport(reason)) {
       return;
     }
+    const attributed = attributeErrorSource({
+      message: reason.message,
+      stack: reason.stack,
+    });
+    if (
+      recordExtensionException(
+        logger,
+        "unhandledrejection",
+        attributed,
+        reason.message,
+        reason.stack,
+      )
+    ) {
+      return;
+    }
     // A user/navigation cancel, not a failure
     if (reason.name === "AbortError") {
       logger.warn(`Unhandled promise rejection (abort): ${reason.message}`, {
@@ -1214,10 +1902,6 @@ function handleUnhandledRejection(
       });
       return;
     }
-    const attributed = attributeErrorSource({
-      message: reason.message,
-      stack: reason.stack,
-    });
     const report = sourceReport(
       "Unhandled promise rejection",
       reason.message,
@@ -1230,10 +1914,12 @@ function handleUnhandledRejection(
       browserTransportDetail: {
         ...navigationTimingEvidence(),
         ...routeRenderTransportEvidence(Date.now()),
+        exceptionStackShape: readExceptionStackShape(reason.stack),
       },
       ...renderLoopMetadata(reason.message),
       ...serverRenderErrorEvidence(reason),
       extensionOrigin: extensionOrigin(reason.stack),
+      browserStackEvidence: browserStackEvidence(reason.stack),
     });
     return;
   }
@@ -1243,6 +1929,17 @@ function handleUnhandledRejection(
       message: details.summary,
       stack: details.reasonStack,
     });
+    if (
+      recordExtensionException(
+        logger,
+        "unhandledrejection",
+        attributed,
+        details.summary,
+        details.reasonStack,
+      )
+    ) {
+      return;
+    }
     const report = sourceReport(
       "Unhandled promise rejection",
       details.summary,
@@ -1262,8 +1959,10 @@ function handleUnhandledRejection(
       browserTransportDetail: {
         ...navigationTimingEvidence(),
         ...routeRenderTransportEvidence(Date.now()),
+        exceptionStackShape: readExceptionStackShape(details.reasonStack),
       },
       extensionOrigin: extensionOrigin(details.reasonStack),
+      browserStackEvidence: browserStackEvidence(details.reasonStack),
     });
     return;
   }
@@ -1349,7 +2048,8 @@ export function describeCspViolation(
     policyListsSelf: sources.includes("'self'"),
     policyBlocksAllSources:
       matched !== undefined &&
-      (sources.length === 0 || (sources.length === 1 && sources[0] === "'none'")),
+      (sources.length === 0 ||
+        (sources.length === 1 && sources[0] === "'none'")),
     policyHasNonceOrHash: sources.some((source) =>
       /^'(?:nonce|sha256|sha384|sha512)-/.test(source),
     ),
@@ -1362,6 +2062,11 @@ function handleCspViolation(
   logger: EndpointLogger,
   event: SecurityPolicyViolationEvent,
 ): void {
+  recordApplicationScriptPolicyBlock(
+    event,
+    getCurrentOrigin(),
+    performance.now(),
+  );
   logger.warn(`CSP blocked ${event.effectiveDirective}`, {
     source: "securitypolicyviolation",
     directive: event.effectiveDirective,
@@ -1385,6 +2090,22 @@ export function installGlobalErrorListeners(logger: EndpointLogger): void {
   }
   const current = (): EndpointLogger =>
     globalThis.__vibeGlobalErrorListeners ?? logger;
+  addWindowListener(
+    "click",
+    (event) => recordTrustedInteraction(event, "click"),
+    {
+      capture: true,
+      passive: true,
+    },
+  );
+  addWindowListener(
+    "submit",
+    (event) => recordTrustedInteraction(event, "submit"),
+    {
+      capture: true,
+      passive: true,
+    },
+  );
   addWindowListener(
     "error",
     (event) => {
@@ -1411,6 +2132,12 @@ export function installGlobalErrorListeners(logger: EndpointLogger): void {
       // reporting must never throw into the page
     }
   });
+  scriptLoadCaptureStartedAtMs = Math.round(performance.now());
+  querySelector("html")?.addEventListener(
+    "load",
+    recordScriptElementLoad,
+    true,
+  );
   observeChunkReloadOutcome(logger);
   reportEnvPlaceholderLeaks(logger);
 }
@@ -1421,11 +2148,10 @@ export function installGlobalErrorListeners(logger: EndpointLogger): void {
  * served bundle skipped the start-time runtime env patch.
  */
 function reportEnvPlaceholderLeaks(logger: EndpointLogger): void {
-  const leaks = globalThis.__vibeEnvPlaceholderLeaks;
+  const leaks = takeClientEnvPlaceholderLeaks();
   if (!leaks?.length) {
     return;
   }
-  globalThis.__vibeEnvPlaceholderLeaks = [];
   logger.error("[env] Unpatched runtime env placeholder reached the browser", {
     keys: leaks.join(", ").slice(0, 500),
     buildId: currentBuildId(),

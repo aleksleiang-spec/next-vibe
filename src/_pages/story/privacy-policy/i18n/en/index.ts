@@ -18,7 +18,7 @@ export const translations = {
   onThisPage: "On this page",
   printButton: "Print",
   title: "Privacy Policy",
-  lastUpdated: "Last updated: 3 December 2026",
+  lastUpdated: "Last updated: 5 December 2026",
   bindingVersionNotice:
     "Translation provided for convenience. The German version of this document is the legally binding one.",
   introduction:
@@ -39,6 +39,8 @@ export const translations = {
         company: "Company name (optional)",
         billing: "Billing and payment information",
         payment: "Payment method and transaction details",
+        idDocument:
+          "Photo of an identity document and a selfie holding it (only if you choose the ID check for the API; deleted right after the decision)",
       },
     },
     socialMediaData: {
@@ -64,6 +66,8 @@ export const translations = {
           "To monitor and analyze usage patterns to improve our platform",
         personalize:
           "To personalize your experience and deliver relevant content",
+        fraud:
+          "To prevent payment fraud and chargebacks, including the API limit for new card payments and the voluntary ID check reviewed by our AI assistant",
       },
     },
     hosting: {
@@ -120,12 +124,12 @@ export const translations = {
         hosttech: {
           purpose:
             "Rents us the virtual server on which we run our own mail server (mailcow). It sends sign-up codes, receipts and newsletters and receives the emails you send us.",
-          data: "Email address, name, content of the emails.",
+          data: "Email address, name, content of the emails. For the ID check for the API, also your document image and selfie until the decision.",
           location: "Switzerland (EU adequacy decision)",
         },
         whop: {
           purpose:
-            "Card payments for subscriptions and credit packs, and the invoices for them.",
+            "Card payments for subscriptions and credit packs, and the invoices for them. For the ID check for the API we retrieve the card holder name and card details Whop recorded for your payments.",
           data: "Name, email address, billing address, payment details, amounts, your account ID. We never see your full card number.",
           location: "USA",
         },
@@ -145,6 +149,14 @@ export const translations = {
           purpose: "Cryptocurrency payments.",
           data: "Your account ID in the order number, product and amount, wallet and transaction data. For recurring crypto payments also your email address.",
           location: "Saint Vincent and the Grenadines",
+        },
+        anthropic: {
+          purpose:
+            "Our AI assistant Thea runs on Claude models from Anthropic. Thea carries out the ID checks for the API and decides on them.",
+          data: "For an ID check: document photo, selfie, account details and card payment details as described in the section ID check for the API.",
+          location: "USA",
+          training:
+            "Anthropic states that it does not train AI models on data from its commercial API and deletes it after a limited retention period.",
         },
         openrouter: {
           purpose:
@@ -274,6 +286,8 @@ export const translations = {
         logs: "Error logs, which can contain your account ID: 180 days. When you delete your account, your ID in them is replaced by a random pseudonym.",
         billing:
           "Invoices and payment records: kept by our payment providers and in our accounting for the period required by tax and commercial law. We keep them for 8 years, after account deletion without any link to your account.",
+        idCheck:
+          "ID check for the API: the email with your document images is deleted from the review mailbox right after the decision. The decision, its dates, your consent record and the file hash are kept as long as your account exists.",
       },
     },
     legal: {
@@ -289,6 +303,8 @@ export const translations = {
           "Legal obligation (Article 6(1)(c) GDPR): keeping invoices and payment records as tax and commercial law require, and disclosures to authorities where the law requires them.",
         legitimateInterests:
           "Legitimate interests (Article 6(1)(f) GDPR): platform security, prevention of abuse and fraud, error logs, service improvement using aggregate usage data, and referral accounting when you provide a referral code at signup.",
+        idCheck:
+          "Explicit consent (Article 6(1)(a), Article 9(2)(a) and Article 22(2)(c) GDPR): the ID check for the API, including the automated review by our AI assistant and the face comparison. Legitimate interests (Article 6(1)(f) GDPR): the API limit for new card payments and keeping the result, consent record and file hash of an ID check.",
       },
     },
     security: {
@@ -304,7 +320,8 @@ export const translations = {
         "Under data protection laws, you have certain rights regarding your personal information:",
       items: {
         access: "Right of access to your personal data",
-        correction: "Right to correct inaccurate data and complete incomplete data",
+        correction:
+          "Right to correct inaccurate data and complete incomplete data",
         deletion:
           "Right to deletion: delete your account from Settings and your personal data is erased",
         restriction: "Right to restriction of processing",
@@ -314,7 +331,8 @@ export const translations = {
           "Right to lodge a complaint with a supervisory authority. The authority responsible for us is the Bavarian State Office for Data Protection Supervision (BayLDA), Ansbach.",
       },
       objectionTitle: "Right to object",
-      objection: "You may object at any time to processing based on legitimate interests for reasons arising from your particular situation (Article 21(1) GDPR). You may object to processing for direct marketing at any time without giving a reason (Article 21(2) GDPR).",
+      objection:
+        "You may object at any time to processing based on legitimate interests for reasons arising from your particular situation (Article 21(1) GDPR). You may object to processing for direct marketing at any time without giving a reason (Article 21(2) GDPR).",
       request:
         "Use Settings to export your data or delete your account. For everything else, or if you prefer email, write to us. We answer within one month.",
     },
@@ -340,6 +358,25 @@ export const translations = {
       action: "Do not measure my visits",
       saved: "Visit measurement is off for this browser.",
       error: "We couldn’t save your objection. Reload the page and try again.",
+    },
+    apiIdCheck: {
+      title: "ID check for the API",
+      details:
+        "To prevent card fraud and chargebacks, credits paid by card on a new account can be used through the API (/v1) only up to a daily limit during the first 7 days after the first card payment. Chat is not affected, and credits paid with crypto or granted by us are not limited. After a refund or a chargeback the 7 days start again with your next card payment. If you do not want to wait, you can unlock the API early with an ID check on the API keys page. The ID check is voluntary.",
+      review:
+        "For the ID check you upload a photo of your passport, ID card or driving licence and a selfie in which you hold the document next to a one-time code that we show on screen and that you write down by hand. The selfie shows that you hold the document yourself right now and that the photo was taken for this check. You may black out the document number and everything else except your name and your photo. We send the images by email to our own review mailbox on our mail server in Switzerland, together with your email address, account name, account creation date and user ID, the code we showed you, whether the same document file was already sent from another account, and the details our payment provider Whop recorded for your card payments: date, amount, status, card holder name, card brand, last four digits, issuing and billing country, 3-D Secure result and dispute alerts.",
+      aiReview:
+        "The check is done by our AI assistant Thea, not by a person. Thea reads the name on the document and compares it with the card holder name of your card payments. It checks that the file shows a passport, ID card or driving licence that is readable and not expired, compares the face on the selfie with the photo on the document, checks the handwritten code and takes the payment details listed above into account. Thea then approves or rejects the check on its own. A rejection names one of these reasons: the name does not match, the photo is unreadable, the file is not an identity document, the document has expired, or the check could not be confirmed. An approval unlocks the full API at once; after a rejection the daily limit stays. This is a decision based solely on automated processing within the meaning of Article 22 GDPR. We use no outside identity verification service.",
+      provider:
+        "Thea runs on Claude models from our AI model provider Anthropic, PBC (USA). For the review, the email with your images and the details above is sent to Anthropic, directly or through OpenRouter, Inc. (USA). Anthropic processes this content only to carry out the review and, under its commercial terms, does not use it to train AI models. Anthropic's commercial terms include a data processing addendum with the EU Commission's standard contractual clauses (Article 46(2)(c) GDPR); for OpenRouter see the list of service providers. Authorities in the US may access data under local law. We do not store the images in our database or file storage.",
+      purpose:
+        "Legal basis for the upload, the transfer to our AI model provider and the review of your document and payment details is your explicit consent (Article 6(1)(a) GDPR). Comparing the face on the selfie with the photo on the document can be processing of biometric data (Article 9(1) GDPR); for this we ask for a separate explicit consent (Article 9(2)(a) GDPR). The automated decision is permitted because you explicitly consent to it (Article 22(2)(c) and (4) GDPR). You give both consents by ticking two separate boxes that are not ticked in advance, and we accept no upload without both. We store which version of the consent text you agreed to and when. If you do not consent, the only consequence is that you wait until the 7 days are over.",
+      rights:
+        "You have the right to obtain human intervention, to express your point of view and to contest the decision (Article 22(3) GDPR). If Thea rejects your check, we email you the reason. You can then request a review on the API keys page and tell us why the decision is wrong: a person, the operator of the service, reviews the decision personally and emails you the result. You can also ask for a human review by email. Your other rights are listed under Your Data Protection Rights.",
+      withdrawal:
+        "You can withdraw your consents at any time with effect for the future, by email or by deleting your account. If no decision has been made yet, we then delete the email with your images without a review. If the check has already unlocked your API, the unlock ends and the normal rules apply again: the API unlocks 7 days after your first card payment. The withdrawal does not affect the lawfulness of the processing before it.",
+      retention:
+        "Right after the decision, approved or rejected, we delete the email with your images from every folder of the review mailbox. Anthropic deletes the review request after the retention period set in its commercial terms. We keep only the decision, its reason if rejected, the document type, whether a selfie was attached, the dates of submission, decision and deletion, the version and time of your consents, and a SHA-256 hash of the document file. The hash cannot be turned back into the image; we use it only to detect the same document file on several accounts. We keep these details as long as your account exists and delete them with your account. Legal basis for keeping them, for the daily limit and for keeping proof of your consent (Article 7(1) GDPR) is our legitimate interest in preventing payment fraud and chargebacks (Article 6(1)(f) GDPR). You can object to this under Article 21 GDPR.",
     },
     guestMedia: {
       title: "Media Created Without an Account",

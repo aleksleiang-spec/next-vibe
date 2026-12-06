@@ -95,6 +95,12 @@ it("reports a code write rejection using focus and activation at click time", as
         userActivationActive: true,
         clipboardWriteTextAvailable: true,
         errorName: "NotAllowedError",
+        refusalDetail: {
+          focusedAtFailure: false,
+          visibilityAtFailure: "visible",
+          userActivationAtFailure: false,
+          legacyCopyAvailable: false,
+        },
       },
     ],
   ]);

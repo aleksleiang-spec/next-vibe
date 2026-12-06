@@ -229,6 +229,26 @@ describe("prompt tool-call formats", () => {
     ).toEqual([{ name: "web-search", arguments: { query: "x" } }]);
   });
 
+  it("parses a canonical block closed with </tool_calls] and the array left open", () => {
+    // venice-uncensored-1-2, prod 2026-12-04
+    expect(
+      parse(
+        'Ok.<tool_calls>[{"name": "execute-tool", "arguments": {"toolName": "rename-thread", "input": {"title": "Weekend", "description": "Trip ideas."}}}</tool_calls]',
+      ),
+    ).toEqual({
+      textContent: "Ok.",
+      toolCalls: [
+        {
+          name: "execute-tool",
+          arguments: {
+            toolName: "rename-thread",
+            input: { title: "Weekend", description: "Trip ideas." },
+          },
+        },
+      ],
+    });
+  });
+
   it("keeps unparseable string arguments for the invalid-input retry", () => {
     const { toolCalls } = parse(
       'Done.\n[Tool calls]\n[{"name": "web-search", "arguments": "query = x"}]',
@@ -378,7 +398,7 @@ describe("streaming prompt tool calls", () => {
 
   it("keeps streaming normal text without waiting for the end", async () => {
     const content =
-      "The tool calls the API.\nThen it returns.\n" + "More text. ".repeat(20);
+      `The tool calls the API.\nThen it returns.\n${"More text. ".repeat(20)}`;
     const result = await stream(chunks(content, 10));
     expect(result.text).toBe(content);
     // Text is forwarded as it arrives, not as one chunk at the finish.
@@ -469,5 +489,31 @@ describe("echoed stored call rows (prod 2026-11-30, thread 117f0875)", () => {
         },
       },
     ]);
+  });
+
+  it("parses adjacent tool-call objects missing a comma inside an array without altering string braces", () => {
+    // Prod 2026-12-06 (PPEtYA8hwlBI2HmC / KrP-SsRXl0byUoWO): UncensoredLM
+    // closed a <tool_calls> array containing two tool-call objects separated
+    // only by whitespace, failing JSON.parse at `{` with Expected ','.
+    const { toolCalls, textContent } = parse(
+      `<tool_calls>[{"name": "web-search", "arguments": {"query": "alpha } { beta"}}\n{"name": "fetch-url", "arguments": {"url": "https://example.test/doc"}}]</tool_calls>`,
+    );
+    expect(textContent).toBe("");
+    expect(toolCalls).toEqual([
+      {
+        name: "web-search",
+        arguments: { query: "alpha } { beta" },
+      },
+      {
+        name: "fetch-url",
+        arguments: { url: "https://example.test/doc" },
+      },
+    ]);
+  });
+
+  it("rejects adjacent non-tool objects inside an array", () => {
+    const raw = '<tool_calls>[{"foo": 1} {"bar": 2}]</tool_calls>';
+    const { toolCalls } = parse(raw);
+    expect(toolCalls).toBeNull();
   });
 });

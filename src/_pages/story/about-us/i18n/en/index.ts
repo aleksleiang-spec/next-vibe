@@ -1,17 +1,17 @@
 export const translations = {
   meta: {
-    title: "About {{appName}}: Uncensored AI Chat & Open Source",
+    title: "Uncensored AI, Open Source: About {{appName}}",
     category: "About",
     description:
-      "Meet the team behind {{appName}}. Open-source, privacy-first uncensored AI chat with mainstream and abliterated models where you pick the filter.",
+      "Uncensored AI built in the open: see who runs {{appName}}, how user-set filters work, why our code lives on GitHub and how we guard your privacy.",
     imageAlt: "About {{appName}}",
     keywords: "about {{appName}}, uncensored AI, AI mission, AI values",
-    ogTitle: "About {{appName}}: Uncensored AI Platform",
+    ogTitle: "Uncensored AI, Open Source: About {{appName}}",
     ogDescription:
-      "Meet the team behind {{appName}}. Open-source, privacy-first uncensored AI chat where you choose your own model and filter level.",
-    twitterTitle: "About {{appName}}",
+      "Meet the team behind {{appName}}: open-source uncensored AI chat where you control the filter and inspect the code.",
+    twitterTitle: "Uncensored AI, Open Source: About {{appName}}",
     twitterDescription:
-      "Meet the team behind {{appName}}: open-source uncensored AI chat where users choose their own models and filter level.",
+      "Open-source uncensored AI chat where you set the filter. Meet the team behind {{appName}}.",
   },
   hero: {
     eyebrow: "About {{appName}}",

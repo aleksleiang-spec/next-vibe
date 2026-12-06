@@ -9,8 +9,7 @@ export const translations: typeof enTranslations = {
     imageAlt: "Flujo de monitorización de Vibe Sense en next-vibe",
     keywords:
       "vibe sense, monitorización, bot de trading, endpoints, EMA, pipeline, next-vibe, TypeScript",
-    ogTitle:
-      "Mi bot de trading abandonado se convirtió en un motor de monitorización",
+    ogTitle: "De bot de trading abandonado a motor de monitorización",
     ogDescription:
       "La arquitectura del bot de trading era la correcta. Me equivoqué en dónde la construí.",
     twitterTitle: "Bot de trading abandonado → motor de monitorización en vivo",
@@ -110,8 +109,7 @@ export const translations: typeof enTranslations = {
   },
   unified: {
     title: "Cada nodo es un endpoint",
-    intro:
-      "Esto es lo que quiero dejar claro ahora mismo, antes de seguir.",
+    intro: "Esto es lo que quiero dejar claro ahora mismo, antes de seguir.",
     oldApproach: {
       label: "El enfoque antiguo (Octane)",
       description:
@@ -244,8 +242,7 @@ export const translations: typeof enTranslations = {
   },
   safety: {
     title: "Versiones, backtest, persistencia",
-    subtitle:
-      "Tres cosas que hacen que Vibe Sense sea seguro en producción.",
+    subtitle: "Tres cosas que hacen que Vibe Sense sea seguro en producción.",
     versioning: {
       label: "Versiones",
       description:

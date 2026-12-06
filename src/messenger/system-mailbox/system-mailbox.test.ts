@@ -12,7 +12,7 @@ import { composeMessage, isValidRecipient } from "./compose";
 import type { SystemMailboxEnvValues } from "./config";
 import { resolveSystemMailboxConfig } from "./config";
 import { scopedTranslation } from "./i18n";
-import { describeImapFailure } from "./imap-ops";
+import { describeImapFailure, describeInboxFailure } from "./imap-ops";
 import type { ReportQueryRunner, ReportRow } from "./report/composer";
 import { collectReportData, composeReport } from "./report/composer";
 import type { SystemMailboxDeps } from "./repository";
@@ -30,6 +30,32 @@ const logger = createEndpointLogger(false, defaultLocale);
 const { t } = scopedTranslation.scopedT(defaultLocale);
 
 describe("describeImapFailure", () => {
+  it("keeps inbox connection codes without server text or mailbox addresses", () => {
+    const config = {
+      host: "mail.example.com",
+      port: 993,
+      secure: true,
+      username: "ops@example.com",
+      password: "fixturepassword",
+    };
+    const error = Object.assign(
+      new Error("Authentication failed for ops@example.com"),
+      {
+        type: "no",
+        textCode: "fixturepassword",
+        source: "authentication",
+      },
+    );
+    expect(describeInboxFailure(config, error)).toEqual({
+      phase: "unknown",
+      kind: "imap-error",
+      source: "authentication",
+      status: "no",
+      responseCode: null,
+      socketCodes: [],
+    });
+  });
+
   it("includes the connection and server response while redacting credentials", () => {
     const password = 'test"secret';
     const error = Object.assign(

@@ -215,7 +215,7 @@ export const translations: typeof enTranslations = {
     sandbase:
       "Junta chamadas de modelos, dados da web e sandboxes de código numa API. As chamadas grátis têm limite diário.",
     openUncensored:
-      "Chave pré-paga, sem conta, sem e-mail: 58 modelos de texto, quase todos abliterated, mais fine-tunes de RP, 20 modelos de imagem e 3 de vídeo. Preço do provedor sem comissão, recargas a partir de $5 que nunca expiram. Sem plano grátis, sem chat web.",
+      "Chave pré-paga, sem conta, sem e-mail: 58 modelos de texto, quase todos abliterados, mais fine-tunes de RP, 20 modelos de imagem e 3 de vídeo. Preço do provedor sem comissão, recargas a partir de $5 que nunca expiram. Sem plano grátis, sem chat web.",
     risuAi:
       "Cliente de chat com personagens de código aberto, com lorebooks, chats em grupo, imagens de emoção e TTS. Você traz e paga a API do modelo.",
     agnai:
@@ -225,7 +225,7 @@ export const translations: typeof enTranslations = {
     talemate:
       "Motor de roleplay multiagente com narrador, diretor e controle do estado do mundo. Ferramenta de instalação própria para usuários avançados.",
     featherless:
-      "Mais de 50.000 modelos do Hugging Face com uma chave, 1.398 marcados como abliterated e 1.605 como sem censura. O plano Chat de $25 tem tokens ilimitados, mas contexto de 32K, pouca concorrência e só uso pessoal.",
+      "Mais de 50.000 modelos do Hugging Face com uma chave, 1.398 marcados como “abliterated” e 1.605 como sem censura. O plano Chat de $25 tem tokens ilimitados, mas contexto de 32K, pouca concorrência e só uso pessoal.",
     arliAi:
       "Tokens ilimitados em planos fixos a partir de $15: cerca de 121 modelos de texto, muitos fine-tunes sem restrições ou sem censura, mais geração de imagens. Core e Plus rodam uma requisição por vez.",
     infermatic:
@@ -239,22 +239,22 @@ export const translations: typeof enTranslations = {
     ourDream:
       "Criador de companheiros adultos com chat, imagens e vídeo. A mídia usa moedas que só podem ser compradas com um plano ativo.",
     refuseless:
-      "Host só de API para GLM 5.3, DeepSeek V4.1 Flash e Kimi K3.1 Pro abliterated com contexto de 1M, nos formatos OpenAI, Responses e Anthropic Messages. Exige e-mail verificado, sem app de chat.",
+      "Host só de API para GLM 5.3, DeepSeek V4.1 Flash e Kimi K3.1 Pro abliterados com contexto de 1M, nos formatos OpenAI, Responses e Anthropic Messages. Exige e-mail verificado, sem app de chat.",
     nearAi:
-      "API de computação confidencial com dois modelos abliterated e atestação de hardware. Sem formulário, sem checagem de identidade, pague por token.",
+      "API de computação confidencial com dois modelos abliterados e atestação de hardware. Sem formulário, sem checagem de identidade, pague por token.",
     uncensoredLlmAi:
-      "Gateway pré-pago com 332 modelos de chat abliterated e sem censura, com checagem diária de recusas. Cartão ou cripto a partir de $3, revenda só com consentimento por escrito.",
+      "Gateway pré-pago com 332 modelos de chat abliterados e sem censura, com checagem diária de recusas. Cartão ou cripto a partir de $3, revenda só com consentimento por escrito.",
     abliterationAi:
-      "Modelos abliterated próprios nos formatos OpenAI e Anthropic, uma região na UE e uma camada de políticas para suas próprias regras. Planos a partir de $20 por mês.",
+      "Modelos abliterados próprios nos formatos OpenAI e Anthropic, uma região na UE e uma camada de políticas para suas próprias regras. Planos a partir de $20 por mês.",
     mancer:
-      "Fine-tunes de roleplay como MythoMax e Magnum, com um nível grátis MythoLite. Nenhum modelo abliterated, e os termos proíbem material obsceno ou lascivo.",
+      "Fine-tunes de roleplay como MythoMax e Magnum, com um nível grátis MythoLite. Nenhum modelo abliterado, e os termos proíbem material obsceno ou lascivo.",
   },
   articles: {
     "uncensored-ai-alternatives": {
       question:
-        "Qual alternativa ao uncensored.ai mantém o UncensoredLM e soma modelos abliterated?",
+        "Qual alternativa ao uncensored.ai mantém o UncensoredLM e soma modelos abliterados?",
       answer:
-        "O {{appName}} roda o UncensoredLM direto ao lado de modelos de chat abliterated, modelos mainstream, geração de imagem e vídeo e uma API OpenAI/Anthropic. Venice, NanoGPT e OpenUncensored trazem grandes catálogos abliterated, enquanto LM Studio e Ollama rodam modelos locais offline.",
+        "O {{appName}} roda o UncensoredLM direto ao lado de modelos de chat abliterados, modelos mainstream, geração de imagem e vídeo e uma API OpenAI/Anthropic. Venice, NanoGPT e OpenUncensored trazem grandes catálogos de modelos abliterados, enquanto LM Studio e Ollama rodam modelos locais offline.",
     },
     "nofiltergpt-alternatives": {
       question:
@@ -275,7 +275,7 @@ export const translations: typeof enTranslations = {
     "openrouter-alternatives": {
       question: "Qual substituto do OpenRouter serve para um app em produção?",
       answer:
-        "Para tráfego sem censura: OpenUncensored, Refuseless ou NEAR AI Cloud para pesos abliterated a preço de provedor, ou o {{appName}} se você também precisa de modelos mainstream, mídia e chat na mesma chave. Para rotear suas próprias contas de provedor: LiteLLM ou Bifrost auto-hospedados, Vercel hospedado sem margem sobre tokens. Confira fallbacks, retenção e taxas antes de migrar o tráfego.",
+        "Para tráfego sem censura: OpenUncensored, Refuseless ou NEAR AI Cloud para pesos abliterados a preço de provedor, ou o {{appName}} se você também precisa de modelos mainstream, mídia e chat na mesma chave. Para rotear suas próprias contas de provedor: LiteLLM ou Bifrost auto-hospedados, Vercel hospedado sem margem sobre tokens. Confira fallbacks, retenção e taxas antes de migrar o tráfego.",
     },
     "venice-ai-alternatives": {
       question: "Que opções de privacidade vão além do histórico no navegador?",

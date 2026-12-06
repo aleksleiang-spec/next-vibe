@@ -43,6 +43,8 @@ export async function getMicrophoneDiagnostics(): Promise<{
   isSecureContext: boolean;
   hasMediaDevices: boolean;
   isEmbeddedDocument: null;
+  microphoneAllowedByPolicy: null;
+  labelledAudioInputCount: null;
 }> {
   return {
     permissionState: null,
@@ -50,6 +52,8 @@ export async function getMicrophoneDiagnostics(): Promise<{
     isSecureContext: true,
     hasMediaDevices: false,
     isEmbeddedDocument: null,
+    microphoneAllowedByPolicy: null,
+    labelledAudioInputCount: null,
   };
 }
 

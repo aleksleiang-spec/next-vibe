@@ -37,6 +37,8 @@ import {
 } from "../../../core/route/response.schema";
 import type { WidgetData } from "../../../core/utils/json";
 import type { JwtPayloadType } from "../../../identity/auth/types";
+import { routeRenderTransportEvidence } from "../../../logger/browser-transport-evidence";
+import { chunkLoadDiagnostics } from "../../../logger/resource-diagnostics";
 import type { EndpointLogger, LoggerMetadata } from "../../../logger/types";
 import { Platform } from "../../../platforms/platforms";
 import { AdminDestructiveConfirmation } from "../../_shared/admin-destructive-confirmation";
@@ -93,6 +95,18 @@ export interface SubmitButtonConfig<TKey extends string> {
   variant?: "default" | "secondary" | "destructive" | "ghost" | "link";
   /** Button size */
   size?: "default" | "sm" | "lg" | "icon";
+}
+
+function isInViewport(element: HTMLElement): boolean {
+  const bounds = element.getBoundingClientRect();
+  const view = element.ownerDocument.defaultView;
+  const viewport = view?.visualViewport;
+  const top = viewport?.offsetTop ?? 0;
+  const left = viewport?.offsetLeft ?? 0;
+  return bounds.height > 0 && bounds.width > 0 &&
+    bounds.bottom > top && bounds.right > left &&
+    bounds.top < top + (viewport?.height ?? view?.innerHeight ?? 0) &&
+    bounds.left < left + (viewport?.width ?? view?.innerWidth ?? 0);
 }
 
 export interface CancelButtonConfig<TKey extends string> {
@@ -678,6 +692,9 @@ export function EndpointRenderer<TEndpoint extends CreateApiEndpointAny>({
           // view, or explain the problem when the invalid field is not shown.
           // Runs after React painted the field errors (aria-invalid).
           let inlineMessageVisible = false;
+          let fieldInViewport: boolean | null = null;
+          let inlineMessageInViewport: boolean | null = null;
+          let feedbackTarget: string | null = null;
           const revealInvalidField = (): ValidationFeedback => {
             if (activeForm && !activeForm.isConnected) {
               return "form-unmounted";
@@ -704,16 +721,19 @@ export function EndpointRenderer<TEndpoint extends CreateApiEndpointAny>({
             if (target && target instanceof HTMLElement) {
               target.scrollIntoView({ block: "center" });
               target.focus({ preventScroll: true });
+              feedbackTarget = target.tagName.toLowerCase();
+              fieldInViewport = isInViewport(target);
               const describedBy = target.getAttribute("aria-describedby");
               inlineMessageVisible =
                 target.getAttribute("aria-invalid") === "true" &&
                 (describedBy?.split(/\s+/).some((id) => {
                   const message = target.ownerDocument.getElementById(id);
-                  return Boolean(
-                    message?.hasAttribute("data-field-error") &&
-                    message.getClientRects().length > 0 &&
-                    message.textContent?.trim(),
-                  );
+                  if (!message?.hasAttribute("data-field-error")) {
+                    return false;
+                  }
+                  inlineMessageInViewport = isInViewport(message);
+                  return message.getClientRects().length > 0 &&
+                    Boolean(message.textContent?.trim());
                 }) ??
                   false);
               return target === target.ownerDocument.activeElement
@@ -767,12 +787,22 @@ export function EndpointRenderer<TEndpoint extends CreateApiEndpointAny>({
                 logger.warn("Form block beacon module failed to load", {
                   endpoint: endpointKey,
                   error: error.message,
+                    browserTransportDetail: {
+                      ...chunkLoadDiagnostics(error.message),
+                      ...routeRenderTransportEvidence(Date.now()),
+                    },
                 }),
             );
             const report = {
               ...context,
               validationFeedback,
               inlineMessageVisible,
+              refusalDetail: {
+                ...context.refusalDetail,
+                fieldInViewport,
+                inlineMessageInViewport,
+                feedbackTarget,
+              },
             };
             const errorLogMessage = formBlockErrorLogMessage({
               validationFeedback,

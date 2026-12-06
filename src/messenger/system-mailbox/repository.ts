@@ -19,6 +19,7 @@ import {
 } from "next-vibe/core/route/response.schema";
 import { parseError } from "next-vibe/core/utils/parse-error";
 import { db } from "next-vibe/database";
+import { withHttpFailureSource } from "next-vibe/logger/security-event";
 import type { EndpointLogger } from "next-vibe/logger/types";
 import { z } from "zod";
 
@@ -58,6 +59,7 @@ import type { SystemMailboxT } from "./i18n";
 import type { InboxListing, InboxMessageFull } from "./imap-ops";
 import {
   appendToSent,
+  describeInboxFailure,
   listInbox,
   markInboxSeen,
   readInboxMessage,
@@ -485,15 +487,22 @@ export class SystemMailboxRepository {
 
     const { messageId, references, replyAddress, subject } = parent.data;
     const reply = buildReplyHeaders(messageId, references);
-    if (
-      !reply ||
-      !replyAddress ||
-      replyAddress.toLowerCase() === configResult.data.address.toLowerCase()
-    ) {
-      return fail({
-        message: t("errors.cannotReply"),
-        errorType: ErrorResponseTypes.VALIDATION_ERROR,
-      });
+    const repliesToSelf =
+      replyAddress?.toLowerCase() === configResult.data.address.toLowerCase();
+    if (!reply || !replyAddress || repliesToSelf) {
+      return withHttpFailureSource(
+        logger,
+        fail({
+          message: t("errors.cannotReply"),
+          errorType: ErrorResponseTypes.VALIDATION_ERROR,
+        }),
+        "handler-result",
+        !reply
+          ? "mail-reply-invalid-message-id"
+          : !replyAddress
+            ? "mail-reply-no-address"
+            : "mail-reply-self-address",
+      );
     }
 
     return await SystemMailboxRepository.sendCorrespondence(
@@ -591,11 +600,18 @@ export class SystemMailboxRepository {
       const limit = Math.min(Math.max(options.limit, 1), MAX_INBOX_LIMIT);
       const inbox = await SystemMailboxRepository.deps.listInbox(
         configResult.data,
-        { limit, unreadOnly: options.unreadOnly },
+        {
+          limit,
+          unreadOnly: options.unreadOnly,
+        },
       );
       return success({ address: configResult.data.address, ...inbox });
-    } catch {
-      logger.error("System mailbox inbox failed");
+    } catch (error) {
+      const inboxError = error instanceof Error ? error : parseError(error);
+      logger.error("System mailbox inbox failed", {
+        ...describeInboxFailure(configResult.data.imap, inboxError),
+        unreadOnly: options.unreadOnly,
+      });
       return fail({
         message: t("errors.mailConnectionFailed"),
         errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
@@ -679,8 +695,11 @@ export class SystemMailboxRepository {
         });
       }
       return success(message);
-    } catch {
-      logger.error("System mailbox read failed");
+    } catch (error) {
+      const inboxError = error instanceof Error ? error : parseError(error);
+      logger.error("System mailbox read failed", {
+        ...describeInboxFailure(config.imap, inboxError),
+      });
       return fail({
         message: t("errors.mailConnectionFailed"),
         errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,

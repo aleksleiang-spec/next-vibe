@@ -493,15 +493,6 @@ export const translations: typeof enTranslations = {
       create: "Buat keterampilan",
     },
   },
-  searchToggle: {
-    search: "Cari",
-    enabledTitle: "Brave Search aktif (+0.65 kredit per pencarian)",
-    disabledTitle: "Brave Search nonaktif (+0.65 kredit per pencarian)",
-    creditIndicator: "+0.65",
-    unconfiguredTitle: "Pencarian web belum disiapkan",
-    unconfiguredBrave: "Untuk memakai Brave Search, tambahkan ke .env:",
-    unconfiguredKagi: "Untuk memakai Kagi Search, tambahkan ke .env:",
-  },
   toolsButton: {
     title: "Atur alat AI",
     tools: "Alat",

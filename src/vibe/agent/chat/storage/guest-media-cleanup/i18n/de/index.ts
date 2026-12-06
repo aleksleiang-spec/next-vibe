@@ -5,12 +5,12 @@ export const translations: typeof enTranslations = {
     maintenance: "Wartung",
   },
   post: {
-    title: "Gastmedien-Bereinigung",
-    titleShort: "Gastmedien bereinigen",
+    title: "Inkognito- und Gastmedien bereinigen",
+    titleShort: "Medienaufbewahrung",
     description:
-      "Löscht Medien, die Gäste in Inkognito-Chats und eigenständigen Tool-Läufen erzeugt haben, sobald die Aufbewahrungsfrist abgelaufen ist. Nur Gäste ohne Registrierung oder Anmeldung. Gespeicherte Threads und Kontodateien bleiben unangetastet.",
+      "Medien aus Inkognito-Chats und der Tool-Nutzung als Gast werden nach vier Monaten gelöscht. Die Frist gilt auch für Inkognito-Dateien, die bei aktiver Anmeldung erstellt wurden.",
     container: {
-      title: "Gastmedien-Bereinigung",
+      title: "Inkognito- und Gastmedien bereinigen",
       description: "Bereinigung ausführen oder testen",
     },
     fields: {
@@ -36,7 +36,7 @@ export const translations: typeof enTranslations = {
       skippedTooNew: "Behalten: innerhalb der Frist",
       skippedUserOwned: "Behalten: kontogebunden",
       skippedUnowned: "Behalten: ohne Besitzer",
-      skippedAccountLead: "Behalten: Lead mit Konto verknüpft",
+      skippedAccountLead: "Behalten: Studio-Medien mit Kontobezug",
       deferred: "Auf nächsten Lauf verschoben",
       failed: "Fehlgeschlagen",
       rowsDeleted: "Gelöschte Studio-Einträge",
@@ -45,21 +45,21 @@ export const translations: typeof enTranslations = {
     },
     success: {
       title: "Bereinigung abgeschlossen",
-      description: "Abgelaufene Gastmedien entfernt",
+      description: "Aufbewahrungsfrist für Medien geprüft",
     },
   },
   errors: {
     scheduledOnly:
-      "Nur der geplante Gastmedien-Job in der Produktionsumgebung darf Dateien löschen.",
-    failed: "Gastmedien-Bereinigung fehlgeschlagen: {{error}}",
+      "Nur der geplante Job in der Produktionsumgebung darf Dateien löschen.",
+    failed: "Medienbereinigung fehlgeschlagen: {{error}}",
     server: {
       title: "Bereinigungsfehler",
-      description: "Gastmedien-Bereinigung fehlgeschlagen",
+      description: "Medienbereinigung fehlgeschlagen",
     },
   },
   task: {
-    name: "Gastmedien-Bereinigung",
+    name: "Inkognito- und Gastmedien bereinigen",
     description:
-      "Tägliches Entfernen abgelaufener Gastmedien aus Inkognito-Chats und eigenständigen Tool-Läufen",
+      "Entfernt täglich Medien aus Inkognito-Chats und der Tool-Nutzung als Gast, deren Frist abgelaufen ist.",
   },
 };

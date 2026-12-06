@@ -1,4 +1,15 @@
 route {
+	# When a client drops an HTTP/1.1, HTTP/2 or HTTP/3 request before sending
+	# the full body, Go's http.Transport.RoundTrip can return the client-read
+	# error from (*net.TCPConn).ReadFrom before r.Context() cancels, which
+	# Caddy maps to 502 (or 504 on timeout) instead of 499. Upstream write
+	# failures during ReadFrom wrap an inner "write tcp ..." error and stay 503.
+	@client_body_aborted {
+		expression `{http.error.status_code} in [502, 504] && {http.error.message}.matches("^readfrom tcp [^ ]+->[^ ]+: (client disconnected|unexpected EOF|http2: stream closed|stream error:|timeout: no recent network activity|Application error)")`
+	}
+	handle @client_body_aborted {
+		respond 499
+	}
 	header Retry-After 1
 	header Cache-Control no-store
 	@v1_unavailable path /v1/* /api/v1/* /api/*/v1/*

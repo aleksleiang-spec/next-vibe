@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Unzensierte und abliterierte KI-Modelle im Vergleich",
+    title: "Unzensierte KI-Modelle Guide: Welches wofür? | {{appName}}",
     description:
-      "Alle unzensierten KI-Modelle auf unbottled.ai: abliterierte Mainstream-Modelle und UncensoredLM, trainiert mit verbannten Büchern. Stärken, Grenzen, beste Wahl.",
+      "Unzensierte KI-Modelle auf unbottled.ai nach Aufgabe verglichen: abliterierte Builds und UncensoredLM aus verbannten Büchern. Stärken, Grenzen, gratis testen.",
     category: "Modell-Guide",
     imageAlt: "{{appName}} Guide zu unzensierten Modellen",
     keywords:

@@ -30,7 +30,7 @@ export const translations: typeof enTranslations = {
     policy:
       "Kebijakan berlaku di mana saja. Kebijakan penggunaan Anthropic berlaku di setiap aplikasi dan API yang menyajikan Claude, termasuk kami. Tampilan depan yang berbeda tidak mengubah modelnya.",
     closed:
-      "Bobot tertutup. Tidak ada pihak di luar Anthropic yang bisa memodifikasi Claude. Model terbuka bisa di-abliterasi, sedikit diubah agar berhenti mengelak. Claude tidak bisa.",
+      "Bobot tertutup. Tidak ada pihak di luar Anthropic yang bisa memodifikasi Claude. Model terbuka bisa di-abliterate, sedikit diubah agar berhenti mengelak. Claude tidak bisa.",
   },
   tricks: {
     title: "Yang tidak berhasil",

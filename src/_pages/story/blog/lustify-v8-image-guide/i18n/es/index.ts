@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Lustify v8: ajustes, precio y límites | {{appName}}",
     description:
-      "Qué es Lustify v8, qué ajustes funcionan en {{appName}}, un flujo para retratos, el precio por imagen y cuándo te conviene más Chroma o Qwen Edit Uncensored.",
+      "Qué es Lustify v8, ajustes reales en {{appName}}, flujo para retratos, precio por imagen y cuándo conviene más Chroma o Qwen Edit Uncensored.",
     category: "Guía de modelo",
     imageAlt: "{{appName}}: guía del modelo de imagen Lustify v8",
     keywords:
@@ -175,7 +175,7 @@ export const translations: typeof enTranslations = {
     weak: "Nuestras notas del modelo lo califican de flojo con texto en imagen, escenas complejas y estilos artísticos.",
     commercial:
       "Uso comercial: nuestro catálogo lo marca como restringido por una licencia comunitaria, y la página de Civitai recoge los términos de licencia del autor. Lee ambos antes de vender algo hecho con él.",
-    law: "Sin filtro nuestro, la ley corre de tu cuenta. Las imágenes sexuales de menores son ilegales en todas partes. En muchos países también lo son las imágenes sexuales de una persona real sin su consentimiento.",
+    law: "Sin censura, la ley corre de tu cuenta. Las imágenes sexuales de menores son ilegales en todas partes. En muchos países también lo son las imágenes sexuales de una persona real sin su consentimiento.",
     callout:
       "Sin censura significa que no añadimos filtro. No significa que el modelo sirva para todo. Úsalo donde rinde.",
   },

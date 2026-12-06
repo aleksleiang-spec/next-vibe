@@ -5,9 +5,12 @@ import { parseError } from "next-vibe/core/utils/parse-error";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
-import { CREDIT_VALUE_USD } from "@/products/constants";
+import {
+  CREDIT_VALUE_USD,
+  STANDARD_MARKUP_PERCENTAGE,
+} from "@/products/constants";
 
-import { chargeForProviderCredits } from "../../../models/models";
+import { ApiProvider, chargeForProviderCredits } from "../../../models/models";
 import type { ChatModelId } from "../../models";
 
 /** Return the caller's settled charge for all upstream steps, including its markup. */
@@ -74,7 +77,15 @@ export async function settleInferenceRelay(params: {
             upstreamProvider: instanceId,
             billingBasis: "upstream_cost",
           }
-        : undefined,
+        : {
+            upstreamCostUsd: 0,
+            fallbackCostUsd:
+              (listedCost / (1 + STANDARD_MARKUP_PERCENTAGE)) *
+              CREDIT_VALUE_USD,
+            upstreamProvider: instanceId,
+            billingBasis: "token_price",
+          },
+      ApiProvider.UNBOTTLED,
     );
     if (result.success) {
       return result.data.deducted ?? charge;

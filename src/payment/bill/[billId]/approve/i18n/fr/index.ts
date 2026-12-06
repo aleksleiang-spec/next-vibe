@@ -13,6 +13,14 @@ export const translations: typeof enTranslations = {
       "Un brouillon bancaire ou un justificatif fournisseur présente des données similaires. Associez le justificatif ou confirmez que la dépense est distincte.",
   },
   reverseCharge: {
+    automatic:
+      "Ce fournisseur est configuré pour l’autoliquidation à 19 %. Vérifiez la date et, le cas échéant, la base en EUR.",
+    eurBase:
+      "Base imposable en EUR au taux de change prévu par le § 16, alinéa 6 UStG",
+    taxDate:
+      "Date à déclarer au titre du § 13b si elle diffère de la date de facture",
+    review:
+      "Vérifiez le pays du fournisseur. Si la facture comporte une taxe, saisissez la base et le taux vérifiés.",
     title: "Autoliquidation (facultatif)",
     base: "Base imposable dans la devise de la facture",
     rate: "Taux de TVA (%)",

@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Model AI tanpa sensor & abliterated: kelebihan tiap model",
+    title: "Panduan Model AI Tanpa Sensor: Pilih yang Tepat",
     description:
-      "Semua model AI tanpa sensor di unbottled.ai, dari model abliterated sampai UncensoredLM yang dilatih dengan buku terlarang. Pilihan per tugas dan batasnya.",
+      "Model AI tanpa sensor di unbottled.ai dibandingkan per tugas: varian abliterated dan UncensoredLM. Kelebihan nyata, batas jujur, dan coba gratis di browser.",
     category: "Panduan model",
     imageAlt: "Panduan model tanpa sensor {{appName}}",
     keywords:

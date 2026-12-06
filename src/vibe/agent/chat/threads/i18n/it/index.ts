@@ -337,7 +337,7 @@ export const translations: typeof enTranslations = {
       archive: "Archivia",
       manageSharing: "Gestisci condivisione",
       moveToFolder: "Sposta nella cartella",
-      unfiled: "Non filtrato",
+      unfiled: "Senza cartella",
     },
     folderList: {
       managePermissions: "Gestisci autorizzazioni",

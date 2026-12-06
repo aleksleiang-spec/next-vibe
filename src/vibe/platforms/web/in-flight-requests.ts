@@ -25,6 +25,8 @@ type HttpRequest = {
 type InFlightHttp = HttpRequest & {
   phase: "handler" | "response";
   startedAt: number;
+  /** Start, then every body chunk a streaming response hands to the client. */
+  lastProgressAt: number;
 };
 
 declare global {
@@ -41,11 +43,30 @@ export function trackInFlightRequest(
   request: HttpRequest,
   phase: InFlightHttp["phase"] = "handler",
 ): () => void {
+  return startTracking(request, phase).finish;
+}
+
+function startTracking(
+  request: HttpRequest,
+  phase: InFlightHttp["phase"],
+): { finish: () => void; progress: () => void } {
   const active = state();
   const key = Symbol();
-  active.set(key, { ...request, phase, startedAt: performance.now() });
-  return (): void => {
-    active.delete(key);
+  const startedAt = performance.now();
+  const entry: InFlightHttp = {
+    ...request,
+    phase,
+    startedAt,
+    lastProgressAt: startedAt,
+  };
+  active.set(key, entry);
+  return {
+    finish: (): void => {
+      active.delete(key);
+    },
+    progress: (): void => {
+      entry.lastProgressAt = performance.now();
+    },
   };
 }
 
@@ -60,10 +81,50 @@ export function oldestInFlightRequest():
   | undefined {
   const oldest = state().values().next().value;
   if (oldest) {
-    const { startedAt, ...request } = oldest;
-    return { ...request, ageMs: Math.round(performance.now() - startedAt) };
+    const { endpoint, method, requestId, phase, startedAt } = oldest;
+    return {
+      endpoint,
+      method,
+      requestId,
+      phase,
+      ageMs: Math.round(performance.now() - startedAt),
+    };
   }
   return undefined;
+}
+
+/**
+ * The request that has gone longest without progress (handler start or last
+ * streamed body chunk), for the deploy drain's stall check: an SSE response
+ * that keeps streaming is alive however old it is.
+ */
+export function stalestInFlightRequest():
+  | (HttpRequest & {
+      phase: InFlightHttp["phase"];
+      ageMs: number;
+      idleMs: number;
+    })
+  | undefined {
+  let stalest: InFlightHttp | undefined;
+  for (const entry of state().values()) {
+    if (!stalest || entry.lastProgressAt < stalest.lastProgressAt) {
+      stalest = entry;
+    }
+  }
+  if (!stalest) {
+    return undefined;
+  }
+  const { endpoint, method, requestId, phase, startedAt, lastProgressAt } =
+    stalest;
+  const now = performance.now();
+  return {
+    endpoint,
+    method,
+    requestId,
+    phase,
+    ageMs: Math.round(now - startedAt),
+    idleMs: Math.round(now - lastProgressAt),
+  };
 }
 
 /** Hold the drain open after the handler has returned the stream's headers. */
@@ -75,7 +136,7 @@ export function trackStreamingResponse(
     return response;
   }
   const reader = response.body.getReader();
-  const finish = trackInFlightRequest(request, "response");
+  const { finish, progress } = startTracking(request, "response");
   const stream = new ReadableStream({
     async pull(controller): Promise<void> {
       try {
@@ -84,6 +145,7 @@ export function trackStreamingResponse(
           finish();
           controller.close();
         } else {
+          progress();
           controller.enqueue(chunk.value);
         }
       } catch (error) {
@@ -92,11 +154,11 @@ export function trackStreamingResponse(
       }
     },
     async cancel(reason): Promise<void> {
-      try {
-        await reader.cancel(reason);
-      } finally {
-        finish();
-      }
+      // Release the drain slot immediately on client cancel: an upstream
+      // body whose cancel() promise stalls (e.g. a teed stream) must not
+      // hold the HTTP drain counter open after the client has disconnected.
+      finish();
+      await reader.cancel(reason);
     },
   });
   return new Response(stream, response);

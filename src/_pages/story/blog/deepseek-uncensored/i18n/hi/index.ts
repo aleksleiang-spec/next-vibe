@@ -2,25 +2,41 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "DeepSeek अनसेंसर्ड: Abliterated ऑनलाइन | {{appName}}",
+    title: "अनसेंसर्ड DeepSeek V4: Abliterated बिल्ड ऑनलाइन, बिना GPU",
     description:
-      "DeepSeek की सेंसरशिप असल में कहाँ है, दूसरा होस्ट सिर्फ़ आधा हल क्यों करता है, और अनसेंसर्ड DeepSeek बिल्ड जिनसे अभी चैट करें। न GPU, न अकाउंट।",
+      "अनसेंसर्ड DeepSeek V4.1 Flash ऑनलाइन, बिना GPU या अकाउंट: किन V4 बिल्ड से इनकार हटे हैं, V4 Pro का क्या, और लाइव कीमतें। फ़्री में आज़माएँ।",
     category: "मॉडल गाइड",
     imageAlt: "DeepSeek अनसेंसर्ड: असली DeepSeek उसके abliterated बिल्ड के साथ",
     keywords:
-      "DeepSeek अनसेंसर्ड, अनसेंसर्ड DeepSeek, बिना सेंसरशिप DeepSeek, DeepSeek uncensored, uncensored DeepSeek, DeepSeek abliterated, DeepSeek without censorship, DeepSeek V4.1 Flash Uncensored, DeepSeek सेंसरशिप, DeepSeek Tiananmen, अनसेंसर्ड DeepSeek ऑनलाइन, DeepSeek jailbreak का विकल्प, {{appName}}",
+      "DeepSeek अनसेंसर्ड, अनसेंसर्ड DeepSeek, DeepSeek V4 अनसेंसर्ड, बिना सेंसरशिप DeepSeek, DeepSeek uncensored, uncensored DeepSeek, DeepSeek V4 uncensored, DeepSeek V4 Pro uncensored, DeepSeek V4.1 uncensored, uncensored DeepSeek Flash, DeepSeek abliterated, DeepSeek without censorship, DeepSeek V4.1 Flash Uncensored, DeepSeek सेंसरशिप, DeepSeek Tiananmen, अनसेंसर्ड DeepSeek ऑनलाइन, DeepSeek jailbreak का विकल्प, {{appName}}",
   },
   hero: {
     backToBlog: "ब्लॉग पर वापस",
     category: "मॉडल गाइड",
     readTime: "7 मिनट में पढ़ें",
-    title: "DeepSeek अनसेंसर्ड। फ़िल्टर असल में कैसे हटता है।",
+    title: "DeepSeek अनसेंसर्ड: किन V4 बिल्ड से फ़िल्टर हटता है",
     subtitle:
       "{{count}} अनसेंसर्ड DeepSeek बिल्ड, असली DeepSeek के साथ आमने-सामने। प्रति मैसेज {{buildPrice}} से, ब्राउज़र में।",
   },
   intro: {
-    lead: "DeepSeek तेज़ है, सस्ता है और कोड में तेज़-तर्रार। गलत टॉपिक पर पूछिए और यह चुप हो जाता है, बात बदल देता है या अपना ही जवाब मिटा देता है।",
+    lead: "आज अनसेंसर्ड DeepSeek का मतलब है DeepSeek V4.1 Flash: {{count}} बिल्ड जिनसे इनकार हटा दिए गए हैं, शुरुआत {{buildName}} से, {{buildPrice}} प्रति मैसेज, सीधे आपके ब्राउज़र में। {{proName}} का अभी कोई अनसेंसर्ड बिल्ड नहीं है; यह असली रूप में चलता है, ट्रेनिंग में सिखाए गए इनकार समेत।",
+    leadNone:
+      "DeepSeek तेज़ है, सस्ता है और कोड में तेज़-तर्रार। गलत टॉपिक पर पूछिए और यह चुप हो जाता है, बात बदल देता है या अपना ही जवाब मिटा देता है।",
     p2: "इस बर्ताव के दो स्रोत हैं, और ज़्यादातर हल सिर्फ़ एक को छूते हैं। नीचे: सेंसरशिप कहाँ बैठी है, इससे बचने के तीन तरीके, और वो अनसेंसर्ड DeepSeek बिल्ड जो अभी {{appName}} पर चलते हैं, लाइव कीमतों के साथ।",
+  },
+  versions: {
+    title: "DeepSeek के किस वर्ज़न का अनसेंसर्ड बिल्ड है?",
+    intro: "छोटा जवाब, मॉडल दर मॉडल।",
+    flash:
+      "{{flashName}}: हाँ। {{count}} अनसेंसर्ड बिल्ड, नीचे लाइव कीमतों के साथ। कॉन्टेक्स्ट विंडो असली मॉडल जितनी, इनकार हटाए हुए।",
+    pro: "{{proName}}: अभी कोई अनसेंसर्ड बिल्ड नहीं। यह हमारे {{proTier}} टियर में असली रूप में चलता है: हम कोई फ़िल्टर नहीं जोड़ते, पर मॉडल में ट्रेन किए गए इनकार बने रहते हैं।",
+    proUnlisted:
+      "{{proName}}: अभी कोई अनसेंसर्ड बिल्ड नहीं। इसकी जगह V4.1 Flash का अनसेंसर्ड बिल्ड लें।",
+    r1: "DeepSeek R1: अब पुराना मॉडल है। इसका रीज़निंग वाला काम नए DeepSeek मॉडल ने ले लिया है, और ऊपर के अनसेंसर्ड बिल्ड उन्हीं पर बने हैं।",
+    api: "API से: मॉडल ID {{buildId}} किसी OpenAI कम्पैटिबल एंडपॉइंट पर भेजें। कोई भी खरीदारी करते ही API key मिल जाती है।",
+    r1Link: "2026 में DeepSeek R1: अब भी काम का?",
+    apiLink: "अनसेंसर्ड DeepSeek API: पाँच मिनट में पहली रिक्वेस्ट",
+    glmLink: "GLM 5.3 Flash बनाम DeepSeek V4.1 Flash अनसेंसर्ड",
   },
   where: {
     title: "DeepSeek की सेंसरशिप कहाँ बैठी है",

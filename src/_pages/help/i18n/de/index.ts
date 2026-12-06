@@ -7,18 +7,19 @@ export const translations: typeof enTranslations = {
   breadcrumb: "Hilfe",
   meta: {
     contact: {
-      title: "{{appName}} Hilfe: Unzensierte KI, Credits & API-FAQ",
+      title: "Unzensierte KI Hilfe: Credits, Modelle & API | {{appName}}",
       description:
-        "Schnelle Antworten zu unzensierten KI-Modellen, Gratis-Credits, Tarifen, Datenschutz, API-Keys und Self-Hosting auf {{appName}} plus Support per Mail.",
+        "Hilfe rund um unzensierte KI auf {{appName}}: Antworten zu abliterierten Modellen, Gratis-Credits, Tarifen, Privatsphäre, API-Keys, Self-Hosting und Support.",
       category: "Support",
       imageAlt: "{{appName}} Hilfe-Center",
       keywords:
         "{{appName}} Hilfe, {{appName}} FAQ, KI-Chat Support, unzensierte KI Hilfe, KI-Credits, KI-API Zugang",
-      ogTitle: "{{appName}} Hilfe-Center",
+      ogTitle: "Unzensierte KI Hilfecenter | {{appName}}",
       ogDescription:
-        "Credits, Zahlung, Datenschutz, unzensierte Modelle und API-Zugang: alles beantwortet.",
-      twitterTitle: "{{appName}} Hilfe-Center",
-      twitterDescription: "Antworten, Ratgeber und direkter Support.",
+        "Schnelle Antworten zu unzensierten KI-Modellen, Gratis-Credits, Privatsphäre, API-Keys und Self-Hosting plus Support.",
+      twitterTitle: "Unzensierte KI Hilfecenter | {{appName}}",
+      twitterDescription:
+        "Antworten zu unzensierten KI-Modellen, Gratis-Credits, API und direktem Support.",
     },
   },
   pages: {
@@ -34,7 +35,7 @@ export const translations: typeof enTranslations = {
         },
         uncensored: {
           title: "Unzensierter KI-Chat",
-          body: "Welche Modelle ohne Mainstream-Filter antworten und wie du startest.",
+          body: "Welche unzensierten Modelle direkt antworten und wie du startest.",
         },
         skills: {
           title: "Skills",
@@ -122,7 +123,7 @@ export const translations: typeof enTranslations = {
           q10: {
             question: "Warum dauert eine Antwort manchmal so lange?",
             answer:
-              "Manche Modelle denken erst nach, bevor sie schreiben, und große Modelle antworten langsamer, wenn ihr Anbieter ausgelastet ist. Bleibt ein Modell zu lange stumm, starten wir die Anfrage einmal neu, wo das etwas bringt. Hängt es mitten in der Antwort zwei Minuten lang fest, endet die Antwort mit einer klaren Meldung und der Wahl zwischen Fortsetzen, Neu versuchen und Modell wechseln. Bereits Erledigtes bleibt erhalten. Es soll schneller gehen? Nimm ein kleineres Modell.",
+              "Manche Modelle denken erst nach, bevor sie schreiben, und große Modelle antworten langsamer, wenn ihr Anbieter ausgelastet ist. Solange das Modell arbeitet, zeigt der Chat „Denkt nach…“ oder „Antwort kommt…“. So siehst du, dass noch etwas passiert. Ist ein Anbieter überlastet oder sein Kontingent erschöpft, versuchen wir es automatisch erneut. Bricht die Verbindung zum Anbieter ab, bekommst du sofort eine klare Meldung und kannst es neu versuchen oder das Modell wechseln. Bereits Erledigtes bleibt erhalten. Es soll schneller gehen? Nimm ein kleineres Modell.",
           },
         },
       },

@@ -9,7 +9,7 @@
  * JSON verbatim to the user, making customers think their own credits failed.
  */
 
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, mock } from "bun:test";
 import { defaultLocale } from "next-vibe/core/i18n/core/config";
 import { ErrorResponseTypes } from "next-vibe/core/route/response.schema";
 import { createEndpointLogger } from "next-vibe/logger/server";
@@ -24,6 +24,7 @@ import {
   isRetryableTtsStatus,
   parseRetryAfterMs,
   type TtsFetchImpl,
+  ttsProviderHttpFailureClass,
 } from "./provider-retry";
 
 const { t } = scopedTranslation.scopedT(defaultLocale);
@@ -60,6 +61,14 @@ function createSilentLogger(): ReturnType<typeof createEndpointLogger> {
 }
 
 describe("TTS provider rejection diagnostics", () => {
+  it("keeps daily provider quota distinct from a timeout and short-lived throttling", () => {
+    expect(ttsProviderHttpFailureClass(429, "api_key_usd_limit")).toBe("daily-quota");
+    expect(ttsProviderHttpFailureClass(429, null)).toBe("rate-limit");
+    expect(ttsProviderHttpFailureClass(503, null)).toBe("upstream-unavailable");
+    expect(ttsProviderHttpFailureClass(504, null)).toBe("upstream-timeout");
+    expect(isRetryableTtsStatus(408)).toBe(true);
+  });
+
   it("keeps the gateway code and correlation headers without retaining the body", async () => {
     const body = JSON.stringify({
       error: {
@@ -104,6 +113,42 @@ describe("TTS provider rejection diagnostics", () => {
 });
 
 describe("TTS provider transient retry", () => {
+  it("keeps the transport code when an Eden request exhausts its time budget", async () => {
+    let clock = 0;
+    const fetchImpl: TtsFetchImpl = async () => {
+      clock += 26_000;
+      return Promise.reject(
+        new TypeError("fetch failed", {
+          cause: Object.assign(new Error("connection reset"), {
+            code: "ECONNRESET",
+          }),
+        }),
+      );
+    };
+    const result = await fetchTtsWithRetry({
+      fetchImpl,
+      url: "https://tts.example.test/",
+      init: { method: "POST" },
+      logger: createSilentLogger(),
+      providerLabel: "Eden AI",
+      now: () => clock,
+    });
+
+    expect(result).toMatchObject({
+      ok: false,
+      attempts: 1,
+      retryable: true,
+      networkEvidence: {
+        errorName: "TypeError",
+        errorCode: null,
+        causeName: "Error",
+        causeCode: "ECONNRESET",
+        elapsedMs: 26_000,
+        retryEnd: "time-budget",
+      },
+    });
+  });
+
   it("retries NanoGPT 503 billing reservation and 500 errors and recovers on success", async () => {
     const delays: number[] = [];
     const responses = [
@@ -282,6 +327,30 @@ describe("TTS provider transient retry", () => {
     expect(result.retryable).toBe(false);
     expect(result.attempts).toBe(1);
     expect(callCount).toBe(1);
+  });
+
+  it("returns an exhausted NanoGPT daily cap without repeating the request", async () => {
+    const body = { error: { code: "api_key_usd_limit" } };
+    const fetchImpl = mock<TtsFetchImpl>(async () =>
+      Response.json(body, { status: 429 }),
+    );
+    const sleep = mock(async () => undefined);
+    const result = await fetchTtsWithRetry({
+      fetchImpl,
+      url: "https://api.nano-gpt.com/api/v1/audio/speech",
+      init: { method: "POST", body: "{}" },
+      logger: createSilentLogger(),
+      providerLabel: "NanoGPT",
+      sleep,
+    });
+
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(sleep).not.toHaveBeenCalled();
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.response.status).toBe(429);
+      expect(await result.response.json()).toEqual(body);
+    }
   });
 
   it("honours and caps Retry-After headers on 429 responses", async () => {

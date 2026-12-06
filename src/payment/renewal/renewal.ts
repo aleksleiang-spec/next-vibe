@@ -47,7 +47,12 @@ import { subscriptions } from "@/subscription/db";
 import { subscriptionRenewalSessionKey } from "@/subscription/renewal-key";
 
 import { paymentTransactions, paymentWebhooks } from "../db";
-import { CheckoutMode, PaymentProvider, PaymentStatus } from "../enum";
+import {
+  CheckoutMode,
+  PaymentProvider,
+  type PaymentProviderValue,
+  PaymentStatus,
+} from "../enum";
 import { scopedTranslation } from "../i18n";
 import { minorToDecimal } from "../money";
 
@@ -69,6 +74,15 @@ export interface PaidRenewalInvoice {
   currency: string | null;
   /** Provider customer id: owner fallback when the subscription row is missing */
   customerId: string | null;
+  /**
+   * Owner named by the signed provider payload (Whop copies our checkout
+   * metadata userId onto every membership payment): fallback for a
+   * membership no subscription row tracks, e.g. a second Whop membership.
+   */
+  providerOwner?: {
+    userId: string;
+    provider: typeof PaymentProviderValue;
+  } | null;
   /** Payment intent, when the event carries it */
   paymentIntentId: string | null;
   /** When the invoice was paid (replays from the webhook log); default now */
@@ -159,6 +173,23 @@ export class PaymentRenewalRepository {
         .where(eq(subscriptions.providerSubscriptionId, invoice.subscriptionId))
         .limit(1);
       let userId = subscription?.userId ?? null;
+      let provider = subscription?.provider ?? null;
+      if (!userId && invoice.providerOwner) {
+        const [owner] = await db
+          .select({ id: users.id })
+          .from(users)
+          .where(eq(users.id, invoice.providerOwner.userId))
+          .limit(1);
+        if (owner) {
+          userId = owner.id;
+          provider = invoice.providerOwner.provider;
+          logger.warn("Renewal of a subscription no plan row tracks", {
+            invoiceId: invoice.invoiceId,
+            subscriptionId: invoice.subscriptionId,
+            userId,
+          });
+        }
+      }
       if (!userId && invoice.customerId) {
         const [owner] = await db
           .select({ id: users.id })
@@ -206,14 +237,14 @@ export class PaymentRenewalRepository {
           amount: minorToDecimal(amountPaidMinor),
           currency,
           status: PaymentStatus.SUCCEEDED,
-          provider: subscription?.provider ?? PaymentProvider.STRIPE,
+          provider: provider ?? PaymentProvider.STRIPE,
           mode: CheckoutMode.SUBSCRIPTION,
           metadata: {
             type: "subscription_renewal",
             subscriptionId: invoice.subscriptionId,
             invoiceId: invoice.invoiceId,
             billingReason: invoice.billingReason ?? "",
-            ...(subscription?.provider === PaymentProvider.WHOP &&
+            ...(provider === PaymentProvider.WHOP &&
               invoice.periodStart &&
               invoice.periodEnd && {
                 creditGrantPeriod: {

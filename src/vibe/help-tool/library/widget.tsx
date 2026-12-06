@@ -10,8 +10,10 @@ import {
 import { Div, type DivKeyboardEvent } from "next-vibe/ui/components/div";
 import { ChevronRight } from "next-vibe/ui/components/icons/ChevronRight";
 import { Input } from "next-vibe/ui/components/input";
+import { Link } from "next-vibe/ui/components/link";
 import { Span } from "next-vibe/ui/components/span";
 import { H1, H2, P } from "next-vibe/ui/components/typography";
+import { useRouter } from "next-vibe/ui/hooks/use-navigation";
 import { useWindowSize } from "next-vibe/ui/hooks/use-window-size";
 import { getElementById } from "next-vibe/ui/lib/dom";
 import { type JSX, useId, useState } from "react";
@@ -21,11 +23,13 @@ import type { CountryLanguage } from "../../core/i18n/core/config";
 import { cn } from "../../unified-ui/_shared/cn";
 import { Icon } from "../../unified-ui/widgets/form-fields/icon-field/icon-component";
 import { catalogJobs } from "../jobs";
+import { textRank } from "../palette/model";
 import { scopedTranslation } from "./i18n";
 import {
   isLibraryEntry,
   type LibraryCatalog,
   type LibraryCatalogEntry,
+  libraryPageHref,
 } from "./schema";
 
 export interface ToolsLibraryProps {
@@ -53,25 +57,42 @@ function openEntry(
 function ToolButton({
   entry,
   open,
+  locale,
   id,
 }: {
   entry: LibraryCatalogEntry;
   open: (entry: LibraryCatalogEntry) => void;
+  locale: CountryLanguage;
   id?: string;
 }): JSX.Element {
-  return (
-    <Button
-      id={id}
-      type="button"
-      variant="ghost"
-      className="h-auto min-h-9 w-full min-w-0 justify-start gap-2 whitespace-normal rounded-none px-4 py-2 text-left font-normal"
-      onClick={() => open(entry)}
-    >
+  const href = libraryPageHref(entry, locale);
+  const className =
+    "h-auto min-h-9 w-full min-w-0 justify-start gap-2 whitespace-normal rounded-none px-4 py-2 text-left font-normal";
+  const content = (
+    <>
       <Span className="min-w-0 flex-1 break-words">{entry.title}</Span>
       <ChevronRight
         className="size-4 shrink-0 text-muted-foreground"
         aria-hidden="true"
       />
+    </>
+  );
+  if (href) {
+    return (
+      <Button asChild id={id} variant="ghost" className={className}>
+        <Link href={href}>{content}</Link>
+      </Button>
+    );
+  }
+  return (
+    <Button
+      id={id}
+      type="button"
+      variant="ghost"
+      className={className}
+      onClick={() => open(entry)}
+    >
+      {content}
     </Button>
   );
 }
@@ -80,6 +101,7 @@ export function ToolsLibrary(props: ToolsLibraryProps): JSX.Element {
   const { catalog, locale, job, view, onSelectJob, onSelectView, onOpenTool } =
     props;
   const { t } = scopedTranslation.scopedT(locale);
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [peekRoute, setPeekRoute] = useState<string>();
   const { width } = useWindowSize();
@@ -87,12 +109,19 @@ export function ToolsLibrary(props: ToolsLibraryProps): JSX.Element {
   const labels = catalogJobs(locale);
   const jobLabel = labels.find(({ id }) => id === job);
   const counts = new Map(catalog.jobs.map(({ id, count }) => [id, count]));
-  const value = query.trim().toLocaleLowerCase(locale);
+  const value = query.trim();
   const libraryEntries = catalog.entries.filter(isLibraryEntry);
   const matching = libraryEntries.filter((entry) => {
     const label = labels.find(({ id }) => id === entry.job)?.name ?? "";
-    return [entry.title, entry.description, entry.categoryLabel, label].some(
-      (field) => field.toLocaleLowerCase(locale).includes(value),
+    return (
+      !value ||
+      [
+        entry.title,
+        entry.description,
+        entry.categoryLabel,
+        label,
+        ...(entry.keywords ?? []),
+      ].some((field) => textRank(field, value) > 0)
     );
   });
   const inJob = matching.filter((entry) => entry.job === job);
@@ -113,14 +142,20 @@ export function ToolsLibrary(props: ToolsLibraryProps): JSX.Element {
   const indexes = new Map(ordered.map(({ route }, index) => [route, index]));
   const selected = visible.find(({ route }) => route === peekRoute);
   const dockedPeek = width >= 1024 && selected;
-  const open = (entry: LibraryCatalogEntry): void =>
-    openEntry(entry, catalog, onOpenTool);
+  const open = (entry: LibraryCatalogEntry): void => {
+    const href = libraryPageHref(entry, locale);
+    if (href) {
+      router.push(href);
+    } else {
+      openEntry(entry, catalog, onOpenTool);
+    }
+  };
 
   const handleKeys = (event: DivKeyboardEvent): void => {
     if (event.altKey || event.metaKey || event.ctrlKey || !ordered.length) {
       return;
     }
-    const focusedId = event.target.closest?.("button")?.id;
+    const focusedId = event.target.closest?.("button, a")?.id;
     const prefix = `${idPrefix}-tool-`;
     const currentIndex = focusedId?.startsWith(prefix)
       ? Number(focusedId.slice(prefix.length))
@@ -192,7 +227,12 @@ export function ToolsLibrary(props: ToolsLibraryProps): JSX.Element {
                     </Span>
                   </Div>
                   {entries.map((entry) => (
-                    <ToolButton key={entry.route} entry={entry} open={open} />
+                    <ToolButton
+                      key={entry.route}
+                      entry={entry}
+                      open={open}
+                      locale={locale}
+                    />
                   ))}
                 </Div>
               ),
@@ -238,7 +278,12 @@ export function ToolsLibrary(props: ToolsLibraryProps): JSX.Element {
                   </Button>
                   <Div className="flex-1 py-1">
                     {[...previews.values()].map((entry) => (
-                      <ToolButton key={entry.route} entry={entry} open={open} />
+                      <ToolButton
+                        key={entry.route}
+                        entry={entry}
+                        open={open}
+                        locale={locale}
+                      />
                     ))}
                   </Div>
                   <Button
@@ -316,6 +361,7 @@ export function ToolsLibrary(props: ToolsLibraryProps): JSX.Element {
               </H2>
               {entries.map((entry) => (
                 <ToolButton
+                  locale={locale}
                   key={entry.route}
                   id={`${idPrefix}-tool-${indexes.get(entry.route) ?? 0}`}
                   entry={entry}

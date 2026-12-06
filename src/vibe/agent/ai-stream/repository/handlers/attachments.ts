@@ -70,8 +70,12 @@ export class FileAttachmentHandler {
       // Validate file type
       if (!isAllowedFileType(file.type)) {
         logger.error("[File Processing] File type not allowed", {
-          filename: file.name,
           mimeType: file.type,
+          refusalDetail: {
+            stage: "storage-upload",
+            sizeBytes: file.size,
+            declaredTypePresent: file.type.length > 0,
+          },
         });
         return fail({
           errorType: ErrorResponseTypes.VALIDATION_ERROR,

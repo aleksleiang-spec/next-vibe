@@ -223,6 +223,13 @@ export const translations: typeof enTranslations = {
         offersHintPlans:
           "Choisissez une formule, vous repartez en quelques secondes.",
       },
+      packNudge: {
+        title: "Solde bas : plus que {{count}} crédits",
+        description:
+          "Ajoutez un pack ponctuel de {{packCredits}} crédits permanents pour {{packPrice}}. Sans expiration, sans achat automatique.",
+        buyTabDescription:
+          "Ajoutez un pack ponctuel ci-dessous : {{packCredits}} crédits permanents pour {{packPrice}}. Sans expiration, sans achat automatique.",
+      },
       freePlan: "Vous êtes sur la formule gratuite",
       guestPlan: "Solde invité",
       signUp: "S'inscrire gratuitement",

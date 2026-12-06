@@ -6,9 +6,9 @@ export const translations: typeof enTranslations = {
     subtitle:
       "Come sono nati {{appName}} e next-vibe. Le scelte di architettura, i vicoli ciechi e ciò che ha fatto la differenza.",
     meta: {
-      title: "Guide IA senza censura, confronti e blog | {{appName}}",
+      title: "Blog IA senza censura: test, guide e API | {{appName}}",
       description:
-        "Guide su chat IA senza censura, modelli abliterati, alternative alle piattaforme, API compatibile con OpenAI e ingegneria open source di {{appName}}.",
+        "Guide sull'IA senza censura con prezzi reali su {{appName}}: modelli abliterati, alternative alle app, tutorial API OpenAI e ingegneria open source.",
       category: "Blog",
       imageAlt: "Il blog di next-vibe e {{appName}}",
       keywords:
@@ -98,7 +98,7 @@ export const translations: typeof enTranslations = {
       title: "Alternative a Grok. Quando la sfrontatezza non basta.",
       category: "Confronto",
       excerpt:
-        "Grok è senza censura? Non proprio. Fin dove arriva davvero Grok, alternative divise per esigenza e Grok accanto a modelli abliterated nella stessa chat.",
+        "Grok è senza censura? Non proprio. Fin dove arriva davvero Grok, alternative divise per esigenza e Grok accanto a modelli abliterati nella stessa chat.",
       readTime: "7 min di lettura",
     },
     claudeWithoutFilters: {
@@ -157,7 +157,7 @@ export const translations: typeof enTranslations = {
       title: "Il chatbot IA imparziale non esiste. Chiedi a più modelli.",
       category: "Guida",
       excerpt:
-        "Perché ogni modello pende da una parte, come modelli mainstream, abliterated e controcorrente inquadrano la stessa domanda e quattro passi per sentire ogni campana in una sola chat.",
+        "Perché ogni modello pende da una parte, come modelli mainstream, abliterati e controcorrente inquadrano la stessa domanda e quattro passi per sentire ogni campana in una sola chat.",
       readTime: "7 min di lettura",
     },
     noSignUp: {
@@ -178,7 +178,7 @@ export const translations: typeof enTranslations = {
       title: "API IA senza censura: compatibile con OpenAI e Anthropic",
       category: "Guida per sviluppatori",
       excerpt:
-        "Modelli abliterated e senza censura su endpoint compatibili OpenAI e Anthropic. ID, prezzi, un esempio curl e Python funzionante, limiti e il passaggio 18+.",
+        "Modelli abliterati e senza censura su endpoint compatibili OpenAI e Anthropic. ID, prezzi, un esempio curl e Python funzionante, limiti e il passaggio 18+.",
       readTime: "8 min di lettura",
     },
     jailbreak: {
@@ -347,10 +347,10 @@ export const translations: typeof enTranslations = {
       readTime: "6 min di lettura",
     },
     whatsNewApril2026: {
-      title: "123 modelli. Tutti i formati. Un solo compagno.",
+      title: "Ad aprile si crea anche in chat",
       category: "Novità del prodotto",
       excerpt:
-        "Supporto multimodale su 123 modelli, compagni IA con un carattere proprio, un sistema per guadagnare con le skill e una revisione delle parti che funzionavano peggio. Ecco cosa cambia.",
+        "Cambia modello nella stessa conversazione e crea immagini, video o musica nel thread. Debuttano anche i compagni IA con cui confrontarti e il mercato delle skill.",
       readTime: "7 min di lettura",
     },
     oneCodebase: {
@@ -418,6 +418,56 @@ export const translations: typeof enTranslations = {
       excerpt:
         "Come funziona il programma di guadagni con inviti e skill: livelli della catena, percentuali per livello, opzioni di pagamento e come si somma il bonus delle skill.",
       readTime: "4 min di lettura",
+    },
+    aiWithNoRestrictions: {
+      title: "IA senza restrizioni: quali rispondono davvero",
+      category: "IA senza censura",
+      excerpt:
+        "Quali restrizioni toglie un modello senza censura e quali restano, i modelli che rispondono dove ChatGPT rifiuta e come usarli gratis senza account.",
+      readTime: "7 min di lettura",
+    },
+    bestUncensoredAi: {
+      title: "La migliore IA senza censura, scelta in base a cosa crei",
+      category: "IA senza censura",
+      excerpt:
+        "Una scelta per domande difficili, chat quotidiana, codice, roleplay, immagini e video, con prezzi in tempo reale, e quale tipo di piattaforma fa per te.",
+      readTime: "7 min di lettura",
+    },
+    askUncensoredAi: {
+      title: "Chiedi tutto a un'IA senza censura: risposte, non prediche",
+      category: "IA senza censura",
+      excerpt:
+        "Quale modello senza censura interrogare per fatti, politica, salute o narrativa, come porre la domanda, quanto costa ognuna e come verificare la risposta.",
+      readTime: "7 min di lettura",
+    },
+    glmFlashVsDeepseekFlash: {
+      title: "GLM 5.3 Flash o DeepSeek V4.1 Flash: quale Flash senza censura?",
+      category: "Confronto",
+      excerpt:
+        "I due modelli abliterati più economici a confronto: prezzo in tempo reale per messaggio e per milione di token, contesto, immagini, tool e quando scegliere l'uno o l'altro.",
+      readTime: "7 min di lettura",
+    },
+    gemini4VsGpt62: {
+      title: "Gemini 4 o GPT-6.2: quale modello per quale lavoro",
+      category: "Confronto",
+      excerpt:
+        "Hydrogen, Argon e Carbon contro Sol e Astra: prezzi per token in tempo reale, input video e audio, il sovrapprezzo sui prompt lunghi e cosa fare quando si rifiutano.",
+      readTime: "8 min di lettura",
+    },
+    seedreamUncensoredGuide: {
+      title:
+        "Seedream senza censura? Cosa accettano 4.5 e 5.5, e cosa usare invece",
+      category: "Modelli di immagini",
+      excerpt:
+        "Seedream è un ottimo editor con filtri leggeri, non un modello senza censura. Livelli e prezzi in tempo reale, più i modelli di immagini che accettano prompt espliciti.",
+      readTime: "6 min di lettura",
+    },
+    deepseekR1Guide: {
+      title: "DeepSeek R1 nel 2026: vale ancora la pena o è ora di cambiare?",
+      category: "Guida ai modelli",
+      excerpt:
+        "Cos'è R1, perché lo segniamo come legacy, quale modello DeepSeek lo sostituisce per il ragionamento e il lavoro quotidiano, e le build senza censura senza rifiuti appresi.",
+      readTime: "6 min di lettura",
     },
     veniceUncensored12Guide: {
       title: "Venice Uncensored 1.2: l'ID giusto per ogni lavoro",

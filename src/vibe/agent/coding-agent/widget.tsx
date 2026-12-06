@@ -50,9 +50,9 @@ import { useVoiceRecording } from "../ai-stream/stream/hooks/use-voice-recording
 import { WidgetChatInput } from "../ai-stream/stream/widget/chat-input";
 import type { ChatMessage } from "../chat/db";
 import { ChatMessageRole } from "../chat/enum";
+import { ChatNavigationProvider } from "../chat/hooks/chat-navigation-provider";
 import type { ChatBootValue } from "../chat/hooks/context";
 import { ChatBootContext } from "../chat/hooks/context";
-import { ChatNavigationProvider } from "../chat/hooks/use-chat-navigation-store";
 import { GroupedAssistantMessage } from "../chat/threads/[threadId]/messages/widget/grouped-assistant-message";
 import type { MessageGroup } from "../chat/threads/[threadId]/messages/widget/message-grouping";
 import { StaticUserMessageBubble } from "../chat/threads/[threadId]/messages/widget/user-message-bubble";

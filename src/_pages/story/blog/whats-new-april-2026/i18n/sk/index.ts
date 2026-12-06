@@ -2,20 +2,20 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "123 modelov. Oči, uši aj ruky. Jeden spoločník.",
+    title: "V jednom čete sa rozprávaš aj tvoríš",
     description:
-      "unbottled.ai prebudovalo časti, ktoré nefungovali. 123 modelov vidí, počuje, hovorí a tvorí obrázky, video aj hudbu. Spoločníci ti dokážu aj oponovať.",
+      "Aprílová aktualizácia unbottled priniesla nové modely, AI spoločníkov, ktorí ti vedia oponovať, a tvorbu obrázkov, videí aj hudby priamo v čete.",
     category: "Novinky v aplikácii",
     imageAlt: "unbottled.ai: novinky za apríl 2026",
     keywords:
-      "unbottled ai, multimodálna AI, 123 modelov, spoločníci AI, zárobok zo zručností, tvorba obrázkov, sloboda prejavu AI, Thea, Hermes",
+      "unbottled ai, multimodálna AI, katalóg modelov AI, spoločníci AI, zárobok zo zručností, tvorba obrázkov, sloboda prejavu AI, Thea, Hermes",
   },
 
   hero: {
     backToBlog: "Späť na blog",
     category: "Novinky v aplikácii",
     readTime: "Čítanie na 7 minút",
-    title: "123 modelov. Oči, uši aj ruky. Jeden spoločník.",
+    title: "V jednom čete sa rozprávaš aj tvoríš",
     subtitle:
       "Prebudovali sme časti, ktoré nefungovali, a vydali sme to, na čom sme potichu pracovali. Tu je to, čo sa naozaj zmenilo.",
     quote:
@@ -30,7 +30,7 @@ export const translations: typeof enTranslations = {
 
   whatsNew: {
     label: "Čo sa zmenilo",
-    item1: "123 bežných, otvorených aj necenzurovaných modelov",
+    item1: "Bežné, otvorené aj necenzurované modely",
     item2: "Každý model teraz vidí, počuje, pracuje s videom a tvorí",
     item3: "Tvorba obrázkov, videa a hudby (beta)",
     item4:
@@ -131,7 +131,7 @@ export const translations: typeof enTranslations = {
 
   selfHost: {
     title: "Spusti vlastnú platformu AI od prvého dňa.",
-    p1: "Služba {{appName}} má otvorený kód a môžeš ju prevádzkovať sám. Vlastný server sprístupní všetkých 123 modelov, spoločníkov, zručnosti, tvorbu médií, sledovanie chýb aj systém zárobku zo zručností.",
+    p1: "{{appName}} má otvorený kód. Na vlastnom serveri môžeš využívať katalóg modelov, spoločníkov, zručnosti, tvorbu médií, sledovanie chýb aj trh so zručnosťami.",
     p2: "Ak tvoríš produkt s AI alebo zakladáš firmu, nemusíš začínať od nuly. Spusti next-vibe na vlastnom serveri a od prvého dňa máš základ platformy unbottled.ai. Tvoja značka, tvoje modely a tvoje pravidlá.",
     note: "Verziu na vlastný server aktívne udržiavame. Má dokumentáciu, návody na nasadenie a podporu komunity.",
   },
@@ -171,7 +171,7 @@ export const translations: typeof enTranslations = {
   },
 
   cta: {
-    title: "123 modelov v jednom čete. Vyskúšaj ich naplno.",
+    title: "Vyber si model a začni četovať",
     subtitle:
       "Vyber si spoločníka, pošli mu súbor a povedz nám, čo ešte škrípe.",
   },

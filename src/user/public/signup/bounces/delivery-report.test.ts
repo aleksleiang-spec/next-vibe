@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { SignupBounceReason } from "../bounce-reason";
 import { parseDeliveryReport } from "./delivery-report";
+import { DeliveryReportParser } from "./delivery-report-parser";
 
 async function sample(name: string): ReturnType<typeof parseDeliveryReport> {
   return parseDeliveryReport(
@@ -11,6 +12,20 @@ async function sample(name: string): ReturnType<typeof parseDeliveryReport> {
 }
 
 describe("signup delivery reports", () => {
+  it("preserves parsed reports when the mailbox uses a worker", async () => {
+    const parser = new DeliveryReportParser();
+    try {
+      for (const name of ["rfc3464-mixed-outcomes", "office365-policy"]) {
+        const raw = await readFile(
+          new URL(`./fixtures/${name}.eml`, import.meta.url),
+        );
+        expect(await parser.parse(raw)).toEqual(await parseDeliveryReport(raw));
+      }
+    } finally {
+      await parser.close();
+    }
+  });
+
   it("classifies the Office 365 external mail rule rejection", async () => {
     const report = await sample("office365-policy");
     expect(report).toMatchObject({

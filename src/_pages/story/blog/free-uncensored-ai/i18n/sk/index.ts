@@ -2,24 +2,26 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "AI bez cenzúry zadarmo: limity a súkromie (2026)",
+    title: "AI čet bez cenzúry zadarmo: čo dá ktorý plán (2026)",
     description:
       "Možnosti AI bez cenzúry zadarmo: Venice, uncensored.ai, FreedomGPT, Gab AI, NanoGPT, OpenRouter, LM Studio, Ollama a {{appName}}. Limity a filtre.",
     category: "Návod",
     imageAlt: "Porovnanie bezplatných služieb AI bez cenzúry",
     keywords:
-      "AI bez cenzúry zadarmo, bezplatný čet bez filtra, čet s AI bez cenzúry, AI bez registrácie zadarmo, bezplatná AI s menšími obmedzeniami, četbot bez cenzúry zadarmo, neobmedzená AI bez cenzúry, {{appName}}",
+      "AI bez cenzúry zadarmo, AI čet bez cenzúry zadarmo, čet s AI bez cenzúry zadarmo, bezplatný čet bez filtra, čet s AI bez cenzúry, AI bez registrácie zadarmo, bezplatná AI s menšími obmedzeniami, četbot bez cenzúry zadarmo, neobmedzená AI bez cenzúry, {{appName}}",
   },
   hero: {
     backToBlog: "Späť na blog",
     category: "Návod",
     readTime: "8 min čítania",
-    title: "AI bez cenzúry zadarmo. Čo dostaneš bez platby.",
+    title: "AI čet bez cenzúry zadarmo. Čo dostaneš bez platby.",
     subtitle:
       "{{appName}} a ďalšie bezplatné možnosti ({{count}}). Prešli sme ich ceny, filtre a zásady súkromia vrátane limitov, ktoré na úvodnej stránke nenájdeš.",
   },
   intro: {
-    lead: "Zadarmo a bez cenzúry, sľubuje množstvo webov. Potom však príde denný limit po troch odpovediach, prístup len k základnému modelu, overenie e-mailu pred pridelením kreditov alebo sťahovanie 40 GB.",
+    lead: "Áno, s AI bez cenzúry môžeš četovať zadarmo: {{appName}} ti dáva {{guestCredits}} kreditov mesačne bez účtu, to je asi {{cheapMessages}} správ na {{cheapName}}. Zadarmo a bez cenzúry sľubuje aj množstvo iných webov. Potom príde denný limit, len základný model namiesto dobrého alebo sťahovanie 40 GB.",
+    leadNone:
+      "Zadarmo a bez cenzúry, sľubuje množstvo webov. Potom však príde denný limit po troch odpovediach, prístup len k základnému modelu, overenie e-mailu pred pridelením kreditov alebo sťahovanie 40 GB.",
     p2: "Toto v jednotlivých službách skutočne dostaneš zadarmo. Údaje z vlastných stránok poskytovateľov sme overili k {{date}}. Od niektorých modely kupujeme a ponúkame ich vo svojom čete. Keď zadarmo ponúkajú viac ako my, uvádzame to.",
   },
   short: {
@@ -45,6 +47,20 @@ export const translations: typeof enTranslations = {
       "Hardvér: Za lokálne správy nepriplácaš. Výkonnejšie modely však vyžadujú veľa pamäte a silnú grafickú kartu.",
     callout:
       "Hostovaný model vidí každé zadanie, či zaň platíš alebo nie. Zadanie zostáva v zariadení iba pri lokálnom modeli.",
+  },
+  budget: {
+    title: "Na koľko vystačia bezplatné kredity",
+    intro:
+      "Tri najlacnejšie modely bez cenzúry so živými cenami. Vždy jedna referenčná správa; dlhé čety a dlhé odpovede stoja viac.",
+    colModel: "Model",
+    colPrice: "Za správu",
+    colGuest: "S {{guestCredits}} kreditmi hosťa",
+    colAccount: "S {{freeCredits}} kreditmi účtu",
+    messages: "asi {{count}} správ",
+    footnote:
+      "Bezplatné kredity sa obnovujú každý mesiac. Minul si ich v polovici mesiaca? Počkaj na obnovenie, založ si bezplatný účet alebo si vyber plán.",
+    restrictionsLink: "AI bez obmedzení: čo zmizne a čo zostane",
+    bestLink: "Najlepšia AI bez cenzúry na každú úlohu",
   },
   table: {
     title: "Všetky bezplatné možnosti vedľa seba",

@@ -5,7 +5,12 @@
 import { describe, expect, it } from "vitest";
 
 import { FinanceSource } from "../enum";
-import { detectCreditLowBalance, USD_BALANCE_FLOOR_SOURCES } from "../logic";
+import {
+  AUTO_TOP_UP_THRESHOLDS,
+  CREDIT_BALANCE_THRESHOLDS,
+  detectCreditLowBalance,
+  USD_BALANCE_FLOOR_SOURCES,
+} from "../logic";
 import kagiEnrichBalanceFixture from "./fixtures/kagi-enrich-balance.json";
 import type { FinanceHttp, HttpRequest, JsonValue } from "./http";
 import {
@@ -107,17 +112,25 @@ describe("Eden AI balance", () => {
 });
 
 describe("USD low-balance floor", () => {
-  it("covers ModelsLab and Eden AI and speaks dollars", () => {
-    expect(USD_BALANCE_FLOOR_SOURCES.has(FinanceSource.MODELSLAB)).toBe(true);
+  it("covers Eden AI and speaks dollars", () => {
     expect(USD_BALANCE_FLOOR_SOURCES.has(FinanceSource.EDEN_AI)).toBe(true);
     const alert = detectCreditLowBalance({
-      provider: FinanceSource.MODELSLAB,
-      providerLabel: "ModelsLab",
+      provider: FinanceSource.EDEN_AI,
+      providerLabel: "Eden AI",
       balance: 2,
       warningFloor: 5,
       unit: "usd",
     });
     expect(alert?.message).toContain("$2.00 remaining, below $2.50");
+  });
+
+  it("judges ModelsLab like the other auto top-up wallets", () => {
+    expect(USD_BALANCE_FLOOR_SOURCES.has(FinanceSource.MODELSLAB)).toBe(false);
+    expect(CREDIT_BALANCE_THRESHOLDS[FinanceSource.MODELSLAB]).toBeUndefined();
+    expect(AUTO_TOP_UP_THRESHOLDS[FinanceSource.MODELSLAB]).toEqual({
+      floorUsd: "modelsLabAutoTopUpFloorUsd",
+      graceHours: "modelsLabAutoTopUpGraceHours",
+    });
   });
 });
 

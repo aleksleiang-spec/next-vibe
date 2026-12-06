@@ -13,6 +13,12 @@ export const translations: typeof enTranslations = {
       "Un borrador bancario o un justificante del proveedor tiene datos similares. Vincula el justificante o confirma que es un cargo distinto.",
   },
   reverseCharge: {
+    automatic:
+      "El proveedor tiene configurada la autoliquidación alemana al 19 %. Comprueba la fecha y, si procede, la base en EUR.",
+    eurBase: "Base imponible en EUR al tipo de cambio del § 16.6 UStG",
+    taxDate: "Fecha del IVA según el § 13b si difiere de la fecha de factura",
+    review:
+      "Comprueba el país del proveedor. Si la factura incluye impuesto, introduce la base y el tipo comprobados.",
     title: "Inversión del sujeto pasivo (opcional)",
     base: "Base imponible en la moneda de la factura",
     rate: "Tipo de IVA (%)",

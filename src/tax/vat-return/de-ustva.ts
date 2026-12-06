@@ -109,6 +109,8 @@ export function buildDeUstva(
   let tax7 = 0;
   let reverseBase = 0;
   let reverseTax = 0;
+  let thirdCountryBase = 0;
+  let thirdCountryTax = 0;
   let inputVatDomestic = 0;
   let inputVatReverse = 0;
   const unmapped: VatReportRow[] = [];
@@ -136,9 +138,20 @@ export function buildDeUstva(
         unmapped.push(row);
       }
     } else if (row.direction === "reverseCharge") {
-      reverseBase += row.taxableAmount;
-      reverseTax += row.taxAmount;
-      inputVatReverse += row.taxAmount;
+      if (row.reverseChargeScope === null) {
+        unmapped.push(row);
+        continue;
+      }
+      if (row.reverseChargeScope === "thirdCountry") {
+        thirdCountryBase += row.taxableAmount;
+        thirdCountryTax += row.taxAmount;
+      } else {
+        reverseBase += row.taxableAmount;
+        reverseTax += row.taxAmount;
+      }
+      if (row.reverseChargeDeductible !== false) {
+        inputVatReverse += row.taxAmount;
+      }
     } else if (row.direction === "purchases") {
       inputVatDomestic += row.taxAmount;
     }
@@ -155,10 +168,12 @@ export function buildDeUstva(
   const kz48 = wholeEur(round2(zeroRated.otherExempt));
   const kz46 = wholeEur(round2(reverseBase));
   const kz47 = round2(reverseTax);
+  const kz84 = wholeEur(round2(thirdCountryBase));
+  const kz85 = round2(thirdCountryTax);
   const kz66 = round2(inputVatDomestic);
   const kz67 = round2(inputVatReverse);
 
-  const totalOutputVat = round2(kz81Tax + kz86Tax + kz47);
+  const totalOutputVat = round2(kz81Tax + kz86Tax + kz47 + kz85);
   const totalInputVat = round2(kz66 + kz67);
   const kz83 = round2(totalOutputVat - totalInputVat);
 
@@ -202,9 +217,15 @@ export function buildDeUstva(
     },
     {
       line: "Kz 46/47",
-      label: "Leistungen i.S.d. § 13b UStG (Reverse Charge Eingang)",
+      label: "Sonstige Leistungen aus der EU (§ 13b Abs. 1 UStG)",
       base: kz46,
       amount: kz47,
+    },
+    {
+      line: "Kz 84/85",
+      label: "Andere Leistungen (§ 13b Abs. 2 UStG)",
+      base: kz84,
+      amount: kz85,
     },
     {
       line: "Kz 66",
@@ -261,7 +282,7 @@ export function buildDeUstva(
               <Jahr>${period.year}</Jahr>
               <Zeitraum>${zeitraum}</Zeitraum>
               <Steuernummer>${escXml(steuernummer)}</Steuernummer>
-${xmlTag("Kz81", kz81, true)}${xmlTag("Kz86", kz86, true)}${xmlTag("Kz41", kz41, true)}${xmlTag("Kz43", kz43, true)}${xmlTag("Kz45", kz45, true)}${xmlTag("Kz48", kz48, true)}${xmlTag("Kz46", kz46, true)}${xmlTag("Kz47", kz47)}${xmlTag("Kz66", kz66)}${xmlTag("Kz67", kz67)}${xmlTag("Kz83", kz83)}            </Umsatzsteuervoranmeldung>
+${xmlTag("Kz81", kz81, true)}${xmlTag("Kz86", kz86, true)}${xmlTag("Kz41", kz41, true)}${xmlTag("Kz43", kz43, true)}${xmlTag("Kz45", kz45, true)}${xmlTag("Kz48", kz48, true)}${xmlTag("Kz46", kz46, true)}${xmlTag("Kz47", kz47)}${xmlTag("Kz84", kz84, true)}${xmlTag("Kz85", kz85)}${xmlTag("Kz66", kz66)}${xmlTag("Kz67", kz67)}${xmlTag("Kz83", kz83)}            </Umsatzsteuervoranmeldung>
           </Steuerfall>
         </Anmeldungssteuern>
       </Nutzdaten>
@@ -283,13 +304,63 @@ ${xmlTag("Kz81", kz81, true)}${xmlTag("Kz86", kz86, true)}${xmlTag("Kz41", kz41,
   );
   return {
     lines,
-    elsterXml,
+    elsterXml: unmapped.length === 0 ? elsterXml : "",
     elsterFileName: `ELSTER_UStVA_${safeId}_${periodKey}.xml`,
     csv: csvRows.join("\n"),
     csvFileName: `UStVA_${safeId}_${periodKey}.csv`,
     unmapped,
     missingSteuernummer: steuernummer.length === 0,
   };
+}
+
+/** USt 2 A manual entry worksheet for the incoming services of a § 19 business. */
+export function buildDeSmallBusinessAnnual(
+  rows: readonly VatReportRow[],
+  year: string,
+): {
+  lines: CountryFilingLine[];
+  csv: string;
+  csvFileName: string;
+  unmapped: number;
+} {
+  const groups = [
+    {
+      scope: "eu",
+      line: "Kz 846/847",
+      label: "Sonstige Leistungen aus der EU (§ 13b Abs. 1 UStG)",
+    },
+    {
+      scope: "thirdCountry",
+      line: "Kz 877/878",
+      label: "Andere Leistungen (§ 13b Abs. 2 UStG)",
+    },
+  ];
+  const lines: CountryFilingLine[] = groups.map(({ scope, line, label }) => {
+    const group = rows.filter((row) => row.reverseChargeScope === scope);
+    return {
+      line,
+      label,
+      base: wholeEur(
+        round2(group.reduce((sum, row) => sum + row.taxableAmount, 0)),
+      ),
+      amount: round2(group.reduce((sum, row) => sum + row.taxAmount, 0)),
+    };
+  });
+  const unmapped = rows.filter((row) => !row.reverseChargeScope).length;
+  lines.push({
+    line: "Zeile 74",
+    label: "Summe zugeordnete Umsatzsteuer nach § 13b vor Vorauszahlungen",
+    amount: round2(lines.reduce((sum, line) => sum + line.amount, 0)),
+    isTotal: true,
+  });
+  const csv = [
+    "kennzahl;description;base_eur;tax_eur",
+    ...lines.map(
+      (l) =>
+        `${csvCell(l.line)};${csvCell(l.label)};${l.base?.toFixed(2) ?? ""};${l.amount.toFixed(2)}`,
+    ),
+  ].join("\n");
+  return { lines, csv, csvFileName: `USt_2_A_DE_${year}.csv`, unmapped };
 }
 
 /**

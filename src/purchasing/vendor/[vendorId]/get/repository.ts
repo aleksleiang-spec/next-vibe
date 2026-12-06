@@ -104,6 +104,7 @@ export class VendorGetRepository {
           country: vendor.country,
           defaultCurrency: vendor.defaultCurrency,
           defaultPaymentTermsDays: vendor.defaultPaymentTermsDays,
+          reverseChargeServices: vendor.reverseChargeServices,
           isActive: vendor.isActive,
           notes: vendor.notes,
           createdAt: vendor.createdAt,

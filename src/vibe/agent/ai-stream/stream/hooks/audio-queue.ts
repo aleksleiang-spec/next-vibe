@@ -63,6 +63,8 @@ export class AudioQueueManager {
   private pendingPreloads: Map<number, () => void> = new Map();
   /** Detaches the playing chunk's listeners and settles its promise */
   private currentPlaybackCancel: (() => void) | null = null;
+  private threadId: string | null = null;
+  private discardedThreads = new Set<string>();
 
   constructor(logger: EndpointLogger) {
     this.logger = logger;
@@ -107,6 +109,27 @@ export class AudioQueueManager {
           isPlaying,
         });
       });
+  }
+
+  enqueueForThread(
+    threadId: string,
+    ...chunk: Parameters<AudioQueueManager["enqueue"]>
+  ): void {
+    if (this.discardedThreads.has(threadId)) {
+      return;
+    }
+    if (this.threadId !== null && this.threadId !== threadId) {
+      this.stop();
+    }
+    this.threadId = threadId;
+    this.enqueue(...chunk);
+  }
+
+  discardThread(threadId: string): void {
+    this.discardedThreads.add(threadId);
+    if (this.threadId === threadId) {
+      this.stop();
+    }
   }
 
   /**
@@ -496,6 +519,7 @@ export class AudioQueueManager {
    */
   stop(): void {
     const wasPlaying = this.isPlaying;
+    this.threadId = null;
     this.session++;
     this.queue = [];
     this.clearPrefetchTimer();

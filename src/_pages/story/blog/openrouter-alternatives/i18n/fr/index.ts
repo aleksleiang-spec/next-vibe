@@ -2,26 +2,45 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Alternatives sans censure à OpenRouter | {{appName}}",
+    title: "OpenRouter : modèles non censurés et API | {{appName}}",
     description:
-      "OpenRouter ne liste aucun modèle abliterated. Comparez OpenUncensored, Refuseless, NEAR AI Cloud, NanoGPT, Venice et {{appName}} : frais, confidentialité, API.",
+      "Quels modèles OpenRouter sont non censurés ? 17 tunes roleplay, 0 ablitéré. Comparez OpenRouter aux API ablitérées, NanoGPT, Venice et {{appName}}.",
     category: "Guide développeur",
     imageAlt:
-      "Alternatives non censurées à OpenRouter pour les développeurs, comparées",
+      "Modèles non censurés sur OpenRouter et alternatives API ablitérées",
     keywords:
-      "alternative non censurée à OpenRouter, alternative à OpenRouter, alternatives à OpenRouter, OpenRouter modèles non censurés, API de modèles abliterated, API LLM non censurée, sites comme OpenRouter, passerelle API LLM, API compatible OpenAI, API compatible Anthropic, OpenUncensored, Refuseless, NEAR AI Cloud, UncensoredLLM.ai, abliteration.ai, Featherless, OpenRouter vs NanoGPT, uncensored OpenRouter alternative, {{appName}}",
+      "OpenRouter modèles non censurés, alternative non censurée à OpenRouter, alternative à OpenRouter, alternatives à OpenRouter, API de modèles ablitérés, API LLM non censurée, sites comme OpenRouter, passerelle API LLM, API compatible OpenAI, API compatible Anthropic, OpenUncensored, Refuseless, NEAR AI Cloud, UncensoredLLM.ai, abliteration.ai, Featherless, OpenRouter vs NanoGPT, uncensored OpenRouter alternative, {{appName}}",
   },
   hero: {
     backToBlog: "Retour au blog",
     category: "Guide développeur",
     readTime: "11 min de lecture",
-    title: "Alternatives non censurées à OpenRouter",
+    title:
+      "Modèles non censurés sur OpenRouter : ce qui est disponible et où trouver des modèles ablitérés",
     subtitle:
-      "{{count}} alternatives et {{appName}}, comparées sur la couverture non censurée, les formats d’API et les frais. Vérifié le {{date}}.",
+      "OpenRouter liste 17 tunes de jeu de rôle et 0 modèle ablitéré. Comparez {{count}} API non censurées et {{appName}} sur la couverture, les formats et les frais. Vérifié le {{date}}.",
   },
   intro: {
-    lead: "OpenRouter met 477 modèles derrière une seule clé. Pour le non censuré, le rayon est maigre : 17 tunes de jeu de rôle ou non censurés, et pas un seul modèle abliterated.",
-    p2: "Nous avons donc passé au crible des hébergeurs d’API non censurés, des hébergeurs de jeu de rôle à forfait fixe, des passerelles et des applis, d’après leur documentation, leurs tarifs et leurs listes de modèles. Nous achetons aussi de l’accès aux modèles chez OpenRouter : {{openRouterModels}} de nos modèles passent par lui.",
+    lead: "OpenRouter propose 17 fine-tunes de jeu de rôle ou non censurés sur 477 modèles (dont Venice Uncensored, Hermes 4 405B et Magnum v4 72B), et zéro modèle ablitéré. Pour appeler par API des poids ablitérés comme {{abliteratedSample}} ou un modèle à vision propre, il faut un second fournisseur.",
+    p2: "Nous avons passé au crible le catalogue public d’OpenRouter face aux hébergeurs d’API non censurés, aux forfaits roleplay, aux passerelles et aux applis d’après leurs docs et tarifs. Nous achetons aussi de l’accès via OpenRouter : {{openRouterModels}} de nos modèles y passent.",
+  },
+  summaryTable: {
+    colOpenRouter: "OpenRouter (17 tunes, 0 ablitéré)",
+    colUs: "{{appName}} (ablitérés et non censurés)",
+    row1Left:
+      "17 fine-tunes de jeu de rôle ou non censurés sur 477 modèles : Venice Uncensored, Hermes 4 405B, Cydonia, Skyfall, Magnum v4 72B, Euryale, MythoMax.",
+    row1Right:
+      "{{abliteratedCount}} modèles ablitérés en ligne sur l'API, dont {{abliteratedSample}}.",
+    row2Left:
+      "0 modèle ablitéré. Les grands modèles standard gardent les filtres de leur éditeur.",
+    row2RightOwn:
+      "{{ownModel}} : entraîné sur des livres et des documents bannis de l'internet grand public, avec des opinions politiques à contre-courant.",
+    row2RightAlt:
+      "{{apiUncensored}} modèles non censurés actifs sur l'API, sans couche de refus ajoutée.",
+    row3Left:
+      "API seule (5,5 % de frais à l'achat de crédits, sans marge sur les tokens). Format OpenAI.",
+    row3Right:
+      "API OpenAI, Responses et Anthropic Messages plus chat navigateur sur un seul solde. L'API s'active avec toute formule dès {{apiSubPrice}}/mois.",
   },
   shelf: {
     title: "Ce qu’OpenRouter propose pour le non censuré",
@@ -30,34 +49,34 @@ export const translations: typeof enTranslations = {
     tunes:
       "17 modèles sur 477 correspondent à jeu de rôle ou non censuré par leur nom ou leur description : Venice Uncensored (un tune Dolphin Mistral 24B), Hermes 4 405B, Cydonia, Skyfall, Magnum v4 72B, Euryale, MythoMax et une poignée de modèles Aion RP.",
     abliterated:
-      "Aucun identifiant de modèle ne contient abliterated ou uncensored. Les versions abliterated de GLM 5.3, DeepSeek V4.1 Flash et Kimi K3.1 Pro que vendent les routeurs non censurés n’y sont pas.",
+      "Aucun identifiant de modèle ne contient « abliterated » ou « uncensored ». Les versions ablitérées de GLM 5.3, DeepSeek V4.1 Flash et Kimi K3.1 Pro que vendent les routeurs non censurés n’y sont pas.",
     rules:
       "Règles : 18+, filtrage automatique du CSAM, sinon les conditions propres à chaque modèle. Les modèles standard continuent de refuser ce que leurs éditeurs refusent.",
     callout:
-      "Besoin de poids abliterated ? OpenRouter est le mauvais routeur. Besoin de fine-tunes de jeu de rôle ? Il a un rayon correct.",
+      "Besoin de poids ablitérés ? OpenRouter est le mauvais routeur. Besoin de fine-tunes de jeu de rôle ? Il a un rayon correct.",
   },
   apis: {
     title: "Les alternatives d’API non censurées, une par une",
     intro:
-      "Des services pensés pour l’API qui vendent des poids abliterated ou non censurés. D’après leurs propres pages, lues le {{marketDate}}.",
+      "Des services pensés pour l’API qui vendent des poids ablitérés ou non censurés. D’après leurs propres pages, lues le {{marketDate}}.",
     visit: "Visiter {{name}}",
     openUncensored: {
       heading:
         "OpenUncensored : un routeur pour les seuls modèles non censurés",
-      body: "58 modèles de texte, 20 d’image et 3 de vidéo, presque tous abliterated, routés vers Venice, NanoGPT, Refuseless et d’autres. Aucune commission sur les prix des fournisseurs, recharges dès 5 USD qui n’expirent jamais, et pas de compte : votre clé d’API est le compte. OpenAI, Responses et Anthropic Messages sur une seule URL de base.",
+      body: "58 modèles de texte, 20 d’image et 3 de vidéo, presque tous ablitérés, routés vers Venice, NanoGPT, Refuseless et d’autres. Aucune commission sur les prix des fournisseurs, recharges dès 5 USD qui n’expirent jamais, et pas de compte : votre clé d’API est le compte. OpenAI, Responses et Anthropic Messages sur une seule URL de base.",
       catch:
         "Bémol : pas d’offre gratuite, pas de chat web (seulement une application de bureau) et des métadonnées de requêtes conservées jusqu’à deux ans.",
     },
     refuseless: {
       heading:
-        "Refuseless : les versions abliterated les moins chères que nous ayons trouvées",
-      body: "GLM 5.3, GLM 5.3 Flash, DeepSeek V4.1 Flash et Kimi K3.1 Pro en versions abliterated, avec 1M de contexte. DeepSeek V4.1 Flash abliterated est listé à 0,12 USD en entrée et 0,45 USD en sortie par million de tokens. Chat completions, Responses et Anthropic Messages, Claude Code compris.",
+        "Refuseless : les versions ablitérées les moins chères que nous ayons trouvées",
+      body: "GLM 5.3, GLM 5.3 Flash, DeepSeek V4.1 Flash et Kimi K3.1 Pro en versions ablitérées, avec 1M de contexte. DeepSeek V4.1 Flash ablitéré est listé à 0,12 USD en entrée et 0,45 USD en sortie par million de tokens. Chat completions, Responses et Anthropic Messages, Claude Code compris.",
       catch:
         "Bémol : API uniquement, un e-mail vérifié est requis, et ses pages de tarifs, de confidentialité et de conditions ont bloqué notre lecteur.",
     },
     nearAi: {
-      heading: "NEAR AI Cloud : des modèles abliterated en calcul confidentiel",
-      body: "Attestation matérielle : ni NEAR ni l’hébergeur cloud ne peuvent lire vos prompts, d’après le service. Deux modèles abliterated : Qwen 3.8 27B à 0,04 USD en entrée et 1,35 USD en sortie par million de tokens, et DeepSeek V4.1 Flash 1017. Pas de dossier, pas de contrôle d’identité, paiement au token.",
+      heading: "NEAR AI Cloud : des modèles ablitérés en calcul confidentiel",
+      body: "Attestation matérielle : ni NEAR ni l’hébergeur cloud ne peuvent lire vos prompts, d’après le service. Deux modèles ablitérés : Qwen 3.8 27B à 0,04 USD en entrée et 1,35 USD en sortie par million de tokens, et DeepSeek V4.1 Flash 1017. Pas de dossier, pas de contrôle d’identité, paiement au token.",
       catch:
         "Bémol : format OpenAI uniquement, et un tout petit rayon non censuré.",
     },
@@ -69,15 +88,15 @@ export const translations: typeof enTranslations = {
     },
     abliterationAi: {
       heading:
-        "abliteration.ai : ses propres modèles abliterated, la confidentialité par écrit",
-      body: "Ses propres modèles abliterated aux formats OpenAI et Anthropic. Il affirme que les prompts et les sorties sont traités en mémoire, jamais stockés par défaut et jamais utilisés pour l’entraînement. Option de région UE, plus une passerelle de politiques pour vos propres règles.",
+        "abliteration.ai : ses propres modèles ablitérés, la confidentialité par écrit",
+      body: "Ses propres modèles ablitérés aux formats OpenAI et Anthropic. Il affirme que les prompts et les sorties sont traités en mémoire, jamais stockés par défaut et jamais utilisés pour l’entraînement. Option de région UE, plus une passerelle de politiques pour vos propres règles.",
       catch:
         "Bémol : plus cher que Refuseless ou NEAR AI pour des poids similaires, et les modèles de base ne sont pas nommés.",
     },
     flatRate: {
       heading:
         "Featherless, Infermatic, Arli AI : le forfait fixe pour le jeu de rôle intensif",
-      body: "Featherless liste plus de 50 000 modèles Hugging Face, dont 1 398 étiquetés abliterated, avec une offre Chat à 25 USD fixes. Infermatic vend des tunes de jeu de rôle 70B sélectionnés dès 9 USD par mois. Arli AI propose des forfaits à tokens illimités dès 15 USD avec des fine-tunes derestricted. Les trois affirment ne garder aucun journal de prompts.",
+      body: "Featherless liste plus de 50 000 modèles Hugging Face, dont 1 398 étiquetés « abliterated », avec une offre Chat à 25 USD fixes. Infermatic vend des tunes de jeu de rôle 70B sélectionnés dès 9 USD par mois. Arli AI propose des forfaits à tokens illimités dès 15 USD avec des fine-tunes derestricted. Les trois affirment ne garder aucun journal de prompts.",
       catch:
         "Bémol : les forfaits personnels ne peuvent pas alimenter des applications, et vous avez de 1 à 6 requêtes parallèles.",
     },
@@ -129,7 +148,7 @@ export const translations: typeof enTranslations = {
     chat: "Chat : les mêmes modèles dans un chat web avec dossiers, outils, génération d'images, de vidéos et de musique. Les non-développeurs de l'équipe y ont accès aussi.",
     openRouter:
       "OpenRouter inclus : {{openRouterModels}} de nos modèles passent par OpenRouter. Mêmes modèles, un seul compte avec les modèles non censurés.",
-    weak: "Là où nous sommes plus faibles : OpenRouter n’applique aucune majoration à l’inférence, seulement 5,5 % de frais sur les achats de crédits. Nous ajoutons {{markup}} % à ce que nous payons. Il vous laisse utiliser vos propres clés de fournisseurs, router uniquement vers des points d’accès sans rétention de données et choisir les fournisseurs à chaque requête. Nous n’avons rien de tout cela. Et les routeurs abliterated ci-dessus sont moins chers que nous sur chaque modèle que nous partageons.",
+    weak: "Là où nous sommes plus faibles : OpenRouter n’applique aucune majoration à l’inférence, seulement 5,5 % de frais sur les achats de crédits. Nous ajoutons {{markup}} % à ce que nous payons. Il vous laisse utiliser vos propres clés de fournisseurs, router uniquement vers des points d’accès sans rétention de données et choisir les fournisseurs à chaque requête. Nous n’avons rien de tout cela. Et les routeurs de modèles ablitérés ci-dessus sont moins chers que nous sur chaque modèle que nous partageons.",
     codeLabel: "Migrer un client OpenAI SDK : changer l'URL de base et la clé",
     docsLink: "Doc API : endpoints, authentification et limites",
     formatsLink: "API compatible OpenAI et Anthropic, expliquée",
@@ -172,15 +191,15 @@ export const translations: typeof enTranslations = {
     title: "FAQ",
     best: {
       q: "Quelle est la meilleure alternative à OpenRouter ?",
-      a: "Cela dépend de ce qui vous manque chez OpenRouter. Des poids abliterated au prix du fournisseur : OpenUncensored, Refuseless ou NEAR AI Cloud. Le plus grand catalogue non censuré : UncensoredLLM.ai ou Featherless. Payer à l’usage en crypto : NanoGPT. Les modèles maison de Venice et ses modes de confidentialité : Venice. En local et gratuit : Ollama. Des modèles non censurés, ouverts et grand public, plus des médias et un chat d’équipe avec une seule clé : {{appName}}.",
+      a: "Cela dépend de ce qui vous manque chez OpenRouter. Des poids ablitérés au prix du fournisseur : OpenUncensored, Refuseless ou NEAR AI Cloud. Le plus grand catalogue non censuré : UncensoredLLM.ai ou Featherless. Payer à l’usage en crypto : NanoGPT. Les modèles maison de Venice et ses modes de confidentialité : Venice. En local et gratuit : Ollama. Des modèles non censurés, ouverts et grand public, plus des médias et un chat d’équipe avec une seule clé : {{appName}}.",
     },
     cheaper: {
       q: "Existe-t-il une alternative moins chère à OpenRouter ?",
-      a: "Comparez le prix par modèle, pas les frais. OpenRouter n’ajoute aucune majoration à l’inférence, OpenUncensored ne prend aucune commission, et Refuseless et NEAR AI Cloud listent les versions abliterated les moins chères que nous ayons trouvées. Chez {{appName}}, vous payez ce que nous payons plus {{markup}} % de marge, et chaque page de modèle affiche le prix par message.",
+      a: "Comparez le prix par modèle, pas les frais. OpenRouter n’ajoute aucune majoration à l’inférence, OpenUncensored ne prend aucune commission, et Refuseless et NEAR AI Cloud listent les versions ablitérées les moins chères que nous ayons trouvées. Chez {{appName}}, vous payez ce que nous payons plus {{markup}} % de marge, et chaque page de modèle affiche le prix par message.",
     },
     uncensored: {
       q: "Quelle alternative à OpenRouter propose des modèles non censurés ?",
-      a: "OpenUncensored, Refuseless, NEAR AI Cloud, UncensoredLLM.ai, abliteration.ai, NanoGPT, Venice, uncensored.ai, Gab AI et {{appName}} servent tous des modèles non censurés via une API. {{appName}} en a {{apiUncensored}} sur son API en ce moment, abliterated et affinés, à côté de {{ownModel}}.",
+      a: "OpenUncensored, Refuseless, NEAR AI Cloud, UncensoredLLM.ai, abliteration.ai, NanoGPT, Venice, uncensored.ai, Gab AI et {{appName}} servent tous des modèles non censurés via une API. {{appName}} en a {{apiUncensored}} sur son API en ce moment, ablitérés et affinés, à côté de {{ownModel}}.",
     },
     sdk: {
       q: "Puis-je garder mon code OpenAI SDK ?",

@@ -54,6 +54,8 @@ import {
   PROVIDER_BUSY_RETRY_RULE,
   UPSTREAM_BODY_READ_RETRY_RULE,
 } from "../openrouter/garbled-guard";
+import type { RouteStallEvidence } from "../route-stall-breaker";
+import { openCancellableStreamReader } from "./cancellable-reader";
 
 /** Pause before re-sending an attempt the upstream reported busy. */
 export const BUSY_RETRY_DELAY_MS = 1500;
@@ -353,8 +355,10 @@ function parseEvent(raw: string): SseEvent {
 
 async function* readSseEvents(
   body: ReadableStream<Uint8Array>,
+  signal: AbortSignal,
+  countBytes: (bytes: number) => void,
 ): AsyncGenerator<string> {
-  const reader = body.getReader();
+  const reader = openCancellableStreamReader(body, signal, () => undefined);
   const decoder = new TextDecoder();
   let buffer = "";
   try {
@@ -363,6 +367,7 @@ async function* readSseEvents(
       if (done) {
         break;
       }
+      countBytes(value.byteLength);
       buffer += decoder.decode(value, { stream: true });
       let boundary = /\r?\n\r?\n/.exec(buffer);
       while (boundary) {
@@ -377,8 +382,7 @@ async function* readSseEvents(
       yield buffer;
     }
   } finally {
-    reader.cancel().catch(() => undefined);
-    reader.releaseLock();
+    reader.close();
   }
 }
 
@@ -396,6 +400,7 @@ export interface ToolCallBufferOptions {
   /** Serving host from a provider-specific response header. */
   readonly responseHost?: string;
   readonly providerRequestId?: string;
+  readonly providerEdgeId?: string;
   /** Read the serving host of a replacement response independently. */
   readonly readResponseHost?: (response: Response) => string | undefined;
   readonly logger: EndpointLogger;
@@ -409,6 +414,8 @@ export interface ToolCallBufferOptions {
     /** `failedHost`: the upstream host that served the failed attempt, if known. */
     readonly resend: (failedHost: string | null) => Promise<Response>;
     readonly replaceVisible: boolean;
+    /** Never replay a body read failure after receiving any response bytes. */
+    readonly bodyReadBeforeFirstByteOnly?: boolean;
     /** The caller's signal: an aborted request is never re-sent. */
     readonly signal?: AbortSignal | null;
     /**
@@ -417,6 +424,12 @@ export interface ToolCallBufferOptions {
      */
     readonly routesPastHost?: boolean;
   };
+  /**
+   * The upstream stalled: an in-band interrupted/stalled error part, a body
+   * the upstream terminated without any abort on our side, or EOF before the
+   * terminal event. Fires once per failed attempt (route-stall-breaker.ts).
+   */
+  readonly onUpstreamStall?: (evidence: RouteStallEvidence) => void;
 }
 
 function nonEmpty(text: string | null | undefined): boolean {
@@ -436,31 +449,53 @@ export function bufferToolCallDeltas(
     opts.provider === "OpenRouter"
       ? openRouterMalformedInputs.getStore()
       : undefined;
-  const events = transformEvents(body, opts, malformedInputs);
+  const cancellation = new AbortController();
+  const { signal } = cancellation;
+  const events = transformEvents(body, opts, malformedInputs, signal);
+  let started = false;
   return new ReadableStream<Uint8Array>({
     async pull(controller): Promise<void> {
+      started = true;
       const next = await events.next();
+      if (signal.aborted) {
+        return;
+      }
       if (next.done) {
         controller.close();
         return;
       }
       controller.enqueue(encoder.encode(next.value));
     },
-    async cancel(): Promise<void> {
-      await events.return(undefined);
+    async cancel(reason): Promise<void> {
+      // Async-generator return is queued behind a pending next(). Cancel the
+      // active body read first so a quiet provider cannot block both calls.
+      cancellation.abort(reason);
+      if (started) {
+        await events.return(undefined);
+      } else {
+        await body.cancel(reason);
+      }
     },
   });
 }
 
 function newReadProgress(): {
   lastEventAt: number | null;
+  bodyBytes: number;
   parsedEvents: number;
   finishBoundary: ReturnType<typeof finishBoundary> | null;
+  answerChars: number;
+  reasoningChars: number;
+  usageEvents: number;
 } {
   return {
     lastEventAt: null,
+    bodyBytes: 0,
     parsedEvents: 0,
     finishBoundary: null,
+    answerChars: 0,
+    reasoningChars: 0,
+    usageEvents: 0,
   };
 }
 
@@ -468,12 +503,14 @@ async function* transformEvents(
   first: ReadableStream<Uint8Array>,
   opts: ToolCallBufferOptions,
   malformedInputs: Map<string, string> | undefined,
+  signal: AbortSignal,
 ): AsyncGenerator<string> {
   let pending = new Map<number, PendingCall>();
   let lastIndex: number | null = null;
   let host: string | null = null;
   let responseHost = opts.responseHost;
   let providerRequestId = opts.providerRequestId;
+  let providerEdgeId = opts.providerEdgeId;
   let firstFailure:
     | {
         kind: string;
@@ -482,14 +519,22 @@ async function* transformEvents(
         providerRequestId?: string;
       }
     | undefined;
+  let firstBodyReadFailure:
+    | (ReturnType<typeof describeBodyReadCause> & {
+        providerEdgeId: string | null;
+      })
+    | undefined;
   let model: string | null = null;
   let template: Chunk | null = null;
   let visibleForwarded = false;
   let retried = false;
   let reportedError = false;
-  let source = readSseEvents(first);
   let openedAt = performance.now();
   let readProgress = newReadProgress();
+  const countBytes = (bytes: number): void => {
+    readProgress.bodyBytes += bytes;
+  };
+  let source = readSseEvents(first, signal, countBytes);
 
   const noRetryReason = (): string | null =>
     !opts.retry
@@ -606,6 +651,16 @@ async function* transformEvents(
             ...evidence,
             model,
             toolName: call.name,
+            providerRequestId,
+            providerEdgeId,
+            streamFailureEvidence: {
+              attempt: retried ? 2 : 1,
+              selectedToolIndex: call.index,
+              pendingToolCalls: calls.length,
+              parsedEvents: readProgress.parsedEvents,
+              usageEvents: readProgress.usageEvents,
+              visibleForwarded,
+            },
           },
         );
       }
@@ -647,6 +702,9 @@ async function* transformEvents(
   try {
     while (true) {
       const next = await source.next().catch((error: Error) => error);
+      if (signal.aborted) {
+        return;
+      }
       if (next instanceof Error) {
         // The upstream closed the socket mid-body ("terminated", "other side
         // closed": prod 2026-11-26/27 NanoGPT GLM 5.3, the turn failed with
@@ -662,21 +720,50 @@ async function* transformEvents(
             ? "signal_timeout"
             : null);
         const failedAt = performance.now();
-        const canRetry =
-          retry !== undefined &&
-          !retried &&
-          !upstreamAborted &&
-          (!visibleForwarded || retry.replaceVisible);
+        const bodyReadCause = describeBodyReadCause(next);
+        const retryBlockedBy =
+          noRetryReason() ??
+          (retry?.bodyReadBeforeFirstByteOnly && readProgress.bodyBytes > 0
+            ? "response-bytes-received"
+            : null);
+        const canRetry = retry !== undefined && retryBlockedBy === null;
         const userCancelled =
           upstreamAborted &&
           next.name === "AbortError" &&
           abortReason === AbortReason.USER_CANCELLED;
-        (canRetry || userCancelled ? opts.logger.info : opts.logger.warn).bind(
-          opts.logger,
-        )(
+        // The repetition-loop guard stopped the request on purpose.
+        const loopStopped =
+          upstreamAborted &&
+          next.name === "AbortError" &&
+          abortReason === AbortReason.REPETITION_LOOP;
+        const clientDisconnected =
+          upstreamAborted &&
+          next.name === "AbortError" &&
+          abortReason === AbortReason.CLIENT_DISCONNECTED &&
+          abort?.cancelSource === "request-signal";
+        if (!upstreamAborted && !signal.aborted && next.name !== "AbortError") {
+          opts.onUpstreamStall?.({
+            kind: "body-terminated",
+            providerRequestId: providerRequestId ?? null,
+            attemptElapsedMs: Math.round(failedAt - openedAt),
+            lastEventAgeMs:
+              readProgress.lastEventAt === null
+                ? null
+                : Math.round(failedAt - readProgress.lastEventAt),
+          });
+        }
+        const log =
+          canRetry || userCancelled || loopStopped || clientDisconnected
+            ? opts.logger.info.bind(opts.logger)
+            : opts.logger.warn.bind(opts.logger);
+        log(
           userCancelled
             ? `[${opts.provider}] User cancelled upstream response body read`
-            : `[${opts.provider}] Upstream response body read failed`,
+            : loopStopped
+              ? `[${opts.provider}] Repetition-loop stop ended upstream response body read`
+              : clientDisconnected
+                ? `[${opts.provider}] Client disconnected during upstream response body read`
+                : `[${opts.provider}] Upstream response body read failed`,
           {
             model,
             host,
@@ -686,7 +773,7 @@ async function* transformEvents(
             heldToolCalls: pending.size,
             retrying: canRetry,
             alreadyRetried: retried,
-            retryBlockedBy: noRetryReason(),
+            retryBlockedBy,
             attemptElapsedMs: Math.round(failedAt - openedAt),
             responseHost,
             providerRequestId,
@@ -695,11 +782,20 @@ async function* transformEvents(
               enabled: retry !== undefined,
               upstreamAborted,
               abortReason,
+              transportSignalAborted: signal.aborted,
+              callerSignalAborted: retry?.signal?.aborted ?? null,
               mayReplaceVisible: retry?.replaceVisible ?? false,
               timeout: abort?.detail ? { ...abort.detail } : null,
               cancelSource: abort?.cancelSource ?? null,
+              providerEdgeId: providerEdgeId ?? null,
+              ...bodyReadCause,
+              firstBodyReadFailure,
+              bodyBytes: readProgress.bodyBytes,
               parsedEvents: readProgress.parsedEvents,
               finishBoundary: readProgress.finishBoundary,
+              answerChars: readProgress.answerChars,
+              reasoningChars: readProgress.reasoningChars,
+              usageEvents: readProgress.usageEvents,
               lastEventAgeMs:
                 readProgress.lastEventAt === null
                   ? null
@@ -717,9 +813,19 @@ async function* transformEvents(
           elapsedMs: Math.round(failedAt - openedAt),
           providerRequestId,
         };
+        firstBodyReadFailure = {
+          providerEdgeId: providerEdgeId ?? null,
+          ...bodyReadCause,
+        };
         const response = await retry
           .resend(host)
           .catch((error: Error) => error);
+        if (signal.aborted) {
+          if (response instanceof Response) {
+            void response.body?.cancel(signal.reason).catch(() => undefined);
+          }
+          return;
+        }
         if (!(response instanceof Response) || !response.ok || !response.body) {
           opts.logger.warn(
             `[${opts.provider}] Mid-stream retry could not start`,
@@ -731,7 +837,7 @@ async function* transformEvents(
             },
           );
           if (response instanceof Response) {
-            await response.body?.cancel().catch(() => undefined);
+            void response.body?.cancel().catch(() => undefined);
           }
           return Promise.reject(next);
         }
@@ -739,8 +845,9 @@ async function* transformEvents(
         lastIndex = null;
         responseHost = opts.readResponseHost?.(response);
         providerRequestId = readResponseRequestId(response);
+        providerEdgeId = readResponseEdgeId(response);
         host = null;
-        source = readSseEvents(response.body);
+        source = readSseEvents(response.body, signal, countBytes);
         openedAt = performance.now();
         readProgress = newReadProgress();
         if (visibleForwarded) {
@@ -772,6 +879,9 @@ async function* transformEvents(
         continue;
       }
       readProgress.parsedEvents++;
+      if (chunk.usage !== undefined && chunk.usage !== null) {
+        readProgress.usageEvents++;
+      }
       template ??= chunk;
       host = chunk.provider ?? host;
       model = chunk.model ?? model;
@@ -786,6 +896,7 @@ async function* transformEvents(
         // Artemis 31B). One delayed re-send, same rules as malformed.
         const busy = errorKey === "errors.providerBusy";
         const retry = opts.retry;
+        const interrupted = errorKey === "errors.upstreamConnectionClosed";
         // One host rejecting a prompt that fits the model's listed window
         // (prod 2026-11-29: Grok 4.7 on Amazon Bedrock refused a prompt whose
         // tool result held a 1.2 MB screenshot, "Your input exceeds the
@@ -810,19 +921,31 @@ async function* transformEvents(
             },
           );
         }
+        const retryBlockedBy =
+          readProgress.finishBoundary !== null
+            ? "terminal-event-forwarded"
+            : reportedError
+              ? "error-event-forwarded"
+              : noRetryReason();
         const canRetry =
-          (malformed || busy || hostOverflow) &&
-          retry !== undefined &&
-          !retried &&
-          retry.signal?.aborted !== true &&
-          (!visibleForwarded || retry.replaceVisible);
-        if (malformed || busy) {
+          (malformed || busy || hostOverflow || interrupted) &&
+          retryBlockedBy === null;
+        if (interrupted) {
+          opts.onUpstreamStall?.({
+            kind: "interrupted",
+            providerRequestId: providerRequestId ?? null,
+            attemptElapsedMs: Math.round(performance.now() - openedAt),
+          });
+        }
+        if (malformed || busy || interrupted) {
           // Recovered attempts are info (the retry's outcome is logged by
           // the chat loop); an unrecoverable one stays a warning.
           (canRetry ? opts.logger.info : opts.logger.warn).bind(opts.logger)(
             malformed
               ? `[${opts.provider}] Upstream reported a malformed tool call`
-              : `[${opts.provider}] Upstream reported busy mid-stream`,
+              : busy
+                ? `[${opts.provider}] Upstream reported busy mid-stream`
+                : `[${opts.provider}] Upstream reported an interrupted stream`,
             {
               model,
               host,
@@ -834,10 +957,20 @@ async function* transformEvents(
               visibleForwarded,
               retrying: canRetry,
               alreadyRetried: retried,
-              retryBlockedBy: noRetryReason(),
+              retryBlockedBy,
+              providerRequestId,
+              ...(interrupted ? { upstreamReason: errorKey } : {}),
               attemptElapsedMs: Math.round(performance.now() - openedAt),
               responseHost,
               firstFailure,
+              streamFailureEvidence: {
+                providerEdgeId,
+                parsedEvents: readProgress.parsedEvents,
+                usageEvents: readProgress.usageEvents,
+                finishBoundary: readProgress.finishBoundary,
+                answerChars: readProgress.answerChars,
+                reasoningChars: readProgress.reasoningChars,
+              },
               ...(busy ? { upstreamMessage: errorMessage.slice(0, 200) } : {}),
             },
           );
@@ -849,7 +982,9 @@ async function* transformEvents(
               ? "malformed-tool-call"
               : busy
                 ? "busy"
-                : "context-overflow",
+                : interrupted
+                  ? "upstream-interruption"
+                  : "context-overflow",
             host: responseHost ?? host,
             elapsedMs: Math.round(performance.now() - openedAt),
             providerRequestId,
@@ -862,14 +997,21 @@ async function* transformEvents(
           const response = await retry
             .resend(host)
             .catch((error: Error) => error);
+          if (signal.aborted) {
+            if (response instanceof Response) {
+              void response.body?.cancel(signal.reason).catch(() => undefined);
+            }
+            return;
+          }
           if (response instanceof Response && response.ok && response.body) {
             pending = new Map();
             lastIndex = null;
             await source.return(undefined);
             responseHost = opts.readResponseHost?.(response);
             providerRequestId = readResponseRequestId(response);
+            providerEdgeId = readResponseEdgeId(response);
             host = null;
-            source = readSseEvents(response.body);
+            source = readSseEvents(response.body, signal, countBytes);
             openedAt = performance.now();
             readProgress = newReadProgress();
             if (visibleForwarded) {
@@ -878,7 +1020,9 @@ async function* transformEvents(
                 [GARBLED_RETRY_MARKER_KEY]: {
                   rule: malformed
                     ? MALFORMED_TOOL_CALL_RETRY_RULE
-                    : PROVIDER_BUSY_RETRY_RULE,
+                    : interrupted
+                      ? UPSTREAM_BODY_READ_RETRY_RULE
+                      : PROVIDER_BUSY_RETRY_RULE,
                   host: firstFailure.host ?? opts.provider,
                 },
               });
@@ -886,7 +1030,7 @@ async function* transformEvents(
             continue;
           }
           if (response instanceof Response) {
-            await response.body?.cancel().catch(() => undefined);
+            void response.body?.cancel().catch(() => undefined);
           }
           opts.logger.warn(
             `[${opts.provider}] Mid-stream retry could not start`,
@@ -909,6 +1053,10 @@ async function* transformEvents(
 
       const choices = chunk.choices ?? [];
       const choice = choices[0];
+      readProgress.answerChars += choice?.delta?.content?.length ?? 0;
+      readProgress.reasoningChars +=
+        (choice?.delta?.reasoning || choice?.delta?.reasoning_content)
+          ?.length ?? 0;
       if (nonEmpty(choice?.finish_reason)) {
         readProgress.finishBoundary = finishBoundary(choice?.finish_reason);
       }
@@ -964,6 +1112,13 @@ async function* transformEvents(
     }
     if (opts.requiresTerminalEvent && !readProgress.finishBoundary) {
       if (!reportedError && !opts.retry?.signal?.aborted) {
+        if (!signal.aborted) {
+          opts.onUpstreamStall?.({
+            kind: "eof-before-finish",
+            providerRequestId: providerRequestId ?? null,
+            attemptElapsedMs: Math.round(performance.now() - openedAt),
+          });
+        }
         yield sseData({
           error: {
             message: "Upstream connection closed before the completion event",
@@ -992,6 +1147,34 @@ function readResponseRequestId(response: Response): string | undefined {
   return id && /^[a-z0-9_.:-]{1,128}$/i.test(id) ? id : undefined;
 }
 
+function readResponseEdgeId(response: Response): string | undefined {
+  return response.headers
+    .get("cf-ray")
+    ?.match(/^[0-9a-f]{16,32}-[a-z]{3}$/i)?.[0];
+}
+
+function readNativeErrorCode(error: Error): string | null {
+  return "code" in error &&
+    typeof error.code === "string" &&
+    /^[A-Z][A-Z0-9_]{1,63}$/.test(error.code)
+    ? error.code
+    : null;
+}
+
+function describeBodyReadCause(error: Error): {
+  nativeErrorCode: string | null;
+  nativeCauseCode: string | null;
+  nativeCauseName: string | null;
+} {
+  const cause = error.cause instanceof Error ? error.cause : null;
+  return {
+    nativeErrorCode: readNativeErrorCode(error),
+    nativeCauseCode: cause ? readNativeErrorCode(cause) : null,
+    nativeCauseName:
+      cause?.name.match(/^[a-z][a-z0-9_.-]{0,63}$/i)?.[0] ?? null,
+  };
+}
+
 /**
  * Apply {@link bufferToolCallDeltas} to a streamed chat-completion response.
  * Errors, JSON bodies and non-SSE responses pass through untouched.
@@ -1012,6 +1195,7 @@ export function withBufferedToolCalls(
     bufferToolCallDeltas(response.body, {
       ...opts,
       providerRequestId: readResponseRequestId(response),
+      providerEdgeId: readResponseEdgeId(response),
     }),
     {
       status: response.status,

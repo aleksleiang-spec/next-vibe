@@ -9,7 +9,11 @@ import { eq, sql } from "drizzle-orm";
 import { db } from "next-vibe/database";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
 
-import type { UsageCacheTokens, UsageUpstreamCost } from "@/credits/db";
+import type {
+  UsageAttribution,
+  UsageCacheTokens,
+  UsageUpstreamCost,
+} from "@/credits/db";
 
 import { chatMessages } from "../../../../chat/db";
 import { ChatMessageRole, ThreadStreamingState } from "../../../../chat/enum";
@@ -191,6 +195,7 @@ export async function emitCompactingDone(
     uncachedInputTokens: number;
     tokenUsage?: UsageCacheTokens;
     model: ChatModelId;
+    apiProvider?: UsageAttribution["apiProvider"];
     messagesToCompact: Array<{ createdAt: Date; id: string }>;
     user: JwtPayloadType;
     creditCost: number;
@@ -280,6 +285,7 @@ export async function emitCompactingDone(
       feature: `compacting-${model}`,
       type: "model",
       model,
+      apiProvider: params.apiProvider,
       tokenUsage: params.tokenUsage,
       upstreamCost,
       providerJob: params.providerJob,

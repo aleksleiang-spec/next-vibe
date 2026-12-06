@@ -324,7 +324,11 @@ export function convertAnthropicMessages(
               ? `${block.title}\n\n${source.data}`
               : source.data,
           });
-        } else if ("url" in source && URL.canParse(source.url)) {
+        } else if (
+          "url" in source &&
+          URL.canParse(source.url) &&
+          /^https?:/i.test(source.url)
+        ) {
           userParts.push({
             ...cacheOptions(block.cache_control),
             type: "file",

@@ -9,6 +9,8 @@ export const translations = {
       all: "All experiments",
       modelStarterV1: "Model starter prompts (v1)",
       pricingGuestSignupV1: "Pricing guest card (v1)",
+      lowCreditPackNudgeV1: "Low-credit pack nudge (v1)",
+      guestCreditWallV1: "Guest credit wall help (v1)",
     },
     gateStatus: {
       underpowered: "Underpowered",
@@ -102,6 +104,9 @@ export const translations = {
     colMature7d: "7d mature",
     colSignups7d: "Signups (7d / obs)",
     colPaidObs: "Paid (obs)",
+    colPackBuyers: "Pack buyers (7d / obs)",
+    colPackNetUsd: "Net pack USD",
+    colPackRefunds: "Pack refunds",
     srmLabel: "SRM p={{p}}",
     liftLabel: "Lift {{lift}} (95% CI {{low}} to {{high}})",
     noLiftYet: "No mature lift yet",

@@ -20,7 +20,7 @@ export const translations: typeof enTranslations = {
       "Kling vs Seedance, Veo vs Sora, Wan, Hailuo, Grok Imagine und Gemini Omni. Ehrlicher Filter-Status, echter Preis pro Sekunde, Cliplängen, Frames und Ton.",
   },
   intro: {
-    lead: "Auf {{appName}} läuft derzeit kein unzensiertes Videomodell, und wir tun auch nicht so. Alle {{modelCount}} Videomodelle von {{labCount}} Labs laufen hinter den Filtern ihrer Labs und Anbieter. Clips gibt es ab {{cheapestClipPrice}}, ohne Wasserzeichen von uns. Unzensiert auf demselben Guthaben: {{uncensoredImageCount}} Bildmodelle und {{uncensoredChatCount}} Chatmodelle, von abliterierten Modellen bis zu UncensoredLM, trainiert mit Büchern und Dokumenten, die im Mainstream-Internet verbannt sind.",
+    lead: "Auf {{appName}} laufen zwei unzensierte Videomodelle: Seedance 2.5 Uncensored und Seedance 2.5 Flash Uncensored. Nach einer einmaligen Bestätigung ab 18 zeigen sie Nacktheit und sinnliche Szenen; explizite Sexszenen fallen weiterhin entschärft aus. Die übrigen Videomodelle von {{labCount}} Labs laufen in unserer offenen Stufe hinter den Filtern ihrer Anbieter. Insgesamt {{modelCount}} Videomodelle, Clips ab {{cheapestClipPrice}}, ohne Wasserzeichen von uns. Für voll explizite Generierung auf demselben Guthaben stehen {{uncensoredImageCount}} unzensierte Bildmodelle und {{uncensoredChatCount}} unzensierte Chatmodelle bereit, darunter abliterierte Modelle und UncensoredLM, trainiert mit Büchern und Dokumenten, die im Mainstream-Internet verbannt sind.",
     p2: "Weiter unten: jedes Live-Videomodell aus unserer Modellregistry nebeneinander (Eingaben, Frame-Steuerung, Länge, Auflösung, Ton und echter Preis pro Sekunde), Empfehlungen je Aufgabe, Duelle, wie du einen Clip im Chat oder auf der Seite des Videogenerators erzeugst, und die ehrlichen Grenzen.",
   },
   table: {
@@ -167,14 +167,14 @@ export const translations: typeof enTranslations = {
     time: "Ein Clip braucht etwa eine Minute bis zu mehreren Minuten. Lange Jobs können ins Timeout laufen, und ein Timeout kostet nichts.",
     cost: "Video ist der teuerste Medientyp auf {{appName}}. Entwirf auf einem günstigen Modell, render den finalen Clip auf einem Premium-Modell.",
     filters:
-      "Jedes Videomodell hier stammt von einem Mainstream-Lab und läuft hinter der Moderation seines Anbieters. Explizite sexuelle Inhalte, reale Personen des öffentlichen Lebens, Minderjährige oder Gewaltdarstellungen können schon beim Anbieter abgelehnt werden. Diese Ablehnung kommt vom Anbieter, nicht von uns, und kostet dich nichts.",
+      "Die meisten Videomodelle hier stammen von Mainstream-Labs und laufen hinter der Moderation ihres Anbieters. Explizite sexuelle Inhalte, echte Personen des öffentlichen Lebens, Minderjährige oder Gewaltdarstellungen können dort abgelehnt werden. Diese Ablehnung kommt vom Anbieter, nicht von uns, und kostet dich nichts. Die beiden Seedance-2.5-Uncensored-Modelle verzichten auf den Nacktheitsfilter, ByteDances Ausgabeprüfung kann einen Clip aber trotzdem stoppen, ebenfalls kostenlos.",
     chatControls:
       "Im Chat bleiben Länge, Auflösung und Seitenverhältnis auf Standard. Der Videogenerator schaltet alles frei.",
     snap: "Jedes Modell unterstützt eigene Längen. Eine Anfrage rastet auf die nächstgelegene ein, deshalb laufen manche Chat-Clips etwas kürzer oder länger als {{seconds}} Sekunden.",
     legacy:
       "Ältere Modelle ({{legacyCount}}) fehlen in dieser Tabelle. In der vollständigen Modellliste stehen sie weiterhin.",
     callout:
-      "Unzensiert ist unser Versprechen für Chat-Modelle. Video läuft auf Mainstream-Modellen mit den Filtern ihrer Anbieter. Keines davon erzeugt explizite Inhalte.",
+      "Unsere unzensierten Videomodelle sind Seedance 2.5 Uncensored und seine Flash-Fassung: Nacktheit und sinnliche Szenen ja, explizite Sexszenen entschärft. Alle anderen Videomodelle laufen hinter den Filtern ihrer Anbieter.",
   },
   faq: {
     title: "FAQ",
@@ -208,7 +208,7 @@ export const translations: typeof enTranslations = {
     },
     uncensored: {
       q: "Gibt es einen unzensierten KI-Videogenerator?",
-      a: "Hier nicht, und wir tun auch nicht so. Alle {{modelCount}} Videomodelle auf {{appName}} laufen hinter den Filtern ihrer Labs und Anbieter. Für unzensierte Generierung auf demselben Guthaben nutzt du unsere {{uncensoredImageCount}} unzensierten Bildmodelle oder {{uncensoredChatCount}} unzensierten Chatmodelle (abliterierte Modelle plus UncensoredLM).",
+      a: "Ja, für Nacktheit und sinnliche Szenen: Seedance 2.5 Uncensored und Seedance 2.5 Flash Uncensored, nach einer einmaligen Bestätigung ab 18. Explizite Sexszenen fallen entschärft aus, und das reden wir nicht schön. Die übrigen Videomodelle laufen in unserer offenen Stufe hinter den Filtern ihrer Anbieter. Für voll explizite Inhalte nimmst du unsere {{uncensoredImageCount}} unzensierten Bildmodelle oder {{uncensoredChatCount}} unzensierten Chatmodelle (abliterierte Modelle plus UncensoredLM).",
     },
     imageLink: "Unzensierter KI-Bildgenerator: Live-Modelle und Preise",
     abliteratedLink: "Abliterierte Modelle online: direkt im Browser testen",

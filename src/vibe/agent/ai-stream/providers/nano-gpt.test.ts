@@ -71,6 +71,16 @@ describe("NanoGPT upstream errors", () => {
       });
       expect(request).toHaveBeenCalledTimes(1);
       expect(error).toHaveBeenCalledTimes(1);
+      expect(error).toHaveBeenCalledWith(
+        "[NanoGPT] API Error",
+        expect.objectContaining({
+          upstreamErrorCode: "rate_limit_exceeded",
+          model: modelId,
+          rateLimitEvidence: expect.objectContaining({
+            retryDelayMs: Number(retryAfter) * 1000,
+          }),
+        }),
+      );
 
       const result = await generateText({ model, prompt: "Fresh fixture" });
       expect(result.text).toBe("Complete");
@@ -151,51 +161,112 @@ describe("NanoGPT upstream errors", () => {
     expect(request).toHaveBeenCalledTimes(2);
   });
 
-  it("preserves the SDK error and retry hint while logging stable model outage evidence", async () => {
+  it.each(["model_temporarily_unavailable", "all_fallbacks_failed"])(
+    "preserves the SDK error and retry hint while grouping %s",
+    async (code) => {
+      const reporter = createEndpointLogger(false, "en-US");
+      const error = spyOn(reporter, "error").mockImplementation(
+        () => undefined,
+      );
+      const modelId = "TheDrummer/Artemis-v1.1";
+      const body = JSON.stringify({
+        error: {
+          message: "Model temporarily unavailable. Supplier detail fixture.",
+          type: "service_unavailable",
+          code,
+        },
+      });
+      const fetchImpl = Object.assign(
+        async () =>
+          new Response(body, {
+            status: 503,
+            headers: {
+              "content-type": "application/json",
+              "retry-after": "30",
+              "x-request-id": "nano-outage-fixture",
+            },
+          }),
+        { preconnect: fetch.preconnect },
+      );
+      const model = createNanoGPT(reporter, fetchImpl).chat(modelId);
+
+      await expect(
+        generateText({ model, prompt: "Offline fixture", maxRetries: 0 }),
+      ).rejects.toMatchObject({
+        statusCode: 503,
+        isRetryable: true,
+        responseBody: body,
+        responseHeaders: { "retry-after": "30" },
+      });
+      expect(error).toHaveBeenCalledTimes(1);
+      expect(error).toHaveBeenCalledWith("[NanoGPT] API Error", {
+        status: 503,
+        upstreamResponseKind: "api",
+        upstreamErrorCode: code,
+        model: modelId,
+        providerStepEvidence: expect.objectContaining({
+          providerRequestId: "nano-outage-fixture",
+          retryAfter: "30",
+          requestShape: expect.objectContaining({ parsed: true, messages: 1 }),
+        }),
+      });
+      expect(JSON.stringify(error.mock.calls)).not.toContain(
+        "Supplier detail fixture.",
+      );
+    },
+  );
+
+  it("records the rejected inline image shape without its contents", async () => {
     const reporter = createEndpointLogger(false, "en-US");
     const error = spyOn(reporter, "error").mockImplementation(() => undefined);
-    const modelId = "TheDrummer/Artemis-v1.1";
     const body = JSON.stringify({
       error: {
-        message: "Model temporarily unavailable. Supplier detail fixture.",
-        type: "service_unavailable",
-        code: "model_temporarily_unavailable",
+        message: "Invalid request parameters. Check your input and try again.",
+        type: "invalid_request_error",
+        code: "invalid_request_error",
+        param: "messages",
       },
     });
     const fetchImpl = Object.assign(
       async () =>
         new Response(body, {
-          status: 503,
-          headers: {
-            "content-type": "application/json",
-            "retry-after": "30",
-            "x-request-id": "nano-outage-fixture",
-          },
+          status: 400,
+          headers: { "content-type": "application/json" },
         }),
       { preconnect: fetch.preconnect },
     );
-    const model = createNanoGPT(reporter, fetchImpl).chat(modelId);
+    const model = createNanoGPT(reporter, fetchImpl).chat(
+      "deepseek/deepseek-v4.1-flash-uncensored",
+    );
+    const imageBytes = Uint8Array.of(42, 43, 44);
 
     await expect(
-      generateText({ model, prompt: "Offline fixture", maxRetries: 0 }),
-    ).rejects.toMatchObject({
-      statusCode: 503,
-      isRetryable: true,
-      responseBody: body,
-      responseHeaders: { "retry-after": "30" },
-    });
-    expect(error).toHaveBeenCalledTimes(1);
-    expect(error).toHaveBeenCalledWith("[NanoGPT] API Error", {
-      status: 503,
-      upstreamResponseKind: "api",
-      upstreamErrorCode: "model_temporarily_unavailable",
-      model: modelId,
-      providerStepEvidence: expect.objectContaining({
-        providerRequestId: "nano-outage-fixture",
-        retryAfter: "30",
-        requestShape: expect.objectContaining({ parsed: true, messages: 1 }),
+      model.doGenerate({
+        prompt: [
+          {
+            role: "user",
+            content: [
+              {
+                type: "file",
+                mediaType: "image/webp",
+                data: { type: "data", data: imageBytes },
+              },
+            ],
+          },
+        ],
       }),
-    });
-    expect(JSON.stringify(error.mock.calls)).not.toContain("Supplier detail fixture.");
+    ).rejects.toMatchObject({ statusCode: 400, responseBody: body });
+    expect(error).toHaveBeenCalledWith(
+      "[NanoGPT] API Error",
+      expect.objectContaining({
+        providerStepEvidence: {
+          upstreamErrorType: "invalid_request_error",
+          upstreamErrorCode: "invalid_request_error",
+          upstreamErrorParam: "messages",
+          inlineImageShape: { mediaTypes: ["image/webp"], maxEncodedChars: 4 },
+        },
+      }),
+    );
+    expect(JSON.stringify(error.mock.calls)).not.toContain("Kiss");
   });
 });

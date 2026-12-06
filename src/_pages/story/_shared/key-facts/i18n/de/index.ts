@@ -5,7 +5,7 @@ export const translations: typeof enTranslations = {
   intro:
     "Die Kurzfassung. Jede Zahl kommt live aus unserem Modellkatalog und unserer Preisliste.",
   facts: {
-    what: "{{appName}} ist eine Plattform für unzensierten KI-Chat: {{modelCount}} Chat-Modelle von {{labCount}} Laboren in einem Konto ({{mainstream}} Mainstream, {{open}} offen, {{uncensored}} unzensiert), dazu {{mediaCount}} Modelle für Bild, Video, Musik und Stimme auf denselben Credits.",
+    what: "{{appName}} ist eine Plattform für unzensierten KI-Chat: {{modelCount}} Chat-Modelle von {{labCount}} Laboren in einem Konto ({{currentCount}} aktuell: {{mainstream}} Mainstream, {{open}} offen, {{uncensored}} unzensiert), dazu {{mediaCount}} Modelle für Bild, Video, Musik und Stimme auf denselben Credits.",
     filter:
       "Du bestimmst den Filter: Modell pro Chat wählen, sogar pro Nachricht. Unzensierte Modelle werden nach einer einmaligen 18+-Bestätigung freigeschaltet, ohne eigene Verweigerungsschicht von uns obendrauf. Mainstream-Modelle behalten die Filter ihres Herstellers.",
     kinds:

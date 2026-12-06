@@ -41,6 +41,14 @@ export const translations: typeof enTranslations = {
       "Troppe richieste ravvicinate per questa chiave. Riprova tra {{seconds}} s.",
     tooManyStreams:
       "Troppi stream simultanei aperti per questa chiave (limite {{limit}}). Chiudi uno stream attivo o riprova tra {{seconds}} s.",
+    apiUnlockRequired:
+      "I crediti pagati con carta sbloccano l’uso illimitato dell’API {{days}} giorni dopo il primo pagamento con carta (il {{unlocksAt}} UTC), oppure subito con una verifica dell’identità. Fino ad allora l’API addebita al massimo {{cap}} crediti al giorno, e quelli di oggi sono esauriti (si azzerano: {{resetsAt}} UTC). La chat nell’app non ha limiti. Sblocca ora su {{url}}.",
+    apiUnlockRequiredNoId:
+      "I crediti pagati con carta sbloccano l’uso illimitato dell’API {{days}} giorni dopo il primo pagamento con carta (il {{unlocksAt}} UTC). Fino ad allora l’API addebita fino a {{cap}} crediti al giorno, e quelli di oggi sono finiti (si azzerano {{resetsAt}} UTC). La chat nell’app non ha limiti. Dettagli su {{url}}.",
+    apiUnlockRejected:
+      "L’uso dell’API su questo account è limitato a {{cap}} crediti al giorno perché la sua verifica dell’identità è stata respinta. Quelli di oggi sono finiti (si azzerano {{resetsAt}} UTC). La chat nell’app non ha limiti. Chiedi una revisione su {{url}}.",
+    apiUnlockAfterRefund:
+      "Un pagamento con carta su questo account è stato rimborsato o contestato, quindi l’API addebita fino a {{cap}} crediti al giorno fino a {{days}} giorni dopo il prossimo pagamento con carta. Quelli di oggi sono finiti (si azzerano {{resetsAt}} UTC). La chat nell’app non ha limiti. Dettagli su {{url}}.",
     keySpendLimitReached:
       "Questa chiave ha raggiunto il tetto di spesa mensile di {{limit}} crediti (spesi: {{spent}}). Torna attiva il {{resetsAt}}, oppure alza il tetto su {{url}}.",
     upstreamRateLimited:

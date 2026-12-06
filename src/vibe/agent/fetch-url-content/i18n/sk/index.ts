@@ -69,6 +69,8 @@ export const translations: typeof enTranslations = {
       scraperUnavailable:
         "Službe sa nepodarilo načítať túto stránku. Skúste to neskôr alebo použite iný zdroj.",
       target: {
+        noContent:
+          "Táto adresa nevrátila žiadny obsah (HTTP 204). Použi priamy odkaz na stránku, ktorú chceš čítať.",
         httpStatus: "Web vrátil kód HTTP {{status}}. Skús to neskôr alebo použi iný zdroj.",
         network: {
           timeout: "Web neodpovedal včas. Skús to neskôr alebo použi iný zdroj.",

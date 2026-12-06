@@ -18,7 +18,7 @@ import { parseError } from "next-vibe/core/utils/parse-error";
 import { db } from "next-vibe/database";
 import { databaseFailureDiagnostics } from "next-vibe/database/error-diagnostics";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
-import { userLeadLinks } from "next-vibe/identity/lead/db";
+import { leads, userLeadLinks } from "next-vibe/identity/lead/db";
 import { users } from "next-vibe/identity/user/db";
 import type { EndpointLogger } from "next-vibe/logger/types";
 import type { Platform } from "next-vibe/platforms/platforms";
@@ -77,20 +77,32 @@ export class AdminAddCreditsRepository {
       if (!recipient) {
         // 2026-11-25: an id lookup missed with nothing to trace it. An id is
         // not personal data; an email is never logged. A lead id pasted in
-        // place of the account id is the likely mix-up, so check for it.
+        // place of the account id is the likely mix-up, so check whether it
+        // names a lead with or without a linked account.
         const [asLead] =
           lookupBy === "id"
             ? await db
                 .select({ userId: userLeadLinks.userId })
-                .from(userLeadLinks)
-                .where(eq(userLeadLinks.leadId, targetUserId))
+                .from(leads)
+                .leftJoin(userLeadLinks, eq(userLeadLinks.leadId, leads.id))
+                .where(eq(leads.id, targetUserId))
                 .limit(1)
             : [undefined];
         logger.warn("Credit grant recipient account not found", {
           lookupBy,
           targetUserId: lookupBy === "id" ? targetUserId : null,
-          idIsLinkedLead: asLead !== undefined,
+          idIsLinkedLead: Boolean(asLead?.userId),
           linkedUserIdForLead: asLead?.userId ?? null,
+          refusalDetail: {
+            lookupOutcome:
+              lookupBy === "email"
+                ? "email-no-match"
+                : asLead?.userId
+                  ? "linked-lead-id"
+                  : asLead
+                    ? "unlinked-lead-id"
+                    : "account-and-lead-no-match",
+          },
         });
         return fail({
           message: t("adminAdd.post.errors.notFound.description"),

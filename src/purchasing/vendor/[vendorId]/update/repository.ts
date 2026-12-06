@@ -100,6 +100,9 @@ export class VendorUpdateRepository {
             ? { defaultPaymentTermsDays: data.defaultPaymentTermsDays }
             : {}),
           ...(data.notes !== undefined ? { notes: data.notes } : {}),
+          ...(data.reverseChargeServices !== undefined
+            ? { reverseChargeServices: data.reverseChargeServices }
+            : {}),
           ...(data.isActive !== undefined ? { isActive: data.isActive } : {}),
           updatedAt: new Date(),
         })

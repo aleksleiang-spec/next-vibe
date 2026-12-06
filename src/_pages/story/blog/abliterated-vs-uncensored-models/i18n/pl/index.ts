@@ -2,13 +2,13 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Modele abliterowane a AI bez cenzury: różnice i test",
+    title: "Modele bez cenzury vs abliterowane: co mniej odmawia?",
     description:
-      "Co abliteracja usuwa z wag modelu, czym różni się od fine-tuningu bez cenzury i UncensoredLM, oraz gdzie przetestować oba podejścia online za darmo.",
+      "Modele bez cenzury kontra wagi abliterowane: sprawdź, które rzadziej odmawiają, czym różni się UncensoredLM i przetestuj oba za darmo bez rejestracji.",
     category: "Przewodnik po modelach",
     imageAlt: "Trzy rodzaje modeli AI bez cenzury, wyjaśnione",
     keywords:
-      "model abliterowany, co to jest model abliterowany, abliteracja, abliterowany a bez cenzury, modele AI bez cenzury, AI bez cenzury, fine-tune bez cenzury, abliterated vs uncensored, what is an abliterated model, abliterated LLM, uncensored AI models, GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Kimi K3.1 Pro Uncensored, UncensoredLM, {{appName}}",
+      "model abliterowany, co to jest model abliterowany, abliteracja, abliterowany a bez cenzury, modele AI bez cenzury, AI bez cenzury, fine-tune bez cenzury, abliterated vs uncensored, uncensored AI models, GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Kimi K3.1 Pro Uncensored, UncensoredLM, {{appName}}",
   },
   hero: {
     backToBlog: "Wróć do bloga",

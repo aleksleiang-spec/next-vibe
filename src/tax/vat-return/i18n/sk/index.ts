@@ -12,14 +12,15 @@ export const translations: typeof enTranslations = {
   },
   period: {
     label: "Zdaňovacie obdobie",
-    description: "Mesiac alebo štvrťrok priznania",
+    description:
+      "Mesiac alebo štvrťrok. Nemecké malé podniky môžu zadať aj kalendárny rok.",
     month: "{{month}} {{year}}",
     quarter: "{{quarter}}. štvrťrok {{year}}",
   },
-  disclaimer:
-    "Pred podaním priznania cez daňový portál si skontrolujte sumy.",
+  disclaimer: "Pred podaním priznania cez daňový portál si skontrolujte sumy.",
   summary: "{{company}}, od {{from}} do {{to}}",
   formats: {
+    DE_UST_ANNUAL: "Ročné priznanie k nemeckej DPH (§ 13b)",
     SK_DPH: "Riadky daňového priznania k DPH (DPHv25)",
     DE_USTVA: "Umsatzsteuer-Voranmeldung (UStVA)",
     DE_EUR_SMALL_BUSINESS: "Prehľad EÜR (§ 19 UStG malý podnikateľ)",
@@ -28,6 +29,8 @@ export const translations: typeof enTranslations = {
     GENERIC_VAT: "Prehľad DPH podľa sadzieb",
   },
   dueByFormat: {
+    DE_UST_ANNUAL:
+      "Podajte ročné priznanie cez ELSTER. Pred podaním skontrolujte predpísané preddavky.",
     SK_DPH: "Lehota: do 25. dňa nasledujúceho mesiaca, elektronicky.",
     DE_USTVA: "Lehota: do 10. dňa nasledujúceho mesiaca cez ELSTER.",
     DE_EUR_SMALL_BUSINESS: "Ročný prehľad EÜR k dani z príjmov.",
@@ -39,10 +42,11 @@ export const translations: typeof enTranslations = {
   smallBusiness: {
     title: "Priznanie k DPH nie je potrebné (oslobodenie malého podnikateľa)",
     body: {
+      DE_UST_ANNUAL: "",
       SK_DPH: "Firma nie je platiteľom DPH.",
       DE_USTVA: "Pravidelné podanie UStVA sa nevyžaduje.",
       DE_EUR_SMALL_BUSINESS:
-        "Firma uplatňuje oslobodenie podľa § 19 UStG. Pravidelné priznanie k DPH sa nepodáva. Nižšie nájdete prehľad príjmov a výdavkov (EÜR) za obdobie.",
+        "Oslobodenie podľa § 19 sa vzťahuje na predaj. Daň podľa § 13b priznajte za dotknuté obdobia. Dole je prehľad EÜR.",
       AT_UVA: "Pravidelné podanie UVA sa nevyžaduje.",
       AT_EA_SMALL_BUSINESS:
         "Firma uplatňuje oslobodenie malého podnikateľa podľa § 6 ods. 1 Z 27 UStG. Nižšie nájdete prehľad príjmov a výdavkov.",
@@ -114,6 +118,8 @@ export const translations: typeof enTranslations = {
     D2: "D.2 Ostatné plnenia (odberatelia bez IČ DPH)",
   },
   warnings: {
+    unclassifiedReverseCharge:
+      "Pred podaním overte základ v EUR a krajinu dodávateľa pri {{count}} zápisoch s prenesením dane.",
     noVatId:
       "Firma nemá platné IČ DPH. Doplňte ho v nastaveniach firmy pred podaním.",
     noTaxId:
@@ -126,6 +132,7 @@ export const translations: typeof enTranslations = {
       "Odpočítaná daň zo zjednodušených faktúr dosiahla 3 000 EUR. Pred podaním ich uveďte v časti B.3.2 podľa dodávateľov.",
   },
   actions: {
+    downloadEur: "Stiahnuť CSV pre EÜR",
     openPortal: "Otvoriť {{portal}}",
     downloadXml: "Stiahnuť XML",
     downloadCsv: "Stiahnuť CSV",
@@ -140,7 +147,8 @@ export const translations: typeof enTranslations = {
   },
   back: "Späť",
   loading: "Pripravuje sa návrh priznania k DPH…",
-  pickCompany: "Vyberte firmu, pre ktorú chcete pripraviť návrh priznania k DPH.",
+  pickCompany:
+    "Vyberte firmu, pre ktorú chcete pripraviť návrh priznania k DPH.",
   empty: "V tomto období nie sú žiadne relevantné doklady.",
   errors: {
     validation: {

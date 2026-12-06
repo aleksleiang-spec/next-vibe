@@ -2,26 +2,42 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "DeepSeek bez cenzury: abliterowany online | {{appName}}",
+    title: "DeepSeek V4 bez cenzury: wersje abliterowane online, bez GPU",
     description:
-      "Gdzie naprawdę siedzi cenzura DeepSeeka, czemu inny hosting to tylko połowa rozwiązania i z którymi buildami bez cenzury pogadasz od razu. Bez GPU, bez konta.",
+      "DeepSeek V4.1 Flash bez cenzury online, bez GPU i konta: które buildy V4 już nie odmawiają, co z V4 Pro i aktualne ceny. Przetestuj je za darmo.",
     category: "Przewodnik po modelach",
     imageAlt:
       "DeepSeek bez cenzury: zwykły DeepSeek obok abliterowanych buildów",
     keywords:
-      "DeepSeek bez cenzury, nieocenzurowany DeepSeek, DeepSeek abliterated, DeepSeek bez filtrów, DeepSeek V4.1 Flash Uncensored, cenzura DeepSeek, DeepSeek Tiananmen, DeepSeek bez cenzury online, alternatywa dla jailbreaka DeepSeek, {{appName}}",
+      "DeepSeek bez cenzury, nieocenzurowany DeepSeek, DeepSeek V4 bez cenzury, DeepSeek V4 Pro bez cenzury, DeepSeek V4.1 bez cenzury, DeepSeek Flash bez cenzury, abliterowany DeepSeek, DeepSeek abliterated, DeepSeek bez filtrów, DeepSeek V4.1 Flash Uncensored, cenzura DeepSeek, DeepSeek Tiananmen, DeepSeek bez cenzury online, alternatywa dla jailbreaka DeepSeek, {{appName}}",
   },
   hero: {
     backToBlog: "Wróć do bloga",
     category: "Przewodnik po modelach",
     readTime: "7 min czytania",
-    title: "DeepSeek bez cenzury. Co naprawdę zdejmuje filtr.",
+    title: "DeepSeek bez cenzury: które buildy V4 zdejmują filtr",
     subtitle:
       "{{count}} nieocenzurowane buildy DeepSeeka obok zwykłego DeepSeeka. Od {{buildPrice}} za wiadomość, w przeglądarce.",
   },
   intro: {
-    lead: "DeepSeek jest szybki, tani i świetnie radzi sobie z kodem. Zapytasz o niewłaściwy temat, a milknie, zmienia temat albo kasuje własną odpowiedź.",
+    lead: "DeepSeek bez cenzury to dziś DeepSeek V4.1 Flash: {{count}} buildy bez odmów, na czele z {{buildName}} ({{buildPrice}} za wiadomość), prosto w przeglądarce. {{proName}} nie ma jeszcze wersji bez cenzury. Działa w oryginale, razem z wytrenowanymi odmowami.",
+    leadNone:
+      "DeepSeek jest szybki, tani i świetnie radzi sobie z kodem. Zapytasz o niewłaściwy temat, a milknie, zmienia temat albo kasuje własną odpowiedź.",
     p2: "To zachowanie ma dwa źródła, a większość rozwiązań dotyka tylko jednego. Poniżej: gdzie siedzi cenzura, trzy sposoby, żeby ją obejść, i nieocenzurowane buildy DeepSeeka, które działają teraz na {{appName}}, z cenami na żywo.",
+  },
+  versions: {
+    title: "Która wersja DeepSeeka ma build bez cenzury?",
+    intro: "Krótko, model po modelu.",
+    flash:
+      "{{flashName}}: tak. {{count}} buildy bez cenzury, niżej z cenami na żywo. To samo okno kontekstu co oryginał, tylko bez odmów.",
+    pro: "{{proName}}: na razie brak wersji bez cenzury. U nas działa w oryginale na poziomie {{proTier}}: nie dodajemy filtra, ale odmowy wytrenowane w modelu zostają.",
+    proUnlisted:
+      "{{proName}}: na razie brak wersji bez cenzury. Weź zamiast niego build V4.1 Flash bez cenzury.",
+    r1: "DeepSeek R1: dziś to już starszy model. Jego zadania w rozumowaniu przejęły nowsze modele DeepSeek i to na nich bazują buildy bez cenzury opisane wyżej.",
+    api: "Przez API: wyślij ID modelu {{buildId}} do endpointu zgodnego z OpenAI. Klucze dostajesz przy każdym zakupie.",
+    r1Link: "DeepSeek R1 w 2026 roku: czy nadal warto?",
+    apiLink: "DeepSeek bez cenzury przez API: pierwsze zapytanie w pięć minut",
+    glmLink: "GLM 5.3 Flash vs DeepSeek V4.1 Flash bez cenzury",
   },
   where: {
     title: "Gdzie siedzi cenzura DeepSeeka",

@@ -12,6 +12,10 @@ import {
   isStreamAbort,
   type StreamTimeoutDetail,
 } from "../repository/core/constants";
+import {
+  explicitUpstreamHttpStatus,
+  providerErrorTranslationKey,
+} from "../repository/errors/provider-error-key";
 import { isJsonRecord } from "./openrouter/routing";
 import { readOpenUncensoredReceipt } from "./shared/upstream-cost";
 
@@ -153,6 +157,15 @@ function mergeUsageFields(
 
 type HostQuote = Awaited<ReturnType<typeof fetchOpenUncensoredPricedHost>>;
 
+const wireFinishReasonSchema = z.enum([
+  "stop",
+  "length",
+  "tool_calls",
+  "function_call",
+  "content_filter",
+  "error",
+]);
+
 export interface OpenUncensoredAttempt {
   headers: Headers;
   status: number | null;
@@ -163,7 +176,12 @@ export interface OpenUncensoredAttempt {
   usage: Record<string, JSONValue>;
   usageEstimated: boolean;
   usagePayloadCount: number;
+  sawNullUsage: boolean;
+  sawNonObjectUsage: boolean;
+  wireFinishReason?: z.infer<typeof wireFinishReasonSchema> | "other";
+  wireError?: ReturnType<typeof wireErrorEvidence>;
   invalidDataEventCount: number;
+  wireBodyBytes: number;
   outputBytes: number;
   toolOutput: boolean;
   estimatedInputTokens: number;
@@ -177,34 +195,91 @@ export interface OpenUncensoredAttempt {
   endedAt?: number;
   signal: AbortSignal | null | undefined;
   abortReason?: string;
+  cancelSource?: string;
   timeout?: StreamTimeoutDetail;
   readErrorName?: string;
+  transportFailure?: {
+    signalAborted: boolean;
+    nativeErrorCode: string | null;
+    nativeCauseCode: string | null;
+  };
+}
+
+function wireErrorEvidence(error: JSONValue): {
+  shape: "record" | "string" | "other";
+  status: number | null;
+  category: ReturnType<typeof providerErrorTranslationKey>;
+} {
+  const record = isJsonRecord(error) ? error : undefined;
+  const message =
+    typeof error === "string"
+      ? error
+      : typeof record?.message === "string"
+        ? record.message
+        : "";
+  const text = message.slice(0, 2000);
+  const statusField = record?.status ?? record?.code;
+  const statusText =
+    typeof statusField === "number" || typeof statusField === "string"
+      ? String(statusField)
+      : "";
+  const status = /^[45]\d{2}$/.test(statusText)
+    ? Number(statusText)
+    : explicitUpstreamHttpStatus(text);
+  return {
+    shape: record ? "record" : typeof error === "string" ? "string" : "other",
+    status: status ?? null,
+    category: providerErrorTranslationKey(text, status),
+  };
 }
 
 function readAttemptAbort(
   signal: AbortSignal | null | undefined,
-): Pick<OpenUncensoredAttempt, "abortReason" | "timeout"> {
+): Pick<OpenUncensoredAttempt, "abortReason" | "cancelSource" | "timeout"> {
   const reason: Error | undefined = signal?.reason;
   if (reason instanceof Error && isStreamAbort(reason)) {
-    return { abortReason: reason.reason, timeout: reason.detail };
+    return {
+      abortReason: reason.reason,
+      cancelSource: reason.cancelSource,
+      timeout: reason.detail,
+    };
   }
   return reason instanceof DOMException && reason.name === "TimeoutError"
     ? { abortReason: "signal_timeout" }
     : {};
 }
 
+function nativeErrorCode(error: Error | undefined): string | null {
+  return error &&
+    "code" in error &&
+    typeof error.code === "string" &&
+    /^[A-Z][A-Z0-9_]{1,63}$/.test(error.code)
+    ? error.code
+    : null;
+}
+
 function finishAttempt(
   attempt: OpenUncensoredAttempt,
   endedBy: Exclude<UsageProviderRequest["endedBy"], "settlement">,
-  readErrorName?: string,
+  readError?: Error,
 ): void {
   attempt.endedBy = endedBy;
   attempt.endedAt = Date.now();
   const abort =
     endedBy === "body" ? undefined : readAttemptAbort(attempt.signal);
   attempt.abortReason = abort?.abortReason;
+  attempt.cancelSource = abort?.cancelSource;
   attempt.timeout = abort?.timeout;
-  attempt.readErrorName = readErrorName;
+  attempt.readErrorName = readError?.name;
+  if (endedBy === "transport-error" || endedBy === "body-error") {
+    attempt.transportFailure = {
+      signalAborted: attempt.signal?.aborted ?? false,
+      nativeErrorCode: nativeErrorCode(readError),
+      nativeCauseCode: nativeErrorCode(
+        readError?.cause instanceof Error ? readError.cause : undefined,
+      ),
+    };
+  }
 }
 
 /** One model instance belongs to one inference scope. Drain snapshots once. */
@@ -242,6 +317,12 @@ export class OpenUncensoredAttempts {
       sawSseDone: boolean;
       streamUsageRequested: boolean | null;
       usagePayloadCount: number;
+      sawNullUsage: boolean;
+      sawNonObjectUsage: boolean;
+      wireFinishReason: NonNullable<
+        OpenUncensoredAttempt["wireFinishReason"]
+      > | null;
+      wireError: NonNullable<OpenUncensoredAttempt["wireError"]> | null;
       invalidDataEventCount: number;
       readErrorName: string | null;
     }[];
@@ -261,6 +342,10 @@ export class OpenUncensoredAttempts {
               sawSseDone: attempt.sawSseDone ?? false,
               streamUsageRequested: attempt.streamUsageRequested,
               usagePayloadCount: attempt.usagePayloadCount,
+              sawNullUsage: attempt.sawNullUsage,
+              sawNonObjectUsage: attempt.sawNonObjectUsage,
+              wireFinishReason: attempt.wireFinishReason ?? null,
+              wireError: attempt.wireError ?? null,
               invalidDataEventCount: attempt.invalidDataEventCount,
               readErrorName: attempt.readErrorName ?? null,
             })),
@@ -297,7 +382,10 @@ export class OpenUncensoredAttempts {
           usage: {},
           usageEstimated: false,
           usagePayloadCount: 0,
+          sawNullUsage: false,
+          sawNonObjectUsage: false,
           invalidDataEventCount: 0,
+          wireBodyBytes: 0,
           outputBytes: 0,
           toolOutput: false,
           endedBy: "settlement",
@@ -309,10 +397,21 @@ export class OpenUncensoredAttempts {
           if (!isJsonRecord(payload)) {
             return;
           }
-          const { usage, ou, choices } = payload;
+          const { usage, ou, choices, error } = payload;
           if (isJsonRecord(usage)) {
             attempt.usagePayloadCount++;
             mergeUsageFields(attempt.usage, usage);
+          } else if (usage === null) {
+            attempt.sawNullUsage = true;
+          } else if (usage !== undefined) {
+            attempt.sawNonObjectUsage = true;
+          }
+          if (
+            attempt.bodyKind === "sse" &&
+            error !== undefined &&
+            error !== null
+          ) {
+            attempt.wireError ??= wireErrorEvidence(error);
           }
           if (isJsonRecord(ou)) {
             const receipt = readOpenUncensoredReceipt(payload);
@@ -326,6 +425,15 @@ export class OpenUncensoredAttempts {
           for (const choice of Array.isArray(choices) ? choices : []) {
             if (!isJsonRecord(choice)) {
               continue;
+            }
+            const finishReason = choice.finish_reason;
+            if (
+              attempt.bodyKind === "sse" &&
+              finishReason !== undefined &&
+              finishReason !== null
+            ) {
+              attempt.wireFinishReason ??=
+                wireFinishReasonSchema.safeParse(finishReason).data ?? "other";
             }
             const output = choice.delta ?? choice.message;
             attempt.outputBytes += outputSize(output);
@@ -367,7 +475,7 @@ export class OpenUncensoredAttempts {
                 finishAttempt(
                   attempt,
                   "body-error",
-                  error instanceof Error ? error.name : undefined,
+                  error instanceof Error ? error : undefined,
                 );
                 return Promise.reject(error);
               }
@@ -427,6 +535,7 @@ export class OpenUncensoredAttempts {
                     controller.close();
                     return;
                   }
+                  attempt.wireBodyBytes += value.byteLength;
                   readLines(decoder.decode(value, { stream: true }));
                   controller.enqueue(value);
                 } catch (error) {
@@ -435,7 +544,7 @@ export class OpenUncensoredAttempts {
                       finishAttempt(
                         attempt,
                         "body-error",
-                        error instanceof Error ? error.name : undefined,
+                        error instanceof Error ? error : undefined,
                       );
                     }
                     controller.error(error);
@@ -460,7 +569,7 @@ export class OpenUncensoredAttempts {
             finishAttempt(
               attempt,
               "transport-error",
-              error instanceof Error ? error.name : undefined,
+              error instanceof Error ? error : undefined,
             );
             return Promise.reject(error);
           },

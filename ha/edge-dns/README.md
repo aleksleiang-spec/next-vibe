@@ -84,12 +84,7 @@ Caddy checks every 2 seconds and also checks admission before dispatch. The DNS 
   static record matches hosttech zone 391416 (DKIM equal after joining the
   string chunks); the wildcard `*` was removed (hosttech has none).
 - **www is health-managed** like the apex (`;;WWW_A_RECORDS;;`).
-- **Probe is DB-backed** (since 13:22 UTC): `GET /api/en-US/credits` with the
-  probe lead's cookie (`/root/ha-edge/edge-dns/probe-cookie`, mode 600, one
-  line `lead_id=<uuid>`, not in the repo) must return 200 and contain
-  `"success":true`. `/robots.txt` stayed 200 while S2's app could not reach
-  Postgres, so it was useless as a liveness signal. Recreate the cookie if
-  the lead row is ever deleted (see `docker-compose.health.yml`).
+- **Probe is readiness-backed** (`GET /_ha/ready`, `CHECK_INTERVAL=2`, `PROBE_TIMEOUT=2`, `FAIL_THRESHOLD=2` (~4 s detection; 1 withdrew S1 on single CPU-steal readiness blips), `RISE_THRESHOLD=2`, `APEX_TTL=10`, `DIRECT_SCOPE=off`, defined in `docker-compose.health.yml` and as script defaults in `health/ha-dns-health.sh`). The legacy Nov 13 credits probe (`GET /api/en-US/credits` with `/root/ha-edge/edge-dns/probe-cookie`, `CHECK_INTERVAL=10`, `FAIL_THRESHOLD=2`, `DIRECT_SCOPE=self`) remains supported via env overrides when needed; after updating `docker-compose.health.yml` on a host, recreate `ha-edge-dns-health` (`docker compose -f docker-compose.edge-dns.yml -f docker-compose.health.yml up -d --no-deps ha-dns-health`) so the container picks up the new env.
 - **Manual drain:** `touch /srv/ha-edge/zones/drain.<s1|s2>` on BOTH boxes
   removes that node immediately; `rm` it to let the probes re-add it. Use it
   while the boxes run different app builds (chunk 404s otherwise).

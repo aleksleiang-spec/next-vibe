@@ -244,7 +244,9 @@ export class HelpRepository {
       // (and models) may address the instance explicitly.
       const { RemoteConnectionRepository: SelfRepo } =
         await import("../remote-connection/repository");
-      const selfInstanceId = SelfRepo.deriveDefaultSelfInstanceId();
+      const selfInstanceId = user.isPublic
+        ? SelfRepo.deriveDefaultSelfInstanceId()
+        : await SelfRepo.getLocalInstanceId(user.id);
       if (data.instanceId !== selfInstanceId) {
         return getToolsFromRemoteInstance(
           data.instanceId,
@@ -254,6 +256,7 @@ export class HelpRepository {
           platform,
           logger,
           isCompact,
+          toolExecutionContext?.abortSignal,
         );
       }
     }

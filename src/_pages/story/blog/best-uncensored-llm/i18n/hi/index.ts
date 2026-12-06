@@ -2,25 +2,38 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "बेस्ट अनसेंसर्ड LLM 2026: abliterated और NSFW मॉडल",
+    title: "बेस्ट अनसेंसर्ड LLM 2026: हर काम का टॉप मॉडल, लाइव कीमत",
     description:
-      "कोडिंग, रीज़निंग, NSFW लेखन और बहस के लिए बेस्ट अनसेंसर्ड LLM की तुलना: GLM 5.3, DeepSeek V4.1 Flash और UncensoredLM ऑनलाइन फ़्री आज़माएँ।",
+      "काम के हिसाब से परखे गए अनसेंसर्ड LLM: कोडिंग, रीज़निंग, NSFW लेखन और बहस के लिए GLM 5.3, DeepSeek V4.1 Flash और UncensoredLM। असली कीमतें, फ़्री ट्रायल।",
     category: "मॉडल गाइड",
     imageAlt: "सबसे अच्छे अनसेंसर्ड LLM, काम के हिसाब से रैंक किए गए",
     keywords:
-      "सबसे अच्छा अनसेंसर्ड LLM, बेस्ट अनसेंसर्ड AI मॉडल, best uncensored LLM, best uncensored AI model, best abliterated model, अनसेंसर्ड LLM 2026, GLM uncensored vs DeepSeek uncensored, GLM 5.3 uncensored, DeepSeek V4.1 Flash uncensored, रोलप्ले के लिए अनसेंसर्ड मॉडल, कोडिंग के लिए अनसेंसर्ड मॉडल, अनसेंसर्ड LLM रैंकिंग, {{appName}}",
+      "सबसे अच्छा अनसेंसर्ड LLM, बेस्ट अनसेंसर्ड LLM 2026, बेस्ट अनसेंसर्ड मॉडल, बेस्ट abliterated मॉडल, best uncensored LLM, best uncensored LLM 2026, best uncensored model, best abliterated models, best abliterated model, अनसेंसर्ड LLM 2026, GLM uncensored vs DeepSeek uncensored, GLM 5.3 uncensored, DeepSeek V4.1 Flash uncensored, रोलप्ले के लिए अनसेंसर्ड मॉडल, कोडिंग के लिए अनसेंसर्ड मॉडल, अनसेंसर्ड LLM रैंकिंग, {{appName}}",
   },
   hero: {
     backToBlog: "ब्लॉग पर वापस",
     category: "मॉडल गाइड",
     readTime: "8 मिनट में पढ़ें",
-    title: "सबसे अच्छा अनसेंसर्ड LLM। काम के हिसाब से चुना, हाइप से नहीं।",
+    title: "2026 का सबसे अच्छा अनसेंसर्ड LLM: हर काम का एक विजेता",
     subtitle:
       "{{count}} लाइव अनसेंसर्ड मॉडल में से हर काम का एक विजेता, साथ में GLM बनाम DeepSeek का सीधा मुकाबला। कॉन्टेक्स्ट और कीमत सीधे हमारी मॉडल रजिस्ट्री से।",
   },
   intro: {
-    lead: 'हर "बेस्ट अनसेंसर्ड LLM" लिस्ट एक ही मॉडल को ताज पहनाती है। फिर आप उसे अपने काम पर आज़माते हैं और वह गलत निकलता है। जो मॉडल डार्क फ़िक्शन अच्छा लिखता है, वह कोड के लिए सही नहीं। जो सबसे सस्ता है, वह कड़ी बहस के लिए सही नहीं।',
-    p2: "इसलिए यह लिस्ट हर काम का अलग विजेता बताती है। हर चुनाव {{appName}} पर ब्राउज़र टैब में चलता है, हर नंबर हमारी रजिस्ट्री से आता है, और आप एक ही चैट में इनके बीच स्विच कर सकते हैं।",
+    lead: "2026 में सबसे अच्छा अनसेंसर्ड LLM रीज़निंग के लिए {{reasoningModel}} है और तेज़ रोज़मर्रा की चैट के लिए {{everydayModel}}। बाकी के लिए काम देखकर चुनें: कोडिंग में {{codingModel}}, रोलप्ले और डार्क फ़िक्शन में {{fictionModel}}, मुख्यधारा से उलटी राजनीतिक राय में {{viewpointModel}} और इमेज में {{visionModel}}। सभी {{count}} लाइव अनसेंसर्ड मॉडल {{appName}} पर एक ही ब्राउज़र चैट में चलते हैं, गेस्ट के लिए हर महीने {{guestCredits}} फ़्री क्रेडिट के साथ।",
+    p2: "नीचे हर आँकड़ा सीधे हमारी मॉडल रजिस्ट्री से आता है, और आप बातचीत के बीच में मॉडल बदल सकते हैं।",
+  },
+  quickPick: {
+    title: "काम के हिसाब से सबसे अच्छा अनसेंसर्ड LLM",
+    colJob: "काम",
+    colPick: "नंबर 1 चुनाव",
+    jobs: {
+      reasoning: "रीज़निंग और विश्लेषण",
+      everyday: "रोज़मर्रा की चैट",
+      coding: "कोडिंग",
+      fiction: "रोलप्ले और डार्क फ़िक्शन",
+      viewpoint: "विपरीत दृष्टिकोण",
+      vision: "विज़न और इमेज",
+    },
   },
   method: {
     title: "हमने कैसे चुना",
@@ -76,6 +89,15 @@ export const translations: typeof enTranslations = {
     verdict:
       "छोटे में: सोचने वाला काम GLM को, ज़्यादा मात्रा और रोलप्ले DeepSeek को। दोनों जवाब देते हैं। चैट के बीच में स्विच करें और अपने सवाल पर तुलना करें।",
     compareLink: "पूरी तुलना: {{a}} बनाम {{b}}",
+  },
+  abliterated: {
+    title: "सबसे अच्छे abliterated मॉडल",
+    intro:
+      "लाइव अनसेंसर्ड मॉडल में से {{abliteratedCount}} abliterated हैं: कोई मेनस्ट्रीम या ओपन मॉडल, जिसके वेट्स से इनकार वाली दिशा हटा दी गई है। जानकारी असली मॉडल जितनी, टालमटोल नहीं।",
+    footnote:
+      "अभी सबसे सस्ता abliterated मॉडल: {{abliteratedCheapest}}, {{abliteratedCheapestPrice}} प्रति मैसेज। असली मॉडल की काबिलियत बिना इनकार के चाहिए तो abliterated मॉडल लें; अलग नज़रिया चाहिए तो {{ownModel}}।",
+    ggufLink: "Abliterated GGUF डाउनलोड: लोकल पर कौन-सा चलाएँ",
+    bestAiLink: "इमेज, वीडियो और चैट के लिए बेस्ट अनसेंसर्ड AI",
   },
   all: {
     title: "सभी {{count}} अनसेंसर्ड मॉडल, सबसे सस्ते पहले",

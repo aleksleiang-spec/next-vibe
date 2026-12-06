@@ -1,0 +1,1 @@
+ALTER TABLE "purchasing_vendors" ADD COLUMN "reverse_charge_services" boolean DEFAULT false NOT NULL;

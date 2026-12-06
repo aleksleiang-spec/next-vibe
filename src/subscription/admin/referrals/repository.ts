@@ -327,6 +327,7 @@ export class SubscriptionAdminReferralsRepository {
           user.id,
           data.adminNotes ?? null,
           logger,
+          creditsT,
           locale,
         );
       } else if (data.action === PayoutAction.REJECT) {

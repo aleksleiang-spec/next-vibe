@@ -25,9 +25,31 @@ export const translations: typeof enTranslations = {
   chat: "Chat dengan {{model}}",
   questions: "Sebelum Anda mulai",
   faq: {
+    cost: {
+      q: "Berapa biaya chat AI tanpa sensor?",
+      a: "Pertama, kredit gratis setiap bulan. Setelah itu, paket langganan seharga {{planList}} per bulan, mulai dari {{subCredits}} kredit. Paket kredit ({{packPrice}} untuk {{packCredits}} kredit) menambah saldo langganan aktif dan tidak pernah hangus.",
+      cheapest:
+        "Model tanpa sensor termurah, {{model}}, memakan sekitar {{credits}} kredit per pesan, jadi paket {{subPrice}} cukup untuk kira-kira {{messages}} pesan.",
+    },
+    models: {
+      q: "Model AI tanpa sensor apa saja yang bisa saya pakai?",
+      a: "Saat ini ada {{count}} model chat tanpa sensor yang aktif, dari yang termurah: {{models}}. Setiap halaman model menampilkan harga per pesan, jendela konteks, dan jenis model tanpa sensornya.",
+    },
+    ownFilter: {
+      q: "Apakah {{appName}} memfilter model tanpa sensor?",
+      a: "Tidak. Kami tidak menambahkan lapisan penolakan atau filter konten sendiri di atas model tanpa sensor. Model mainstream seperti GPT dan Claude tetap memakai filter dari pembuatnya, dan hanya pembuatnya yang bisa menghapusnya.",
+    },
+    consent: {
+      q: "Bagaimana cara kerja konfirmasi 18+?",
+      a: "Saat pertama kali Anda memilih model tanpa sensor, {{appName}} bertanya sekali: apakah Anda berusia 18 tahun ke atas dan menerima bahwa model ini bisa menulis konten yang menyinggung atau keliru? Jawaban Anda tersimpan di akun, atau di sesi tamu sampai Anda mendaftar. Konfirmasi ini berlaku untuk chat, pembuatan gambar, dan API. Model mainstream dan terbuka tidak memerlukannya. Anda bisa mencabutnya kapan saja.",
+    },
     access: {
       q: "Bisakah saya mencoba chat AI tanpa sensor secara gratis?",
       a: "Tamu bisa mendapat hingga {{credits}} kredit gratis per bulan. Jumlah pesan yang bisa Anda kirim tergantung pada model dan panjang percakapan.",
+    },
+    noSignUp: {
+      q: "Bisakah saya memakai AI tanpa sensor tanpa mendaftar?",
+      a: "Bisa. Sebagai tamu, Anda mendapat hingga {{credits}} kredit gratis per bulan tanpa akun, tanpa email, dan tanpa kartu. Konfirmasi sekali bahwa Anda berusia 18 tahun ke atas, pilih model tanpa sensor, lalu langsung chat di browser.",
     },
     outOfCredits: {
       q: "Apa yang terjadi saat kredit tamu saya habis?",

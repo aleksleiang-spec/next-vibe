@@ -3,6 +3,7 @@ import { describe, expect, it } from "bun:test";
 import {
   inFlightRequestCount,
   oldestInFlightRequest,
+  stalestInFlightRequest,
   trackInFlightRequest,
   trackStreamingResponse,
 } from "./in-flight-requests";
@@ -65,6 +66,49 @@ describe("HTTP drain", () => {
     expect(inFlightRequestCount()).toBe(0);
   });
 
+  it("reports the request longest without progress, not the oldest", async () => {
+    let push: ((chunk: number) => void) | undefined;
+    let end: (() => void) | undefined;
+    const body = new ReadableStream<Uint8Array>({
+      start(controller): void {
+        push = (chunk): void => controller.enqueue(Uint8Array.of(chunk));
+        end = (): void => controller.close();
+      },
+    });
+    const response = trackStreamingResponse(new Response(body), {
+      ...request,
+      endpoint: "agent/stream",
+    });
+    const reader = response.body?.getReader();
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 40);
+    });
+    const finishHandler = trackInFlightRequest({ ...request, method: "POST" });
+    try {
+      // The stream is older and silent: it is the stalest.
+      expect(stalestInFlightRequest()?.endpoint).toBe("agent/stream");
+      push?.(1);
+      expect((await reader?.read())?.value).toEqual(Uint8Array.of(1));
+      await new Promise<void>((resolve) => {
+        setTimeout(resolve, 20);
+      });
+      // A streamed chunk is progress: the newer silent handler is stalest now.
+      expect(stalestInFlightRequest()).toEqual({
+        ...request,
+        method: "POST",
+        phase: "handler",
+        ageMs: expect.any(Number),
+        idleMs: expect.any(Number),
+      });
+      expect(oldestInFlightRequest()?.endpoint).toBe("agent/stream");
+    } finally {
+      finishHandler();
+      end?.();
+      await reader?.read();
+    }
+    expect(stalestInFlightRequest()).toBeUndefined();
+  });
+
   it("releases the drain counter even when client cancellation fails", async () => {
     const body = new ReadableStream<Uint8Array>({
       cancel: (): Promise<void> =>
@@ -75,6 +119,24 @@ describe("HTTP drain", () => {
     await expect(response.body?.cancel()).rejects.toThrow(
       "upstream already disconnected",
     );
+    expect(inFlightRequestCount()).toBe(0);
+  });
+
+  it("releases the drain counter immediately even when upstream cancel stalls", async () => {
+    const stalledCancel = Promise.withResolvers<void>();
+    const body = new ReadableStream<Uint8Array>({
+      cancel: (): Promise<void> => stalledCancel.promise,
+    });
+    const response = trackStreamingResponse(new Response(body), request);
+    expect(inFlightRequestCount()).toBe(1);
+
+    const cancelPromise = response.body?.cancel("client-disconnect");
+    // Flush microtasks so the ReadableStream cancel callback runs up to its await.
+    await Promise.resolve();
+    expect(inFlightRequestCount()).toBe(0);
+
+    stalledCancel.resolve();
+    await cancelPromise;
     expect(inFlightRequestCount()).toBe(0);
   });
 });

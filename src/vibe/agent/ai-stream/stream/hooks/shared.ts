@@ -94,6 +94,7 @@ export async function createAndSendUserMessage(
     attachmentCount: attachments?.length || 0,
   });
 
+  let phase = "prepare-message";
   try {
     // For tool confirmations, we don't create a new user message
     // We're just confirming existing tool calls
@@ -159,10 +160,13 @@ export async function createAndSendUserMessage(
         if (currentRootFolderId === DefaultFolderId.INCOGNITO) {
           // In incognito mode files are never uploaded to server - convert to base64
           // immediately so the attachment data survives localStorage persistence.
+          phase = "load-incognito-attachment-reader";
           const { convertFilesToIncognitoAttachments } =
             await import("../../../chat/incognito/file-utils");
+          phase = "read-incognito-attachment";
           const incognitoAttachments =
             await convertFilesToIncognitoAttachments(attachments);
+          phase = "prepare-message";
           messageMetadata = {
             isUploadingAttachments: false,
             attachments: incognitoAttachments,
@@ -300,6 +304,7 @@ export async function createAndSendUserMessage(
     // If the thread is already streaming, the server auto-queues the message.
     // favoriteConfig carries the full cascade config (models, tools, context).
     // Server uses it directly - no re-query needed.
+    phase = "submit-stream";
     const streamStarted = await startStream({
       operation,
       rootFolderId: currentRootFolderId,
@@ -340,7 +345,16 @@ export async function createAndSendUserMessage(
     // message is confirmed persisted (or saved to incognito localStorage).
     return true;
   } catch (error) {
-    logger.error(`Failed to ${operation} message`, parseError(error));
+    logger.error(`Failed to ${operation} message`, parseError(error), {
+      phase,
+      rootFolderId: currentRootFolderId,
+      refusalDetail: {
+        threadId,
+        attachmentCount: attachments?.length ?? 0,
+        attachmentBytes: attachments?.reduce((bytes, file) => bytes + file.size, 0) ?? 0,
+        hasAudioInput: audioInput !== undefined,
+      },
+    });
     return false;
   }
 }

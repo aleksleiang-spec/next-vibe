@@ -61,8 +61,9 @@ export function shouldSkipPath(path: string): boolean {
     path.includes("/_next/") ||
     path.includes("/static/") ||
     path.includes("/images/") ||
-    path.match(/\.(ico|png|jpg|jpeg|svg|css|js|woff|woff2|ttf|eot)$/) !==
-      null ||
+    (!path.startsWith("/api/") &&
+      path.match(/\.(ico|png|jpg|jpeg|svg|css|js|woff|woff2|ttf|eot)$/) !==
+        null) ||
     path === "/favicon.ico" ||
     isPublicRootDocumentPath(path) ||
     path.endsWith("/sitemap.xml") ||

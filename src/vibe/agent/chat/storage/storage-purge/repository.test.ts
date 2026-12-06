@@ -78,10 +78,13 @@ mock.module("../index", () => ({
 }));
 
 let run: typeof import("./repository").StoragePurgeRepository.run;
+// The app's db handle, mocked to the in-memory fixture above.
+let appDb: typeof import("next-vibe/database").db;
 let jobId: string;
 
 beforeAll(async () => {
   ({ run } = (await import("./repository")).StoragePurgeRepository);
+  ({ db: appDb } = await import("next-vibe/database"));
   await pg.exec(`
     CREATE TABLE storage_purge_jobs (
       id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -100,7 +103,7 @@ beforeAll(async () => {
     );
   `);
   jobId =
-    (await enqueueStoragePurge(fixtureDb, {
+    (await enqueueStoragePurge(appDb, {
       reason: "accountDeletion",
       userId: user,
       leadIds: [lead.toUpperCase()],
@@ -122,7 +125,7 @@ async function job(): Promise<typeof storagePurgeJobs.$inferSelect | undefined> 
 
 test("an empty enqueue is a no-op", async () => {
   expect(
-    await enqueueStoragePurge(fixtureDb, {
+    await enqueueStoragePurge(appDb, {
       reason: "leadRetention",
       userId: null,
       leadIds: [],

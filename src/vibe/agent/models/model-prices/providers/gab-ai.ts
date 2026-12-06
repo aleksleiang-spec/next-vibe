@@ -54,7 +54,6 @@ interface GabCapabilities {
   image_input?: boolean;
   file_input?: boolean;
   audio_input?: boolean;
-  video_input?: boolean;
 }
 
 interface GabApiModel {
@@ -75,9 +74,7 @@ function inputModalities(cap: GabCapabilities | undefined): Modality[] {
   if (cap?.image_input) {
     inputs.push("image");
   }
-  if (cap?.video_input) {
-    inputs.push("video");
-  }
+  // The Chat adapter cannot send video parts even when Gab advertises them.
   if (cap?.audio_input) {
     inputs.push("audio");
   }

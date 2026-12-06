@@ -26,10 +26,10 @@ case "$*" in
   *'{{.State.Status}}'*) echo running ;;
   'tag prior '*) printf prior > tag ;;
   'tag '*) : ;;
-  'compose '*'config --images app') echo "fixture/app:$TAG" ;;
+  'compose '*'config --format json') printf '{"services":{"app":{"image":"fixture/app:%s"}}}\n' "$TAG" ;;
   'compose '*'up -d --no-deps --force-recreate app') cp tag running; cat running >> rolls; echo >> rolls ;;
   'inspect '*|'image inspect '*|'logs '*|'compose '*'pull app'|'compose '*' pg_isready '*|\
-  'compose '*'run --rm app '*|'compose '*'logs --tail=60 app'|\
+  'compose '*'run --rm --no-deps app '*|'compose '*'logs --tail=60 app'|\
   'builder prune '*|'image prune '*|'volume prune '*) : ;;
   *) echo "unexpected fixture Docker call" >&2; exit 5 ;;
 esac

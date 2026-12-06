@@ -85,7 +85,7 @@ it("continues to Scrappey when an optional cache lookup does not finish", async 
         outcome: "deadline",
         elapsedMs: expect.any(Number),
         source: "storage",
-        phase: "list",
+        phase: "prefix-list",
       },
       scraperAttempts: [{ mode: "browser", failureStage: "target-status" }],
     });

@@ -16,6 +16,7 @@ import type { EndpointLogger } from "../../logger/types";
 import type { ReactHooksTranslationKey } from "./i18n";
 import { executeQuery, isQueryRequestValid } from "./query-executor";
 import { buildKey, type CacheKeyRequestData } from "./query-key-builder";
+import { consumeServerRefetch } from "./server-refetch";
 import {
   deserializeQueryParams,
   type FormQueryParams,
@@ -174,7 +175,9 @@ export function useApiQuery<TEndpoint extends CreateApiEndpointAny>({
       // A forced refetch (e.g. from useApiQueryForm's queryParam-change effect) can
       // still invoke this queryFn. If the cache already has valid data, return it
       // instead of making a network request that would 404 for optimistic threads.
-      if (staleTime === Infinity) {
+      // A WebSocket resync marks its key: that run must reach the server.
+      const mustReachServer = consumeServerRefetch(queryKey);
+      if (staleTime === Infinity && !mustReachServer) {
         const existing =
           queryClient.getQueryData<
             ResponseType<TEndpoint["types"]["ResponseOutput"]>

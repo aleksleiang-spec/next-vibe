@@ -1,5 +1,11 @@
 export const translations = {
   category: "Agent",
+  media: {
+    remoteImageMissing:
+      "There’s no image at that link. Upload the image or provide a direct link to the image file.",
+    pdfInImageTool:
+      "This tool needs an image. Attach the PDF to a chat to read its text, or upload a page as an image to inspect it.",
+  },
   tags: {
     streaming: "Streaming",
     chat: "Chat",
@@ -1881,6 +1887,16 @@ export const translations = {
           "Hemmingway AI's writing model, tuned to write like a person instead of a chatbot. Emails, articles, dialogue and fiction. Thinks before it answers and calls tools. Text only, 262K context. Mainstream filters: for fiction without refusals, take an uncensored model.",
         qwen3827bUncensored:
           "Qwen 3.8 27B with its refusals tuned out. Mid-size and quick: chat, creative writing and code, reads images, calls tools, 1M context. Refusals removed, worldview untouched. For political takes against the mainstream, take UncensoredLM.",
+        glm54:
+          "Z.AI's GLM-5.4, its first flagship that sees: reads images and video next to text. Built for long coding and agent runs, reasons, calls tools, 1M context. Lighter filters than the US labs. About three times GLM-5.3's output price: for text-only work at pennies, GLM-5.3 still wins.",
+        minimaxM4:
+          "MiniMax's open-weight flagship M4: a 2.74T mixture-of-experts model with 66B active. Thinks before every answer, takes on hard coding and long agent tasks, reads images and video, calls tools, 1M context. Lighter filters than the US labs. For quick, cheap chat, MiniMax M3.1 Flash costs a fifth or less.",
+        amazonErgo1:
+          "Amazon's open-weight Ergo 1.0: a 1.1T mixture-of-experts model with 55B active, built for coding and long agent runs. Always reasons, calls tools, 1M context. Text only. Mainstream filters. A newer name, so test it on your own prompts.",
+        qwen435b:
+          "Alibaba's small Qwen 4: 35B total, 3B active, built like Qwen 4 Max. Reads text, images and video, codes, calls tools, 1M context. One of the cheapest models in the catalog, with lighter filters. Trades depth for speed: Qwen 4 Max takes the hard problems.",
+        qwen435bUncensored:
+          "The small Qwen 4 with its refusals removed (abliterated): Alibaba's 35B model, slightly changed so it doesn't dodge. Fast and cheap for chat, creative writing and code, calls tools. Text only, 262K context. Refusals removed, worldview untouched. For political takes against the mainstream, take UncensoredLM.",
         deepseekV41Flash:
           "DeepSeek's fast model, now with vision. Serious coding and analysis for almost nothing: the cheapest model in the catalog. Calls tools, 1M context, lighter filters. Not a deep reasoner. Step up to DeepSeek V4 Pro for hard problems, or pick DeepSeek V4.1 Flash Uncensored for no refusals.",
         qwen38Flash:
@@ -1916,11 +1932,11 @@ export const translations = {
         grokImagineImage2:
           "xAI's second-generation Grok Imagine image model. Takes text or a reference image, so it handles edits as well as fresh images. Mid-range price. Open tier: lighter filters than mainstream, not explicit. The upgrade over Grok Imagine T2I when you need edits or tighter prompt adherence.",
         recraftV41:
-          "Recraft V4.1. Built for design work: logos, posters, packaging, ads and anything with words in it. Clean typography, strong composition, takes one reference image. About 3.5 credits per image at roughly 1K. Mainstream filters apply. Go Pro for 2K print-quality output, Flash for cheap drafts.",
+          "Recraft V4.1. Built for design work: logos, posters, packaging, ads and anything with words in it. Clean typography, strong composition, takes one reference image. Renders at roughly 1K at a mid-range price per image. Mainstream filters apply. Go Pro for 2K print-quality output, Flash for cheap drafts.",
         recraftV41Pro:
-          "The premium Recraft V4.1. Same design sense and sharp typography, at about 2K with finer detail. Made for print, product shots and brand assets that ship as they are. About 21 credits per image, so draft with V4.1 or Flash first. Mainstream filters apply.",
+          "The premium Recraft V4.1. Same design sense and sharp typography, at about 2K with finer detail. Made for print, product shots and brand assets that ship as they are. About six times the price of V4.1, so draft with V4.1 or Flash first. Mainstream filters apply.",
         recraftV41Flash:
-          "Recraft's speed tier. About 1.5 seconds per image, under 1 credit each, text prompts only. Good for mood boards, thumbnails and testing ideas in bulk. Less detail than Recraft V4.1. Mainstream filters apply.",
+          "Recraft's speed tier. About 1.5 seconds per image at a fifth of V4.1's price, text prompts only. Good for mood boards, thumbnails and testing ideas in bulk. Less detail than Recraft V4.1. Mainstream filters apply.",
         qwenImage3:
           "The quick tier of Alibaba's Qwen Image 3. Generates from text and edits from a reference image, at a low price. Good for fast edits, text-heavy graphics and iterating. Qwen Image 3 Pro adds detail for a little more; for uncensored edits use Qwen Edit Uncensored.",
         qwenImage3Pro:
@@ -1938,31 +1954,39 @@ export const translations = {
         lyria3ClipPreview:
           "Google's short-form Lyria 3 Clip, in preview. Fast, cheap music clips for intros, stingers and social posts. Mainstream filters apply. Short durations only; for longer tracks use Lyria 3 or Lyria 3 Pro Preview.",
         geminiNanoBanana21:
-          "Google's Nano Banana 2.1. Generates and edits images right in the chat, text and pictures in one reply. About 3 to 4 credits per image, half the image price of the original Nano Banana, which it replaces. Strong at precise edits and readable text in images. Mainstream filters, no tool calls. Nano Banana Pro still wins on complex scenes, at about four times the price.",
+          "Google's Nano Banana 2.1. Generates and edits images right in the chat, text and pictures in one reply. Half the image price of the original Nano Banana, which it replaces. Strong at precise edits and readable text in images. Mainstream filters, no tool calls. Nano Banana Pro still wins on complex scenes, at about four times the price.",
         seedream55:
-          "ByteDance's Seedream 5.5. Generates from text or edits from up to ten reference images. Strong at portraits, consistent characters and multi-image scenes. 2 credits per image, half the price of Seedream 4.5, which it replaces. Open tier: lighter filters than mainstream, not explicit.",
+          "ByteDance's Seedream 5.5. Generates from text or edits from up to ten reference images. Strong at portraits, consistent characters and multi-image scenes. Half the price of Seedream 4.5, which it replaces. Open tier: lighter filters than mainstream, not explicit.",
         flux3Image:
-          "Black Forest Labs' FLUX.3. Sharper detail, cleaner text and tighter prompt adherence than FLUX.2, from text or reference images. About 5 credits per image, cheaper than FLUX.2 Max, which it replaces. Open tier, not explicit. FLUX.2 Pro stays cheaper for everyday work; FLUX.3 Klein handles volume.",
+          "Black Forest Labs' FLUX.3. Sharper detail, cleaner text and tighter prompt adherence than FLUX.2, from text or reference images. Cheaper than FLUX.2 Max, which it replaces. Open tier, not explicit. FLUX.2 Pro stays cheaper for everyday work; FLUX.3 Klein handles volume.",
         flux3Klein:
-          "The small, fast FLUX.3. Under 1 credit per image, among the cheapest in the catalog, and it still takes reference images for edits. Built for drafts, thumbnails and bulk runs. Less detail than full FLUX.3. Open tier, not explicit.",
+          "The small, fast FLUX.3. Among the cheapest image models in the catalog, and it still takes reference images for edits. Built for drafts, thumbnails and bulk runs. Less detail than full FLUX.3. Open tier, not explicit.",
+        flux31Image:
+          "Black Forest Labs' FLUX.3.1. Generates from text or edits from up to ten reference images, with sharper detail and cleaner text. About a third of FLUX.3's price, which it replaces. Open tier, not explicit. FLUX.3 Klein stays cheaper for bulk drafts.",
         gptImage26Flare:
-          "OpenAI's GPT Image 2.6, speed variant. Text or reference image in, clean results fast, good with text and layouts. About 4 credits per image. Mainstream: OpenAI's strict filters apply. For dense compositions and detail-heavy edits, use its sibling Sunburst.",
+          "OpenAI's GPT Image 2.6, speed variant. Text or reference image in, clean results fast, good with text and layouts. About two thirds of Sunburst's price. Mainstream: OpenAI's strict filters apply. For dense compositions and detail-heavy edits, use its sibling Sunburst.",
         gptImage26Sunburst:
-          "OpenAI's GPT Image 2.6, tuned for detail. Dense compositions, text-heavy posters and edits that keep details intact round after round. About 6 credits per image. Mainstream: OpenAI's strict filters apply. Flare is faster and cheaper when fine detail matters less.",
+          "OpenAI's GPT Image 2.6, tuned for detail. Dense compositions, text-heavy posters and edits that keep details intact round after round. Mainstream: OpenAI's strict filters apply. Flare is faster and cheaper when fine detail matters less.",
         geminiOmni12Flash:
-          "Google's Gemini Omni 1.2 Flash video model. Clips from 3 to 15 seconds with native audio, from 360p up to 4K, with first and last frame control. About 7 credits per second at 720p and 10 at 1080p, cheaper than Veo 3.1 Fast at the same resolution. Google's filters apply.",
+          "Google's Gemini Omni 1.2 Flash video model. Clips from 3 to 15 seconds with native audio, from 360p up to 4K, with first and last frame control. Cheaper than Veo 3.1 Fast at the same resolution. Google's filters apply.",
         grokImagineVideo15Lite:
-          "The fast, cheap cut of xAI's Grok Imagine Video 1.5. Clips of 1 to 15 seconds at 480p, 720p or 1080p, optional first frame. 3 credits per second at 720p, less than half the original Grok Imagine video, which it replaces. Trades some quality for speed; full Grok Imagine Video 1.5 looks better. Open tier, not explicit.",
+          "The fast, cheap cut of xAI's Grok Imagine Video 1.5. Clips of 1 to 15 seconds at 480p, 720p or 1080p, optional first frame. At 720p it costs less than half the original Grok Imagine video, which it replaces. Trades some quality for speed; full Grok Imagine Video 1.5 looks better. Open tier, not explicit.",
         wan30:
-          "Alibaba's Wan 3.0. Clips from 2 to 30 seconds with native audio, 480p to 1080p, first and last frame control. 10 credits per second at 720p, same as Wan 2.7, which it replaces, plus a 480p tier at half that. Long takes on a budget. Open tier, not explicit.",
+          "Alibaba's Wan 3.0. Clips from 2 to 30 seconds with native audio, 480p to 1080p, first and last frame control. Replaces Wan 2.7. The 480p tier costs half the 720p rate. Long takes on a budget. Open tier, not explicit.",
         seedance2Mini:
-          "The budget Seedance 2.0. Text or image to video, 4 to 15 seconds, native audio, first and last frame control, at 480p or 720p. About 7.6 credits per second at 720p, below Seedance 2.0 Fast. Good for drafts and social clips; Seedance 2.0 reaches 4K when you need it. Open tier, not explicit.",
+          "The budget Seedance 2.0. Text or image to video, 4 to 15 seconds, native audio, first and last frame control, at 480p or 720p. Cheaper per second than Seedance 2.0 Fast. Good for drafts and social clips; Seedance 2.0 reaches 4K when you need it. Open tier, not explicit.",
         seedance25Flash:
-          "ByteDance's Seedance 2.5 Flash, the fast Seedance 2.5. Text or image to video, 4 to 30 seconds, native audio, at 480p or 720p. 8.4 credits per second at 480p, 18.9 at 720p, below full Seedance 2.5. Long takes for less. Runs on Venice.ai, anonymized. Open tier, not explicit.",
+          "ByteDance's Seedance 2.5 Flash, the fast Seedance 2.5. Text or image to video, 4 to 30 seconds, native audio, at 480p or 720p. About half the price of full Seedance 2.5 at both resolutions. Long takes for less. Runs on Venice.ai, anonymized. Open tier, not explicit.",
+        seedance25Uncensored:
+          "ByteDance's Seedance 2.5 without the mainstream filter, served by AI/ML API. Text to video, 4 to 30 seconds, 480p or 720p, no sound. Renders nudity and sensual scenes that regular Seedance 2.5 refuses. Explicit sex acts come out softened, and ByteDance's own output check still stops some clips; a stopped clip costs nothing. Uncensored tier, 18+ only.",
+        seedance25FlashUncensored:
+          "The fast Seedance 2.5 Flash without the mainstream filter, served by AI/ML API. Text to video, 4 to 30 seconds at 480p, no sound. The same nudity and sensual scenes as Seedance 2.5 Uncensored, with slightly weaker motion and anatomy, for about a quarter less. Explicit sex acts come out softened. Uncensored tier, 18+ only.",
+        seedream55Uncensored:
+          "ByteDance's Seedream 5.5 image model without the mainstream filter, served by AI/ML API. Text in, a 2 megapixel image out. Renders explicit adult scenes that regular Seedream 5.5 refuses. Every image carries a visible “AI generated” mark that the provider cannot switch off. Uncensored tier, 18+ only.",
         hailuo3Max:
-          "MiniMax's Hailuo 3 Max, a faster training of Hailuo 3. Clips of 5 to 15 seconds at 768p or 480p with first and last frame control, no sound. 8 credits per second, well below Hailuo 3. Pick it for quick iterations; Hailuo 3 adds 2K and native audio. Open tier, not explicit.",
+          "MiniMax's Hailuo 3 Max, a faster training of Hailuo 3. Clips of 5 to 15 seconds at 768p or 480p with first and last frame control, no sound. Well below Hailuo 3's price. Pick it for quick iterations; Hailuo 3 adds 2K and native audio. Open tier, not explicit.",
         runwayGen45:
-          "Runway's Gen-4.5. Cinematic motion and strong prompt adherence, text or a first frame in, 2 to 10 second clips at 720p, no sound. 12 credits per second, upper mid-range. A strong pick for film-style shots; for sound in the clip, use Veo 3.1 Fast or Wan 3.0. Open tier, not explicit.",
+          "Runway's Gen-4.5. Cinematic motion and strong prompt adherence, text or a first frame in, 2 to 10 second clips at 720p, no sound. Upper mid-range price per second. A strong pick for film-style shots; for sound in the clip, use Veo 3.1 Fast or Wan 3.0. Open tier, not explicit.",
       },
     },
     modelUtilities: {
@@ -2612,7 +2636,7 @@ export const translations = {
     models: {
       descriptions: {
         openaiAlloy:
-          "OpenAI's Alloy voice. Balanced and neutral, neither clearly male nor female, with a steady pace. Fits narration, explainers and professional content where the voice should stay out of the way. Costs a tiny fraction of a cent. Less warmth than Nova, less weight than Onyx.",
+          "OpenAI's Alloy voice. Balanced and neutral, neither clearly male nor female, with a steady pace. Fits narration, explainers and professional content where the voice should stay out of the way. Costs a fraction of the ElevenLabs voices. Less warmth than Nova, less weight than Onyx.",
         openaiNova:
           "OpenAI's Nova voice. Bright, warm and friendly, with a female tone. Fits assistants, conversational apps and upbeat reads. Very cheap. Less suited to grave or formal material; Onyx carries that better.",
         openaiOnyx:

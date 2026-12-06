@@ -60,12 +60,17 @@ export function canRenderWithoutLead(
   { includeSkillPages = false } = {},
 ): boolean {
   return (
-    (request.method === "GET" || request.method === "HEAD") &&
+    isAnonymousDocumentRead(request) &&
     isPublicDocumentPath(request.nextUrl.pathname, includeSkillPages) &&
     // The locale index's redirect drops query parameters. Let a failed
     // provisioning attempt surface when the request carries attribution.
-    (!localeIndexPath.test(request.nextUrl.pathname) ||
-      !request.nextUrl.search) &&
+    (!localeIndexPath.test(request.nextUrl.pathname) || !request.nextUrl.search)
+  );
+}
+
+export function isAnonymousDocumentRead(request: NextRequest): boolean {
+  return (
+    (request.method === "GET" || request.method === "HEAD") &&
     !request.headers.has("authorization") &&
     !request.headers.has("next-action") &&
     !request.cookies.has(AUTH_TOKEN_COOKIE_NAME) &&
@@ -92,8 +97,8 @@ export function forwardDegradedPublicDocument(
 }
 
 /**
- * Mark a middleware response as a verified search/social crawler document read.
- * Unlike degraded public documents, verified crawlers still receive full SSR
+ * Mark a middleware response as a known crawler document read.
+ * Crawler documents still receive full SSR
  * HTML (refusal stats, leaderboards, structured data) while skipping guest lead
  * creation and lead cookies.
  */

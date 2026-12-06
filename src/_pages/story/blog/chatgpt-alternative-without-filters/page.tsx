@@ -27,6 +27,14 @@ import { Wallet } from "next-vibe/ui/components/icons/Wallet";
 import { JsonLd } from "next-vibe/ui/components/json-ld";
 import { Link } from "next-vibe/ui/components/link";
 import { Span } from "next-vibe/ui/components/span";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "next-vibe/ui/components/table";
 import type { JSX } from "react";
 
 import { buildFaqStructuredData } from "@/_pages/_components/faq-structured-data";
@@ -53,6 +61,7 @@ import {
   ArticleLead,
   ArticleList,
   ArticleP,
+  ArticleScroll,
   ArticleSection,
   InlineCode,
 } from "../../_shared/article";
@@ -150,6 +159,9 @@ const PICKS: readonly { key: PickGroup; models: readonly ChatModelId[] }[] = [
     ],
   },
 ];
+
+/** Rows of the "ChatGPT vs an uncensored alternative" table. */
+const VERSUS_KEYS = ["rules", "models", "viewpoint", "switch", "api"] as const;
 
 const FAQ_KEYS: readonly (
   | "filters"
@@ -286,7 +298,9 @@ export function TanstackPage({
 
       <ArticleBody>
         <Div className="flex flex-col gap-5">
-          <ArticleLead>{t("intro.lead", { appName })}</ArticleLead>
+          <ArticleLead>
+            {t("intro.lead", { appName, uncensored: tierCounts.uncensored })}
+          </ArticleLead>
           <ArticleP>{t("intro.p2", { appName, modelCount })}</ArticleP>
         </Div>
 
@@ -300,6 +314,55 @@ export function TanstackPage({
           <ArticleP>{t("exists.p1", { appName })}</ArticleP>
           <ArticleP>{t("exists.p2", { appName })}</ArticleP>
           <CardLink href={uncensoredChatHref} label={t("cta.chat")} />
+        </ArticleSection>
+
+        <ArticleSection
+          id="versus"
+          title={t("versus.title")}
+          intro={t("versus.intro")}
+        >
+          <ArticleScroll>
+            <Div className="overflow-hidden rounded-xl border border-border bg-card">
+              <Table className="min-w-[36rem]">
+                <TableHeader>
+                  <TableRow className="bg-muted/50 hover:bg-muted/50">
+                    {(["colTopic", "colChatgpt", "colUs"] as const).map(
+                      (col) => (
+                        <TableHead
+                          key={col}
+                          className="text-xs font-semibold uppercase tracking-wide"
+                        >
+                          {t(`versus.${col}`, { appName })}
+                        </TableHead>
+                      ),
+                    )}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {VERSUS_KEYS.map((key) => (
+                    <TableRow key={key} data-row={key}>
+                      <TableCell className="align-top text-sm font-semibold text-foreground">
+                        {t(`versus.rows.${key}.topic`)}
+                      </TableCell>
+                      <TableCell className="align-top text-sm text-muted-foreground">
+                        {t(`versus.rows.${key}.chatgpt`)}
+                      </TableCell>
+                      <TableCell className="align-top text-sm text-foreground">
+                        {t(`versus.rows.${key}.us`, {
+                          modelCount,
+                          uncensored: tierCounts.uncensored,
+                        })}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </Div>
+          </ArticleScroll>
+          <CardLink
+            href={`/${locale}/story/blog/ai-with-no-restrictions`}
+            label={t("versus.restrictionsLink")}
+          />
         </ArticleSection>
 
         <ArticleSection title={t("tiers.title")} intro={t("tiers.intro")}>

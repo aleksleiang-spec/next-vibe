@@ -22,6 +22,7 @@ import {
   deriveChannel,
   hasCampaignSignal,
   internalPagePath,
+  isWebmailHost,
   localeFromPath,
   resolveSignupPath,
   type Touch,
@@ -126,8 +127,10 @@ export class GrowthJourneyRepository {
 
   /**
    * Record a touch for a lead.
-   * New journey → first = last = touch. Existing journey → first stays,
-   * last moves only when the touch carries UTM / ref / link id.
+   * New journey → first = last = touch. Existing journey → first stays
+   * (unless it is direct or has no page and the visitor has not signed up:
+   * then the first sourced arrival takes its place), last moves only when
+   * the touch carries UTM / ref / link id.
    */
   static async recordTouch(
     leadId: string,
@@ -247,7 +250,10 @@ export class GrowthJourneyRepository {
 
         // A journey started by a signup attempt (no visit recorded yet) has
         // no first page: the first real arrival before the signup completes
-        // becomes its first touch.
+        // becomes its first touch. A direct first touch carries no source,
+        // so the first sourced arrival before signup replaces it (direct
+        // stays the residual: typed URL, app link, stripped referrer). An
+        // untagged click from a webmail page is one of our own mails.
         if (t.landingPath) {
           await tx
             .update(growthJourneys)
@@ -266,17 +272,25 @@ export class GrowthJourneyRepository {
               firstLinkId: linkId,
               firstTouchAt: now,
               firstLocale: localeFromPath(t.landingPath),
-              firstGeoCountry: geoCountry,
-              firstDeviceType: client?.deviceType ?? null,
-              firstBrowser: client?.browser ?? null,
+              ...(geoCountry ? { firstGeoCountry: geoCountry } : {}),
+              ...(client?.deviceType
+                ? { firstDeviceType: client.deviceType }
+                : {}),
+              ...(client?.browser ? { firstBrowser: client.browser } : {}),
               ...last,
               updatedAt: now,
             })
             .where(
               and(
                 eq(growthJourneys.leadId, leadId),
-                isNull(growthJourneys.firstLandingPath),
                 isNull(growthJourneys.signedUpAt),
+                t.channelType === ChannelType.DIRECT ||
+                  (!hasCampaignSignal(t) && isWebmailHost(t.referrerHost))
+                  ? isNull(growthJourneys.firstLandingPath)
+                  : or(
+                      isNull(growthJourneys.firstLandingPath),
+                      eq(growthJourneys.firstChannelType, ChannelType.DIRECT),
+                    ),
               ),
             );
         }
@@ -297,10 +311,11 @@ export class GrowthJourneyRepository {
 
   /**
    * An internal document load (no campaign markers) is not an acquisition,
-   * but a lead with no journey at all has nothing recorded yet: its first
-   * page becomes a direct first touch, so a later signup is not an unexplained
+   * but a lead with no first page yet (no journey, or only the placeholder a
+   * signup attempt started) has nothing recorded: its first page becomes a
+   * direct first touch, so a later signup is not an unexplained
    * "direct -> unknown" (opened in a new tab, API-created lead, blocked
-   * referrer).
+   * referrer). Never overwrites a recorded first page, never after signup.
    */
   static async recordFirstTouchIfMissing(
     leadId: string,
@@ -311,11 +326,18 @@ export class GrowthJourneyRepository {
   ): Promise<void> {
     try {
       const [existing] = await db
-        .select({ id: growthJourneys.id })
+        .select({
+          firstLandingPath: growthJourneys.firstLandingPath,
+          signedUpAt: growthJourneys.signedUpAt,
+        })
         .from(growthJourneys)
         .where(eq(growthJourneys.leadId, leadId))
         .limit(1);
-      if (existing) {
+      if (
+        !touch.landingPath ||
+        (existing &&
+          (existing.firstLandingPath !== null || existing.signedUpAt !== null))
+      ) {
         return;
       }
       await GrowthJourneyRepository.recordTouch(
@@ -554,11 +576,48 @@ export class GrowthJourneyRepository {
     logger: EndpointLogger,
     paidKind?: typeof PaidKindValue,
   ): Promise<void> {
+    const set = GrowthJourneyRepository.stepUpdate(step, paidKind);
+    if (!set) {
+      return;
+    }
+    await GrowthJourneyRepository.applyStep(ids, set, step, logger);
+  }
+
+  /**
+   * A person sent their first chat message: stamp the chat step and the model
+   * it went to. Both are write-once, so later messages never move them. The
+   * model is only taken with the first stamp: a journey that chatted before
+   * models were recorded keeps it empty instead of naming a later model.
+   */
+  static async markFirstChat(
+    ids: { userId?: string | null; leadId?: string | null },
+    model: string | null,
+    logger: EndpointLogger,
+  ): Promise<void> {
+    await GrowthJourneyRepository.applyStep(
+      ids,
+      {
+        firstChatAt: sql`coalesce(${growthJourneys.firstChatAt}, now())`,
+        ...(model
+          ? {
+              firstModel: sql`CASE WHEN ${growthJourneys.firstChatAt} IS NULL THEN ${model} ELSE ${growthJourneys.firstModel} END`,
+            }
+          : {}),
+        updatedAt: new Date(),
+      },
+      FunnelStep.CHAT,
+      logger,
+    );
+  }
+
+  /** Apply a step update to the user's journey, else the lead's. */
+  private static async applyStep(
+    ids: { userId?: string | null; leadId?: string | null },
+    set: PgUpdateSetSource<typeof growthJourneys>,
+    step: typeof FunnelStepValue,
+    logger: EndpointLogger,
+  ): Promise<void> {
     try {
-      const set = GrowthJourneyRepository.stepUpdate(step, paidKind);
-      if (!set) {
-        return;
-      }
       if (ids.userId) {
         const updated = await db
           .update(growthJourneys)

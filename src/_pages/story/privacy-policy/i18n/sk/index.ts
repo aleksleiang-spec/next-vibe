@@ -20,7 +20,7 @@ export const translations: typeof enTranslations = {
   onThisPage: "Na tejto stránke",
   printButton: "Vytlačiť",
   title: "Zásady ochrany osobných údajov",
-  lastUpdated: "Posledná aktualizácia: 3. decembra 2026",
+  lastUpdated: "Posledná aktualizácia: 5. decembra 2026",
   bindingVersionNotice:
     "Preklad je určený na uľahčenie porozumenia. Právne záväzné je nemecké znenie tohto dokumentu.",
   introduction:
@@ -41,6 +41,8 @@ export const translations: typeof enTranslations = {
         company: "Názov spoločnosti (nepovinný)",
         billing: "Fakturačné a platobné údaje",
         payment: "Spôsob platby a údaje o transakcii",
+        idDocument:
+          "Fotografia dokladu totožnosti a selfie s týmto dokladom (len ak zvolíte overenie totožnosti pre API; mažú sa hneď po rozhodnutí)",
       },
     },
     socialMediaData: {
@@ -66,6 +68,8 @@ export const translations: typeof enTranslations = {
           "Sledovanie a analýza spôsobu používania na zlepšovanie platformy",
         personalize:
           "Prispôsobenie služby vašim potrebám a poskytovanie relevantného obsahu",
+        fraud:
+          "Na predchádzanie platobným podvodom a spätným zúčtovaniam vrátane limitu API pre nové platby kartou a dobrovoľného overenia totožnosti, ktoré posudzuje naša AI asistentka",
       },
     },
     hosting: {
@@ -122,12 +126,12 @@ export const translations: typeof enTranslations = {
         hosttech: {
           purpose:
             "Prenajíma nám virtuálny server, na ktorom prevádzkujeme vlastný poštový server (mailcow). Ten posiela registračné kódy, potvrdenia a newslettery a prijíma e-maily, ktoré nám píšete.",
-          data: "E-mailová adresa, meno, obsah e-mailov.",
+          data: "E-mailová adresa, meno, obsah e-mailov. Pri overení totožnosti pre API aj fotografiu dokladu a selfie až do rozhodnutia.",
           location: "Švajčiarsko (rozhodnutie EÚ o primeranosti)",
         },
         whop: {
           purpose:
-            "Platby kartou za predplatné a balíky kreditov a faktúry k nim.",
+            "Platby kartou za predplatné a balíky kreditov a faktúry k nim. Na overenie totožnosti pre API získavame meno držiteľa karty a údaje o karte, ktoré Whop zaznamenal k vašim platbám.",
           data: "Meno, e-mailová adresa, fakturačná adresa, platobné údaje, sumy, ID vášho účtu. Celé číslo vašej karty nikdy nevidíme.",
           location: "USA",
         },
@@ -147,6 +151,14 @@ export const translations: typeof enTranslations = {
           purpose: "Platby kryptomenami.",
           data: "ID vášho účtu v čísle objednávky, produkt a suma, údaje o peňaženke a transakcii. Pri opakovaných kryptoplatbách aj vaša e-mailová adresa.",
           location: "Svätý Vincent a Grenadíny",
+        },
+        anthropic: {
+          purpose:
+            "Naša AI asistentka Thea beží na modeloch Claude od spoločnosti Anthropic. Thea vykonáva overenia totožnosti pre API a rozhoduje o nich.",
+          data: "Pri overení: fotografia dokladu, selfie, údaje o účte a platbách kartou, ako je opísané v časti Overenie totožnosti pre API.",
+          location: "USA",
+          training:
+            "Anthropic uvádza, že na údajoch zo svojho komerčného API netrénuje AI modely a po obmedzenej lehote uchovávania ich maže.",
         },
         openrouter: {
           purpose:
@@ -275,6 +287,8 @@ export const translations: typeof enTranslations = {
         logs: "Záznamy o chybách, ktoré môžu obsahovať ID vášho účtu: 180 dní. Keď odstránite účet, vaše ID v nich nahradíme náhodným pseudonymom.",
         billing:
           "Faktúry a záznamy o platbách: uchovávajú ich naši poskytovatelia platobných služieb a naše účtovníctvo počas lehoty, ktorú vyžaduje daňové a obchodné právo. My ich uchovávame 8 rokov, po odstránení účtu bez akéhokoľvek prepojenia s ním.",
+        idCheck:
+          "Overenie totožnosti pre API: e-mail s obrázkami dokladu zmažeme z kontrolnej schránky hneď po rozhodnutí. Rozhodnutie, jeho dátumy, dôkaz o súhlase a hash súboru uchovávame, kým existuje váš účet.",
       },
     },
     legal: {
@@ -290,6 +304,8 @@ export const translations: typeof enTranslations = {
           "Zákonná povinnosť (čl. 6 ods. 1 písm. c) GDPR): uchovávanie faktúr a platobných dokladov podľa daňových a obchodných predpisov a poskytovanie informácií úradom, ak to vyžaduje zákon.",
         legitimateInterests:
           "Oprávnené záujmy (čl. 6 ods. 1 písm. f) GDPR): bezpečnosť platformy, predchádzanie zneužitiu a podvodom, protokoly chýb, zlepšovanie služby podľa súhrnných údajov o používaní a zúčtovanie odporúčaní, ak pri registrácii uvediete odporúčací kód.",
+        idCheck:
+          "Výslovný súhlas (čl. 6 ods. 1 písm. a), čl. 9 ods. 2 písm. a) a čl. 22 ods. 2 písm. c) GDPR): overenie totožnosti pre API vrátane automatizovanej kontroly našou AI asistentkou a porovnania tváre. Oprávnené záujmy (čl. 6 ods. 1 písm. f) GDPR): limit API pre nové platby kartou a uchovávanie výsledku, dôkazu o súhlase a hashu súboru z overenia.",
       },
     },
     security: {
@@ -305,8 +321,7 @@ export const translations: typeof enTranslations = {
         "Právne predpisy o ochrane údajov vám vo vzťahu k vašim osobným údajom priznávajú tieto práva:",
       items: {
         access: "Právo na prístup k vašim osobným údajom",
-        correction:
-          "Právo na opravu nesprávnych a doplnenie neúplných údajov",
+        correction: "Právo na opravu nesprávnych a doplnenie neúplných údajov",
         deletion:
           "Právo na vymazanie. Pri odstránení účtu v nastaveniach sa vaše osobné údaje vymažú.",
         restriction: "Právo na obmedzenie spracúvania",
@@ -316,7 +331,8 @@ export const translations: typeof enTranslations = {
           "Právo podať sťažnosť dozornému orgánu. Pre nás je príslušným dozorným orgánom Bavorský krajinský úrad pre dohľad nad ochranou údajov (BayLDA), Ansbach.",
       },
       objectionTitle: "Právo namietať",
-      objection: "Z dôvodov týkajúcich sa vašej konkrétnej situácie môžete kedykoľvek namietať proti spracúvaniu založenému na oprávnených záujmoch (čl. 21 ods. 1 GDPR). Proti spracúvaniu na účely priameho marketingu môžete namietať kedykoľvek bez uvedenia dôvodu (čl. 21 ods. 2 GDPR).",
+      objection:
+        "Z dôvodov týkajúcich sa vašej konkrétnej situácie môžete kedykoľvek namietať proti spracúvaniu založenému na oprávnených záujmoch (čl. 21 ods. 1 GDPR). Proti spracúvaniu na účely priameho marketingu môžete namietať kedykoľvek bez uvedenia dôvodu (čl. 21 ods. 2 GDPR).",
       request:
         "Na export údajov alebo odstránenie účtu použite nastavenia. Vo všetkých ostatných prípadoch, alebo ak uprednostňujete e-mail, nám napíšte. Odpovieme do jedného mesiaca.",
     },
@@ -343,6 +359,25 @@ export const translations: typeof enTranslations = {
       saved: "Meranie návštev je v tomto prehliadači vypnuté.",
       error:
         "Námietku sa nepodarilo uložiť. Obnovte stránku a skúste to znova.",
+    },
+    apiIdCheck: {
+      title: "Overenie totožnosti pre API",
+      details:
+        "Na ochranu pred podvodmi s kartami a spätnými zúčtovaniami možno kredity zaplatené kartou na novom účte počas prvých 7 dní po prvej platbe kartou používať cez API (/v1) len do denného limitu. Chatu sa to netýka a kredity zaplatené kryptomenou alebo pridelené nami nie sú obmedzené. Po vrátení platby alebo spätnom zúčtovaní plynú 7 dní odznova od vašej ďalšej platby kartou. Ak nechcete čakať, môžete API odomknúť skôr overením totožnosti na stránke API kľúčov. Overenie je dobrovoľné.",
+      review:
+        "Na overenie nahráte fotografiu cestovného pasu, občianskeho preukazu alebo vodičského preukazu a selfie, na ktorom držíte doklad vedľa jednorazového kódu, ktorý vám zobrazíme na obrazovke a vy ho ručne napíšete. Selfie preukazuje, že doklad držíte vy sami práve teraz a že fotografia vznikla pre toto overenie. Číslo dokladu a všetky ďalšie údaje okrem mena a fotografie môžete začierniť. Obrázky posielame e-mailom do našej vlastnej kontrolnej schránky na našom poštovom serveri vo Švajčiarsku spolu s vašou e-mailovou adresou, názvom účtu, dátumom jeho vytvorenia a ID používateľa, zobrazeným kódom, informáciou, či rovnaký súbor dokladu už prišiel z iného účtu, a údajmi, ktoré náš poskytovateľ platieb Whop zaznamenal k vašim platbám kartou: dátum, suma, stav, meno držiteľa karty, značka karty, posledné štyri číslice, krajina vydania a fakturačná krajina, výsledok 3-D Secure a upozornenia na spory.",
+      aiReview:
+        "Overenie robí naša AI asistentka Thea, nie človek. Thea prečíta meno na doklade a porovná ho s menom držiteľa karty z vašich platieb. Skontroluje, či súbor ukazuje čitateľný a platný cestovný pas, občiansky preukaz alebo vodičský preukaz, porovná tvár na selfie s fotografiou na doklade, skontroluje ručne napísaný kód a zohľadní uvedené platobné údaje. Potom Thea overenie sama schváli alebo zamietne. Zamietnutie uvádza jeden z týchto dôvodov: meno nesedí, fotografia je nečitateľná, súbor nie je doklad totožnosti, platnosť dokladu uplynula alebo sa overenie nepodarilo potvrdiť. Schválenie okamžite odomkne celé API; po zamietnutí denný limit zostáva. Ide o rozhodnutie založené výlučne na automatizovanom spracúvaní v zmysle čl. 22 GDPR. Nepoužívame žiadnu externú službu na overovanie totožnosti.",
+      provider:
+        "Thea beží na modeloch Claude nášho poskytovateľa AI modelov, spoločnosti Anthropic, PBC (USA). Na účely overenia sa e-mail s vašimi obrázkami a uvedenými údajmi odošle spoločnosti Anthropic, priamo alebo cez OpenRouter, Inc. (USA). Anthropic spracúva tento obsah len na vykonanie overenia a podľa svojich obchodných podmienok ho nepoužíva na trénovanie AI modelov. Obchodné podmienky spoločnosti Anthropic zahŕňajú zmluvu o spracúvaní údajov so štandardnými zmluvnými doložkami Európskej komisie (čl. 46 ods. 2 písm. c) GDPR); k OpenRouter pozri zoznam poskytovateľov služieb. Orgány v USA môžu podľa tamojšieho práva pristupovať k údajom. Obrázky neukladáme do našej databázy ani do nášho úložiska súborov.",
+      purpose:
+        "Právnym základom nahratia, prenosu nášmu poskytovateľovi AI modelov a kontroly vášho dokladu a platobných údajov je váš výslovný súhlas (čl. 6 ods. 1 písm. a) GDPR). Porovnanie tváre na selfie s fotografiou na doklade môže byť spracúvaním biometrických údajov (čl. 9 ods. 1 GDPR); na to žiadame samostatný výslovný súhlas (čl. 9 ods. 2 písm. a) GDPR). Automatizované rozhodnutie je prípustné, pretože s ním výslovne súhlasíte (čl. 22 ods. 2 písm. c) a ods. 4 GDPR). Oba súhlasy udeľujete zaškrtnutím dvoch samostatných políčok, ktoré nie sú vopred zaškrtnuté; bez oboch neprijmeme žiadne nahratie. Ukladáme, s ktorou verziou textu súhlasu ste súhlasili a kedy. Ak súhlas neudelíte, jediným následkom je, že počkáte, kým uplynie 7 dní.",
+      rights:
+        "Máte právo na ľudský zásah, právo vyjadriť svoje stanovisko a právo napadnúť rozhodnutie (čl. 22 ods. 3 GDPR). Ak Thea vaše overenie zamietne, dôvod vám pošleme e-mailom. Na stránke API kľúčov potom môžete požiadať o preskúmanie a vysvetliť, prečo je rozhodnutie nesprávne: človek, prevádzkovateľ služby, rozhodnutie osobne preskúma a výsledok vám pošle e-mailom. O preskúmanie človekom môžete požiadať aj e-mailom. Ostatné práva nájdete v časti „Vaše práva pri ochrane osobných údajov“.",
+      withdrawal:
+        "Svoje súhlasy môžete kedykoľvek odvolať s účinkom do budúcnosti, e-mailom alebo zrušením účtu. Ak ešte nepadlo rozhodnutie, e-mail s vašimi obrázkami potom zmažeme bez kontroly. Ak overenie už vaše API odomklo, odomknutie skončí a opäť platia bežné pravidlá: API sa odomkne 7 dní po vašej prvej platbe kartou. Odvolanie súhlasu nemá vplyv na zákonnosť spracúvania pred jeho odvolaním.",
+      retention:
+        "Hneď po rozhodnutí, schválení aj zamietnutí, zmažeme e-mail s vašimi obrázkami zo všetkých priečinkov kontrolnej schránky. Anthropic zmaže požiadavku na overenie po lehote uchovávania stanovenej v jeho obchodných podmienkach. Uchovávame len rozhodnutie, pri zamietnutí jeho dôvod, typ dokladu, či bolo priložené selfie, dátumy odoslania, rozhodnutia a zmazania, verziu a čas vašich súhlasov a SHA-256 hash súboru dokladu. Z hashu sa obrázok nedá obnoviť; používame ho len na rozpoznanie rovnakého súboru dokladu na viacerých účtoch. Tieto údaje uchovávame, kým existuje váš účet, a mažeme ich spolu s ním. Právnym základom ich uchovávania, denného limitu a uchovania dôkazu o vašom súhlase (čl. 7 ods. 1 GDPR) je náš oprávnený záujem predchádzať platobným podvodom a spätným zúčtovaniam (čl. 6 ods. 1 písm. f) GDPR). Proti tomu môžete namietať podľa čl. 21 GDPR.",
     },
     guestMedia: {
       title: "Médiá vytvorené bez účtu",

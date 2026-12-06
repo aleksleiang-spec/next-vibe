@@ -33,6 +33,7 @@ import { matchVerifiedCrawlerRule } from "next-vibe/identity/middleware/lead-id/
 import { UserPermissionRole } from "next-vibe/identity/roles/enum";
 import { users } from "next-vibe/identity/user/db";
 import { userAgentFamily } from "next-vibe/logger/client-context";
+import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
 import {
   PAGE_BUILD_HEADER_NAME,
   readPageBuildId,
@@ -968,6 +969,7 @@ export class SkillsRepository {
       | "favorite-update"
       | "headless-test",
     request?: Pick<Request, "headers">,
+    caller?: { platform: Platform; toolExecutionContext: ToolExecutionContext },
   ): Promise<ResponseType<SkillGetResponseOutput>> {
     const { t } = scopedTranslation.scopedT(locale);
     try {
@@ -1115,6 +1117,7 @@ export class SkillsRepository {
             locale,
             source,
             request,
+            caller,
           );
         }
         // Keep missing and inaccessible skills indistinguishable to clients.
@@ -1124,6 +1127,21 @@ export class SkillsRepository {
           .where(idCondition)
           .limit(1)
           .catch(() => [{ ownershipType: "lookup-failed" }]);
+        const notFound = fail({
+          message: t("id.get.errors.notFound.title"),
+          errorType: ErrorResponseTypes.NOT_FOUND,
+        });
+        if (
+          source === "skill-landing-page" &&
+          user.isPublic &&
+          rawSkillId === "null" &&
+          !hidden
+        ) {
+          // A serialized null link has no destination. The public page
+          // renders the standard 404 with a way back to the app.
+          logger.info(OperationalOutcome.INVALID_SKILL_LANDING_LINK);
+          return notFound;
+        }
         const matchesKnownModelId = Object.hasOwn(
           chatModelOptionsIndex,
           skillId,
@@ -1165,6 +1183,20 @@ export class SkillsRepository {
           isPublic: user.isPublic,
           refusalDetail: {
             source: source ?? null,
+            dispatch: caller
+              ? {
+                  platform: caller.platform,
+                  hasHttpRequest: request !== undefined,
+                  hasToolCall:
+                    caller.toolExecutionContext.callerToolCallId !== undefined,
+                  hasStreamContext:
+                    caller.toolExecutionContext.aiMessageId !== undefined,
+                  hasRemoteDispatch:
+                    caller.toolExecutionContext.remoteHttpDispatch === true ||
+                    caller.toolExecutionContext.remoteOriginInstanceId !==
+                      undefined,
+                }
+              : null,
             refererPage: refererPage ?? (refererPath ? "other" : null),
             requestMode: requestHeaders
               ? {
@@ -1202,10 +1234,7 @@ export class SkillsRepository {
             matchesNoSkillPlaceholder: false,
           },
         });
-        return fail({
-          message: t("id.get.errors.notFound.title"),
-          errorType: ErrorResponseTypes.NOT_FOUND,
-        });
+        return notFound;
       }
 
       // Fetch creator profile for USER-owned public skills

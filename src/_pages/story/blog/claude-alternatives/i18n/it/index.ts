@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Alternative a Claude: mainstream e senza censura (2026)",
     description:
-      "Claude esaurisce i limiti e rifiuta la narrativa. Confronta {{appName}}, ChatGPT, Gemini, Grok, DeepSeek, Kimi, Venice, NanoGPT, OpenRouter: prezzo e filtri.",
+      "Claude esaurisce i limiti e rifiuta la narrativa. Confronta {{appName}}, ChatGPT, Gemini, Grok, DeepSeek, Kimi, Venice, NanoGPT e OpenRouter.",
     category: "Confronto",
     imageAlt:
       "Le alternative a Claude, mainstream e senza censura, a confronto",
@@ -73,7 +73,7 @@ export const translations: typeof enTranslations = {
     api: "API: endpoint compatibili OpenAI e Anthropic, Claude compreso. Qualsiasi acquisto la sblocca.",
     weak: "Dove vince Claude: Claude Code, Projects e Cowork sono app di Anthropic, e un uso quotidiano intenso di Claude stesso costa meno con un piano Claude che a messaggio con il nostro ricarico del {{markup}}%. Anche su {{appName}} Claude segue la policy di Anthropic.",
     ownLink: "Guarda {{ownModel}}",
-    directoryLink: "Tutti i modelli abliterated, con contesto e prezzo",
+    directoryLink: "Tutti i modelli abliterati, con contesto e prezzo",
   },
   list: {
     title: "Le alternative documentate, una per una",

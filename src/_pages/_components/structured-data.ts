@@ -227,7 +227,9 @@ export function buildPlanOffers(
       billingDuration: "P1M",
     }),
     offer(yearly, {
-      name: t("structuredData.app.yearlyName"),
+      name: t("structuredData.app.yearlyName", {
+        plan: productT(subscription.name),
+      }),
       description: t("structuredData.app.yearlyDescription", {
         subCredits: yearly.credits,
       }),

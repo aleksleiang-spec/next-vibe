@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Hermes e Thea: chat remote nei due sensi | {{appName}}",
     description:
-      "La tua IA locale e quella nel cloud ora gestiscono chat l'una per l'altra, in entrambi i sensi. Manca la chiave API? Chi chiama riprende il ciclo e lo completa.",
+      "La tua IA locale e quella cloud ora gestiscono chat a vicenda, nei due sensi. Manca la chiave API? Chi chiama riprende il ciclo e lo chiude.",
     category: "Hermes & Thea",
     imageAlt: "Hermes e Thea: due istanze next-vibe collegate",
     keywords:
@@ -67,7 +67,8 @@ export const translations: typeof enTranslations = {
       "Usa l'istanza collegata come provider dei modelli e il tuo lato non tocca mai una chiave. La connessione fa da tubo verso il modello.",
     scenarioTitle: "Chi esegue il ciclo?",
     scenario1Label: "L'istanza remota ha la chiave",
-    scenario1Body: "L'istanza remota esegue il turno. Gli strumenti fanno andata e ritorno.",
+    scenario1Body:
+      "L'istanza remota esegue il turno. Gli strumenti fanno andata e ritorno.",
     scenario2Label: "L'istanza remota non ha la chiave",
     scenario2Body:
       "L'istanza remota fallisce subito. Il chiamante esegue il turno con il prompt e gli strumenti dell'istanza remota.",

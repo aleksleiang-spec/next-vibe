@@ -23,9 +23,31 @@ export const translations = {
   chat: "Chat with {{model}}",
   questions: "Before you start",
   faq: {
+    cost: {
+      q: "How much does uncensored AI chat cost?",
+      a: "Free credits come first, every month. After that, plans cost {{planList}} a month, from {{subCredits}} credits. Credit packs ({{packPrice}} for {{packCredits}} credits) top up an active plan and never expire.",
+      cheapest:
+        "The cheapest uncensored model, {{model}}, costs about {{credits}} credits per message, so the {{subPrice}} plan covers about {{messages}} messages.",
+    },
+    models: {
+      q: "Which uncensored AI models can I use?",
+      a: "Uncensored chat models live right now ({{count}}), cheapest first: {{models}}. Each model page shows its price per message, its context window and which kind of uncensored model it is.",
+    },
+    ownFilter: {
+      q: "Does {{appName}} filter uncensored models?",
+      a: "No. We put no refusal layer and no content filter of our own on top of the uncensored tier. Mainstream models such as GPT and Claude keep their vendor's filters. Only the vendor can remove those.",
+    },
+    consent: {
+      q: "How does the 18+ confirmation work?",
+      a: "The first time you pick an uncensored model, {{appName}} asks once: are you 18 or older, and do you accept that these models can write offensive or false content? Your answer is saved to your account, or to your guest session until you sign up. It covers chat, image generation and the API. Mainstream and open models need no confirmation. You can withdraw it at any time.",
+    },
     access: {
       q: "Can I try uncensored AI chat for free?",
       a: "Guests can get up to {{credits}} free credits per month. The number of messages you can send depends on the model and the length of the conversation.",
+    },
+    noSignUp: {
+      q: "Can I use uncensored AI without signing up?",
+      a: "Yes. As a guest you get up to {{credits}} free credits a month with no account, email or card. Confirm once that you are 18 or older, pick an uncensored model and start chatting in your browser.",
     },
     outOfCredits: {
       q: "What happens when I run out of guest credits?",

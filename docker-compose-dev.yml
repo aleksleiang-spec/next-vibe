@@ -5,6 +5,12 @@ services:
       dockerfile: Dockerfile.postgres
     container_name: ${COMPOSE_PROJECT_NAME:-next-vibe}-postgres
     restart: unless-stopped
+    command:
+      [
+        "postgres",
+        "-c",
+        "log_line_prefix=${PG_LOG_LINE_PREFIX:-%m [%p] %q%u@%d/%h app=%a }",
+      ]
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres

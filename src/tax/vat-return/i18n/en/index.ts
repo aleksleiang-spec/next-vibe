@@ -2,22 +2,22 @@ export const translations = {
   tags: { tax: "Tax", vatReturn: "VAT return" },
   title: "VAT return draft",
   titleShort: "VAT return draft",
-  description:
-    "Prepare a VAT return draft and export the figures for review.",
+  description: "Prepare a VAT return draft and export the figures for review.",
   company: {
     label: "Company",
     description: "The company to prepare the filing for",
   },
   period: {
     label: "Period",
-    description: "Month or quarter of the return",
+    description:
+      "Filing month or quarter, or the calendar year for German small businesses",
     month: "{{month}} {{year}}",
     quarter: "Q{{quarter}} {{year}}",
   },
-  disclaimer:
-    "Review the figures before filing through your tax portal.",
+  disclaimer: "Review the figures before filing through your tax portal.",
   summary: "{{company}}, {{from}} to {{to}}",
   formats: {
+    DE_UST_ANNUAL: "German annual VAT return (§ 13b)",
     SK_DPH: "DPH return lines (DPHv25)",
     DE_USTVA: "Umsatzsteuer-Voranmeldung (UStVA)",
     DE_EUR_SMALL_BUSINESS: "EÜR summary (§ 19 UStG small business)",
@@ -26,6 +26,8 @@ export const translations = {
     GENERIC_VAT: "VAT return summary by rate",
   },
   dueByFormat: {
+    DE_UST_ANNUAL:
+      "File the annual VAT return in ELSTER. Reconcile assessed advance payments before submitting.",
     SK_DPH: "Due on the 25th of the following month, electronically.",
     DE_USTVA: "Due on the 10th of the following month via ELSTER.",
     DE_EUR_SMALL_BUSINESS: "Annual EÜR filing with income tax return.",
@@ -36,10 +38,11 @@ export const translations = {
   smallBusiness: {
     title: "No VAT return required under small-business exemption",
     body: {
+      DE_UST_ANNUAL: "",
       SK_DPH: "This company is not VAT registered.",
       DE_USTVA: "No regular UStVA filing is required.",
       DE_EUR_SMALL_BUSINESS:
-        "This company uses the § 19 UStG Kleinunternehmer exemption. No regular UStVA is needed. Below is your EÜR revenue and expense summary for the period.",
+        "The § 19 exemption applies to your sales. File a VAT return for any period with tax due under § 13b. The EÜR summary is shown below.",
       AT_UVA: "No regular UVA filing is required.",
       AT_EA_SMALL_BUSINESS:
         "This company uses the § 6 Abs. 1 Z 27 UStG small-business exemption. Below is your revenue and expense summary for the period.",
@@ -112,6 +115,8 @@ export const translations = {
     D2: "D.2 Other supplies (customers without VAT ID)",
   },
   warnings: {
+    unclassifiedReverseCharge:
+      "{{count}} reverse-charge entries need their taxable amount in EUR and a confirmed supplier country. Review them before filing.",
     noVatId:
       "The company has no valid VAT ID configured. Add it in company settings before submitting.",
     noTaxId:
@@ -124,6 +129,7 @@ export const translations = {
       "Deducted VAT from simplified invoices reached 3,000 EUR. List them per supplier in B.3.2 before submitting.",
   },
   actions: {
+    downloadEur: "Download EÜR CSV",
     openPortal: "Open {{portal}}",
     downloadXml: "Download XML",
     downloadCsv: "Download CSV",

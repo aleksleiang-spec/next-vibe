@@ -24,6 +24,12 @@ export const translations: typeof enTranslations = {
     requiresConfirmation: "exige confirmação",
     loadingTools: "Carregando ferramentas...",
   },
+  guest: {
+    description:
+      "Gerencie sua conta, confira o saldo de créditos e crie com IA.",
+    signIn: "Entre para ver suas ferramentas",
+    publicTools: "Explore sem fazer login",
+  },
   loadError: {
     title: "Não foi possível abrir o painel de administração",
     message:

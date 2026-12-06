@@ -20,14 +20,26 @@ export const translations: typeof enTranslations = {
         description:
           "Quel fichier. Racines françaises : /memoires/, /documents/. Exemple : /documents/notes/idees.md",
       },
+      startLine: {
+        label: "Ligne de départ",
+        description:
+          "La lecture commence à cette ligne. La première porte le numéro 1.",
+      },
       maxLines: {
         label: "Lignes max",
         description: "N'afficher que ce nombre de lignes",
+      },
+      download: {
+        label: "Télécharger",
+        description: "Renvoie le fichier lui-même au lieu de l'afficher",
       },
     },
     submitButton: {
       label: "Lire",
       loadingText: "Lecture...",
+    },
+    download: {
+      label: "Télécharger le fichier",
     },
     emptyFile: "Ce fichier est vide.",
     response: {
@@ -38,6 +50,7 @@ export const translations: typeof enTranslations = {
       readonly: { text: "Lecture seule" },
       nodeType: { text: "Type" },
       updatedAt: { content: "Mis à jour" },
+      downloadUrl: { content: "Lien de téléchargement" },
     },
     errors: {
       validation: {

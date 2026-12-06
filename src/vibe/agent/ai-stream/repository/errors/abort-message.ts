@@ -20,6 +20,8 @@ export function abortInterruptionMessage(
       return t("info.budgetExceeded");
     case AbortReason.TASK_WATCHDOG:
       return t("info.taskWatchdog");
+    case AbortReason.REPETITION_LOOP:
+      return t("info.repetitionLoop");
     case AbortReason.PROVIDER_FIRST_TOKEN_TIMEOUT:
       return opts?.modelName
         ? t("errors.providerFirstTokenTimeout", { model: opts.modelName })

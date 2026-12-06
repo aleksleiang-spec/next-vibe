@@ -7,7 +7,7 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 
-import { and, desc, eq, ilike, inArray, lte, ne, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, lte, sql } from "drizzle-orm";
 import {
   type CountryLanguage,
   defaultLocale,
@@ -72,6 +72,7 @@ import {
 import type { ReferralT } from "./i18n";
 import { scopedTranslation } from "./i18n";
 import { getAdminPayoutActions } from "./payout-actions";
+import { payoutDeductionOf, payoutStillReserved } from "./payout-reservation";
 import type { StatsGetResponseOutput } from "./stats/definition";
 
 /** Placeholder until a lock's release resolver is assigned */
@@ -1555,6 +1556,7 @@ export class ReferralRepository {
             PayoutStatus.APPROVED,
             PayoutStatus.PROCESSING,
           ]),
+          payoutStillReserved(),
         ),
       );
     const locked = openPayouts.reduce((sum, p) => sum + p.amountCents, 0);
@@ -2041,57 +2043,87 @@ export class ReferralRepository {
     adminUserId: string,
     adminNotes: string | null,
     logger: EndpointLogger,
+    creditsT: CreditsT,
     locale: CountryLanguage,
   ): Promise<ResponseType<void>> {
     const { t } = scopedTranslation.scopedT(locale);
     try {
-      const [request] = await db
-        .select()
-        .from(payoutRequests)
-        .where(eq(payoutRequests.id, requestId))
-        .limit(1);
+      // Approval is the last step before the transfer goes out, so the
+      // earned credits leave the wallet here, in the same transaction as the
+      // status change. Earned packs are also spendable on usage: a payout
+      // whose credits were spent meanwhile is refused instead of paid twice.
+      const result = await withTransaction(
+        logger,
+        async (tx): Promise<ResponseType<void>> => {
+          const [request] = await tx
+            .select()
+            .from(payoutRequests)
+            .where(eq(payoutRequests.id, requestId))
+            .for("update")
+            .limit(1);
 
-      if (!request) {
-        return fail({
-          message: t("payout.errors.notFound"),
-          errorType: ErrorResponseTypes.NOT_FOUND,
+          if (!request) {
+            return fail({
+              message: t("payout.errors.notFound"),
+              errorType: ErrorResponseTypes.NOT_FOUND,
+            });
+          }
+          const payoutUserId = request.userId;
+          if (!payoutUserId) {
+            return fail({
+              message: t("payout.errors.notFound"),
+              errorType: ErrorResponseTypes.NOT_FOUND,
+            });
+          }
+
+          if (!getAdminPayoutActions(request).includes("approve")) {
+            return fail({
+              message: t("payout.errors.invalidStatus"),
+              errorType: ErrorResponseTypes.BAD_REQUEST,
+            });
+          }
+
+          const deduction = await CreditRepository.deductEarnedCredits(
+            payoutUserId,
+            request.amountCents,
+            requestId,
+            ledgerPayoutCurrency[request.currency],
+            logger,
+            creditsT,
+            tx,
+          );
+          if (!deduction.success) {
+            return fail({
+              message: t("payout.errors.insufficientBalance"),
+              errorType: ErrorResponseTypes.BAD_REQUEST,
+              cause: deduction,
+            });
+          }
+
+          await tx
+            .update(payoutRequests)
+            .set({
+              status: PayoutStatus.APPROVED,
+              adminNotes,
+              processedByUserId: adminUserId,
+              processedAt: new Date(),
+              updatedAt: new Date(),
+            })
+            .where(eq(payoutRequests.id, requestId));
+          return success();
+        },
+      );
+
+      if (result.success) {
+        logger.info("Payout request approved", { requestId, adminUserId });
+      } else {
+        logger.warn("Payout request not approved", {
+          requestId,
+          adminUserId,
+          reason: result.message,
         });
       }
-
-      if (!getAdminPayoutActions(request).includes("approve")) {
-        return fail({
-          message: t("payout.errors.invalidStatus"),
-          errorType: ErrorResponseTypes.BAD_REQUEST,
-        });
-      }
-
-      const [updated] = await db
-        .update(payoutRequests)
-        .set({
-          status: PayoutStatus.APPROVED,
-          adminNotes,
-          processedByUserId: adminUserId,
-          processedAt: new Date(),
-          updatedAt: new Date(),
-        })
-        .where(
-          and(
-            eq(payoutRequests.id, requestId),
-            eq(payoutRequests.status, PayoutStatus.PENDING),
-            ne(payoutRequests.currency, PayoutCurrency.CREDITS),
-          ),
-        )
-        .returning({ id: payoutRequests.id });
-
-      if (!updated) {
-        return fail({
-          message: t("payout.errors.invalidStatus"),
-          errorType: ErrorResponseTypes.CONFLICT,
-        });
-      }
-
-      logger.info("Payout request approved", { requestId, adminUserId });
-      return success();
+      return result;
     } catch (error) {
       logger.error("Failed to approve payout request", parseError(error));
       return fail({
@@ -2215,15 +2247,24 @@ export class ReferralRepository {
           });
         }
 
-        const deduction = await CreditRepository.deductEarnedCredits(
-          payoutUserId,
-          request.amountCents,
-          requestId,
-          ledgerPayoutCurrency[request.currency],
-          logger,
-          creditsT,
-          tx,
-        );
+        // Approval deducts the earned credits. Payouts approved before that
+        // rule have no deduction yet and take it here.
+        const [deducted] = await tx
+          .select({ id: creditTransactions.id })
+          .from(creditTransactions)
+          .where(payoutDeductionOf(requestId))
+          .limit(1);
+        const deduction: ResponseType<void> = deducted
+          ? success()
+          : await CreditRepository.deductEarnedCredits(
+              payoutUserId,
+              request.amountCents,
+              requestId,
+              ledgerPayoutCurrency[request.currency],
+              logger,
+              creditsT,
+              tx,
+            );
 
         const now = new Date();
         await tx

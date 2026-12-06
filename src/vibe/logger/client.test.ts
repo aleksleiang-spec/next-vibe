@@ -5,12 +5,14 @@
 
 import { afterAll, beforeAll, describe, expect, it, jest, mock } from "bun:test";
 
+import type { WidgetData } from "../core/utils/json";
 import type { createClientLogger as clientLoggerFactory } from "./client";
+import { OperationalOutcome, OUTCOME_REPORT_PREFIX } from "./operational-outcomes";
 
 interface SentReport {
   level: string;
   message: string;
-  metadata: Array<Record<string, string | number | boolean | null>> | undefined;
+  metadata: Array<Record<string, WidgetData>> | undefined;
 }
 
 const sent: SentReport[] = [];
@@ -109,6 +111,37 @@ describe("client logger dedup", () => {
     }
   });
 
+  it("reports bounded outcome counts without browser or caller context", async () => {
+    const logger = createClientLogger(false, "en-US", "private-tab");
+    const message = `${OUTCOME_REPORT_PREFIX}${OperationalOutcome.DOM_ADJUSTED}`;
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: {},
+    });
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      value: { querySelector: () => null },
+    });
+    try {
+      logger.info(OperationalOutcome.DOM_ADJUSTED, { outcomeCount: 3, privateContext: "tree" });
+      logger.info(OperationalOutcome.DOM_ADJUSTED, { outcomeCount: 5 });
+      logger.info(OperationalOutcome.DOM_ADJUSTED, { outcomeCount: 7 });
+      logger.info("Ordinary info stays local");
+      await waitForSent(message, 1);
+      expect(sent.filter((entry) => entry.message === message)).toEqual([
+        { level: "warn", message, metadata: [{ occurrences: 3 }] },
+      ]);
+      jest.advanceTimersByTime(30_000);
+      await waitForSent(message, 2);
+      expect(sent.filter((entry) => entry.message === message).at(-1)?.metadata)
+        .toEqual([{ occurrences: 12, dedupWindowMs: 30_000 }]);
+      expect(sent.some((entry) => entry.message === "Ordinary info stays local")).toBe(false);
+    } finally {
+      Reflect.deleteProperty(globalThis, "window");
+      Reflect.deleteProperty(globalThis, "document");
+    }
+  });
+
   it("counts repeats that differ only in per-occurrence measurements", async () => {
     const logger = createClientLogger(false, "en-US", "tab-1");
     for (let i = 0; i < 4; i++) {
@@ -127,5 +160,26 @@ describe("client logger dedup", () => {
     expect(all).toHaveLength(2);
     const flush = Object.assign({}, ...(all[1]?.metadata ?? []));
     expect(flush["occurrences"]).toBe(3);
+  });
+
+  it("sends WebSocket retry and close evidence as records with secrets redacted", async () => {
+    const message = "[WS Client] Connection lost";
+    const logger = createClientLogger(false, "en-US", "tab-1");
+    logger.error(message, {
+      code: 1006,
+      handshakeContext: { backgroundActivityRemainingMs: 0 },
+      retryHandshakes: [{ requestId: "fixture-retry", durationMs: 37 }],
+      closeObservation: { source: "native-close", token: "fixture-secret" },
+    });
+    await waitForSent(message, 1);
+    const report = sent.find((entry) => entry.message === message);
+    expect(report?.metadata).toContainEqual(
+      expect.objectContaining({
+        handshakeContext: { backgroundActivityRemainingMs: 0 },
+        retryHandshakes: [{ requestId: "fixture-retry", durationMs: 37 }],
+        closeObservation: expect.objectContaining({ source: "native-close" }),
+      }),
+    );
+    expect(JSON.stringify(report?.metadata)).not.toContain("fixture-secret");
   });
 });

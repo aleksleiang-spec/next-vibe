@@ -3,6 +3,7 @@
  * Defines the API endpoints for contact form submissions
  */
 
+import { SUPPORT_EXPORT_MAX_CHARS } from "next-vibe/agent/chat/threads/[threadId]/export/format";
 import { translatedValueSchema } from "next-vibe/core/definition/common.schema";
 import { createEndpoint } from "next-vibe/core/definition/create-i18n";
 import {
@@ -11,6 +12,7 @@ import {
   Methods,
   WidgetType,
 } from "next-vibe/core/definition/enums";
+import { DefaultFolderId } from "next-vibe/core/execution-context";
 import { UserRole } from "next-vibe/identity/roles/enum";
 import { lazyWidget } from "next-vibe/unified-ui/_shared/lazy-widget";
 import { customWidgetObject } from "next-vibe/unified-ui/_shared/utils";
@@ -131,6 +133,44 @@ const { POST } = createEndpoint({
         columns: 12,
       }),
 
+      // === ATTACHED THREAD ("Send to support", error reports) ===
+      threadId: requestField(scopedTranslation, {
+        schema: z.uuid().optional(),
+        type: WidgetType.FORM_FIELD,
+        fieldType: FieldDataType.UUID,
+        label: "form.fields.threadId.label",
+        description: "form.fields.threadId.description",
+        hidden: true,
+        columns: 12,
+      }),
+      threadRootFolderId: requestField(scopedTranslation, {
+        schema: z.enum(DefaultFolderId).optional(),
+        type: WidgetType.FORM_FIELD,
+        fieldType: FieldDataType.TEXT,
+        label: "form.fields.threadRootFolderId.label",
+        description: "form.fields.threadRootFolderId.description",
+        hidden: true,
+        columns: 12,
+      }),
+      // Incognito threads only exist in the browser: it uploads their export.
+      threadExport: requestField(scopedTranslation, {
+        schema: z.string().max(SUPPORT_EXPORT_MAX_CHARS).optional(),
+        type: WidgetType.FORM_FIELD,
+        fieldType: FieldDataType.TEXT,
+        label: "form.fields.threadExport.label",
+        description: "form.fields.threadExport.description",
+        hidden: true,
+        columns: 12,
+      }),
+      shareThread: requestField(scopedTranslation, {
+        schema: z.boolean().optional(),
+        type: WidgetType.FORM_FIELD,
+        fieldType: FieldDataType.BOOLEAN,
+        label: "form.fields.shareThread.label",
+        description: "form.fields.shareThread.description",
+        columns: 12,
+      }),
+
       // === RESPONSE FIELDS ===
       success: responseField(scopedTranslation, {
         schema: translatedValueSchema,
@@ -174,6 +214,15 @@ const { POST } = createEndpoint({
         message: "Can we schedule a demo of your platform?",
         priority: ContactPriority.MEDIUM,
       },
+      withThread: {
+        name: "Ana Lima",
+        email: "ana@example.com",
+        subject: ContactSubject.BUG_REPORT,
+        message: "Image generation stopped halfway in this chat.",
+        threadId: "550e8400-e29b-41d4-a716-446655440000",
+        threadRootFolderId: DefaultFolderId.PRIVATE,
+        shareThread: true,
+      },
     },
     responses: {
       default: {
@@ -183,6 +232,9 @@ const { POST } = createEndpoint({
         success: "Your message reached our support team.",
       },
       general: {
+        success: "Your message reached our support team.",
+      },
+      withThread: {
         success: "Your message reached our support team.",
       },
     },

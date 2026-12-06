@@ -7,18 +7,19 @@ export const translations: typeof enTranslations = {
   breadcrumb: "Pomoc",
   meta: {
     contact: {
-      title: "Pomoc {{appName}}: AI bez cenzúry, kredity a API FAQ",
+      title: "Pomoc AI bez cenzúry: kredity, modely a API | {{appName}}",
       description:
-        "Rýchle odpovede o AI modeloch bez cenzúry, kreditoch zadarmo, plánoch, súkromí, API kľúčoch a self-hostingu na {{appName}} plus priama podpora.",
+        "Pomoc k AI bez cenzúry na {{appName}}: jasné odpovede o abliterovaných modeloch, kreditoch zadarmo, plánoch, súkromí, API, self-hostingu a podpore.",
       category: "Podpora",
       imageAlt: "Centrum pomoci {{appName}}",
       keywords:
         "{{appName}} pomoc, {{appName}} časté otázky, podpora četu s AI, pomoc s necenzurovanou AI, kredity AI, prístup k API",
-      ogTitle: "Centrum pomoci {{appName}}",
+      ogTitle: "Centrum pomoci AI bez cenzúry | {{appName}}",
       ogDescription:
-        "Odpovede na otázky o kreditoch, platbách, súkromí, necenzurovaných modeloch a prístupe k API.",
-      twitterTitle: "Centrum pomoci {{appName}}",
-      twitterDescription: "Odpovede, návody a priamy kontakt na podporu.",
+        "Rýchle odpovede o modeloch AI bez cenzúry, kreditoch zadarmo, súkromí, API kľúčoch a self-hostingu.",
+      twitterTitle: "Centrum pomoci AI bez cenzúry | {{appName}}",
+      twitterDescription:
+        "Odpovede o AI bez cenzúry, kreditoch zadarmo, API a priamej podpore.",
     },
   },
   pages: {
@@ -34,7 +35,7 @@ export const translations: typeof enTranslations = {
         },
         uncensored: {
           title: "Necenzurovaný čet s AI",
-          body: "Ktoré modely odpovedajú bez bežných filtrov a ako s nimi začať.",
+          body: "Ktoré modely bez cenzúry odpovedajú priamo a ako s nimi začať.",
         },
         skills: {
           title: "Zručnosti",
@@ -101,7 +102,7 @@ export const translations: typeof enTranslations = {
             question:
               "Aký je rozdiel medzi modelmi s odstráneným odmietaním a necenzurovanými modelmi?",
             answer:
-              "Pri modeloch označených ako „abliterated“ vývojári v bežnom modeli odstránili mechanizmus odmietania, takže sa otázkam menej vyhýba. Uncensored LM vznikol inak. Trénoval sa aj na knihách a dokumentoch zakázaných v hlavnom prúde internetu, a preto vyjadruje aj protichodné politické názory.",
+              "Pri abliterovaných modeloch vývojári v bežnom modeli odstránili mechanizmus odmietania, takže sa otázkam menej vyhýba. Uncensored LM vznikol inak. Trénoval sa aj na knihách a dokumentoch zakázaných v hlavnom prúde internetu, a preto vyjadruje aj protichodné politické názory.",
           },
           q7: {
             question: "Ako získam prístup k API?",
@@ -121,7 +122,7 @@ export const translations: typeof enTranslations = {
           q10: {
             question: "Prečo odpoveď niekedy trvá dlho?",
             answer:
-              "Niektoré modely najprv premýšľajú a až potom píšu a veľké modely u vyťažených poskytovateľov odpovedajú pomalšie. Ak model mlčí príliš dlho, raz to skúsime znova, kde to pomôže. Ak sa zasekne uprostred odpovede na 2 minúty, odpoveď sa ukončí jasnou správou a možnosťou pokračovať, skúsiť znova alebo zmeniť model. Čo je už hotové, zostane. Chceš rýchlosť? Vyber menší model.",
+              "Niektoré modely najprv premýšľajú a až potom píšu a veľké modely u vyťažených poskytovateľov odpovedajú pomalšie. Kým model pracuje, chat ukazuje „Premýšľa…“ alebo „Prichádza odpoveď…“, takže vidíš, že sa niečo deje. Keď je poskytovateľ preťažený alebo minul limit, skúsime to automaticky znova. Ak sa spojenie s poskytovateľom preruší, hneď dostaneš jasnú správu a môžeš to skúsiť znova alebo zmeniť model. Čo je už hotové, zostane. Chceš rýchlosť? Vyber menší model.",
           },
         },
       },

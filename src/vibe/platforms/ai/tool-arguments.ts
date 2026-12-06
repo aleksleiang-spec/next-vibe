@@ -272,6 +272,13 @@ export function unknownToolFields(
           hints.push("Omit resolution. Use aspectRatio to set the shape");
         } else if (key === "style" && Object.hasOwn(properties, "prompt")) {
           hints.push("Describe the style in prompt");
+        } else if (
+          key === "outputFormat" &&
+          Object.hasOwn(properties, "inputMediaUrl")
+        ) {
+          hints.push(
+            "Omit outputFormat. Use the generated image URL returned by the tool",
+          );
         }
       }
       return [];

@@ -595,7 +595,7 @@ While the link is down: S2 app has no DB (DNS probe pulls S2), the standby does 
 # crash-looped inside the container; proxy ECONNREFUSED, DB-backed probe
 # timing out) until a manual `docker restart unbottled-app`. The edge DNS
 # probe could not see it: it goes through this box's Caddy, which falls back
-# to S1's app. This check probes the app DIRECTLY (same DB-backed credits
+# to S1's app. This check probes the app DIRECTLY (same DB-backed readiness
 # probe as `ha-node-drain.sh local-probe`) and restarts ONLY this node's
 # unbottled app container when:
 #   - the probe has failed continuously for HA_APP_HEAL_AFTER s (default 300),
@@ -617,15 +617,13 @@ case "$NODE" in
 s1) HEAL_APP=next-vibe-app; HEAL_URL="${HA_APP_LOCAL_URL:-http://127.0.0.1:3000}"; HEAL_DRAIN_DIR="${HA_CADDY_DRAIN_DIR:-/caddy/data/ha-drain}" ;;
 *) HEAL_APP=unbottled-app; HEAL_URL="${HA_APP_LOCAL_URL:-http://10.88.0.2:3100}"; HEAL_DRAIN_DIR="${HA_CADDY_DRAIN_DIR:-/root/caddy_data/ha-drain}" ;;
 esac
-HEAL_COOKIE_FILE="${HA_PROBE_COOKIE_FILE:-/root/ha-edge/edge-dns/probe-cookie}"
-HEAL_PROBE_PATH="${HA_PROBE_PATH:-/api/en-US/credits}"
+HEAL_PROBE_URL="${HEAL_URL}/_ha/ready"
 
 app_probe() {
-  local cookie body
-  cookie="$(head -1 "$HEAL_COOKIE_FILE" 2>/dev/null || true)"
-  body="$(curl -s --max-time 6 -A unbottled-ha-probe/1 ${cookie:+-H "Cookie: $cookie"} \
-    "${HEAL_URL}${HEAL_PROBE_PATH}" 2>/dev/null)"
-  printf '%s' "$body" | grep -qF '"success":true'
+  local response
+  response="$(curl -fs --max-time 6 --noproxy '*' -A unbottled-ha-probe/1 \
+    -w '%{http_code}' "$HEAL_PROBE_URL")" || return 1
+  [[ "$response" == $'ready\n200' ]]
 }
 
 # Does the database the app is configured for answer a REAL query?
@@ -652,7 +650,7 @@ app_db_query_ok() {
   [ "${n:-0}" -eq $((APP_DB_PROBE_BYTES + 1)) ] 2>/dev/null
 }
 
-# Sample the standby's actual DB path even while the fixed-lead HTTP probe
+# Sample the standby's actual DB path even while the HTTP readiness probe
 # passes. A large row uses several WireGuard packets. Record transitions for
 # comparison with app read timeouts without feeding the result into failover.
 sample_app_db_path() {
@@ -721,7 +719,7 @@ app_heal_check() {
       since=$(cat "$STATE_DIR/app-bad-since"); rm -f "$STATE_DIR/app-bad-since"
       log "app probe ok again after $((now - since))s"
     fi
-    was_alerted app-healed && alert "$NODE app healthy again after self-heal" "$HEAL_APP answers the DB-backed probe ($HEAL_URL$HEAL_PROBE_PATH) again."
+    was_alerted app-healed && alert "$NODE app healthy again after self-heal" "$HEAL_APP answers the DB-backed probe ($HEAL_PROBE_URL) again."
     clear_once app-healed; clear_once app-heal-blocked
     return 0
   fi
@@ -772,7 +770,7 @@ Look at: docker logs --tail 200 $HEAL_APP (on $NODE). Restart by hand: docker re
   # the watchdog loop (failover, fencing) must keep running meanwhile.
   nohup docker restart -t "${HA_APP_HEAL_STOP_TIMEOUT:-120}" "$HEAL_APP" >> "$STATE_DIR/app-heal.out" 2>&1 &
   : > "$STATE_DIR/alerted.app-healed"
-  alert "$NODE app self-heal: restarted $HEAL_APP" "$HEAL_APP failed the DB-backed probe ($HEAL_URL$HEAL_PROBE_PATH) for $((now - since))s while its database answered (role=$r, container up ${up_s}s). The watchdog ran: docker restart $HEAL_APP.
+  alert "$NODE app self-heal: restarted $HEAL_APP" "$HEAL_APP failed the DB-backed probe ($HEAL_PROBE_URL) for $((now - since))s while its database answered (role=$r, container up ${up_s}s). The watchdog ran: docker restart $HEAL_APP.
 Heals in the last 6 h: $((recent + 1)) of ${HA_APP_HEAL_MAX:-3}. A follow-up mail says when the probe passes again.
 Disable: touch $STATE_DIR/app-heal-hold (rm to re-enable)."
 }

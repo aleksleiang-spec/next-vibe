@@ -17,6 +17,7 @@ import { useEffect } from "react";
 
 import { CreditsTabHeaderContent } from "@/credits/credits-tab-header";
 import type { CreditsGetResponseOutput } from "@/credits/definition";
+import type { LowCreditPackNudgeData } from "@/credits/low-credit-pack-nudge-threshold";
 import { CreditsOverview } from "@/credits/widget";
 import { CheckoutRetry } from "@/subscription/checkout-retry";
 
@@ -26,6 +27,7 @@ interface Props {
   locale: CountryLanguage;
   user: JwtPayloadType;
   initialCredits: CreditsGetResponseOutput | null;
+  packNudge: LowCreditPackNudgeData | null;
 }
 
 function PaymentResultBanner({
@@ -113,6 +115,7 @@ export function OverviewPageClient({
   locale,
   user,
   initialCredits,
+  packNudge,
 }: Props): JSX.Element {
   const logger = useLogger();
   const router = useRouter();
@@ -129,6 +132,7 @@ export function OverviewPageClient({
           <CreditsTabHeaderContent
             activeTab="overview"
             initialBalance={initialCredits ?? undefined}
+            packNudge={packNudge}
             user={user}
             locale={locale}
             logger={logger}

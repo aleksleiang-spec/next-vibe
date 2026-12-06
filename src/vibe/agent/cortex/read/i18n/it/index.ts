@@ -20,14 +20,26 @@ export const translations: typeof enTranslations = {
         description:
           "Quale fascicolo. Usa la radice della tua localitÃ (ad esempio /erinnerungen/ per DE, /wspomnienia/ per PL). Esempio: /documents/notes/ideas.md",
       },
+      startLine: {
+        label: "Riga iniziale",
+        description:
+          "Inizia la lettura da questa riga. La prima è la numero 1.",
+      },
       maxLines: {
         label: "Max Lines",
         description: "Mostrare solo queste tante righe",
+      },
+      download: {
+        label: "Scarica",
+        description: "Restituisce il file stesso invece di mostrarlo",
       },
     },
     submitButton: {
       label: "Leggi tutto",
       loadingText: "Leggere...",
+    },
+    download: {
+      label: "Scarica il file",
     },
     emptyFile: "Questo file è vuoto.",
     response: {
@@ -38,6 +50,7 @@ export const translations: typeof enTranslations = {
       readonly: { text: "Leggere solo" },
       nodeType: { text: "Tipologia" },
       updatedAt: { content: "Aggiornato" },
+      downloadUrl: { content: "Link per scaricare" },
     },
     errors: {
       validation: {

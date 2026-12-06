@@ -118,6 +118,7 @@ export function BaseMessageInput({
 
   // Voice recording state
   const voice = useVoiceRecording({
+    offersCreditRecovery: true,
     user,
     currentValue: content,
     onValueChange: onContentChange,
@@ -154,6 +155,7 @@ export function BaseMessageInput({
           hasExistingInput={voice.hasExistingInput}
           existingInputText={content}
           error={voice.error}
+          creditRecovery={voice.creditRecovery}
           hasSavedAudio={voice.hasSavedAudio}
           onCancel={voice.cancelRecording}
           onTogglePause={voice.togglePause}

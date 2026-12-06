@@ -68,6 +68,8 @@ export const translations = {
       scraperUnavailable:
         "The service could not fetch this page. Try again later or use another source.",
       target: {
+        noContent:
+          "This URL returned no content (HTTP 204). Use a link that opens the page you want to read.",
         httpStatus: "The site returned HTTP {{status}}. Try another source or retry later.",
         network: {
           timeout: "The connection to the site timed out. Try another source or retry later.",

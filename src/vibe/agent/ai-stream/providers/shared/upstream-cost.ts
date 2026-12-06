@@ -40,7 +40,7 @@ const nanoGptCostSchema = z.object({
 });
 
 /**
- * What a NanoGPT stream reported when no positive USD cost arrived: whether
+ * What a NanoGPT response reported when no positive USD cost arrived: whether
  * a usage / pricing object was seen, the raw cost values (0, negative, other
  * currency) and the token counts it reported, so a "cost missing" row tells
  * a zero-cost answer, a non-USD cost and an absent field apart.
@@ -204,13 +204,21 @@ export function upstreamCostMetadata(
  * of the call, from the response body or the last stream chunk carrying it.
  */
 export const nanoGptCostExtractor: MetadataExtractor = {
-  extractMetadata: ({ parsedBody }) =>
-    Promise.resolve(
-      upstreamCostMetadata(
-        ApiProvider.NANO_GPT,
-        readNanoGptCostUsd(parsedBody),
-      ),
-    ),
+  extractMetadata: ({ parsedBody }) => {
+    const { costUsd, currency, ...evidence } = readNanoGptCostChunk(parsedBody);
+    return Promise.resolve(
+      upstreamCostMetadata(ApiProvider.NANO_GPT, costUsd) ?? {
+        [ApiProvider.NANO_GPT]: {
+          missingCostEvidence: {
+            ...evidence,
+            responseMode: "body",
+            currency:
+              currency === null ? null : isUsd(currency) ? "USD" : "non-USD",
+          },
+        },
+      },
+    );
+  },
   createStreamExtractor: () => {
     let costUsd: number | null = null;
     let sawUsage = false;

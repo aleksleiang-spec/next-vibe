@@ -23,15 +23,20 @@
 import { lookup } from "node:dns/promises";
 import http from "node:http";
 
-import { REQUEST_ID_HEADER_NAME } from "@/env/constants";
+import { LEAD_ID_COOKIE_NAME, REQUEST_ID_HEADER_NAME } from "@/env/constants";
 
 import { parseError } from "../../core/utils/parse-error";
 import { sanitizeRoutePath } from "../../logger/client-context";
+import {
+  getVisitorTelemetryEndpoint,
+  TELEMETRY_PROXY_COOKIE_HEADER,
+} from "../../logger/document-lead-timing";
 import {
   HTTP_CALLER_ADDRESS_HEADER,
   normalizeClientIp,
   proxyCallerAddress,
 } from "../../logger/http-client-address";
+import { OperationalOutcome } from "../../logger/operational-outcomes";
 import type { EndpointLogger } from "../../logger/types";
 import { mintRequestId } from "../../logger/with-log-context";
 import { serverSystemEnv } from "../../platforms/web/env";
@@ -875,6 +880,23 @@ async function forwardHttpRequest(
     }
   });
   outHeaders[REQUEST_ID_HEADER_NAME] = requestId;
+  // The HTTP proxy owns this diagnostic. Only carry the cookie state, never
+  // its value, so a middleware refusal can locate the forwarding boundary.
+  delete outHeaders[TELEMETRY_PROXY_COOKIE_HEADER];
+  if (isApi && getVisitorTelemetryEndpoint(req.method, url.pathname)) {
+    const cookie = req.headers.get("cookie");
+    const hasLeadCookie = cookie
+      ?.split(";")
+      .some((pair) => pair.trimStart().startsWith(`${LEAD_ID_COOKIE_NAME}=`));
+    outHeaders[TELEMETRY_PROXY_COOKIE_HEADER] =
+      cookie === null
+        ? "absent"
+        : !Object.hasOwn(outHeaders, "cookie")
+          ? "removed"
+          : hasLeadCookie
+            ? "forwarded-lead"
+            : "forwarded-without-lead";
+  }
   delete outHeaders[HTTP_CALLER_ADDRESS_HEADER];
   if (isApi && trustedPeers) {
     outHeaders[HTTP_CALLER_ADDRESS_HEADER] = proxyCallerAddress(
@@ -975,35 +997,87 @@ async function forwardHttpRequest(
     contentType.includes("multipart/form-data") ||
     contentType.includes("application/json");
   if (!isIdempotent && shouldBufferBody && req.body) {
+    const bodyReadFailed = (clientDisconnected: boolean): Response =>
+      new Response(clientDisconnected ? null : "Request body read failed", {
+        status: clientDisconnected ? 499 : 400,
+        headers: {
+          [REQUEST_ID_HEADER_NAME]: requestId,
+          "server-timing": proxyTimingHeader("request-body-read-failed"),
+        },
+      });
+    const bodyStartedAt = Date.now();
+    let receivedBytes = 0;
+    let firstChunkAt: number | undefined;
+    let lastChunkAt: number | undefined;
+    const countedBody = req.body.pipeThrough(
+      new TransformStream<Uint8Array, Uint8Array>({
+        transform(chunk, controller): void {
+          const now = Date.now();
+          firstChunkAt ??= now;
+          lastChunkAt = now;
+          receivedBytes += chunk.byteLength;
+          controller.enqueue(chunk);
+        },
+      }),
+    );
     try {
-      bufferedBody = Buffer.from(await req.arrayBuffer());
+      bufferedBody = Buffer.from(await new Response(countedBody).arrayBuffer());
     } catch (error) {
-      logger.error("[Proxy] Failed to read request body", {
+      const failedAt = Date.now();
+      const clientDisconnected = req.signal.aborted;
+      const bodyMetadata = {
         requestId,
         path: sanitizeRoutePath(url.pathname),
         method: req.method,
         contentLength: req.headers.get("content-length"),
-        clientDisconnected: req.signal.aborted,
+        clientDisconnected,
         error: parseError(error).message,
-        elapsedMs: Date.now() - proxyStartMs,
-      });
-      return new Response("Request body read failed", { status: 400 });
+        elapsedMs: failedAt - proxyStartMs,
+        refusalDetail: {
+          receivedBytes,
+          firstChunkAfterMs:
+            firstChunkAt === undefined ? null : firstChunkAt - bodyStartedAt,
+          lastChunkBeforeFailureMs:
+            lastChunkAt === undefined ? null : failedAt - lastChunkAt,
+        },
+      };
+      if (clientDisconnected) {
+        logger.info(
+          OperationalOutcome.PROXY_CLIENT_DISCONNECTED_BODY,
+          bodyMetadata,
+        );
+      } else {
+        logger.error("[Proxy] Failed to read request body", bodyMetadata);
+      }
+      return bodyReadFailed(clientDisconnected);
     }
     const advertisedLength = req.headers.get("content-length");
     if (
       advertisedLength !== null &&
       Number(advertisedLength) !== bufferedBody.length
     ) {
-      logger.error("[Proxy] Request body length differs from Content-Length", {
+      const clientDisconnected = req.signal.aborted;
+      const mismatchMetadata = {
         requestId,
         path: sanitizeRoutePath(url.pathname),
         method: req.method,
         advertisedLength,
         receivedBytes: bufferedBody.length,
-        clientDisconnected: req.signal.aborted,
+        clientDisconnected,
         elapsedMs: Date.now() - proxyStartMs,
-      });
-      return new Response("Request body read failed", { status: 400 });
+      };
+      if (clientDisconnected) {
+        logger.info(
+          OperationalOutcome.PROXY_CLIENT_DISCONNECTED_BODY,
+          mismatchMetadata,
+        );
+      } else {
+        logger.error(
+          "[Proxy] Request body length differs from Content-Length",
+          mismatchMetadata,
+        );
+      }
+      return bodyReadFailed(clientDisconnected);
     }
     outHeaders["content-length"] = String(bufferedBody.length);
   }
@@ -1074,6 +1148,7 @@ async function forwardHttpRequest(
                 stopTracking();
               }
               clearTimeout(timeoutHandle);
+              req.signal.removeEventListener("abort", onClientAbort);
               // oxlint-disable-next-line promise/no-multiple-resolved -- `settled` guard prevents double-resolve; static analysis can't track it
               resolve(result);
             };
@@ -1332,6 +1407,19 @@ async function forwardHttpRequest(
                 }),
               );
             });
+
+            // Before headers there is no response body to cancel. Close the
+            // renderer socket directly so its Node response emits `close` and
+            // Next cancels the request signal even for a fully buffered POST.
+            const onClientAbort = (): void => {
+              settle(clientClosed());
+              proxyReq.destroy();
+            };
+            if (req.signal.aborted) {
+              onClientAbort();
+              return;
+            }
+            req.signal.addEventListener("abort", onClientAbort, { once: true });
 
             // Send the request body upstream. Multipart and JSON bodies are
             // pre-buffered above to avoid Bun's idle timeout truncating large bodies

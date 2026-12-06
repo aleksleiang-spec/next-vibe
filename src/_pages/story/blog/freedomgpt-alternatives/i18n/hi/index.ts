@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "FreedomGPT विकल्प (2026): अनसेंसर्ड AI ऐप्स की तुलना",
+    title: "अनसेंसर्ड FreedomGPT विकल्प (2026): कीमत और तुलना",
     description:
-      "बेहतर FreedomGPT विकल्पों की तुलना: {{appName}}, Venice, NanoGPT और ऑफ़लाइन ऐप Ollama व LM Studio। असली कीमतें, abliterated मॉडल, API और प्राइवेसी।",
+      "अनसेंसर्ड FreedomGPT विकल्प: {{appName}}, Venice, NanoGPT, LM Studio और Ollama। क्लाउड बनाम लोकल GPU, असली कीमत, प्राइवेसी और फ़्री प्लान की सच्चाई।",
     category: "तुलना",
     imageAlt: "FreedomGPT के विकल्प, आमने-सामने तुलना",
     keywords:
@@ -121,6 +121,10 @@ export const translations: typeof enTranslations = {
   },
   faq: {
     title: "अक्सर पूछे जाने वाले सवाल",
+    what: {
+      q: "FreedomGPT क्या है?",
+      a: "एक चैट सेवा जो एक ही सब्सक्रिप्शन में, अपने दावे के मुताबिक, 400+ मॉडल देती है, अनसेंसर्ड विकल्पों समेत, वेब, iPhone और Android पर, साथ में एक API जिसका डिफ़ॉल्ट मॉडल Liberty है। इसे बिना कार्ड या अकाउंट के फ़्री आज़मा सकते हैं। Pro {{proPrice}} महीना है, जिसमें {{proCredits}} क्रेडिट मिलते हैं। इसकी प्राइवेसी पॉलिसी कहती है कि यूज़र प्राइवेसी की कोई उम्मीद न रखें।",
+    },
     best: {
       q: "FreedomGPT का सबसे अच्छा विकल्प कौन सा है?",
       a: "इस पर निर्भर है कि आपको क्या कम लग रहा है। डिवाइस पर चैट हिस्ट्री और बड़ा कैटलॉग: Venice। सब्सक्रिप्शन के बिना जितना इस्तेमाल उतना पेमेंट: NanoGPT। अपने नज़रिए वाला एक बेबाक मॉडल: uncensored.ai। पूरी तरह ऑफ़लाइन: LM Studio या Ollama। अनसेंसर्ड, ओपन और मुख्यधारा मॉडल, प्रति मैसेज सार्वजनिक दाम के साथ, एक ही चैट में: {{appName}}।",

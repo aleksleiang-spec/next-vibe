@@ -1,6 +1,12 @@
 import { expect, it, mock, spyOn } from "bun:test";
 import { applyPatch, parsePatch } from "diff";
-import { mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
 import { basename, dirname, join } from "node:path";
 
 import { rootlessToolExecutionContext } from "next-vibe/core/execution-context";
@@ -12,6 +18,8 @@ import type { LoggerMetadata } from "next-vibe/logger/types";
 import { CliInputParser } from "next-vibe/platforms/cli/runtime/parsing";
 import { Platform } from "next-vibe/platforms/platforms";
 
+import { TOOL_COST_PROVIDERS } from "@/credits/tool-cost-providers";
+
 import { agentEnv } from "../../env";
 import { ApiProvider } from "../models";
 import definition from "./definition";
@@ -22,7 +30,7 @@ const mediaEnum =
   "  // BEGIN:llm-generated - do not edit manually, updated by price updater\n" +
   "  // END:llm-generated\n";
 const sourceFiles: Record<string, string> = {
-  "ai-stream/models-definitions.ts": `
+  "vibe/agent/ai-stream/models-definitions.ts": `
 export enum ChatModelId {
   GPT_5_3_CODEX = "gpt-53-codex",
 }
@@ -44,7 +52,7 @@ const models = {
   },
 };
 `,
-  "image-generation/models.ts": `
+  "vibe/agent/image-generation/models.ts": `
 export enum ImageGenModelId {
   FLUX_2_MAX = "flux-2-max",
 ${mediaEnum}}
@@ -57,11 +65,14 @@ const models = {
   },
 };
 `,
-  "music-generation/models.ts": `export enum MusicGenModelId {\n${mediaEnum}}\n`,
-  "video-generation/models.ts": `export enum VideoGenModelId {\n${mediaEnum}}\n`,
-  "text-to-speech/models.ts": "",
-  "speech-to-text/models.ts": "",
-  "ai-stream/vision-models.generated.ts": "export enum ImageVisionModelId {}\n",
+  "vibe/agent/music-generation/models.ts": `export enum MusicGenModelId {\n${mediaEnum}}\n`,
+  "vibe/agent/video-generation/models.ts": `export enum VideoGenModelId {\n${mediaEnum}}\n`,
+  "vibe/agent/text-to-speech/models.ts": "",
+  "vibe/agent/speech-to-text/models.ts": "",
+  "vibe/agent/ai-stream/vision-models.generated.ts":
+    "export enum ImageVisionModelId {}\n",
+  "products/repository-client.ts":
+    "const MOJEEK_SEARCH_BASE_COST_PER_1000_USD = 4.0;\n",
 };
 
 const user: JwtPrivatePayloadType = {
@@ -91,6 +102,7 @@ it("reports a skipped comparison on a keyless instance without contacting provid
       EDEN_AI_API_KEY: undefined,
       MODELSLAB_API_KEY: undefined,
       UNCENSORED_AI_API_KEY: undefined,
+      UNCENSORED_AI_DEV_API_KEY: undefined,
       FREEDOMGPT_API_KEY: undefined,
       GAB_AI_API_KEY: undefined,
       VENICE_AI_API_KEY: undefined,
@@ -118,7 +130,8 @@ it("reports a skipped comparison on a keyless instance without contacting provid
           totalModels: 0,
           modelsUpdated: 0,
           fileUpdated: false,
-          statusMessage: "Price comparison skipped. Provider API keys are not configured.",
+          statusMessage:
+            "Price comparison skipped. Provider API keys are not configured.",
         },
         diff: "",
         providerResults: [],
@@ -144,8 +157,11 @@ it("reports the scheduled diff and writes that same diff only with the CLI flag"
   const discarded = join(scratchRoot, "todelete", "model-price-refresh-tests");
   mkdirSync(discarded, { recursive: true });
   const checkout = mkdtempSync(join(scratchRoot, "model-price-refresh-"));
-  const agentDir = join(checkout, "src/vibe/agent");
-  const prices = spyOn(ModelPricesRepository, "fetchProviderPrices").mockResolvedValue([
+  const srcDir = join(checkout, "src");
+  const prices = spyOn(
+    ModelPricesRepository,
+    "fetchProviderPrices",
+  ).mockResolvedValue([
     {
       provider: "saved catalog",
       modelsFound: 2,
@@ -191,10 +207,18 @@ it("reports the scheduled diff and writes that same diff only with the CLI flag"
         },
       ],
       failures: [],
+      toolPriceUpdates: [
+        {
+          toolId: TOOL_COST_PROVIDERS.MOJEEK.modelId,
+          usdPerRequest: 0.005,
+          source: "https://www.mojeek.com/services/search/web-search-api/",
+        },
+      ],
     },
   ]);
 
-  const logger = createEndpointLogger(false, defaultLocale);
+  const info = mock((_message: string, ..._metadata: LoggerMetadata[]) => {});
+  const logger = { ...createEndpointLogger(false, defaultLocale), info };
   const handlerProps = {
     urlPathParams: {},
     user,
@@ -212,13 +236,16 @@ it("reports the scheduled diff and writes that same diff only with the CLI flag"
   };
   const readSource = (): Record<string, string> =>
     Object.fromEntries(
-      Object.keys(sourceFiles).map((path) => [path, readFileSync(join(agentDir, path), "utf-8")]),
+      Object.keys(sourceFiles).map((path) => [
+        path,
+        readFileSync(join(srcDir, path), "utf-8"),
+      ]),
     );
 
   try {
     agentEnv.OPENROUTER_API_KEY = "test-key";
     for (const [path, contents] of Object.entries(sourceFiles)) {
-      const absolutePath = join(agentDir, path);
+      const absolutePath = join(srcDir, path);
       mkdirSync(dirname(absolutePath), { recursive: true });
       writeFileSync(absolutePath, contents);
     }
@@ -241,10 +268,18 @@ it("reports the scheduled diff and writes that same diff only with the CLI flag"
       success: true,
       data: { summary: { fileUpdated: false } },
     });
+    expect(info).toHaveBeenCalledWith(
+      "Model price comparison completed",
+      expect.objectContaining({ filesWithChanges: 6, filesWritten: 0 }),
+    );
     expect(readSource()).toEqual(sourceFiles);
 
     for (const data of [await cliData([]), { write: true }]) {
-      const preview = await task.route({ ...handlerProps, data, platform: Platform.CLI });
+      const preview = await task.route({
+        ...handlerProps,
+        data,
+        platform: Platform.CLI,
+      });
       expect(preview).toEqual(scheduled);
       expect(readSource()).toEqual(sourceFiles);
     }
@@ -263,21 +298,40 @@ it("reports the scheduled diff and writes that same diff only with the CLI flag"
       data: await cliData(["--write"]),
       platform: Platform.CLI,
     });
-    expect(written).toMatchObject({ success: true, data: { summary: { fileUpdated: true } } });
-    if (!("success" in written && written.success && "success" in scheduled && scheduled.success)) {
+    expect(written).toMatchObject({
+      success: true,
+      data: { summary: { fileUpdated: true } },
+    });
+    expect(info).toHaveBeenCalledWith(
+      "Model price comparison completed",
+      expect.objectContaining({ filesWithChanges: 6, filesWritten: 6 }),
+    );
+    if (
+      !(
+        "success" in written &&
+        written.success &&
+        "success" in scheduled &&
+        scheduled.success
+      )
+    ) {
       return;
     }
     const { diff } = definition.GET.responseSchema.parse(scheduled.data);
     expect(diff).toContain("+      creditCostPerImage: 25,");
     expect(diff).toContain("+        cacheWriteTokenCost: 2.5,");
     expect(diff).toContain('+  GPT_5_3_CODEX = "gpt-53-codex",');
-    expect(definition.GET.responseSchema.parse(written.data).diff).toEqual(diff);
+    expect(diff).toContain(
+      "+const MOJEEK_SEARCH_BASE_COST_PER_1000_USD = 5.0;",
+    );
+    expect(definition.GET.responseSchema.parse(written.data).diff).toEqual(
+      diff,
+    );
 
     const patched = { ...sourceFiles };
     const patches = parsePatch(diff);
-    expect(patches).toHaveLength(5);
+    expect(patches).toHaveLength(6);
     for (const file of patches) {
-      const path = file.oldFileName?.replace(/^src\/vibe\/agent\//, "") ?? "";
+      const path = file.oldFileName?.replace(/^src\//, "") ?? "";
       const content = applyPatch(sourceFiles[path], file);
       expect(content).not.toBe(false);
       if (content !== false) {

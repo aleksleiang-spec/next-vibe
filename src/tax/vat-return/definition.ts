@@ -38,6 +38,7 @@ export const VAT_RETURN_ALIAS = "tax-vat-return" as const;
 export const FILING_FORMATS = [
   "SK_DPH",
   "DE_USTVA",
+  "DE_UST_ANNUAL",
   "DE_EUR_SMALL_BUSINESS",
   "AT_UVA",
   "AT_EA_SMALL_BUSINESS",
@@ -60,6 +61,7 @@ export const VAT_RETURN_WARNINGS = [
   "warnings.noTaxId",
   "warnings.customerVatIds",
   "warnings.unmappedRates",
+  "warnings.unclassifiedReverseCharge",
   "warnings.b32Required",
 ] as const;
 
@@ -132,6 +134,11 @@ const { GET } = createEndpoint({
         type: WidgetType.TEXT,
         label: "lines.title",
         schema: z.enum(FILING_FORMATS),
+      }),
+      germanSmallBusiness: responseField(scopedTranslation, {
+        type: WidgetType.TEXT,
+        label: "formats.DE_UST_ANNUAL",
+        schema: z.boolean().optional(),
       }),
       smallBusinessExempt: responseField(scopedTranslation, {
         type: WidgetType.TEXT,
@@ -239,6 +246,16 @@ const { GET } = createEndpoint({
         type: WidgetType.TEXT,
         label: "actions.downloadCsv",
         schema: z.string(),
+      }),
+      eurCsv: responseField(scopedTranslation, {
+        type: WidgetType.TEXT,
+        label: "actions.downloadEur",
+        schema: z.string().optional(),
+      }),
+      eurFileName: responseField(scopedTranslation, {
+        type: WidgetType.TEXT,
+        label: "actions.downloadEur",
+        schema: z.string().optional(),
       }),
       exportCsvFileName: responseField(scopedTranslation, {
         type: WidgetType.TEXT,

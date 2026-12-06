@@ -79,11 +79,20 @@ if (_remoteUrl) {
         await unregisterDevFromHermes(preCleanProdUserId);
       }
 
-      // Reset atlas's self-identity to ATLAS_INSTANCE_ID so assertions
-      // match the constant regardless of what prior test runs set it to.
+      // Pin atlas's self-identity to ATLAS_INSTANCE_ID so assertions
+      // match the constant regardless of what prior test runs or per-install
+      // random defaults set it to.
       await db
-        .delete(instanceIdentities)
-        .where(eq(instanceIdentities.userId, testUser.id));
+        .insert(instanceIdentities)
+        .values({
+          userId: testUser.id,
+          instanceId: ATLAS_INSTANCE_ID,
+          updatedAt: new Date(),
+        })
+        .onConflictDoUpdate({
+          target: [instanceIdentities.userId],
+          set: { instanceId: ATLAS_INSTANCE_ID, updatedAt: new Date() },
+        });
 
       // E2E connect: logs in to hermes, registers atlas, creates subfolders.
       await connectToHermes(testUser, _remoteUrl!);

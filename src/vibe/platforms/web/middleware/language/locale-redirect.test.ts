@@ -259,6 +259,8 @@ describe("middleware locale redirect", () => {
       ["/en-GB/pricing", 308, "/en-GB/subscription/overview"],
       ["/de-US/subscription", 308, "/de-DE/subscription/overview"],
       ["/en-US/login?next=x", 308, "/en-US/user/login?next=x"],
+      ["/en-US/story/models?tab=image", 308, "/en-GLOBAL/models?tab=image"],
+      ["/en-US/story/login?next=x", 308, "/en-US/user/login?next=x"],
       ["/login", 307, "/en-GLOBAL/user/login"],
       ["/v1/audio", 307, "/en-GLOBAL/docs/api"],
       ["/de-GLOBAL/contact", 308, "/de-DE/help"],

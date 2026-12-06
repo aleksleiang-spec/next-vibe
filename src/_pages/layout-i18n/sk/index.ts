@@ -3,10 +3,10 @@ import type { translations as enTranslations } from "../en";
 export const translations: typeof enTranslations = {
   breadcrumbs: { home: "Domov" },
   meta: {
-    defaultTitle: "unbottled.ai: Necenzurovaný čet s AI",
+    defaultTitle: "AI chat bez cenzúry | unbottled.ai",
     category: "Platforma na čet s AI",
     description:
-      "Četuj s {{modelCount}} modelmi AI na unbottled.ai: bežnými, otvorenými aj necenzurovanými. Úroveň si vyberáš pre každý čet. Kredity zadarmo na začiatok.",
+      "AI chat bez cenzúry s {{modelCount}} bežnými, otvorenými aj abliterovanými modelmi na unbottled.ai. Filter si nastavuješ pre každý čet. Kredity zadarmo na štart.",
     imageAlt: "unbottled.ai: Platforma na necenzurovaný čet s AI",
     keywords:
       "necenzurovaná AI, čet s AI, GPT-4, Claude, Gemini, modely AI, bez filtrov, priame odpovede AI, rozhovory s AI",
@@ -17,7 +17,7 @@ export const translations: typeof enTranslations = {
         "V čete nájdeš {{modelCount}} modelov od {{providerCount}} tímov. Vybrať si môžeš aj otvorené a necenzurované modely. Úroveň filtrovania si vyberáš pre každý čet zvlášť. Kreditmi platíš podľa spotreby. Kód je otvorený a platformu môžeš prevádzkovať aj u seba.",
       freeOffer:
         "Každý mesiac dostaneš kredity zadarmo: {{guest}} bez účtu, {{signedIn}} s bezplatným účtom a {{max}} s bezplatným účtom a odberom noviniek. Kartu nepotrebuješ.",
-      yearlyName: "Ročné predplatné",
+      yearlyName: "{{plan}} s ročnou platbou",
       yearlyDescription: "{{subCredits}} kreditov mesačne pri ročnej platbe",
       features: {
         models: "Bežné, abliterované a necenzurované modely AI v jednom účte",

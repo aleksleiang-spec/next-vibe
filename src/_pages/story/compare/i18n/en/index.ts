@@ -130,7 +130,7 @@ export const translations = {
       differTitle: "How {{appName}} differs",
       differ: {
         models:
-          "Mainstream, abliterated and truly uncensored models in one account: {{modelCount}} chat models ({{mainstream}} mainstream, {{open}} open, {{uncensored}} uncensored), switchable per message.",
+          "Mainstream, abliterated and truly uncensored models in one account: {{modelCount}} chat models ({{currentCount}} current: {{mainstream}} mainstream, {{open}} open, {{uncensored}} uncensored), switchable per message.",
         filter:
           "You set the filter level, not us. Uncensored models unlock after a one-time 18+ confirmation, with no refusal layer of ours on top.",
         api: "The same models over an OpenAI and Anthropic compatible API, unlocked by any plan from {{apiSubPrice}} a month.",
@@ -153,7 +153,7 @@ export const translations = {
     price:
       "Plans: {{planList}} a month. Credit packs ({{packCredits}} credits for {{packPrice}}) top up an active plan and never expire. Payment: {{payment}}.",
     models:
-      "{{modelCount}} chat models from {{labCount}} labs ({{mainstream}} mainstream, {{open}} open, {{uncensored}} uncensored). {{refusalsRemoved}} uncensored ones are mainstream or open models with the refusals cut out. {{ownModel}} has its own worldview: trained on books and documents banned from the mainstream internet.",
+      "{{modelCount}} chat models from {{labCount}} labs ({{currentCount}} current: {{mainstream}} mainstream, {{open}} open, {{uncensored}} uncensored). {{refusalsRemoved}} uncensored ones are mainstream or open models with the refusals cut out. {{ownModel}} has its own worldview: trained on books and documents banned from the mainstream internet.",
     filter:
       "Three levels: mainstream, open, uncensored. You pick the model per message. Uncensored models unlock after a one-time 18+ confirmation. No refusal layer on top. Mainstream models keep their vendor's own filters.",
     privacy:
@@ -471,10 +471,10 @@ export const translations = {
   },
   hub: {
     meta: {
-      title: "Best Uncensored AI 2026: {{count}} Platforms & APIs Compared",
+      title: "Uncensored AI: {{appName}} vs NanoGPT Compared (2026)",
       category: "Comparison",
       description:
-        "{{count}} uncensored AI platforms compared: Venice, NanoGPT, Janitor AI, FreedomGPT, Kindroid, local models and more. Prices, filters, privacy, API. Sources cited.",
+        "Uncensored AI compared: {{appName}} vs NanoGPT on pay-as-you-go vs plans, abliterated models, privacy, API and media. We buy from NanoGPT and compare both.",
       imageAlt: "Uncensored AI platforms compared side by side",
       keywords:
         "best uncensored AI, uncensored AI platforms, uncensored AI chat, unfiltered AI, Venice AI alternative, Venice.ai review, NanoGPT, Janitor AI alternative, Character AI alternative, FreedomGPT, Gab AI, uncensored.ai, Kindroid, Nomi, CrushOn AI, SillyTavern, Ollama uncensored, LM Studio uncensored, abliterated models, NSFW AI chat, {{appName}}",
@@ -575,7 +575,7 @@ export const translations = {
       intro:
         "We are not a model lab. We are the chat that puts every kind of model in one place and lets you choose the filter.",
       models:
-        "{{modelCount}} chat models from {{labCount}} labs: {{mainstream}} mainstream, {{open}} open, {{uncensored}} uncensored. You pick the model per message, so one thread can mix Claude and an abliterated model.",
+        "{{modelCount}} chat models from {{labCount}} labs, {{currentCount}} of them current: {{mainstream}} mainstream, {{open}} open, {{uncensored}} uncensored. You pick the model per message, so one thread can mix Claude and an abliterated model.",
       upstream:
         "Our uncensored models come from providers on this page. Venice serves {{veniceModels}} of our models, NanoGPT {{nanoGptModels}}, uncensored.ai {{uncensoredAiModels}}, FreedomGPT {{freedomGptModels}}, Gab AI {{gabAiModels}}. We aggregate, we do not train.",
       consent:

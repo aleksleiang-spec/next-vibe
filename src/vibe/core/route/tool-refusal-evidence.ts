@@ -27,7 +27,7 @@ export function recordToolRefusal<T>(
     context.platform !== Platform.NEXT_API ||
     result.success ||
     result.errorType.errorCode < 400 ||
-    result.errorType.errorCode >= 500 ||
+    result.errorType.errorCode >= 600 ||
     toolRefusalEvidence.has(result)
   ) {
     return;
@@ -45,4 +45,15 @@ export function getToolRefusalEvidence(
   result: ErrorResponseType,
 ): ToolRefusalEvidence | undefined {
   return toolRefusalEvidence.get(result);
+}
+
+/** Preserve the catalog target when HTTP handling copies a result. */
+export function copyToolRefusalEvidence(
+  source: ErrorResponseType,
+  result: ErrorResponseType,
+): void {
+  const evidence = toolRefusalEvidence.get(source);
+  if (evidence) {
+    toolRefusalEvidence.set(result, evidence);
+  }
 }

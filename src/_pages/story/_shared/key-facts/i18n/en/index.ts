@@ -3,7 +3,7 @@ export const translations = {
   intro:
     "The short version. Every number is read live from our model catalog and price list.",
   facts: {
-    what: "{{appName}} is an uncensored AI chat platform: {{modelCount}} chat models from {{labCount}} labs in one account ({{mainstream}} mainstream, {{open}} open, {{uncensored}} uncensored), plus {{mediaCount}} image, video, music and voice models on the same credits.",
+    what: "{{appName}} is an uncensored AI chat platform: {{modelCount}} chat models from {{labCount}} labs in one account ({{currentCount}} current: {{mainstream}} mainstream, {{open}} open, {{uncensored}} uncensored), plus {{mediaCount}} image, video, music and voice models on the same credits.",
     filter:
       "You choose the filter level: pick the model per chat, even per message. Uncensored models unlock after a one-time 18+ confirmation, with no refusal layer of ours on top. Mainstream models keep their vendor's filters.",
     kinds:

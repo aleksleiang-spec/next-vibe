@@ -24,6 +24,7 @@ import type { EndpointLogger } from "../../../logger/types";
 import { scopedTranslation as builderScopedTranslation } from "../../../tooling/builder/i18n";
 import { withRuntimeEnvPlaceholders } from "../../cli/runtime/runtime-env-placeholders";
 import { ServerFramework } from "../enum";
+import { resolveBuildNodeOptions } from "../node-options";
 import { readPidFilePort, VIBE_START_PID_FILE } from "../pid";
 import { patchPublicUrlPort } from "../public-url";
 import type { BuildRequestOutput, BuildResponseOutput } from "./definition";
@@ -239,12 +240,9 @@ export class BuildRepository {
             ...process.env,
             NODE_ENV: "production",
             NEXT_DIST_DIR: ".next-prod",
-            // Caller's NODE_OPTIONS wins (Dockerfile sets it); 10 GB OOMed with the fr locale.
-            NODE_OPTIONS: process.env.NODE_OPTIONS?.includes(
-              "max-old-space-size",
-            )
-              ? process.env.NODE_OPTIONS
-              : "--max-old-space-size=16384",
+            // Caller's NODE_OPTIONS --max-old-space-size wins (e.g. Dockerfile);
+            // otherwise derive a cgroup-aware default (capped at 16384 MB).
+            NODE_OPTIONS: resolveBuildNodeOptions(process.env.NODE_OPTIONS),
             ...(data.vibeMode ? { NEXT_PUBLIC_VIBE_MODE: data.vibeMode } : {}),
           }),
         });
@@ -499,6 +497,7 @@ export class BuildRepository {
         const { Pool } = await import("pg");
         const pool = new Pool({
           connectionString: databaseEnv.DATABASE_URL,
+          application_name: "vibe-build-probe",
           connectionTimeoutMillis: 5000,
         });
 

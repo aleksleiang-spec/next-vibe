@@ -28,7 +28,7 @@ export const translations: typeof enTranslations = {
     title: "Wan 3.0 est-il non censuré ? Tout dépend du fournisseur",
     intro:
       "Les poids d'un modèle sont une chose. Les règles du service qui les fait tourner en sont une autre. Vérifié le 3 décembre 2026 :",
-    ours: "Sur {{appName}} : Wan 3.0 passe par {{provider}} et se trouve dans notre niveau ouvert. Nous n'ajoutons aucun filtre, mais la modération du fournisseur s'applique. Un travail refusé ne vous coûte rien.",
+    ours: "Sur {{appName}} : Wan 3.0 passe par {{provider}} et se trouve dans notre niveau ouvert. Nous n'ajoutons aucune censure, mais la modération du fournisseur s'applique. Un travail refusé ne vous coûte rien.",
     openrouter:
       "OpenRouter : ses conditions exigent de respecter les conditions du modèle et du fournisseur utilisés, et l'autorisent à contrôler les entrées. Pour Wan 3.0, OpenRouter indique Alibaba comme fournisseur.",
     venice:
@@ -160,7 +160,7 @@ export const translations: typeof enTranslations = {
     title: "Les limites, sans détour",
     intro: "À connaître avant de dépenser.",
     filter:
-      "Niveau ouvert : pas de filtre de notre part, mais la modération du fournisseur s'applique. Le contenu explicite peut être refusé en amont.",
+      "Niveau ouvert : nous n'ajoutons aucune censure, mais la modération du fournisseur s'applique. Le contenu explicite peut être refusé en amont.",
     chat: "Dans le chat, durée, résolution et format restent par défaut. Le générateur vidéo donne le contrôle complet.",
     time: "Un clip prend d'environ une minute à plusieurs minutes.",
     references:

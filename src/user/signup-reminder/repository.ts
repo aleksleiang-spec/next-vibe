@@ -4,7 +4,7 @@
  * Confirmation-first signup creates the account only when the email is
  * confirmed. About one in five email signups on prod stopped there (2026-11-19
  * to 11-23: 24 pending signups expired, none of them ever typed the code).
- * Each pending signup still open REMINDER_DELAY_HOURS after its last email gets
+ * Each pending signup still open REMINDER_DELAY_MINUTES after its last email gets
  * ONE reminder: a fresh code and a link valid for a day. The reminder is
  * recorded as a REMINDER_SENT signup event (unique dedupe key), so a pending
  * signup is never reminded twice, even across overlapping runs.
@@ -24,6 +24,7 @@ import {
 import { parseError } from "next-vibe/core/utils/parse-error";
 import { db } from "next-vibe/database";
 import { users } from "next-vibe/identity/user/db";
+import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
 import { sendSignupReminder } from "../public/signup/confirmation-mail";
@@ -43,6 +44,7 @@ import type { UserSignupReminderT } from "./i18n";
 import {
   HOUR_MS,
   REMINDER_MAX_AGE_HOURS,
+  REMINDER_RUN_INTERVAL_MS,
   reminderDedupeKey,
   reminderDueRange,
 } from "./window";
@@ -121,19 +123,48 @@ export class SignupReminderRepository {
           continue;
         }
 
+        const retryEligibleUntil = new Date(
+          row.sentAt.getTime() + REMINDER_MAX_AGE_HOURS * HOUR_MS,
+        );
+        const lastRetryBoundary = new Date(
+          retryEligibleUntil.getTime() - REMINDER_RUN_INTERVAL_MS,
+        );
         const { t: signupT } = signupScopedTranslation.scopedT(row.locale);
+        let deliveryFailure: { bounced: boolean; errorKey: string } | null =
+          null;
         const issued = await issueSignupChallenge(
           row,
           row,
           row.signupIp,
           logger,
           signupT,
-          sendSignupReminder,
+          async (...args) => {
+            const delivery = await sendSignupReminder(...args);
+            if (delivery.messageId === null) {
+              deliveryFailure = {
+                bounced: delivery.bounced,
+                errorKey: delivery.errorKey,
+              };
+            }
+            return delivery.messageId;
+          },
           REMINDER_CONFIRMATION_TTL,
+          lastRetryBoundary,
         );
         if (!issued.success) {
           // These failures occur before delivery, so the claim can be released.
           await db.delete(signupEvents).where(eq(signupEvents.id, claim.id));
+          skipped++;
+          if ("reminderRetryAt" in issued) {
+            // The row stays eligible and the shared budget is rechecked by the
+            // next due run. Neither a reminder nor a new challenge was sent.
+            logger.info(OperationalOutcome.SIGNUP_REMINDER_DEFERRED, {
+              pendingId: row.id,
+              retryAt: issued.reminderRetryAt.toISOString(),
+              retryEligibleUntil: retryEligibleUntil.toISOString(),
+            });
+            continue;
+          }
           logger.warn("Signup reminder skipped", {
             pendingId: row.id,
             reason: issued.message,
@@ -141,16 +172,16 @@ export class SignupReminderRepository {
             phases: {
               claimReleased: true,
               lastMailAgeMs: Date.now() - row.sentAt.getTime(),
-              retryEligibleUntil: new Date(
-                row.sentAt.getTime() + REMINDER_MAX_AGE_HOURS * HOUR_MS,
-              ).toISOString(),
+              retryEligibleUntil: retryEligibleUntil.toISOString(),
             },
           });
-          skipped++;
           continue;
         }
         if (issued.data.deliveryFailed) {
-          logger.error("Signup reminder send failed", { pendingId: row.id });
+          logger.error("Signup reminder send failed", {
+            pendingId: row.id,
+            refusalDetail: deliveryFailure,
+          });
           failed++;
         } else {
           sent++;

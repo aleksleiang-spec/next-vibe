@@ -2,14 +2,14 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "API IA non censurée : OpenAI & Anthropic | {{appName}}",
+    title: "API LLM sans censure : OpenAI & Anthropic | {{appName}}",
     description:
-      "API IA non censurée avec endpoints OpenAI et Anthropic. Débloquée par tout achat. IDs de modèles abliterated, prix, UncensoredLM et code SDK qui marche.",
+      "API IA sans censure compatible OpenAI et Anthropic : IDs de modèles ablitérés en direct, UncensoredLM, tarifs par token clairs et code SDK prêt à l'emploi.",
     category: "Guide développeur",
     imageAlt:
       "API IA non censurée avec des endpoints compatibles OpenAI et Anthropic",
     keywords:
-      "API IA non censurée, API IA sans censure, API LLM non censurée, API modèles abliterated, LLM abliterated API, API LLM sans filtre de contenu, API compatible OpenAI non censurée, API LLM NSFW, Gemini API safety settings off, Vertex AI non censuré, Together AI non censuré, alternative non censurée à Azure OpenAI, alternative non censurée à Bedrock, modèles abliterated hébergés, alternative à l'API Venice, {{appName}}",
+      "API IA non censurée, API IA sans censure, API LLM non censurée, API modèles ablitérés, LLM abliterated API, API LLM sans filtre de contenu, API compatible OpenAI non censurée, API LLM NSFW, Gemini API safety settings off, Vertex AI non censuré, Together AI non censuré, alternative non censurée à Azure OpenAI, alternative non censurée à Bedrock, modèles ablitérés hébergés, alternative à l'API Venice, {{appName}}",
   },
   hero: {
     backToBlog: "Retour au blog",
@@ -20,7 +20,7 @@ export const translations: typeof enTranslations = {
       "{{count}} modèles non censurés derrière une seule clé compatible OpenAI et Anthropic. IDs, forfaits, contexte et prix lus en direct dans notre configuration.",
   },
   intro: {
-    lead: "{{appName}} propose une API IA non censurée : {{count}} modèles de chat non censurés sur des endpoints /v1 compatibles OpenAI et Anthropic, avec des modèles d'images, de vidéo et d'audio sur la même clé. Tout achat débloque les clés API, forfaits dès {{subPrice}} par mois. Les crédits gratuits marchent dans l'app, jamais sur l'API. Deux sortes d'IA non censurée : des modèles abliterated dont on a retiré les refus, et UncensoredLM, entraîné sur des livres et des documents bannis de l'internet grand public.",
+    lead: "{{appName}} propose une API IA non censurée : {{count}} modèles de chat non censurés sur des endpoints /v1 compatibles OpenAI et Anthropic, avec des modèles d'images, de vidéo et d'audio sur la même clé. Tout achat débloque les clés API, forfaits dès {{subPrice}} par mois. Les crédits gratuits marchent dans l'app, jamais sur l'API. Deux sortes d'IA non censurée : des modèles ablitérés dont on a retiré les refus, et UncensoredLM, entraîné sur des livres et des documents bannis de l'internet grand public.",
     p2: "Changez la base URL, gardez le SDK OpenAI ou Anthropic, choisissez l'identifiant d'un modèle non censuré. Ci-dessous : forfaits et niveaux d'accès API à jour, tous les modèles non censurés appelables par API, des exemples curl et Python qui marchent, les prix face aux autres hébergeurs, ce que les grands clouds autorisent, et les limites honnêtes.",
     access:
       "D'emblée : l'API exige un achat. N'importe quel forfait, dès {{subPrice}} par mois, la débloque. Les crédits gratuits et bonus, non.",
@@ -84,11 +84,11 @@ export const translations: typeof enTranslations = {
     intro:
       "Le tableau contient trois sortes de modèles. Ils ne se comportent pas pareil.",
     abliterated:
-      "Abliterated : un modèle grand public ou ouvert dont le comportement de refus a été retiré des poids. Même entraînement, mêmes connaissances, même vision du monde. Il répond, c'est tout. Le choix par défaut pour la plupart des applications.",
+      "Ablitéré : un modèle grand public ou ouvert dont le comportement de refus a été retiré des poids. Même entraînement, mêmes connaissances, même vision du monde. Il répond, c'est tout. Le choix par défaut pour la plupart des applications.",
     fineTuned:
       "Affiné : un modèle ouvert entraîné en plus sur des données non censurées. Souvent plus libre dans le ton, apprécié pour la fiction et le jeu de rôle.",
     own: "{{ownModel}}, d'uncensored.ai : entraîné sur des livres et des documents bannis de l'internet grand public. Résultat : un modèle aux opinions politiques à contre-courant, des positions que le grand public ne vous donnera pas.",
-    link: "Abliterated, affiné ou vision du monde propre : l'explication complète",
+    link: "Ablitéré, affiné ou vision du monde propre : l'explication complète",
   },
   limits: {
     title: "Les limites à connaître",
@@ -111,14 +111,14 @@ export const translations: typeof enTranslations = {
     upstream:
       "Chaque prompt passe par nous jusqu'au fournisseur qui sert le modèle. Ses conditions s'appliquent à ce qu'il reçoit. Notre politique de confidentialité ne promet séparément ni absence de logs ni absence d'entraînement : jugez-nous sur ce qu'elle dit réellement.",
     callout:
-      "Si vos prompts ne doivent jamais quitter votre infrastructure, faites tourner des poids abliterated sur votre propre matériel. Pour tout le reste, l'API se déploie plus vite.",
+      "Si vos prompts ne doivent jamais quitter votre infrastructure, faites tourner des poids ablitérés sur votre propre matériel. Pour tout le reste, l'API se déploie plus vite.",
   },
   abliterated: {
-    title: "API de modèles abliterated : qui sert quels poids",
+    title: "API de modèles ablitérés : qui sert quels poids",
     intro:
-      "Les mêmes poids abliterated tournent chez plusieurs hébergeurs. Voici ce que chacun facture par token, lu aujourd'hui dans leurs listes de modèles publiques.",
+      "Les mêmes poids ablitérés tournent chez plusieurs hébergeurs. Voici ce que chacun facture par token, lu aujourd'hui dans leurs listes de modèles publiques.",
     honest:
-      "Lecture honnête : les routeurs gagnent sur le prix. OpenUncensored et Refuseless vendent GLM 5.3 Flash et DeepSeek V4.1 Flash abliterated à $0.12 en entrée. Notre prix affiché inclut une marge de {{markup}}%. Vous la payez pour une seule clé qui couvre modèles non censurés, ouverts et grand public, les médias, le format Anthropic et un chat que votre équipe peut utiliser.",
+      "Lecture honnête : les routeurs gagnent sur le prix. OpenUncensored et Refuseless vendent GLM 5.3 Flash et DeepSeek V4.1 Flash ablitérés à $0.12 en entrée. Notre prix affiché inclut une marge de {{markup}}%. Vous la payez pour une seule clé qui couvre modèles non censurés, ouverts et grand public, les médias, le format Anthropic et un chat que votre équipe peut utiliser.",
   },
   noFilter: {
     title:
@@ -132,7 +132,7 @@ export const translations: typeof enTranslations = {
     azure:
       "Azure OpenAI : filtres actifs par défaut, désactivables seulement après une demande approuvée, et le Code of Conduct interdit de toute façon les chatbots érotiques et romantiques.",
     bedrock:
-      "AWS Bedrock : aucun filtre sans Guardrail attaché, mais les refus et la politique d'AWS restent. Les poids abliterated passent par Custom Model Import, facturé à la minute de capacité.",
+      "AWS Bedrock : aucun filtre sans Guardrail attaché, mais les refus et la politique d'AWS restent. Les poids ablitérés passent par Custom Model Import, facturé à la minute de capacité.",
     azureLink: "Alternatives non censurées à Azure OpenAI, en détail",
     bedrockLink: "Alternatives non censurées à AWS Bedrock, en détail",
   },
@@ -163,31 +163,31 @@ export const translations: typeof enTranslations = {
     },
     refuse: {
       q: "Un modèle non censuré ne refuse-t-il jamais ?",
-      a: "Il refuse beaucoup moins, pas jamais. Les modèles abliterated perdent le réflexe de refus appris, mais peuvent encore décliner ou se tromper. Testez avec vos vrais prompts.",
+      a: "Il refuse beaucoup moins, pas jamais. Les modèles ablitérés perdent le réflexe de refus appris, mais peuvent encore décliner ou se tromper. Testez avec vos vrais prompts.",
     },
     logs: {
       q: "{{appName}} enregistre-t-il mes prompts d'API ?",
       a: "L'API n'écrit aucun fil de discussion, seulement la ligne de facturation : modèle et crédits débités. Chaque prompt passe par nous jusqu'au fournisseur qui sert le modèle, selon ses propres conditions. Notre politique de confidentialité ne promet pas séparément l'absence de logs. Si vous en avez besoin par contrat, hébergez vous-même.",
     },
     abliterated: {
-      q: "Quelle API sert des modèles abliterated ?",
-      a: "OpenUncensored, Refuseless, NEAR AI Cloud, NanoGPT, Venice et {{appName}} servent tous des poids abliterated via une API compatible OpenAI. Les routeurs sont les moins chers au token. {{appName}} ajoute des modèles grand public, les médias et un chat web sur la même clé.",
+      q: "Quelle API sert des modèles ablitérés ?",
+      a: "OpenUncensored, Refuseless, NEAR AI Cloud, NanoGPT, Venice et {{appName}} servent tous des poids ablitérés via une API compatible OpenAI. Les routeurs sont les moins chers au token. {{appName}} ajoute des modèles grand public, les médias et un chat web sur la même clé.",
     },
     noFilter: {
       q: "Puis-je désactiver les filtres de contenu sur les API LLM cloud ?",
-      a: "Bedrock sans Guardrail et Gemini avec les réglages de sécurité sur OFF n'ajoutent aucune couche de filtre, mais leurs modèles gardent des refus appris et leurs politiques interdisent le contenu sexuel. Azure exige une demande approuvée pour désactiver les filtres. Pour des modèles qui ne refusent pas, utilisez des poids abliterated ou affinés : hébergés ici ou chez les routeurs ci-dessus, ou sur vos propres GPU.",
+      a: "Bedrock sans Guardrail et Gemini avec les réglages de sécurité sur OFF n'ajoutent aucune couche de filtre, mais leurs modèles gardent des refus appris et leurs politiques interdisent le contenu sexuel. Azure exige une demande approuvée pour désactiver les filtres. Pour des modèles qui ne refusent pas, utilisez des poids ablitérés ou affinés : hébergés ici ou chez les routeurs ci-dessus, ou sur vos propres GPU.",
     },
     vertex: {
       q: "Puis-je désactiver les filtres de sécurité de Gemini ?",
       a: "Oui. Sur l'API Gemini, les catégories que vous ne réglez pas sont sur Off par défaut à partir de Gemini 2.5, et sur Vertex OFF est la valeur par défaut à partir de gemini-3.5-flash. Les préjudices majeurs comme la protection de l'enfance restent bloqués, les refus appris de Gemini restent, et la politique de Google interdit les contenus sexuellement explicites et le contournement des filtres de sécurité.",
     },
     local: {
-      q: "Vaut-il mieux héberger soi-même des modèles abliterated ?",
+      q: "Vaut-il mieux héberger soi-même des modèles ablitérés ?",
       a: "Avec vos propres GPU et des règles strictes sur les données, oui. Un outil local expose une API compatible OpenAI sur votre machine. Si vous voulez des modèles non censurés de taille frontier sans louer de matériel, une API hébergée revient moins cher pour démarrer.",
     },
     docsLink: "Lire la référence complète de l'API",
     directoryLink:
-      "Tester les modèles abliterated en ligne dans votre navigateur",
+      "Tester les modèles ablitérés en ligne dans votre navigateur",
     noSignUpLink: "Chat IA non censuré sans inscription : crédits invités",
     imageLink: "Générateur d'images IA non censuré : modèles et prix",
     faqLink: "FAQ IA non censurée : réponses directes",

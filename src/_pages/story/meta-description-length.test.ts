@@ -10,6 +10,7 @@ import { configScopedTranslation } from "@/env/i18n";
 import { scopedTranslation as createT } from "../create/i18n";
 import { scopedTranslation as docsApiT } from "../docs/api/i18n";
 import { scopedTranslation as helpT } from "../help/i18n";
+import { scopedTranslation as layoutT } from "../layout-i18n";
 import { scopedTranslation as changelogT } from "../models/changelog/i18n";
 import { scopedTranslation as modelsT } from "../models/i18n";
 import { scopedTranslation as skillsT } from "../skills/i18n";
@@ -18,6 +19,13 @@ import { scopedTranslation as abliteratedT } from "./abliterated-ai-chat/i18n";
 import { scopedTranslation as aboutUsT } from "./about-us/i18n";
 import { scopedTranslation as multiModelT } from "./blog/_multi-model/i18n";
 import { POST_SLUGS, type Subject } from "./blog/_multi-model/platforms";
+import { scopedTranslation as aiWithNoRestrictionsT } from "./blog/ai-with-no-restrictions/i18n";
+import { scopedTranslation as askUncensoredAiT } from "./blog/ask-uncensored-ai/i18n";
+import { scopedTranslation as bestUncensoredAiT } from "./blog/best-uncensored-ai/i18n";
+import { scopedTranslation as deepseekR1GuideT } from "./blog/deepseek-r1-guide/i18n";
+import { scopedTranslation as gemini4VsGpt62T } from "./blog/gemini-4-vs-gpt-6-2/i18n";
+import { scopedTranslation as glmFlashVsDeepseekFlashT } from "./blog/glm-flash-vs-deepseek-flash/i18n";
+import { scopedTranslation as seedreamUncensoredGuideT } from "./blog/seedream-uncensored-guide/i18n";
 import { scopedTranslation as abliteratedModelGgufGuideT } from "./blog/abliterated-model-gguf-guide/i18n";
 import { scopedTranslation as abliteratedVsT } from "./blog/abliterated-vs-uncensored-models/i18n";
 import { scopedTranslation as agentStartupT } from "./blog/ai-agent-runs-a-startup/i18n";
@@ -95,6 +103,7 @@ import { scopedTranslation as compareT } from "./compare/i18n";
 import { scopedTranslation as dpaT } from "./dpa/i18n";
 import { scopedTranslation as earnT } from "./earn/i18n";
 import { scopedTranslation as frameworkT } from "./framework/i18n";
+import { scopedTranslation as storyT } from "./i18n";
 import { scopedTranslation as partnersT } from "./partners/i18n";
 import { scopedTranslation as refusalT } from "./refusal-index/i18n";
 import { scopedTranslation as selfHostT } from "./self-host/i18n";
@@ -142,6 +151,7 @@ function pageMetaSamples(
     skillBonusPct: "5%",
     uplinePct: "10%",
     maxTotalPct: "20%",
+    credits: 20,
     freeCredits: 20,
     subPrice: "$8",
     subCredits: "2,000",
@@ -150,6 +160,36 @@ function pageMetaSamples(
   /** Stand-in counts for the music/voice post (two digits, like the live registry). */
   const musicCounts = { appName, musicCount: 99, voiceCount: 99, sttCount: 99 };
   const out: Record<string, PageMetaSample> = {
+    "blog.ai-with-no-restrictions": {
+      title: aiWithNoRestrictionsT.scopedT(locale).t("meta.title", stats),
+      description: aiWithNoRestrictionsT
+        .scopedT(locale)
+        .t("meta.description", stats),
+    },
+    "blog.best-uncensored-ai": {
+      title: bestUncensoredAiT.scopedT(locale).t("meta.title", stats),
+      description: bestUncensoredAiT.scopedT(locale).t("meta.description", stats),
+    },
+    "blog.ask-uncensored-ai": {
+      title: askUncensoredAiT.scopedT(locale).t("meta.title", stats),
+      description: askUncensoredAiT.scopedT(locale).t("meta.description", stats),
+    },
+    "blog.deepseek-r1-guide": {
+      title: deepseekR1GuideT.scopedT(locale).t("meta.title", stats),
+      description: deepseekR1GuideT.scopedT(locale).t("meta.description", stats),
+    },
+    "blog.gemini-4-vs-gpt-6-2": {
+      title: gemini4VsGpt62T.scopedT(locale).t("meta.title", stats),
+      description: gemini4VsGpt62T.scopedT(locale).t("meta.description", stats),
+    },
+    "blog.glm-flash-vs-deepseek-flash": {
+      title: glmFlashVsDeepseekFlashT.scopedT(locale).t("meta.title", stats),
+      description: glmFlashVsDeepseekFlashT.scopedT(locale).t("meta.description", stats),
+    },
+    "blog.seedream-uncensored-guide": {
+      title: seedreamUncensoredGuideT.scopedT(locale).t("meta.title", stats),
+      description: seedreamUncensoredGuideT.scopedT(locale).t("meta.description", stats),
+    },
     "blog.abliterated-model-gguf-guide": {
       title: abliteratedModelGgufGuideT.scopedT(locale).t("meta.title", stats),
       description: abliteratedModelGgufGuideT
@@ -245,6 +285,14 @@ function pageMetaSamples(
     aboutUs: {
       title: aboutUsT.scopedT(locale).t("meta.title", stats),
       description: aboutUsT.scopedT(locale).t("meta.description", stats),
+    },
+    rootLayout: {
+      title: layoutT.scopedT(locale).t("meta.defaultTitle"),
+      description: layoutT.scopedT(locale).t("meta.description", stats),
+    },
+    storyHome: {
+      title: storyT.scopedT(locale).t("meta.title", stats),
+      description: storyT.scopedT(locale).t("meta.description", stats),
     },
     blogIndex: {
       title: blogIndexT.scopedT(locale).t("page.meta.title", stats),

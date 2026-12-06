@@ -1,8 +1,7 @@
 /**
  * Guest Media Cleanup Endpoint Definition
- * Deletes media of guests (leads never linked to an account) from incognito
- * threads and standalone tool runs once older than the retention window.
- * Run daily by cron.
+ * Deletes expired media from incognito chats and guest tool runs.
+ * Runs daily by cron.
  */
 
 import { createEndpoint } from "next-vibe/core/definition/create-i18n";

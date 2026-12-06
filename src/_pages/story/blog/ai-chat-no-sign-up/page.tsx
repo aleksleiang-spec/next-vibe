@@ -57,11 +57,14 @@ import { LINK_CLASS } from "../../compare/_shared/compare-data";
 import type { UsParams } from "../../compare/_shared/us-facts";
 import { UncensoredModelTable, type UncensoredRow } from "../uncensored-rows";
 import { loadCheapestRowsByTier } from "../uncensored-rows-data";
+import { SearchTopicAnswer } from "../../_shared/search-topics/content";
+import { searchTopicCopy } from "../../_shared/search-topics/copy";
 import { scopedTranslation } from "./i18n";
 
 export const revalidate = 3600;
 
 const SLUG = "ai-chat-no-sign-up";
+const PATH = `/story/blog/${SLUG}`;
 
 /** Starter models shown per content tier. */
 const PER_TIER = 2;
@@ -127,13 +130,14 @@ export const generateMetadata = async ({
   const { t } = scopedTranslation.scopedT(locale);
   const { t: configT } = configScopedTranslation.scopedT(locale);
   const appName = configT("appName");
+  const { title, description } = searchTopicCopy(PATH, locale);
   return metadataGenerator(locale, {
     path: `story/blog/${SLUG}`,
-    title: t("meta.title", { appName }),
+    title,
     category: t("meta.category"),
-    description: t("meta.description", { appName }),
+    description,
+    keywords: [],
     imageAlt: t("meta.imageAlt", { appName }),
-    keywords: [t("meta.keywords", { appName })],
   });
 };
 
@@ -174,11 +178,13 @@ export function TanstackPage({
         category={t("hero.category")}
         readTime={t("hero.readTime")}
         post={{ slug: SLUG, locale }}
-        title={t("hero.title")}
+        title={searchTopicCopy(PATH, locale).title}
         subtitle={t("hero.subtitle", stats)}
       />
 
       <ArticleBody>
+        <SearchTopicAnswer path={PATH} locale={locale} />
+
         <Div className="flex flex-col gap-5">
           <ArticleLead>{t("intro.lead", stats)}</ArticleLead>
           <ArticleP>{t("intro.p2", stats)}</ArticleP>

@@ -318,6 +318,7 @@ export class MusicGenerationRepository {
     const finalCreditCost =
       generationResult.data.creditCost ??
       chargeMediaGeneration({
+        apiProvider: audioModel.apiProvider,
         upstreamCostUsd: generationResult.data.upstreamCostUsd,
         listedCredits: creditCost,
         reportsUpstreamCost: audioModel.apiProvider === ApiProvider.OPENROUTER,

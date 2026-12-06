@@ -30,7 +30,7 @@ export const translations: typeof enTranslations = {
     policy:
       "Des règles partout. La politique d'utilisation d'Anthropic s'applique dans chaque appli et chaque API qui sert Claude, chez nous aussi. Une autre interface ne change pas le modèle.",
     closed:
-      "Poids fermés. Personne hors d'Anthropic ne peut modifier Claude. Les modèles ouverts peuvent être abliterated, légèrement modifiés pour ne plus esquiver. Claude, non.",
+      "Poids fermés. Personne hors d'Anthropic ne peut modifier Claude. Les modèles ouverts peuvent être ablitérés, légèrement modifiés pour ne plus esquiver. Claude, non.",
   },
   tricks: {
     title: "Ce qui ne marche pas",
@@ -88,7 +88,7 @@ export const translations: typeof enTranslations = {
       "Même chat que Claude. Choisissez selon la tâche, pas selon la mode.",
     long: {
       title: "Longs projets créatifs : {{model}}",
-      body: "Le Kimi phare de Moonshot AI, abliterated. Tient une longue intrigue et la pense jusqu'au bout. {{price}} le message.",
+      body: "Le Kimi phare de Moonshot AI, ablitéré. Tient une longue intrigue et la pense jusqu'au bout. {{price}} le message.",
     },
     fast: {
       title: "Polyvalent et rapide : {{model}}",
@@ -133,7 +133,7 @@ export const translations: typeof enTranslations = {
     },
     best: {
       q: "Quelle est la meilleure alternative à Claude pour la fiction ?",
-      a: "Pour une fiction longue, sombre ou explicite : un modèle abliterated comme {{firstName}}. Pour des personnages qui contredisent le courant dominant : {{ownModel}}. Pour le jeu de rôle : un modèle affiné pour le jeu de rôle. Sur {{appName}}, tous sont à côté de Claude.",
+      a: "Pour une fiction longue, sombre ou explicite : un modèle ablitéré comme {{firstName}}. Pour des personnages qui contredisent le courant dominant : {{ownModel}}. Pour le jeu de rôle : un modèle affiné pour le jeu de rôle. Sur {{appName}}, tous sont à côté de Claude.",
     },
     same: {
       q: "Puis-je utiliser Claude et un modèle non censuré dans le même chat ?",

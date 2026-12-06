@@ -19,6 +19,7 @@ import { NextResponse } from "next-vibe/ui/lib/request";
 import { REQUEST_ID_HEADER_NAME } from "@/env/constants";
 
 import { PaymentRepository } from "../../../repository";
+import { webhookRequestEvidence } from "../../webhook-request-evidence";
 
 // Constants
 const ERROR_MISSING_SIGNATURE = "Missing signature";
@@ -55,7 +56,9 @@ export async function POST(
     const signature = headersList.get("stripe-signature");
 
     if (!signature) {
-      logger.error("payment.webhook.stripe.signature.missing");
+      logger.error("payment.webhook.stripe.signature.missing", {
+        refusalDetail: webhookRequestEvidence(request.headers, body),
+      });
       return NextResponse.json(
         { error: ERROR_MISSING_SIGNATURE },
         { status: 400 },
@@ -73,6 +76,7 @@ export async function POST(
     if (!result.success) {
       logger.error("payment.webhook.stripe.processing.failed", {
         errorKey: result.errorType.errorKey,
+        refusalDetail: webhookRequestEvidence(request.headers, body),
       });
       return NextResponse.json(
         { error: ERROR_WEBHOOK_PROCESSING_FAILED },

@@ -62,10 +62,15 @@ export const translations: typeof enTranslations = {
         description:
           "Domyślnie włączone (oba węzły HA). Każdy węzeł najpierw wychodzi z rotacji (Caddy kieruje nowe żądania do drugiego węzła, DNS go usuwa), kończy trwające strumienie AI i zadania, przekazuje klientów WebSocket i dopiero wtedy dostaje nowy obraz. Najpierw Server 1, potem Server 1 przejmuje ruch z powrotem, a Server 2 się opróżnia. Wyłączone = restart od razu, bez czekania (stare zachowanie).",
       },
-      drainTimeout: {
-        title: "Limit opróżniania (sekundy)",
+      drainStall: {
+        title: "Limit bezczynności przy opróżnianiu (sekundy)",
         description:
-          "Najdłuższy czas, przez jaki węzeł czeka na trwającą pracę AI przed restartem. To, co nadal działa, dostaje drain przy wyłączaniu (STREAM_DRAIN_TIMEOUT_MS) i zostaje przerwane z zapisaną częściową treścią.",
+          "Węzeł czeka, dopóki trwająca praca robi postępy (tokeny AI, kroki, strumieniowane odpowiedzi). Praca, która milczy tak długo, uznawana jest za zawieszoną: wdrożenie tego węzła od razu się przerywa, podaje ID zawieszonych zadań i zostawia działającą aplikację.",
+      },
+      drainMaxWait: {
+        title: "Górny limit opróżniania (sekundy)",
+        description:
+          "Zabezpieczenie: najdłuższy czas, przez jaki węzeł czeka na pracę, która wciąż robi postępy. Po nim wdrożenie tego węzła się przerywa, a działająca aplikacja zostaje.",
       },
       cleanup: {
         title: "Sprzątanie lokalne",
@@ -198,12 +203,18 @@ export const translations: typeof enTranslations = {
         secondaryFailed:
           "Server 1 ({{target}}) działa NA ŻYWO z nowym obrazem, ale aktualizacja Servera 2 ({{secondary}}) nie powiodła się: {{error}}. Server 2 zachował lub przywrócił poprzedni obraz.",
         drainStart:
-          "🚰 Opróżniam {{node}}: nowy ruch idzie do drugiego węzła, trwająca praca AI ma do {{timeout}}s",
+          "🚰 Opróżniam {{node}}: nowy ruch idzie do drugiego węzła. Trwająca praca AI może się dokończyć, dopóki robi postępy (zawieszona po {{stall}}s ciszy, limit {{maxWait}}s)",
         drainSwap:
-          "🔀 {{from}} działa na nowym obrazie i przejmuje ruch z powrotem. Opróżniam {{to}} (do {{timeout}}s)",
+          "🔀 {{from}} działa na nowym obrazie i przejmuje ruch z powrotem. Opróżniam {{to}} (zawieszona po {{stall}}s ciszy, limit {{maxWait}}s)",
         drainUndrained: "{{node}} wrócił do rotacji na poprzednim obrazie",
         drainLeftDrained:
           "{{node}} zostaje OPRÓŻNIONY (poza rotacją, drugi węzeł obsługuje cały ruch): {{error}}. Napraw to, potem na obu maszynach: bash scripts/ha-node-drain.sh edge-off {{node}}",
+        deployScriptFailed:
+          "Skrypt wdrożenia na {{target}} nie powiódł się: {{error}}",
+        secondaryOnlyMixedBuild:
+          "Stan rotacji Servera 2 bez zmian: Server 1 serwuje build {{primary}}, a Server 2 działa teraz na {{secondary}}. Wdróż ten commit na Server 1 albo uruchom na obu maszynach: bash scripts/ha-node-drain.sh edge-off s2",
+        secondaryOnlyPrimaryUnreachable:
+          "Server 1 ({{target}}) jest nieosiągalny: Server 2 wrócił do rotacji tylko na własnej maszynie. Gdy Server 1 znowu działa, uruchom tam: bash scripts/ha-node-drain.sh edge-off s2",
         drainPreflightFailed:
           "Wstępna kontrola drainu na {{target}} odrzuciła wdrożenie, nic nie zmieniono: {{error}}",
         drainScriptMissing:

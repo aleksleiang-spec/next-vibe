@@ -100,6 +100,12 @@ describe("opaqueScriptTimingEvidence", () => {
           initiatorType: "link",
           responseEnd: 99.3,
           responseStatus: 200,
+          serverTiming: [
+            {
+              name: "vibe-edge-request",
+              description: "4b0c1d7e-8f1a-4c2b-9d3e-5f6a7b8c9d0e",
+            },
+          ],
         },
         {
           name: `${origin}/_next/static/chunks/previous.js`,
@@ -142,11 +148,29 @@ describe("opaqueScriptTimingEvidence", () => {
       ],
       origin,
       100,
+      [
+        {
+          src: "https://private.example.com/user-specific.js#private",
+          type: "text/javascript",
+          crossOrigin: null,
+        },
+      ],
     );
-    expect(evidence).toEqual({
-      applicationBundle: { responseEndAgeMs: 1, responseStatus: 200 },
+    expect(evidence).toMatchObject({
+      applicationBundle: {
+        responseEndAgeMs: 1,
+        responseStatus: 200,
+        initiator: "link",
+        applicationAsset: "/_next/static/chunks/current.js",
+        edgeRequestId: "4b0c1d7e-8f1a-4c2b-9d3e-5f6a7b8c9d0e",
+      },
       sameOriginScript: { responseEndAgeMs: 10, responseStatus: null },
-      crossOriginScript: { responseEndAgeMs: 2, responseStatus: 0 },
+      crossOriginScript: {
+        responseEndAgeMs: 2,
+        responseStatus: 0,
+        domPolicy: "classic-no-cors",
+        applicationAsset: null,
+      },
       nonHttpScript: { responseEndAgeMs: 4, responseStatus: null },
     });
     expect(JSON.stringify(evidence)).not.toContain("private");

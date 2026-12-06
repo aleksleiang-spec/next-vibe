@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Unzensierte KI-API: OpenAI & Anthropic | {{appName}}",
+    title: "Unzensierte LLM-API: OpenAI & Anthropic SDK | {{appName}}",
     description:
-      "Unzensierte KI-API mit OpenAI- und Anthropic-Endpunkten. Jeder Kauf schaltet sie frei. Live-Modell-IDs, Preise, UncensoredLM und lauffähiger SDK-Code.",
+      "Unzensierte KI-API mit OpenAI- und Anthropic-Endpunkten: Live-Modell-IDs, abliterierte Modelle, UncensoredLM, klare Token-Preise und fertiger SDK-Code.",
     category: "Entwickler-Guide",
     imageAlt:
       "Unzensierte KI-API mit OpenAI- und Anthropic-kompatiblen Endpunkten",
@@ -118,7 +118,7 @@ export const translations: typeof enTranslations = {
     intro:
       "Dieselben abliterierten Gewichte liegen bei mehreren Hosts. Hier steht, was jeder pro Token verlangt, heute aus deren öffentlichen Modelllisten gelesen.",
     honest:
-      "Ehrliche Einschätzung: Bei den Preisen gewinnen die Router. OpenUncensored und Refuseless verkaufen GLM 5.3 Flash und DeepSeek V4.1 Flash abliterated für $0.12 Input. Unser gelisteter Preis enthält {{markup}}% Marge. Die zahlen Sie für einen Schlüssel über unzensierte, offene und Mainstream-Modelle, Medien, das Anthropic-Format und einen Chat, den Ihr Team nutzen kann.",
+      "Ehrliche Einschätzung: Bei den Preisen gewinnen die Router. OpenUncensored und Refuseless verkaufen abliterierte Versionen von GLM 5.3 Flash und DeepSeek V4.1 Flash für $0.12 Input. Unser gelisteter Preis enthält {{markup}}% Marge. Die zahlen Sie für einen Schlüssel über unzensierte, offene und Mainstream-Modelle, Medien, das Anthropic-Format und einen Chat, den Ihr Team nutzen kann.",
   },
   noFilter: {
     title: "Cloud-LLM-APIs mit abgeschalteten Filtern: was Aus wirklich heißt",

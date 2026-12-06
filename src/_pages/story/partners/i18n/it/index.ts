@@ -6,7 +6,7 @@ export const translations: typeof enTranslations = {
       "Programma partner {{appName}}: {{directPct}} ricorrente, senza tetto",
     category: "Partner",
     description:
-      "Creator, newsletter e directory: guadagna il {{directPct}} su ogni acquisto di chi porti su {{appName}}. Ricorrente, senza tetto, tracciato per link. Crediti o BTC/USDC.",
+      "Creator, newsletter e directory: guadagna il {{directPct}} su ogni acquisto portato su {{appName}}. Ricorrente, senza limiti. Pagamento in crediti o BTC/USDC.",
     imageAlt: "Programma partner {{appName}}",
     keywords:
       "{{appName}}, programma di affiliazione, programma partner, affiliazione AI senza censura, commissione ricorrente, programma per creator, sponsorizzazione newsletter",

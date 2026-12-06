@@ -28,6 +28,7 @@ import { CreditTransactionType } from "../enum";
 import { peerGuestPoolLeadIdsSql, userPoolLeadIdsSql } from "../pool-members";
 import { notSignupCarryover } from "../usage-filter";
 import { IP_LINK_WINDOW_DAYS } from "./config";
+import { crawlerUserAgent } from "./crawler";
 import { freePoolClaims } from "./db";
 import { protectionEnv } from "./env";
 import { recordAntiFarmingEvent } from "./events";
@@ -181,12 +182,17 @@ export function isHostingFreePool(anchor: string | undefined): boolean {
   return anchor?.startsWith("asn:") === true;
 }
 
-/** A hosting pool uses the ASN as its anchor for both leads and accounts. */
+/**
+ * A hosting pool uses the ASN as its anchor for both leads and accounts.
+ * A crawler user agent links the same way but records `crawler_pool_link`,
+ * so crawler cohorts stay visible without feeding the burst alert.
+ */
 async function joinHostingPool(
   pool: RelatedFreePool,
   ip: string,
   lookup: Awaited<ReturnType<typeof hostingIdentityLookup>>,
   logger: EndpointLogger,
+  userAgent: string | null = null,
 ): Promise<RelatedFreePool> {
   const { anchor, member, period } = pool;
   const result = await db.transaction(async (tx) => {
@@ -297,7 +303,12 @@ async function joinHostingPool(
   });
   if (result.joined && result.anchor === anchor) {
     await recordAntiFarmingEvent(
-      { kind: "related_pool_link", subnet: ipSubnetKey(ip) },
+      {
+        kind: crawlerUserAgent(userAgent)
+          ? "crawler_pool_link"
+          : "related_pool_link",
+        subnet: ipSubnetKey(ip),
+      },
       logger,
     );
   }
@@ -309,6 +320,7 @@ async function joinHostingPool(
 export async function linkHostingGuestPool(
   leadId: string,
   ip: string | null | undefined,
+  userAgent: string | null | undefined,
   logger: EndpointLogger,
 ): Promise<void> {
   if (
@@ -331,6 +343,7 @@ export async function linkHostingGuestPool(
         ip,
         lookup,
         logger,
+        userAgent ?? null,
       );
     }
   } catch (error) {

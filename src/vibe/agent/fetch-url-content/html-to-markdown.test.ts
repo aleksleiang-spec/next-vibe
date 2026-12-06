@@ -1,5 +1,7 @@
 import { expect, it } from "bun:test";
+import { z } from "zod";
 
+import { runFetchWorker } from "./fetch-worker";
 import { convertHtmlInWorker } from "./html-conversion";
 import { htmlToMarkdown } from "./html-to-markdown";
 
@@ -50,4 +52,20 @@ it("converts fetched HTML off the request thread with the same cleanup", async (
     data: "# Article\n\nBody\n\n![Tile](https://example.test/tile.png)",
   });
   expect(shortPage).toEqual({ ok: true, data: "Second page" });
+});
+
+it("records when a fetch worker deadline expires before it starts", async () => {
+  const deadline = new AbortController();
+  const conversion = runFetchWorker(
+    "html-conversion.worker.ts",
+    ["<p>Article</p>", "https://example.test/"],
+    z.object({ ok: z.literal(true), data: z.string() }),
+    deadline.signal,
+  );
+  deadline.abort();
+
+  expect(await conversion).toMatchObject({
+    value: undefined,
+    evidence: { outcome: "queue-deadline", workerMs: null },
+  });
 });

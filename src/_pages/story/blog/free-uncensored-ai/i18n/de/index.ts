@@ -2,24 +2,26 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Unzensierte KI kostenlos: Was gratis wirklich bringt (2026)",
+    title: "Unzensierter KI-Chat gratis: Was jedes Angebot bringt (2026)",
     description:
-      "Unzensierte KI kostenlos: Venice, uncensored.ai, FreedomGPT, Gab AI, NanoGPT, OpenRouter, LM Studio, Ollama und {{appName}} im Check. Limits, Filter, Haken.",
+      "Unzensierte KI kostenlos: Venice, uncensored.ai, FreedomGPT, Gab AI, NanoGPT, OpenRouter, LM Studio, Ollama, {{appName}} im Check. Limits, Filter, Haken.",
     category: "Ratgeber",
     imageAlt: "Kostenlose unzensierte KI im Vergleich",
     keywords:
-      "unzensierte KI kostenlos, KI ohne Zensur kostenlos, unzensierte KI gratis, kostenlose KI ohne Filter, unzensierter KI-Chat kostenlos, KI ohne Einschränkungen kostenlos, kostenlose unzensierte KI ohne Anmeldung, unzensierte KI auf Deutsch, {{appName}}",
+      "unzensierte KI kostenlos, unzensierter KI-Chat kostenlos, unzensierter KI-Chat gratis, kostenloser KI-Chat ohne Zensur, KI ohne Zensur kostenlos, unzensierte KI gratis, kostenlose KI ohne Filter, KI ohne Einschränkungen kostenlos, kostenlose unzensierte KI ohne Anmeldung, unzensierte KI auf Deutsch, {{appName}}",
   },
   hero: {
     backToBlog: "Zurück zum Blog",
     category: "Ratgeber",
     readTime: "8 Min. Lesezeit",
-    title: "Unzensierte KI kostenlos. Was gratis wirklich heißt.",
+    title: "Unzensierter KI-Chat kostenlos. Was gratis wirklich heißt.",
     subtitle:
       "{{count}} Gratis-Angebote und {{appName}}, geprüft an ihren eigenen Preis-, Filter- und Datenschutzseiten. Mit allen Limits, die auf der Startseite fehlen.",
   },
   intro: {
-    lead: "Kostenlos und unzensiert: Das versprechen viele. Dann kommt das Tageslimit nach drei Antworten, das Basismodell statt des guten, die Pflicht zur E-Mail-Bestätigung oder ein Download von 40 GB.",
+    lead: "Ja, du kannst kostenlos mit unzensierter KI chatten: {{appName}} gibt dir {{guestCredits}} Credits im Monat ohne Konto, das sind etwa {{cheapMessages}} Nachrichten mit {{cheapName}}. Gratis und unzensiert versprechen auch viele andere Seiten. Dann kommt das Tageslimit, das Basismodell statt des guten oder ein Download von 40 GB.",
+    leadNone:
+      "Kostenlos und unzensiert: Das versprechen viele. Dann kommt das Tageslimit nach drei Antworten, das Basismodell statt des guten, die Pflicht zur E-Mail-Bestätigung oder ein Download von 40 GB.",
     p2: "Hier steht, was jedes Angebot gratis wirklich hergibt, laut seinen eigenen Seiten (zuletzt geprüft am {{date}}). Offen gesagt: Wir kaufen Modelle bei einigen dieser Anbieter ein und bieten sie in unserem Chat an. Wo sie gratis mehr bieten, sagen wir es.",
   },
   short: {
@@ -45,6 +47,20 @@ export const translations: typeof enTranslations = {
       "Die Hardware: Lokal kostet keine Nachricht etwas, aber gute Modelle brauchen viel Arbeitsspeicher und einen starken Grafikchip.",
     callout:
       "Jedes gehostete Modell sieht deinen Prompt, egal ob gratis oder bezahlt. Nur ein lokales Programm behält ihn auf deinem Gerät.",
+  },
+  budget: {
+    title: "Wie weit die Gratis-Credits reichen",
+    intro:
+      "Die drei günstigsten unzensierten Modelle mit Live-Preisen. Gerechnet mit je einer Referenznachricht. Lange Chats und lange Antworten kosten mehr.",
+    colModel: "Modell",
+    colPrice: "Pro Nachricht",
+    colGuest: "Mit {{guestCredits}} Gast-Credits",
+    colAccount: "Mit {{freeCredits}} Konto-Credits",
+    messages: "etwa {{count}} Nachrichten",
+    footnote:
+      "Gratis-Credits gibt es jeden Monat neu. Mitten im Monat leer? Warte auf die nächsten, leg ein kostenloses Konto an oder wähl ein Abo.",
+    restrictionsLink: "KI ohne Einschränkungen: was wegfällt, was bleibt",
+    bestLink: "Die beste unzensierte KI für jede Aufgabe",
   },
   table: {
     title: "Alle Gratis-Angebote im Vergleich",

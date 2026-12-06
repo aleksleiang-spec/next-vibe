@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Azure OpenAI bez cenzúry: alternatívy | {{appName}}",
     description:
-      "Azure predvolene filtruje každý model a zakazuje erotických a romantických chatbotov aj bez filtrov. Porovnaj {{appName}}, Venice a abliterované API.",
+      "Azure predvolene filtruje každý model a zakazuje erotických chatbotov aj po vypnutí filtrov. Porovnaj {{appName}}, Venice a abliterované API.",
     category: "Pre vývojárov",
     imageAlt: "Alternatívy k Azure OpenAI bez cenzúry, porovnanie",
     keywords:
@@ -105,7 +105,7 @@ export const translations: typeof enTranslations = {
       a: "Len so schválením. Zákazníci môžu filtre sami uvoľniť na High only. No filters a Annotate only vyžadujú schválenú žiadosť o upravené filtrovanie obsahu, otvorenú zákazníkom spravovaným tímom účtu Microsoft alebo v oprávnenom programe.",
     },
     nsfw: {
-      q: "Dovoľuje Azure OpenAI aplikácie NSFW alebo so spoločníkmi bez filtrov?",
+      q: "Dovoľuje Azure OpenAI aplikácie NSFW alebo so spoločníkmi po vypnutí filtrov?",
       a: "Nie. Microsoft Code of Conduct zakazuje sexuálne explicitný obsah a erotických či romantických chatbotov. Nastavenia filtra Code of Conduct nemenia.",
     },
     monitoring: {

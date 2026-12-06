@@ -22,10 +22,10 @@ export const translations: typeof enTranslations = {
       titleMin: "{{model}} से ऑनलाइन चैट करें",
       titleUncensored: "{{model}} अनसेंसर्ड: ऑनलाइन चैट करें | {{appName}}",
       titleUncensoredShort: "{{model}} अनसेंसर्ड: ऑनलाइन चैट करें",
-      titleLegacyLab: "{{lab}} {{model}} (अब {{successor}}): चैट ऑनलाइन",
-      titleLegacy: "{{model}} (अब {{successor}}): चैट ऑनलाइन | {{appName}}",
-      titleLegacyShort: "{{model}} (अब {{successor}}): चैट ऑनलाइन",
-      titleLegacyMin: "{{model}}, अब {{successor}}: चैट ऑनलाइन",
+      titleLegacyLab: "{{lab}} {{model}} (अब {{successor}}): ऑनलाइन चैट",
+      titleLegacy: "{{model}} (अब {{successor}}): ऑनलाइन चैट | {{appName}}",
+      titleLegacyShort: "{{model}} (अब {{successor}}): ऑनलाइन चैट",
+      titleLegacyMin: "{{model}}, अब {{successor}}: चैट",
       titleLegacyNoSuccessor: "{{model}}: कीमत, कॉन्टेक्स्ट और विकल्प | {{appName}}",
       titleLegacyNoSuccessorShort: "{{model}}: कीमत, कॉन्टेक्स्ट और विकल्प",
       description:
@@ -37,7 +37,7 @@ export const translations: typeof enTranslations = {
       descriptionUncensoredFlat:
         "{{model}} के साथ अनसेंसर्ड AI चैट, ऑनलाइन, कुछ इंस्टॉल नहीं, या API से: हर मैसेज ~{{credits}} क्रेडिट ({{money}}), {{context}} कॉन्टेक्स्ट। {{hook}}",
       descriptionLegacy:
-        "{{lab}} का {{model}} अब पुराना मॉडल है, इसकी जगह {{successor}} ने ली है। {{context}} कॉन्टेक्स्ट, हर मैसेज ~{{credits}} क्रेडिट। स्पेक्स, कीमत और नया मॉडल।",
+        "{{appName}} पर {{successor}} ({{lab}} {{model}} का नया रूप) ऑनलाइन चलाएँ: {{context}} कॉन्टेक्स्ट, ~{{credits}} क्रेडिट/मैसेज और अनसेंसर्ड AI मॉडल।",
       descriptionLegacyNoSuccessor:
         "{{lab}} का {{model}} अब पुराना मॉडल है। {{context}} कॉन्टेक्स्ट, हर मैसेज ~{{credits}} क्रेडिट। स्पेक्स, कीमत और मौजूदा विकल्प।",
       titleUncensoredNamed: "{{model}}: ऑनलाइन चैट, फ़्री में आज़माएँ | {{appName}}",
@@ -57,7 +57,7 @@ export const translations: typeof enTranslations = {
       descriptionUncensoredNamedShort:
         "{{model}} से ऑनलाइन या API से चैट करें: हर मैसेज ~{{credits}} क्रेडिट, {{context}} कॉन्टेक्स्ट। {{hook}}",
       descriptionLegacyShort:
-        "{{lab}} का {{model}} पुराना मॉडल है, इसकी जगह {{successor}} ने ली है। {{context}} कॉन्टेक्स्ट, हर मैसेज ~{{credits}} क्रेडिट।",
+        "{{appName}} पर {{model}} की जगह {{successor}} चलाएँ: {{context}} कॉन्टेक्स्ट, ~{{credits}} क्रेडिट/मैसेज और अनसेंसर्ड AI मॉडल।",
       descriptionLegacyNoSuccessorShort:
         "{{lab}} का {{model}} पुराना मॉडल है। {{context}} कॉन्टेक्स्ट, हर मैसेज ~{{credits}} क्रेडिट। मौजूदा विकल्प भी देखें।",
       imageAlt: "{{appName}} पर {{model}}",
@@ -370,6 +370,8 @@ export const translations: typeof enTranslations = {
       open: "{{model}} ओपन टियर में है। इसके जवाब फिर भी फ़िल्टर हो सकते हैं।",
       yes: "हाँ।",
       consent: "अनसेंसर्ड चैट मॉडल के लिए एक बार 18+ कन्फ़र्मेशन ज़रूरी है।",
+      ownFilter:
+        "{{appName}} अपनी तरफ़ से कोई रिफ़्यूज़ल लेयर या कंटेंट फ़िल्टर नहीं जोड़ता।",
     },
     api: {
       q: "क्या मैं {{model}} को API से इस्तेमाल कर सकता हूँ?",
@@ -670,6 +672,36 @@ export const translations: typeof enTranslations = {
       science: "विज्ञान",
       fiction: "फ़िक्शन",
       satire: "व्यंग्य",
+    },
+  },
+  uncensoredList: {
+    heading: "अनसेंसर्ड AI मॉडल की सूची",
+    intro:
+      "एक बार 18+ पुष्टि के बाद {{chatCount}} लाइव अनसेंसर्ड चैट मॉडल और {{imageCount}} अनसेंसर्ड इमेज मॉडल सीधे आपके ब्राउज़र में चलते हैं, हमारी ओर से कोई अतिरिक्त रोक नहीं।",
+    kinds:
+      "यहाँ दो प्रकार लाइव हैं: abliterated या फ़ाइन-ट्यून किए गए मॉडल (मेनस्ट्रीम और ओपन वेट जिनसे इनकार हटाए गए हैं, वही ट्रेनिंग और नज़रिया) और UncensoredLM (मुख्यधारा के इंटरनेट से प्रतिबंधित किताबों और दस्तावेज़ों पर ट्रेन किया गया है, जिससे राजनीतिक राय मुख्यधारा से उलटी होती है)।",
+    colModel: "मॉडल",
+    colType: "प्रकार",
+    colContext: "कॉन्टेक्स्ट",
+    colCredits: "क्रेडिट / मैसेज",
+    colApiId: "API ID",
+    colTry: "आज़माएँ",
+    creditsValue: "~{{credits}} ({{money}})",
+    tryLink: "{{model}} आज़माएँ",
+    faqHeading: "अनसेंसर्ड मॉडल: सीधे जवाब",
+    faq: {
+      available: {
+        q: "कौन-से अनसेंसर्ड AI मॉडल उपलब्ध हैं?",
+        a: "{{appName}} पर अभी {{chatCount}} अनसेंसर्ड चैट मॉडल और {{imageCount}} अनसेंसर्ड इमेज मॉडल लाइव हैं, जिनमें {{sample}} शामिल हैं। इनमें abliterated या फ़ाइन-ट्यून मॉडल और UncensoredLM दोनों हैं।",
+      },
+      cost: {
+        q: "अनसेंसर्ड मॉडल का खर्च प्रति मैसेज कितना है?",
+        a: "लाइव अनसेंसर्ड चैट मॉडल का खर्च {{minCredits}} ({{minMoney}}) से {{maxCredits}} ({{maxMoney}}) क्रेडिट प्रति रेफ़रेंस मैसेज तक है। गेस्ट को बिना अकाउंट हर महीने {{guestCredits}} फ़्री क्रेडिट मिलते हैं।",
+      },
+      api: {
+        q: "क्या ये मॉडल API के ज़रिए उपलब्ध हैं?",
+        a: "हाँ। {{appName}} पर {{apiCount}} अनसेंसर्ड चैट मॉडल OpenAI और Anthropic के अनुकूल एंडपॉइंट से तुरंत कॉल किए जा सकते हैं। API की किसी भी पेड प्लान से खुलती है, {{apiSubPrice}} प्रति माह से शुरू। फ़्री क्रेडिट से API नहीं खुलता।",
+      },
     },
   },
 };

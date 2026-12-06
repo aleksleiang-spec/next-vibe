@@ -34,7 +34,11 @@ import {
   querySelector,
 } from "next-vibe/ui/lib/dom";
 import { getCurrentPathname, reloadPage } from "next-vibe/ui/lib/location";
-import { getSessionItem, setSessionItem } from "next-vibe/ui/lib/storage";
+import {
+  getSessionItem,
+  removeSessionItem,
+  setSessionItem,
+} from "next-vibe/ui/lib/storage";
 import { z } from "zod";
 
 import { sanitizeTelemetryUrl } from "../core/utils/telemetry-url";
@@ -43,38 +47,120 @@ import {
   readEdgeTimingNode,
 } from "../realtime/core/proxy-timing";
 import {
+  browserTransportComparison,
+  routeRenderTransportEvidence,
+} from "./browser-transport-evidence";
+import {
   CHUNK_LOAD_ERROR_MESSAGE,
   CHUNK_RELOAD_DELAY_MS,
   CHUNK_RELOAD_KEY,
   CHUNK_RELOAD_WINDOW_MS,
 } from "./chunk-reload-policy";
+import { OperationalOutcome } from "./operational-outcomes";
 import {
   chunkLoadDiagnostics,
+  describeUrl,
+  isApplicationBundlePath,
   navigationTimingEvidence,
-  resourceTiming,
+  retriedChunkResourceTiming,
 } from "./resource-diagnostics";
 import type { EndpointLogger, ErrorLogLevel, LoggerMetadata } from "./types";
 
 /** webpack's default chunkLoadTimeout (next.config sets none). */
 const CHUNK_LOADER_TIMEOUT_MS = 120_000;
+/** Cap secondary chunks attached to one pending reload record. */
+const MAX_SECONDARY_PENDING_CHUNKS = 5;
+/** Window for correlating a `<script>` element error with its ChunkLoadError. */
+const CHUNK_HANDLED_WINDOW_BEFORE_MS = 5_000;
+const CHUNK_HANDLED_WINDOW_AFTER_MS = 10_000;
+const MAX_HANDLED_CHUNK_URLS = 32;
+
+interface SecondaryPendingChunk {
+  source: string;
+  chunkId: string | null;
+  chunkUrl: string | null;
+  failKind: string | null;
+  responseStatus: number | null;
+  edgeRequestId: string | null;
+  elapsedMs: number;
+  afterReloadRequested: boolean;
+  timeoutBeforeLoaderLimit: boolean | null;
+}
+
+const secondaryPendingChunkSchema = z.object({
+  source: z.string(),
+  chunkId: z.string().nullable(),
+  chunkUrl: z.string().nullable(),
+  failKind: z.string().nullable(),
+  responseStatus: z.number().nullable(),
+  edgeRequestId: z.string().nullable(),
+  elapsedMs: z.number(),
+  afterReloadRequested: z.boolean(),
+  timeoutBeforeLoaderLimit: z.boolean().nullable(),
+});
+
+const secondaryPendingChunksSchema = z.array(secondaryPendingChunkSchema);
 
 /** One reload per page, including when several chunks fail before it starts. */
 let pendingReload: ChunkReloadRecord | null = null;
+let pendingReloadBrowserEntry: PerformanceResourceTiming | null = null;
 let reloadRequestedAt: number | null = null;
 let failedAfterReloadAt: number | null = null;
 let observedReloadAt: number | null = null;
 /** Deduplicate identical chunk errors seen by both route-error and unhandledrejection on one page. */
 const reportedPostReloadChunks = new Set<string>();
+/** Chunk URLs already accepted by handleChunkLoadFailure on this document. */
+const handledChunkUrls = new Map<string, number>();
 let detectedBuildId: string | null | undefined;
 
 /** Test hook: forget the reload scheduled on this page. */
 export function resetChunkReloadForTests(): void {
   pendingReload = null;
+  pendingReloadBrowserEntry = null;
   reloadRequestedAt = null;
   failedAfterReloadAt = null;
   observedReloadAt = null;
   detectedBuildId = undefined;
   reportedPostReloadChunks.clear();
+  handledChunkUrls.clear();
+}
+
+function recordHandledChunkUrl(chunkUrl: string | null, at: number): void {
+  if (!chunkUrl) {
+    return;
+  }
+  handledChunkUrls.delete(chunkUrl);
+  handledChunkUrls.set(chunkUrl, at);
+  while (handledChunkUrls.size > MAX_HANDLED_CHUNK_URLS) {
+    const oldest = handledChunkUrls.keys().next().value;
+    if (oldest === undefined) {
+      break;
+    }
+    handledChunkUrls.delete(oldest);
+  }
+}
+
+/**
+ * Whether `handleChunkLoadFailure` already took ownership of a failed dynamic
+ * webpack chunk URL around `failedAtMs`, so the window `<script>` resource
+ * listener does not emit a duplicate `Resource failed to load: <script>` row
+ * (prod `UKPfGQ4O2Dx4ztjM` + `7tSxb_5CCEtL6wLd`; `oX_GLnYz0oARoyxZ` + `2wdFMfzTRowCjNrL`).
+ */
+export function wasChunkUrlHandledByReload(
+  resource: string | null,
+  failedAtMs: number,
+): boolean {
+  if (!resource) {
+    return false;
+  }
+  const handledAt = handledChunkUrls.get(resource);
+  if (handledAt === undefined) {
+    return false;
+  }
+  return (
+    handledAt >= failedAtMs - CHUNK_HANDLED_WINDOW_BEFORE_MS &&
+    handledAt <= failedAtMs + CHUNK_HANDLED_WINDOW_AFTER_MS
+  );
 }
 
 interface ChunkReloadRecord {
@@ -98,14 +184,11 @@ interface ChunkReloadRecord {
   reported: boolean;
 }
 
-const storedReportSchema = z.record(
-  z.string(),
-  z.union([z.string(), z.number(), z.boolean(), z.null()]),
-);
+const storedReportSchema = z.record(z.string(), z.json());
 
 function parseStoredReport(
   record: ChunkReloadRecord,
-): Record<string, string | number | boolean | null> {
+): Record<string, LoggerMetadata> {
   if (record.report === null) {
     return {};
   }
@@ -255,28 +338,127 @@ function logChunk(
   }
 }
 
+function chunkNavigationType(): "reload" | "navigate" | "back_forward" | null {
+  if (
+    typeof performance === "undefined" ||
+    typeof performance.getEntriesByType !== "function" ||
+    !Number.isFinite(performance.timeOrigin)
+  ) {
+    return null;
+  }
+  const navigation = performance.getEntriesByType("navigation")[0];
+  if (!navigation || !("type" in navigation)) {
+    return null;
+  }
+  const type = navigation.type;
+  return type === "reload" || type === "navigate" || type === "back_forward"
+    ? type
+    : null;
+}
+
+function navigationDocumentPath(): string | null {
+  if (
+    typeof performance === "undefined" ||
+    typeof performance.getEntriesByType !== "function"
+  ) {
+    return null;
+  }
+  const navigation = performance.getEntriesByType("navigation")[0];
+  if (!navigation || typeof navigation.name !== "string") {
+    return null;
+  }
+  return describeUrl(navigation.name);
+}
+
+/**
+ * Attribute a reloaded document even when SPA `history.replaceState` changed
+ * `location.pathname` after navigation (e.g. `/threads/incognito/new` ->
+ * `/threads/incognito/:id`, prod `eyvipln1ubvqw2zQ` / `2wdFMfzTRowCjNrL` /
+ * `7tSxb_5CCEtL6wLd`).
+ */
+function matchesReloadPath(recordPath: string | null): boolean {
+  if (recordPath === null) {
+    return false;
+  }
+  if (recordPath === sanitizeTelemetryUrl(getCurrentPathname())) {
+    return true;
+  }
+  const docPath = navigationDocumentPath();
+  return docPath !== null && recordPath === docPath;
+}
+
+/**
+ * When a visitor clicks a link or closes a tab on a healthy page while a lazy
+ * webpack chunk is still loading, Chromium/WebKit aborts the `<script>` right
+ * before non-persisted `pagehide` (`failKind: "error"`, `responseStatus: 0`,
+ * `responseSource: "never-sent"`, `resourceTimingPhase: "no-request-start"`,
+ * zero edge receipt while nearby edge assets loaded cleanly; prod
+ * `EYsDgcGufO6J_nR0`). Count those verified unload teardowns instead of
+ * reporting `[chunk] Load failed, page left before the reload`, while keeping
+ * HTTP 404/500 errors, timeouts, network-outage failures, and bfcache hides
+ * at error level.
+ */
+export function isPagehideAbortedChunkLoad(params: {
+  reloadRequestedAt: number | null;
+  persisted: boolean | null;
+  failKind: string | null;
+  edgeRequestId: string | null;
+  responseStatus: number | null;
+  responseSource: string | null;
+  resourceTimingPhase: string | null;
+  nearbyAssetEdgeTransfers: number | null;
+  nearbyAssetHttpErrors: number | null;
+  elapsedSinceFailureMs: number;
+}): boolean {
+  return (
+    params.reloadRequestedAt === null &&
+    params.persisted === false &&
+    params.failKind === "error" &&
+    params.edgeRequestId === null &&
+    params.responseStatus === 0 &&
+    params.responseSource === "never-sent" &&
+    params.resourceTimingPhase === "no-request-start" &&
+    params.nearbyAssetEdgeTransfers !== null &&
+    params.nearbyAssetEdgeTransfers > 0 &&
+    params.nearbyAssetHttpErrors === 0 &&
+    params.elapsedSinceFailureMs >= 0 &&
+    params.elapsedSinceFailureMs <= CHUNK_RELOAD_DELAY_MS
+  );
+}
+
+function isObservedAutomaticReload(
+  record: ChunkReloadRecord,
+  navigationType: ReturnType<typeof chunkNavigationType>,
+): boolean {
+  return (
+    navigationType === "reload" &&
+    record.reloadRequestedAt !== null &&
+    record.reloadRequestedAt >= record.at &&
+    performance.timeOrigin >= record.reloadRequestedAt &&
+    matchesReloadPath(record.path)
+  );
+}
+
 /** Observe the next same-route document after the app installs its logger. */
 export function observeChunkReloadOutcome(logger: EndpointLogger): void {
   const previous = readRecord(logger);
-  const navigation = performance.getEntriesByType("navigation")[0];
   if (
     !previous ||
     pendingReload !== null ||
     observedReloadAt === previous.at ||
+    typeof performance === "undefined" ||
+    !Number.isFinite(performance.timeOrigin) ||
     // Still the document that failed (it reports on its own).
     performance.timeOrigin < previous.at
   ) {
     return;
   }
+  const navigationType = chunkNavigationType();
   if (
     previous.outcome !== null ||
     Date.now() - previous.at >= CHUNK_RELOAD_WINDOW_MS ||
-    previous.path !== sanitizeTelemetryUrl(getCurrentPathname()) ||
-    !navigation ||
-    !("type" in navigation) ||
-    (navigation.type !== "reload" &&
-      navigation.type !== "navigate" &&
-      navigation.type !== "back_forward")
+    !matchesReloadPath(previous.path) ||
+    navigationType === null
   ) {
     if (!previous.reported) {
       // The outcome cannot be attributed to this document: never lose the
@@ -287,6 +469,7 @@ export function observeChunkReloadOutcome(logger: EndpointLogger): void {
         previous,
         "[chunk] Load failed, reload outcome not observed",
         {
+          ...navigationTimingEvidence(),
           recoveredByReload: null,
           recoveryEvidence: "not-observed",
           sinceFailureMs: Date.now() - previous.at,
@@ -297,8 +480,7 @@ export function observeChunkReloadOutcome(logger: EndpointLogger): void {
     }
     return;
   }
-  const navigationType = navigation.type;
-  const reloaded = navigationType === "reload";
+  const reloaded = isObservedAutomaticReload(previous, navigationType);
   observedReloadAt = previous.at;
   const onLoaded = (): void => {
     // Let startup errors already queued by hydration reach their handlers.
@@ -306,14 +488,26 @@ export function observeChunkReloadOutcome(logger: EndpointLogger): void {
       if (failedAfterReloadAt === previous.at) {
         return;
       }
-      const retriedAsset = resourceTiming(previous.chunkUrl);
+      const { evidence: retriedAsset, assetMatch } = retriedChunkResourceTiming(
+        previous.chunkUrl,
+      );
+      const navigationEvidence = navigationTimingEvidence();
       const context = {
+        // The stored failure describes the old document. Keep the receipt
+        // for the later document distinct from that and the retried asset.
+        outcomeDocumentEdgeRequestId: navigationEvidence.documentEdgeRequestId,
+        outcomeDocumentEdgeTimingNode:
+          navigationEvidence.documentEdgeTimingNode,
+        outcomeDocumentStartedAfterFailureMs: Math.round(
+          performance.timeOrigin - previous.at,
+        ),
         retriedAssetStatus: retriedAsset.responseStatus,
         retriedAssetMediaType: retriedAsset.responseMediaType,
         retriedAssetDeliveryType: retriedAsset.deliveryType,
         retriedAssetEdgeTimingNode: retriedAsset.edgeTimingNode,
         retriedAssetFailureKind: retriedAsset.resourceFailureKind,
         retriedAssetEdgeRequestId: retriedAsset.edgeRequestId,
+        retriedAssetMatch: assetMatch,
         source: previous.source,
         chunkId: previous.chunkId,
         chunkUrl: previous.chunkUrl,
@@ -330,19 +524,20 @@ export function observeChunkReloadOutcome(logger: EndpointLogger): void {
         recoveryEvidence: reloaded ? "page-startup" : "later-navigation",
         observedNavigationType: navigationType,
       };
-      if (previous.reported) {
-        // Record written by an older build, which reported the failure already.
-        logChunk(
-          logger,
-          previous.level,
+      if (reloaded || previous.reported) {
+        logger.info(
           reloaded
-            ? "[chunk] Page started after reload"
-            : "[chunk] Page started on a later navigation",
-          context,
+            ? OperationalOutcome.CHUNK_RELOAD
+            : OperationalOutcome.CHUNK_LATER_NAVIGATION,
+          {
+            ...parseStoredReport(previous),
+            ...context,
+            ...navigationEvidence,
+          },
         );
         setSessionItem(
           CHUNK_RELOAD_KEY,
-          JSON.stringify({ ...previous, outcome: "started" }),
+          JSON.stringify({ ...previous, reported: true, outcome: "started" }),
           logger,
         );
         return;
@@ -350,9 +545,7 @@ export function observeChunkReloadOutcome(logger: EndpointLogger): void {
       reportStoredFailure(
         logger,
         { ...previous, outcome: "started" },
-        reloaded
-          ? "[chunk] Load failed, recovered by reload"
-          : "[chunk] Load failed, page started on a later navigation",
+        "[chunk] Load failed, page started on a later navigation",
         context,
       );
     }, CHUNK_RELOAD_DELAY_MS);
@@ -407,9 +600,24 @@ export function handleChunkLoadFailure(
     context?: Record<string, LoggerMetadata>;
   },
 ): boolean {
-  const diagnostics = chunkLoadDiagnostics(error.message);
+  const transfer: { failedEntry: PerformanceResourceTiming | null } = {
+    failedEntry: null,
+  };
+  const diagnostics = chunkLoadDiagnostics(error.message, (entry) => {
+    transfer.failedEntry = entry;
+  });
+  const failedBrowserEntry =
+    isApplicationBundlePath(diagnostics.chunkUrl ?? null) &&
+    diagnostics.resourceOrigin === "same-origin" &&
+    diagnostics.resourceTimingInitiator === "script" &&
+    diagnostics.chunkFailKind === "error" &&
+    diagnostics.responseStatus === 0 &&
+    diagnostics.resourceTimingPhase === "no-request-start"
+      ? transfer.failedEntry
+      : null;
   const buildId = currentBuildId();
   const now = Date.now();
+  recordHandledChunkUrl(diagnostics.chunkUrl ?? null, now);
   const pageAgeMs =
     typeof performance === "undefined" ? null : Math.round(performance.now());
   const details = {
@@ -432,8 +640,122 @@ export function handleChunkLoadFailure(
         ? pageAgeMs < CHUNK_LOADER_TIMEOUT_MS
         : null,
     ...context,
+    browserTransportDetail: {
+      ...routeRenderTransportEvidence(now),
+      comparison: browserTransportComparison("http", now) ?? null,
+    },
   };
   if (pendingReload !== null) {
+    // The global rejection listener and the route boundary can see the same
+    // failed script transfer. Keep both observers with the first report so
+    // the reader can see the transfer and its reload outcome together.
+    const sharedEdgeReceipt =
+      pendingReload.edgeRequestId !== null &&
+      pendingReload.edgeRequestId === diagnostics.edgeRequestId;
+    // A script can fail before the browser observes a request start. A shared
+    // timing entry identifies that attempt even when it has no edge receipt.
+    const sharedBrowserEntry =
+      reloadRequestedAt === null &&
+      pendingReload.edgeRequestId === null &&
+      diagnostics.edgeRequestId === null &&
+      failedBrowserEntry !== null &&
+      failedBrowserEntry === pendingReloadBrowserEntry &&
+      ((pendingReload.source === "unhandledrejection" &&
+        source === "route-error") ||
+        (pendingReload.source === "route-error" &&
+          source === "unhandledrejection"));
+    if (
+      pendingReload.source !== source &&
+      pendingReload.chunkUrl !== null &&
+      pendingReload.chunkUrl === diagnostics.chunkUrl &&
+      (sharedEdgeReceipt || sharedBrowserEntry) &&
+      diagnostics.resourceTimingCandidateCount === 1
+    ) {
+      const stored = readRecord(logger);
+      if (stored?.at === pendingReload.at && !stored.reported) {
+        const firstReport = parseStoredReport(stored);
+        if (firstReport["resourceTimingCandidateCount"] === 1) {
+          const merged: ChunkReloadRecord = {
+            ...stored,
+            level: level === "error" ? level : stored.level,
+            report: JSON.stringify({
+              ...firstReport,
+              repeatedTransferObserver: source,
+              repeatedTransferEvidence: sharedEdgeReceipt
+                ? "edge-request-id"
+                : "browser-resource-entry",
+            }),
+          };
+          const serialized = JSON.stringify(merged);
+          setSessionItem(CHUNK_RELOAD_KEY, serialized, logger);
+          if (getSessionItem(CHUNK_RELOAD_KEY, logger) === serialized) {
+            Object.assign(pendingReload, merged);
+            return true;
+          }
+        }
+      }
+    }
+    const isDistinctPendingChunk =
+      (diagnostics.chunkUrl !== null &&
+        pendingReload.chunkUrl !== null &&
+        diagnostics.chunkUrl !== pendingReload.chunkUrl) ||
+      (diagnostics.chunkId !== null &&
+        pendingReload.chunkId !== null &&
+        diagnostics.chunkId !== pendingReload.chunkId);
+    if (isDistinctPendingChunk) {
+      // A sibling chunk failing during the same pre-reload or unload window is
+      // part of the same reload incident. Attach it to the pending record so
+      // the reload outcome reports once instead of logging a premature error
+      // before location.reload() finishes (prod 5T4ERMKBIEseMI0G / esK66MtoQGgK-NAL).
+      const stored = readRecord(logger);
+      if (stored?.at === pendingReload.at && !stored.reported) {
+        const firstReport = parseStoredReport(stored);
+        const existingParsed = secondaryPendingChunksSchema.safeParse(
+          firstReport["secondaryChunkFailures"],
+        );
+        const existing: SecondaryPendingChunk[] = existingParsed.success
+          ? existingParsed.data
+          : [];
+        const alreadyRecorded = existing.some(
+          (entry) =>
+            (diagnostics.chunkUrl !== null &&
+              entry.chunkUrl === diagnostics.chunkUrl) ||
+            (diagnostics.chunkId !== null &&
+              entry.chunkId === diagnostics.chunkId),
+        );
+        const nextSecondary: SecondaryPendingChunk[] =
+          alreadyRecorded || existing.length >= MAX_SECONDARY_PENDING_CHUNKS
+            ? existing
+            : [
+                ...existing,
+                {
+                  source,
+                  chunkId: diagnostics.chunkId ?? null,
+                  chunkUrl: diagnostics.chunkUrl ?? null,
+                  failKind: diagnostics.chunkFailKind ?? null,
+                  responseStatus: diagnostics.responseStatus ?? null,
+                  edgeRequestId: diagnostics.edgeRequestId ?? null,
+                  elapsedMs: Math.max(0, now - pendingReload.at),
+                  afterReloadRequested: reloadRequestedAt !== null,
+                  timeoutBeforeLoaderLimit: details.timeoutBeforeLoaderLimit,
+                },
+              ];
+        const merged: ChunkReloadRecord = {
+          ...stored,
+          level: level === "error" ? level : stored.level,
+          report: JSON.stringify({
+            ...firstReport,
+            secondaryChunkFailures: nextSecondary,
+          }),
+        };
+        const serialized = JSON.stringify(merged);
+        setSessionItem(CHUNK_RELOAD_KEY, serialized, logger);
+        if (getSessionItem(CHUNK_RELOAD_KEY, logger) === serialized) {
+          Object.assign(pendingReload, merged);
+          return true;
+        }
+      }
+    }
     logChunk(logger, level, "[chunk] Load failed while a reload is pending", {
       ...details,
       chunkReloadAt: pendingReload.at,
@@ -468,10 +790,12 @@ export function handleChunkLoadFailure(
       return false;
     }
     reportedPostReloadChunks.add(dedupKey);
+    const navigationType = chunkNavigationType();
+    const reloaded = isObservedAutomaticReload(previous, navigationType);
     const message =
-      previous.outcome === "started"
-        ? "[chunk] Load failed during the reload guard window"
-        : "[chunk] Load still failing after an automatic reload";
+      reloaded && previous.outcome !== "started"
+        ? "[chunk] Load still failing after an automatic reload"
+        : "[chunk] Load failed during the reload guard window";
     const firstReport = previous.reported ? null : parseStoredReport(previous);
     logChunk(logger, level, message, {
       ...details,
@@ -483,9 +807,17 @@ export function handleChunkLoadFailure(
             firstWallClockPageAgeMs: firstReport["wallClockPageAgeMs"] ?? null,
             firstTimeoutBeforeLoaderLimit:
               firstReport["timeoutBeforeLoaderLimit"] ?? null,
+            ...(firstReport["secondaryChunkFailures"] !== undefined
+              ? {
+                  secondaryChunkFailures: firstReport["secondaryChunkFailures"],
+                }
+              : {}),
           }
         : {}),
-      sinceReloadMs: now - previous.at,
+      sinceReloadMs: reloaded
+        ? now - (previous.reloadRequestedAt ?? previous.at)
+        : null,
+      observedNavigationType: navigationType,
       chunkReloadAt: previous.at,
       reloadRequestedAt: previous.reloadRequestedAt,
       firstSource: previous.source,
@@ -502,7 +834,7 @@ export function handleChunkLoadFailure(
       firstResourceStartedAtMs: previous.resourceStartedAtMs,
       buildIdBefore: previous.buildId,
       buildIdAfter: buildId,
-      recoveredByReload: false,
+      recoveredByReload: reloaded ? false : null,
     });
     if (previous.outcome === null || !previous.reported) {
       setSessionItem(
@@ -563,19 +895,70 @@ export function handleChunkLoadFailure(
     return false;
   }
   pendingReload = record;
+  pendingReloadBrowserEntry = failedBrowserEntry;
   // The report waits for the reloaded page, which sends it with its outcome.
-  // Leaving before the reload starts means no next page will: send it now.
+  // Leaving before the reload starts means no next page will: send it now,
+  // unless the browser provably aborted an in-flight lazy chunk on a healthy
+  // document during page unload.
   addWindowListener(
     "pagehide",
-    () => {
+    (event) => {
       if (reloadRequestedAt === null) {
         const stored = readRecord(logger);
         if (stored && stored.at === record.at && !stored.reported) {
+          const persisted =
+            "persisted" in event && typeof event.persisted === "boolean"
+              ? event.persisted
+              : null;
+          const storedReport = parseStoredReport(stored);
+          const responseSource =
+            typeof storedReport["responseSource"] === "string"
+              ? storedReport["responseSource"]
+              : null;
+          const resourceTimingPhase =
+            typeof storedReport["resourceTimingPhase"] === "string"
+              ? storedReport["resourceTimingPhase"]
+              : null;
+          const nearbyAssetEdgeTransfers =
+            typeof storedReport["nearbyAssetEdgeTransfers"] === "number"
+              ? storedReport["nearbyAssetEdgeTransfers"]
+              : null;
+          const nearbyAssetHttpErrors =
+            typeof storedReport["nearbyAssetHttpErrors"] === "number"
+              ? storedReport["nearbyAssetHttpErrors"]
+              : null;
+          if (
+            isPagehideAbortedChunkLoad({
+              reloadRequestedAt,
+              persisted,
+              failKind: stored.failKind,
+              edgeRequestId: stored.edgeRequestId,
+              responseStatus: stored.responseStatus,
+              responseSource,
+              resourceTimingPhase,
+              nearbyAssetEdgeTransfers,
+              nearbyAssetHttpErrors,
+              elapsedSinceFailureMs: Date.now() - stored.at,
+            })
+          ) {
+            stopWatchingVisibility();
+            clearTimeout(reloadTimer);
+            removeSessionItem(CHUNK_RELOAD_KEY, logger);
+            logger.info(OperationalOutcome.CHUNK_ABORTED_ON_PAGEHIDE, {
+              ...storedReport,
+              recoveredByReload: null,
+              recoveryEvidence: "page-left-aborted",
+            });
+            return;
+          }
           reportStoredFailure(
             logger,
             stored,
             "[chunk] Load failed, page left before the reload",
-            { recoveredByReload: null, recoveryEvidence: "page-left" },
+            {
+              recoveredByReload: null,
+              recoveryEvidence: "page-left",
+            },
           );
         }
       }
@@ -589,11 +972,20 @@ export function handleChunkLoadFailure(
     stopWatchingVisibility();
     clearTimeout(reloadTimer);
     reloadRequestedAt = Date.now();
-    setSessionItem(
-      CHUNK_RELOAD_KEY,
-      JSON.stringify({ ...record, reloadRequestedAt }),
-      logger,
-    );
+    // Capture the pathname actually being reloaded in case the SPA navigated
+    // (e.g. /threads/private/new -> /threads/private/:id) during the 800 ms
+    // delay before location.reload().
+    const reloadPath =
+      typeof window === "undefined"
+        ? record.path
+        : (sanitizeTelemetryUrl(getCurrentPathname()) ?? record.path);
+    const updatedRecord: ChunkReloadRecord = {
+      ...record,
+      path: reloadPath,
+      reloadRequestedAt,
+    };
+    Object.assign(pendingReload, updatedRecord);
+    setSessionItem(CHUNK_RELOAD_KEY, JSON.stringify(updatedRecord), logger);
     reloadPage();
   };
   const reloadTimer = setTimeout(requestReload, CHUNK_RELOAD_DELAY_MS);

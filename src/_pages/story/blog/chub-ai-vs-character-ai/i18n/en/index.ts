@@ -144,7 +144,7 @@ export const translations = {
     weak: "Where the others win: Chub's card library and Character.AI's public catalog are both far bigger than ours, and Character.AI has a more polished mobile app.",
     skillsLink: "Browse characters and skills",
     buildLink: "Build or import a character",
-    modelLink: "Guide: AI roleplay without a filter",
+    modelLink: "Guide: uncensored AI roleplay",
     versusLink: "{{appName}} vs Character.AI: full comparison",
   },
   faq: {

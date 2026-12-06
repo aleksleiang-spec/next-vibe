@@ -25,14 +25,12 @@ import { ChatMessageRole } from "../../../chat/enum";
 import { readSpeechLanguagePreference } from "../../../chat/settings/speech-language";
 import { getStorageAdapter } from "../../../chat/storage/index";
 import type { MessagesWsEmit } from "../../../chat/threads/[threadId]/messages/emitter";
-import {
-  type AgentEnvAvailability,
-  buildMissingKeyMessage,
-} from "../../../env-availability";
+import type { AgentEnvAvailability } from "../../../env-availability";
 import { calculateTtsCreditCost } from "../../../models/models";
 import { UncensoredConsentRepository } from "../../../models/uncensored-consent/repository";
 import { checkMediaBalance } from "../../../shared/media-generation";
 import { resolveTtsLanguage } from "../../../shared/speech-language";
+import { ModelSelectionType } from "../../../skills/enum";
 import { scopedTranslation as ttsTranslation } from "../../../text-to-speech/i18n";
 import {
   TtsChargeMeter,
@@ -282,12 +280,16 @@ export class StreamingTTSHandler {
       textPreview: cleanText.slice(0, 100),
     });
 
+    const audioSignal = this.cancellation.signal;
+    const signal = AbortSignal.any([this.abortSignal, audioSignal]);
+    let hasAudio = false;
     try {
-      const signal = AbortSignal.any([
-        this.abortSignal,
-        this.cancellation.signal,
-      ]);
-      const generated = await this.generateTTS(cleanText, signal);
+      const generated = await this.generateTTS(
+        cleanText,
+        signal,
+        audioSignal,
+        chunkIdx,
+      );
       if (signal.aborted) {
         return;
       }
@@ -309,6 +311,7 @@ export class StreamingTTSHandler {
         return;
       }
       if (generated && audioDataUrl) {
+        hasAudio = true;
         if (this.wsEmit) {
           this.wsEmit("audio-chunk", {
             urlPathParams: { threadId: this.threadId ?? "" },
@@ -368,7 +371,8 @@ export class StreamingTTSHandler {
             });
           }
         }
-      } else {
+      } else if (this.isEnabled) {
+        this.reportProviderFailure();
         const modelOption = this.resolvedTtsModel || null;
         this.logger.warn("[Streaming TTS] TTS conversion returned null", {
           modelId: modelOption?.id ?? null,
@@ -382,6 +386,12 @@ export class StreamingTTSHandler {
         });
       }
     } catch (error) {
+      if (signal.aborted) {
+        return;
+      }
+      if (!hasAudio) {
+        this.reportProviderFailure();
+      }
       this.logger.error("[Streaming TTS] Error generating TTS", {
         error: error instanceof Error ? error.message : String(error),
         stack: error instanceof Error ? error.stack : undefined,
@@ -391,13 +401,25 @@ export class StreamingTTSHandler {
     }
   }
 
+  private reportProviderFailure(): void {
+    if (this.isEnabled) {
+      this.isEnabled = false;
+      this.emitVoiceError(
+        ttsTranslation
+          .scopedT(this.locale)
+          .t("post.errors.server_error.description"),
+        ErrorResponseTypes.EXTERNAL_SERVICE_ERROR.errorKey,
+      );
+    }
+  }
+
   private emitVoiceError(
     message: string,
     errorCode:
       | typeof ErrorResponseTypes.EXTERNAL_SERVICE_ERROR.errorKey
       | typeof ErrorResponseTypes.PAYMENT_REQUIRED.errorKey,
   ): void {
-    if (this.wsEmit) {
+    if (this.wsEmit && !this.isCancelled && !this.abortSignal.aborted) {
       this.wsEmit("error", {
         urlPathParams: { threadId: this.threadId ?? "" },
         responseData: {
@@ -425,30 +447,46 @@ export class StreamingTTSHandler {
   private async generateTTS(
     text: string,
     signal: AbortSignal,
+    audioSignal: AbortSignal,
+    chunkIndex: number,
   ): Promise<TtsSynthesizedAudio | null> {
     // Resolve model once and cache. Emit WS error only on first failed resolution.
     if (this.resolvedTtsModel === false) {
-      this.requestedLanguage = resolveTtsLanguage(
+      const languagePreference =
         this.languageOverride ??
-          (await readSpeechLanguagePreference(this.user, "tts")),
+        (await readSpeechLanguagePreference(this.user, "tts"));
+      this.requestedLanguage = resolveTtsLanguage(
+        languagePreference,
         this.locale,
       );
-      this.resolvedTtsModel = TtsSynthesis.resolvePrimary({
+      const { primary, failureReason } = TtsSynthesis.resolvePrimaryWithReason({
         selection: this.voiceModelSelection,
         user: this.user,
         availability: this.availability,
         requestedLanguage: this.requestedLanguage,
         output: {},
       });
+      this.resolvedTtsModel = primary;
 
-      if (!this.resolvedTtsModel) {
+      if (!primary) {
         const { t } = ttsTranslation.scopedT(this.locale);
-        const message = this.requestedLanguage
-          ? t("post.errors.unsupportedLanguage")
-          : buildMissingKeyMessage("openAiTts");
+        const message =
+          failureReason === "unsupported-language"
+            ? t("post.errors.unsupportedLanguage")
+            : t("post.errors.noTtsProviderConfigured");
         this.logger.error("[Streaming TTS] No TTS provider available", {
           selectionType: this.voiceModelSelection.selectionType,
-          hint: "Configure OPENAI_API_KEY, ELEVENLABS_API_KEY, or EDEN_AI_API_KEY",
+          voiceId:
+            this.voiceModelSelection.selectionType === ModelSelectionType.MANUAL
+              ? this.voiceModelSelection.manualModelId
+              : null,
+          requestedLanguage: this.requestedLanguage ?? null,
+          languageSource: this.languageOverride
+            ? "request"
+            : languagePreference
+              ? "preference"
+              : "locale",
+          failureReason,
         });
         this.emitVoiceError(
           message,
@@ -495,6 +533,12 @@ export class StreamingTTSHandler {
       fetchImpl: this.fetchImpl,
       output: {},
       signal,
+      caller: {
+        kind: "streaming",
+        turnSignal: this.abortSignal,
+        audioSignal,
+        chunkIndex,
+      },
       authorizeFallback: async (model) => {
         const consent = await UncensoredConsentRepository.gate({
           content: model.content,
@@ -578,7 +622,7 @@ export class StreamingTTSHandler {
     await this.generationChain;
 
     // Emit final chunk marker
-    if (this.chunkIndex > 0 && this.wsEmit) {
+    if (this.chunkIndex > 0 && this.wsEmit && !this.isCancelled) {
       this.wsEmit("audio-chunk", {
         urlPathParams: { threadId: this.threadId ?? "" },
         responseData: {

@@ -15,7 +15,10 @@ export const { POST, tools } = endpointsHandler({
   endpoint: definitions,
   [Methods.POST]: {
     email: undefined,
-    handler: async ({ logger }) =>
-      await UrlCacheCleanupRepository.cleanup(logger),
+    handler: async ({ logger, toolExecutionContext }) =>
+      await UrlCacheCleanupRepository.cleanup(
+        logger,
+        toolExecutionContext.abortSignal,
+      ),
   },
 });

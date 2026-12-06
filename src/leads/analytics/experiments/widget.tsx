@@ -37,6 +37,14 @@ function formatPct(value: number | null): string {
   return `${(value * 100).toFixed(1)}%`;
 }
 
+function formatUsd(value: number | null): string {
+  if (value === null) {
+    return "n/a";
+  }
+  const sign = value < 0 ? "-" : "";
+  return `${sign}$${Math.abs(value).toFixed(2)}`;
+}
+
 function gatePillVariant(
   status: (typeof ExperimentGateStatus)[keyof typeof ExperimentGateStatus],
 ): StatusPillVariant {
@@ -66,6 +74,14 @@ export function ExperimentsReportWidget(): JSX.Element {
         value={form.watch("experiment") ?? ExperimentFilter.ALL}
         options={[
           { value: ExperimentFilter.ALL, label: t("enums.experiment.all") },
+          {
+            value: ExperimentFilter.LOW_CREDIT_PACK_NUDGE_V1,
+            label: t("enums.experiment.lowCreditPackNudgeV1"),
+          },
+          {
+            value: ExperimentFilter.GUEST_CREDIT_WALL_V1,
+            label: t("enums.experiment.guestCreditWallV1"),
+          },
           {
             value: ExperimentFilter.MODEL_STARTER_V1,
             label: t("enums.experiment.modelStarterV1"),
@@ -117,6 +133,9 @@ export function ExperimentsReportWidget(): JSX.Element {
             <Div className="flex flex-col gap-4">
               {value.experiments.map((entry) => {
                 const { comparison } = entry;
+                const isRevenueMetric =
+                  comparison.primaryMetric === "netPackRevenue7dUsd";
+                const formatLift = isRevenueMetric ? formatUsd : formatPct;
                 const arms = [
                   { name: "control", metrics: entry.control },
                   { name: "treatment", metrics: entry.treatment },
@@ -144,9 +163,9 @@ export function ExperimentsReportWidget(): JSX.Element {
                         <Span className="text-xs text-muted-foreground">
                           {comparison.absoluteLift !== null
                             ? t("widget.liftLabel", {
-                                lift: formatPct(comparison.absoluteLift),
-                                low: formatPct(comparison.ci95Low),
-                                high: formatPct(comparison.ci95High),
+                                lift: formatLift(comparison.absoluteLift),
+                                low: formatLift(comparison.ci95Low),
+                                high: formatLift(comparison.ci95High),
                               })
                             : t("widget.noLiftYet")}
                         </Span>
@@ -167,6 +186,9 @@ export function ExperimentsReportWidget(): JSX.Element {
                             <TableHead>{t("widget.colMature7d")}</TableHead>
                             <TableHead>{t("widget.colSignups7d")}</TableHead>
                             <TableHead>{t("widget.colPaidObs")}</TableHead>
+                            <TableHead>{t("widget.colPackBuyers")}</TableHead>
+                            <TableHead>{t("widget.colPackNetUsd")}</TableHead>
+                            <TableHead>{t("widget.colPackRefunds")}</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -205,6 +227,15 @@ export function ExperimentsReportWidget(): JSX.Element {
                               <TableCell className="tabular-nums">
                                 {metrics.paidObs}
                               </TableCell>
+                              <TableCell className="tabular-nums">
+                                {`${metrics.packBuyers7d} / ${metrics.packBuyersObs}`}
+                              </TableCell>
+                              <TableCell className="tabular-nums">
+                                {formatUsd(metrics.packNetRevenueUsd)}
+                              </TableCell>
+                              <TableCell className="tabular-nums">
+                                {metrics.packRefundedObs}
+                              </TableCell>
                             </TableRow>
                           ))}
                         </TableBody>
@@ -230,6 +261,8 @@ export function ExperimentsReportWidget(): JSX.Element {
                     <TableHead>{t("widget.colModelUse24h")}</TableHead>
                     <TableHead>{t("widget.colChat24h")}</TableHead>
                     <TableHead>{t("widget.colSignups7d")}</TableHead>
+                    <TableHead>{t("widget.colPackBuyers")}</TableHead>
+                    <TableHead>{t("widget.colPackNetUsd")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -257,6 +290,12 @@ export function ExperimentsReportWidget(): JSX.Element {
                       </TableCell>
                       <TableCell className="tabular-nums">
                         {row.signedUp}
+                      </TableCell>
+                      <TableCell className="tabular-nums">
+                        {row.packBuyers}
+                      </TableCell>
+                      <TableCell className="tabular-nums">
+                        {formatUsd(row.packNetRevenueUsd)}
                       </TableCell>
                     </TableRow>
                   ))}

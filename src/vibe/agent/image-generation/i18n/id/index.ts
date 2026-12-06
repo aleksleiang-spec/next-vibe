@@ -45,7 +45,7 @@ export const translations: typeof enTranslations = {
     aspectRatio: {
       label: "Rasio aspek",
       description:
-        "Rasio aspek hasil: 16:9 atau 21:9 mendatar, 9:16 tegak, 4:3, 3:4, 3:2, 2:3, atau 1:1. Kosongkan untuk gambar persegi. Setiap model memakai rasio terdekat yang didukungnya. Jelaskan gambar berdasarkan lebar, tinggi, dan rasio yang tercantum pada hasil.",
+        "Rasio aspek hasil: 16:9 atau 21:9 mendatar, 9:16 tegak, 4:3, 3:4, 3:2, 2:3, atau 1:1. Kosongkan untuk gambar persegi. Setiap model memakai rasio terdekat yang didukungnya. Jelaskan gambar berdasarkan lebar, tinggi, dan rasio yang tercantum pada hasil. Qwen Edit mengabaikannya saat mengedit gambar acuan dan tetap memakai bentuk gambar acuan, jadi kosongkan saja di sana.",
     },
     inputMediaUrl: {
       label: "URL gambar acuan",
@@ -137,12 +137,16 @@ export const translations: typeof enTranslations = {
       generationFailedWithReason: "Gagal membuat gambar: {{error}}",
       contentRejected:
         "Penyaring konten penyedia gambar menolak prompt: {{error}}. Layanan tetap berjalan. Ubah prompt atau pilih model tanpa sensor. Kredit Anda tidak dipotong.",
+      providerPromptRejected:
+        "Penyedia gambar menolak prompt ini. Ubah prompt atau pilih model lain. Kredit Anda tidak dipotong.",
       providerOutage:
         "Layanan penyedia gambar sedang terganggu atau kelebihan beban: {{error}}. Coba lagi satu menit lagi atau pilih model lain. Kredit Anda tidak dipotong.",
       providerError: "Kesalahan penyedia gambar: {{error}}",
       noImageUrl: "Penyedia tidak mengembalikan URL gambar",
       noImageGenerated:
         "Model tidak menghasilkan gambar. Ini biasanya terjadi jika model menolak prompt, misalnya tentang senjata, orang sungguhan, atau karakter berhak cipta, atau jika model tidak mendukung permintaan. Ubah prompt atau pilih model pembuat gambar lain. Model teks ke gambar seperti ini tidak menggunakan gambar acuan. Kredit untuk percobaan ini tidak dipotong.",
+      blankImage:
+        "Model menghasilkan gambar yang seluruhnya hitam, jadi gambar itu dibuang. Kredit tidak dipotong. Coba lagi atau pilih model pembuat gambar lain.",
       creditsFailed: "Gagal memotong kredit untuk pembuatan gambar",
       apiKeyNotConfigured: "Kunci API belum diatur",
       externalServiceError: "Kesalahan layanan eksternal: {{message}}",

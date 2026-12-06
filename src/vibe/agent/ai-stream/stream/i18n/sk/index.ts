@@ -558,15 +558,24 @@ export const translations: typeof enTranslations = {
   },
   info: {
     streamInterrupted: "Odpoveď sa prerušila. Doterajší text sme uložili.",
+    repetitionLoop:
+      "Zastavené: model sa zacyklil a opakoval stále to isté. Odpoveď po toto miesto sme uložili.",
     billingFailed:
       "Odpoveď sa zastavila, pretože sa nepodarilo odpočítať kredity. Nič sa nestratilo. O chvíľu odošli správu znova.",
     budgetExceeded:
       "Úloha na pozadí dosiahla limit kreditov. Ak má pokračovať, zvýš jej rozpočet v nastaveniach limitov úloh.",
     taskWatchdog:
       "Dohľad úlohu zastavil, pretože prekročila povolený čas, počet krokov alebo počet volaní nástrojov.",
+    turnOutputLimit:
+      "Odpoveď dosiahla maximálnu dĺžku. Tlačidlom „Pokračovať“ nadviažete tam, kde sa skončila.",
     turnStepLimit:
       "AI sa pozastavila. Počet vykonaných krokov: {{steps}}. Napíš „pokračuj“, aby nadviazala tam, kde skončila.",
     raiseTurnStepLimit: "Zvýš limit krokov v nastaveniach četu",
+    turnCreditLimit:
+      "AI sa pozastavila. Táto odpoveď už minula {{used}} kreditov (limit: {{limit}}). Napíš „pokračuj“, aby nadviazala tam, kde skončila.",
+    raiseTurnCreditLimit: "Zmeň limit kreditov v nastaveniach četu",
+    repeatedToolCall:
+      "AI sa pozastavila: nástroj „{{tool}}“ zavolala {{count}}-krát s rovnakým vstupom a vždy dostala rovnaký výsledok. Napíš „pokračuj“, nech to skúsi inak, alebo jej povedz, čo má urobiť.",
   },
   errors: {
     toolExecutionError: "Nástroj sa nepodarilo spustiť. Skús znova.",
@@ -613,12 +622,16 @@ export const translations: typeof enTranslations = {
       "Poskytovateľ tohto modelu vyčerpal kredity API. Ak chceš pokračovať, vyber iný model.",
     rateLimitExceeded: "Príliš veľa požiadaviek. Chvíľu počkaj a skús znova.",
     insufficientCredits: "Na dokončenie požiadavky nemáš dosť kreditov.",
+    balanceStoppedBeforeAnswer:
+      "Kredity sa minuli skôr, než prišla odpoveď. Potrebuje {{cost}} kreditov a ty máš {{balance}}. Dobi si kredity alebo vyber lacnejší model a pošli správu znova.",
     connectionFailed:
       "Nepodarilo sa pripojiť k službe AI. Skontroluj pripojenie a skús znova.",
     upstreamConnectionClosed:
       "Spojenie s poskytovateľom AI sa prerušilo počas odpovede. Skús to znova alebo vyber iný model.",
     outputLimitBeforeAnswer:
       "Model dosiahol limit generovania skôr, než napísal odpoveď. Za používanie modelu sa neúčtuje poplatok platformy. Skráť zadanie alebo vyber iný model.",
+    outputLimitBeforeAnswerBilled:
+      "Model vyčerpal limit výstupu skôr, než stihol odpovedať. Za tento pokus sa odpočítali kredity. Skráť zadanie alebo vyber iný model.",
     emptyAnswerFree:
       "Model nevytvoril odpoveď. Nič sa ti neúčtovalo. Skús znova alebo vyber iný model.",
     outputLimitBeforeAnswerFree:
@@ -781,6 +794,8 @@ export const translations: typeof enTranslations = {
       whyCaller: "Bezplatné kredity majú denný limit na zariadenie a sieť.",
       whyPool:
         "Všetci návštevníci zdieľajú jeden denný limit bezplatných kreditov a ten dnešný sa minul.",
+      whyNewcomers:
+        "Dnešný bezplatný balík je takmer prázdny. Zvyšok dostanú ľudia, ktorí sú tu prvýkrát.",
       kept: "Tvoje bezplatné kredity ({{balance}}) ti zostávajú a znova fungujú od {{time}} ({{relative}}).",
       keptNoBalance:
         "Tvoje bezplatné kredity ti zostávajú a znova fungujú od {{time}} ({{relative}}).",

@@ -377,8 +377,10 @@ ${allPromptCases.join("\n")}
     });
 
     // Build fragment call list (all fragments run in parallel via Promise.allSettled)
-    const fragmentCalls = fragments.map(
-      (f) => `    ${f.ownExportName}.build(enrichedParams),`,
+    const fragmentCalls = fragments.map((f) =>
+      f.placement === "trailing"
+        ? `    ${f.ownExportName}.build(enrichedParams),`
+        : `    trailingOnly ? null : ${f.ownExportName}.build(enrichedParams),`,
     );
     const fragmentCallsStr = fragmentCalls.join("\n");
 
@@ -414,17 +416,10 @@ import { CortexNodeType } from "next-vibe/agent/cortex/enum";
 import { MEMORIES_PREFIX } from "next-vibe/agent/cortex/repository";
 import { scopedTranslation as chatScopedTranslation } from "next-vibe/agent/chat/i18n";
 
-/**
- * Combined server loader - pre-fetches shared data, then runs all fragment
- * build() calls in parallel. Returns leading/trailing arrays and byId map.
- */
-export async function loadAllPromptFragments(
+// These shared reads feed leading fragments only.
+async function enrichPromptParams(
   params: SystemPromptServerParams,
-): Promise<{
-  leading: Array<{ id: string; priority: number; str: string }>;
-  trailing: Array<{ id: string; priority: number; str: string }>;
-  byId: Record<string, string | null>;
-}> {
+): Promise<SystemPromptServerParams> {
   const userId = params.user.isPublic ? undefined : params.user.id;
 
   // Pre-fetch shared data used by multiple fragments in parallel
@@ -465,7 +460,7 @@ export async function loadAllPromptFragments(
       ),
     ]);
 
-  const enrichedParams: SystemPromptServerParams = {
+  return {
     ...params,
     isFreshUser:
       isFreshUserResult.status === "fulfilled"
@@ -478,6 +473,22 @@ export async function loadAllPromptFragments(
     appName:
       appNameResult.status === "fulfilled" ? appNameResult.value : undefined,
   };
+
+}
+
+/**
+ * Combined server loader - pre-fetches shared data, then runs all fragment
+ * build() calls in parallel. Returns leading/trailing arrays and byId map.
+ */
+export async function loadAllPromptFragments(
+  params: SystemPromptServerParams,
+  trailingOnly = false,
+): Promise<{
+  leading: Array<{ id: string; priority: number; str: string }>;
+  trailing: Array<{ id: string; priority: number; str: string }>;
+  byId: Record<string, string | null>;
+}> {
+  const enrichedParams = trailingOnly ? params : await enrichPromptParams(params);
 
   // Run all fragment builds in parallel
 ${

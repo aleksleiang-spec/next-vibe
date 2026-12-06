@@ -47,7 +47,15 @@ export const translations: typeof enTranslations = {
       week: "सप्ताह",
       month: "महीना",
     },
+    answer: {
+      current: "इस अवधि में {{label}} की संख्या {{count}} रही।",
+      steady: "{{label}} की संख्या {{count}} पर बनी रही।",
+      up: "{{label}} की संख्या {{change}} बढ़कर {{count}} हुई।",
+      down: "{{label}} की संख्या {{change}} घटकर {{count}} हुई।",
+    },
     chart: {
+      viewData: "चार्ट का डेटा देखें",
+      dataUnavailable: "उपलब्ध नहीं",
       points: "{{value}} प्रतिशत अंक",
       vsValue: "बनाम {{value}}",
       comparedTo: "बनाम {{period}}",
@@ -72,6 +80,7 @@ export const translations: typeof enTranslations = {
       value: "वैल्यू",
       apply: "लागू करें",
       clearFilters: "फ़िल्टर हटाएँ",
+      restoreRange: "पिछली अवधि पर लौटें",
       filters: "फ़िल्टर",
       refresh: "रिफ़्रेश",
       byGranularity: "{{granularity}} के हिसाब से",

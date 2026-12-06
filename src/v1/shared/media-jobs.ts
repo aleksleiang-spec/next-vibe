@@ -142,7 +142,14 @@ export function startMediaJob(
       await markFailed("server_error", message).catch(() => undefined);
     }
   };
-  trackActiveRun(run());
+  void trackActiveRun({ id: job.id, kind: "media" }, run).catch(
+    (error: Error) => {
+      logger.error("[v1/media-jobs] Job cleanup failed", {
+        jobId: job.id,
+        error: parseError(error).message,
+      });
+    },
+  );
 }
 
 /**

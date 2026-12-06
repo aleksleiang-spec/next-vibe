@@ -8,7 +8,9 @@
 
 import "server-only";
 
+import { coreEnv } from "next-vibe/core/env";
 import { defineEnv } from "next-vibe/env/define-env";
+import { Environment } from "next-vibe/env/env-util";
 import { z } from "zod";
 
 import { DEFAULT_CHAT_MODEL_ID } from "./ai-stream/constants";
@@ -114,7 +116,8 @@ const baseFields = {
   UNCENSORED_AI_API_KEY: {
     schema: z.string().optional(),
     example: "your-uncensored-ai-key",
-    comment: "Uncensored AI API key",
+    comment:
+      "Uncensored.ai production API key (used in production only; local/dev ignores this key and uses UNCENSORED_AI_DEV_API_KEY instead so local runs never spend on the production account).",
     commented: true,
     sensitive: true,
     provider: {
@@ -122,6 +125,14 @@ const baseFields = {
       group: "uncensored",
       keyUrl: "https://uncensored.ai",
     },
+  },
+  UNCENSORED_AI_DEV_API_KEY: {
+    schema: z.string().optional(),
+    example: "your-uncensored-ai-dev-key",
+    comment:
+      "Uncensored.ai API key for local/dev instances (development, test, preview, localhost). Local/dev never uses UNCENSORED_AI_API_KEY; leave unset to keep uncensored.ai unavailable locally (tests replay recorded fixtures).",
+    commented: true,
+    sensitive: true,
   },
   FREEDOMGPT_API_KEY: {
     schema: z.string().optional(),
@@ -372,6 +383,23 @@ const baseFields = {
       group: "media",
     },
   },
+  AIMLAPI_API_KEY: {
+    schema: z.string().optional(),
+    example: "your-aimlapi-key",
+    comment:
+      "AI/ML API key (optional) - uncensored Seedance 2.5 video and Seedream 5.5 images. Get yours at https://aimlapi.com/app/keys",
+    commented: true,
+    sensitive: true,
+    provider: {
+      name: "AI/ML API",
+      group: "media",
+      check: {
+        url: "https://api.aimlapi.com/v1/billing/balance",
+        method: "GET",
+        auth: "bearer",
+      },
+    },
+  },
 } as const;
 
 // S3 storage specific fields
@@ -492,6 +520,89 @@ export const {
 });
 
 /**
+ * True when the URL points at a local host (localhost, loopback, .local).
+ */
+export function isLocalhostUrl(appUrl: string): boolean {
+  try {
+    const { hostname } = new URL(appUrl);
+    return (
+      hostname === "localhost" ||
+      hostname === "127.0.0.1" ||
+      hostname === "::1" ||
+      hostname === "[::1]" ||
+      hostname.endsWith(".local")
+    );
+  } catch {
+    return false;
+  }
+}
+
+export interface UncensoredAiEnvContext {
+  nodeEnv: Environment;
+  isPreviewMode: boolean;
+  appUrl: string;
+}
+
+/**
+ * True on any local/dev/test/preview runtime. Only a real non-preview
+ * production deployment on a non-localhost URL may read the production
+ * `UNCENSORED_AI_API_KEY`.
+ */
+export function isLocalUncensoredAiEnvironment(
+  ctx: UncensoredAiEnvContext = {
+    nodeEnv: coreEnv.NODE_ENV,
+    isPreviewMode: coreEnv.IS_PREVIEW_MODE,
+    appUrl: coreEnv.NEXT_PUBLIC_APP_URL,
+  },
+): boolean {
+  return (
+    ctx.nodeEnv !== Environment.PRODUCTION ||
+    ctx.isPreviewMode ||
+    isLocalhostUrl(ctx.appUrl)
+  );
+}
+
+/**
+ * Resolve the active uncensored.ai API key for the current runtime:
+ * - Local/dev/test/preview: ONLY `UNCENSORED_AI_DEV_API_KEY` (never falls back
+ *   to `UNCENSORED_AI_API_KEY` so local runs cannot spend on the prod account).
+ * - Production: `UNCENSORED_AI_API_KEY`.
+ */
+export function resolveUncensoredAiApiKey(
+  params: UncensoredAiEnvContext & {
+    prodKey: string | undefined;
+    devKey: string | undefined;
+  } = {
+    nodeEnv: coreEnv.NODE_ENV,
+    isPreviewMode: coreEnv.IS_PREVIEW_MODE,
+    appUrl: coreEnv.NEXT_PUBLIC_APP_URL,
+    prodKey: agentEnv.UNCENSORED_AI_API_KEY,
+    devKey: agentEnv.UNCENSORED_AI_DEV_API_KEY,
+  },
+): string | undefined {
+  const raw = isLocalUncensoredAiEnvironment(params)
+    ? params.devKey
+    : params.prodKey;
+  const trimmed = raw?.trim();
+  return trimmed ? trimmed : undefined;
+}
+
+/**
+ * The env var name that configures uncensored.ai in the current runtime.
+ */
+export function getUncensoredAiApiKeyEnvName(
+  ctx: UncensoredAiEnvContext = {
+    nodeEnv: coreEnv.NODE_ENV,
+    isPreviewMode: coreEnv.IS_PREVIEW_MODE,
+    appUrl: coreEnv.NEXT_PUBLIC_APP_URL,
+  },
+): "UNCENSORED_AI_DEV_API_KEY" | "UNCENSORED_AI_API_KEY" {
+  return isLocalUncensoredAiEnvironment(ctx)
+    ? "UNCENSORED_AI_DEV_API_KEY"
+    : "UNCENSORED_AI_API_KEY";
+}
+
+/**
  * Public agent availability flags — derived from validated API keys.
  * Written to process.env as a module side effect so Next.js bundler and child
  * processes see them without any extra wiring.
@@ -505,7 +616,7 @@ export const agentPublicFlags = {
   NEXT_PUBLIC_AGENT_MOJEEK_SEARCH: Boolean(agentEnv.MOJEEK_API_KEY),
   NEXT_PUBLIC_AGENT_YEP_SEARCH: Boolean(agentEnv.YEP_API_KEY),
   NEXT_PUBLIC_AGENT_KAGI_SEARCH: Boolean(agentEnv.KAGI_API_KEY),
-  NEXT_PUBLIC_AGENT_UNCENSORED_AI: Boolean(agentEnv.UNCENSORED_AI_API_KEY),
+  NEXT_PUBLIC_AGENT_UNCENSORED_AI: Boolean(resolveUncensoredAiApiKey()),
   NEXT_PUBLIC_AGENT_FREEDOM_GPT: Boolean(agentEnv.FREEDOMGPT_API_KEY),
   NEXT_PUBLIC_AGENT_GAB_AI: Boolean(agentEnv.GAB_AI_API_KEY),
   NEXT_PUBLIC_AGENT_VENICE_AI: Boolean(agentEnv.VENICE_AI_API_KEY),
@@ -518,6 +629,7 @@ export const agentPublicFlags = {
   NEXT_PUBLIC_AGENT_REPLICATE: Boolean(agentEnv.REPLICATE_API_TOKEN),
   NEXT_PUBLIC_AGENT_FAL_AI: Boolean(agentEnv.FAL_AI_API_KEY),
   NEXT_PUBLIC_AGENT_MODELS_LAB: Boolean(agentEnv.MODELSLAB_API_KEY),
+  NEXT_PUBLIC_AGENT_AIMLAPI: Boolean(agentEnv.AIMLAPI_API_KEY),
   NEXT_PUBLIC_AGENT_EDEN_AI_STT: Boolean(agentEnv.EDEN_AI_API_KEY),
   NEXT_PUBLIC_AGENT_DEEPGRAM: Boolean(agentEnv.DEEPGRAM_API_KEY),
   NEXT_PUBLIC_AGENT_OPEN_AI_TTS: Boolean(agentEnv.OPENAI_API_KEY),

@@ -118,12 +118,14 @@ export function collectTokenPriceUpdates(params: {
           tsLiteral: tariffLiteral(entry.pricingTiers),
         });
       }
-      // Context window + modality are model-level facts: only the primary
-      // (first-listed) provider writes them, so two fetchers never fight.
-      if (!enumKey || def.providers[0]?.apiProvider !== apiProvider) {
+      if (!enumKey) {
         continue;
       }
-      if (entry.contextWindow !== undefined) {
+      const primaryProvider = def.providers[0]?.apiProvider;
+      if (
+        entry.contextWindow !== undefined &&
+        (def.contextWindowProvider ?? primaryProvider) === apiProvider
+      ) {
         updates.push({
           modelId: providerConfig.id,
           name: def.name,
@@ -133,6 +135,9 @@ export function collectTokenPriceUpdates(params: {
           source,
           enumKey,
         });
+      }
+      if (primaryProvider !== apiProvider) {
+        continue;
       }
       modalityUpdates.push({
         modelId: providerConfig.id,

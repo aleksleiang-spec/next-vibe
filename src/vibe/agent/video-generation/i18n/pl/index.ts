@@ -142,6 +142,10 @@ export const translations: typeof enTranslations = {
       jobFailedStatus: "Zadanie wideo zakończyło się ze statusem: {{status}}",
       requestAborted: "Generowanie wideo zostało przerwane",
       requestTimedOut: "Przekroczono czas oczekiwania na generowanie wideo",
+      providerPolicyRefused:
+        "Dostawca wideo odrzucił prośbę ze względu na swoje zasady dotyczące treści. Nie pobrano kredytów.",
+      providerPolicyRefusedTool:
+        "Dostawca wideo odrzucił prośbę ze względu na swoje zasady dotyczące treści. Nie pobrano kredytów. Powiedz użytkownikowi, dlaczego film nie powstał. Przed kolejną próbą poczekaj, aż wskaże, co zmienić.",
       contentRejected:
         "Filtr treści dostawcy wideo odrzucił ten prompt: {{error}}. To odmowa, nie awaria. Przeredaguj prompt albo wybierz model z mniejszą cenzurą. Nie pobrano kredytów.",
       providerOutage:

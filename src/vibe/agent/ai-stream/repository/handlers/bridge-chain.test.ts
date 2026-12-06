@@ -1,13 +1,35 @@
 import { describe, expect, spyOn, test } from "bun:test";
 import type { generateText } from "ai";
+import { APICallError, JSONParseError } from "ai";
+import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
 import { createEndpointLogger } from "next-vibe/logger/server";
 
 import { VideoVisionModelId, videoVisionModelOptions } from "../../vision-models";
 import {
   type BridgeAttemptOutcome,
   type BridgeAttemptRecord,
+  describeBridgeResponse,
   runBridgeChain,
 } from "./bridge-call";
+
+test("records a markup response rejected by the JSON decoder without its content", () => {
+  const body = "<html>Fixture gateway response</html>";
+  const error = new APICallError({
+    message: "Invalid JSON response",
+    url: "https://example.test/",
+    requestBodyValues: {},
+    statusCode: 200,
+    responseHeaders: { "content-type": "text/html; charset=utf-8" },
+    responseBody: body,
+    cause: new JSONParseError({ text: body, cause: new SyntaxError() }),
+  });
+  expect(describeBridgeResponse(error)).toEqual({
+    contentType: "html",
+    bodyShape: "markup",
+    bodyCharacters: body.length,
+    decoder: "json",
+  });
+});
 
 type GenerateResult = Awaited<ReturnType<typeof generateText>>;
 
@@ -38,12 +60,14 @@ function okOutcome(): BridgeAttemptOutcome {
 
 function loggerSpies(): {
   logger: ReturnType<typeof createEndpointLogger>;
+  info: ReturnType<typeof spyOn>;
   warn: ReturnType<typeof spyOn>;
   error: ReturnType<typeof spyOn>;
 } {
   const logger = createEndpointLogger(false, "en-US");
   return {
     logger,
+    info: spyOn(logger, "info").mockImplementation(() => undefined),
     warn: spyOn(logger, "warn").mockImplementation(() => undefined),
     error: spyOn(logger, "error").mockImplementation(() => undefined),
   };
@@ -146,8 +170,8 @@ describe("runBridgeChain", () => {
     expect(error.mock.calls[0]?.[1]).toMatchObject({ outcome: "failed", modelsTried: 2 });
   });
 
-  test("a cancelled stream is ONE aborted row with its reason", async () => {
-    const { logger, warn, error } = loggerSpies();
+  test("a clean user-cancelled stream is counted at info without warning", async () => {
+    const { logger, info, warn, error } = loggerSpies();
     const chain = await runBridgeChain({
       ...base,
       logger,
@@ -160,7 +184,55 @@ describe("runBridgeChain", () => {
     });
     expect(chain.kind).toBe("aborted");
     expect(error).not.toHaveBeenCalled();
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn.mock.calls[0]?.[1]).toMatchObject({ abortReason: "user_cancelled" });
+    expect(warn).not.toHaveBeenCalled();
+    expect(info).toHaveBeenCalledTimes(1);
+    expect(info).toHaveBeenCalledWith(
+      OperationalOutcome.GAP_FILL_BRIDGE_USER_CANCELLED,
+      expect.objectContaining({ abortReason: "user_cancelled" }),
+    );
+  });
+
+  test("non-user aborts and aborts after earlier failures keep their warning", async () => {
+    const shutdown = loggerSpies();
+    const shutdownChain = await runBridgeChain({
+      ...base,
+      logger: shutdown.logger,
+      model: gemini,
+      resolveFallback: () => mimo,
+      attempt: async (m, attempts) => {
+        attempts.push({ modelId: m.id, apiProvider: m.apiProvider, attempt: 1, stage: "aborted", durationMs: 40, deadlineMs: 150_000, endedBy: "parent-stream", abortReason: "server_shutdown" });
+        return { kind: "aborted" };
+      },
+    });
+    expect(shutdownChain.kind).toBe("aborted");
+    expect(shutdown.info).not.toHaveBeenCalled();
+    expect(shutdown.warn).toHaveBeenCalledTimes(1);
+    expect(shutdown.warn.mock.calls[0]?.[1]).toMatchObject({
+      abortReason: "server_shutdown",
+    });
+
+    const afterFailure = loggerSpies();
+    let calls = 0;
+    const afterFailureChain = await runBridgeChain({
+      ...base,
+      logger: afterFailure.logger,
+      model: gemini,
+      resolveFallback: () => mimo,
+      attempt: async (m, attempts) => {
+        calls++;
+        if (calls === 1) {
+          attempts.push({ modelId: m.id, apiProvider: m.apiProvider, attempt: 1, stage: "request-error", durationMs: 250, deadlineMs: 150_000, error: "upstream 502" });
+          return { kind: "fail", reason: "upstream 502", failureClass: "provider-error" };
+        }
+        attempts.push({ modelId: m.id, apiProvider: m.apiProvider, attempt: 1, stage: "aborted", durationMs: 40, deadlineMs: 150_000, endedBy: "parent-stream", abortReason: "user_cancelled" });
+        return { kind: "aborted" };
+      },
+    });
+    expect(afterFailureChain.kind).toBe("aborted");
+    expect(afterFailure.info).not.toHaveBeenCalled();
+    expect(afterFailure.warn).toHaveBeenCalledTimes(1);
+    expect(afterFailure.warn.mock.calls[0]?.[1]).toMatchObject({
+      abortReason: "user_cancelled",
+    });
   });
 });

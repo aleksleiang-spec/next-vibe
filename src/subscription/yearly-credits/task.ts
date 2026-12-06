@@ -6,7 +6,10 @@
  */
 import "server-only";
 
-import { CRON_SCHEDULES, TASK_TIMEOUTS } from "next-vibe/tasks/constants";
+import {
+  CRON_SCHEDULE_HELPERS,
+  TASK_TIMEOUTS,
+} from "next-vibe/tasks/constants";
 import { CronTaskPriority, TaskCategory } from "next-vibe/tasks/enum";
 import {
   createCronTask,
@@ -23,7 +26,7 @@ const yearlyCreditsTask = createCronTask(
     id: "subscription-yearly-monthly-credits",
     name: "post.title",
     description: "task.description",
-    schedule: CRON_SCHEDULES.DAILY_6AM,
+    schedule: CRON_SCHEDULE_HELPERS.dailyAt(6, 7),
     category: TaskCategory.MAINTENANCE,
     enabled: true,
     hidden: true,
@@ -40,7 +43,7 @@ const switchPeriodStartTask = createCronTask(
     id: "subscription-switch-period-start-credits",
     name: "post.title",
     description: "task.periodStartDescription",
-    schedule: CRON_SCHEDULES.EVERY_15_MINUTES,
+    schedule: CRON_SCHEDULE_HELPERS.everyMinutesFrom(15, 6),
     category: TaskCategory.MAINTENANCE,
     enabled: true,
     hidden: true,

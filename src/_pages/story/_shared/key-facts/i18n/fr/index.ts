@@ -5,13 +5,13 @@ export const translations: typeof enTranslations = {
   intro:
     "La version courte. Chaque chiffre est lu en direct dans notre catalogue de modèles et notre grille tarifaire.",
   facts: {
-    what: "{{appName}} est une plateforme de chat IA sans censure : {{modelCount}} modèles de chat issus de {{labCount}} laboratoires sur un seul compte ({{mainstream}} grand public, {{open}} open source, {{uncensored}} non censurés), plus {{mediaCount}} modèles d'image, de vidéo, de musique et de voix sur les mêmes crédits.",
+    what: "{{appName}} est une plateforme de chat IA sans censure : {{modelCount}} modèles de chat issus de {{labCount}} laboratoires sur un seul compte ({{currentCount}} actuels : {{mainstream}} grand public, {{open}} open source, {{uncensored}} non censurés), plus {{mediaCount}} modèles d'image, de vidéo, de musique et de voix sur les mêmes crédits.",
     filter:
       "Vous choisissez le niveau de filtre : le modèle par chat, et même par message. Les modèles non censurés se débloquent après une confirmation unique de majorité (18+), sans aucune couche de refus de notre part. Les modèles grand public gardent les filtres de leur éditeur.",
     kinds:
-      "Deux sortes de non-censuré. {{refusalsRemoved}} modèles sont des modèles grand public ou open source dont les refus ont été retirés (abliterés ou affinés) : même entraînement, ils répondent, c'est tout. UncensoredLM est entraîné sur des livres et des documents bannis de l'internet grand public, ce qui en fait un modèle aux opinions politiques à contre-courant.",
+      "Deux sortes de non-censuré. {{refusalsRemoved}} modèles sont des modèles grand public ou open source dont les refus ont été retirés (ablitérés ou affinés) : même entraînement, ils répondent, c'est tout. UncensoredLM est entraîné sur des livres et des documents bannis de l'internet grand public, ce qui en fait un modèle aux opinions politiques à contre-courant.",
     kindsRefusalsOnly:
-      "Ici, non censuré veut dire des modèles grand public ou open source dont les refus ont été retirés (abliterés ou affinés) : même entraînement, ils répondent, c'est tout.",
+      "Ici, non censuré veut dire des modèles grand public ou open source dont les refus ont été retirés (ablitérés ou affinés) : même entraînement, ils répondent, c'est tout.",
     free: "Gratuit chaque mois, sans carte : {{guestCredits}} crédits sans compte, {{freeCredits}} avec un compte gratuit, {{maxCredits}} avec un compte gratuit et l'abonnement à la newsletter confirmé.",
     plans:
       "Formules : {{planList}} par mois, à partir de {{subCredits}} crédits. 1 crédit = {{creditValue}}, et chaque page de modèle affiche son prix par message.",

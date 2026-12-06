@@ -10,6 +10,7 @@
 
 import "server-only";
 
+import type { db as database } from "../../database";
 import type { AnalyticsWindow } from "../../unified-ui/analytics/window";
 import type { LoggerMetadata } from "../types";
 import { errorLogDaily } from "./db";
@@ -99,9 +100,10 @@ export interface ErrorLogDailyInput {
 
 export async function recordErrorLogDaily(
   input: ErrorLogDailyInput,
+  writer?: Pick<typeof database, "insert">,
 ): Promise<void> {
   try {
-    const { db } = await import("../../database");
+    const db = writer ?? (await import("../../database")).db;
     const { sql } = await import("drizzle-orm");
 
     const userIds = collectIds(input.metadata, "userId");

@@ -1,0 +1,1 @@
+ALTER TABLE "chat_settings" ADD COLUMN IF NOT EXISTS "details_display" text;

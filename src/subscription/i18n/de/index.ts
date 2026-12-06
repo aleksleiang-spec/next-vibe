@@ -815,7 +815,7 @@ export const translations: typeof enTranslations = {
       credit: {
         question: "Was ist ein Credit wert?",
         answer:
-          "Ein Credit kostet {{unitPrice}}. Leichte Modelle brauchen weniger als einen Credit pro Nachricht, Top-Modelle ein paar. Die Beispiele oben rechnen mit den echten Modellpreisen.",
+          "Ein Credit kostet {{unitPrice}}. Leichte Modelle brauchen weniger als einen Credit pro Nachricht, Spitzenmodelle mehr. Die Beispiele oben rechnen mit den echten Modellpreisen.",
       },
       unused: {
         question: "Was passiert mit ungenutzten Credits?",

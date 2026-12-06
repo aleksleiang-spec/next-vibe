@@ -53,6 +53,54 @@ test("logs union branch types without including the submitted fields", () => {
   expect(JSON.stringify(error.mock.calls)).not.toContain("private-body");
 });
 
+test("records HTTP enum and length constraints without logging submitted values", () => {
+  const error = mock<EndpointLogger["error"]>();
+  const result = validateData(
+    { status: "enums.status.fixtureSecret", label: "private-label" },
+    z.object({
+      status: z.enum(["enums.status.active", "enums.status.paused"]),
+      label: z.string().max(5),
+    }),
+    { ...logger, error },
+    Platform.NEXT_API,
+    "fixture/POST",
+    "en-US",
+    undefined,
+    undefined,
+    true,
+  );
+  expect(result.success).toBe(false);
+  expect(error).toHaveBeenCalledWith(
+    "Validation error details",
+    expect.objectContaining({
+      validationIssueShapes: [
+        {
+          path: ["status"],
+          code: "invalid_value",
+          inputType: "string",
+          expectedType: null,
+          receivedStringShape: "dotted",
+          allowedValueCount: 2,
+        },
+        {
+          path: ["label"],
+          code: "too_big",
+          inputType: "string",
+          expectedType: null,
+          bound: 5,
+          inclusive: true,
+        },
+      ],
+    }),
+  );
+  expect(JSON.stringify(error.mock.calls)).not.toContain("fixtureSecret");
+  expect(JSON.stringify(error.mock.calls)).not.toContain("private-label");
+  if (!result.success) {
+    expect(result.message).toContain("label");
+    expect(result.message).toContain("status");
+  }
+});
+
 test("default Zod issues use the request language without affecting other requests", () => {
   const schema = z.object({ email: z.email() });
   const data = { email: "not-an-email" };

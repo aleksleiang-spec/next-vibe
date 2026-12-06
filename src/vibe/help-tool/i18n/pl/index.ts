@@ -2,11 +2,11 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   taskHome: {
-    startView: "Widok startowy",
+    startView: "Obszary zadań",
     all: "Wszystkie zadania",
     accountant: "Księgowość",
-    ceo: "Zarząd",
-    support: "Kasa i obsługa",
+    ceo: "Wyniki firmy",
+    support: "Sprzedaż i obsługa",
     nextTasks: "Rozpocznij zadanie",
     moreTasks: "Więcej zadań",
     noTasks: "W tym widoku nie ma dostępnych zadań.",
@@ -80,7 +80,8 @@ export const translations: typeof enTranslations = {
       },
       recordBill: {
         title: "Wprowadź fakturę od dostawcy",
-        terms: "zaksięguj fakturę, faktura zakupowa, wprowadź dokument, dostawcy",
+        terms:
+          "zaksięguj fakturę, faktura zakupowa, wprowadź dokument, dostawcy",
         description:
           "Otwórz fakturę dostawcy lub dodaj ją na podstawie dokumentu.",
       },
@@ -138,7 +139,8 @@ export const translations: typeof enTranslations = {
       takePayment: {
         title: "Rozpocznij sprzedaż i przyjmij płatność",
         terms: "POS, kasa fiskalna, sprzedaż gotówkowa, karta",
-        description: "Otwórz kasę, aby rozpocząć sprzedaż lub sprawdzić zmianę.",
+        description:
+          "Otwórz kasę, aby rozpocząć sprzedaż lub sprawdzić zmianę.",
       },
       topCustomers: {
         title: "Uporządkuj klientów według łącznych wpłat (USD)",

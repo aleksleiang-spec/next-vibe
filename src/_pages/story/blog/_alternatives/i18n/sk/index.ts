@@ -227,7 +227,7 @@ export const translations: typeof enTranslations = {
     talemate:
       "Systém na hranie rolí s viacerými agentmi, rozprávačom, režisérom a sledovaním stavu sveta. Nástroj na vlastnú inštaláciu pre pokročilých používateľov.",
     featherless:
-      "Viac než 50 000 modelov z Hugging Face na jeden kľúč, 1 398 označených ako abliterated a 1 605 ako uncensored. Plán Chat za 25 USD má neobmedzené tokeny, ale kontext 32K, nízku súbežnosť a len osobné použitie.",
+      "Viac než 50 000 modelov z Hugging Face na jeden kľúč, 1 398 označených ako „abliterated“ a 1 605 ako „uncensored“. Plán Chat za 25 USD má neobmedzené tokeny, ale kontext 32K, nízku súbežnosť a len osobné použitie.",
     arliAi:
       "Neobmedzené tokeny s paušálnymi plánmi od 15 USD: okolo 121 textových modelov, veľa derestricted alebo necenzurovaných fine-tunov, plus generovanie obrázkov. Core a Plus spracujú jednu požiadavku naraz.",
     infermatic:

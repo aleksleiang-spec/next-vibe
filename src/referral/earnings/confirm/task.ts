@@ -4,7 +4,10 @@
  */
 import "server-only";
 
-import { CRON_SCHEDULES, TASK_TIMEOUTS } from "next-vibe/tasks/constants";
+import {
+  CRON_SCHEDULE_HELPERS,
+  TASK_TIMEOUTS,
+} from "next-vibe/tasks/constants";
 import { CronTaskPriority, TaskCategory } from "next-vibe/tasks/enum";
 import {
   createCronTask,
@@ -21,7 +24,7 @@ const referralEarningsConfirmTask = createCronTask(
     id: "referral-earnings-confirm",
     name: "earnings.confirm.post.title",
     description: "earnings.confirm.task.description",
-    schedule: CRON_SCHEDULES.DAILY_MIDNIGHT,
+    schedule: CRON_SCHEDULE_HELPERS.dailyAt(0, 16),
     category: TaskCategory.MAINTENANCE,
     enabled: true,
     hidden: true,

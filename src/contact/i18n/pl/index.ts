@@ -55,6 +55,23 @@ export const translations: typeof enTranslations = {
         description: "Wewnętrzne ID śledzenia leada (wypełniane automatycznie)",
         placeholder: "lead_123",
       },
+      threadId: {
+        label: "Wątek",
+        description: "Wątek czatu dołączony do zgłoszenia (opcjonalnie)",
+      },
+      threadRootFolderId: {
+        label: "Folder wątku",
+        description: "Główny folder dołączonego wątku",
+      },
+      threadExport: {
+        label: "Eksport wątku",
+        description:
+          "Eksport wątku incognito, przesłany przez przeglądarkę, w której jest zapisany",
+      },
+      shareThread: {
+        label: "Udostępnij ten wątek wsparciu",
+        description: "Dołącz cały czat, żebyśmy zobaczyli dokładnie to, co Ty.",
+      },
     },
     submitButton: {
       label: "Wyślij wiadomość",
@@ -265,6 +282,73 @@ export const translations: typeof enTranslations = {
     },
   },
 
+  threadAttachment: {
+    privacy:
+      "Udostępniony wątek czyta tylko Thea, nasza asystentka wsparcia, i tylko po to, żeby znaleźć błąd. Usuwamy go, gdy zamkniemy Twoje zgłoszenie, najpóźniej po 30 dniach.",
+    errors: {
+      invalidUpload: "Nie udało się odczytać dołączonego wątku.",
+      tooLarge: "Wątek jest za duży, żeby go dołączyć.",
+      saveFailed: "Nie udało się dołączyć wątku.",
+      notFound:
+        "Do tego zgłoszenia nie dołączono wątku albo został już usunięty.",
+      corrupt: "Dołączony wątek jest uszkodzony i nie da się go otworzyć.",
+      readFailed: "Nie udało się wczytać dołączonego wątku.",
+      cleanupFailed: "Nie udało się usunąć wygasłych wątków wsparcia.",
+    },
+    get: {
+      title: "Wątek wsparcia",
+      titleShort: "Wątek wsparcia",
+      description:
+        "Otwiera wątek czatu, który użytkownik dołączył do zgłoszenia: podsumowanie, eksport JSON i czytelny zapis.",
+      contactId: {
+        label: "ID zgłoszenia",
+        description: "ID zgłoszenia kontaktowego (podane w mailu do wsparcia)",
+      },
+      response: {
+        attachmentId: "ID załącznika",
+        threadId: "ID wątku",
+        rootFolderId: "Folder",
+        title: "Tytuł",
+        messageCount: "Wiadomości",
+        createdAt: "Dołączono",
+        expiresAt: "Usunięcie",
+        json: "Eksport JSON",
+        jsonFilename: "Nazwa pliku JSON",
+        markdown: "Zapis rozmowy",
+        markdownFilename: "Nazwa pliku Markdown",
+      },
+      success: {
+        title: "Wątek wczytany",
+        description: "Dołączony wątek jest gotowy do czytania",
+      },
+    },
+    cleanup: {
+      title: "Usuń wygasłe wątki wsparcia",
+      titleShort: "Sprzątanie wątków wsparcia",
+      description:
+        "Usuwa wątki dołączone do zgłoszeń po 30 dniach albo gdy zgłoszenie zostanie rozwiązane lub zamknięte.",
+      dryRun: {
+        label: "Próba na sucho",
+        description: "Tylko policz, co zostałoby usunięte",
+      },
+      deleted: "Usunięto",
+      due: "Do usunięcia",
+      success: {
+        title: "Sprzątanie zakończone",
+        description: "Wygasłe wątki wsparcia są usunięte",
+      },
+      taskName: "Sprzątanie wątków wsparcia",
+      taskDescription:
+        "Usuwa wątki dołączone do zgłoszeń po zamknięciu sprawy albo po 30 dniach",
+    },
+    widget: {
+      summary: "Wiadomości: {{count}} · usunięcie {{expires}}",
+      downloadJson: "Pobierz JSON",
+      downloadMarkdown: "Pobierz Markdown",
+      open: "Otwórz wątek",
+    },
+  },
+
   noEmail: {
     warning: {
       title: "Brak adresu do odpowiedzi",
@@ -359,6 +443,17 @@ export const translations: typeof enTranslations = {
       viewInAdmin: "Zobacz w panelu administracyjnym",
       replyToContact: "Odpowiedz na kontakt",
       footer: "To jest automatyczne powiadomienie z {{appName}}",
+      thread: {
+        title: "Dołączony wątek",
+        summary: "„{{title}}”, wiadomości: {{count}}",
+        threadId: "ID wątku",
+        attachmentId: "ID załącznika",
+        open: "Otwórz poleceniem:",
+        retention:
+          "Zostanie automatycznie usunięty {{date}} albo po zamknięciu tej sprawy.",
+        failed:
+          "Użytkownik udostępnił wątek, ale nie udało się go dołączyć: {{error}}",
+      },
     },
   },
 

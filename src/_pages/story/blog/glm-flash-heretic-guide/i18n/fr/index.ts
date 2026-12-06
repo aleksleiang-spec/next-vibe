@@ -8,7 +8,7 @@ export const translations: typeof enTranslations = {
     category: "Guide des modèles",
     imageAlt: "GLM 4.7 Flash Heretic : modèle de base, poids Heretic et GGUF",
     keywords:
-      "glm 4.7 flash heretic, glm-4.7 flash heretic en ligne, glm 4.7 flash non censuré, GLM-4.7-Flash-heretic gguf, olafangensan glm heretic, abliteration heretic, template de chat glm 4.7 flash, format de prompt glm 4.7 flash, {{appName}}",
+      "glm 4.7 flash heretic, glm-4.7 flash heretic en ligne, glm 4.7 flash non censuré, GLM-4.7-Flash-heretic gguf, olafangensan glm heretic, ablitération heretic, template de chat glm 4.7 flash, format de prompt glm 4.7 flash, {{appName}}",
   },
   hero: {
     backToBlog: "Retour au blog",
@@ -19,7 +19,7 @@ export const translations: typeof enTranslations = {
       "Un seul nom, plusieurs modèles différents sur Hugging Face. Voici la chaîne exacte des poids, ce qui est documenté à leur sujet, l'écart entre la version hébergée et un fichier local, et le format du prompt.",
   },
   intro: {
-    lead: "GLM 4.7 Flash Heretic est une version non censurée, abliterée, de GLM-4.7-Flash de Z.ai. Cherchez le nom sur Hugging Face et vous obtenez une longue liste de dépôts qui le portent. Seuls certains sont le modèle qu'un service hébergé fait réellement tourner.",
+    lead: "GLM 4.7 Flash Heretic est une version non censurée, ablitérée, de GLM-4.7-Flash de Z.ai. Cherchez le nom sur Hugging Face et vous obtenez une longue liste de dépôts qui le portent. Seuls certains sont le modèle qu'un service hébergé fait réellement tourner.",
     p2: "Ce guide fixe le checkpoint, sépare ce que sa fiche documente de ce que personne n'a mesuré, et montre le format de chat sur un exemple anodin. Chaque fait renvoie à une source primaire en bas de page.",
   },
   checkpoint: {
@@ -36,7 +36,7 @@ export const translations: typeof enTranslations = {
     },
     heretic: {
       step: "Poids Heretic",
-      what: "La version abliterée, produite avec Heretic v1.1.0. Safetensors en BF16.",
+      what: "La version ablitérée, produite avec Heretic v1.1.0. Safetensors en BF16.",
     },
     gguf: {
       step: "Fichiers GGUF",
@@ -47,7 +47,7 @@ export const translations: typeof enTranslations = {
     lookalikesTitle: "Des noms identiques pour d'autres modèles",
     lookalikes: {
       sameName:
-        "D'autres dépôts nommés GLM-4.7-Flash-heretic sur d'autres comptes. Même nom, paramètres d'abliteration peut-être différents. Vérifiez le tableau des paramètres de chaque fiche.",
+        "D'autres dépôts nommés GLM-4.7-Flash-heretic sur d'autres comptes. Même nom, paramètres d'ablitération peut-être différents. Vérifiez le tableau des paramètres de chaque fiche.",
       expanded:
         'Une variante "Grande" annoncée en 42B-A3B. Un autre modèle, plus gros, d\'un autre auteur.',
       distill:
@@ -70,7 +70,7 @@ export const translations: typeof enTranslations = {
       "Raisonnement pris en charge, niveaux none, low, medium et high. Par défaut : low.",
     oursTitle: "Sur {{appName}}",
     oursName:
-      "Référencé sous le nom {{name}}, marqué abliteré dans notre catalogue.",
+      "Référencé sous le nom {{name}}, marqué ablitéré dans notre catalogue.",
     oursContext: "Fenêtre de contexte dans notre registre : {{tokens}} tokens.",
     oursProviders: "Routes : {{providers}}.",
     oursLegacy:
@@ -90,9 +90,9 @@ export const translations: typeof enTranslations = {
     yesTitle: "Documenté sur la fiche du modèle",
     yes: {
       base: "Le modèle de base : zai-org/GLM-4.7-Flash, avec lien.",
-      tool: "L'outil et sa version : Heretic v1.1.0, un outil d'abliteration open source. Son dépôt GitHub est désormais archivé.",
+      tool: "L'outil et sa version : Heretic v1.1.0, un outil d'ablitération open source. Son dépôt GitHub est désormais archivé.",
       params:
-        "Les paramètres d'abliteration, dans un tableau, pour comparer avec une autre passe.",
+        "Les paramètres d'ablitération, dans un tableau, pour comparer avec une autre passe.",
       evals:
         "Refus : 15 sur 100 prompts de test, contre 50 pour l'original. Divergence KL par rapport à l'original : 0,0039. Les deux mesurés avec les propres évaluateurs de Heretic, pas avec un benchmark indépendant.",
       license: "La licence : MIT, comme la base.",
@@ -126,7 +126,7 @@ export const translations: typeof enTranslations = {
       "<|system|>, <|user|> et <|assistant|> marquent les tours de parole. Aucun saut de ligne ni token de fin entre eux.",
     think:
       "Le template termine le prompt par <think> pour que le modèle raisonne d'abord, ou par </think> pour sauter le raisonnement quand il est désactivé.",
-    same: "Le chat_template.jinja du dépôt Heretic est identique octet pour octet à celui du modèle de base (3 120 octets chacun), et les métadonnées GGUF portent le même template. L'abliteration n'a pas modifié le format.",
+    same: "Le chat_template.jinja du dépôt Heretic est identique octet pour octet à celui du modèle de base (3 120 octets chacun), et les métadonnées GGUF portent le même template. L'ablitération n'a pas modifié le format.",
     noOutput:
       "Nous ne montrons volontairement aucune réponse du modèle. Collez l'entrée dans le modèle hébergé ou dans votre version locale et comparez vous-même.",
   },
@@ -142,7 +142,7 @@ export const translations: typeof enTranslations = {
     privacy:
       "Confidentialité : en local, chaque prompt reste sur votre machine. Hébergé, les prompts partent chez le fournisseur qui fait tourner le modèle.",
     legacy:
-      "Fraîcheur : des modèles GLM abliterés plus récents existent. Si vous n'avez pas de raison de vouloir précisément ce checkpoint, comparez-le d'abord avec l'actuel.",
+      "Fraîcheur : des modèles GLM ablitérés plus récents existent. Si vous n'avez pas de raison de vouloir précisément ce checkpoint, comparez-le d'abord avec l'actuel.",
   },
   next: {
     title: "Guides liés",
@@ -150,15 +150,15 @@ export const translations: typeof enTranslations = {
     gguf: "Choisir une quantification GGUF et lire la fiche d'un modèle",
     ollama: "Un modèle non censuré dans Ollama, étape par étape",
     methods:
-      "Abliteré, réentraîné ou vision du monde propre : ce qui distingue les modèles non censurés",
+      "Ablitéré, réentraîné ou vision du monde propre : ce qui distingue les modèles non censurés",
     hosted:
-      "Tous les modèles abliterés que nous hébergeons, avec contexte et prix",
+      "Tous les modèles ablitérés que nous hébergeons, avec contexte et prix",
   },
   faq: {
     title: "FAQ",
     what: {
       q: "Qu'est-ce que GLM 4.7 Flash Heretic ?",
-      a: "Une version abliterée de GLM-4.7-Flash de Z.ai, produite avec l'outil Heretic (v1.1.0) et publiée sous Olafangensan/GLM-4.7-Flash-heretic. Les refus ont été réduits, le format de chat est inchangé, et la fiche indique une divergence KL de 0,0039 par rapport à l'original.",
+      a: "Une version ablitérée de GLM-4.7-Flash de Z.ai, produite avec l'outil Heretic (v1.1.0) et publiée sous Olafangensan/GLM-4.7-Flash-heretic. Les refus ont été réduits, le format de chat est inchangé, et la fiche indique une divergence KL de 0,0039 par rapport à l'original.",
     },
     online: {
       q: "Où utiliser GLM 4.7 Flash Heretic en ligne ?",
@@ -187,9 +187,9 @@ export const translations: typeof enTranslations = {
       "Uniquement des sources primaires. Chaque lien a été ouvert et chaque chiffre relevé le {{checked}}.",
     base: "zai-org/GLM-4.7-Flash : fiche du modèle de base, 30B-A3B, MIT",
     heretic:
-      "Olafangensan/GLM-4.7-Flash-heretic : fiche, paramètres d'abliteration, refus, divergence KL",
+      "Olafangensan/GLM-4.7-Flash-heretic : fiche, paramètres d'ablitération, refus, divergence KL",
     ggufRepo: "Olafangensan/GLM-4.7-Flash-heretic-GGUF : fichiers et notes",
-    tool: "Heretic sur GitHub : l'outil d'abliteration et ses évaluateurs",
+    tool: "Heretic sur GitHub : l'outil d'ablitération et ses évaluateurs",
     venice: "Doc Venice : liste des modèles de texte",
     veniceApi:
       "API publique des modèles Venice : identifiant, source, fp8, contexte, réglages de raisonnement",

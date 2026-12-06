@@ -13,7 +13,10 @@
 
 import "server-only";
 
-import { CRON_SCHEDULES, TASK_TIMEOUTS } from "next-vibe/tasks/constants";
+import {
+  CRON_SCHEDULE_HELPERS,
+  TASK_TIMEOUTS,
+} from "next-vibe/tasks/constants";
 import { CronTaskPriority, TaskCategory } from "next-vibe/tasks/enum";
 import {
   createCronTask,
@@ -29,7 +32,7 @@ const financeBalancesTask = createCronTask(definitions.POST, tools.POST, {
   id: "finance-balances-hourly",
   name: "ingest.task.balancesName",
   description: "ingest.task.balances",
-  schedule: CRON_SCHEDULES.EVERY_HOUR,
+  schedule: CRON_SCHEDULE_HELPERS.hourlyAt(11),
   category: TaskCategory.MONITORING,
   enabled: isFinanceProductionInstance,
   hidden: true,
@@ -44,7 +47,7 @@ const financeRevenueTask = createCronTask(definitions.POST, tools.POST, {
   id: "finance-revenue-daily",
   name: "ingest.task.revenueName",
   description: "ingest.task.revenue",
-  schedule: CRON_SCHEDULES.DAILY_6AM,
+  schedule: CRON_SCHEDULE_HELPERS.dailyAt(6, 16),
   category: TaskCategory.MONITORING,
   enabled: isFinanceProductionInstance,
   hidden: true,

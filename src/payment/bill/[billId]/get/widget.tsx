@@ -496,11 +496,13 @@ export function BillGetWidget({
                 <Div>
                   <P className="font-medium">{t("widget.reverseCharge")}</P>
                   <P className="text-xs text-muted-foreground">
-                    {`${money(data.reverseCharge.base)} × ${formatPercent(data.reverseCharge.ratePercent / 100, locale)}`}
+                    {`${data.reverseCharge.eurBase === undefined ? money(data.reverseCharge.base) : formatMoney(data.reverseCharge.eurBase, "EUR", locale)} × ${formatPercent(data.reverseCharge.ratePercent / 100, locale)}`}
                   </P>
                 </Div>
                 <Span className="tabular-nums">
-                  {money(data.reverseCharge.amount)}
+                  {data.reverseCharge.eurAmount === undefined
+                    ? money(data.reverseCharge.amount)
+                    : formatMoney(data.reverseCharge.eurAmount, "EUR", locale)}
                 </Span>
               </Div>
             )}

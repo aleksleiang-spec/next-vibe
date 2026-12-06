@@ -13,7 +13,7 @@
  */
 
 import type * as React from "react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import type { CountryLanguage } from "../../../core/i18n/core/config";
 import { cn } from "../../../unified-ui/_shared/cn";
@@ -40,6 +40,8 @@ import {
 import { scopedTranslation } from "../../../unified-ui/analytics/i18n";
 import type { AnalyticsWindowEcho } from "../../../unified-ui/analytics/schema";
 import type { StyleType } from "../utils/style-type";
+import { Button } from "./button";
+import { Section } from "./section";
 
 const ARROW_DOWN = "\u2193";
 const REFRESH_GLYPH = "\u21BB";
@@ -107,6 +109,8 @@ export type KpiTileProps = {
   hint?: string;
   /** Mini trend line (values per bucket). */
   sparkline?: readonly number[];
+  /** Show the mini trend when the metric group is wide. */
+  sparklineWideOnly?: boolean;
   tone?: AnalyticsTone;
   onClick?: () => void;
   /** CLI/MCP: tool alias behind the number (printed as "-> alias"). */
@@ -172,6 +176,7 @@ export function KpiTile({
   deltaTone = "auto",
   hint,
   sparkline,
+  sparklineWideOnly,
   tone = "default",
   onClick,
   className,
@@ -270,7 +275,12 @@ export function KpiTile({
         <span className="text-xs text-muted-foreground">{hint}</span>
       ) : null}
       {sparkline && sparkline.length > 1 ? (
-        <span className="mt-auto block pt-1">
+        <span
+          className={cn(
+            "mt-auto pt-1",
+            sparklineWideOnly ? "hidden @sm:block" : "block",
+          )}
+        >
           <Sparkline
             values={sparkline}
             color={
@@ -384,6 +394,7 @@ export type TimeSeriesChartProps = {
   height?: number;
   /** Click a bucket (drill-down). Receives the bucket start key. */
   onBucketClick?: (bucketKey: string) => void;
+  activePeriod?: { label: string; onRestore: () => void };
   /** Header actions (e.g. "Open list"). */
   actions?: React.ReactNode;
   emptyLabel?: string;
@@ -395,6 +406,113 @@ export type TimeSeriesChartProps = {
 
 function isStacked(variant: TimeSeriesVariant): boolean {
   return variant === "stacked-bar" || variant === "stacked-area";
+}
+
+function TimeSeriesData({
+  title,
+  buckets,
+  bucket,
+  series,
+  format,
+  currency,
+  locale,
+  onBucketClick,
+}: Pick<
+  TimeSeriesChartProps,
+  | "title"
+  | "buckets"
+  | "bucket"
+  | "series"
+  | "format"
+  | "currency"
+  | "locale"
+  | "onBucketClick"
+>): React.JSX.Element {
+  const { t } = scopedTranslation.scopedT(locale);
+  const [open, setOpen] = useState(false);
+  const label = t("analytics.chart.viewData");
+  return (
+    <details
+      className="min-w-0 border-t"
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary className="min-h-11 cursor-pointer px-4 py-3 text-sm font-medium hover:bg-muted focus-visible:outline-ring focus-visible:-outline-offset-2">
+        {label}
+      </summary>
+      {open && (
+        <Section
+          ariaLabel={title ?? label}
+          tabIndex={0}
+          className="max-h-80 overflow-auto focus-visible:outline-ring focus-visible:-outline-offset-2"
+        >
+          <table className="w-full text-start text-xs tabular-nums @md:text-sm">
+            <caption className="sr-only">{title ?? label}</caption>
+            <thead className="sticky top-0 bg-card text-xs text-muted-foreground">
+              <tr className="border-b">
+                <th
+                  scope="col"
+                  className="px-2 py-2 text-start font-medium @md:px-4"
+                >
+                  {t("analytics.chart.period")}
+                </th>
+                {series.map((item) => (
+                  <th
+                    key={item.key}
+                    scope="col"
+                    className="px-2 py-2 text-end font-medium @md:px-4"
+                  >
+                    {item.label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {buckets.map((key, index) => {
+                const date = formatBucketLabel(key, bucket, locale, "long");
+                return (
+                  <tr key={key} className="border-b last:border-b-0">
+                    <th
+                      scope="row"
+                      className="px-2 py-2 text-start font-medium @md:px-4"
+                    >
+                      {onBucketClick ? (
+                        <button
+                          type="button"
+                          className="min-h-11 text-start text-primary hover:underline @md:min-h-8"
+                          onClick={() => onBucketClick(key)}
+                        >
+                          {date}
+                        </button>
+                      ) : (
+                        date
+                      )}
+                    </th>
+                    {series.map((item) => {
+                      const value = item.values[index];
+                      return (
+                        <td
+                          key={item.key}
+                          className="whitespace-nowrap px-2 py-2 text-end @md:px-4"
+                        >
+                          {value === undefined
+                            ? t("analytics.chart.dataUnavailable")
+                            : formatAnalyticsValue(value, {
+                                format: format ?? "number",
+                                currency,
+                                locale,
+                              })}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </Section>
+      )}
+    </details>
+  );
 }
 
 export function TimeSeriesChart({
@@ -409,12 +527,14 @@ export function TimeSeriesChart({
   locale,
   height = 220,
   onBucketClick,
+  activePeriod,
   actions,
   emptyLabel,
   className,
   style,
 }: TimeSeriesChartProps): React.JSX.Element {
   const { t } = scopedTranslation.scopedT(locale);
+  const chartRef = useRef<HTMLDivElement>(null);
   const [hidden, setHidden] = useState<readonly string[]>([]);
   const [hover, setHover] = useState<number | null>(null);
 
@@ -529,6 +649,8 @@ export function TimeSeriesChart({
 
   return (
     <div
+      ref={chartRef}
+      tabIndex={activePeriod ? -1 : undefined}
       className={cn(
         "@container flex min-w-0 flex-col rounded-lg border bg-card",
         className,
@@ -550,6 +672,24 @@ export function TimeSeriesChart({
           ) : null}
         </div>
       ) : null}
+
+      {activePeriod && (
+        <div className="mx-4 mt-2 flex flex-wrap items-center justify-between gap-2 rounded-md border bg-muted/20 px-3 py-1.5 text-sm">
+          <span className="font-medium tabular-nums">{activePeriod.label}</span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-auto min-h-11 max-w-full whitespace-normal py-1.5 text-start"
+            onClick={() => {
+              chartRef.current?.focus();
+              activePeriod.onRestore();
+            }}
+          >
+            {t("analytics.chart.restoreRange")}
+          </Button>
+        </div>
+      )}
 
       {/* Legend with period totals; click toggles a series */}
       {series.length > 1 || title ? (
@@ -749,6 +889,18 @@ export function TimeSeriesChart({
           </div>
         </div>
       )}
+      {n > 0 && series.length > 0 && (
+        <TimeSeriesData
+          title={title}
+          buckets={buckets}
+          bucket={bucket}
+          series={series}
+          format={format}
+          currency={currency}
+          locale={locale}
+          onBucketClick={onBucketClick}
+        />
+      )}
     </div>
   );
 }
@@ -927,6 +1079,8 @@ export type BreakdownTableProps = {
   shareLabel?: string;
   /** Muted line under the rows (e.g. how the rows reconcile with a total). */
   footer?: string;
+  /** Fit small tables to a narrow container while keeping their columns visible. */
+  fitOnNarrow?: boolean;
   /** CLI/MCP: tool alias behind the table (printed as "-> alias"). */
   drillHint?: string;
   locale: CountryLanguage;
@@ -961,6 +1115,7 @@ export function BreakdownTable({
   showShare = true,
   shareLabel,
   footer,
+  fitOnNarrow,
   locale,
   actions,
   emptyLabel,
@@ -1000,17 +1155,22 @@ export function BreakdownTable({
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table
+            className={cn(
+              "w-full text-xs @md:text-sm",
+              fitOnNarrow && "table-fixed @md:table-auto",
+            )}
+          >
             <thead>
               <tr className="border-b text-xs text-muted-foreground">
-                <th className="px-4 py-2 text-start font-medium">
+                <th className="px-2 py-2 text-start font-medium @md:px-4">
                   {dimensionLabel}
                 </th>
                 {columns.map((col) => (
                   <th
                     key={col.key}
                     className={cn(
-                      "whitespace-nowrap px-3 py-2 text-end font-medium",
+                      "break-words px-2 py-2 text-end font-medium hyphens-auto @md:whitespace-nowrap @md:px-3",
                       col.secondary && "hidden @xl:table-cell",
                       col.hideOnNarrow && "hidden @md:table-cell",
                     )}
@@ -1039,14 +1199,14 @@ export function BreakdownTable({
                     )}
                     onClick={row.onClick}
                   >
-                    <td className="relative min-w-32 max-w-48 px-4 py-2 @md:max-w-none">
+                    <td className="relative min-w-20 max-w-48 px-2 py-1 @md:min-w-32 @md:max-w-none @md:px-4 @md:py-2">
                       <span className="relative flex min-w-0 items-center gap-2">
                         {row.marker}
                         <span className="flex min-w-0 flex-col">
                           {row.onClick ? (
                             <button
                               type="button"
-                              className="min-w-0 truncate text-start hover:underline focus-visible:outline-none focus-visible:underline"
+                              className="min-h-11 min-w-0 truncate text-start hover:underline focus-visible:outline-none focus-visible:underline @md:min-h-0"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 row.onClick?.();
@@ -1071,7 +1231,7 @@ export function BreakdownTable({
                       <td
                         key={col.key}
                         className={cn(
-                          "whitespace-nowrap px-3 py-2 text-end tabular-nums",
+                          "whitespace-nowrap px-2 py-2 text-end tabular-nums @md:px-3",
                           col.key === share && "font-medium",
                           col.secondary && "hidden @xl:table-cell",
                           col.hideOnNarrow && "hidden @md:table-cell",

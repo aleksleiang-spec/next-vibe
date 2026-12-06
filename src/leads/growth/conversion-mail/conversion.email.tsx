@@ -79,6 +79,8 @@ export const conversionMailPropsSchema = z.object({
   purchases: z.string(),
   revenue: z.string(),
   balance: z.string(),
+  /** Model of the first chat message ("" = not recorded) */
+  firstModel: z.string(),
   topModel: z.string(),
   /** Abuse signals joined with "; " ("" = none) */
   abuse: z.string(),
@@ -267,6 +269,9 @@ export function ConversionAdminMail({
             )}
             {paid && <Row label={t("row.revenue")}>{text(props.revenue)}</Row>}
             <Row label={t("row.balance")}>{text(props.balance)}</Row>
+            <Row label={t("row.firstModel")}>
+              {text(props.firstModel, none)}
+            </Row>
             <Row label={t("row.topModel")}>{text(props.topModel, none)}</Row>
 
             <Heading label={t("section.risk")} />

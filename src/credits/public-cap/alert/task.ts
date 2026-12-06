@@ -1,12 +1,15 @@
 import "server-only";
 
 import {
-  CRON_SCHEDULES,
+  CRON_SCHEDULE_HELPERS,
   HISTORY_INTERVALS,
   TASK_TIMEOUTS,
 } from "next-vibe/tasks/constants";
 import { CronTaskPriority, TaskCategory } from "next-vibe/tasks/enum";
-import { createCronTask, type Task } from "next-vibe/tasks/unified-runner/types";
+import {
+  createCronTask,
+  type Task,
+} from "next-vibe/tasks/unified-runner/types";
 
 import definitions from "./definition";
 import { isTheaQuotaAlertEnabled } from "./environment";
@@ -16,7 +19,7 @@ const freeTierQuotaAlertTask = createCronTask(definitions.POST, tools.POST, {
   id: "free-tier-quota-alert",
   name: "quotaAlertTitle",
   description: "description",
-  schedule: CRON_SCHEDULES.EVERY_5_MINUTES,
+  schedule: CRON_SCHEDULE_HELPERS.everyMinutesFrom(5, 3),
   category: TaskCategory.MAINTENANCE,
   enabled: isTheaQuotaAlertEnabled(),
   hidden: true,

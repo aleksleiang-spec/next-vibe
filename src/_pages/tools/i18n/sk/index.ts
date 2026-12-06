@@ -24,6 +24,11 @@ export const translations: typeof enTranslations = {
     requiresConfirmation: "vyžaduje potvrdenie",
     loadingTools: "Načítavajú sa nástroje…",
   },
+  guest: {
+    description: "Spravuj svoj účet, skontroluj si kredit a tvor s AI.",
+    signIn: "Prihlás sa a zobraz si svoje nástroje",
+    publicTools: "Aj bez prihlásenia",
+  },
   loadError: {
     title: "Administráciu sa nepodarilo načítať",
     message:

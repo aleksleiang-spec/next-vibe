@@ -6,7 +6,7 @@ export const translations: typeof enTranslations = {
   description:
     "AI chat bez cenzúry priamo v prehliadači bez registrácie a s kreditmi zadarmo. Vyber si abliterované modely alebo UncensoredLM, porovnaj ceny a začni hneď.",
   keywords:
-    "AI bez cenzúry, čet s AI bez filtrov, nefiltrovaný AI čet, ChatGPT bez filtrov, četbot bez cenzúry, abliterated AI, AI bez obmedzení",
+    "AI bez cenzúry, čet s AI bez filtrov, nefiltrovaný AI čet, ChatGPT bez filtrov, četbot bez cenzúry, abliterovaná AI, abliterated AI, AI bez obmedzení",
   intro:
     "AI čet bez cenzúry znamená modely, ktoré odpovedajú namiesto odmietania. Četuj v prehliadači ako hosť: kredity zadarmo, bez registrácie, jedno potvrdenie veku 18+. Vyber model nižšie alebo začni najlacnejším.",
   tryModel: "Vyskúšať {{model}}",
@@ -25,9 +25,31 @@ export const translations: typeof enTranslations = {
   chat: "Otvoriť čet s modelom {{model}}",
   questions: "Pred prvým četom",
   faq: {
+    cost: {
+      q: "Koľko stojí AI chat bez cenzúry?",
+      a: "Najprv bezplatné kredity, každý mesiac nanovo. Potom stoja predplatné {{planList}} mesačne, od {{subCredits}} kreditov. Balíky kreditov ({{packPrice}} za {{packCredits}} kreditov) dobijú aktívne predplatné a nikdy nepropadnú.",
+      cheapest:
+        "Najlacnejší model bez cenzúry, {{model}}, stojí približne {{credits}} kreditu za správu, takže predplatné za {{subPrice}} vystačí zhruba na {{messages}} správ.",
+    },
+    models: {
+      q: "Aké AI modely bez cenzúry môžem používať?",
+      a: "Chatovacie modely bez cenzúry dostupné práve teraz ({{count}}), od najlacnejšieho: {{models}}. Stránka každého modelu ukazuje cenu za správu, kontextové okno a o aký typ modelu bez cenzúry ide.",
+    },
+    ownFilter: {
+      q: "Filtruje {{appName}} modely bez cenzúry?",
+      a: "Nie. Na modely bez cenzúry nedávame žiadnu vlastnú vrstvu odmietania ani filter obsahu. Bežné modely ako GPT a Claude si nechávajú filtre svojho výrobcu. Odstrániť ich môže iba výrobca.",
+    },
+    consent: {
+      q: "Ako funguje potvrdenie 18+?",
+      a: "Keď prvýkrát vyberieš model bez cenzúry, {{appName}} sa raz opýta: máš aspoň 18 rokov a súhlasíš s tým, že tieto modely môžu písať urážlivý alebo nepravdivý obsah? Odpoveď sa uloží do tvojho účtu, ako hosť do tvojej relácie, kým sa nezaregistruješ. Platí pre chat, generovanie obrázkov aj API. Bežné a otvorené modely potvrdenie nepotrebujú. Kedykoľvek ho môžeš odvolať.",
+    },
     access: {
       q: "Môžem vyskúšať AI čet bez cenzúry zadarmo?",
       a: "Ako hosť môžeš mesačne získať až {{credits}} kr. zdarma. Počet správ závisí od modelu a dĺžky konverzácie.",
+    },
+    noSignUp: {
+      q: "Môžem používať AI bez cenzúry bez registrácie?",
+      a: "Áno. Ako hosť získaš mesačne až {{credits}} kr. zdarma bez účtu, e-mailu a karty. Raz potvrdíš, že máš aspoň 18 rokov, vyberieš si model bez cenzúry a píšeš rovno v prehliadači.",
     },
     outOfCredits: {
       q: "Čo sa stane, keď miniem kredity pre hostí?",
@@ -38,8 +60,8 @@ export const translations: typeof enTranslations = {
       a: "Modely GPT od OpenAI si svoje filtre zachovávajú všade, aj tu. Pokusy o obídenie filtrov zadaním fungujú nanajvýš do ďalšej aktualizácie. Vyber si model z kategórie bez cenzúry a polož otázku priamo.",
     },
     kinds: {
-      q: "Abliterated alebo bez cenzúry. Aký je rozdiel?",
-      a: "Modely typu abliterated vychádzajú z bežných modelov s upraveným odmietaním odpovedí. Zachovávajú si tréning aj pôvodný pohľad na svet a častejšie odpovedia. Model {{model}} trénoval na knihách a dokumentoch vylúčených z hlavného prúdu internetu, čo vedie k odlišným politickým názorom. Karta každého modelu uvádza jeho typ.",
+      q: "Abliterovaný model alebo model bez cenzúry. Aký je rozdiel?",
+      a: "Abliterované modely vychádzajú z bežných modelov s upraveným odmietaním odpovedí. Zachovávajú si tréning aj pôvodný pohľad na svet a častejšie odpovedia. Model {{model}} trénoval na knihách a dokumentoch vylúčených z hlavného prúdu internetu, čo vedie k odlišným politickým názorom. Karta každého modelu uvádza jeho typ.",
     },
     filters: {
       q: "Čo tu znamená čet s AI bez cenzúry?",
@@ -80,7 +102,7 @@ export const translations: typeof enTranslations = {
   breadcrumb: "AI bez cenzúry",
   guidesTitle: "Príručky k AI bez cenzúry",
   guidesIntro:
-    "Ktorý model sa hodí na tvoju úlohu, čo v ňom metóda abliteration mení a ako četovať alebo používať API bez grafickej karty či účtu.",
+    "Ktorý model sa hodí na tvoju úlohu, čo v ňom abliterácia mení a ako četovať alebo používať API bez grafickej karty či účtu.",
   comparisons: "Priame porovnania modelov",
   comparisonsIntro:
     "Na každej stránke nájdeš dva modely vedľa seba. Pred výberom si pozri, v čom sa líšia.",

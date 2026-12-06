@@ -12,7 +12,7 @@ export const translations: typeof enTranslations = {
     container: {
       title: "Registrierungs-Erinnerung",
       description:
-        "Offene Registrierungen, letzte Mail vor 2 bis 24 Stunden, nie bestätigt",
+        "Offene Registrierungen, letzte Mail vor 40 Minuten bis 24 Stunden, nie bestätigt",
     },
     fields: {
       batchSize: {
@@ -60,6 +60,6 @@ export const translations: typeof enTranslations = {
   task: {
     name: "Registrierungserinnerung",
     description:
-      "Alle 30 Minuten: eine Erinnerung an Registrierungen, die 2 Stunden nach der letzten Mail noch unbestätigt sind",
+      "Alle 30 Minuten: eine Erinnerung an Registrierungen, die 40 Minuten nach der letzten Mail noch unbestätigt sind",
   },
 };

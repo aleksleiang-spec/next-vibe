@@ -39,7 +39,7 @@ export const translations: typeof enTranslations = {
     age: {
       title: "Âge minimum et mineurs",
       content:
-        "Vous devez avoir au moins 13 ans pour utiliser {{appName}}. Les modèles non censurés, y compris les modèles abliterated, ainsi que les contenus destinés aux adultes sont réservés aux personnes majeures (18 ans et plus). Avant d'utiliser un modèle non censuré pour la première fois, vous confirmez une seule fois que vous avez au moins 18 ans. Si vous êtes plus jeune, vous ne devez pas donner cette confirmation ni demander de contenus destinés aux adultes.",
+        "Vous devez avoir au moins 13 ans pour utiliser {{appName}}. Les modèles non censurés, y compris les modèles ablitérés, ainsi que les contenus destinés aux adultes sont réservés aux personnes majeures (18 ans et plus). Avant d'utiliser un modèle non censuré pour la première fois, vous confirmez une seule fois que vous avez au moins 18 ans. Si vous êtes plus jeune, vous ne devez pas donner cette confirmation ni demander de contenus destinés aux adultes.",
       minors:
         "Si vous avez moins de 18 ans, vous ne pouvez conclure de contrat payant (abonnements et packs de crédits) qu'avec l'accord de vos parents ou d'un autre représentant légal (§§ 106 et suivants du Code civil allemand, BGB). Si vous avez moins de 16 ans, le consentement que vous donnez au traitement de vos données, par exemple pour la newsletter, n'est valable que s'il est donné ou autorisé par le titulaire de l'autorité parentale (article 8 du RGPD). Les détails figurent dans la politique de confidentialité.",
     },

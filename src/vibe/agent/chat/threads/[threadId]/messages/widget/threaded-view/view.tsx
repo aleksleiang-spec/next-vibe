@@ -30,21 +30,18 @@ import type { CollapseStateStore } from "../../hooks/use-collapse-state";
 import { useMessageEditorStore } from "../../hooks/use-message-editor-store";
 import { scopedTranslation } from "../../i18n";
 import { useMessageGroupName } from "../embedded-context";
-import { getDirectReplies } from "../flat-view/helpers";
 import { MessageEditor } from "../message-editor";
-import type { groupMessagesBySequence } from "../message-grouping";
+import type { MessageGroup } from "../message-grouping";
 import { ModelSkillSelectorModal } from "../model-skill-selector-modal";
 import { ReplyInput } from "../reply-input";
 import { UserProfileCard } from "../user-profile-card";
 import { ThreadedMessageActions } from "./actions";
 import { ThreadedMessageContent } from "./content";
+import type { ThreadSegment } from "./thread-tree";
 
-interface ThreadedMessageProps {
-  message: ChatMessage;
-  messageGroup?: ReturnType<typeof groupMessagesBySequence>[0];
-  replies: ChatMessage[];
+interface ThreadedSharedProps {
+  /** All messages of the thread (user profile card post counts) */
   allMessages: ChatMessage[];
-  messageToGroupMap: Map<string, ReturnType<typeof groupMessagesBySequence>[0]>;
   depth: number;
   locale: CountryLanguage;
   logger: EndpointLogger;
@@ -79,12 +76,48 @@ interface ThreadedMessageProps {
   voiceId: TtsModelId | undefined;
 }
 
-export function ThreadedMessage({
-  message,
+interface ThreadedSegmentProps extends ThreadedSharedProps {
+  segment: ThreadSegment;
+}
+
+/**
+ * One linear run of the conversation. Every message of the run renders at the
+ * same depth; only the forks of the last message nest one level deeper.
+ */
+export function ThreadedSegment({
+  segment,
+  ...shared
+}: ThreadedSegmentProps): JSX.Element {
+  const lastIndex = segment.groups.length - 1;
+  return (
+    <Div
+      className={cn("flex flex-col", shared.depth === 0 ? "gap-5" : "gap-3")}
+    >
+      {segment.groups.map((group, index) => (
+        <ErrorBoundary key={group.primary.id} locale={shared.locale}>
+          <ThreadedMessage
+            {...shared}
+            messageGroup={group}
+            forks={index === lastIndex ? segment.forks : EMPTY_FORKS}
+          />
+        </ErrorBoundary>
+      ))}
+    </Div>
+  );
+}
+
+const EMPTY_FORKS: ThreadSegment[] = [];
+
+interface ThreadedMessageProps extends ThreadedSharedProps {
+  messageGroup: MessageGroup;
+  /** Branches below this message (empty, or two or more alternatives) */
+  forks: ThreadSegment[];
+}
+
+function ThreadedMessage({
   messageGroup,
-  replies,
+  forks,
   allMessages,
-  messageToGroupMap,
   depth,
   locale,
   logger,
@@ -100,6 +133,7 @@ export function ThreadedMessage({
   ttsAutoplay,
   voiceId,
 }: ThreadedMessageProps): JSX.Element {
+  const message = messageGroup.primary;
   // Navigation state from Zustand store
   const rootFolderId = useChatNavigationStore((s) => s.currentRootFolderId);
 
@@ -288,11 +322,8 @@ export function ThreadedMessage({
   // TTS support for assistant messages
   // Process entire message group (primary + continuations) for sequential playback
   const allMessagesInGroup = React.useMemo(
-    () =>
-      messageGroup
-        ? [messageGroup.primary, ...messageGroup.continuations]
-        : [message],
-    [messageGroup, message],
+    () => [messageGroup.primary, ...messageGroup.continuations],
+    [messageGroup],
   );
 
   // Process messages for TTS (async operation)
@@ -326,7 +357,7 @@ export function ThreadedMessage({
     voiceId,
   });
 
-  const hasReplies = replies.length > 0;
+  const hasReplies = forks.length > 0;
   const isEditing = editingMessageId === message.id;
   const isRetrying = retryingMessageId === message.id;
   const isAnswering = answeringMessageId === message.id;
@@ -496,7 +527,7 @@ export function ThreadedMessage({
               userVote={userVote}
               voteScore={voteScore}
               onVoteMessage={onVoteMessage}
-              replyCount={replies.length}
+              replyCount={forks.length}
               hasReplies={hasReplies}
               isCollapsed={isCollapsed}
               onToggleCollapse={() => setIsCollapsed(!isCollapsed)}
@@ -554,15 +585,15 @@ export function ThreadedMessage({
           {hasReplies &&
             !isCollapsed &&
             (depth < maxDepth || showDeepReplies) && (
-              <Div className="mt-2 flex flex-col gap-2">
-                {replies.map((reply) => (
-                  <ErrorBoundary key={reply.id} locale={locale}>
-                    <ThreadedMessage
-                      message={reply}
-                      messageGroup={messageToGroupMap.get(reply.id)}
-                      replies={getDirectReplies(allMessages, reply.id)}
+              <Div className="mt-3 flex flex-col gap-4">
+                {forks.map((fork) => (
+                  <ErrorBoundary
+                    key={fork.groups[0]?.primary.id}
+                    locale={locale}
+                  >
+                    <ThreadedSegment
+                      segment={fork}
                       allMessages={allMessages}
-                      messageToGroupMap={messageToGroupMap}
                       depth={depth + 1}
                       locale={locale}
                       logger={logger}
@@ -596,9 +627,9 @@ export function ThreadedMessage({
               >
                 <CornerDownRight className="h-3.5 w-3.5" />
                 {t("widget.threadedView.continueThread", {
-                  count: replies.length,
+                  count: forks.length,
                   replyText:
-                    replies.length === 1
+                    forks.length === 1
                       ? t("widget.threadedView.reply")
                       : t("widget.threadedView.replies"),
                 })}

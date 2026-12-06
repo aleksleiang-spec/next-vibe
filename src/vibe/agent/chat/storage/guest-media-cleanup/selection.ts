@@ -1,19 +1,10 @@
 /**
  * Guest media cleanup: pure selection logic.
  *
- * Guests (public, not logged in) generate media in incognito chats and on
- * standalone tool pages. Those files are stored with `leadId` as the owner and
- * no `uploadedBy`. Once they pass the retention window and the lead never
- * became an account, they are deleted.
- *
- * A file is deleted only when ALL hold:
- * - it is lead-owned (`leadId` set) and NOT user-owned (`uploadedBy` unset)
- * - its namespace is not a stored thread (no `chat_threads` row)
- * - it is older than the cutoff (an unparseable date counts as too new)
- * - its lead is a confirmed guest: the lead row exists and was never linked
- *   to a user account (see account-links.ts)
- * Files with neither owner (legacy uploads, browser/desktop screenshots, the
- * URL cache) are never touched here.
+ * Incognito and guest tool uploads carry a leadId and no uploadedBy.
+ * Expired files with a known lead outside saved threads are candidates even
+ * after that lead signs up. The repository checks for saved Studio results
+ * before deleting.
  */
 
 import type { FileMetadata } from "../index";
@@ -24,7 +15,6 @@ export const GuestMediaVerdict = {
   USER_OWNED: "userOwned",
   UNOWNED: "unowned",
   STORED_THREAD: "storedThread",
-  ACCOUNT_LEAD: "accountLead",
 } as const;
 
 export type GuestMediaVerdictValue =
@@ -51,8 +41,8 @@ export function guestMediaCutoff(now: Date): Date {
 }
 
 /**
- * Lead ids of the files that could be deleted if their lead is a guest
- * (lead-owned, not user-owned). The repository resolves these against the DB.
+ * Lead ids of files with a lead owner and no user owner. The repository
+ * resolves these against the DB.
  */
 export function collectLeadIds(files: readonly FileMetadata[]): string[] {
   const ids = new Set<string>();
@@ -67,7 +57,7 @@ export function collectLeadIds(files: readonly FileMetadata[]): string[] {
 export function classifyGuestMedia(
   file: Pick<FileMetadata, "leadId" | "uploadedBy" | "threadId" | "uploadedAt">,
   storedThreadIds: ReadonlySet<string>,
-  guestLeadIds: ReadonlySet<string>,
+  knownLeadIds: ReadonlySet<string>,
   cutoff: Date,
 ): GuestMediaVerdictValue {
   if (file.uploadedBy) {
@@ -83,9 +73,8 @@ export function classifyGuestMedia(
   if (Number.isNaN(uploadedAtMs) || uploadedAtMs >= cutoff.getTime()) {
     return GuestMediaVerdict.TOO_NEW;
   }
-  // Unknown leads (no row) count as accounts: only confirmed guests go.
-  if (!guestLeadIds.has(file.leadId.toLowerCase())) {
-    return GuestMediaVerdict.ACCOUNT_LEAD;
+  if (!knownLeadIds.has(file.leadId.toLowerCase())) {
+    return GuestMediaVerdict.UNOWNED;
   }
   return GuestMediaVerdict.DELETE;
 }
@@ -103,11 +92,11 @@ export interface GuestMediaSelection {
 export function selectGuestMediaForDeletion(params: {
   files: readonly FileMetadata[];
   storedThreadIds: ReadonlySet<string>;
-  guestLeadIds: ReadonlySet<string>;
+  knownLeadIds: ReadonlySet<string>;
   cutoff: Date;
   limit: number;
 }): GuestMediaSelection {
-  const { files, storedThreadIds, guestLeadIds, cutoff, limit } = params;
+  const { files, storedThreadIds, knownLeadIds, cutoff, limit } = params;
   const selection: GuestMediaSelection = {
     toDelete: [],
     skipped: {
@@ -115,7 +104,6 @@ export function selectGuestMediaForDeletion(params: {
       userOwned: 0,
       unowned: 0,
       storedThread: 0,
-      accountLead: 0,
     },
     deferred: 0,
   };
@@ -124,7 +112,7 @@ export function selectGuestMediaForDeletion(params: {
     const verdict = classifyGuestMedia(
       file,
       storedThreadIds,
-      guestLeadIds,
+      knownLeadIds,
       cutoff,
     );
     if (verdict !== GuestMediaVerdict.DELETE) {

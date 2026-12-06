@@ -379,11 +379,23 @@ const { GET } = createEndpoint({
         // when the upload failed, the inline data URL; resolveMediaSrc keeps
         // data URLs and rebases the path for native (no page origin).
         const { resolveMediaSrc } = await import("../../../storage/media-src");
-        getAudioQueue(logger).enqueue(
+        getAudioQueue(logger).enqueueForThread(
+          ctx.urlPathParams.threadId,
           audioData.length > 0 ? resolveMediaSrc(audioData) : audioData,
           chunkIndex,
           logger,
         );
+      },
+    },
+
+    // The viewer may still be playing queued speech after the stream ends.
+    "thread-deleted": {
+      urlPathParamsFields: ["threadId"] as const,
+      operation: "merge" as const,
+      onEvent: async ({ urlPathParams, logger }) => {
+        const { getAudioQueue } =
+          await import("../../../../ai-stream/stream/hooks/audio-queue");
+        getAudioQueue(logger).discardThread(urlPathParams.threadId);
       },
     },
 
@@ -453,6 +465,10 @@ const { GET } = createEndpoint({
       },
       urlPathParamsFields: ["threadId"] as const,
       operation: "merge" as const,
+      // A tab back from the background refetches when the replay gap is too
+      // old; an idle thread there means this event was missed.
+      replayOnResync: (data) =>
+        data.streamingState === ThreadStreamingState.IDLE,
       onEvent: async (ctx) => {
         const threadId = ctx.urlPathParams["threadId"] ?? "";
         const { useChatStore } = await import("../../../hooks/store");
@@ -495,6 +511,12 @@ const { GET } = createEndpoint({
       responseFields: ["streamingState"] as const,
       urlPathParamsFields: ["threadId"] as const,
       operation: "merge" as const,
+      // The composer's "submitting" flag (stop button) only clears here: a
+      // tab back from the background whose resync shows the run started or
+      // ended must clear it too, or the stop button stays until a reload.
+      replayOnResync: (data) =>
+        data.streamingState === ThreadStreamingState.STREAMING ||
+        data.streamingState === ThreadStreamingState.IDLE,
       onEvent: async (ctx) => {
         const state = ctx.responseData.streamingState;
         if (

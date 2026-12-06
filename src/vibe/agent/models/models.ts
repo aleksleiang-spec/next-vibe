@@ -8,6 +8,7 @@ import {
 } from "@/products/constants";
 
 import type { ChatModelId, ChatModelOption } from "../ai-stream/models";
+import { OPENUNCENSORED_SETTLEMENT_MULTIPLIER } from "../ai-stream/providers/openuncensored-pricing";
 import type {
   AudioVisionModelId,
   ImageVisionModelId,
@@ -77,6 +78,21 @@ export type AnyModelId =
   | VideoVisionModelId
   | AudioVisionModelId;
 
+/** Embedding models billed via OpenRouter's embeddings API (Cortex + /v1/embeddings). */
+export type EmbeddingModelId =
+  | "openai/text-embedding-3-small"
+  | "openai/text-embedding-3-large"
+  | "openai/text-embedding-ada-002"
+  | "baai/bge-m3"
+  | "qwen/qwen3-embedding-8b"
+  | "qwen/qwen3-embedding-4b"
+  | "google/gemini-embedding-001"
+  | "mistralai/mistral-embed-2312"
+  | "mistralai/codestral-embed-2505"
+  | "mongodb/voyage-4"
+  | "mongodb/voyage-code-4"
+  | "intfloat/multilingual-e5-large";
+
 // ============================================
 // API PROVIDER
 // ============================================
@@ -105,7 +121,52 @@ export enum ApiProvider {
   EDEN_AI_TTS = "eden-ai-tts",
   EDEN_AI_STT = "eden-ai-stt",
   MODELSLAB = "modelslab",
+  AIMLAPI = "aimlapi",
   UNBOTTLED = "unbottled",
+}
+
+/**
+ * Per-provider settlement multipliers applied to listed tariff prices at
+ * runtime before platform markup. Providers omitted here settle at 1x.
+ */
+export const PROVIDER_SETTLEMENT_FACTORS: Readonly<
+  Partial<Record<ApiProvider, number>>
+> = {
+  [ApiProvider.OPENUNCENSORED]: OPENUNCENSORED_SETTLEMENT_MULTIPLIER,
+};
+
+/** Runtime settlement multiplier for a provider (1 when none applies). */
+export function getProviderSettlementFactor(apiProvider: ApiProvider): number {
+  return PROVIDER_SETTLEMENT_FACTORS[apiProvider] ?? 1;
+}
+
+/**
+ * Cash cost per dollar of provider charge, applied to every price path of the
+ * provider (tariffs, fixed media prices, reported costs). Providers omitted
+ * here cost 1x. Evidence and the 30% net margin guard: provider-margin.ts.
+ * - OpenRouter: funding fee on credit purchases (December 2026 receipts).
+ * - Venice: wallet debit 1.0046x the recorded tariff cost, 2026-12-04 13:00
+ *   to 12-05 21:00 UTC (after that, image rows lost their cost metadata).
+ * - Uncensored.ai: usage counter 1.0095x (48 h from 2026-12-04 13:00 UTC)
+ *   to 1.019x (5 days from 12-01 16:00 UTC) the recorded tariff cost.
+ * - ModelsLab: none. Every job matched its listed price (provider-margin.ts).
+ */
+const FUNDING_FACTOR_ENTRIES: ReadonlyArray<readonly [ApiProvider, number]> = [
+  [ApiProvider.OPENROUTER, 1.134],
+  [ApiProvider.VENICE_AI, 1.005],
+  [ApiProvider.UNCENSORED_AI, 1.02],
+];
+
+export const PROVIDER_FUNDING_FACTORS: ReadonlyMap<string, number> = new Map(
+  FUNDING_FACTOR_ENTRIES,
+);
+
+export function getProviderFundingFactor(
+  apiProvider: string | undefined,
+): number {
+  return apiProvider === undefined
+    ? 1
+    : (PROVIDER_FUNDING_FACTORS.get(apiProvider) ?? 1);
 }
 
 // eslint-disable-next-line i18next/no-literal-string -- API provider names are technical identifiers
@@ -130,6 +191,7 @@ export const apiProviderDisplayNames: Record<ApiProvider, string> = {
   [ApiProvider.EDEN_AI_TTS]: "Eden AI TTS",
   [ApiProvider.EDEN_AI_STT]: "Eden AI STT",
   [ApiProvider.MODELSLAB]: "ModelsLab",
+  [ApiProvider.AIMLAPI]: "AI/ML API",
   [ApiProvider.UNBOTTLED]: "Unbottled AI",
 };
 
@@ -219,6 +281,11 @@ export interface ModelProviderConfigImageBased {
   supportedResolutions?: readonly string[];
   /** Which aspect ratios this model supports (e.g. ["16:9", "9:16", "1:1"]) */
   supportedAspectRatios?: readonly string[];
+  /**
+   * Edits always take the reference image's shape. A requested ratio is not
+   * sent (Venice Qwen Edit answered one with a solid black square).
+   */
+  editKeepsReferenceAspectRatio?: true;
   creditCost?: never;
   inputTokenCost?: never;
   outputTokenCost?: never;
@@ -351,6 +418,8 @@ export interface ModelDefinition {
   description: AgentTranslationKey;
   parameterCount: number | undefined;
   contextWindow: number;
+  /** Source for context window updates when the primary route has a different limit. */
+  contextWindowProvider?: ApiProvider;
   icon: IconKey;
   providers: ModelProviderConfig[];
   utilities: (typeof ModelUtilityValue)[];
@@ -509,6 +578,8 @@ export interface ModelOptionImageBased extends ModelOptionBase {
   supportedResolutions?: readonly string[];
   /** Which aspect ratios this model supports */
   supportedAspectRatios?: readonly string[];
+  /** Edits keep the reference image's shape; a requested ratio is not sent */
+  editKeepsReferenceAspectRatio?: true;
   creditCost?: never;
   inputTokenCost?: never;
   outputTokenCost?: never;
@@ -870,6 +941,8 @@ export function isApiProviderAvailable(
       return env.falAi;
     case ApiProvider.MODELSLAB:
       return env.modelsLab;
+    case ApiProvider.AIMLAPI:
+      return env.aimlApi === true;
     case ApiProvider.UNBOTTLED:
       return env.unbottledSystem;
     case ApiProvider.OPENAI_STT:
@@ -923,8 +996,13 @@ export function roundMediaCost(v: number): number {
  * credit like every other media charge. A real provider-reported USD cost goes
  * in as `costUsd / CREDIT_VALUE_USD`.
  */
-export function chargeForProviderCredits(providerCredits: number): number {
-  return roundMediaCost(providerCredits * (1 + STANDARD_MARKUP_PERCENTAGE));
+export function chargeForProviderCredits(
+  providerCredits: number,
+  apiProvider?: ApiProvider,
+): number {
+  return roundMediaCost(
+    providerUsdToCredits(providerCredits * CREDIT_VALUE_USD, apiProvider),
+  );
 }
 
 /**
@@ -936,6 +1014,7 @@ export function chargeForProviderCredits(providerCredits: number): number {
 export function resolveMediaCharge(
   upstreamCostUsd: number | undefined,
   listedCredits: number,
+  apiProvider?: ApiProvider,
 ): { credits: number; fromUpstreamCost: boolean } {
   if (
     upstreamCostUsd !== undefined &&
@@ -943,7 +1022,10 @@ export function resolveMediaCharge(
     upstreamCostUsd > 0
   ) {
     return {
-      credits: chargeForProviderCredits(upstreamCostUsd / CREDIT_VALUE_USD),
+      credits: chargeForProviderCredits(
+        upstreamCostUsd / CREDIT_VALUE_USD,
+        apiProvider,
+      ),
       fromUpstreamCost: true,
     };
   }
@@ -956,11 +1038,12 @@ export function resolveMediaCharge(
  * Single source for billing, pre-flight checks and price hints.
  */
 export function calculateTtsCreditCost(
-  option: Pick<ModelOptionTtsBased, "creditCostPerCharacter">,
+  option: Pick<ModelOptionTtsBased, "apiProvider" | "creditCostPerCharacter">,
   characterCount: number,
 ): number {
   return chargeForProviderCredits(
     option.creditCostPerCharacter * Math.max(0, characterCount),
+    option.apiProvider,
   );
 }
 
@@ -972,13 +1055,14 @@ export function calculateTtsCreditCost(
 export function calculateSttCreditCost(
   option: Pick<
     ModelOptionSttBased,
-    "creditCostPerSecond" | "roundUpAudioSeconds"
+    "apiProvider" | "creditCostPerSecond" | "roundUpAudioSeconds"
   >,
   seconds: number,
 ): number {
   return chargeForProviderCredits(
     option.creditCostPerSecond *
       Math.max(0, option.roundUpAudioSeconds ? Math.ceil(seconds) : seconds),
+    option.apiProvider,
   );
 }
 
@@ -1077,11 +1161,14 @@ export function calculateTokenCostUsd(
  * credit value, rounded UP to 0.1 credit. Zero stays zero. The 1e-9 epsilon
  * keeps float noise on an exact boundary from ceiling up a full tenth.
  */
-export function upstreamCostToCredits(costUsd: number): number {
+export function upstreamCostToCredits(
+  costUsd: number,
+  apiProvider?: ApiProvider,
+): number {
   if (!(costUsd > 0)) {
     return 0;
   }
-  const credits = providerUsdToCredits(costUsd);
+  const credits = providerUsdToCredits(costUsd, apiProvider);
   const rounded = Math.ceil(credits * 10 - 1e-9) / 10;
   // Every positive provider charge reaches the ledger.
   return Math.max(0.1, Math.round(rounded * 10) / 10);
@@ -1114,39 +1201,43 @@ export function calculateCreditCost(
   promptCountKnown = true,
 ): number {
   if (modelOption.creditCostPerImage !== undefined) {
-    return roundMediaCost(
-      modelOption.creditCostPerImage * (1 + STANDARD_MARKUP_PERCENTAGE),
+    return chargeForProviderCredits(
+      modelOption.creditCostPerImage,
+      modelOption.apiProvider,
     );
   }
   if (modelOption.creditCostPerClip !== undefined) {
-    return roundMediaCost(
-      modelOption.creditCostPerClip * (1 + STANDARD_MARKUP_PERCENTAGE),
+    return chargeForProviderCredits(
+      modelOption.creditCostPerClip,
+      modelOption.apiProvider,
     );
   }
   if (
     modelOption.creditCostPerSecond !== undefined &&
     modelOption.defaultDurationSeconds !== undefined
   ) {
-    return roundMediaCost(
-      modelOption.creditCostPerSecond *
-        modelOption.defaultDurationSeconds *
-        (1 + STANDARD_MARKUP_PERCENTAGE),
+    return chargeForProviderCredits(
+      modelOption.creditCostPerSecond * modelOption.defaultDurationSeconds,
+      modelOption.apiProvider,
     );
   }
   if (modelOption.creditCostPerSecond !== undefined) {
-    return roundMediaCost(
-      modelOption.creditCostPerSecond * (1 + STANDARD_MARKUP_PERCENTAGE),
+    return chargeForProviderCredits(
+      modelOption.creditCostPerSecond,
+      modelOption.apiProvider,
     );
   }
   if (modelOption.creditCostPerCharacter !== undefined) {
-    return roundMediaCost(
-      modelOption.creditCostPerCharacter * (1 + STANDARD_MARKUP_PERCENTAGE),
+    return chargeForProviderCredits(
+      modelOption.creditCostPerCharacter,
+      modelOption.apiProvider,
     );
   }
   if (typeof modelOption.creditCost === "number") {
     // Fixed-credit models store raw API cost; apply markup here like all other billing types.
-    return roundMediaCost(
-      modelOption.creditCost * (1 + STANDARD_MARKUP_PERCENTAGE),
+    return chargeForProviderCredits(
+      modelOption.creditCost,
+      modelOption.apiProvider,
     );
   }
 
@@ -1161,18 +1252,40 @@ export function calculateCreditCost(
       hourWriteTokens,
       requestStartedAt,
       promptCountKnown,
-    ),
+    ) * getProviderSettlementFactor(modelOption.apiProvider),
+    modelOption.apiProvider,
   );
 }
 
 /** Unrounded customer credits. Round once after summing all token categories. */
-export function providerUsdToCredits(usd: number): number {
-  return (usd / CREDIT_VALUE_USD) * (1 + STANDARD_MARKUP_PERCENTAGE);
+export function providerUsdToCredits(
+  usd: number,
+  apiProvider?: ApiProvider,
+): number {
+  return (
+    (usd / CREDIT_VALUE_USD) *
+    getProviderFundingFactor(apiProvider) *
+    (1 + STANDARD_MARKUP_PERCENTAGE)
+  );
+}
+
+/** Unrounded retail credits for a published USD tariff. */
+export function listedTokenRateToCredits(
+  usd: number,
+  apiProvider: ApiProvider,
+): number {
+  return providerUsdToCredits(
+    usd * getProviderSettlementFactor(apiProvider),
+    apiProvider,
+  );
 }
 
 /** Token tariffs and charges use the same USD conversion and hundredth-credit ceiling. */
-export function listedCostToCredits(costUsd: number): number {
-  const credits = providerUsdToCredits(costUsd);
+export function listedCostToCredits(
+  costUsd: number,
+  apiProvider?: ApiProvider,
+): number {
+  const credits = providerUsdToCredits(costUsd, apiProvider);
   return credits > 0
     ? Math.max(0.01, Math.ceil(credits * 100 - 1e-9) / 100)
     : 0;
@@ -1264,7 +1377,7 @@ export const PRICE_REFERENCE_TTS_CHARS = 600; // ~100 words spoken aloud
 export const PRICE_REFERENCE_STT_SECONDS = 30; // typical voice message
 
 /**
- * Get the representative credit cost for a model option (with 30% markup).
+ * Get the representative credit cost for a model option (with the standard markup).
  * Use for display, sorting, and comparison - NOT for actual billing.
  * For actual billing, use calculateCreditCost() with real token counts.
  *
@@ -1274,10 +1387,9 @@ export const PRICE_REFERENCE_STT_SECONDS = 30; // typical voice message
 export function getModelPrice(model: CreditCostInput): number {
   // TTS: per-character billing → use reference message size
   if (model.creditCostPerCharacter !== undefined) {
-    return roundMediaCost(
-      model.creditCostPerCharacter *
-        PRICE_REFERENCE_TTS_CHARS *
-        (1 + STANDARD_MARKUP_PERCENTAGE),
+    return chargeForProviderCredits(
+      model.creditCostPerCharacter * PRICE_REFERENCE_TTS_CHARS,
+      model.apiProvider,
     );
   }
   // STT: per-second billing without fixed duration → use reference recording length
@@ -1285,10 +1397,9 @@ export function getModelPrice(model: CreditCostInput): number {
     model.creditCostPerSecond !== undefined &&
     model.defaultDurationSeconds === undefined
   ) {
-    return roundMediaCost(
-      model.creditCostPerSecond *
-        PRICE_REFERENCE_STT_SECONDS *
-        (1 + STANDARD_MARKUP_PERCENTAGE),
+    return chargeForProviderCredits(
+      model.creditCostPerSecond * PRICE_REFERENCE_STT_SECONDS,
+      model.apiProvider,
     );
   }
   return estimateTurnCredits(

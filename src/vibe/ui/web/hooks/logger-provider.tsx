@@ -15,6 +15,7 @@ import { v4 as uuidv4 } from "uuid";
 import type { CountryLanguage } from "../../../core/i18n/core/config";
 import { createClientLogger } from "../../../logger/client";
 import { installGlobalErrorListeners } from "../../../logger/global-error-listeners";
+import { OperationalOutcome } from "../../../logger/operational-outcomes";
 import type { EndpointLogger } from "../../../logger/types";
 
 declare global {
@@ -79,12 +80,16 @@ export function LoggerProvider({
       return undefined;
     }
     return setDomGuardReporter((event, hints) => {
-      logger.warn(
-        event.summary
-          ? "[dom-guard] More foreign DOM mutations tolerated on this page"
-          : `[dom-guard] Foreign DOM mutation tolerated: ${event.operation} (${event.resolution})`,
-        { ...event, ...hints, pageLocale: locale },
-      );
+      const evidence = { ...event, ...hints, pageLocale: locale };
+      if (event.outcomeCount > 0) {
+        logger.info(OperationalOutcome.DOM_ADJUSTED, evidence);
+      }
+      if (event.uncertainCount > 0) {
+        logger.warn(
+          "[dom-guard] Foreign DOM mutation has an unverified repair",
+          evidence,
+        );
+      }
     });
   }, [logger, locale]);
 

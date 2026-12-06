@@ -19,9 +19,11 @@ import {
 import { parseError } from "next-vibe/core/utils/parse-error";
 import { db } from "next-vibe/database";
 import type { JwtPrivatePayloadType } from "next-vibe/identity/auth/types";
+import { users } from "next-vibe/identity/user/db";
 import type { EndpointLogger } from "next-vibe/logger/types";
 import type Stripe from "stripe";
 
+import { creditGrantPayment } from "@/credits/grant-payment";
 import { configScopedTranslation } from "@/env/i18n";
 import { scopedTranslation as productsScopedTranslation } from "@/products/i18n";
 import {
@@ -79,6 +81,11 @@ import type {
 import type { NewSubscription, Subscription } from "./db";
 import { subscriptions } from "./db";
 import type { SubscriptionGetResponseOutput } from "./definition";
+import {
+  DuplicateMembershipReason,
+  extraWhopMembershipOwner,
+  handleDuplicateWhopMembership,
+} from "./duplicate-membership";
 import type { SubscriptionPlanValue, SubscriptionStatusValue } from "./enum";
 import {
   BillingInterval,
@@ -106,6 +113,16 @@ import { currentMonthSlot, periodGrantExpiry } from "./yearly-credits/slots";
 interface SyncSubscriptionResult {
   message: string;
   changes: string[];
+}
+
+/**
+ * Period a subscription checkout granted. `duplicate`: a second Whop
+ * membership whose credits were granted without touching the plan row.
+ */
+export interface SubscriptionCheckoutGrant {
+  startMs: number;
+  endMs: number;
+  duplicate?: boolean;
 }
 
 /** Card facts from Stripe behind the card-specific payment hints. */
@@ -305,7 +322,6 @@ export class SubscriptionRepository {
       return null;
     }
     try {
-      const { users } = await import("next-vibe/identity/user/db");
       const [user] = await db
         .select({ stripeCustomerId: users.stripeCustomerId })
         .from(users)
@@ -1370,7 +1386,14 @@ export class SubscriptionRepository {
     session: WebhookData,
     logger: EndpointLogger,
     locale: CountryLanguage,
-  ): Promise<{ startMs: number; endMs: number } | undefined> {
+    options?: {
+      /**
+       * The Whop checkout of this payment was already paid by another
+       * membership: this one is a second membership, whatever the row says.
+       */
+      sameCheckoutDuplicate?: boolean;
+    },
+  ): Promise<SubscriptionCheckoutGrant | undefined> {
     try {
       const userId = session.metadata?.userId;
       const planId = session.metadata?.planId;
@@ -1589,6 +1612,27 @@ export class SubscriptionRepository {
         .from(subscriptions)
         .where(eq(subscriptions.userId, userId))
         .limit(1);
+      // A second Whop membership never replaces the live one on the plan row
+      // (./duplicate-membership.ts). Ask Whop whether the row's membership
+      // still runs: a stale row (missed deactivation) is a returning buyer.
+      const priorWhopMembership =
+        !switched &&
+        providerEnum === PaymentProvider.WHOP &&
+        !options?.sameCheckoutDuplicate &&
+        priorSubscription?.provider === PaymentProvider.WHOP &&
+        priorSubscription.providerSubscriptionId &&
+        priorSubscription.providerSubscriptionId !== providerSubscriptionId &&
+        (priorSubscription.status === SubscriptionStatus.ACTIVE ||
+          priorSubscription.status === SubscriptionStatus.TRIALING)
+          ? priorSubscription.providerSubscriptionId
+          : null;
+      const priorWhopMembershipLive = priorWhopMembership
+        ? await SubscriptionRepository.whopMembershipLive(
+            priorWhopMembership,
+            logger,
+          )
+        : false;
+
       const { ConversionKind } =
         await import("@/leads/growth/conversion-mail/conversion.email");
       const priorActive =
@@ -1636,46 +1680,99 @@ export class SubscriptionRepository {
         );
       };
 
-      await db
-        .insert(subscriptions)
-        .values({
-          userId: userId,
-          planId: planValue,
-          billingInterval: billingIntervalValue,
-          productId: tierProductId,
-          status: SubscriptionStatus.ACTIVE,
-          provider: providerEnum,
-          providerSubscriptionId,
-          currentPeriodStart,
-          currentPeriodEnd,
-        })
-        .onConflictDoUpdate({
-          target: subscriptions.userId,
-          set: {
-            // A returning subscriber may pick a different tier or interval.
+      // Decide and store under the account lock: two memberships paid at the
+      // same moment must not both claim the row.
+      const stored = await db.transaction(async (tx) => {
+        await tx
+          .select({ id: users.id })
+          .from(users)
+          .where(eq(users.id, userId))
+          .for("update");
+        const [current] = await tx
+          .select({
+            status: subscriptions.status,
+            provider: subscriptions.provider,
+            providerSubscriptionId: subscriptions.providerSubscriptionId,
+          })
+          .from(subscriptions)
+          .where(eq(subscriptions.userId, userId))
+          .limit(1);
+        const currentMembership = current?.providerSubscriptionId ?? null;
+        const duplicate =
+          !switched &&
+          providerEnum === PaymentProvider.WHOP &&
+          currentMembership !== providerSubscriptionId &&
+          (options?.sameCheckoutDuplicate === true ||
+            (current?.provider === PaymentProvider.WHOP &&
+              currentMembership !== null &&
+              (current.status === SubscriptionStatus.ACTIVE ||
+                current.status === SubscriptionStatus.TRIALING) &&
+              // Appeared after the check above: a concurrent payment, live.
+              (currentMembership !== priorWhopMembership ||
+                priorWhopMembershipLive)));
+        if (duplicate) {
+          return { duplicate: true, primary: currentMembership };
+        }
+        await tx
+          .insert(subscriptions)
+          .values({
+            userId: userId,
             planId: planValue,
             billingInterval: billingIntervalValue,
             productId: tierProductId,
-            provider: providerEnum,
-            cancelAtPeriodEnd: false,
-            cancelAt: null,
-            canceledAt: null,
-            endedAt: null,
-            cancellationReason: null,
-            cancellationFeedback: null,
-            cancellationComment: null,
-            cancellationTrigger: null,
-            cancellationSource: null,
-            cancellationAlertedAt: null,
-            paymentFailedAt: null,
-            gracePeriodEndsAt: null,
             status: SubscriptionStatus.ACTIVE,
+            provider: providerEnum,
             providerSubscriptionId,
             currentPeriodStart,
             currentPeriodEnd,
-            updatedAt: new Date(),
+          })
+          .onConflictDoUpdate({
+            target: subscriptions.userId,
+            set: {
+              // A returning subscriber may pick a different tier or interval.
+              planId: planValue,
+              billingInterval: billingIntervalValue,
+              productId: tierProductId,
+              provider: providerEnum,
+              cancelAtPeriodEnd: false,
+              cancelAt: null,
+              canceledAt: null,
+              endedAt: null,
+              cancellationReason: null,
+              cancellationFeedback: null,
+              cancellationComment: null,
+              cancellationTrigger: null,
+              cancellationSource: null,
+              cancellationAlertedAt: null,
+              paymentFailedAt: null,
+              gracePeriodEndsAt: null,
+              status: SubscriptionStatus.ACTIVE,
+              providerSubscriptionId,
+              currentPeriodStart,
+              currentPeriodEnd,
+              updatedAt: new Date(),
+            },
+          });
+        return { duplicate: false, primary: currentMembership };
+      });
+
+      if (stored.duplicate && providerSubscriptionId) {
+        return await SubscriptionRepository.grantDuplicateMembership(
+          {
+            session,
+            userId,
+            tierProductId,
+            yearly: billingIntervalValue === BillingInterval.YEARLY,
+            primarySubscriptionId: stored.primary,
+            duplicateSubscriptionId: providerSubscriptionId,
+            currentPeriodStart,
+            currentPeriodEnd,
+            sameCheckout: options?.sameCheckoutDuplicate === true,
           },
-        });
+          logger,
+          locale,
+        );
+      }
 
       if (switched && switchId && switchRepository) {
         // New plan stored first, then the old one stops (no gap in access).
@@ -1776,6 +1873,8 @@ export class SubscriptionRepository {
         isNowPayments && providerSubscriptionId
           ? nowPaymentsInvoiceGrantId(providerSubscriptionId)
           : undefined,
+        undefined,
+        creditGrantPayment(session.amount_total, session.currency),
       );
       if (grant.success && !grant.data.granted) {
         // Webhook and success redirect raced: the winner sends the emails.
@@ -1904,6 +2003,102 @@ export class SubscriptionRepository {
     }
   }
 
+  /** Whether Whop still runs this membership (unknown counts as live). */
+  private static async whopMembershipLive(
+    membershipId: string,
+    logger: EndpointLogger,
+  ): Promise<boolean> {
+    const { getWhopMembership } = await import("../payment/providers/whop/api");
+    const membership = await getWhopMembership(membershipId);
+    if (!membership.ok) {
+      logger.warn("Whop membership state unknown, treating it as live", {
+        membershipId,
+        error: membership.message,
+      });
+      return true;
+    }
+    const status = membership.data.status;
+    return (
+      status !== "canceled" && status !== "expired" && status !== "completed"
+    );
+  }
+
+  /**
+   * Second Whop membership (./duplicate-membership.ts): the plan row stays
+   * on the first one. The money that arrived buys one period of credits
+   * under the extra membership's own key; no welcome mail, no signup bonus.
+   * The first grant switches its renewal off and mails ops.
+   */
+  private static async grantDuplicateMembership(
+    params: {
+      session: WebhookData;
+      userId: string;
+      tierProductId: SubscriptionTierProductId;
+      yearly: boolean;
+      primarySubscriptionId: string | null;
+      duplicateSubscriptionId: string;
+      currentPeriodStart: Date;
+      currentPeriodEnd: Date | null;
+      sameCheckout: boolean;
+    },
+    logger: EndpointLogger,
+    locale: CountryLanguage,
+  ): Promise<SubscriptionCheckoutGrant | undefined> {
+    const start = params.currentPeriodStart;
+    const end =
+      params.currentPeriodEnd ??
+      new Date(start.getTime() + (params.yearly ? 365 : 30) * 86_400_000);
+    const credits = getTierCredits(params.tierProductId);
+    const { CreditRepository } = await import("../credits/repository");
+    const { scopedTranslation: creditsScopedTranslation } =
+      await import("../credits/i18n");
+    const grant = await CreditRepository.addUserCredits(
+      params.userId,
+      credits,
+      "subscription",
+      logger,
+      creditsScopedTranslation.scopedT(locale).t,
+      periodGrantExpiry(params.yearly, start, end),
+      SubscriptionRepository.renewalSessionKey(
+        params.duplicateSubscriptionId,
+        end.getTime(),
+      ),
+      undefined,
+      undefined,
+      creditGrantPayment(params.session.amount_total, params.session.currency),
+    );
+    if (!grant.success) {
+      logger.error("Second Whop membership credits could not be granted", {
+        userId: params.userId,
+        duplicateSubscriptionId: params.duplicateSubscriptionId,
+        error: grant.message,
+      });
+      return undefined;
+    }
+    if (grant.data.granted) {
+      await handleDuplicateWhopMembership(
+        {
+          userId: params.userId,
+          reason: params.sameCheckout
+            ? DuplicateMembershipReason.SAME_CHECKOUT
+            : DuplicateMembershipReason.ACTIVE_PLAN,
+          primarySubscriptionId: params.primarySubscriptionId,
+          duplicateSubscriptionId: params.duplicateSubscriptionId,
+          paymentId: params.session.payment_intent ?? null,
+          checkoutSessionId: params.session.id,
+          amountMinor:
+            typeof params.session.amount_total === "number"
+              ? params.session.amount_total
+              : null,
+          currency: params.session.currency ?? null,
+          creditsGranted: credits,
+        },
+        logger,
+      );
+    }
+    return { startMs: start.getTime(), endMs: end.getTime(), duplicate: true };
+  }
+
   /** A settled invoice grants the period on its billed line, even on a late replay. */
   static async handleInvoicePaymentSucceeded(
     invoice: WebhookData,
@@ -1943,6 +2138,16 @@ export class SubscriptionRepository {
         .where(eq(subscriptions.providerSubscriptionId, subscriptionId))
         .limit(1);
       if (!subscription) {
+        const extra = await SubscriptionRepository.grantExtraMembershipRenewal(
+          invoice,
+          subscriptionId,
+          period,
+          logger,
+          locale,
+        );
+        if (extra) {
+          return extra;
+        }
         return fail({
           message: t("errors.database_error", {
             error: `Missing subscription for ${invoice.id}`,
@@ -1988,6 +2193,8 @@ export class SubscriptionRepository {
         periodGrantExpiry(interval === BillingInterval.YEARLY, start, end),
         subscriptionRenewalSessionKey(subscriptionId, end.getTime()),
         invoice.id,
+        undefined,
+        creditGrantPayment(invoice.amount_paid, invoice.currency),
       );
       if (!grant.success) {
         return grant;
@@ -2061,6 +2268,140 @@ export class SubscriptionRepository {
   }
 
   /**
+   * Paid renewal of a Whop membership no plan row tracks (a second
+   * membership, ./duplicate-membership.ts). The money arrived, so its
+   * period is granted under its own key and ops are told. When the plan row
+   * already ended, this membership is what the user pays for now: it takes
+   * the row over. Null when the membership belongs to nobody we know.
+   */
+  private static async grantExtraMembershipRenewal(
+    invoice: WebhookData,
+    subscriptionId: string,
+    period: { start: number; end: number },
+    logger: EndpointLogger,
+    locale: CountryLanguage,
+  ): Promise<ResponseType<void> | null> {
+    const owner = await extraWhopMembershipOwner(subscriptionId);
+    if (!owner) {
+      return null;
+    }
+    const planId = invoice.metadata?.planId ?? owner.planId ?? "";
+    const tier = getTierProductForPlan(planId) ?? ProductIds.SUBSCRIPTION;
+    const yearly =
+      invoice.metadata?.billingInterval === BillingInterval.YEARLY ||
+      period.end - period.start > 100 * 86_400;
+    const start = new Date(period.start * 1000);
+    const end = new Date(period.end * 1000);
+    const { CreditRepository } = await import("../credits/repository");
+    const { scopedTranslation: creditsTranslation } =
+      await import("../credits/i18n");
+    const grant = await CreditRepository.addUserCredits(
+      owner.userId,
+      getTierCredits(tier),
+      "subscription",
+      logger,
+      creditsTranslation.scopedT(locale).t,
+      periodGrantExpiry(yearly, start, end),
+      subscriptionRenewalSessionKey(subscriptionId, end.getTime()),
+      invoice.id,
+      undefined,
+      creditGrantPayment(invoice.amount_paid, invoice.currency),
+    );
+    if (!grant.success) {
+      return grant;
+    }
+
+    const [row] = await db
+      .select()
+      .from(subscriptions)
+      .where(eq(subscriptions.userId, owner.userId))
+      .limit(1);
+    // Both memberships renew around the same time: only a row that ended
+    // days ago (or was canceled) is replaced.
+    const rowEnded =
+      !row ||
+      row.status === SubscriptionStatus.CANCELED ||
+      (row.currentPeriodEnd?.getTime() ?? 0) < Date.now() - 3 * 86_400_000;
+    if (rowEnded && end.getTime() > Date.now()) {
+      await db
+        .insert(subscriptions)
+        .values({
+          userId: owner.userId,
+          planId: getPlanForTierProduct(tier),
+          billingInterval: yearly
+            ? BillingInterval.YEARLY
+            : BillingInterval.MONTHLY,
+          productId: tier,
+          status: SubscriptionStatus.ACTIVE,
+          provider: PaymentProvider.WHOP,
+          providerSubscriptionId: subscriptionId,
+          currentPeriodStart: start,
+          currentPeriodEnd: end,
+        })
+        .onConflictDoUpdate({
+          target: subscriptions.userId,
+          set: {
+            planId: getPlanForTierProduct(tier),
+            productId: tier,
+            billingInterval: yearly
+              ? BillingInterval.YEARLY
+              : BillingInterval.MONTHLY,
+            provider: PaymentProvider.WHOP,
+            providerSubscriptionId: subscriptionId,
+            status: SubscriptionStatus.ACTIVE,
+            currentPeriodStart: start,
+            currentPeriodEnd: end,
+            cancelAtPeriodEnd: false,
+            cancelAt: null,
+            canceledAt: null,
+            endedAt: null,
+            cancellationReason: null,
+            cancellationFeedback: null,
+            cancellationComment: null,
+            cancellationTrigger: null,
+            cancellationSource: null,
+            cancellationAlertedAt: null,
+            paymentFailedAt: null,
+            gracePeriodEndsAt: null,
+            updatedAt: new Date(),
+          },
+        });
+    }
+    if (grant.data.granted) {
+      await handleDuplicateWhopMembership(
+        {
+          userId: owner.userId,
+          reason: DuplicateMembershipReason.UNTRACKED_RENEWAL,
+          primarySubscriptionId: rowEnded
+            ? subscriptionId
+            : (row?.providerSubscriptionId ?? null),
+          duplicateSubscriptionId: subscriptionId,
+          paymentId: invoice.payment_intent ?? invoice.id,
+          checkoutSessionId: null,
+          amountMinor: invoice.amount_paid ?? null,
+          currency: invoice.currency ?? null,
+          creditsGranted: getTierCredits(tier),
+        },
+        logger,
+      );
+    }
+    logger.warn("Granted the renewal of an untracked Whop membership", {
+      userId: owner.userId,
+      subscriptionId,
+      invoiceId: invoice.id,
+      tookOverPlanRow: rowEnded,
+    });
+    return success();
+  }
+
+  /** A Whop membership tracked only on its payment rows (second membership). */
+  private static async isExtraWhopMembership(
+    subscriptionId: string,
+  ): Promise<boolean> {
+    return (await extraWhopMembershipOwner(subscriptionId)) !== null;
+  }
+
+  /**
    * True when this Stripe subscription was moved to the new provider by the
    * provider switch: its late webhooks find no row on purpose.
    */
@@ -2103,6 +2444,15 @@ export class SubscriptionRepository {
           await SubscriptionRepository.wasMovedToNewProvider(subscriptionId)
         ) {
           logger.info("Webhook for a plan moved to the new provider", {
+            subscriptionId,
+            invoiceId,
+          });
+          return;
+        }
+        if (
+          await SubscriptionRepository.isExtraWhopMembership(subscriptionId)
+        ) {
+          logger.warn("Renewal of a second Whop membership failed", {
             subscriptionId,
             invoiceId,
           });
@@ -2193,6 +2543,12 @@ export class SubscriptionRepository {
           logger.info("Webhook for a plan moved to the new provider", {
             subscriptionId,
           });
+          return;
+        }
+        if (
+          await SubscriptionRepository.isExtraWhopMembership(subscriptionId)
+        ) {
+          logger.info("Second Whop membership ended", { subscriptionId });
           return;
         }
         logger.error("Subscription not found for cancellation", {

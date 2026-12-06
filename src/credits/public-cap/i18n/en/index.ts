@@ -11,6 +11,8 @@ export const translations = {
     leadCap: "Visitor limit reached",
     ipCap: "IP limit reached",
     singleRequest: "Request too expensive",
+    taper: "Taper: lighter model offered",
+    newcomerOnly: "Reserved for newcomers",
     failClosed: "Blocked, cap check failed",
     poolReserved: "Credits reserved",
     threshold80: "80% of cap used",
@@ -172,6 +174,8 @@ export const translations = {
       "Today's free allowance can't cover this request. Try again tomorrow or use paid credits.",
     leadCapExceeded:
       "Daily free limit reached on this device or network. Your free credits stay in your account and work again tomorrow. Paid credits work right away.",
+    newcomersOnly:
+      "Today's free credits are almost gone, so the rest is kept for first-time visitors. Your free credits work again after the daily reset. Paid credits work right away.",
     reservedByRunningReply:
       "Your free credits are still covering a reply in progress. Let it finish, then send again.",
     heldByRunningReply:

@@ -166,3 +166,4 @@ export type SenseInterval = z.infer<typeof senseIntervalSchema>;
 export type SenseQuery = z.infer<typeof senseQuerySchema>;
 export type SenseResult = z.infer<typeof senseResultSchema>;
 export type SenseMetricDescriptor = z.infer<typeof senseMetricDescriptorSchema>;
+export type SenseMetricContext = z.infer<typeof senseMetricContextSchema>;

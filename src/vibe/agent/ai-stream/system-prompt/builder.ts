@@ -140,6 +140,7 @@ export interface SystemPromptParams {
 
 export async function buildSystemPrompt(
   params: SystemPromptParams,
+  placement?: "trailing",
 ): Promise<SystemPromptResult> {
   const {
     skillId,
@@ -198,7 +199,10 @@ export async function buildSystemPrompt(
     incognitoThreadDescription: params.incognitoThreadDescription ?? null,
   };
 
-  const { leading, trailing } = await loadAllPromptFragments(serverParams);
+  const { leading, trailing } = await loadAllPromptFragments(
+    serverParams,
+    placement === "trailing",
+  );
 
   const systemPrompt = generateSystemPrompt({ leadingFragments: leading });
 

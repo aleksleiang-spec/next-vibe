@@ -34,6 +34,18 @@ export function spendPeriodOf(now: Date = new Date()): string {
   return `${now.getUTCFullYear()}-${month}`;
 }
 
+/** UTC calendar day of `now` as "YYYY-MM-DD". */
+export function spendDayOf(now: Date = new Date()): string {
+  return now.toISOString().slice(0, 10);
+}
+
+/** First instant of the next UTC day: when a daily cap resets. */
+export function spendDayResetsAt(now: Date = new Date()): Date {
+  return new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1),
+  );
+}
+
 /** First instant of the next UTC month: when a monthly cap resets. */
 export function spendPeriodResetsAt(now: Date = new Date()): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
@@ -73,7 +85,8 @@ export function isKeyBudgetExhausted(
 
 /**
  * Adds `credits` to the key's spend. One atomic UPDATE: a new month restarts
- * the period counter, so concurrent calls never lose increments.
+ * the monthly counter and a new UTC day the daily one, so concurrent calls
+ * never lose increments.
  */
 export async function recordKeySpend(
   keyId: string,
@@ -85,12 +98,15 @@ export async function recordKeySpend(
     return;
   }
   const period = spendPeriodOf(now);
+  const day = spendDayOf(now);
   try {
     await db
       .update(userApiKeys)
       .set({
         spendInPeriod: sql`CASE WHEN ${userApiKeys.spendPeriod} = ${period} THEN ${userApiKeys.spendInPeriod} + ${credits} ELSE ${credits} END`,
         spendPeriod: period,
+        spendInDay: sql`CASE WHEN ${userApiKeys.spendDay} = ${day} THEN ${userApiKeys.spendInDay} + ${credits} ELSE ${credits} END`,
+        spendDay: day,
         spentTotal: sql`${userApiKeys.spentTotal} + ${credits}`,
       })
       .where(eq(userApiKeys.id, keyId));

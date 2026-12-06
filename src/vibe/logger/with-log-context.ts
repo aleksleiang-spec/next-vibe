@@ -6,6 +6,14 @@
 
 import type { EndpointLogger, LoggerMetadata } from "./types";
 
+/**
+ * Per-call correlation id. The browser mints one per endpoint call
+ * (unified-ui/hooks/call-api.ts), the Next handler stamps it on every server
+ * log row of that request, and the client puts it on its own failure report -
+ * so client and server error_logs rows for one failure can be matched.
+ */
+export const REQUEST_ID_HEADER_NAME = "x-request-id";
+
 export function withLogContext(
   logger: EndpointLogger,
   context: Record<string, string | number | boolean | null>,

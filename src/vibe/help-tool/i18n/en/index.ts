@@ -1,10 +1,10 @@
 export const translations = {
   taskHome: {
-    startView: "Start view",
+    startView: "Task areas",
     all: "All tasks",
-    accountant: "Accountant",
-    ceo: "CEO",
-    support: "Cashier / support",
+    accountant: "Accounting",
+    ceo: "Business performance",
+    support: "Sales and support",
     nextTasks: "Start a task",
     moreTasks: "More tasks",
     noTasks: "No tasks are available in this view.",
@@ -50,7 +50,8 @@ export const translations = {
       },
       findReceipt: {
         title: "Find a till sale or receipt",
-        terms: "POS receipt, till receipt number, completed sale, return, till refund",
+        terms:
+          "POS receipt, till receipt number, completed sale, return, till refund",
       },
       findSubscription: {
         title: "Find a customer subscription",
@@ -88,7 +89,8 @@ export const translations = {
         title: "Find a payment or start a refund",
         terms:
           "refund, refund payment, payment failed, charge, transaction, Stripe",
-        description: "Choose a transaction to check whether it can be refunded.",
+        description:
+          "Choose a transaction to check whether it can be refunded.",
       },
       refundTill: {
         title: "Refund a till sale",
@@ -143,7 +145,8 @@ export const translations = {
       topCustomers: {
         title: "Rank customers by lifetime payments (USD)",
         terms: "best customers, top customers, ranked by spending, total paid",
-        description: "Platform customers ranked by lifetime collections in USD.",
+        description:
+          "Platform customers ranked by lifetime collections in USD.",
       },
     },
   },

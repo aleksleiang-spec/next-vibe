@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Modelos abliterados vs IA sin censura: diferencias",
+    title: "IA sin censura vs modelos abliterados: cuál rechaza menos",
     description:
-      "Qué elimina la abliteración en los pesos del modelo, cómo difiere del fine-tuning sin censura y UncensoredLM, y dónde probar ambos online con créditos gratis.",
+      "Modelos sin censura frente a pesos abliterados: ve cuál rechaza menos, en qué cambia UncensoredLM y prueba ambos gratis en tu navegador sin registro.",
     category: "Guía de modelos",
     imageAlt: "Los tres tipos de modelos de IA sin censura",
     keywords:

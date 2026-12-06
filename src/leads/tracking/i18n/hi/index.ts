@@ -276,6 +276,9 @@ export const translations: typeof enTranslations = {
       consentDeclined: "18+ सहमति अस्वीकार",
       checkoutOpened: "चेकआउट खोला",
       formBlocked: "फ़ॉर्म सबमिट रुका",
+      consentShown: "18+ सहमति डायलॉग दिखा",
+      consentAccepted: "18+ सहमति दी",
+      consentSendBlocked: "भेजना रुका: 18+ सहमति नहीं",
     },
     emailCampaignStage: {
       notStarted: "शुरू नहीं हुआ",

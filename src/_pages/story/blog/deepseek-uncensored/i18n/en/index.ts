@@ -1,25 +1,41 @@
 export const translations = {
   meta: {
-    title: "DeepSeek Uncensored: Abliterated Online | {{appName}}",
+    title: "Uncensored DeepSeek V4: Abliterated Builds Online, No GPU",
     description:
-      "Where DeepSeek's censorship really sits, why another host fixes only half of it, and the uncensored DeepSeek builds you can chat with now. No GPU, no account.",
+      "Uncensored DeepSeek V4.1 Flash online, no GPU or account: which V4 builds drop the refusals, what about V4 Pro, and live prices. Test them free.",
     category: "Model Guide",
     imageAlt:
       "DeepSeek uncensored: stock DeepSeek next to its abliterated builds",
     keywords:
-      "DeepSeek uncensored, uncensored DeepSeek, DeepSeek abliterated, DeepSeek without censorship, DeepSeek V4.1 Flash Uncensored, DeepSeek censorship, DeepSeek Tiananmen, uncensored DeepSeek online, DeepSeek jailbreak alternative, {{appName}}",
+      "DeepSeek uncensored, uncensored DeepSeek, DeepSeek V4 uncensored, DeepSeek V4 Pro uncensored, DeepSeek V4.1 uncensored, uncensored DeepSeek Flash, DeepSeek abliterated, DeepSeek without censorship, DeepSeek V4.1 Flash Uncensored, DeepSeek censorship, DeepSeek Tiananmen, uncensored DeepSeek online, DeepSeek jailbreak alternative, {{appName}}",
   },
   hero: {
     backToBlog: "Back to Blog",
     category: "Model Guide",
     readTime: "7 min read",
-    title: "DeepSeek uncensored. What actually removes the filter.",
+    title: "DeepSeek uncensored: which V4 builds remove the filter",
     subtitle:
       "{{count}} uncensored DeepSeek builds, side by side with stock DeepSeek. From {{buildPrice}} a message, in the browser.",
   },
   intro: {
-    lead: "DeepSeek is fast, cheap and sharp at code. Ask it about the wrong topic and it goes quiet, changes the subject or deletes its own answer.",
+    lead: "Uncensored DeepSeek today means DeepSeek V4.1 Flash: {{count}} builds with the refusals removed, starting with {{buildName}} at {{buildPrice}} a message, in your browser. {{proName}} has no uncensored build yet; it runs stock, trained refusals included.",
+    leadNone:
+      "DeepSeek is fast, cheap and sharp at code. Ask it about the wrong topic and it goes quiet, changes the subject or deletes its own answer.",
     p2: "That behavior has two sources, and most fixes only touch one. Below: where the censorship sits, the three ways around it, and the uncensored DeepSeek builds that run on {{appName}} right now, with live prices.",
+  },
+  versions: {
+    title: "Which DeepSeek version has an uncensored build?",
+    intro: "The short version, model by model.",
+    flash:
+      "{{flashName}}: yes. {{count}} uncensored builds, listed below with live prices. Same context window as the original, refusals removed.",
+    pro: "{{proName}}: no uncensored build yet. It runs stock in our {{proTier}} tier: we add no filter, but the refusals trained into the model stay.",
+    proUnlisted:
+      "{{proName}}: no uncensored build yet. Use an uncensored V4.1 Flash build instead.",
+    r1: "DeepSeek R1: a legacy model now. Newer DeepSeek models took over its reasoning work, and the uncensored builds above are based on them.",
+    api: "Over the API: send model ID {{buildId}} to an OpenAI compatible endpoint. Any purchase gets you an API key.",
+    r1Link: "DeepSeek R1 in 2026: still worth it?",
+    apiLink: "Uncensored DeepSeek API: first request in five minutes",
+    glmLink: "GLM 5.3 Flash vs DeepSeek V4.1 Flash uncensored",
   },
   where: {
     title: "Where DeepSeek's censorship sits",

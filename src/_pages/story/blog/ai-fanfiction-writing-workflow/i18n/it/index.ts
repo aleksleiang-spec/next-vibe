@@ -134,7 +134,7 @@ export const translations: typeof enTranslations = {
   faq: {
     title: "Domande frequenti",
     best: {
-      q: "Qual è la migliore IA per scrivere fanfic senza filtri?",
+      q: "Qual è la migliore IA senza censura per scrivere fanfic?",
       a: "Per le fanfiction lunghe, quella che tiene insieme bibbia e ultimi capitoli: su {{appName}} è {{longestName}}, circa {{longestPages}} pagine. Per bozze e controlli basta un modello più economico come {{cheapestName}}. Tutti i {{fictionCount}} modelli di narrativa sono senza censura e funzionano nella stessa chat.",
     },
     canon: {
@@ -158,7 +158,7 @@ export const translations: typeof enTranslations = {
       a: "Sì, dopo una conferma unica dei 18 anni. I modelli senza censura scrivono il canone cupo senza tagli. I contenuti illegali restano vietati dai nostri termini, qualunque sia il fandom.",
     },
     writerLink: "IA senza censura per scrivere storie: modelli e prezzi",
-    roleplayLink: "Gioco di ruolo con l'IA senza filtri",
+    roleplayLink: "Gioco di ruolo IA senza censura",
     bestLink: "Il miglior LLM senza censura, scelto per compito",
   },
   sources: {

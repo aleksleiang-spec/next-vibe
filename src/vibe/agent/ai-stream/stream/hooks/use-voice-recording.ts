@@ -4,6 +4,7 @@
  * Used by both ChatInput and MessageEditor
  */
 
+import { platform } from "next-vibe/core/env-client";
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
 import type { EndpointLogger } from "next-vibe/logger/types";
@@ -18,6 +19,8 @@ import {
 type RecordingSubmitMode = "toInput" | "directSubmit" | "transcribeAndSubmit";
 
 interface UseVoiceRecordingOptions {
+  /** The surface renders the credit recovery actions next to the saved recording. */
+  offersCreditRecovery?: boolean;
   /** Current input value */
   currentValue: string;
   /** Callback to update input value */
@@ -43,6 +46,7 @@ export interface UseVoiceRecordingReturn {
   isProcessing: boolean;
   /** Current error message */
   error: string | null;
+  creditRecovery: "guest" | "member" | undefined;
   /** Media stream for waveform visualization */
   stream: MediaStream | null;
   /** Start recording */
@@ -77,6 +81,7 @@ export interface UseVoiceRecordingReturn {
  * Encapsulates all voice recording state and handlers
  */
 export function useVoiceRecording({
+  offersCreditRecovery = false,
   currentValue,
   onValueChange,
   onSubmitText,
@@ -147,6 +152,7 @@ export function useVoiceRecording({
     cancelRecording: cancelSTT,
     togglePause,
     error,
+    creditRecovery,
     stream,
     clearError,
     startRecording: startSTT,
@@ -156,6 +162,7 @@ export function useVoiceRecording({
   } = useEdenAISpeech({
     onTranscript,
     onError,
+    offersCreditRecovery: offersCreditRecovery && platform.isBrowser,
     locale,
     user,
     logger,
@@ -233,6 +240,7 @@ export function useVoiceRecording({
       isPaused,
       isProcessing,
       error,
+      creditRecovery,
       stream,
       startRecording,
       transcribeToInput,
@@ -251,6 +259,7 @@ export function useVoiceRecording({
       isPaused,
       isProcessing,
       error,
+      creditRecovery,
       stream,
       startRecording,
       transcribeToInput,

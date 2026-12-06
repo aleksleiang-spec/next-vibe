@@ -35,7 +35,10 @@ const migrations = readMigrationFiles(config).map((migration) => ({
 }));
 
 async function bootstrap(): Promise<void> {
-  const client = new Client({ connectionString: databaseEnv.DATABASE_URL });
+  const client = new Client({
+    connectionString: databaseEnv.DATABASE_URL,
+    application_name: "vibe-pikapods-bootstrap",
+  });
   await client.connect();
   try {
     // Concurrent pod replacement must not race migrations or admin creation.

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it, spyOn } from "bun:test";
 import { defaultLocale } from "next-vibe/core/i18n/core/config";
 import { ErrorResponseTypes, fail } from "next-vibe/core/route/response.schema";
 import type { JWTPublicPayloadType } from "next-vibe/identity/auth/types";
@@ -103,6 +103,7 @@ function run(
     fetchImpl,
     output: {},
     signal: new AbortController().signal,
+    caller: { kind: "endpoint", hasHttpRequest: true, hasToolCall: false },
     authorizeFallback: async () => undefined,
     ...options,
   });
@@ -328,6 +329,134 @@ describe("shared TTS synthesis fallback", () => {
     );
 
     expect(calls).toEqual([nanoSpeech]);
+  });
+
+  it("does not start Eden synthesis for a queued chunk after its turn stops", async () => {
+    const turn = new AbortController();
+    const audioController = new AbortController();
+    const signal = AbortSignal.any([turn.signal, audioController.signal]);
+    turn.abort();
+    const calls: string[] = [];
+
+    const result = await run(
+      async (url) => {
+        calls.push(url);
+        return new Response(null, { status: 400 });
+      },
+      {
+        signal,
+        caller: {
+          kind: "streaming",
+          turnSignal: turn.signal,
+          audioSignal: audioController.signal,
+          chunkIndex: 2,
+        },
+        availability: {
+          ...availability,
+          nanoGPT: false,
+          openAiTts: false,
+          edenAiTts: true,
+        },
+      },
+      TtsModelId.OPENAI_NOVA,
+    );
+
+    expect(result.success).toBe(false);
+    expect(calls).toEqual([]);
+  });
+
+  it("attributes an aborted Eden request to the caller without recording its abort reason", async () => {
+    const calls: string[] = [];
+    const controller = new AbortController();
+    const logError = spyOn(logger, "error").mockImplementation(() => undefined);
+    try {
+      await run(
+        (url) => {
+          calls.push(url);
+          controller.abort("fixture-only-reason");
+          return Promise.reject(new DOMException("Aborted", "AbortError"));
+        },
+        {
+          signal: controller.signal,
+          availability: {
+            ...availability,
+            nanoGPT: false,
+            openAiTts: false,
+            edenAiTts: true,
+          },
+        },
+        TtsModelId.OPENAI_NOVA,
+      );
+
+      expect(calls).toEqual([edenSpeech]);
+      expect(logError).toHaveBeenCalledWith(
+        "[TTS] Eden AI TTS API network error",
+        expect.objectContaining({
+          attempts: 1,
+          ttsRequestEvidence: expect.objectContaining({
+            abortSource: "caller",
+            callerKind: "endpoint",
+            hasHttpRequest: true,
+            hasToolCall: false,
+            errorName: "AbortError",
+            retryEnd: "non-retryable",
+          }),
+        }),
+      );
+      expect(JSON.stringify(logError.mock.calls)).not.toContain(
+        "fixture-only-reason",
+      );
+    } finally {
+      logError.mockRestore();
+    }
+  });
+
+  it("keeps the first streaming cancellation source when both signals abort", async () => {
+    const turn = new AbortController();
+    const audio = new AbortController();
+    const signal = AbortSignal.any([turn.signal, audio.signal]);
+    const logError = spyOn(logger, "error").mockImplementation(() => undefined);
+    try {
+      await run(
+        () => {
+          audio.abort("fixture-audio");
+          turn.abort("fixture-turn");
+          return Promise.reject(new DOMException("Aborted", "AbortError"));
+        },
+        {
+          signal,
+          caller: {
+            kind: "streaming",
+            turnSignal: turn.signal,
+            audioSignal: audio.signal,
+            chunkIndex: 2,
+          },
+          availability: {
+            ...availability,
+            nanoGPT: false,
+            openAiTts: false,
+            edenAiTts: true,
+          },
+        },
+        TtsModelId.OPENAI_NOVA,
+      );
+
+      expect(logError).toHaveBeenCalledWith(
+        "[TTS] Eden AI TTS API network error",
+        expect.objectContaining({
+          ttsRequestEvidence: expect.objectContaining({
+            abortSource: "caller",
+            callerKind: "streaming",
+            chunkIndex: 2,
+            streamAbortSource: "audio",
+          }),
+        }),
+      );
+      expect(JSON.stringify(logError.mock.calls)).not.toContain("fixture-audio");
+      expect(JSON.stringify(logError.mock.calls)).not.toContain("fixture-turn");
+    } finally {
+      logError.mockRestore();
+    }
   });
 
   it("does not reroute a request rejected for invalid input", async () => {

@@ -222,7 +222,7 @@ describe("STT NanoGPT rate limit", () => {
     expect(result).toMatchObject({
       success: true,
       data: {
-        creditCost: 0.4,
+        creditCost: 0.5,
         response: {
           text: "English test transcript.",
           provider: ApiProvider.EDEN_AI_STT,
@@ -234,7 +234,7 @@ describe("STT NanoGPT rate limit", () => {
       SttModelId.OPENAI_WHISPER,
     ]);
     expect(deduction).toHaveBeenCalledTimes(1);
-    expect(deduction.mock.calls[0]?.[1]).toBeCloseTo(0.4);
+    expect(deduction.mock.calls[0]?.[1]).toBeCloseTo(0.5);
     expect(deduction.mock.calls[0]?.[5]).toMatchObject({
       apiProvider: ApiProvider.EDEN_AI_STT,
       modelId: SttModelId.OPENAI_WHISPER,

@@ -2,30 +2,65 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "अनसेंसर्ड ChatGPT विकल्प: असली मॉडल ऑनलाइन | {{appName}}",
+    title: "अनसेंसर्ड ChatGPT विकल्प जो जवाब देता है | {{appName}}",
     description:
-      "अनसेंसर्ड ChatGPT विकल्प खोज रहे हैं? {{appName}} के abliterated मॉडल और UncensoredLM की तुलना Venice, NanoGPT और लोकल ऐप से करें। फ़्री क्रेडिट से शुरू करें।",
+      "अनसेंसर्ड ChatGPT विकल्प: एक ही चैट में GPT के साथ अनसेंसर्ड मॉडल। GPT जो मना करता है उसका जवाब, आपस में तुलना, और हर महीने फ़्री क्रेडिट।",
     category: "गाइड",
     imageAlt: "{{appName}}: बिना पाबंदी वाले ChatGPT विकल्प",
     keywords:
-      "ChatGPT विकल्प, बिना फ़िल्टर ChatGPT, अनसेंसर्ड ChatGPT विकल्प, बिना पाबंदी ChatGPT, अनसेंसर्ड AI चैट, ChatGPT alternative, ChatGPT alternative without filters, uncensored AI, UncensoredLM, राजनीति के लिए अनसेंसर्ड AI, {{appName}}, Claude, GPT, Gemini, DeepSeek, Venice",
+      "अनसेंसर्ड ChatGPT विकल्प, अनसेंसर्ड ChatGPT के विकल्प, uncensored ChatGPT alternative, uncensored ChatGPT alternatives, uncensored chat GPT alternative, ChatGPT alternative with no restrictions, बिना पाबंदी वाला ChatGPT विकल्प, ChatGPT विकल्प, बिना फ़िल्टर ChatGPT, बिना पाबंदी ChatGPT, अनसेंसर्ड AI चैट, ChatGPT alternative, ChatGPT alternative without filters, uncensored AI, UncensoredLM, राजनीति के लिए अनसेंसर्ड AI, {{appName}}, Claude, GPT, Gemini, DeepSeek, Venice",
   },
   hero: {
     backToBlog: "ब्लॉग पर वापस",
     category: "गाइड",
     readTime: "7 मिनट पढ़ें",
-    title: "क्या कोई बिना पाबंदी वाला ChatGPT है?",
+    title: "अनसेंसर्ड ChatGPT विकल्प: ऐसे मॉडल जो वहाँ जवाब दें जहाँ GPT मना करे",
     subtitle:
-      "नहीं। पर अनसेंसर्ड मॉडल उसी चैट में वो जवाब देते हैं जो GPT मना करता है। {{appName}} पर मुख्यधारा, ओपन और अनसेंसर्ड मॉडल और उनकी कीमत की तुलना करें।",
+      "GPT अपने सेफ़गार्ड हर जगह साथ रखता है। अनसेंसर्ड मॉडल उसी चैट में जवाब देते हैं। {{appName}} पर मुख्यधारा, ओपन और अनसेंसर्ड मॉडल और उनकी कीमत की तुलना करें।",
   },
   intro: {
-    lead: "नहीं। ChatGPT और हर GPT मॉडल OpenAI के सेफ़गार्ड साथ रखते हैं, ऐप में, API पर और {{appName}} पर भी, और jailbreak प्रॉम्प्ट अगले अपडेट के बाद काम करना बंद कर देते हैं। इन पाबंदियों के बिना जवाब चाहिए तो अनसेंसर्ड टियर का कोई मॉडल चुनें। वह भी किसी रिक्वेस्ट को मना कर सकता है या गलत जवाब दे सकता है।",
+    lead: "जो अनसेंसर्ड ChatGPT विकल्प सच में काम करता है, वह है उसी तरह की चैट में एक दूसरा मॉडल: {{appName}} पर GPT के ठीक बगल में {{uncensored}} अनसेंसर्ड मॉडल हैं, और एक क्लिक में स्विच हो जाता है। GPT खुद OpenAI के सेफ़गार्ड साथ रखता है, ऐप में, API पर और {{appName}} पर भी, और jailbreak प्रॉम्प्ट अगले अपडेट के बाद काम करना बंद कर देते हैं।",
     p2: "{{appName}} पर आप तीन कंटेंट टियर में फैले {{modelCount}} चैट मॉडल में से चुन सकते हैं, एक ही क्रेडिट बैलेंस से।",
   },
   exists: {
     title: "GPT हर जगह अपने सेफ़गार्ड क्यों रखता है",
     p1: "ChatGPT में OpenAI के सेफ़गार्ड लगे हैं। {{appName}} पर GPT चुनने पर भी आपको वही GPT मॉडल मिलता है, उसके प्रोवाइडर के सेफ़गार्ड के साथ।",
     p2: "कम पाबंदी वाली चैट आज़मानी है तो {{appName}} के अनसेंसर्ड टियर से कोई दूसरा मॉडल चुनें। आप गेस्ट के तौर पर सीधे ब्राउज़र में शुरू कर सकते हैं।",
+  },
+  versus: {
+    title: "ChatGPT बनाम अनसेंसर्ड विकल्प",
+    intro: "जब आप ऐप नहीं, मॉडल बदलते हैं, तो असल में क्या बदलता है।",
+    colTopic: "क्या बदलता है",
+    colChatgpt: "ChatGPT",
+    colUs: "{{appName}} पर अनसेंसर्ड मॉडल",
+    rows: {
+      rules: {
+        topic: "कौन तय करता है कि किसका जवाब मिलेगा",
+        chatgpt: "OpenAI की यूसेज पॉलिसी और सेफ़गार्ड।",
+        us: "अनसेंसर्ड टियर पर न इनकार की कोई परत, न कोई अलग फ़िल्टर।",
+      },
+      models: {
+        topic: "चुनने के लिए मॉडल",
+        chatgpt: "OpenAI के GPT मॉडल।",
+        us: "{{modelCount}} मॉडल, जिनमें {{uncensored}} अनसेंसर्ड, GPT भी शामिल।",
+      },
+      viewpoint: {
+        topic: "अलग नज़रिया",
+        chatgpt: "एक ही लैब का ट्रेनिंग डेटा और ट्यूनिंग।",
+        us: "UncensoredLM, मुख्यधारा से उलटी राजनीतिक राय वाला मॉडल, abliterated मॉडल के साथ।",
+      },
+      switch: {
+        topic: "चैट के बीच में स्विच",
+        chatgpt: "GPT के वर्ज़न के बीच।",
+        us: "अगले मैसेज के लिए कोई भी मॉडल; हिस्ट्री साथ रहती है।",
+      },
+      api: {
+        topic: "API",
+        chatgpt: "OpenAI API, वही सेफ़गार्ड।",
+        us: "OpenAI और Anthropic कम्पैटिबल एंडपॉइंट, किसी भी खरीदारी पर API key।",
+      },
+    },
+    restrictionsLink: "बिना पाबंदी वाला AI: क्या हटता है, क्या रहता है",
   },
   tiers: {
     title: '"अनसेंसर्ड" का असल मतलब क्या है?',

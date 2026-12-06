@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Alternative senza censura a SillyTavern senza setup",
     description:
-      "SillyTavern richiede Node.js, un backend API e non ha app iPhone. Confronta le alternative senza censura: {{appName}}, RisuAI, Agnaistic, KoboldCpp e Janitor.",
+      "SillyTavern richiede Node.js, un'API e non ha app iPhone. Confronta alternative senza censura: {{appName}}, RisuAI, Agnaistic, KoboldCpp e Janitor.",
     category: "Confronto",
     imageAlt: "Le alternative a SillyTavern, in hosting e locali, a confronto",
     keywords:
@@ -110,7 +110,7 @@ export const translations: typeof enTranslations = {
     },
     filter: {
       q: "Quali alternative permettono il gioco di ruolo senza censura?",
-      a: "Le interfacce ereditano le regole del modello, quindi scegli un modello senza censura. In locale, KoboldCpp o LM Studio fanno girare modelli abliterated. In hosting, {{appName}} offre {{uncensored}} modelli senza censura dopo una conferma 18+ una tantum. Janitor AI e Chub permettono il gioco di ruolo per adulti alle loro condizioni.",
+      a: "Le interfacce ereditano le regole del modello, quindi scegli un modello senza censura. In locale, KoboldCpp o LM Studio fanno girare modelli abliterati. In hosting, {{appName}} offre {{uncensored}} modelli senza censura dopo una conferma 18+ una tantum. Janitor AI e Chub permettono il gioco di ruolo per adulti alle loro condizioni.",
     },
     privacy: {
       q: "Un'alternativa in hosting è privata quanto SillyTavern?",

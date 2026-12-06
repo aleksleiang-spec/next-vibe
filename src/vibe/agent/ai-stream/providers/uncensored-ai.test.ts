@@ -6,6 +6,7 @@ import {
   ApiProvider,
   calculateCreditCost,
   type ModelOptionBase,
+  upstreamCostToCredits,
 } from "../../models/models";
 import { ChatModelId, getChatModelById } from "../models";
 import { providerErrorTranslationKey } from "../repository/errors/provider-error-key";
@@ -446,7 +447,7 @@ describe("Uncensored.ai billing and usage accounting", () => {
       logger,
     );
     expect(charge).toEqual({
-      credits: 6.5,
+      credits: upstreamCostToCredits(0.05, ApiProvider.UNCENSORED_AI),
       upstreamCost: {
         upstreamCostUsd: 0.05,
         fallbackCostUsd: 0,
@@ -510,7 +511,7 @@ describe("Uncensored.ai billing and usage accounting", () => {
         logger,
       ),
     ).toEqual({
-      credits: 10.4,
+      credits: upstreamCostToCredits(0.08, ApiProvider.UNCENSORED_AI),
       upstreamCost: {
         upstreamCostUsd: 0.08,
         fallbackCostUsd: 0,
@@ -656,7 +657,7 @@ describe("Uncensored.ai billing and usage accounting", () => {
         cacheWriteTokens: 0,
       }),
     ).toEqual({
-      credits: 13,
+      credits: upstreamCostToCredits(0.1, ApiProvider.UNCENSORED_AI),
       upstreamCost: {
         upstreamCostUsd: 0.1,
         fallbackCostUsd: 0,
@@ -742,7 +743,7 @@ describe("Uncensored.ai billing and usage accounting", () => {
         logger,
       );
       expect(charge).toEqual({
-        credits: 6.5,
+        credits: upstreamCostToCredits(0.05, ApiProvider.UNCENSORED_AI),
         upstreamCost: {
           upstreamCostUsd: 0,
           fallbackCostUsd: 0.05,

@@ -1,6 +1,8 @@
 # Arguments: own HTTP app, peer public IPv4, own drain-file name.
 route {
 	vars edge_phase ingress
+	@ws_close_trace path /ws
+	vars @ws_close_trace ws_close_hop public-edge
 	header {
 		Retry-After 1
 		match {
@@ -14,6 +16,11 @@ route {
 		import /data/ha-relay/accept.caddy
 	}
 	vars @from_peer edge_verified_relay 1
+	@relayed_ws_close_trace {
+		path /ws
+		vars edge_verified_relay 1
+	}
+	vars @relayed_ws_close_trace ws_close_hop relayed-edge
 	@unexpected_relay {
 		header X-HA-Relay 1
 		not vars edge_verified_relay 1

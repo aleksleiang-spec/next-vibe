@@ -63,6 +63,25 @@ export const translations: typeof enTranslations = {
           "ID internal untuk melacak calon pelanggan (terisi otomatis)",
         placeholder: "lead_123",
       },
+      threadId: {
+        label: "Percakapan",
+        description:
+          "Percakapan chat yang dilampirkan ke permintaan ini (opsional)",
+      },
+      threadRootFolderId: {
+        label: "Folder percakapan",
+        description: "Folder utama percakapan yang dilampirkan",
+      },
+      threadExport: {
+        label: "Ekspor percakapan",
+        description:
+          "Ekspor percakapan penyamaran, diunggah dari browser tempat percakapan itu tersimpan",
+      },
+      shareThread: {
+        label: "Bagikan percakapan ini ke tim dukungan",
+        description:
+          "Lampirkan seluruh chat supaya kami melihat persis apa yang Anda lihat.",
+      },
     },
     submitButton: {
       label: "Kirim pesan",
@@ -273,6 +292,74 @@ export const translations: typeof enTranslations = {
     },
   },
 
+  threadAttachment: {
+    privacy:
+      "Percakapan yang Anda bagikan hanya dibaca oleh Thea, asisten dukungan kami, dan hanya untuk menemukan bug. Percakapan dihapus begitu kasus Anda ditutup, paling lambat setelah 30 hari.",
+    errors: {
+      invalidUpload: "Percakapan yang dilampirkan tidak bisa dibaca.",
+      tooLarge: "Percakapan terlalu besar untuk dilampirkan.",
+      saveFailed: "Percakapan tidak bisa dilampirkan.",
+      notFound:
+        "Tidak ada percakapan yang dilampirkan ke permintaan ini, atau sudah dihapus.",
+      corrupt: "Percakapan yang dilampirkan rusak dan tidak bisa dibuka.",
+      readFailed: "Percakapan yang dilampirkan tidak bisa dimuat.",
+      cleanupFailed:
+        "Gagal menghapus percakapan dukungan yang sudah kedaluwarsa.",
+    },
+    get: {
+      title: "Percakapan dukungan",
+      titleShort: "Percakapan dukungan",
+      description:
+        "Buka percakapan yang dilampirkan pengguna ke permintaan kontak: ringkasan, ekspor JSON, dan transkrip yang mudah dibaca.",
+      contactId: {
+        label: "ID permintaan kontak",
+        description: "ID permintaan kontak (tercantum di email dukungan)",
+      },
+      response: {
+        attachmentId: "ID lampiran",
+        threadId: "ID percakapan",
+        rootFolderId: "Folder",
+        title: "Judul",
+        messageCount: "Pesan",
+        createdAt: "Dilampirkan",
+        expiresAt: "Dihapus pada",
+        json: "Ekspor JSON",
+        jsonFilename: "Nama file JSON",
+        markdown: "Transkrip",
+        markdownFilename: "Nama file Markdown",
+      },
+      success: {
+        title: "Percakapan dimuat",
+        description: "Percakapan yang dilampirkan siap dibaca",
+      },
+    },
+    cleanup: {
+      title: "Hapus percakapan dukungan yang kedaluwarsa",
+      titleShort: "Pembersihan percakapan dukungan",
+      description:
+        "Menghapus percakapan yang dilampirkan ke permintaan kontak setelah 30 hari atau begitu permintaan selesai atau ditutup.",
+      dryRun: {
+        label: "Uji coba",
+        description: "Hanya hitung yang akan dihapus",
+      },
+      deleted: "Dihapus",
+      due: "Perlu dihapus",
+      success: {
+        title: "Pembersihan selesai",
+        description: "Percakapan dukungan yang kedaluwarsa sudah dihapus",
+      },
+      taskName: "Pembersihan percakapan dukungan",
+      taskDescription:
+        "Menghapus percakapan yang dilampirkan ke permintaan dukungan setelah kasus ditutup atau setelah 30 hari",
+    },
+    widget: {
+      summary: "{{count}} pesan · dihapus pada {{expires}}",
+      downloadJson: "Unduh JSON",
+      downloadMarkdown: "Unduh Markdown",
+      open: "Buka percakapan",
+    },
+  },
+
   noEmail: {
     warning: {
       title: "Belum ada alamat untuk balasan",
@@ -369,6 +456,17 @@ export const translations: typeof enTranslations = {
       viewInAdmin: "Lihat di panel admin",
       replyToContact: "Balas pesan",
       footer: "Pemberitahuan ini dikirim otomatis oleh {{appName}}",
+      thread: {
+        title: "Percakapan terlampir",
+        summary: '"{{title}}", {{count}} pesan',
+        threadId: "ID percakapan",
+        attachmentId: "ID lampiran",
+        open: "Buka dengan:",
+        retention:
+          "Dihapus otomatis pada {{date}} atau saat kasus ini ditutup.",
+        failed:
+          "Pengguna membagikan percakapan, tetapi tidak bisa dilampirkan: {{error}}",
+      },
     },
   },
 

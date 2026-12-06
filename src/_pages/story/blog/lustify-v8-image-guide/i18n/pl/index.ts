@@ -173,7 +173,7 @@ export const translations: typeof enTranslations = {
     weak: "Nasze notatki o modelu oceniają go jako słaby w tekście na obrazie, złożonych scenach i stylach artystycznych.",
     commercial:
       "Użycie komercyjne: nasz katalog oznacza je jako ograniczone licencją społecznościową, a strona w Civitai podaje własne warunki licencji autora. Przeczytaj oba, zanim sprzedasz cokolwiek, co z nim zrobisz.",
-    law: "Brak filtra z naszej strony oznacza, że za zgodność z prawem odpowiadasz Ty. Seksualne wizerunki nieletnich są wszędzie nielegalne. W wielu krajach także seksualne obrazy prawdziwej osoby bez jej zgody.",
+    law: "Brak cenzury oznacza, że za zgodność z prawem odpowiadasz Ty. Seksualne wizerunki nieletnich są wszędzie nielegalne. W wielu krajach także seksualne obrazy prawdziwej osoby bez jej zgody.",
     callout:
       "Bez cenzury znaczy, że nie dodajemy filtra. Nie znaczy, że model umie wszystko. Używaj go tam, gdzie jest mocny.",
   },

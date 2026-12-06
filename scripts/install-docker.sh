@@ -128,7 +128,9 @@ archive_app_logs() {
 # Drain-based rolling deploy (vibe image-push, HA): this node is already out
 # of rotation (Caddy sends new requests to the peer, DNS dropped it); wait for
 # its in-flight AI runs / tasks to finish and move its WebSocket clients to
-# the peer before the recreate. HA_DRAIN_TIMEOUT bounds the wait (seconds).
+# the peer before the recreate. The wait lasts while that work progresses:
+# HA_DRAIN_STALL (s without progress = stuck, fail fast) and HA_DRAIN_MAX_WAIT
+# (ceiling) bound it, see scripts/ha-drain-policy.py.
 if [ "${HA_DRAIN_WAIT:-0}" = "1" ]; then
   if ! bash scripts/ha-node-drain.sh app-wait; then
     bash scripts/ha-node-drain.sh app-undrain || true

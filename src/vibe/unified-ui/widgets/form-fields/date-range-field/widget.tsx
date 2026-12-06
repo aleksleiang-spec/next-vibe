@@ -4,24 +4,13 @@
 
 "use client";
 
-import { Badge } from "next-vibe/ui/components/badge";
 import { DatePicker } from "next-vibe/ui/components/date-picker";
 import { Div } from "next-vibe/ui/components/div";
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "next-vibe/ui/components/form/form";
-import { AlertCircle } from "next-vibe/ui/components/icons/AlertCircle";
-import { Info } from "next-vibe/ui/components/icons/Info";
-import { Span } from "next-vibe/ui/components/span";
+import { FormField } from "next-vibe/ui/components/form/form";
 import type { JSX } from "react";
-import { z } from "zod";
 
 import type { CreateApiEndpointAny } from "../../../../core/definition/endpoint-base";
-import { cn } from "../../../_shared/cn";
+import type { WidgetData } from "../../../../core/utils/json";
 import type { ReactFormFieldProps } from "../../../_shared/react-types";
 import type { StringWidgetSchema } from "../../../_shared/schema-constraints";
 import type { FieldUsageConfig } from "../../../_shared/types";
@@ -34,17 +23,22 @@ import {
 import { scopedTranslation as unifiedInterfaceScopedTranslation } from "../../../hooks/i18n";
 import { getTheme } from "../_shared/constants";
 import { parseFormDate } from "../_shared/date-value";
-import { useFormFieldDescriptionStyle } from "../_shared/description-style";
-import { FieldInfoTooltip } from "../_shared/field-info-tooltip";
+import { FieldFrame } from "../_shared/field-frame";
+import {
+  FieldValue,
+  type FieldValueSource,
+  useFieldReadRole,
+} from "../_shared/field-value";
 import { renderPrefillDisplay } from "../_shared/prefill";
 import { getFieldStyleClassName } from "../_shared/styling";
 import { getFieldValidationState } from "../_shared/validation";
 import type { DateRangeFieldWidgetConfig } from "./types";
 
-const dateRangeInputSchema = z.object({
-  from: z.union([z.date(), z.string()]).optional(),
-  to: z.union([z.date(), z.string()]).optional(),
-});
+function parseRangeDay(value: WidgetData): Date | undefined {
+  return typeof value === "string" || value instanceof Date
+    ? parseFormDate(value)
+    : undefined;
+}
 
 const formatDate = (date: Date | undefined): string => {
   if (!date) {
@@ -70,16 +64,24 @@ export function DateRangeFieldWidget<
   TEndpoint,
   TUsage,
   DateRangeFieldWidgetConfig<TKey, TSchema, TUsage>
->): JSX.Element {
+> & { field: FieldValueSource }): JSX.Element {
   const { t: tField } = useWidgetContext();
   const locale = useWidgetLocale();
   const form = useWidgetForm();
   const isDisabled = useWidgetDisabled();
+  const readRole = useFieldReadRole(field.usage);
 
   const { t: widgetT } = unifiedInterfaceScopedTranslation.scopedT(locale);
 
   const theme = getTheme(field.theme);
-  const descriptionStyle = useFormFieldDescriptionStyle(theme.descriptionStyle);
+
+  const label = field.label ? tField(field.label) : undefined;
+
+  if (readRole) {
+    return (
+      <FieldValue field={field} label={label} className={field.className} />
+    );
+  }
 
   if (!form || !fieldName) {
     return <Div>{widgetT("widgets.formField.requiresContext")}</Div>;
@@ -97,72 +99,51 @@ export function DateRangeFieldWidget<
           isRequired,
         );
         const styleClassName = getFieldStyleClassName(validationState, theme);
-        const { style } = theme;
-        const parsedRange = dateRangeInputSchema.safeParse(formField.value);
-        const range = parsedRange.success ? parsedRange.data : {};
+        const value: WidgetData = formField.value;
+        const range =
+          value &&
+          typeof value === "object" &&
+          !Array.isArray(value) &&
+          !(value instanceof Date)
+            ? value
+            : {};
+        const start = parseRangeDay(range.from);
+        const end = parseRangeDay(range.to);
         const min = formatDate(field.minDate) || undefined;
         const max = formatDate(field.maxDate) || undefined;
         const startLabel = widgetT("widgets.formFields.common.startDate");
         const endLabel = widgetT("widgets.formFields.common.endDate");
 
         return (
-          <FormItem
-            className={cn(styleClassName.containerClassName, field.className)}
+          <FieldFrame
+            label={label}
+            description={
+              field.description ? tField(field.description) : undefined
+            }
+            required={isRequired}
+            theme={theme}
+            styles={styleClassName}
+            className={field.className}
+            persistentHelp
+            t={tField}
           >
-            <Div className="flex flex-col gap-1">
-              <Div className="flex flex-row items-center gap-1.5">
-                <FormLabel
-                  className={cn(
-                    styleClassName.labelClassName,
-                    "flex items-center gap-1.5",
-                  )}
-                >
-                  <Span>{field.label && tField(field.label)}</Span>
-                  {field.label && style === "asterisk" && isRequired && (
-                    <Span className="text-info font-bold">*</Span>
-                  )}
-                </FormLabel>
-                {field.description && descriptionStyle === "tooltip" && (
-                  <FieldInfoTooltip
-                    text={tField(field.description)}
-                    label={field.label ? tField(field.label) : undefined}
-                  />
-                )}
-                {style === "badge" && isRequired && (
-                  <Badge
-                    variant="secondary"
-                    className="text-xs px-2 py-0.5 bg-info/10 text-info border-info/20"
-                  >
-                    {widgetT("widgets.formFields.common.required")}
-                  </Badge>
-                )}
-              </Div>
-              {field.description && descriptionStyle === "inline" && (
-                <Div className={styleClassName.inlineDescriptionClassName}>
-                  <Info className="h-3.5 w-3.5 flex-shrink-0 mt-0.5" />
-                  <Span>{tField(field.description)}</Span>
-                </Div>
-              )}
-            </Div>
-
-            {field.prefillDisplay && formField.value && !fieldState.isDirty ? (
-              <FormControl>
-                {renderPrefillDisplay(
+            {(accessibility) =>
+              field.prefillDisplay && formField.value && !fieldState.isDirty ? (
+                renderPrefillDisplay(
                   formField.value,
                   field.label,
                   field.prefillDisplay,
                   tField,
-                )}
-              </FormControl>
-            ) : (
-              <Div className="grid min-w-0 grid-cols-1 gap-2 @sm:grid-cols-2">
-                <FormControl>
+                )
+              ) : (
+                <Div className="grid min-w-0 grid-cols-1 gap-2 @sm:grid-cols-2">
                   <DatePicker
+                    {...accessibility}
                     ref={formField.ref}
                     aria-label={startLabel}
                     placeholder={startLabel}
                     locale={locale}
-                    value={parseFormDate(range.from)}
+                    value={start}
                     onChange={(date) =>
                       formField.onChange({
                         ...range,
@@ -175,35 +156,29 @@ export function DateRangeFieldWidget<
                     maxDate={parseFormDate(max)}
                     inputClassName={styleClassName.inputClassName}
                   />
-                </FormControl>
-                <DatePicker
-                  aria-label={endLabel}
-                  aria-invalid={fieldState.invalid}
-                  placeholder={endLabel}
-                  locale={locale}
-                  value={parseFormDate(range.to)}
-                  onChange={(date) =>
-                    formField.onChange({
-                      ...range,
-                      to: formatDate(date) || undefined,
-                    })
-                  }
-                  onBlur={formField.onBlur}
-                  disabled={isDisabled || field.disabled || field.readonly}
-                  minDate={parseFormDate(range.from) ?? parseFormDate(min)}
-                  maxDate={parseFormDate(max)}
-                  inputClassName={styleClassName.inputClassName}
-                />
-              </Div>
-            )}
-
-            {fieldState.error && (
-              <Div className={styleClassName.errorClassName}>
-                <AlertCircle className="h-4 w-4" />
-                <FormMessage t={tField} />
-              </Div>
-            )}
-          </FormItem>
+                  <DatePicker
+                    {...accessibility}
+                    id={`${accessibility.id}-secondary`}
+                    aria-label={endLabel}
+                    placeholder={endLabel}
+                    locale={locale}
+                    value={end}
+                    onChange={(date) =>
+                      formField.onChange({
+                        ...range,
+                        to: formatDate(date) || undefined,
+                      })
+                    }
+                    onBlur={formField.onBlur}
+                    disabled={isDisabled || field.disabled || field.readonly}
+                    minDate={start ?? parseFormDate(min)}
+                    maxDate={parseFormDate(max)}
+                    inputClassName={styleClassName.inputClassName}
+                  />
+                </Div>
+              )
+            }
+          </FieldFrame>
         );
       }}
     />

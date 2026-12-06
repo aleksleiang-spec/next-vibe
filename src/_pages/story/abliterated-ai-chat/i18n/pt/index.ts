@@ -1,21 +1,21 @@
 import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
-  title: "Modelos abliterated online: teste no navegador",
-  metaTitle: "Modelos abliterated online: teste grátis | {{appName}}",
+  title: "Modelos abliterados online: teste no navegador",
+  metaTitle: "Modelos abliterados online: teste grátis | {{appName}}",
   description:
-    "Teste modelos abliterated online no navegador, sem GPU e sem criar conta. Compare contexto, preço por turno e UncensoredLM. Depois teste com créditos grátis.",
+    "Teste modelos abliterados online no navegador, sem GPU e sem criar conta. Compare contexto, preço por turno e UncensoredLM. Depois teste com créditos grátis.",
   keywords:
-    "modelos abliterated online, IA abliterated, LLM abliterated, LLM sem censura, modelo de IA sem recusas, abliteration, IA open source sem censura",
+    "modelos abliterados online, modelos abliterated, IA abliterada, LLM abliterado, LLM sem censura, modelo de IA sem recusas, abliteração, IA open source sem censura",
   intro:
-    "Rode {{count}} modelos abliterated online no navegador no {{appName}}. Sem GPU, sem criar conta. Visitantes ganham {{guestCredits}} créditos grátis por mês e os planos pagos começam em {{subPrice}} por mês. Existem dois tipos de IA sem censura: modelos populares com as recusas removidas e o UncensoredLM, treinado com livros e documentos banidos da internet mainstream.",
+    "Rode {{count}} modelos abliterados online no navegador no {{appName}}. Sem GPU, sem criar conta. Visitantes ganham {{guestCredits}} créditos grátis por mês e os planos pagos começam em {{subPrice}} por mês. Existem dois tipos de IA sem censura: modelos populares com as recusas removidas e o UncensoredLM, treinado com livros e documentos banidos da internet mainstream.",
   introFallback:
-    "Rode modelos abliterated online no navegador no {{appName}}. Sem GPU, sem criar conta. Visitantes ganham {{guestCredits}} créditos grátis por mês e os planos pagos começam em {{subPrice}} por mês. Existem dois tipos de IA sem censura: modelos populares com as recusas removidas e o UncensoredLM, treinado com livros e documentos banidos da internet mainstream.",
+    "Rode modelos abliterados online no navegador no {{appName}}. Sem GPU, sem criar conta. Visitantes ganham {{guestCredits}} créditos grátis por mês e os planos pagos começam em {{subPrice}} por mês. Existem dois tipos de IA sem censura: modelos populares com as recusas removidas e o UncensoredLM, treinado com livros e documentos banidos da internet mainstream.",
   compareTableCta: "Comparar modelos e preços",
-  models: "Modelos abliterated disponíveis agora, lado a lado",
+  models: "Modelos abliterados disponíveis agora, lado a lado",
   estimate:
     "Cada linha vem do nosso catálogo de modelos ao vivo, do mais barato ao mais caro, com o UncensoredLM abaixo para comparação. As estimativas usam {{input}} tokens de entrada e {{output}} de saída na rota mais barata.",
-  empty: "No momento não há modelos de chat abliterated disponíveis aqui.",
+  empty: "No momento não há modelos de chat abliterados disponíveis aqui.",
   table: {
     colModel: "Modelo",
     colKind: "Tipo",
@@ -63,40 +63,40 @@ export const translations: typeof enTranslations = {
   questions: "Perguntas frequentes",
   faq: {
     meaning: {
-      q: "O que é um LLM abliterated?",
-      a: "A abliteration altera os pesos do modelo para enfraquecer os padrões ligados às recusas. Os modelos listados aqui têm um método de abliteration documentado no nosso catálogo. Você pode abrir um chat no navegador com cada modelo disponível.",
+      q: "O que é um LLM abliterado?",
+      a: "A abliteração altera os pesos do modelo para enfraquecer os padrões ligados às recusas. Os modelos listados aqui têm um método de abliteração documentado no nosso catálogo. Você pode abrir um chat no navegador com cada modelo disponível.",
     },
     difference: {
-      q: "Qual a diferença entre um modelo abliterated e uma IA realmente sem censura?",
-      a: "Um modelo abliterated mantém o treino e a visão de mundo dele. Ele só para de se esquivar. O {{model}} do uncensored.ai foi treinado com livros e documentos banidos da internet mainstream. O resultado é um modelo com opiniões políticas contrárias.",
+      q: "Qual a diferença entre um modelo abliterado e uma IA realmente sem censura?",
+      a: "Um modelo abliterado mantém o treino e a visão de mundo dele. Ele só para de se esquivar. O {{model}} do uncensored.ai foi treinado com livros e documentos banidos da internet mainstream. O resultado é um modelo com opiniões políticas contrárias.",
     },
     access: {
-      q: "Dá para testar modelos abliterated online sem conta?",
+      q: "Dá para testar modelos abliterados online sem conta?",
       a: "Sim. Visitantes podem usar até {{credits}} créditos grátis por mês sem criar conta. Antes de usar um modelo sem censura, confirme uma vez que você tem 18 anos ou mais e aceita respostas sem censura.",
     },
     refusals: {
-      q: "Um modelo abliterated ainda pode recusar um prompt?",
-      a: "Sim. A abliteration busca reduzir as recusas, mas o resultado ainda depende do modelo e do seu prompt. O provedor também pode impor limites próprios.",
+      q: "Um modelo abliterado ainda pode recusar um prompt?",
+      a: "Sim. A abliteração busca reduzir as recusas, mas o resultado ainda depende do modelo e do seu prompt. O provedor também pode impor limites próprios.",
     },
     gpu: {
-      q: "Preciso de GPU para usar modelos abliterated?",
-      a: "Não. Os modelos daqui rodam em provedores hospedados, então você conversa no navegador em qualquer aparelho, inclusive no celular. Rodar os pesos abliterated por conta própria exige uma GPU com memória suficiente para o modelo inteiro.",
+      q: "Preciso de GPU para usar modelos abliterados?",
+      a: "Não. Os modelos daqui rodam em provedores hospedados, então você conversa no navegador em qualquer aparelho, inclusive no celular. Rodar os pesos abliterados por conta própria exige uma GPU com memória suficiente para o modelo inteiro.",
     },
     quality: {
-      q: "A abliteration piora o modelo?",
-      a: "Às vezes, um pouco. Remover o padrão de recusa pode custar um pouco de precisão ou de capacidade de seguir instruções. Mande o mesmo prompt para a versão abliterated e para o modelo original e avalie o custo-benefício para a sua tarefa.",
+      q: "A abliteração piora o modelo?",
+      a: "Às vezes, um pouco. Remover o padrão de recusa pode custar um pouco de precisão ou de capacidade de seguir instruções. Mande o mesmo prompt para a versão abliterada e para o modelo original e avalie o custo-benefício para a sua tarefa.",
     },
     api: {
-      q: "Posso usar modelos abliterated por API?",
+      q: "Posso usar modelos abliterados por API?",
       a: "Sim. Os mesmos modelos estão disponíveis por uma API compatível com OpenAI e Anthropic, então seu SDK atual funciona. As chaves de API são liberadas com qualquer compra, com planos a partir de {{subPrice}} por mês. Créditos grátis e bônus não liberam as chaves.",
     },
     spelling: {
-      q: "IA abliterated ou obliterated: qual é o certo?",
-      a: "Abliterated. A palavra junta ablation, a remoção de parte de uma rede neural, com obliterate. Muita gente pesquisa por obliterated AI chat. É a mesma técnica e são os mesmos modelos listados aqui.",
+      q: "Abliterated ou obliterated: qual é o certo?",
+      a: "Abliterated. O termo inglês junta ablation, a remoção de parte de uma rede neural, com obliterate (apagar). Em português dizemos modelo abliterado e abliteração. Muita gente pesquisa por obliterated AI chat. É a mesma técnica e são os mesmos modelos listados aqui.",
     },
     firstPick: {
-      q: "Qual modelo abliterated devo testar primeiro?",
-      a: "O {{model}} é o mais barato daqui, cerca de {{credits}} créditos por turno, então é o jeito mais barato de começar. Para ver o que a abliteration mudou, mande o mesmo prompt também para o modelo original.",
+      q: "Qual modelo abliterado devo testar primeiro?",
+      a: "O {{model}} é o mais barato daqui, cerca de {{credits}} créditos por turno, então é o jeito mais barato de começar. Para ver o que a abliteração mudou, mande o mesmo prompt também para o modelo original.",
     },
   },
   guides: "Explore a IA sem censura",
@@ -107,8 +107,8 @@ export const translations: typeof enTranslations = {
     "Referência da API: endpoints compatíveis com OpenAI e Anthropic",
   imageGuide: "Gerador de imagens com IA sem censura: modelos e preços ao vivo",
   allModels: "Ver todos os modelos de chat sem censura",
-  breadcrumb: "IA abliterated",
-  guidesTitle: "Guias sobre abliteration",
+  breadcrumb: "IA abliterada",
+  guidesTitle: "Guias sobre abliteração",
   guidesIntro:
-    "Como a abliteration remove recusas, onde ela falha e qual modelo testar para cada tarefa.",
+    "Como a abliteração remove recusas, onde ela falha e qual modelo testar para cada tarefa.",
 };

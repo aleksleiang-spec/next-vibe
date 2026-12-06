@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Les nouveautés : six mois en une page | {{appName}}",
     description:
-      "Stop veut dire stop. La voix marche sur iPhone. Votre IA tourne sur toutes vos machines. Auto-hébergement sans Docker. Un robot de test a fermé huit failles.",
+      "Stop veut dire stop. La voix marche sur iPhone. Votre IA tourne sur toutes vos machines. Auto-hébergement sans Docker et huit failles corrigées.",
     category: "Mise à jour produit",
     imageAlt: "{{appName}} : mise à jour produit de novembre 2026",
     keywords:

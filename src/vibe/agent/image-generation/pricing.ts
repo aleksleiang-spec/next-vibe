@@ -1,6 +1,7 @@
-import { STANDARD_MARKUP_PERCENTAGE } from "@/products/constants";
-
-import { type ModelOptionImageBased, roundMediaCost } from "../models/models";
+import {
+  chargeForProviderCredits,
+  type ModelOptionImageBased,
+} from "../models/models";
 
 /**
  * Calculate image generation credit cost with option-aware pricing.
@@ -29,5 +30,5 @@ export function calculateImageCreditCost(
   }
 
   // Rounded UP to 0.1 credit (never under-bills).
-  return roundMediaCost(finalCost * (1 + STANDARD_MARKUP_PERCENTAGE));
+  return chargeForProviderCredits(finalCost, model.apiProvider);
 }

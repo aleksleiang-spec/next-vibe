@@ -99,6 +99,14 @@ export async function copyToClipboard(
       ...browserContext,
       clipboardWriteTextAvailable,
       errorName,
+      refusalDetail: {
+        focusedAtFailure: globalThis.document?.hasFocus() ?? null,
+        visibilityAtFailure: globalThis.document?.visibilityState ?? null,
+        userActivationAtFailure:
+          globalThis.navigator?.userActivation?.isActive ?? null,
+        legacyCopyAvailable:
+          typeof globalThis.document?.execCommand === "function",
+      },
     },
   );
   return false;

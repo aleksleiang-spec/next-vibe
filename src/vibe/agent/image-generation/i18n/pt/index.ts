@@ -46,7 +46,7 @@ export const translations: typeof enTranslations = {
     aspectRatio: {
       label: "Proporção",
       description:
-        "Proporção da imagem: 16:9 ou 21:9 na horizontal, 9:16 na vertical, 4:3, 3:4, 3:2, 2:3 ou 1:1. Deixe em branco para obter uma imagem quadrada. Cada modelo usa a proporção compatível mais próxima. Descreva a imagem com base na largura, altura e proporção reais informadas no resultado.",
+        "Proporção da imagem: 16:9 ou 21:9 na horizontal, 9:16 na vertical, 4:3, 3:4, 3:2, 2:3 ou 1:1. Deixe em branco para obter uma imagem quadrada. Cada modelo usa a proporção compatível mais próxima. Descreva a imagem com base na largura, altura e proporção reais informadas no resultado. O Qwen Edit ignora esse valor ao editar uma imagem de referência e mantém o formato dela, então deixe em branco nesse caso.",
     },
     inputMediaUrl: {
       label: "URL da imagem de referência",
@@ -139,12 +139,16 @@ export const translations: typeof enTranslations = {
       generationFailedWithReason: "Falha ao gerar a imagem: {{error}}",
       contentRejected:
         "O filtro de conteúdo do provedor recusou o pedido: {{error}}. Reformule o prompt ou escolha um modelo sem censura. Nenhum crédito foi cobrado.",
+      providerPromptRejected:
+        "O provedor de imagens recusou a solicitação. Reformule o pedido ou escolha outro modelo. Nenhum crédito foi cobrado.",
       providerOutage:
         "O provedor de imagens está fora do ar ou sobrecarregado: {{error}}. Tente de novo em um minuto ou escolha outro modelo. Nenhum crédito foi cobrado.",
       providerError: "Erro no provedor de imagens: {{error}}",
       noImageUrl: "O provedor não retornou a URL da imagem",
       noImageGenerated:
         "O modelo não retornou uma imagem. Isso costuma acontecer quando ele recusa o prompt (por exemplo, sobre armas, pessoas reais ou personagens protegidos por direitos autorais) ou não aceita o pedido. Reformule o prompt ou escolha outro modelo. Modelos que geram imagens só a partir de texto, como este, não usam imagens de referência. Nenhum crédito foi cobrado nesta tentativa.",
+      blankImage:
+        "O modelo retornou uma imagem totalmente preta, então ela foi descartada. Nenhum crédito foi cobrado. Tente de novo ou escolha outro modelo de imagem.",
       creditsFailed:
         "Não foi possível descontar os créditos da geração de imagem",
       apiKeyNotConfigured: "Chave de API não configurada",

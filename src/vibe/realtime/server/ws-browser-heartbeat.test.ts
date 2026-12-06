@@ -5,6 +5,7 @@ import { LEAD_ID_COOKIE_NAME } from "@/env/constants";
 import { createEndpointLogger } from "../../logger/server";
 import { WS_BROWSER_HEARTBEAT_FRAME } from "../core/types";
 import { startWebSocketServer } from "./server";
+import { WS_OPEN_PING_PAYLOAD, WS_PERIODIC_PING_PAYLOAD } from "./ws-keepalive";
 
 it("negotiates the browser heartbeat during a real WebSocket upgrade", async () => {
   const probe = Bun.serve({
@@ -65,8 +66,16 @@ it("negotiates the browser heartbeat during a real WebSocket upgrade", async () 
       Bun.sleep(2_000).then(() => null),
     ]);
     expect(result?.[0]).toBe(WS_BROWSER_HEARTBEAT_FRAME);
-    supported.pong("vibe");
-    legacy.pong("vibe");
+    // Open-probe pong establishes pongCount on the server without emitting a
+    // second browser-heartbeat text frame right after open().
+    supported.pong(WS_OPEN_PING_PAYLOAD);
+    const spuriousAfterOpenProbe = await Promise.race([
+      pongReply.promise,
+      Bun.sleep(150).then(() => null),
+    ]);
+    expect(spuriousAfterOpenProbe).toBeNull();
+    supported.pong(WS_PERIODIC_PING_PAYLOAD);
+    legacy.pong(WS_PERIODIC_PING_PAYLOAD);
     const reflected = await Promise.race([
       pongReply.promise,
       Bun.sleep(2_000).then(() => null),

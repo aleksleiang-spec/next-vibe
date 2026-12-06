@@ -17,8 +17,10 @@ import { z } from "zod";
 import * as endpoints from "@/generated/endpoints/endpoint";
 
 import { normalizeExecuteToolArgs } from "../../agent/ai-stream/repository/loop/execute-tool-args";
+import { THREAD_RENAME_ALIAS } from "../../agent/chat/threads/rename/constants";
 import { FETCH_URL_ALIAS } from "../../agent/fetch-url-content/constants";
 import { AGENT_VIEW_IMAGE_ALIAS } from "../../agent/view-image/constants";
+import { WEB_SEARCH_ALIAS } from "../../agent/web-search/constants";
 import { CallbackModeDB } from "../../execute-tool/constants";
 import * as inferenceState from "../../remote-connection/inference-state";
 import {
@@ -133,6 +135,49 @@ describe("model tool arguments", () => {
     expect(rootCallback.error?.message).not.toContain("Set callbackMode");
     expect(nestedCallback.error?.message).toContain("Omit callbackMode");
     expect(guestArguments.safeParse(renameCall).success).toBe(true);
+  });
+
+  it("names required target inputs before dispatching a discovered tool", async () => {
+    const signed: JwtPrivatePayloadType = {
+      isPublic: false,
+      id: crypto.randomUUID(),
+      leadId: crypto.randomUUID(),
+      roles: [UserPermissionRole.CUSTOMER],
+    };
+
+    expect(
+      await modelTargetIssues("cortex-write", { content: "" }, signed),
+    ).toEqual(["input.path: required"]);
+    expect(
+      await modelTargetIssues(
+        "cortex-edit",
+        { find: "old", replace: "new" },
+        signed,
+      ),
+    ).toEqual(["input.path: required"]);
+    expect(await modelTargetIssues(FETCH_URL_ALIAS, {}, signed)).toEqual([
+      "input.url: required",
+    ]);
+    expect(await modelTargetIssues(WEB_SEARCH_ALIAS, {}, signed)).toEqual([
+      "input.query: required",
+    ]);
+    expect(await modelTargetIssues(THREAD_RENAME_ALIAS, {}, signed)).toEqual([
+      "input.title: required",
+    ]);
+    expect(
+      await modelTargetIssues(
+        WEB_SEARCH_ALIAS,
+        { query: "train schedules" },
+        signed,
+      ),
+    ).toEqual([]);
+    expect(
+      await modelTargetIssues(
+        "cortex-write",
+        { path: "documents/notes.md", content: "" },
+        signed,
+      ),
+    ).toEqual([]);
   });
 
   it("shows which fields belong in a nullable array of tool controls", () => {
@@ -277,6 +322,12 @@ describe("model tool arguments", () => {
     );
     expect(accountTools.systemPrompt).toContain(
       '{"toolName":"cortex-write","input":{"path":"/documents/notes/plan.md","content":"# Plan\\n\\nDraft the outline."}}',
+    );
+    expect(accountTools.systemPrompt).toContain(
+      "Use hyphens in file and folder names in place of underscores or percent signs.",
+    );
+    expect(accountTools.systemPrompt).toContain(
+      '{"toolName":"cortex-read","input":{"path":"/documents/notes/plan.md"}}',
     );
     expect(guestTools.systemPrompt).not.toContain('{"toolName":"cortex-write"');
     expect(accountTools.systemPrompt).toContain(
@@ -464,10 +515,14 @@ describe("model tool arguments", () => {
       aspect_ratio: "16:9",
       resolution: "1920x1080",
       style: "watercolor",
+      outputFormat: "png",
     });
     expect(result.error?.message).toContain("Use aspectRatio.");
     expect(result.error?.message).toContain("Omit resolution.");
     expect(result.error?.message).toContain("Describe the style in prompt");
+    expect(result.error?.message).toContain(
+      "Omit outputFormat. Use the generated image URL returned by the tool",
+    );
     expect(
       validator.safeParse({
         prompt: "A watercolor of an alpine lake",

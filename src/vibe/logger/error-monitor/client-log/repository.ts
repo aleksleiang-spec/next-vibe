@@ -15,7 +15,13 @@ import { persistErrorLog } from "../../db-persist";
 import { isFileLoggingEnabled } from "../../debug";
 import { isForeignErrorSource } from "../../error-source";
 import { clientFileLog } from "../../file";
+import {
+  boundedOutcomeCount,
+  isClientOperationalOutcome,
+  OUTCOME_REPORT_PREFIX,
+} from "../../operational-outcomes";
 import { securityClientIp } from "../../security-event";
+import { recordOperationalOutcome } from "../operational-outcome-counter";
 import { CLIENT_LOG_OCCURRENCES_KEY } from "./constants";
 import type {
   ClientLogRequestOutput,
@@ -100,6 +106,19 @@ export class ClientLogRepository {
     user: JwtPayloadType,
     request?: NextRequest,
   ): Promise<ResponseType<ClientLogResponseOutput>> {
+    if (
+      data.level === "warn" &&
+      data.message.startsWith(OUTCOME_REPORT_PREFIX)
+    ) {
+      const outcome = data.message.slice(OUTCOME_REPORT_PREFIX.length);
+      if (isClientOperationalOutcome(outcome)) {
+        await recordOperationalOutcome(
+          outcome,
+          boundedOutcomeCount(findOccurrences(data.metadata) ?? 1),
+        );
+        return success({ ok: true });
+      }
+    }
     const message = `[client] ${data.message}`;
     // A lost request from a client that routes every call through another
     // network (rotating proxy automation) explains itself here: the browser

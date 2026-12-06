@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Votre IA confie le travail à Claude Code | {{appName}}",
     description:
-      "Avec coding-agent, votre IA confie du code à Claude Code ou OpenCode : en arrière-plan ou en direct dans un terminal qui rend compte. Aussi entre instances.",
+      "Avec coding-agent, votre IA délègue du code à Claude Code ou OpenCode : en fond ou dans un terminal en direct qui rend compte, même à distance.",
     category: "Agent de code",
     imageAlt:
       "Agent de code interactif : Claude Code dans une fenêtre de terminal",

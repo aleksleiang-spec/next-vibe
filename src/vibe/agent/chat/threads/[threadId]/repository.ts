@@ -22,6 +22,7 @@ import { parseError } from "next-vibe/core/utils/parse-error";
 import { db } from "next-vibe/database";
 import { databaseFailureDiagnostics } from "next-vibe/database/error-diagnostics";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
+import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
 import type { EndpointLogger } from "next-vibe/logger/types";
 import { createEndpointEmitter } from "next-vibe/realtime/core/emitter";
 
@@ -33,6 +34,10 @@ import {
   canUpdateThread,
   canViewThread,
 } from "../../permissions/permissions";
+import {
+  purgeDeletedThreadFiles,
+  recordThreadDeletion,
+} from "../../storage/storage-purge/thread-deletion";
 import threadsByIdDefinitions, {
   type ThreadDeleteResponseOutput,
   type ThreadGetResponseOutput,
@@ -40,6 +45,34 @@ import threadsByIdDefinitions, {
   type ThreadPatchResponseOutput,
 } from "./definition";
 import { scopedTranslation } from "./i18n";
+
+export interface StreamingDeleteCancellationEvidence {
+  delivery: "dispatched" | "failed";
+  localRunFound?: boolean;
+  localRunMatchesDeletedRun?: boolean;
+  localRunAbortedNow?: boolean;
+  errorType?: string;
+}
+
+/**
+ * True only when a direct (non-relayed) delete aborted the exact local active
+ * stream run owned by this thread on the current node. Relayed deletes, failed
+ * cancel deliveries, and unmatched/missing local runs keep warning level.
+ */
+export function isVerifiedLocalStreamingThreadDeleteAbort(params: {
+  relayed: boolean;
+  streamingRunId: string | null;
+  cancellationEvidence: StreamingDeleteCancellationEvidence;
+}): boolean {
+  return (
+    !params.relayed &&
+    params.streamingRunId !== null &&
+    params.cancellationEvidence.delivery === "dispatched" &&
+    params.cancellationEvidence.localRunFound === true &&
+    params.cancellationEvidence.localRunMatchesDeletedRun === true &&
+    params.cancellationEvidence.localRunAbortedNow === true
+  );
+}
 
 /**
  * Thread by ID Repository - Static class pattern
@@ -272,11 +305,12 @@ export class ThreadByIdRepository {
       logger.error("Error updating thread", {
         ...databaseFailureDiagnostics(parseError(error)),
         threadId,
-        targetFolder: data.folderId === null
-          ? "root"
-          : data.folderId === undefined
-            ? "unchanged"
-            : "subfolder",
+        targetFolder:
+          data.folderId === null
+            ? "root"
+            : data.folderId === undefined
+              ? "unchanged"
+              : "subfolder",
         targetRoot: data.rootFolderId,
         relayed,
       });
@@ -371,17 +405,36 @@ export class ThreadByIdRepository {
           .where(eq(chatMessages.threadId, threadId))
       ).map((m) => m.id);
 
-      // Delete the thread (cascade will handle messages)
-      const [deletedThread] = await db
-        .delete(chatThreads)
-        .where(eq(chatThreads.id, threadId))
-        .returning();
+      // Delete the thread (cascade will handle messages). Its stored files
+      // are queued and tombstoned in the same transaction, then purged once
+      // the delete committed (storage-purge cron retries any failure).
+      const { deletedThread, purgeJobId } = await db.transaction(async (tx) => {
+        const [row] = await tx
+          .delete(chatThreads)
+          .where(eq(chatThreads.id, threadId))
+          .returning();
+        return {
+          deletedThread: row,
+          purgeJobId: row ? await recordThreadDeletion(tx, [row.id]) : null,
+        };
+      });
       if (!deletedThread) {
         return fail({
           message: t("delete.errors.notFound.detail", { threadId }),
           errorType: ErrorResponseTypes.NOT_FOUND,
         });
       }
+      // Stop queued speech in viewers of this thread as soon as the delete
+      // commits. The stream may have already finished by the time they delete.
+      const { createMessagesEmitter } = await import("./messages/emitter");
+      const emitMessages = createMessagesEmitter(
+        logger,
+        user,
+        { threadId, rootFolderId: deletedThread.rootFolderId },
+        { fanOut: false },
+      );
+      emitMessages("thread-deleted", {});
+      purgeDeletedThreadFiles(purgeJobId, logger);
 
       logger.debug("Thread deleted successfully", { threadId });
 
@@ -391,45 +444,77 @@ export class ThreadByIdRepository {
       // cancel on the thread's control channel (reaches the stream in whatever
       // process runs it). Fire-and-forget: no live stream means no reactor.
       if (deletedThread.streamingState !== ThreadStreamingState.IDLE) {
-        // Confirmation record for the stream's "[MessageDbWriter] Thread row
-        // missing" warnings: THIS was a real delete action (user or relayed),
-        // not a wrong id / sync bug.
-        logger.warn("[thread-delete] Thread deleted while streaming", {
-          threadId,
-          deletedBy: user.isPublic ? null : user.id,
-          ownerUserId: deletedThread.userId,
-          streamingState: deletedThread.streamingState,
-          runId: deletedThread.streamingRunId,
-          rootFolderId: deletedThread.rootFolderId,
-          relayed,
-        });
+        const cancelStartedAt = performance.now();
+        let cancellationEvidence: StreamingDeleteCancellationEvidence;
         try {
           const { deliverStreamCancel } =
             await import("../../../ai-stream/cancel/cancel-signal");
           const cancellation = deliverStreamCancel(threadId, user, logger);
-          logger.info("[thread-delete] Stream cancellation dispatched", {
-            threadId,
-            runId: deletedThread.streamingRunId,
+          cancellationEvidence = {
+            delivery: "dispatched",
             localRunFound: cancellation.run !== null,
             localRunMatchesDeletedRun:
               cancellation.run?.runId === deletedThread.streamingRunId,
             localRunAbortedNow: cancellation.abortedNow,
+          };
+          logger.info("[thread-delete] Stream cancellation dispatched", {
+            threadId,
+            runId: deletedThread.streamingRunId,
+            ...cancellationEvidence,
           });
         } catch (cancelError) {
+          const parsed = parseError(cancelError);
+          cancellationEvidence = {
+            delivery: "failed",
+            errorType: parsed.name,
+          };
           logger.warn("[thread-delete] stream cancel delivery failed", {
             threadId,
-            error: parseError(cancelError).message,
+            error: parsed.message,
           });
         }
+        // Confirmation record for the stream's "[MessageDbWriter] Thread row
+        // missing" warnings: THIS was a real delete action (user or relayed),
+        // not a wrong id / sync bug. When the local active run matching this
+        // thread was found and aborted immediately (tombstone committed,
+        // queued-speech discard emitted, stream-finished emitted next), record
+        // it as a counted operational outcome; keep warn for remote/unmatched
+        // or failed cancel deliveries.
+        const verifiedLocalAbort = isVerifiedLocalStreamingThreadDeleteAbort({
+          relayed,
+          streamingRunId: deletedThread.streamingRunId,
+          cancellationEvidence,
+        });
+        const logDeleteWhileStreaming = verifiedLocalAbort
+          ? logger.info.bind(logger)
+          : logger.warn.bind(logger);
+        logDeleteWhileStreaming(
+          verifiedLocalAbort
+            ? OperationalOutcome.STREAMING_THREAD_DELETED_ABORTED
+            : "[thread-delete] Thread deleted while streaming",
+          {
+            threadId,
+            deletedBy: user.isPublic ? null : user.id,
+            ownerUserId: deletedThread.userId,
+            streamingState: deletedThread.streamingState,
+            runId: deletedThread.streamingRunId,
+            rootFolderId: deletedThread.rootFolderId,
+            relayed,
+            refusalDetail: {
+              deletedMessageCount: threadMessageIds.length,
+              deleteHadStreamingOwner: deletedThread.streamingRunId !== null,
+              hasStoragePurgeJob: purgeJobId !== null,
+              hasLoopInstance: deletedThread.loopInstanceId !== null,
+              cancellationElapsedMs: Math.round(
+                performance.now() - cancelStartedAt,
+              ),
+              ...cancellationEvidence,
+            },
+          },
+        );
         // Active viewers may unsubscribe as soon as the thread disappears.
         // Complete their cancel on the original channel before emitting deletion.
-        const { createMessagesEmitter } = await import("./messages/emitter");
-        createMessagesEmitter(
-          logger,
-          user,
-          { threadId, rootFolderId: deletedThread.rootFolderId },
-          { fanOut: false },
-        )("stream-finished", {
+        emitMessages("stream-finished", {
           responseData: { streamingState: ThreadStreamingState.IDLE },
         });
       }

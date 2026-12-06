@@ -2,26 +2,42 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "DeepSeek tanpa sensor: abliterated online | {{appName}}",
+    title: "DeepSeek V4 Tanpa Sensor: Abliterated Online, Tanpa GPU",
     description:
-      "Di mana sensor DeepSeek berada, kenapa host lain hanya membereskan separuhnya, dan build DeepSeek tanpa sensor yang bisa dicoba sekarang. Tanpa GPU, tanpa akun.",
+      "DeepSeek V4.1 Flash tanpa sensor online, tanpa GPU atau akun: build V4 mana yang bebas penolakan, bagaimana dengan V4 Pro, dan harga live. Coba gratis.",
     category: "Panduan model",
     imageAlt:
       "DeepSeek tanpa sensor: DeepSeek standar di samping build abliterated-nya",
     keywords:
-      "DeepSeek tanpa sensor, DeepSeek uncensored, DeepSeek abliterated, DeepSeek tanpa penyensoran, DeepSeek V4.1 Flash Uncensored, sensor DeepSeek, DeepSeek Tiananmen, DeepSeek tanpa sensor online, alternatif jailbreak DeepSeek, {{appName}}",
+      "DeepSeek tanpa sensor, DeepSeek V4 tanpa sensor, DeepSeek V4 Pro tanpa sensor, DeepSeek V4.1 tanpa sensor, DeepSeek Flash tanpa sensor, DeepSeek uncensored, DeepSeek V4 uncensored, DeepSeek abliterated, DeepSeek tanpa penyensoran, DeepSeek V4.1 Flash Uncensored, sensor DeepSeek, DeepSeek Tiananmen, DeepSeek tanpa sensor online, alternatif jailbreak DeepSeek, {{appName}}",
   },
   hero: {
     backToBlog: "Kembali ke blog",
     category: "Panduan model",
     readTime: "7 menit baca",
-    title: "DeepSeek tanpa sensor. Yang benar-benar melepas filternya.",
+    title: "DeepSeek tanpa sensor: build V4 mana yang melepas filternya",
     subtitle:
       "{{count}} build DeepSeek tanpa sensor, berdampingan dengan DeepSeek standar. Mulai {{buildPrice}} per pesan, langsung di browser.",
   },
   intro: {
-    lead: "DeepSeek cepat, murah dan tajam untuk kode. Tanyakan topik yang salah, dan ia diam, mengalihkan pembicaraan atau menghapus jawabannya sendiri.",
+    lead: "DeepSeek tanpa sensor saat ini berarti DeepSeek V4.1 Flash: {{count}} build yang penolakannya dihapus, mulai dari {{buildName}} seharga {{buildPrice}} per pesan, langsung di browser Anda. {{proName}} belum punya build tanpa sensor; ia berjalan standar, lengkap dengan penolakan hasil pelatihannya.",
+    leadNone:
+      "DeepSeek cepat, murah dan tajam untuk kode. Tanyakan topik yang salah, dan ia diam, mengalihkan pembicaraan atau menghapus jawabannya sendiri.",
     p2: "Perilaku itu punya dua sumber, dan kebanyakan solusi hanya menyentuh satu. Di bawah ini: di mana sensornya berada, tiga cara mengatasinya, dan build DeepSeek tanpa sensor yang berjalan di {{appName}} saat ini, lengkap dengan harga langsung.",
+  },
+  versions: {
+    title: "Versi DeepSeek mana yang punya build tanpa sensor?",
+    intro: "Versi singkatnya, model demi model.",
+    flash:
+      "{{flashName}}: ya. {{count}} build tanpa sensor, tercantum di bawah dengan harga live. Jendela konteks sama dengan aslinya, penolakannya dihapus.",
+    pro: "{{proName}}: belum ada build tanpa sensor. Ia berjalan standar di tier {{proTier}} kami: kami tidak menambahkan filter, tapi penolakan yang dilatihkan ke modelnya tetap ada.",
+    proUnlisted:
+      "{{proName}}: belum ada build tanpa sensor. Pakai build V4.1 Flash tanpa sensor sebagai gantinya.",
+    r1: "DeepSeek R1: kini model lawas. Model DeepSeek yang lebih baru mengambil alih tugas penalarannya, dan build tanpa sensor di atas dibangun dari model-model itu.",
+    api: "Lewat API: kirim ID model {{buildId}} ke endpoint yang kompatibel dengan OpenAI. Pembelian apa pun membuka API key.",
+    r1Link: "DeepSeek R1 tahun 2026: masih layak?",
+    apiLink: "API DeepSeek tanpa sensor: request pertama dalam lima menit",
+    glmLink: "GLM 5.3 Flash vs DeepSeek V4.1 Flash tanpa sensor",
   },
   where: {
     title: "Di mana sensor DeepSeek berada",

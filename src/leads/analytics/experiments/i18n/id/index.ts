@@ -11,6 +11,8 @@ export const translations: typeof enTranslations = {
       all: "Semua eksperimen",
       modelStarterV1: "Prompt pembuka model (v1)",
       pricingGuestSignupV1: "Kartu pendaftaran tamu di halaman harga (v1)",
+      lowCreditPackNudgeV1: "Pengingat paket saat saldo menipis (v1)",
+      guestCreditWallV1: "Bantuan saat batas kredit tamu habis (v1)",
     },
     gateStatus: {
       underpowered: "Sampel belum memadai",
@@ -105,6 +107,9 @@ export const translations: typeof enTranslations = {
     colMature7d: "Pengamatan lengkap 7 hari",
     colSignups7d: "Pendaftaran (7 hari / teramati)",
     colPaidObs: "Pembayaran (teramati)",
+    colPackBuyers: "Pembeli paket (7 hari / teramati)",
+    colPackNetUsd: "Paket bersih USD",
+    colPackRefunds: "Pengembalian dana paket",
     srmLabel: "SRM p={{p}}",
     liftLabel: "Peningkatan {{lift}} (IK 95% {{low}} hingga {{high}})",
     noLiftYet: "Masa pengamatan belum cukup untuk menghitung peningkatan",

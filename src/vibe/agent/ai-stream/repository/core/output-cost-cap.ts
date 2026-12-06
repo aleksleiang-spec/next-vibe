@@ -14,13 +14,8 @@
  * must cover the full request, regardless of output length.
  */
 
-import {
-  CREDIT_VALUE_USD,
-  STANDARD_MARKUP_PERCENTAGE,
-} from "@/products/constants";
-
 import { ModelUtility } from "../../../models/enum";
-import { ApiProvider } from "../../../models/models";
+import { ApiProvider, providerUsdToCredits } from "../../../models/models";
 import { activeTokenRates } from "../../../models/token-tariffs";
 import type { ChatModelOption } from "../../models";
 import { OPENROUTER_TOKEN_FALLBACK_MULTIPLIER } from "../../providers/openrouter/pricing";
@@ -99,9 +94,9 @@ export function worstCaseOutputCredits(
   if (perMillion === null || perMillion <= 0 || outputTokens <= 0) {
     return 0;
   }
-  return (
-    (((perMillion / 1_000_000) * outputTokens) / CREDIT_VALUE_USD) *
-    (1 + STANDARD_MARKUP_PERCENTAGE)
+  return providerUsdToCredits(
+    (perMillion / 1_000_000) * outputTokens,
+    model.apiProvider,
   );
 }
 
@@ -118,8 +113,8 @@ export function affordableOutputTokens(
   if (credits <= 0) {
     return 0;
   }
-  const usd = (credits * CREDIT_VALUE_USD) / (1 + STANDARD_MARKUP_PERCENTAGE);
-  return Math.floor((usd / perMillion) * 1_000_000);
+  const creditsPerMillion = providerUsdToCredits(perMillion, model.apiProvider);
+  return Math.floor((credits / creditsPerMillion) * 1_000_000);
 }
 
 /**
@@ -128,7 +123,7 @@ export function affordableOutputTokens(
  */
 export function upstreamBudgetUsd(credits: number): number {
   return (
-    Math.max(0, credits * CREDIT_VALUE_USD) / (1 + STANDARD_MARKUP_PERCENTAGE)
+    Math.max(0, credits) / providerUsdToCredits(1, ApiProvider.NATIVE_AGENT)
   );
 }
 

@@ -21,8 +21,10 @@ import { UserPermissionRole } from "../../identity/roles/enum";
 import { createEndpointLogger } from "../../logger/server";
 import { scopedTranslation as aiTranslation } from "../../platforms/ai/i18n";
 import { Platform } from "../../platforms/platforms";
+import { CallbackMode } from "../constants";
 import { validateBeforeConfirmation } from "./confirm-validate";
 import { ExecuteToolGuards } from "./guards";
+import { orchestrateNonLocal } from "./orchestration";
 import type { RouteExecuteContext } from "./types";
 
 const logger = createEndpointLogger(false, defaultLocale);
@@ -98,5 +100,79 @@ describe("validateBeforeConfirmation", () => {
     expect(context.toolExecutionContext.stepHasToolsAwaitingConfirmation).not.toBe(
       true,
     );
+  });
+
+  it("CV-5: execute-tool APPROVE rejects invalid cortex-edit input before parking", async () => {
+    const context = {
+      ...ctx(),
+      toolName: "cortex-edit",
+      resolvedModelId: null,
+    };
+    const result = await orchestrateNonLocal({
+      ctx: context,
+      data: {
+        toolName: "cortex-edit",
+        callbackMode: CallbackMode.APPROVE,
+        input: {
+          path: "/documents/notes.md",
+          find: "old",
+          replace: false,
+          startLine: 1,
+          newContent: "new",
+        },
+      },
+      input: {
+        path: "/documents/notes.md",
+        find: "old",
+        replace: false,
+        startLine: 1,
+        newContent: "new",
+      },
+      instanceId: undefined,
+      callbackMode: CallbackMode.APPROVE,
+      user,
+      logger,
+      toolName: "cortex-edit",
+    });
+    expect(result?.success).toBe(false);
+    if (result && !result.success) {
+      expect(result.message).toContain("replace");
+    }
+  });
+
+  it("CV-6: execute-tool APPROVE parks valid cortex-edit input", async () => {
+    const context = {
+      ...ctx(),
+      toolName: "cortex-edit",
+      resolvedModelId: null,
+    };
+    const validEdit = {
+      path: "/documents/notes.md",
+      find: "old",
+      replace: "new",
+    };
+    const result = await orchestrateNonLocal({
+      ctx: context,
+      data: {
+        toolName: "cortex-edit",
+        callbackMode: CallbackMode.APPROVE,
+        input: validEdit,
+      },
+      input: validEdit,
+      instanceId: undefined,
+      callbackMode: CallbackMode.APPROVE,
+      user,
+      logger,
+      toolName: "cortex-edit",
+    });
+    expect(result).toEqual({
+      success: true,
+      data: {
+        result: {
+          status: "waiting_for_confirmation",
+          toolName: "cortex-edit",
+        },
+      },
+    });
   });
 });

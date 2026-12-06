@@ -49,7 +49,8 @@ export interface Thresholds {
   nanoGptAutoTopUpGraceHours: number;
   veniceAutoTopUpFloorUsd: number;
   veniceAutoTopUpGraceHours: number;
-  modelsLabLowBalanceUsd: number;
+  modelsLabAutoTopUpFloorUsd: number;
+  modelsLabAutoTopUpGraceHours: number;
   edenAiLowBalanceUsd: number;
   mojeekLowBalanceUsd: number;
   yepLowBalanceUsd: number;
@@ -89,7 +90,9 @@ export const THRESHOLD_FIELD: Readonly<
   [ThresholdKey.NANO_GPT_AUTO_TOP_UP_GRACE_HOURS]: "nanoGptAutoTopUpGraceHours",
   [ThresholdKey.VENICE_AUTO_TOP_UP_FLOOR_USD]: "veniceAutoTopUpFloorUsd",
   [ThresholdKey.VENICE_AUTO_TOP_UP_GRACE_HOURS]: "veniceAutoTopUpGraceHours",
-  [ThresholdKey.MODELSLAB_LOW_BALANCE_USD]: "modelsLabLowBalanceUsd",
+  [ThresholdKey.MODELSLAB_AUTO_TOP_UP_FLOOR_USD]: "modelsLabAutoTopUpFloorUsd",
+  [ThresholdKey.MODELSLAB_AUTO_TOP_UP_GRACE_HOURS]:
+    "modelsLabAutoTopUpGraceHours",
   [ThresholdKey.EDEN_AI_LOW_BALANCE_USD]: "edenAiLowBalanceUsd",
   [ThresholdKey.MOJEEK_LOW_BALANCE_USD]: "mojeekLowBalanceUsd",
   [ThresholdKey.YEP_LOW_BALANCE_USD]: "yepLowBalanceUsd",
@@ -410,6 +413,10 @@ export const AUTO_TOP_UP_THRESHOLDS: Partial<
     floorUsd: "veniceAutoTopUpFloorUsd",
     graceHours: "veniceAutoTopUpGraceHours",
   },
+  [FinanceSource.MODELSLAB]: {
+    floorUsd: "modelsLabAutoTopUpFloorUsd",
+    graceHours: "modelsLabAutoTopUpGraceHours",
+  },
 };
 
 export function detectAutoTopUpLowBalance(input: {
@@ -491,7 +498,6 @@ export const CREDIT_BALANCE_THRESHOLDS: Partial<
   [FinanceSource.GAB]: "gabLowBalanceCredits",
   [FinanceSource.FREEDOM_GPT]: "freedomGptLowBalanceCredits",
   // USD wallets without auto top-up: same floor logic, the unit is dollars.
-  [FinanceSource.MODELSLAB]: "modelsLabLowBalanceUsd",
   [FinanceSource.EDEN_AI]: "edenAiLowBalanceUsd",
   [FinanceSource.MOJEEK]: "mojeekLowBalanceUsd",
   [FinanceSource.YEP]: "yepLowBalanceUsd",
@@ -503,7 +509,6 @@ export const CREDIT_BALANCE_THRESHOLDS: Partial<
 /** Providers whose CREDIT_BALANCE_THRESHOLDS floor is in USD, not credits. */
 export const USD_BALANCE_FLOOR_SOURCES: ReadonlySet<typeof FinanceSourceValue> =
   new Set([
-    FinanceSource.MODELSLAB,
     FinanceSource.EDEN_AI,
     FinanceSource.MOJEEK,
     FinanceSource.YEP,

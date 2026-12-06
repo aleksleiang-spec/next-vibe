@@ -30,7 +30,7 @@ export const translations: typeof enTranslations = {
     policy:
       "Pravidlá platia všade. Podmienky používania Anthropic sa uplatňujú v každej aplikácii aj API, ktoré sprístupňujú Claude, vrátane nás. Zmenou rozhrania sa model nezmení.",
     closed:
-      "Uzavreté váhy. Mimo Anthropicu nemá nikto prístup k úprave Claude. Otvorené modely možno upraviť metódou abliteration, aby menej často odmietali otázky. Pri Claude to možné nie je.",
+      "Uzavreté váhy. Mimo Anthropicu nemá nikto prístup k úprave Claude. Otvorené modely možno upraviť abliteráciou, aby menej často odmietali otázky. Pri Claude to možné nie je.",
   },
   tricks: {
     title: "Čo nepomáha",
@@ -86,7 +86,7 @@ export const translations: typeof enTranslations = {
       "Všetky môžeš použiť v tom istom čete ako Claude. Vyberaj podľa úlohy.",
     long: {
       title: "Dlhé tvorivé projekty: {{model}}",
-      body: "Vlajkový Kimi od Moonshot AI upravený metódou abliteration. Udrží dej dlhého príbehu a dokáže ho premyslieť. Cena za správu: {{price}}.",
+      body: "Abliterovaný vlajkový Kimi od Moonshot AI. Udrží dej dlhého príbehu a dokáže ho premyslieť. Cena za správu: {{price}}.",
     },
     fast: {
       title: "Rýchly všestranný model: {{model}}",
@@ -131,7 +131,7 @@ export const translations: typeof enTranslations = {
     },
     best: {
       q: "Ktorá alternatíva k Claude je najlepšia na fikciu?",
-      a: "Na dlhú, temnú alebo explicitnú fikciu skús model upravený metódou abliteration, napríklad {{firstName}}. Na postavy s názormi mimo hlavného prúdu skús {{ownModel}}. Na hranie rolí skús model doladený na tento účel. Na {{appName}} sú všetky vedľa Claude.",
+      a: "Na dlhú, temnú alebo explicitnú fikciu skús abliterovaný model, napríklad {{firstName}}. Na postavy s názormi mimo hlavného prúdu skús {{ownModel}}. Na hranie rolí skús model doladený na tento účel. Na {{appName}} sú všetky vedľa Claude.",
     },
     same: {
       q: "Môžem používať Claude a model bez cenzúry v jednom čete?",

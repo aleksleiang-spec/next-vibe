@@ -1,8 +1,8 @@
 export const translations = {
   meta: {
-    title: "Uncensored AI FAQ: Straight Answers | {{appName}}",
+    title: "Uncensored AI FAQ: Models, Free Limits & API | {{appName}}",
     description:
-      "Best uncensored AI chat, ChatGPT without restrictions, abliterated vs uncensored, free tiers, prices, API and self-hosting. Short answers, live numbers.",
+      "Uncensored AI answered plainly: top models, abliterated vs fine-tuned weights, free credits, live prices, privacy, API keys and self-hosting.",
     category: "FAQ",
     imageAlt: "Uncensored AI questions, answered",
     keywords:
@@ -113,6 +113,10 @@ export const translations = {
     link: "Free uncensored AI: what each platform really gives",
     noSignUpLink: "Uncensored AI chat with no sign-up: guest credits",
   },
+  noSignUp: {
+    q: "Can I use uncensored AI without signing up?",
+    a: "Yes. Open {{appName}} in your browser as a guest and you get {{guestCredits}} free credits a month with no account, no email and no card. Confirm once that you are 18 or older, pick an uncensored model and chat straight away.",
+  },
   price: {
     q: "How much does uncensored AI chat cost?",
     a: "Plans start at {{subPrice}} a month: {{planList}}. 1 credit is worth $0.01, and every model page shows its price per message. Subscribers can top up with credit packs ({{packPrice}} for {{packCredits}} credits) that never expire.",
@@ -153,6 +157,7 @@ export const translations = {
     link: "Uncensored AI writer: models and workflow for fiction",
     roleplayLink: "AI roleplay on uncensored models",
     imageLink: "Uncensored AI image generator: live models and prices",
+    videoLink: "Uncensored AI video generator? Compare every video model",
   },
   gpu: {
     q: "Do I need a GPU to run uncensored models?",

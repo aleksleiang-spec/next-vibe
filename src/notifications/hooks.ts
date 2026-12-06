@@ -13,6 +13,7 @@
 "use client";
 
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
+import { ErrorResponseTypes } from "next-vibe/core/route/response.schema";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
 import type { EndpointLogger } from "next-vibe/logger/types";
 import {
@@ -34,6 +35,7 @@ export interface UseNotificationBellReturn {
   unreadCount: number;
   items: NotificationItem[];
   isLoading: boolean;
+  needsSignIn: boolean;
   /** Load the recent list (call when the dropdown opens) */
   loadItems: () => Promise<void>;
   markRead: (id: string) => Promise<void>;
@@ -48,8 +50,17 @@ export function useNotificationBell(
   const [unreadCount, setUnreadCount] = useState(0);
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const enabled = !user.isPublic;
+  const [refusedUserId, setRefusedUserId] = useState<string | null>(null);
+  const userId = user.isPublic ? null : user.id;
+  const needsSignIn = userId !== null && refusedUserId === userId;
+  const enabled = userId !== null && !needsSignIn;
   const countInFlight = useRef(false);
+
+  const requireSignIn = useCallback((): void => {
+    setRefusedUserId(userId);
+    setUnreadCount(0);
+    setItems([]);
+  }, [userId]);
 
   const refreshCount = useCallback(async (): Promise<void> => {
     if (!enabled || countInFlight.current) {
@@ -67,11 +78,15 @@ export function useNotificationBell(
       );
       if (response.success) {
         setUnreadCount(response.data.unreadCount);
+      } else if (
+        response.errorType.errorKey === ErrorResponseTypes.AUTH_ERROR.errorKey
+      ) {
+        requireSignIn();
       }
     } finally {
       countInFlight.current = false;
     }
-  }, [enabled, logger, user, locale]);
+  }, [enabled, logger, user, locale, requireSignIn]);
 
   const loadItems = useCallback(async (): Promise<void> => {
     if (!enabled) {
@@ -89,9 +104,13 @@ export function useNotificationBell(
     if (response.success) {
       setItems(response.data.notifications);
       setUnreadCount(response.data.unreadCount);
+    } else if (
+      response.errorType.errorKey === ErrorResponseTypes.AUTH_ERROR.errorKey
+    ) {
+      requireSignIn();
     }
     setIsLoading(false);
-  }, [enabled, logger, user, locale]);
+  }, [enabled, logger, user, locale, requireSignIn]);
 
   const markRead = useCallback(
     async (id: string): Promise<void> => {
@@ -156,5 +175,13 @@ export function useNotificationBell(
     };
   }, [enabled, refreshCount]);
 
-  return { unreadCount, items, isLoading, loadItems, markRead, markAllRead };
+  return {
+    unreadCount,
+    items,
+    isLoading,
+    needsSignIn,
+    loadItems,
+    markRead,
+    markAllRead,
+  };
 }

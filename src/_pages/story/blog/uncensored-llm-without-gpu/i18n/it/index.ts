@@ -8,7 +8,7 @@ export const translations: typeof enTranslations = {
     category: "Guida ai modelli",
     imageAlt: "Un LLM senza censura online, senza GPU",
     keywords:
-      "LLM senza censura online, LLM senza censura senza GPU, alternativa online al LLM locale, IA senza censura senza scheda grafica, modello abliterated online, modello senza censura nel browser, VRAM per LLM locale, alternativa a Ollama online, alternativa a LM Studio, {{appName}}",
+      "LLM senza censura online, LLM senza censura senza GPU, alternativa online al LLM locale, IA senza censura senza scheda grafica, modello abliterato online, modello abliterated online, modello senza censura nel browser, VRAM per LLM locale, alternativa a Ollama online, alternativa a LM Studio, {{appName}}",
   },
   hero: {
     backToBlog: "Torna al blog",
@@ -65,7 +65,7 @@ export const translations: typeof enTranslations = {
     chatLink: "Chatta con {{model}}",
     footnote:
       "Per messaggio significa uno scambio di riferimento sulla rotta più economica. Chat lunghe e risposte lunghe costano di più. Tutti girano su server, al tuo portatile basta un browser.",
-    directoryLink: "Tutti i modelli abliterated, con contesto e prezzo",
+    directoryLink: "Tutti i modelli abliterati, con contesto e prezzo",
   },
   steps: {
     title: "Da zero a una risposta in un minuto",
@@ -91,9 +91,9 @@ export const translations: typeof enTranslations = {
     title: "Due tipi di senza censura, entrambi online",
     intro: "Non tutti i modelli senza censura lo sono allo stesso modo.",
     abliterated:
-      "Versioni abliterated e fine-tuned: modelli mainstream o aperti, leggermente modificati per non schivare più le domande. Stesso addestramento, stessa visione del mondo. Rispondono e basta.",
+      "Versioni abliterate e fine-tuned: modelli mainstream o aperti, leggermente modificati per non schivare più le domande. Stesso addestramento, stessa visione del mondo. Rispondono e basta.",
     own: "{{ownModel}}: addestrato su libri e documenti banditi dall'internet mainstream. Il risultato è un modello con opinioni politiche controcorrente. Gira in hosting, tramite uncensored.ai.",
-    link: "Abliterated, fine-tuned o visione propria: le differenze",
+    link: "Abliterati, fine-tuned o visione propria: le differenze",
   },
   privacy: {
     title: "Cosa vede un modello in hosting",
@@ -147,7 +147,7 @@ export const translations: typeof enTranslations = {
       a: "Non uno in hosting. Offline vuol dire locale: scarica un modello che ti sta in memoria e fallo girare con uno strumento come Ollama o LM Studio.",
     },
     truly: {
-      q: "I modelli abliterated sono davvero senza censura?",
+      q: "I modelli abliterati sono davvero senza censura?",
       a: "Smettono di rifiutare, ma tengono l'addestramento e la visione del mondo del modello base. {{ownModel}} è diverso: addestrato su libri e documenti banditi dall'internet mainstream, con il risultato di un modello con opinioni politiche controcorrente.",
     },
     chatLink: "Modelli AI senza censura nel browser, con prezzo per messaggio",

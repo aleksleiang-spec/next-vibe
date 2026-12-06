@@ -5,10 +5,18 @@ import {
   type UiActionEvaluation,
   type UiActionRequest,
 } from "../../../core/definition/ui-action-result";
-import { uiCurrencySchema, uiRecordRefSchema } from "../../../core/definition/ui-binding";
+import {
+  uiCurrencySchema,
+  type uiRecordRefSchema,
+} from "../../../core/definition/ui-binding";
 import type { WidgetData } from "../../../core/utils/json";
 import { senseTableCsv } from "../../../dataflow/views/table/csv";
-import { senseTableQuerySchema, type SenseTableRow } from "../../../dataflow/views/table/schema";
+import {
+  normalizeSenseTableQuery,
+  type SenseTableQuery,
+  senseTableQuerySchema,
+  type SenseTableRow,
+} from "../../../dataflow/views/table/schema";
 
 export const collectionQuerySchema = senseTableQuerySchema
   .pick({ sort: true, columns: true, export: true })
@@ -29,7 +37,9 @@ export const collectionAmountSchema = z.object({
 
 export type CollectionAmount = z.infer<typeof collectionAmountSchema>;
 export type CollectionRecord = z.infer<typeof uiRecordRefSchema>;
-export type CollectionQuery = NonNullable<z.infer<typeof collectionQuerySchema>>;
+export type CollectionQuery = NonNullable<
+  z.infer<typeof collectionQuerySchema>
+>;
 type CollectionExport = z.infer<typeof collectionExportSchema>;
 export const COLLECTION_EXPORT_LIMIT = 5000;
 
@@ -51,13 +61,19 @@ export function currentCollectionExport(
   query: CollectionQuery | undefined,
   scopeKey: string,
 ): CollectionExport {
-  return query?.export && result?.requestKey === collectionExportKey(query, scopeKey)
+  return query?.export &&
+    result?.requestKey === collectionExportKey(query, scopeKey)
     ? result
     : undefined;
 }
 
 function collectionExportKey(query: CollectionQuery, scopeKey: string): string {
-  return JSON.stringify([scopeKey, query.sort?.column, query.sort?.direction, query.columns]);
+  return JSON.stringify([
+    scopeKey,
+    query.sort?.column,
+    query.sort?.direction,
+    query.columns,
+  ]);
 }
 
 export function collectionExport(
@@ -70,7 +86,9 @@ export function collectionExport(
   if (rows.length > COLLECTION_EXPORT_LIMIT) {
     return { requestKey, exportState: "limit" };
   }
-  const preferred = query.columns?.filter((column) => allowedColumns.includes(column));
+  const preferred = query.columns?.filter((column) =>
+    allowedColumns.includes(column),
+  );
   const columns = [...new Set(preferred?.length ? preferred : allowedColumns)];
   if (
     metadata.currency === "per-row" &&
@@ -83,8 +101,20 @@ export function collectionExport(
   return { requestKey, csv: senseTableCsv(columns, rows, metadata) };
 }
 
-export function collectionRecordKey({ recordOf, id }: CollectionRecord): string {
+export function collectionRecordKey({
+  recordOf,
+  id,
+}: CollectionRecord): string {
   return JSON.stringify([recordOf, id]);
+}
+
+/** Selection applies only to the current authorized, ordered page. */
+export function collectionSelectionScope(
+  scope: string,
+  query: SenseTableQuery,
+): string {
+  const { page, search, sort } = normalizeSenseTableQuery(query);
+  return JSON.stringify([scope, page, search, sort?.column, sort?.direction]);
 }
 
 export function toggleCollectionSelection(
@@ -110,7 +140,8 @@ export function eligibleCollectionBulkAction(
     records.every((record, index) => {
       const expected = request.selection.records[index];
       return (
-        expected !== undefined && collectionRecordKey(record) === collectionRecordKey(expected)
+        expected !== undefined &&
+        collectionRecordKey(record) === collectionRecordKey(expected)
       );
     }) &&
     matchesUiActionEvaluation(request, evaluation) &&
@@ -119,13 +150,17 @@ export function eligibleCollectionBulkAction(
 }
 
 /** Every money source supplies a decimal and currency. Add without binary rounding. */
-export function collectionAmounts(amounts: readonly CollectionAmount[]): CollectionAmount[] {
+export function collectionAmounts(
+  amounts: readonly CollectionAmount[],
+): CollectionAmount[] {
   const groups = Map.groupBy(amounts, ({ currency }) => currency);
   const zero = BigInt(0);
   return [...groups]
     .toSorted(([left], [right]) => left.localeCompare(right))
     .map(([currency, group]) => {
-      const precision = Math.max(...group.map(({ amount }) => amount.split(".")[1]?.length ?? 0));
+      const precision = Math.max(
+        ...group.map(({ amount }) => amount.split(".")[1]?.length ?? 0),
+      );
       const total = group.reduce((sum, { amount }) => {
         const [whole, fraction = ""] = amount.split(".");
         return sum + BigInt(`${whole}${fraction.padEnd(precision, "0")}`);
@@ -134,7 +169,10 @@ export function collectionAmounts(amounts: readonly CollectionAmount[]): Collect
         return { currency, amount: String(total) };
       }
       const negative = total < zero;
-      const digits = String(negative ? -total : total).padStart(precision + 1, "0");
+      const digits = String(negative ? -total : total).padStart(
+        precision + 1,
+        "0",
+      );
       return {
         currency,
         amount: `${negative ? "-" : ""}${digits.slice(0, -precision)}.${digits.slice(-precision)}`,

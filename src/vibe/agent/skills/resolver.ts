@@ -17,7 +17,7 @@ import type { EndpointLogger } from "next-vibe/logger/types";
 import type { ChatModelId } from "../ai-stream/models";
 import { getBestChatModel, resolveChatModelForUser } from "../ai-stream/models";
 import type { BridgeSkill } from "../ai-stream/repository/core/modality-resolver";
-import { isUuid, parseSkillId } from "../chat/slugify";
+import { isSkillVariantId, isUuid, parseSkillId } from "../chat/slugify";
 import { getEnvAvailability } from "../env-availability";
 import type { Skill } from "./config";
 import { DEFAULT_SKILLS } from "./config";
@@ -391,18 +391,30 @@ export async function resolveFavorite(
   const favorite = await resolveFavoriteConfig(favoriteId, userId);
 
   if (!favorite) {
+    const { skillId } = parseSkillId(favoriteId);
+    const refusalDetail = {
+      lookupKind: isUuid(favoriteId)
+        ? "uuid"
+        : isSkillVariantId(favoriteId)
+          ? "skill-variant"
+          : "slug",
+      matchesBuiltInSkill: DEFAULT_SKILLS.some((skill) => skill.id === skillId),
+      fallbackSkillSupplied: Boolean(fallbackSkill),
+    };
     if (fallbackSkill) {
       logger.warn("[Headless AI] Favorite not found, falling back to skill", {
         favoriteId,
         fallbackSkill,
         userId,
         locale,
+        refusalDetail,
       });
     } else {
       logger.error("[Headless AI] Favorite not found", {
         favoriteId,
         userId,
         locale,
+        refusalDetail,
       });
     }
     return null;

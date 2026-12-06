@@ -22,6 +22,7 @@ import { REQUEST_ID_HEADER_NAME } from "@/env/constants";
 
 import { PaymentProvider } from "../../../enum";
 import { PaymentRepository } from "../../../repository";
+import { webhookRequestEvidence } from "../../webhook-request-evidence";
 import { encodeWhopSignatureHeaders } from "../signature";
 
 // Constants
@@ -54,20 +55,11 @@ export async function POST(
     const signature = headersList.get("webhook-signature");
 
     if (!id || !timestamp || !signature) {
-      const presentWebhookHeaders: string[] = [];
-      for (const key of headersList.keys()) {
-        if (/webhook|svix|whop|signature/i.test(key)) {
-          presentWebhookHeaders.push(key);
-        }
-      }
       logger.error("payment.webhook.whop.signature.missing", {
         hasId: Boolean(id),
         hasTimestamp: Boolean(timestamp),
         hasSignature: Boolean(signature),
-        contentType: headersList.get("content-type"),
-        bodyLength: body.length,
-        userAgent: headersList.get("user-agent")?.slice(0, 120) ?? null,
-        presentWebhookHeaders: presentWebhookHeaders.join(", ") || null,
+        refusalDetail: webhookRequestEvidence(request.headers, body),
       });
       return NextResponse.json(
         { error: ERROR_MISSING_SIGNATURE },
@@ -86,6 +78,7 @@ export async function POST(
     if (!result.success) {
       logger.error("payment.webhook.whop.processing.failed", {
         errorKey: result.errorType.errorKey,
+        refusalDetail: webhookRequestEvidence(request.headers, body),
       });
       return NextResponse.json(
         { error: ERROR_WEBHOOK_PROCESSING_FAILED },

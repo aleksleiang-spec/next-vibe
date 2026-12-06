@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Un robot ha premuto tutti i pulsanti. Ha trovato otto falle.",
     description:
-      "Abbiamo creato un framework di test end-to-end che apre le pagine in un browser vero e copre tutti gli endpoint usati dai clienti. Ecco cosa abbiamo trovato.",
+      "Un framework di test end-to-end che apre le pagine in un browser reale e copre ogni endpoint usato dai clienti. Ecco i bug veri che ha scovato.",
     category: "Ingegneria",
     imageAlt: "Test end-to-end che usano {{appName}} in un browser vero",
     keywords:
@@ -124,7 +124,8 @@ export const translations: typeof enTranslations = {
       invoices: "I link alle fatture nelle email restituivano 404.",
       models: "La pagina dei modelli era inutilizzabile.",
       music: "La generazione musicale su OpenRouter falliva.",
-      fixtures: "Lo scope delle fixture di test lasciava passare chiamate live a pagamento.",
+      fixtures:
+        "Lo scope delle fixture di test lasciava passare chiamate live a pagamento.",
       pglite:
         "I database PGlite locali restituivano le righe sbagliate da INSERT…RETURNING.",
       pagination: "La paginazione per i visitatori su /tools non funzionava.",

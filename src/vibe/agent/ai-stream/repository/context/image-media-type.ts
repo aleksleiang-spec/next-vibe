@@ -43,3 +43,27 @@ export function resolveImageMediaType(
 ): string {
   return sniffImageMediaType(base64) ?? declared ?? "image/png";
 }
+
+/** Storage or an HTTP server may label a PDF as generic binary data. */
+export function isPdfMedia(
+  declared: string | undefined,
+  bytes: Uint8Array | string,
+): boolean {
+  if (declared?.split(";", 1)[0]?.trim().toLowerCase() === "application/pdf") {
+    return true;
+  }
+  if (typeof bytes === "string") {
+    try {
+      return atob(bytes.slice(0, 8)).startsWith("%PDF-");
+    } catch {
+      return false;
+    }
+  }
+  return (
+    bytes[0] === 0x25 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x44 &&
+    bytes[3] === 0x46 &&
+    bytes[4] === 0x2d
+  );
+}

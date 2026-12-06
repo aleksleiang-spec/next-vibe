@@ -19,7 +19,7 @@ export const translations: typeof enTranslations = {
       "Kling vs Seedance, Veo vs Sora, Wan, Hailuo, Grok Imagine i Gemini Omni. Uczciwy status filtrów, realna cena za sekundę, długości klipów, klatki i dźwięk.",
   },
   intro: {
-    lead: "Na {{appName}} nie działa dziś żaden model wideo bez cenzury i nie będziemy udawać, że jest inaczej. Wszystkie {{modelCount}} modeli wideo z {{labCount}} laboratoriów działają za filtrami swoich laboratoriów i dostawców. Klipy kosztują od {{cheapestClipPrice}}, bez znaku wodnego od nas. Bez cenzury na tym samym saldzie: {{uncensoredImageCount}} modeli obrazów i {{uncensoredChatCount}} modeli czatu, od modeli abliterowanych po UncensoredLM, trenowany na książkach i dokumentach zakazanych w mainstreamowym internecie.",
+    lead: "Na {{appName}} działają dwa modele wideo bez cenzury: Seedance 2.5 Uncensored i Seedance 2.5 Flash Uncensored. Po jednorazowym potwierdzeniu, że masz 18 lat, pokazują nagość i zmysłowe sceny; dosadny seks nadal wychodzi złagodzony. Pozostałe modele wideo od {{labCount}} laboratoriów są na poziomie open, za filtrami swoich dostawców. Łącznie {{modelCount}} modeli wideo, klipy od {{cheapestClipPrice}}, bez naszego znaku wodnego. Do w pełni dosadnych treści na tym samym saldzie masz {{uncensoredImageCount}} modeli obrazów bez cenzury i {{uncensoredChatCount}} modeli czatu bez cenzury, w tym modele abliterowane i UncensoredLM, wytrenowany na książkach i dokumentach usuniętych z głównego nurtu internetu.",
     p2: "Poniżej: wszystkie modele wideo obok siebie, prosto z naszego rejestru (wejścia, kontrola klatek, długość, rozdzielczość, dźwięk i prawdziwa cena za sekundę), wybór pod zadania, pojedynki, jak zrobić klip w czacie albo na stronie generatora wideo oraz uczciwe ograniczenia.",
   },
   table: {
@@ -166,14 +166,14 @@ export const translations: typeof enTranslations = {
     time: "Klip powstaje od około minuty do kilku minut. Długie zadania mogą przekroczyć limit czasu, a to nic nie kosztuje.",
     cost: "Wideo to najdroższy typ mediów na {{appName}}. Szkicuj na tanim modelu, finalną wersję renderuj na modelu premium.",
     filters:
-      "Każdy model wideo tutaj pochodzi z laboratorium głównego nurtu i działa za moderacją swojego dostawcy. Treści seksualne wprost, prawdziwe osoby publiczne, nieletni albo drastyczna przemoc mogą zostać odrzucone już u dostawcy. To odmowa dostawcy, nie nasza, i nic cię nie kosztuje.",
+      "Większość modeli wideo pochodzi z dużych laboratoriów i działa za moderacją swojego dostawcy. Dosadne treści seksualne, prawdziwe osoby publiczne, nieletni czy przemoc mogą zostać odrzucone po stronie dostawcy. To jego decyzja, nie nasza, i nic cię nie kosztuje. Oba modele Seedance 2.5 Uncensored nie mają filtra nagości, choć kontrola ByteDance nadal może zatrzymać klip, również bez opłaty.",
     chatControls:
       "W czacie długość, rozdzielczość i proporcje zostają domyślne. Generator wideo odblokowuje je wszystkie.",
     snap: "Każdy model obsługuje własny zestaw długości. Zapytanie przeskakuje do najbliższej, więc część klipów z czatu jest odrobinę krótsza lub dłuższa niż {{seconds}} s.",
     legacy:
       "Starsze modele ({{legacyCount}}) nie trafiły do tej tabeli. Wciąż są na pełnej liście modeli.",
     callout:
-      "Brak cenzury to nasza obietnica dla modeli czatu. Wideo działa na modelach głównego nurtu z filtrami ich dostawców. Żaden z nich nie generuje treści dosłownych.",
+      "Nasze modele wideo bez cenzury to Seedance 2.5 Uncensored i jego wersja Flash: nagość i zmysłowe sceny tak, dosadny seks złagodzony. Każdy inny model wideo działa za filtrami swojego dostawcy.",
   },
   faq: {
     title: "FAQ",
@@ -207,7 +207,7 @@ export const translations: typeof enTranslations = {
     },
     uncensored: {
       q: "Czy jest generator wideo AI bez cenzury?",
-      a: "Nie tutaj i nie będziemy udawać, że jest. Wszystkie {{modelCount}} modeli wideo na {{appName}} działają za filtrami swoich laboratoriów i dostawców. Do generowania bez cenzury na tym samym saldzie masz {{uncensoredImageCount}} modeli obrazów bez cenzury i {{uncensoredChatCount}} modeli czatu bez cenzury (modele abliterowane i UncensoredLM).",
+      a: "Tak, jeśli chodzi o nagość i zmysłowe sceny: Seedance 2.5 Uncensored i Seedance 2.5 Flash Uncensored, po jednorazowym potwierdzeniu, że masz 18 lat. Dosadny seks wychodzi złagodzony i nie będziemy udawać, że jest inaczej. Pozostałe modele wideo są na poziomie open, za filtrami swoich dostawców. Do w pełni dosadnych treści użyj naszych {{uncensoredImageCount}} modeli obrazów bez cenzury albo {{uncensoredChatCount}} modeli czatu bez cenzury (modele abliterowane plus UncensoredLM).",
     },
     imageLink: "Generator obrazów AI bez cenzury: modele i ceny",
     abliteratedLink: "Abliterowane modele online: przetestuj je w przeglądarce",

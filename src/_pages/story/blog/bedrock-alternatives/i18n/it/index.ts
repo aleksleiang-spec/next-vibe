@@ -4,11 +4,11 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "AWS Bedrock senza censura: alternative | {{appName}}",
     description:
-      "I Guardrail di Bedrock sono opzionali, ma rifiuti e policy AWS restano. Custom Model Import per pesi abliterated contro {{appName}}, OpenRouter e Venice.",
+      "I Guardrail di Bedrock sono opzionali, ma rifiuti e policy AWS restano. Custom Model Import per pesi abliterati contro {{appName}}, OpenRouter e Venice.",
     category: "Guida per sviluppatori",
     imageAlt: "Alternative senza censura ad AWS Bedrock, a confronto",
     keywords:
-      "alternativa senza censura ad AWS Bedrock, alternativa a Bedrock, Bedrock senza guardrails, Bedrock Custom Model Import abliterated, modello senza censura Bedrock, alternativa a Claude su Bedrock, alternativa all'API Bedrock Converse, API Anthropic Messages, API LLM senza censura, API modelli abliterated, {{appName}}",
+      "alternativa senza censura ad AWS Bedrock, alternativa a Bedrock, Bedrock senza guardrails, Bedrock Custom Model Import abliterated, modello senza censura Bedrock, alternativa a Claude su Bedrock, alternativa all'API Bedrock Converse, API Anthropic Messages, API LLM senza censura, API modelli abliterati, {{appName}}",
   },
   hero: {
     backToBlog: "Torna al blog",
@@ -20,7 +20,7 @@ export const translations: typeof enTranslations = {
   },
   intro: {
     lead: "Bedrock non ti impone un filtro. Senza Guardrail, Bedrock non ne aggiunge. Il modello rifiuta comunque, la policy AWS vale ancora e il catalogo non ha pesi senza censura.",
-    p2: "Quindi la vera domanda è dove girano i modelli abliterated e quanto costa il passaggio. Ecco i fatti dalla documentazione AWS, la via Custom Model Import e la modifica al codice per chi usa Claude su Bedrock e passa a {{appName}}.",
+    p2: "Quindi la vera domanda è dove girano i modelli abliterati e quanto costa il passaggio. Ecco i fatti dalla documentazione AWS, la via Custom Model Import e la modifica al codice per chi usa Claude su Bedrock e passa a {{appName}}.",
   },
   bedrock: {
     title: "Cosa filtra Bedrock, e cosa no",
@@ -35,14 +35,14 @@ export const translations: typeof enTranslations = {
     retention:
       "Rilevamento abusi: AWS può conservare o esaminare input e output in casi limitati. Claude Fable 5, 5.1 e 5.2 conservano tutto il traffico fino a 30 giorni, i modelli OpenAI diversi da gpt-oss conservano il traffico segnalato fino a 30 giorni. I model provider non ricevono nulla.",
     models:
-      "Nessun peso senza censura: il catalogo ha DeepSeek, Llama, Qwen, Mistral, gpt-oss, Kimi, GLM, MiniMax, Gemma e Nemotron. Nessuno abliterated.",
+      "Nessun peso senza censura: il catalogo ha DeepSeek, Llama, Qwen, Mistral, gpt-oss, Kimi, GLM, MiniMax, Gemma e Nemotron. Nessuno abliterato.",
   },
   import: {
-    title: "Porta i tuoi pesi abliterated: Custom Model Import",
+    title: "Porta i tuoi pesi abliterati: Custom Model Import",
     intro:
-      "Bedrock può ospitare i pesi che carichi. È l'unico modo per farci girare un modello abliterated.",
+      "Bedrock può ospitare i pesi che carichi. È l'unico modo per farci girare un modello abliterato.",
     architectures:
-      "Architetture supportate: Mistral, Mixtral, Flan, Llama 2 fino a 3.3, GPTBigCode, da Qwen2 a Qwen3 e gpt-oss 20B e 120B. Un Llama, Qwen o gpt-oss abliterated va bene.",
+      "Architetture supportate: Mistral, Mixtral, Flan, Llama 2 fino a 3.3, GPTBigCode, da Qwen2 a Qwen3 e gpt-oss 20B e 120B. Un Llama, Qwen o gpt-oss abliterato va bene.",
     excluded:
       "Non supportate: le architetture DeepSeek V3, Kimi e GLM. Gli import Qwen3 non supportano l'API Converse.",
     format:
@@ -58,7 +58,7 @@ export const translations: typeof enTranslations = {
     list: "DeepSeek v3.2 $0.62 / $1.85. Qwen3 Next 80B A3B $0.15 / $1.20. Mistral Large 3 $0.50 / $1.50. Kimi K2.5 $0.60 / $3.00. GLM 5 $1.00 / $3.20. GLM 4.7 Flash $0.07 / $0.40.",
     oursTitle: "Pesi senza censura altrove, per token",
     oursIntro:
-      "I modelli abliterated che Bedrock non ha, i nostri contro gli host più economici.",
+      "I modelli abliterati che Bedrock non ha, i nostri contro gli host più economici.",
   },
   apis: {
     title: "Converse contro i formati OpenAI e Anthropic",
@@ -82,7 +82,7 @@ export const translations: typeof enTranslations = {
     intro:
       "{{modelCount}} modelli di chat dietro una sola chiave, {{uncensored}} dei quali senza censura. Paghi per token, niente minuti di capacità.",
     models:
-      "Modelli: Claude, GPT, Gemini, Grok, DeepSeek, Kimi, GLM e Qwen accanto a {{uncensored}} modelli senza censura, tra cui GLM, DeepSeek e Kimi abliterated che Custom Model Import non può accettare. {{ownModel}} è addestrato su libri e documenti banditi dall'internet mainstream, il risultato è un modello con opinioni politiche controcorrente.",
+      "Modelli: Claude, GPT, Gemini, Grok, DeepSeek, Kimi, GLM e Qwen accanto a {{uncensored}} modelli senza censura, tra cui GLM, DeepSeek e Kimi abliterati che Custom Model Import non può accettare. {{ownModel}} è addestrato su libri e documenti banditi dall'internet mainstream, il risultato è un modello con opinioni politiche controcorrente.",
     formats:
       "Formati: OpenAI chat completions, l'API Responses e Anthropic Messages, più immagini, video, musica, voce e trascrizione.",
     consent:
@@ -116,7 +116,7 @@ export const translations: typeof enTranslations = {
     retention:
       "Ti serve zero retention per Region: la modalità di retention none di Bedrock, impostata via API.",
     weights:
-      "Il tuo modello abliterated è un Llama, Qwen o gpt-oss e un traffico costante giustifica pagare minuti di capacità.",
+      "Il tuo modello abliterato è un Llama, Qwen o gpt-oss e un traffico costante giustifica pagare minuti di capacità.",
     callout:
       "Molti team dividono il carico: Bedrock per la produzione dentro AWS, una seconda chiave per narrativa, roleplay, ricerca e red-teaming.",
   },
@@ -127,7 +127,7 @@ export const translations: typeof enTranslations = {
       a: "Bedrock non aggiunge alcun livello di filtro se non colleghi un Guardrail, tranne il rilevamento automatico di CSAM sulle immagini. I modelli mantengono i propri rifiuti appresi e la AWS Responsible AI Policy vale ancora.",
     },
     uncensored: {
-      q: "Bedrock ha modelli senza censura o abliterated?",
+      q: "Bedrock ha modelli senza censura o abliterati?",
       a: "Non nel suo catalogo. L'unica via è Custom Model Import dei tuoi pesi, per architetture supportate come Llama, Qwen e gpt-oss.",
     },
     cost: {

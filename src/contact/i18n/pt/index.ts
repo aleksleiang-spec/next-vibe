@@ -64,6 +64,24 @@ export const translations: typeof enTranslations = {
           "ID interno para acompanhar o lead (preenchido automaticamente)",
         placeholder: "lead_123",
       },
+      threadId: {
+        label: "Conversa",
+        description: "Conversa do chat anexada a esta solicitação (opcional)",
+      },
+      threadRootFolderId: {
+        label: "Pasta da conversa",
+        description: "Pasta raiz da conversa anexada",
+      },
+      threadExport: {
+        label: "Exportação da conversa",
+        description:
+          "Exportação de uma conversa anônima, enviada pelo navegador onde ela está salva",
+      },
+      shareThread: {
+        label: "Compartilhar esta conversa com o suporte",
+        description:
+          "Anexe o chat inteiro para a gente ver exatamente o que você viu.",
+      },
     },
     submitButton: {
       label: "Enviar mensagem",
@@ -272,6 +290,74 @@ export const translations: typeof enTranslations = {
     },
   },
 
+  threadAttachment: {
+    privacy:
+      "Só a Thea, nossa assistente de suporte, lê a conversa compartilhada, e só para achar o erro. Ela é apagada quando o seu caso for encerrado, no máximo depois de 30 dias.",
+    errors: {
+      invalidUpload: "Não deu para ler a conversa anexada.",
+      tooLarge: "A conversa é grande demais para anexar.",
+      saveFailed: "Não deu para anexar a conversa.",
+      notFound:
+        "Esta solicitação não tem conversa anexada, ou ela já foi apagada.",
+      corrupt: "A conversa anexada está corrompida e não abre.",
+      readFailed: "Não deu para carregar a conversa anexada.",
+      cleanupFailed: "Falha ao apagar as conversas de suporte expiradas.",
+    },
+    get: {
+      title: "Conversa de suporte",
+      titleShort: "Conversa de suporte",
+      description:
+        "Abre a conversa que um usuário anexou a uma solicitação de contato: resumo, exportação JSON e transcrição legível.",
+      contactId: {
+        label: "ID da solicitação",
+        description:
+          "ID da solicitação de contato (aparece no e-mail de suporte)",
+      },
+      response: {
+        attachmentId: "ID do anexo",
+        threadId: "ID da conversa",
+        rootFolderId: "Pasta",
+        title: "Título",
+        messageCount: "Mensagens",
+        createdAt: "Anexada em",
+        expiresAt: "Apagada em",
+        json: "Exportação JSON",
+        jsonFilename: "Nome do arquivo JSON",
+        markdown: "Transcrição",
+        markdownFilename: "Nome do arquivo Markdown",
+      },
+      success: {
+        title: "Conversa carregada",
+        description: "A conversa anexada está pronta para leitura",
+      },
+    },
+    cleanup: {
+      title: "Apagar conversas de suporte expiradas",
+      titleShort: "Limpeza de conversas de suporte",
+      description:
+        "Apaga as conversas anexadas a solicitações de contato depois de 30 dias ou assim que a solicitação é resolvida ou encerrada.",
+      dryRun: {
+        label: "Simulação",
+        description: "Só contar o que seria apagado",
+      },
+      deleted: "Apagadas",
+      due: "Para apagar",
+      success: {
+        title: "Limpeza concluída",
+        description: "As conversas de suporte expiradas foram apagadas",
+      },
+      taskName: "Limpeza de conversas de suporte",
+      taskDescription:
+        "Apaga as conversas anexadas a solicitações de suporte quando o caso é encerrado ou depois de 30 dias",
+    },
+    widget: {
+      summary: "{{count}} mensagens · apagada em {{expires}}",
+      downloadJson: "Baixar JSON",
+      downloadMarkdown: "Baixar Markdown",
+      open: "Abrir conversa",
+    },
+  },
+
   noEmail: {
     warning: {
       title: "Sem e-mail para resposta",
@@ -367,6 +453,17 @@ export const translations: typeof enTranslations = {
       viewInAdmin: "Ver no painel administrativo",
       replyToContact: "Responder à mensagem",
       footer: "Notificação automática de {{appName}}",
+      thread: {
+        title: "Conversa anexada",
+        summary: '"{{title}}", {{count}} mensagens',
+        threadId: "ID da conversa",
+        attachmentId: "ID do anexo",
+        open: "Para abrir:",
+        retention:
+          "Apagada automaticamente em {{date}} ou quando este caso for encerrado.",
+        failed:
+          "O usuário compartilhou uma conversa, mas não deu para anexar: {{error}}",
+      },
     },
   },
 

@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Modelos de IA sin censura y abliterados, comparados",
+    title: "Modelos IA sin censura: cuál elegir para cada uso",
     description:
-      "Todos los modelos de IA sin censura de unbottled.ai: modelos convencionales abliterados y UncensoredLM, entrenado con libros prohibidos. Qué elegir y cuándo.",
+      "Modelos de IA sin censura en unbottled.ai comparados por tarea: versiones abliteradas y UncensoredLM. Fortalezas, límites reales y prueba gratis online.",
     category: "Guía de modelos",
     imageAlt: "{{appName}}: guía de modelos sin censura",
     keywords:
@@ -94,8 +94,7 @@ export const translations: typeof enTranslations = {
     },
     veniceRoleplay: {
       maker: "Venice.ai",
-      basis:
-        "24B ajustado para rol. 128K de contexto, lee imágenes.",
+      basis: "24B ajustado para rol. 128K de contexto, lee imágenes.",
       good: "Campañas largas. Los 128K de contexto mantienen las primeras escenas a mano y está ajustado para conservar la voz de un personaje. Lee imágenes para el arte de personajes y las referencias de escena.",
       weak: "Sin negativas, pero con la misma visión del mundo, así que su enfoque de base puede suavizar el material más oscuro. Todo lo analítico: es un narrador, no un asistente.",
     },
@@ -108,7 +107,8 @@ export const translations: typeof enTranslations = {
     },
     gemma: {
       maker: "Google (vía Venice)",
-      basis: "Gemma 4 26B MoE, con el filtro eliminado. 256K de contexto, lee imágenes.",
+      basis:
+        "Gemma 4 26B MoE, con el filtro eliminado. 256K de contexto, lee imágenes.",
       good: "Rápido, barato, multimodal. Una ventana de contexto grande para un modelo sin censura de este precio.",
       weak: "Razonamiento profundo. Responde rápido, pero no es un pensador. El entrenamiento de Google sigue marcando cómo enfoca los temas candentes.",
     },

@@ -129,6 +129,9 @@ export class WebSearchToolPriceFetcher extends PriceFetcher {
 
     await Promise.all(
       SOURCES.map(async (source) => {
+        let stage: "response-headers" | "response-body" | "parse-price" =
+          "response-headers";
+        const evidence = { toolId: source.toolId, source: source.label };
         try {
           // oxlint-disable-next-line restricted/no-raw-fetch -- external API
           const response = await fetch(source.url, {
@@ -140,13 +143,37 @@ export class WebSearchToolPriceFetcher extends PriceFetcher {
             errors.push(
               `${source.label} pricing page returned ${response.status.toString()}`,
             );
+            logger.warn("Web search tool price fetch failed", {
+              ...evidence,
+              failure: "http-status",
+              httpStatus: response.status,
+            });
             return;
           }
-          const usdPerRequest = source.parse(await response.text());
+          stage = "response-body";
+          const html = await response.text();
+          stage = "parse-price";
+          const usdPerRequest = source.parse(html);
           if (usdPerRequest === undefined) {
             errors.push(
               `No price parsed from ${source.url} - page layout changed? Update the parser in web-search-tools.ts`,
             );
+            logger.warn("Web search tool price fetch failed", {
+              ...evidence,
+              failure: "price-not-found",
+              refusalDetail: {
+                responseChars: html.length,
+                mentionsBusinessPlan: /\bbusiness\b/i.test(html),
+                mentionsGbpAmount: /(?:£|&(?:pound|#163|#x0*a3);)\s*\d/i.test(
+                  html,
+                ),
+                mentionsRequestUnit: /\brequests?\b/i.test(html),
+                htmlContentType:
+                  response.headers
+                    .get("content-type")
+                    ?.startsWith("text/html") === true,
+              },
+            });
             return;
           }
           toolPriceUpdates.push({
@@ -155,14 +182,17 @@ export class WebSearchToolPriceFetcher extends PriceFetcher {
             source: source.url,
           });
         } catch (err) {
-          errors.push(`${source.label}: ${parseError(err).message}`);
+          const error = parseError(err);
+          errors.push(`${source.label}: ${error.message}`);
+          logger.warn("Web search tool price fetch failed", {
+            ...evidence,
+            failure: stage,
+            errorName: error.name,
+          });
         }
       }),
     );
 
-    for (const error of errors) {
-      logger.warn("Web search tool price fetch failed", { error });
-    }
     return {
       provider: this.providerName,
       modelsFound: toolPriceUpdates.length,

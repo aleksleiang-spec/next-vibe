@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Alternatives à Grok : chat sans censure, web | {{appName}}",
     description:
-      "Alternatives à Grok avec moins de refus : modèles sans censure sur {{appName}} et Venice, plus Perplexity, Gemini et apps locales pour le web et les médias.",
+      "Alternatives à Grok avec moins de refus : modèles sans censure sur {{appName}} et Venice, plus Perplexity, Gemini et apps locales pour web et médias.",
     category: "Comparatif",
     imageAlt: "Grok à côté d'alternatives non censurées",
     keywords:
@@ -52,11 +52,11 @@ export const translations: typeof enTranslations = {
       "Toutes tournent dans le même chat que Grok. Prix par message de référence, en direct depuis notre catalogue.",
     edge: {
       title: "Plus de mordant, même intelligence : {{model}}",
-      body: "Un modèle grand public légèrement modifié pour ne plus esquiver les questions : abliterated. Fort en raisonnement et en code, il répond là où Grok refuse. {{price}} le message.",
+      body: "Un modèle grand public légèrement modifié pour ne plus esquiver les questions : ablitéré. Fort en raisonnement et en code, il répond là où Grok refuse. {{price}} le message.",
     },
     reasoning: {
       title: "Raisonnement lourd, zéro sermon : {{model}}",
-      body: "Le Kimi phare de Moonshot AI, abliterated. Des réponses longues et soignées sur les problèmes difficiles, refus retirés. {{price}} le message.",
+      body: "Le Kimi phare de Moonshot AI, ablitéré. Des réponses longues et soignées sur les problèmes difficiles, refus retirés. {{price}} le message.",
     },
     cheap: {
       title: "Rapide et pas cher : {{model}}",
@@ -71,7 +71,7 @@ export const translations: typeof enTranslations = {
       body: "Affiné pour le jeu de rôle. Reste dans son personnage, joue les scènes sombres et ne brise pas le quatrième mur pour vous mettre en garde. {{price}} le message.",
     },
     chatLink: "Discuter avec {{model}}",
-    directoryLink: "Tous les modèles abliterated, avec contexte et prix",
+    directoryLink: "Tous les modèles ablitérés, avec contexte et prix",
   },
   models: {
     title: "Grok et les alternatives, côte à côte",
@@ -119,7 +119,7 @@ export const translations: typeof enTranslations = {
     },
     best: {
       q: "Quelle est la meilleure alternative à Grok ?",
-      a: "Tout dépend de la tâche. Même intelligence, moins de refus : un modèle abliterated comme {{firstName}}. Des opinions à rebours du courant dominant : {{ownModel}}. Jeu de rôle : un modèle affiné pour le jeu de rôle. Tous tournent sur {{appName}} à côté de Grok, dans un même chat.",
+      a: "Tout dépend de la tâche. Même intelligence, moins de refus : un modèle ablitéré comme {{firstName}}. Des opinions à rebours du courant dominant : {{ownModel}}. Jeu de rôle : un modèle affiné pour le jeu de rôle. Tous tournent sur {{appName}} à côté de Grok, dans un même chat.",
     },
     account: {
       q: "Puis-je utiliser Grok sans compte X ?",

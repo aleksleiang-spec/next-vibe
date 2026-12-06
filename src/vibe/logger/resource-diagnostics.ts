@@ -1,10 +1,11 @@
 /**
  * Network diagnostics for failed resources and chunks: which URL (ids
  * redacted, no query), what Resource Timing saw. Client-safe, no imports
- * beyond location helpers, so both the global listeners and the chunk reload
+ * beyond browser helpers, so both the global listeners and the chunk reload
  * guard can use it without an import cycle.
  */
 
+import { getCurrentScript } from "next-vibe/ui/lib/dom";
 import { getCurrentOrigin, getCurrentUrl } from "next-vibe/ui/lib/location";
 
 import { sanitizeTelemetryUrl } from "../core/utils/telemetry-url";
@@ -18,6 +19,10 @@ import {
   readProxyTimingStage,
 } from "../realtime/core/proxy-timing";
 import { sanitizeRoutePath } from "./client-context";
+import {
+  DOCUMENT_LEAD_TIMING_METRIC,
+  readDocumentLeadState,
+} from "./document-lead-timing";
 
 // Match the public JS/CSS paths recorded in both Caddy edge logs.
 // Content-hashed build files carry no user data. App Router segment chunks
@@ -36,6 +41,73 @@ const RECENT_RESOURCE_END_MS = 60_000;
 /** Identify same-origin build files by their privacy-filtered public paths. */
 export function isApplicationBundlePath(path: string | null): boolean {
   return path !== null && NEXT_BUNDLE_PATH.test(path);
+}
+
+type ScriptLocationEvidence = {
+  kind:
+    | "inline"
+    | "application-bundle"
+    | "same-origin"
+    | "cross-origin"
+    | "non-http";
+  origin: string | null;
+  applicationAsset: string | null;
+};
+
+/** Keep public bundle paths and cross-origin hosts. Omit other paths and URL credentials. */
+export function scriptLocationEvidence(
+  src: string | null,
+  pageOrigin: string,
+): ScriptLocationEvidence | null {
+  if (src === null) {
+    return null;
+  }
+  if (src === "") {
+    return { kind: "inline", origin: null, applicationAsset: null };
+  }
+  let url: URL;
+  try {
+    url = new URL(src, pageOrigin);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    return { kind: "non-http", origin: null, applicationAsset: null };
+  }
+  if (url.origin !== pageOrigin) {
+    return { kind: "cross-origin", origin: url.origin, applicationAsset: null };
+  }
+  const applicationBundle = isApplicationBundlePath(url.pathname);
+  return {
+    kind: applicationBundle ? "application-bundle" : "same-origin",
+    origin: null,
+    applicationAsset: applicationBundle ? url.pathname : null,
+  };
+}
+
+/** Classic scripts can remain current while their synchronous error is dispatched. */
+export function executingScriptEvidence():
+  | (ScriptLocationEvidence & {
+      cors: "unset" | "anonymous" | "use-credentials";
+    })
+  | null {
+  const script = getCurrentScript();
+  if (!script) {
+    return null;
+  }
+  const location = scriptLocationEvidence(script.src, getCurrentOrigin());
+  if (!location) {
+    return null;
+  }
+  return {
+    ...location,
+    cors:
+      script.crossOrigin === null
+        ? "unset"
+        : script.crossOrigin === "use-credentials"
+          ? "use-credentials"
+          : "anonymous",
+  };
 }
 
 /** Describe the markup's URL form before the browser resolves it. */
@@ -113,7 +185,7 @@ export function urlExtension(raw: string | null | undefined): string | null {
   }
 }
 
-interface ResourceTimingEvidence {
+type ResourceTimingEvidence = {
   responseStatus: number | null;
   transferSize: number | null;
   responseMediaType: "javascript" | "html" | "css" | "image" | "other" | null;
@@ -122,6 +194,7 @@ interface ResourceTimingEvidence {
   deliveryType: string | null;
   workerStartObserved: boolean | null;
   durationMs: number | null;
+  encodedBodySize: number | null;
   decodedBodySize: number | null;
   dnsMs: number | null;
   connectMs: number | null;
@@ -149,7 +222,7 @@ interface ResourceTimingEvidence {
   edgeTimingNode: ReturnType<typeof readEdgeTimingNode>;
   edgeRequestId: string | null;
   responseSource: ResponseSource | null;
-}
+};
 
 /**
  * Who answered a failed same-origin asset request:
@@ -252,6 +325,28 @@ function nearbyAssetEvidence(
   return counts;
 }
 
+function navigationTimingEntry(): PerformanceNavigationTiming | null {
+  const entry =
+    typeof performance === "undefined" ||
+    typeof performance.getEntriesByType !== "function"
+      ? undefined
+      : performance.getEntriesByType("navigation")[0];
+  return typeof PerformanceNavigationTiming !== "undefined" &&
+    entry instanceof PerformanceNavigationTiming
+    ? entry
+    : null;
+}
+
+export function documentLeadTimingEvidence(): ReturnType<
+  typeof readDocumentLeadState
+> {
+  return readDocumentLeadState(
+    navigationTimingEntry()?.serverTiming?.find(
+      ({ name }) => name === DOCUMENT_LEAD_TIMING_METRIC,
+    )?.description,
+  );
+}
+
 /** Attribution of the page document when a child resource has no timing. */
 export function navigationTimingEvidence(): {
   documentEdgeTimingNode: ReturnType<typeof readEdgeTimingNode>;
@@ -260,15 +355,8 @@ export function navigationTimingEvidence(): {
   documentNavigationType: string | null;
   documentNavigationPath: string | null;
 } {
-  const entry =
-    typeof performance === "undefined" ||
-    typeof performance.getEntriesByType !== "function"
-      ? undefined
-      : performance.getEntriesByType("navigation")[0];
-  if (
-    typeof PerformanceNavigationTiming === "undefined" ||
-    !(entry instanceof PerformanceNavigationTiming)
-  ) {
+  const entry = navigationTimingEntry();
+  if (!entry) {
     return {
       documentEdgeTimingNode: null,
       documentEdgeRequestId: null,
@@ -390,6 +478,9 @@ export function responseMediaType(
 export function resourceTiming(
   raw: string | null | undefined,
   fetchStartedAtMonotonic?: number,
+  // Used on a delayed element report, after timing may have been published.
+  resourceFailedAtMonotonic?: number,
+  onUniqueEntry?: (entry: PerformanceResourceTiming) => void,
 ): ResourceTimingEvidence {
   const empty: ResourceTimingEvidence = {
     responseStatus: null,
@@ -400,6 +491,7 @@ export function resourceTiming(
     deliveryType: null,
     workerStartObserved: null,
     durationMs: null,
+    encodedBodySize: null,
     decodedBodySize: null,
     dnsMs: null,
     connectMs: null,
@@ -435,12 +527,19 @@ export function resourceTiming(
         (fetchStartedAtMonotonic === undefined ||
           (candidate instanceof PerformanceResourceTiming &&
             candidate.initiatorType === "fetch" &&
-            candidate.startTime >= fetchStartedAtMonotonic)),
+            candidate.startTime >= fetchStartedAtMonotonic)) &&
+        (resourceFailedAtMonotonic === undefined ||
+          (candidate instanceof PerformanceResourceTiming &&
+            candidate.startTime <= resourceFailedAtMonotonic &&
+            candidate.responseEnd >= resourceFailedAtMonotonic - 1_000 &&
+            candidate.responseEnd <= resourceFailedAtMonotonic + 2_000)),
     );
     // An earlier request for the same endpoint or concurrent fetches cannot
     // identify this attempt. Leave its timing unavailable in that case.
     const entry =
-      fetchStartedAtMonotonic === undefined || candidates.length === 1
+      (fetchStartedAtMonotonic === undefined &&
+        resourceFailedAtMonotonic === undefined) ||
+      candidates.length === 1
         ? candidates.at(-1)
         : undefined;
     empty.resourceTimingCandidateCount = candidates.length;
@@ -497,6 +596,10 @@ export function resourceTiming(
         typeof entry.workerStart === "number" ? entry.workerStart > 0 : null,
       transferSize: entry.transferSize,
       durationMs: Math.round(entry.duration),
+      encodedBodySize:
+        typeof entry.encodedBodySize === "number"
+          ? entry.encodedBodySize
+          : null,
       ...describeResourceResponse(entry),
       ...describeConnectionTiming(entry),
       // The navigation clock can diverge from wall time while a tab is
@@ -539,10 +642,55 @@ export function resourceTiming(
       responseSource: null,
     };
     evidence.responseSource = classifyResponseSource(evidence);
+    if (candidates.length === 1) {
+      onUniqueEntry?.(entry);
+    }
     return evidence;
   } catch {
     return empty;
   }
+}
+
+/** Recover the timing join after storing a chunk path without its query.
+ * A unique same-origin public asset transfer can still carry a `dpl` query.
+ */
+export function retriedChunkResourceTiming(path: string | null): {
+  evidence: ResourceTimingEvidence;
+  assetMatch: "exact" | "public-asset-path" | "ambiguous" | "unavailable";
+} {
+  const exact = resourceTiming(path);
+  if (!isApplicationBundlePath(path) || typeof performance === "undefined") {
+    return { evidence: exact, assetMatch: "unavailable" };
+  }
+  if ((exact.resourceTimingCandidateCount ?? 0) > 0) {
+    return { evidence: exact, assetMatch: "exact" };
+  }
+  let match: string | undefined;
+  const origin = getCurrentOrigin();
+  try {
+    for (const entry of performance.getEntriesByType("resource")) {
+      if (
+        typeof PerformanceResourceTiming === "undefined" ||
+        !(entry instanceof PerformanceResourceTiming) ||
+        (entry.initiatorType !== "script" && entry.initiatorType !== "link")
+      ) {
+        continue;
+      }
+      const url = new URL(entry.name);
+      if (url.origin !== origin || url.pathname !== path) {
+        continue;
+      }
+      if (match !== undefined) {
+        return { evidence: exact, assetMatch: "ambiguous" };
+      }
+      match = url.href;
+    }
+  } catch {
+    return { evidence: exact, assetMatch: "unavailable" };
+  }
+  return match === undefined
+    ? { evidence: exact, assetMatch: "unavailable" }
+    : { evidence: resourceTiming(match), assetMatch: "public-asset-path" };
 }
 
 /**
@@ -553,6 +701,7 @@ export function resourceTiming(
  */
 export function chunkLoadDiagnostics(
   message: string | undefined,
+  onUniqueEntry?: (entry: PerformanceResourceTiming) => void,
 ): Partial<ResourceTimingEvidence> & {
   chunkId?: string | null;
   chunkUrl?: string | null;
@@ -575,6 +724,6 @@ export function chunkLoadDiagnostics(
     chunkId: match?.[1] ?? chunkUrl?.split("/").at(-1) ?? null,
     chunkFailKind: match?.[2],
     chunkUrl,
-    ...resourceTiming(rawUrl),
+    ...resourceTiming(rawUrl, undefined, undefined, onUniqueEntry),
   };
 }

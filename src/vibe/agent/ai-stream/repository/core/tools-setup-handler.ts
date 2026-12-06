@@ -8,7 +8,20 @@ import { loadTools } from "next-vibe/platforms/ai/tools-loader";
 import type { ToolExecutionContext } from "../../../../core/execution-context";
 import { getDefaultToolIdsForFolder } from "../../../chat/constants";
 import type { ToolCall } from "../../../chat/db";
-import type { ChatModelOption } from "../../models";
+import { THREAD_MESSAGES_ALIAS } from "../../../chat/threads/[threadId]/messages/constants";
+import { THREAD_RENAME_ALIAS } from "../../../chat/threads/rename/constants";
+import {
+  CORTEX_EDIT_ALIAS,
+  CORTEX_READ_ALIAS,
+  CORTEX_SEARCH_ALIAS,
+  CORTEX_WRITE_ALIAS,
+} from "../../../cortex/constants";
+import { FETCH_URL_ALIAS } from "../../../fetch-url-content/constants";
+import { IMAGE_GEN_ALIAS } from "../../../image-generation/constants";
+import { MEDIA_HISTORY_ALIAS } from "../../../media-studio/history/constants";
+import { ApiProvider } from "../../../models/models";
+import { WEB_SEARCH_ALIAS } from "../../../web-search/constants";
+import { ChatModelId, type ChatModelOption } from "../../models";
 
 /**
  * Tool config item from the API request
@@ -144,6 +157,47 @@ export class ToolsSetupHandler {
       }
     }
 
+    // Build activeToolNames set (permission layer for fallback execution)
+    // Uses preferred names (matching what tool-error-handler receives as part.toolName)
+    // null = all tools allowed (no restriction)
+    let activeToolNames: Set<string> | null = null;
+    if (params.availableTools) {
+      activeToolNames = new Set<string>();
+      for (const toolConfig of params.availableTools) {
+        activeToolNames.add(resolveToolIdToPreferredName(toolConfig.toolId));
+      }
+    }
+
+    let nativeCandidates: readonly string[] = [];
+    if (modelConfig.apiProvider === ApiProvider.OPENUNCENSORED) {
+      switch (modelConfig.providerModel) {
+        case "glm-5.3-uncensored":
+          nativeCandidates = [
+            FETCH_URL_ALIAS,
+            IMAGE_GEN_ALIAS,
+            THREAD_RENAME_ALIAS,
+            WEB_SEARCH_ALIAS,
+          ];
+          break;
+        case "glm-5.3-flash-uncensored":
+          nativeCandidates = [
+            CORTEX_EDIT_ALIAS,
+            CORTEX_READ_ALIAS,
+            CORTEX_SEARCH_ALIAS,
+            CORTEX_WRITE_ALIAS,
+            MEDIA_HISTORY_ALIAS,
+            THREAD_MESSAGES_ALIAS,
+            THREAD_RENAME_ALIAS,
+          ];
+          break;
+      }
+    } else if (modelConfig.id === ChatModelId.UNCENSORED_LM_V1_2) {
+      nativeCandidates = [IMAGE_GEN_ALIAS];
+    }
+    const nativeToolAliases = nativeCandidates.filter(
+      (alias) => activeToolNames === null || activeToolNames.has(alias),
+    );
+
     const toolsResult = await loadTools({
       requestedTools: visibleToolIds.filter(
         (id) => !params.deniedToolIds?.has(resolveToolIdToPreferredName(id)),
@@ -152,6 +206,7 @@ export class ToolsSetupHandler {
       locale: params.locale,
       logger: params.logger,
       systemPrompt: params.systemPrompt,
+      nativeToolAliases,
       toolConfirmationConfig,
       toolExecutionContext: params.toolExecutionContext,
     });
@@ -191,17 +246,6 @@ export class ToolsSetupHandler {
           credits: 0,
           label: toolName,
         });
-      }
-    }
-
-    // Build activeToolNames set (permission layer for fallback execution)
-    // Uses preferred names (matching what tool-error-handler receives as part.toolName)
-    // null = all tools allowed (no restriction)
-    let activeToolNames: Set<string> | null = null;
-    if (params.availableTools) {
-      activeToolNames = new Set<string>();
-      for (const toolConfig of params.availableTools) {
-        activeToolNames.add(resolveToolIdToPreferredName(toolConfig.toolId));
       }
     }
 

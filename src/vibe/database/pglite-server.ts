@@ -175,6 +175,33 @@ function buildRowDescription(
   return buf;
 }
 
+function parseStartupParameters(msg: Buffer): Map<string, string> {
+  // StartupMessage: int32 len + int32 protocolVersion + (cstring key + cstring value)* + \0
+  const params = new Map<string, string>();
+  let off = 8;
+  while (off < msg.length) {
+    if (msg[off] === 0) {
+      break;
+    }
+    const keyEnd = msg.indexOf(0, off);
+    if (keyEnd === -1) {
+      break;
+    }
+    const key = msg.subarray(off, keyEnd).toString("utf8");
+    off = keyEnd + 1;
+    const valEnd = msg.indexOf(0, off);
+    if (valEnd === -1) {
+      break;
+    }
+    const value = msg.subarray(off, valEnd).toString("utf8");
+    off = valEnd + 1;
+    if (key) {
+      params.set(key, value);
+    }
+  }
+  return params;
+}
+
 // ─── Extended Query message parsers ──────────────────────────────────────────
 
 function readCString(buf: Buffer, off: number): { str: string; end: number } {
@@ -375,6 +402,7 @@ const SLOW_BATCH_MS = 500;
 function withWatchdog<T>(
   describe: () => string,
   fn: () => Promise<T>,
+  applicationName?: string,
 ): () => Promise<T> {
   return async () => {
     const startedAt = performance.now();
@@ -383,6 +411,7 @@ function withWatchdog<T>(
         elapsedMs: Math.round(performance.now() - startedAt),
         statement: describe(),
         processId: process.pid,
+        ...(applicationName ? { applicationName } : {}),
       });
     }, STUCK_AFTER_MS);
     try {
@@ -396,6 +425,7 @@ function withWatchdog<T>(
           elapsedMs,
           statement: describe(),
           processId: process.pid,
+          ...(applicationName ? { applicationName } : {}),
         });
       }
     }
@@ -406,6 +436,7 @@ function serialise<T>(
   fn: () => Promise<T>,
   describe = (): string => "direct",
   socket?: Socket,
+  applicationName?: string,
 ): Promise<T> {
   const result = (gq.__pglite_queue__ ?? Promise.resolve()).then<
     { wait: Promise<void> } | { value: T }
@@ -430,7 +461,7 @@ function serialise<T>(
         });
       }),
     };
-    return { value: await withWatchdog(describe, fn)() };
+    return { value: await withWatchdog(describe, fn, applicationName)() };
   });
   // Swallow errors on the queue tail so one failure doesn't poison later work
   gq.__pglite_queue__ = result.then(
@@ -441,7 +472,7 @@ function serialise<T>(
   // COMMIT or ROLLBACK while other sockets are waiting.
   return result.then((entry) =>
     "wait" in entry
-      ? entry.wait.then(() => serialise(fn, describe, socket))
+      ? entry.wait.then(() => serialise(fn, describe, socket, applicationName))
       : entry.value,
   );
 }
@@ -484,6 +515,7 @@ function handleConnection(pg: PGlite, socket: Socket): void {
   const pid = nextPid++;
   const secret = (pid * 1234567) & 0x7fffffff;
   let startupDone = false;
+  let clientApplicationName = "";
   let recvBuf = Buffer.alloc(0);
   let batchBuf = Buffer.alloc(0);
   let busy = false;
@@ -547,9 +579,10 @@ function handleConnection(pg: PGlite, socket: Socket): void {
         },
         () => "ROLLBACK (orphaned tx)",
         socket,
+        clientApplicationName || undefined,
       ).catch((error) => {
         process.stderr.write(
-          `[pglite] Orphaned transaction rollback failed: ${error instanceof Error ? error.message : String(error)}\n`,
+          `[pglite${clientApplicationName ? ` app=${clientApplicationName}` : ""}] Orphaned transaction rollback failed: ${error instanceof Error ? error.message : String(error)}\n`,
         );
       });
     }
@@ -582,7 +615,7 @@ function handleConnection(pg: PGlite, socket: Socket): void {
       if (txStatus !== "I" && timeoutMs > 0 && !socket.destroyed) {
         idleTransactionTimer = setTimeout(() => {
           process.stderr.write(
-            `[pglite] Closing connection with a transaction idle for ${String(timeoutMs)}ms\n`,
+            `[pglite${clientApplicationName ? ` app=${clientApplicationName}` : ""}] Closing connection with a transaction idle for ${String(timeoutMs)}ms\n`,
           );
           socket.destroy();
         }, timeoutMs);
@@ -605,6 +638,8 @@ function handleConnection(pg: PGlite, socket: Socket): void {
       socket.write(Buffer.from("N"));
       return true;
     }
+    const startupParams = parseStartupParameters(msg);
+    clientApplicationName = startupParams.get("application_name") ?? "";
     // Startup message — send synthetic auth + params
     socket.write(
       Buffer.concat([
@@ -614,6 +649,7 @@ function handleConnection(pg: PGlite, socket: Socket): void {
         buildParameterStatus("server_encoding", "UTF8"),
         buildParameterStatus("DateStyle", "ISO, MDY"),
         buildParameterStatus("integer_datetimes", "on"),
+        buildParameterStatus("application_name", clientApplicationName),
         buildParameterStatus(PGLITE_OWNER_PID_PARAMETER, String(process.pid)),
         buildBackendKeyData(pid, secret),
         buildReadyForQuery(),
@@ -672,6 +708,7 @@ function handleConnection(pg: PGlite, socket: Socket): void {
                 : execInsertReturning(pg, sql, [], txStatus),
             () => describePgStatement(sql),
             socket,
+            clientApplicationName || undefined,
           );
           if (response) {
             socket.write(response);
@@ -722,6 +759,7 @@ function handleConnection(pg: PGlite, socket: Socket): void {
                   : execInsertReturning(pg, sql, params, txStatus),
               () => describePgStatement(sql),
               socket,
+              clientApplicationName || undefined,
             );
             if (dataResp) {
               socket.write(
@@ -763,6 +801,7 @@ function handleConnection(pg: PGlite, socket: Socket): void {
         },
         () => describeBatch(messages, fenceType),
         socket,
+        clientApplicationName || undefined,
       );
     } catch (e) {
       setTxStatus(txStatus === "I" ? "I" : "E");

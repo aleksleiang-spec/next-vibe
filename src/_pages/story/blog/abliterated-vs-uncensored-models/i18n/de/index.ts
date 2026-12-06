@@ -2,13 +2,13 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Abliterierte vs. unzensierte KI-Modelle: der Unterschied",
+    title: "Unzensiert vs. abliteriert: Welche KI blockt weniger?",
     description:
-      "Was Abliteration aus Modellgewichten entfernt, wie es sich von unzensiertem Fine-Tuning und UncensoredLM unterscheidet, plus gratis Online-Test im Browser.",
+      "Unzensiertes Training vs. abliterierte Gewichte: Welche Modelle weniger ablehnen, was UncensoredLM anders macht und beide gratis ohne Anmeldung testen.",
     category: "Modell-Ratgeber",
     imageAlt: "Drei Arten unzensierter KI-Modelle, erklärt",
     keywords:
-      "abliteriert vs. unzensiert, was ist abliteriert, abliterierte Modelle, Abliteration erklärt, abliteriertes LLM, unzensierte KI-Modelle, unzensierter Fine-Tune, KI ohne Filter, abliterated vs uncensored, what is an abliterated model, abliterated LLM, uncensored AI models, GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Kimi K3.1 Pro Uncensored, UncensoredLM, {{appName}}",
+      "abliteriert vs. unzensiert, was ist abliteriert, abliterierte Modelle, Abliteration erklärt, abliteriertes LLM, unzensierte KI-Modelle, unzensierter Fine-Tune, KI ohne Filter, abliterated vs uncensored, uncensored AI models, GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Kimi K3.1 Pro Uncensored, UncensoredLM, {{appName}}",
   },
   hero: {
     backToBlog: "Zurück zum Blog",

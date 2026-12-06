@@ -2,8 +2,8 @@
 
 import aiStreamDefinition from "next-vibe/agent/ai-stream/stream/definition";
 import { useQueryPrefill } from "next-vibe/agent/ai-stream/stream/hooks/use-query-prefill";
-import { ChatBootProvider } from "next-vibe/agent/chat/hooks/context";
-import { ChatNavigationProvider } from "next-vibe/agent/chat/hooks/use-chat-navigation-store";
+import { ChatBootProvider } from "next-vibe/agent/chat/hooks/chat-boot-provider";
+import { ChatNavigationProvider } from "next-vibe/agent/chat/hooks/chat-navigation-provider";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
 import { useLogger } from "next-vibe/ui/hooks/use-logger";
 import { EndpointsPage } from "next-vibe/unified-ui/renderers/web/EndpointsPage";

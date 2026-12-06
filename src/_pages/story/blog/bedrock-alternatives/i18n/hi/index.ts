@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "अनसेंसर्ड AWS Bedrock विकल्प: APIs की तुलना | {{appName}}",
     description:
-      "Bedrock Guardrails वैकल्पिक हैं, पर मॉडल का मना करना और AWS पॉलिसी रहती है। abliterated weights के लिए Custom Model Import बनाम {{appName}} और Venice।",
+      "Bedrock Guardrails वैकल्पिक हैं, पर मॉडल का मना करना और AWS पॉलिसी रहती है। Abliterated weights के लिए Custom Model Import बनाम {{appName}} और Venice।",
     category: "डेवलपर गाइड",
     imageAlt: "AWS Bedrock के अनसेंसर्ड विकल्प, तुलना के साथ",
     keywords:
@@ -42,7 +42,7 @@ export const translations: typeof enTranslations = {
     intro:
       "Bedrock आपके अपलोड किए weights होस्ट कर सकता है। वहाँ abliterated मॉडल चलाने का यही अकेला रास्ता है।",
     architectures:
-      "सपोर्टेड आर्किटेक्चर: Mistral, Mixtral, Flan, Llama 2 से 3.3, GPTBigCode, Qwen2 से Qwen3 और gpt-oss 20B व 120B। abliterated Llama, Qwen या gpt-oss चलेगा।",
+      "सपोर्टेड आर्किटेक्चर: Mistral, Mixtral, Flan, Llama 2 से 3.3, GPTBigCode, Qwen2 से Qwen3 और gpt-oss 20B व 120B। Abliterated Llama, Qwen या gpt-oss चलेगा।",
     excluded:
       "सपोर्ट नहीं: DeepSeek V3, Kimi और GLM आर्किटेक्चर। Qwen3 इम्पोर्ट Converse API सपोर्ट नहीं करते।",
     format:

@@ -22,6 +22,10 @@ type ChallengeRecipient = Pick<
   "email" | "privateName" | "leadId" | "subscribeToNewsletter"
 >;
 
+type ChallengeDelivery =
+  | { messageId: string; bounced: false }
+  | { messageId: null; bounced: boolean; errorKey: string };
+
 export async function sendSignupChallenge(
   pending: ChallengeRecipient,
   challenge: { code: string; token: string },
@@ -59,10 +63,10 @@ export async function sendSignupReminder(
   challenge: { code: string; token: string },
   locale: CountryLanguage,
   logger: EndpointLogger,
-): Promise<string | null> {
+): Promise<ChallengeDelivery> {
   const { t } = scopedTranslation.scopedT(locale);
   const { t: globalT } = configScopedTranslation.scopedT(locale);
-  const delivery = await deliverChallenge(
+  return deliverChallenge(
     pending,
     challenge,
     locale,
@@ -72,7 +76,6 @@ export async function sendSignupReminder(
     t("reminder.ignore"),
     t("reminder.button"),
   );
-  return delivery.messageId;
 }
 
 export async function sendAccountChallenge(
@@ -80,7 +83,7 @@ export async function sendAccountChallenge(
   challenge: { code: string; token: string },
   locale: CountryLanguage,
   logger: EndpointLogger,
-): Promise<{ messageId: string | null; bounced: boolean }> {
+): Promise<ChallengeDelivery> {
   const { t } = verifyTranslation.scopedT(locale);
   const { NewsletterConfirmRepository } =
     await import("@/newsletter/confirm/repository");
@@ -112,7 +115,7 @@ async function deliverChallenge(
   footer: string | null = null,
   buttonText: string = subject,
   url = `${coreEnv.NEXT_PUBLIC_APP_URL}/${locale}/user/signup?confirm=1#${challenge.token}`,
-): Promise<{ messageId: string | null; bounced: boolean }> {
+): Promise<ChallengeDelivery> {
   const { t } = scopedTranslation.scopedT(locale);
   const newsletterNotice = pending.subscribeToNewsletter
     ? t("confirmation.newsletter")
@@ -171,5 +174,6 @@ async function deliverChallenge(
     : {
         messageId: null,
         bounced: SmtpRepository.isBadRecipientError(sent.message),
+        errorKey: sent.errorType.errorKey,
       };
 }

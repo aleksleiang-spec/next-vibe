@@ -8,7 +8,7 @@
 
 import "server-only";
 
-import { eq, inArray, or } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import {
   type CountryLanguage,
@@ -24,7 +24,7 @@ import {
 import { parseError } from "../../core/utils/parse-error";
 import { db, describeAppPoolCheckouts, rawPool } from "../../database";
 import type { EndpointLogger } from "../../logger/types";
-import { leadLeadLinks, leads, userLeadLinks } from "./db";
+import { leads, userLeadLinks } from "./db";
 import { LeadSource, LeadStatus } from "./enum";
 import { scopedTranslation } from "./i18n";
 
@@ -252,60 +252,5 @@ export class LeadAuthRepository {
     logger.debug("Created lead for user", { userId, leadId: newLead.id });
 
     return newLead.id;
-  }
-
-  /**
-   * Get all leadIds reachable from a given leadId via the leadLeadLinks graph.
-   * Used at signup/login to merge all IP-linked lead wallets into the user pool.
-   */
-  static async getLinkedLeadIds(
-    leadId: string,
-    logger: EndpointLogger,
-  ): Promise<string[]> {
-    try {
-      // Traverse the undirected leadLeadLinks graph from this lead, one query
-      // per BFS level (an IP cluster can hold thousands of leads; a query per
-      // node made login/signup take seconds).
-      const visited = new Set<string>([leadId]);
-      let frontier = [leadId];
-
-      // Chunked so a huge level stays under the bind-parameter limit.
-      const CHUNK = 5000;
-
-      while (frontier.length > 0) {
-        const next: string[] = [];
-        for (let i = 0; i < frontier.length; i += CHUNK) {
-          const chunk = frontier.slice(i, i + CHUNK);
-          const neighbors = await db
-            .select({
-              leadId1: leadLeadLinks.leadId1,
-              leadId2: leadLeadLinks.leadId2,
-            })
-            .from(leadLeadLinks)
-            .where(
-              or(
-                inArray(leadLeadLinks.leadId1, chunk),
-                inArray(leadLeadLinks.leadId2, chunk),
-              ),
-            );
-
-          for (const { leadId1, leadId2 } of neighbors) {
-            for (const other of [leadId1, leadId2]) {
-              if (!visited.has(other)) {
-                visited.add(other);
-                next.push(other);
-              }
-            }
-          }
-        }
-        frontier = next;
-      }
-
-      // Return all linked leads excluding the starting lead itself
-      return [...visited].filter((id) => id !== leadId);
-    } catch (error) {
-      logger.error("Failed to get linked lead IDs", parseError(error).message);
-      return [];
-    }
   }
 }

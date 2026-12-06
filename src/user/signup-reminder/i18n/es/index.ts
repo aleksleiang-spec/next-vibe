@@ -12,7 +12,7 @@ export const translations: typeof enTranslations = {
     container: {
       title: "Recordatorio de registro",
       description:
-        "Registros pendientes, último correo hace 2 a 24 horas, nunca confirmados",
+        "Registros pendientes, último correo hace entre 40 minutos y 24 horas, nunca confirmados",
     },
     fields: {
       batchSize: {
@@ -60,6 +60,6 @@ export const translations: typeof enTranslations = {
   task: {
     name: "Recordatorio de registro",
     description:
-      "Cada 30 minutos: un recordatorio a los registros aún sin confirmar 2 horas después del último correo",
+      "Cada 30 minutos: un recordatorio a los registros aún sin confirmar 40 minutos después del último correo",
   },
 };

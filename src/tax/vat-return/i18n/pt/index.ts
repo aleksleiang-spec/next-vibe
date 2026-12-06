@@ -12,7 +12,8 @@ export const translations: typeof enTranslations = {
   },
   period: {
     label: "Período",
-    description: "Mês ou trimestre da declaração",
+    description:
+      "Mês ou trimestre. As pequenas empresas alemãs também podem indicar o ano civil.",
     month: "{{month}} de {{year}}",
     quarter: "{{quarter}}º trimestre de {{year}}",
   },
@@ -20,6 +21,7 @@ export const translations: typeof enTranslations = {
     "Confira os valores antes de enviar a declaração pelo portal fiscal.",
   summary: "{{company}}, de {{from}} a {{to}}",
   formats: {
+    DE_UST_ANNUAL: "Declaração anual de IVA alemão (§ 13b)",
     SK_DPH: "Campos da declaração DPH (DPHv25)",
     DE_USTVA: "Umsatzsteuer-Voranmeldung (UStVA)",
     DE_EUR_SMALL_BUSINESS:
@@ -30,6 +32,8 @@ export const translations: typeof enTranslations = {
     GENERIC_VAT: "Resumo da declaração de IVA por alíquota",
   },
   dueByFormat: {
+    DE_UST_ANNUAL:
+      "Entregue a declaração anual no ELSTER após conferir os adiantamentos devidos.",
     SK_DPH: "Envie por via eletrônica até o dia 25 do mês seguinte.",
     DE_USTVA: "Envie pelo ELSTER até o dia 10 do mês seguinte.",
     DE_EUR_SMALL_BUSINESS:
@@ -43,10 +47,11 @@ export const translations: typeof enTranslations = {
     title:
       "O regime de isenção para pequenas empresas dispensa a declaração de IVA",
     body: {
+      DE_UST_ANNUAL: "",
       SK_DPH: "Esta empresa não tem registro de IVA.",
       DE_USTVA: "Não é preciso enviar a UStVA periódica.",
       DE_EUR_SMALL_BUSINESS:
-        "Esta empresa usa a isenção Kleinunternehmer do § 19 UStG. O regime dispensa a UStVA periódica. Consulte abaixo o resumo EÜR de receitas e despesas do período.",
+        "A isenção do § 19 aplica-se às suas vendas. Declare o IVA devido pelo § 13b nos períodos em causa. O resumo EÜR está abaixo.",
       AT_UVA: "Não é preciso enviar a UVA periódica.",
       AT_EA_SMALL_BUSINESS:
         "Esta empresa usa a isenção para pequenas empresas do § 6 Abs. 1 Z 27 UStG. Consulte abaixo o resumo de receitas e despesas do período.",
@@ -119,6 +124,8 @@ export const translations: typeof enTranslations = {
     D2: "D.2 Outras operações (clientes sem número de IVA)",
   },
   warnings: {
+    unclassifiedReverseCharge:
+      "Antes de declarar, confira a base em EUR e o país do fornecedor em {{count}} lançamentos de autoliquidação.",
     noVatId:
       "A empresa não tem um número de IVA válido cadastrado. Adicione-o nas configurações da empresa antes do envio.",
     noTaxId:
@@ -131,6 +138,7 @@ export const translations: typeof enTranslations = {
       "O IVA deduzido de faturas simplificadas chegou a 3.000 EUR. Liste as faturas por fornecedor na seção B.3.2 antes do envio.",
   },
   actions: {
+    downloadEur: "Descarregar o CSV da EÜR",
     openPortal: "Abrir {{portal}}",
     downloadXml: "Baixar XML",
     downloadCsv: "Baixar CSV",

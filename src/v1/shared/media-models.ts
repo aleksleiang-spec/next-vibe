@@ -290,6 +290,7 @@ export function listUserMediaModels(
       entry(option, "video", {
         credits_per_second: chargeForProviderCredits(
           option.creditCostPerSecond,
+          option.apiProvider,
         ),
       }),
     );

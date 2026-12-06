@@ -11,7 +11,10 @@
  */
 
 import type { Metadata } from "next";
-import { ChatModelId } from "next-vibe/agent/ai-stream/models";
+import {
+  chatModelDefinitions,
+  ChatModelId,
+} from "next-vibe/agent/ai-stream/models";
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
 import { metadataGenerator } from "next-vibe/core/i18n/core/metadata";
 import { Div } from "next-vibe/ui/components/div";
@@ -137,12 +140,20 @@ export function TanstackPage({
   );
   const stock = pickRow(rows, STOCK_IDS);
   const firstBuild = builds[0];
+  const pro = pickRow(rows, [ChatModelId.DEEPSEEK_V4_PRO]);
   const stats = {
     ...us,
     count: builds.length,
     buildName: firstBuild?.name ?? "",
     buildPrice: firstBuild?.messagePrice ?? "",
     stockName: stock?.name ?? "",
+    buildId: firstBuild?.id ?? "",
+    flashName:
+      pickRow(rows, [ChatModelId.DEEPSEEK_V4_1_FLASH])?.name ??
+      chatModelDefinitions[ChatModelId.DEEPSEEK_V4_1_FLASH].name,
+    proName:
+      pro?.name ?? chatModelDefinitions[ChatModelId.DEEPSEEK_V4_PRO].name,
+    proTier: pro?.tier ?? "",
   };
   const faq = FAQ_KEYS.map((key) => ({
     key,
@@ -163,9 +174,44 @@ export function TanstackPage({
 
       <ArticleBody>
         <Div className="flex flex-col gap-5">
-          <ArticleLead>{t("intro.lead")}</ArticleLead>
+          <ArticleLead>
+            {t(builds.length > 0 ? "intro.lead" : "intro.leadNone", stats)}
+          </ArticleLead>
           <ArticleP>{t("intro.p2", stats)}</ArticleP>
         </Div>
+
+        {builds.length > 0 && (
+          <ArticleSection
+            id="versions"
+            title={t("versions.title")}
+            intro={t("versions.intro")}
+          >
+            <ArticleList
+              items={[
+                t("versions.flash", stats),
+                pro === undefined
+                  ? t("versions.proUnlisted", stats)
+                  : t("versions.pro", stats),
+                t("versions.r1"),
+                t("versions.api", stats),
+              ]}
+            />
+            <Div className="flex flex-col">
+              <CardLink
+                href={`/${locale}/story/blog/deepseek-r1-guide`}
+                label={t("versions.r1Link")}
+              />
+              <CardLink
+                href={`/${locale}/story/blog/deepseek-uncensored-api-quickstart`}
+                label={t("versions.apiLink")}
+              />
+              <CardLink
+                href={`/${locale}/story/blog/glm-flash-vs-deepseek-flash`}
+                label={t("versions.glmLink")}
+              />
+            </Div>
+          </ArticleSection>
+        )}
 
         <ArticleSection
           id="where"

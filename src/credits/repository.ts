@@ -88,6 +88,7 @@ import { FREE_CREDIT_ALLOWANCE } from "../products/constants";
 import { ProductIds, productsRepository } from "../products/repository-client";
 import { payoutRequests, referralCodes } from "../referral/db";
 import { PayoutStatus } from "../referral/enum";
+import { payoutStillReserved } from "../referral/payout-reservation";
 import {
   type ChatModelId,
   chatModelOptionsIndex,
@@ -178,6 +179,7 @@ import {
   spendableSubscriptionPacks,
   splitFreeDebit,
 } from "./funding";
+import { type CreditGrantPayment, creditGrantPayment } from "./grant-payment";
 import type {
   CreditsHistoryGetRequestOutput,
   CreditsHistoryGetResponseOutput,
@@ -186,6 +188,7 @@ import type { CreditsT } from "./i18n";
 import { guestPoolLeadIdsSql, userPoolLeadIdsSql } from "./pool-members";
 import {
   type PublicCapAllowance,
+  type PublicCapFreeHistory,
   PublicCapRepository,
 } from "./public-cap/repository";
 
@@ -207,6 +210,14 @@ export function freeTierPoolKey(
   pool: Pick<CreditPool, "poolId" | "poolType" | "relatedFreePool">,
 ): string {
   return `${pool.poolType}:${pool.relatedFreePool?.member.slice(5) ?? pool.poolId}`;
+}
+
+/** Where the newcomer reserve reads a pool's free-credit usage. */
+function freeHistoryOf(pool: CreditPool): PublicCapFreeHistory {
+  return {
+    leadWalletIds: pool.leadWallets.map((wallet) => wallet.id),
+    relatedFreePool: pool.relatedFreePool,
+  };
 }
 
 /**
@@ -240,7 +251,9 @@ export interface CreditHoldGrant {
   /** Same locked snapshot used to decide this request's grant. */
   spendable: number;
   reserved: number;
-  /** Refusals only: the live holds that took the pool (largest first). */
+  /** Refusals only: the total live holds, including rows omitted from the sample. */
+  activeHolderCount?: number;
+  /** Refusals only: a bounded sample of live holds, largest first. */
   holders?: CreditHoldHolder[];
 }
 
@@ -250,6 +263,7 @@ export interface CreditHoldHolder {
   amount: number;
   modelId: string | null;
   ageMs: number;
+  lastRefreshAgeMs: number;
   expiresInMs: number;
 }
 
@@ -1957,6 +1971,13 @@ export class CreditRepository {
       logger.warn("No lead wallets found in pool during monthly reset", {
         poolId: pool.poolId,
         poolType: pool.poolType,
+        refusalDetail: {
+          leadWalletEntries: pool.leadWallets.length,
+          hasUserWallet: pool.userWallet !== null,
+          hasRelatedFreePool: pool.relatedFreePool !== undefined,
+          allowance,
+          tier,
+        },
       });
       return;
     }
@@ -2707,6 +2728,11 @@ export class CreditRepository {
      * whose actor is incomplete is refused.
      */
     adminGrant?: AdminCreditGrant,
+    /**
+     * What the buyer paid for this grant (major units, settlement currency),
+     * stored on the ledger row. Unknown: totalPaid 0 / USD as before.
+     */
+    paid?: CreditGrantPayment,
   ): Promise<ResponseType<AddUserCreditsResult>> {
     const grantReason: CreditGrantReasonValue | undefined = adminGrant?.reason;
     if (adminGrant && !isCompleteGrantActor(adminGrant.actor)) {
@@ -2849,7 +2875,11 @@ export class CreditRepository {
           const purchaseMetadata: PurchaseMetadata = {
             packQuantity: 1,
             ...(invoiceKey && { grantKey: invoiceKey }),
-            ...(sessionId && { sessionId, totalPaid: 0, currency: "USD" }),
+            ...(sessionId && {
+              sessionId,
+              totalPaid: paid?.amount ?? 0,
+              currency: paid?.currency ?? "USD",
+            }),
             ...(type === "bonus" && { bonusGrant: true }),
           };
 
@@ -3210,11 +3240,7 @@ export class CreditRepository {
   static async reserveModelRequest(
     params: {
       user: JwtPayloadType;
-      model:
-        | ChatModelId
-        | ImageVisionModelId
-        | VideoVisionModelId
-        | AudioVisionModelId;
+      model: UsageAttribution["modelId"];
       /** Worst-case cost of the request as prepared. */
       desired: number;
       /** Smallest grant the request can still run with. */
@@ -3248,8 +3274,6 @@ export class CreditRepository {
       }
       const { pool, currentLeadId, freeAllowance } = spendingPool.data;
       const poolKey = freeTierPoolKey(pool);
-      const now = new Date();
-      const expiresAt = new Date(now.getTime() + CREDIT_HOLD_TTL_MS);
       const outcome = await db.transaction(async (tx) => {
         await CreditRepository.lockPoolHolds(tx, poolKey);
         if (pool.relatedFreePool) {
@@ -3259,6 +3283,8 @@ export class CreditRepository {
             pool.relatedFreePool.period,
           );
         }
+        const now = new Date();
+        const expiresAt = new Date(now.getTime() + CREDIT_HOLD_TTL_MS);
         if (settle) {
           await tx
             .update(creditHolds)
@@ -3290,6 +3316,7 @@ export class CreditRepository {
         const [held] = await tx
           .select({
             total: sql<string>`coalesce(sum(${creditHolds.amount}), 0)`,
+            holderCount: sql<number>`count(*)::int`,
           })
           .from(creditHolds)
           .where(
@@ -3328,11 +3355,15 @@ export class CreditRepository {
             available,
             spendable,
             reserved,
+            activeHolderCount: held?.holderCount ?? 0,
             holders: holders.map((hold) => ({
               holdId: hold.holdId,
               amount: Number(hold.amount),
               modelId: hold.modelId ?? null,
               ageMs: now.getTime() - hold.createdAt.getTime(),
+              // Creation and every refresh set the same TTL on the hold.
+              lastRefreshAgeMs:
+                now.getTime() + CREDIT_HOLD_TTL_MS - hold.expiresAt.getTime(),
               expiresInMs: hold.expiresAt.getTime() - now.getTime(),
             })),
           };
@@ -3370,7 +3401,12 @@ export class CreditRepository {
         available: outcome.available,
         spendable: outcome.spendable,
         reserved: outcome.reserved,
-        ...("holders" in outcome ? { holders: outcome.holders } : {}),
+        ...("holders" in outcome
+          ? {
+              activeHolderCount: outcome.activeHolderCount,
+              holders: outcome.holders,
+            }
+          : {}),
       });
     } catch (error) {
       logger.error(
@@ -3557,6 +3593,7 @@ export class CreditRepository {
               userId: identifier.userId,
               isSignedIn: identifier.userId !== undefined,
             },
+            freeHistory: freeHistoryOf(pool),
           },
           logger,
           locale,
@@ -3601,6 +3638,19 @@ export class CreditRepository {
           feature,
           rolledBack: true,
           shortfall: Math.max(0, amount - availableForFullCharge),
+          refusalDetail: {
+            engine: "transactional-settlement",
+            walletCount: walletsForDeduction.length,
+            hasAccountWallet: Boolean(pool.userWallet),
+            hasLinkedFreePool: Boolean(pool.relatedFreePool),
+            triedPaidOnly: paidOnly,
+            modelId: modelId ?? null,
+            hadRelatedFreePool: pool.relatedFreePool !== undefined,
+            leadWalletCount: pool.leadWallets.length,
+            hasUserWallet: pool.userWallet !== null,
+            clusterShadowCredits,
+            modelShadowCredits,
+          },
           restriction: paidOnly
             ? "paid-model"
             : clusterLimited
@@ -5294,12 +5344,16 @@ export class CreditRepository {
     locale: CountryLanguage,
     attribution?: UsageAttribution,
     upstreamCost?: UsageUpstreamCost,
+    holdIds?: readonly string[],
   ): Promise<ResponseType<DeductForModelResult>> {
     if (cost <= 0) {
       logger.debug("Skipping credit deduction - zero or negative cost", {
         feature,
         cost,
       });
+      if (holdIds && holdIds.length > 0) {
+        await CreditRepository.releaseCreditHolds(holdIds, logger);
+      }
       return success({});
     }
 
@@ -5343,6 +5397,7 @@ export class CreditRepository {
               providerJobIds: attribution.providerJobIds,
             }
           : undefined,
+        holdIds,
       );
 
       if (!result.success) {
@@ -5766,6 +5821,9 @@ export class CreditRepository {
         t,
         undefined, // no expiration for permanent packs
         session.id, // sessionId for idempotency tracking
+        undefined,
+        undefined,
+        creditGrantPayment(session.paid?.amountMinor, session.paid?.currency),
       );
 
       if (!result.success) {
@@ -5930,8 +5988,15 @@ export class CreditRepository {
 
       if (!invoice?.metadata) {
         logger.warn("No invoice found for NOWPayments credit redirect", {
-          token: callbackToken.slice(0, 8),
-          userId,
+          lookup: invoice ? "missing-invoice-metadata" : "missing-invoice",
+          refusalDetail: {
+            suppliedTokenChars: callbackToken.length,
+            tokenHasUuidShape:
+              /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(
+                callbackToken,
+              ),
+            userId,
+          },
         });
         return;
       }
@@ -6000,23 +6065,16 @@ export class CreditRepository {
   }
 
   /**
-   * Link lead wallets to user during signup/login.
-   * Pool free-credit cap (20/period) is enforced at deduction time via
-   * transaction-history check, so no wallet surgery needed here.
+   * Initialize wallets for the account's saved lead links at signup or login.
+   * The account pool resolver determines which lead wallets belong to it.
    */
   static async mergePendingLeadWallets(
     userId: string,
-    leadIds: string[],
     logger: EndpointLogger,
     t: CreditsT,
     locale: CountryLanguage,
   ): Promise<ResponseType<void>> {
     try {
-      logger.debug("Linking lead wallets to user during signup/login", {
-        userId,
-        leadIds: leadIds.length,
-      });
-
       // Get user pool (this will create user wallet if it doesn't exist)
       const poolResult = await CreditRepository.getUserPool(
         userId,
@@ -6032,7 +6090,7 @@ export class CreditRepository {
         return poolResult;
       }
 
-      logger.debug("Lead wallets linked to user pool", {
+      logger.debug("Account wallet pool initialized during signup/login", {
         userId,
         poolLeadCount: poolResult.data.leadWallets.length,
       });
@@ -6040,12 +6098,9 @@ export class CreditRepository {
       return success();
     } catch (error) {
       logger.error(
-        "Failed to link lead wallets during signup",
+        "Failed to initialize account wallet pool during signup/login",
         parseError(error),
-        {
-          userId,
-          leadIds,
-        },
+        { userId },
       );
       return fail({
         message: t("errors.mergeLeadWalletsFailed"),
@@ -6116,6 +6171,7 @@ export class CreditRepository {
           userId: user.isPublic ? undefined : user.id,
           isSignedIn: !user.isPublic,
         },
+        freeHistory: freeHistoryOf(pool),
       },
       logger,
       locale,
@@ -6172,6 +6228,7 @@ export class CreditRepository {
             userId: identifier.userId,
             isSignedIn: !user.isPublic,
           },
+          freeHistory: freeHistoryOf(pool),
         },
         logger,
         locale,
@@ -6362,6 +6419,8 @@ export class CreditRepository {
               PayoutStatus.APPROVED,
               PayoutStatus.PROCESSING,
             ]),
+            // Approved payouts already took their credits off the packs.
+            payoutStillReserved(),
           ),
         );
 

@@ -1,6 +1,7 @@
 export const PROXY_TIMING_METRIC = "vibe-proxy";
 export const EDGE_TIMING_METRIC = "vibe-edge";
 export const EDGE_REQUEST_TIMING_METRIC = "vibe-edge-request";
+export const DOCUMENT_EDGE_REQUEST_HEADER = "x-vibe-document-edge-request";
 const LEAD_TIMING_METRIC = "vibe-lead";
 
 type LeadFailurePhase = "lookup" | "crawler-policy" | "geo" | "provision";
@@ -23,6 +24,7 @@ export function readLeadFailureTimingHeader(
 
 export type ProxyTimingStage =
   | "database-unavailable"
+  | "request-body-read-failed"
   | "upstream-response"
   | "upstream-timeout"
   | "upstream-unavailable";
@@ -35,6 +37,7 @@ export function readProxyTimingStage(
   value: string | undefined,
 ): ProxyTimingStage | null {
   return value === "database-unavailable" ||
+    value === "request-body-read-failed" ||
     value === "upstream-response" ||
     value === "upstream-timeout" ||
     value === "upstream-unavailable"

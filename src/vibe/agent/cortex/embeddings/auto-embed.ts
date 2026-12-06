@@ -7,7 +7,7 @@ import "server-only";
  * Skips redundant API calls via content hash comparison.
  * Optionally deducts credits for user-triggered operations.
  */
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import {
   rootlessToolExecutionContext,
   type ToolExecutionContext,
@@ -17,12 +17,16 @@ import { db } from "next-vibe/database";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
+import { ApiProvider } from "../../models/models";
 import { cortexNodes } from "../db";
 import type { CortexCreditFeatureValue } from "../enum";
 import { CORTEX_CREDIT_FEATURE, CortexCreditFeature } from "../enum";
 import {
   computeEmbeddingHash,
+  EMBEDDING_MODEL,
   embeddingCreditsForCost,
+  type EmbeddingResult,
+  embeddingUpstreamCost,
   generateEmbeddingWithCost,
 } from "./service";
 
@@ -128,7 +132,9 @@ async function embedNode(
     await db
       .update(cortexNodes)
       .set({ embedding, contentHash: newHash })
-      .where(eq(cortexNodes.id, nodeId));
+      // A delete that landed while the embedding call ran wins: never index
+      // a tombstone (it would resurface in relevance search).
+      .where(and(eq(cortexNodes.id, nodeId), eq(cortexNodes.isDeleted, false)));
 
     // Deduct credits for user-triggered operations
     if (
@@ -137,7 +143,7 @@ async function embedNode(
       options.locale &&
       options.logger
     ) {
-      await deductEmbeddingCredits(options, result.costUsd);
+      await deductEmbeddingCredits(options, result);
     }
   } catch (error) {
     // Best-effort - don't crash the server on embedding failures
@@ -154,9 +160,12 @@ async function embedNode(
  * rounded up to 0.01 credit (embeddingCreditsForCost).
  * Fire-and-forget - failures are logged but don't block.
  */
-async function deductEmbeddingCredits(
+export async function deductEmbeddingCredits(
   options: EmbedOptions,
-  costUsd: number,
+  result: Pick<
+    EmbeddingResult,
+    "costUsd" | "reportedCostUsd" | "fallbackCostUsd"
+  >,
 ): Promise<void> {
   try {
     const { CreditRepository } = await import("@/credits/repository");
@@ -168,11 +177,16 @@ async function deductEmbeddingCredits(
     // Ledger stores a stable feature id; it is translated when shown.
     await CreditRepository.deductCreditsForFeature(
       options.user!,
-      embeddingCreditsForCost(costUsd),
+      embeddingCreditsForCost(result.costUsd),
       CORTEX_CREDIT_FEATURE[featureKey],
       options.logger!,
       tCredits,
       options.locale!,
+      {
+        modelId: EMBEDDING_MODEL,
+        apiProvider: ApiProvider.OPENROUTER,
+      },
+      embeddingUpstreamCost(result),
     );
   } catch (error) {
     // Best-effort credit deduction - don't fail the embedding

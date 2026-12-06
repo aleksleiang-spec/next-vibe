@@ -10,7 +10,11 @@ import type {
   JSONValue,
   streamText as aiStreamText,
 } from "ai";
+import type { TranslatedKeyType } from "next-vibe/core/i18n/core/scoped-translation";
 import { ErrorResponseTypes, fail } from "next-vibe/core/route/response.schema";
+import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
+
+import { formatCreditAmount } from "@/products/credit-money";
 
 import { repairMangledStorageUrlsInText } from "../../../chat/storage/storage-url";
 import {
@@ -23,7 +27,10 @@ import {
 } from "../../../shared/provider-job-id";
 import { StreamErrorType } from "../core/constants";
 import { clearStreamingState } from "../core/stream";
-import { providerErrorTranslationKey } from "../errors/provider-error-key";
+import {
+  explicitUpstreamHttpStatus,
+  providerErrorTranslationKey,
+} from "../errors/provider-error-key";
 import { endLoopNeedsAnswerStep } from "./helpers";
 import { summarizePromptImages } from "./prompt-size";
 import type { StreamLoopState } from "./state";
@@ -34,6 +41,12 @@ import {
   readStepUpstreamCost,
   TokenAccumulator,
 } from "./token-accumulator";
+import {
+  formatTurnCredits,
+  roundTurnCredits,
+  type TurnPause,
+  turnPause,
+} from "./turn-pause";
 
 /** Total turn duration (ms) above which a completed turn is logged as slow. */
 export const SLOW_TURN_TOTAL_MS = 60_000;
@@ -248,12 +261,13 @@ export async function complete(
   // The fullStream iterator already consumed the response. Reading the SDK's
   // result getters starts another consumeStream() over its buffered parts
   // for every getter, including when all pieces of the result are ready.
-  const [usageData, providerMeta, generatedFiles, responseMeta] =
+  const [usageData, providerMeta, generatedFiles, responseMeta, finishReason] =
     await Promise.all([
       completion ? completion.totalUsage : streamResult.usage,
       completion ? completion.providerMetadata : streamResult.providerMetadata,
       completion ? completion.files : streamResult.files,
       completion ? completion.response : streamResult.response,
+      completion ? completion.finishReason : streamResult.finishReason,
     ]);
   const aggregateProviderJobId = extractLanguageModelRequestId(responseMeta);
   if (
@@ -314,6 +328,17 @@ export async function complete(
       },
       readStepUpstreamCost(providerMeta),
       logger,
+      {
+        finishReason: finishReason ?? null,
+        providerRequestId:
+          aggregateProviderJobId &&
+          /^[a-z0-9_.:-]{1,128}$/i.test(aggregateProviderJobId)
+            ? aggregateProviderJobId
+            : null,
+        deliveredText: state.p.ctx.turnHasAnswerText,
+        deliveredToolCalls: 0,
+        deliveredFiles: generatedFiles.length,
+      },
     );
   }
   const {
@@ -430,10 +455,9 @@ export async function complete(
     rawUsageData: JSON.stringify(usageData),
   });
 
-  const [finishReason, streamWarnings] = await Promise.all([
-    completion ? completion.finishReason : streamResult.finishReason,
-    completion ? completion.warnings : streamResult.warnings,
-  ]);
+  const streamWarnings = await (completion
+    ? completion.warnings
+    : streamResult.warnings);
   state.p.ctx.providerFinishReason = finishReason;
 
   // Slow but completed turns: info, not a warning (the turn succeeded, and a
@@ -466,7 +490,10 @@ export async function complete(
 
   const providerErrorText = state.p.ctx.lastProviderErrorText;
   const providerFailed = finishReason === "error" || providerErrorText !== null;
-  const providerKey = providerErrorTranslationKey(providerErrorText);
+  const providerKey = providerErrorTranslationKey(
+    providerErrorText,
+    explicitUpstreamHttpStatus(providerErrorText),
+  );
   const activeProviderRequestId = state.p.ctx.activeProviderRequestId;
   const providerStepEvidence = {
     requestIds: state.p.ctx.providerJobIds.filter((id) =>
@@ -547,44 +574,68 @@ export async function complete(
     const filterUsage = filterStep?.usage;
     const servingProvider =
       filterStep?.providerMetadata?.[modelConfig.apiProvider]?.provider;
-    logger.warn("[AI Stream] Provider content filter triggered", {
-      model,
-      threadId,
-      apiProvider: modelConfig.apiProvider,
-      providerModel: modelConfig.providerModel,
-      finishReason,
-      providerNativeFinishReason:
-        filterRawFinishReason &&
-        /^[A-Za-z0-9_.-]{1,80}$/.test(filterRawFinishReason)
-          ? filterRawFinishReason
-          : null,
-      providerRequestIds: state.p.ctx.providerJobIds.join(","),
-      providerStepEvidence,
-      terminalFilterEvidence: {
-        upstreamProvider:
-          typeof servingProvider === "string" &&
-          /^[a-z0-9][a-z0-9 /_.-]{0,79}$/i.test(servingProvider)
-            ? servingProvider
+    const emptyStream = !(
+      state.p.ctx.currentAssistantMessageId &&
+      state.p.ctx.currentAssistantContent
+    );
+    // The provider refused before writing anything and metered nothing: no
+    // step completed, zero tokens, no answer text. The turn bills zero credits
+    // and the user gets the localized CONTENT_FILTERED bubble below (counted
+    // client side as "[chat] Provider content-filter refusal rendered"), so
+    // this is a handled provider outcome, not a fault. Any partial output,
+    // metered token or completed step keeps the warning (prod 2026-12-06
+    // 16:22, Claude Sonnet via OpenRouter, zero debit for both request ids).
+    const unbilledRefusal =
+      emptyStream &&
+      !state.p.ctx.turnHasAnswerText &&
+      state.p.ctx.currentAssistantContent.length === 0 &&
+      state.p.ctx.tokenStepCount === 0 &&
+      finalInputTokens === 0 &&
+      finalOutputTokens === 0 &&
+      reasoningTokens === 0;
+    (unbilledRefusal ? logger.info : logger.warn).bind(logger)(
+      unbilledRefusal
+        ? OperationalOutcome.UNBILLED_CONTENT_FILTER_REFUSAL
+        : "[AI Stream] Provider content filter triggered",
+      {
+        model,
+        threadId,
+        apiProvider: modelConfig.apiProvider,
+        providerModel: modelConfig.providerModel,
+        finishReason,
+        providerNativeFinishReason:
+          filterRawFinishReason &&
+          /^[A-Za-z0-9_.-]{1,80}$/.test(filterRawFinishReason)
+            ? filterRawFinishReason
             : null,
-        inputTokens: filterUsage?.inputTokens ?? null,
-        outputTokens: filterUsage?.outputTokens ?? null,
-        reasoningTokens:
-          filterUsage?.outputTokenDetails?.reasoningTokens ?? null,
-        rawUsagePresent:
-          filterUsage?.raw !== undefined && filterUsage.raw !== null,
+        providerRequestIds: state.p.ctx.providerJobIds.join(","),
+        providerStepEvidence,
+        terminalFilterEvidence: {
+          resultPartTypes: filterStep
+            ? [...new Set(filterStep.content.map((part) => part.type))]
+            : null,
+          upstreamProvider:
+            typeof servingProvider === "string" &&
+            /^[a-z0-9][a-z0-9 /_.-]{0,79}$/i.test(servingProvider)
+              ? servingProvider
+              : null,
+          inputTokens: filterUsage?.inputTokens ?? null,
+          outputTokens: filterUsage?.outputTokens ?? null,
+          reasoningTokens:
+            filterUsage?.outputTokenDetails?.reasoningTokens ?? null,
+          rawUsagePresent:
+            filterUsage?.raw !== undefined && filterUsage.raw !== null,
+        },
+        providerError: state.p.ctx.lastProviderErrorText,
+        partialOutputChars: state.p.ctx.currentAssistantContent.length,
+        emptyStream,
+        steps: state.p.ctx.tokenStepCount,
+        inputTokens: finalInputTokens,
+        outputTokens: finalOutputTokens,
+        reasoningTokens,
+        outputCapped: state.p.ctx.creditBudgetCapped,
       },
-      providerError: state.p.ctx.lastProviderErrorText,
-      partialOutputChars: state.p.ctx.currentAssistantContent.length,
-      emptyStream: !(
-        state.p.ctx.currentAssistantMessageId &&
-        state.p.ctx.currentAssistantContent
-      ),
-      steps: state.p.ctx.tokenStepCount,
-      inputTokens: finalInputTokens,
-      outputTokens: finalOutputTokens,
-      reasoningTokens,
-      outputCapped: state.p.ctx.creditBudgetCapped,
-    });
+    );
     const { ctx, user, t } = state.p;
     await ctx.dbWriter.emitErrorMessage({
       threadId,
@@ -608,24 +659,53 @@ export async function complete(
   // DB write ordering:
   //   content flush → token metadata → credit deduction
   const { ctx, ttsHandler, user, t } = state.p;
-  const pausedAt =
+  // A paused turn ends with a neutral notice and the Continue action.
+  const { headless, relayReceiver } = state.p.toolExecutionContext;
+  const hitOutputLimit =
+    finishReason === "length" &&
+    ctx.turnHasAnswerText &&
+    ctx.currentAssistantMessageId !== null &&
+    ctx.currentAssistantContent.length > 0 &&
+    (!headless || relayReceiver === true);
+  const pausedAt: TurnPause | null =
     !providerFailed &&
     finishReason !== "content-filter" &&
     !ctx.creditBudgetStopped &&
     !(ctx.creditBudgetCapped && finishReason === "length")
-      ? ctx.reachedTurnStepLimit
+      ? (turnPause(ctx) ?? (hitOutputLimit ? { kind: "output" } : null))
       : null;
   const budgetMessageKey = ctx.creditBudgetStopped
     ? "errors.insufficientCredits"
     : "errors.creditBudgetReached";
-  const budgetMessage = state.p.dailyLimitMessage ?? t(budgetMessageKey);
+  // The loop stopped before a step the balance could not pay, after earlier
+  // steps (tool calls) ran: name the cost and what is left. The bare "not
+  // enough credits" line hit ~45 users a week after a paid tool step, with no
+  // numbers (prod 2026-11-28..12-04). Credits held by another reply keep the
+  // generic line: their balance is not the problem.
+  const stoppedStep = ctx.creditBudgetNextStep;
+  const budgetMessage =
+    state.p.dailyLimitMessage ??
+    (ctx.creditBudgetStopped &&
+    stoppedStep !== null &&
+    stoppedStep.poolRefusal === undefined &&
+    ctx.tokenStepCount > 0
+      ? t("errors.balanceStoppedBeforeAnswer", {
+          cost: formatCreditAmount(stoppedStep.requiredCredits, state.p.locale),
+          balance: formatCreditAmount(
+            Math.max(0, stoppedStep.remainingCredits),
+            state.p.locale,
+          ),
+        })
+      : t(budgetMessageKey));
   const outputLimitedBeforeAnswer = isEmptyAnswer && finishReason === "length";
   // The copy states the charge: free when nothing was billed, provider cost
   // without platform fee when earlier tool steps were billed.
   const emptyAnswerKey =
     actualCreditCost > 0
       ? wireCharge
-        ? "errors.noResponse"
+        ? outputLimitedBeforeAnswer
+          ? "errors.outputLimitBeforeAnswerBilled"
+          : "errors.noResponse"
         : outputLimitedBeforeAnswer
           ? "errors.outputLimitBeforeAnswer"
           : "errors.emptyAnswer"
@@ -687,6 +767,7 @@ export async function complete(
     // it via writeContentAndTokens, but is essential when finalization was skipped (the common
     // case for multi-step streams where content was flushed via throttled writes).
     await ctx.dbWriter.writeTokenMetadataOnly(messageIdForTokens, {
+      turnTiming: state.p.timing?.snapshot(),
       promptTokens: usage.inputTokens,
       completionTokens: usage.outputTokens,
       finishReason: finishReason ?? null,
@@ -841,6 +922,17 @@ export async function complete(
     // Neither is a bug of ours - only an unexplained empty stream is an error.
     const explained =
       finishReason === "error" || finishReason === "content-filter";
+    const emptyKey = providerFailed
+      ? (providerKey ?? "errors.streamError")
+      : ctx.creditBudgetStopped || ctx.creditBudgetCapped
+        ? budgetMessageKey
+        : isEmptyAnswer || actualCreditCost > 0
+          ? emptyAnswerKey
+          : "errors.noResponse";
+    const errorMessageId = crypto.randomUUID();
+    const rawFinishReason = completion
+      ? completion.rawFinishReason
+      : await Promise.resolve(streamResult.rawFinishReason).catch(() => null);
     // providerError carries the error part that preceded the empty stream
     // (if any) so this line is self-explanatory without correlating rows.
     const emptyStreamMeta = {
@@ -858,6 +950,25 @@ export async function complete(
       configuredOutputModalities: modelConfig.outputs,
       loopStopped: ctx.creditBudgetStopped,
       providerStepEvidence,
+      streamFailureEvidence: {
+        errorMessageId:
+          pausedAt !== null || finishReason === "content-filter"
+            ? null
+            : errorMessageId,
+        presentedErrorKey:
+          pausedAt !== null || finishReason === "content-filter"
+            ? null
+            : emptyKey,
+        nativeFinishReason:
+          rawFinishReason && /^[a-z0-9._-]{1,80}$/i.test(rawFinishReason)
+            ? rawFinishReason
+            : null,
+        providerFailureKey: providerKey,
+        writerSawAssistant: ctx.dbWriter.lastAssistantMessageId !== null,
+        threadGoneWrites: ctx.dbWriter.threadGoneWrites,
+        turnHadAnswerText: ctx.turnHasAnswerText,
+        turnHadOutputTokens: usage.outputTokens > 0,
+      },
     };
     if (pausedAt !== null) {
       logger.debug(
@@ -891,17 +1002,11 @@ export async function complete(
     // A content filter already emitted its specific error above. All other
     // empty streams need a visible explanation, including balance caps.
     if (finishReason !== "content-filter" && pausedAt === null) {
-      const emptyKey = providerFailed
-        ? (providerKey ?? "errors.streamError")
-        : ctx.creditBudgetStopped || ctx.creditBudgetCapped
-          ? budgetMessageKey
-          : isEmptyAnswer || actualCreditCost > 0
-            ? emptyAnswerKey
-            : "errors.noResponse";
       const emptyMessage =
         emptyKey === budgetMessageKey ? budgetMessage : t(emptyKey);
       await ctx.dbWriter.emitErrorMessage({
         threadId,
+        messageId: errorMessageId,
         errorType: StreamErrorType.STREAM_ERROR,
         error: fail({
           message: emptyMessage,
@@ -911,6 +1016,7 @@ export async function complete(
               ? ErrorResponseTypes.PAYMENT_REQUIRED
               : providerFailed ||
                   emptyKey === "errors.outputLimitBeforeAnswer" ||
+                  emptyKey === "errors.outputLimitBeforeAnswerBilled" ||
                   emptyKey === "errors.outputLimitBeforeAnswerFree"
                 ? ErrorResponseTypes.EXTERNAL_SERVICE_ERROR
                 : ErrorResponseTypes.INTERNAL_ERROR,
@@ -924,17 +1030,53 @@ export async function complete(
   }
 
   if (pausedAt !== null) {
-    const content = t("info.turnStepLimit", { steps: pausedAt.toString() });
+    let content: TranslatedKeyType;
+    let errorType: StreamErrorType;
+    switch (pausedAt.kind) {
+      case "steps":
+        content = t("info.turnStepLimit", { steps: pausedAt.steps.toString() });
+        errorType = StreamErrorType.TURN_STEP_LIMIT;
+        break;
+      case "credits":
+        content = t("info.turnCreditLimit", {
+          used: formatTurnCredits(pausedAt.used),
+          limit: pausedAt.limit.toString(),
+        });
+        errorType = StreamErrorType.TURN_CREDIT_LIMIT;
+        break;
+      case "output":
+        content = t("info.turnOutputLimit");
+        errorType = StreamErrorType.TURN_OUTPUT_LIMIT;
+        break;
+      case "repeat":
+        content = t("info.repeatedToolCall", {
+          tool: pausedAt.toolName,
+          count: pausedAt.count.toString(),
+        });
+        errorType = StreamErrorType.TURN_REPEATED_TOOL_CALL;
+        break;
+    }
     await ctx.dbWriter.emitErrorMessage({
       threadId,
-      errorType: StreamErrorType.TURN_STEP_LIMIT,
+      errorType,
       error: fail({
         message: content,
         errorType: ErrorResponseTypes.VALIDATION_ERROR,
       }),
       content,
-      turnStepLimit: pausedAt,
-      parentId: ctx.lastParentId,
+      ...(pausedAt.kind === "steps" ? { turnStepLimit: pausedAt.steps } : {}),
+      ...(pausedAt.kind === "credits"
+        ? {
+            turnCreditLimit: {
+              limit: pausedAt.limit,
+              used: roundTurnCredits(pausedAt.used),
+            },
+          }
+        : {}),
+      parentId:
+        pausedAt.kind === "output"
+          ? ctx.currentAssistantMessageId
+          : ctx.lastParentId,
       sequenceId: ctx.lastSequenceId,
       user,
     });

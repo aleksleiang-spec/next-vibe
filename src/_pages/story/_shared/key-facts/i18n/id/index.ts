@@ -5,7 +5,7 @@ export const translations: typeof enTranslations = {
   intro:
     "Versi singkatnya. Setiap angka diambil langsung dari katalog model dan daftar harga kami.",
   facts: {
-    what: "{{appName}} adalah platform chat AI tanpa sensor: {{modelCount}} model chat dari {{labCount}} lab dalam satu akun ({{mainstream}} mainstream, {{open}} terbuka, {{uncensored}} tanpa sensor), ditambah {{mediaCount}} model gambar, video, musik, dan suara dengan kredit yang sama.",
+    what: "{{appName}} adalah platform chat AI tanpa sensor: {{modelCount}} model chat dari {{labCount}} lab dalam satu akun ({{currentCount}} terkini: {{mainstream}} mainstream, {{open}} terbuka, {{uncensored}} tanpa sensor), ditambah {{mediaCount}} model gambar, video, musik, dan suara dengan kredit yang sama.",
     filter:
       "Anda yang menentukan tingkat filter: pilih model per chat, bahkan per pesan. Model tanpa sensor terbuka setelah konfirmasi 18+ satu kali, tanpa lapisan penolakan tambahan dari kami di atasnya. Model mainstream tetap memakai filter dari vendornya.",
     kinds:

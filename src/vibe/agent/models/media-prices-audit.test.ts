@@ -33,12 +33,12 @@ describe("audited media prices (2026-12-03)", () => {
     ) {
       return;
     }
-    // POST https://api.venice.ai/api/v1/video/quote (2026-12-03):
-    // 30s default/720p = $4.25 -> 14.17 cr/s; 30s 480p = $1.89 -> 6.3 cr/s.
-    expect(venice.creditCostPerSecond).toBe(14.17);
+    // POST https://api.venice.ai/api/v1/video/quote (2026-12-06):
+    // 10s default/720p = $1.23 -> 12.3 cr/s; 10s 480p = $0.55 -> 5.5 cr/s.
+    expect(venice.creditCostPerSecond).toBe(12.3);
     expect(venice.pricingByResolution).toEqual({
-      "480p": 6.3,
-      "720p": 14.17,
+      "480p": 5.5,
+      "720p": 12.3,
     });
   });
 
@@ -64,6 +64,10 @@ describe("audited media prices (2026-12-03)", () => {
     }
     // https://replicate.com/meta/musicgen (2026-12-03): p50price "$0.046" -> 4.6 cr.
     expect(replicate.creditCostPerClip).toBe(4.6);
-    expect(unbottled.creditCostPerClip).toBe(5.98);
+    // The unbottled relay row refreshes from prod (markup moves); it must
+    // never resell below the upstream clip price.
+    expect(unbottled.creditCostPerClip ?? 0).toBeGreaterThanOrEqual(
+      replicate.creditCostPerClip ?? 0,
+    );
   });
 });

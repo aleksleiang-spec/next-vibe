@@ -15,6 +15,7 @@ import { existsSync } from "node:fs";
 import { appendRawToServerLog } from "../../../../logger/file";
 import { createNextjsFormatter } from "../../../../logger/formatters";
 import type { EndpointLogger } from "../../../../logger/types";
+import { resolveStartNodeOptions } from "../../node-options";
 import { addPidToFile, removePidFromFile } from "../../pid";
 
 export interface NextDevController {
@@ -74,11 +75,9 @@ export function startNextDev({
         env: {
           ...process.env,
           ...profilingEnv,
-          // Cap V8 heap to force GC before memory balloons unboundedly.
-          // 8GB is enough for dev; without this Node grows until OOM.
-          NODE_OPTIONS: [process.env.NODE_OPTIONS, "--max-old-space-size=8192"]
-            .filter(Boolean)
-            .join(" "),
+          // Respect any explicit NODE_OPTIONS --max-old-space-size; otherwise
+          // derive a cgroup-aware default (capped at 8192 MB) to force GC before OOM.
+          NODE_OPTIONS: resolveStartNodeOptions(process.env.NODE_OPTIONS),
         },
         cwd: process.cwd(),
       },

@@ -221,6 +221,13 @@ export const translations: typeof enTranslations = {
           "Recarregue e volte a usar em segundos. Créditos de pacote não vencem.",
         offersHintPlans: "Escolha um plano e volte a usar em segundos.",
       },
+      packNudge: {
+        title: "Saldo baixo: restam {{count}} créditos",
+        description:
+          "Adicione um pacote avulso de {{packCredits}} créditos permanentes por {{packPrice}}. Sem vencimento e sem compra automática.",
+        buyTabDescription:
+          "Adicione um pacote avulso abaixo: {{packCredits}} créditos permanentes por {{packPrice}}. Sem vencimento e sem compra automática.",
+      },
       freePlan: "Você está no plano grátis",
       guestPlan: "Saldo de visitante",
       signUp: "Criar conta grátis",

@@ -143,7 +143,7 @@ export const translations: typeof enTranslations = {
       title: "Transcrire un enregistrement",
       metaTitle: "Transcrire audio en texte par IA en ligne | {{appName}}",
       metaDescription:
-        "Importez un audio et transcrivez la voix en texte propre à télécharger dans des dizaines de langues. Modèles Whisper et Deepgram en ligne, paiement à l'usage.",
+        "Importez un audio et transcrivez la voix en texte propre dans des dizaines de langues. Modèles Whisper et Deepgram en ligne, paiement à l'usage.",
       description: "Transformez un enregistrement en texte à télécharger.",
       keywords: "transcription audio, transcription IA, audio vers texte",
     },
@@ -160,14 +160,14 @@ export const translations: typeof enTranslations = {
     },
     links: {
       abliterated:
-        "Modèles abliterated en ligne : testez-les dans votre navigateur",
+        "Modèles ablitérés en ligne : testez-les dans votre navigateur",
       noSignUp: "Chat IA non censuré sans inscription : crédits invités",
       api: "API IA non censurée : compatible OpenAI et Anthropic",
       faq: "FAQ IA non censurée : réponses directes",
     },
     image: {
       heading: "Générateur d'images IA non censuré : modèles, niveaux et prix",
-      lead: "{{appName}} fait tourner {{uncensoredCount}} modèles d'images IA non censurés à côté de modèles ouverts et grand public, {{modelCount}} au total, dès {{uncensoredPrice}} l'image non censurée. Aucun flou. Commencez avec {{guestCredits}} crédits invités gratuits par mois, sans inscription, ou appelez les mêmes modèles via l'API images /v1 avec n'importe quel forfait dès {{subPrice}} par mois. Sur le même solde, le chat propose des modèles abliterated et UncensoredLM, entraîné sur des livres et des documents bannis de l'internet grand public.",
+      lead: "{{appName}} fait tourner {{uncensoredCount}} modèles d'images IA non censurés à côté de modèles ouverts et grand public, {{modelCount}} au total, dès {{uncensoredPrice}} l'image non censurée. Aucun flou. Commencez avec {{guestCredits}} crédits invités gratuits par mois, sans inscription, ou appelez les mêmes modèles via l'API images /v1 avec n'importe quel forfait dès {{subPrice}} par mois. Sur le même solde, le chat propose des modèles ablitérés et UncensoredLM, entraîné sur des livres et des documents bannis de l'internet grand public.",
       tableTitle: "Les {{modelCount}} modèles d'images actuels, comparés",
       guideLink:
         "Guide complet du générateur d'images IA non censuré : le bon modèle pour chaque usage",
@@ -188,14 +188,14 @@ export const translations: typeof enTranslations = {
     },
     video: {
       heading: "Existe-t-il ici un générateur vidéo IA non censuré ?",
-      lead: "Non. Aucun modèle vidéo non censuré ne tourne aujourd'hui sur {{appName}}. Les {{modelCount}} modèles vidéo passent tous par les filtres de leurs labos et de leurs fournisseurs, dès {{cheapestPrice}} la seconde sur {{cheapestName}}, sans filigrane de notre part. Pour du non censuré sur le même solde, utilisez les modèles d'images non censurés ou le chat non censuré : modèles abliterated et UncensoredLM, entraîné sur des livres et des documents bannis de l'internet grand public.",
+      lead: "Oui, pour la nudité et les scènes sensuelles. Seedance 2.5 Uncensored et sa version rapide Flash montrent ce que les modèles vidéo grand public refusent, après une confirmation unique de vos 18 ans. Les actes sexuels explicites restent adoucis. Tous les autres modèles vidéo passent par les filtres de leurs labos et de leurs fournisseurs. La vidéo démarre à {{cheapestPrice}} la seconde avec {{cheapestName}}, sans filigrane de notre part. Pour du contenu pleinement explicite avec le même solde, prenez les modèles d'image non censurés ou le chat non censuré : modèles abliterés et UncensoredLM, entraîné sur des livres et documents bannis de l'internet grand public.",
       tableTitle: "Les {{modelCount}} modèles vidéo actuels, comparés",
       guideLink:
         "Comparatif complet des générateurs vidéo IA : durée des clips, son et images clés",
       faq: {
         uncensored: {
           q: "Y a-t-il un générateur vidéo IA non censuré sur {{appName}} ?",
-          a: "Pas aujourd'hui. Les {{modelCount}} modèles vidéo passent par les filtres de leurs fournisseurs, et une génération échouée ne coûte rien. La génération non censurée existe pour les images et le chat.",
+          a: "Oui. Seedance 2.5 Uncensored et Seedance 2.5 Flash Uncensored montrent la nudité et des scènes sensuelles après une confirmation unique de vos 18 ans. Les actes sexuels explicites ressortent adoucis. Tous les autres modèles vidéo passent par les filtres de leur fournisseur, et une tâche refusée ne coûte rien.",
         },
         free: {
           q: "Puis-je essayer la génération vidéo IA sans compte ?",

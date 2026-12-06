@@ -6,12 +6,15 @@
 
 import "server-only";
 
-import type { JSONValue, ModelMessage } from "ai";
+import { APICallError, type JSONValue, type ModelMessage, RetryError } from "ai";
+import { DrizzleQueryError, eq } from "drizzle-orm";
 import {
   type ErrorResponseType,
   ErrorResponseTypes,
   fail,
 } from "next-vibe/core/route/response.schema";
+import { db } from "next-vibe/database";
+import { databaseFailureDiagnostics } from "next-vibe/database/error-diagnostics";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
 import type { EndpointLogger } from "next-vibe/logger/types";
 import type { CoreTool } from "next-vibe/platforms/ai/tools-loader";
@@ -19,7 +22,9 @@ import type { CoreTool } from "next-vibe/platforms/ai/tools-loader";
 import type { UsageUpstreamCost } from "@/credits/db";
 
 import type { DefaultFolderId } from "../../../../core/execution-context";
+import { chatThreads } from "../../../chat/db";
 import { ChatMessageRole, ThreadStreamingState } from "../../../chat/enum";
+import { findDeletedThreadNamespaces } from "../../../chat/storage/storage-purge/thread-deletion";
 import { createMessagesEmitter } from "../../../chat/threads/[threadId]/messages/emitter";
 import { MessagesRepository } from "../../../chat/threads/[threadId]/messages/repository";
 import { ApiProvider, upstreamCostToCredits } from "../../../models/models";
@@ -30,6 +35,7 @@ import {
   AbortReason,
   isProviderTimeoutAbort,
   isStreamAbort,
+  REPETITION_LOOP_FINISH_REASON,
   type StreamAbortError,
   StreamErrorType,
 } from "../core/constants";
@@ -46,12 +52,16 @@ import {
 } from "../loop/token-accumulator";
 import { abortInterruptionMessage } from "./abort-message";
 import {
+  CUT_OFF_COST_LATE_RETRY_DELAYS_MS,
   type CutOffCostResult,
   type CutOffCostUnavailableReason,
   reconcileCutOffStepCost,
 } from "./cut-off-cost";
 import { serializeError, upstreamDisconnectCode } from "./error-utils";
-import { providerErrorTranslationKey } from "./provider-error-key";
+import {
+  explicitUpstreamHttpStatus,
+  providerErrorTranslationKey,
+} from "./provider-error-key";
 
 /**
  * ErrorRouter — the one no-dbWriter error-emit path.
@@ -327,7 +337,11 @@ export class StreamErrorCatchHandler {
       logger.error(
         "[AI Stream] Failed to emit error message during error handling",
         {
-          error: emitErr instanceof Error ? emitErr.message : String(emitErr),
+          ...(emitErr instanceof DrizzleQueryError
+            ? { databaseFailure: databaseFailureDiagnostics(emitErr) }
+            : {
+                error: emitErr instanceof Error ? emitErr.message : String(emitErr),
+              }),
           threadId,
         },
       );
@@ -388,6 +402,67 @@ export function resolveCutOffUpstreamCost(params: {
     upstreamProvider: null,
     billingBasis: "token_price",
   };
+}
+
+/**
+ * OpenRouter writes a cancelled generation's stats only once the upstream
+ * endpoint has stopped, which can take longer than the stop path's ~5 s
+ * lookup (prod 2026-12-04/06: Sonnet, Kimi stops, five 404s each). The stop
+ * bills the estimate right away; this second lookup runs off the stop path
+ * with longer waits and records the provider's real cost next to the billed
+ * estimate (the ledger row carries the same generation id as providerJobId).
+ * Only a generation that never reports keeps the "stats not ready" warning.
+ */
+export async function lateCutOffCostLookup(params: {
+  apiProvider: ApiProvider;
+  generationId: string | null;
+  billedCredits: number;
+  billedEstimateUsd: number;
+  evidence: Record<string, string | number | boolean | null>;
+  logger: EndpointLogger;
+  lookup?: typeof reconcileCutOffStepCost;
+}): Promise<CutOffCostResult> {
+  const lookup = params.lookup ?? reconcileCutOffStepCost;
+  const late = await lookup({
+    apiProvider: params.apiProvider,
+    generationId: params.generationId,
+    delaysMs: CUT_OFF_COST_LATE_RETRY_DELAYS_MS,
+  });
+  if (late.kind === "reconciled") {
+    params.logger.info(
+      "[AI Stream] Cut-off step cost read after the stop - estimate was billed",
+      {
+        ...params.evidence,
+        generationId: late.generationId,
+        upstreamProvider: late.upstreamProvider,
+        costUsd: late.costUsd,
+        costCredits: upstreamCostToCredits(late.costUsd, params.apiProvider),
+        billedCredits: params.billedCredits,
+        billedEstimateUsd: params.billedEstimateUsd,
+        nativePromptTokens: late.nativePromptTokens,
+        nativeCompletionTokens: late.nativeCompletionTokens,
+        providerCancelled: late.providerCancelled,
+        lookupAttempts: late.attempts,
+        lookupElapsedMs: late.elapsedMs,
+      },
+    );
+    return late;
+  }
+  params.logger.warn(CUT_OFF_ESTIMATE_MESSAGES[late.reason], {
+    ...params.evidence,
+    billedCredits: params.billedCredits,
+    billedEstimateUsd: params.billedEstimateUsd,
+    costLookup: {
+      reason: late.reason,
+      generationId: late.generationId,
+      attempts: late.attempts,
+      elapsedMs: late.elapsedMs,
+      lastFailure: late.lastFailure,
+      lookupResponseStatuses: late.responseStatuses.join(","),
+      lateLookup: true,
+    },
+  });
+  return late;
 }
 
 export class AbortErrorHandler {
@@ -459,6 +534,13 @@ export class AbortErrorHandler {
     // the thread shows the interruption and the AI can acknowledge it on the next turn.
     const isNoErrorStop =
       streamAbort?.reason === AbortReason.CLIENT_DISCONNECTED;
+    // REPETITION_LOOP: the loop guard stopped a model repeating itself. The
+    // kept answer is the reply: it is saved with its own finish reason.
+    const isRepetitionLoop =
+      streamAbort?.reason === AbortReason.REPETITION_LOOP;
+    const partialFinishReason = isRepetitionLoop
+      ? REPETITION_LOOP_FINISH_REASON
+      : "stop";
 
     logger.debug("[AI Stream] Stream aborted", {
       reason: streamAbort?.reason ?? error.name,
@@ -476,6 +558,7 @@ export class AbortErrorHandler {
     // so SSE emission would panic. User-cancelled and superseded are intentional stops
     // that must not leave error messages in the thread.
     if (!isToolConfirmation && !isLoopStop && !isSilentStop) {
+      let cleanupPhase = "prepare-partial-output";
       try {
         let totalCredits = 0;
 
@@ -498,11 +581,13 @@ export class AbortErrorHandler {
               .filter(Boolean)
               .join("\n\n") || undefined;
 
+          // The provider generated (and charges) the repeated text the loop
+          // guard cut from the answer, up to the abort: count it too.
           const tokenEstimate = estimateTokensFromContext({
             systemPrompt: fullSystemPrompt,
             messages,
             tools,
-            aiResponse: ctx.currentAssistantContent,
+            aiResponse: ctx.currentAssistantContent + ctx.stepLoopCutText,
           });
 
           // Delivered images are priced at the image token rate: the text
@@ -558,6 +643,7 @@ export class AbortErrorHandler {
           if (!partialMessageId) {
             // Image-only step: its message is already closed by onFilePart.
             // Close the pre-generated slot like an abort without content.
+            cleanupPhase = "emit-content-done";
             ctx.dbWriter.emitContentDoneRaw({
               messageId: ctx.preGeneratedAssistantMessageId,
               content: "",
@@ -571,10 +657,11 @@ export class AbortErrorHandler {
             });
 
             // Flush + write final partial content to DB, emit CONTENT_DONE SSE
+            cleanupPhase = "finalize-partial-message";
             await ctx.dbWriter.emitContentDone({
               messageId: partialMessageId,
               content: ctx.currentAssistantContent,
-              finishReason: "stop",
+              finishReason: partialFinishReason,
               totalTokens,
               promptTokens: tokenEstimate.promptTokens,
               completionTokens,
@@ -589,19 +676,24 @@ export class AbortErrorHandler {
             });
           } else {
             // Incognito: emit CONTENT_DONE SSE only (no DB write) so frontend cache is updated
+            cleanupPhase = "emit-content-done";
             ctx.dbWriter.emitContentDoneRaw({
               messageId: partialMessageId,
               content: ctx.currentAssistantContent,
               totalTokens: null,
-              finishReason: "stop",
+              finishReason: partialFinishReason,
             });
           }
 
+          cleanupPhase = "reconcile-interrupted-cost";
           const costResult = costLookup ? await costLookup : null;
           const modelCreditCost =
             costResult?.kind === "reconciled" &&
             typeof modelConfig.creditCost !== "number"
-              ? upstreamCostToCredits(costResult.costUsd)
+              ? upstreamCostToCredits(
+                  costResult.costUsd,
+                  modelConfig.apiProvider,
+                )
               : billsCutOffStep
                 ? stepEstimate.credits
                 : 0;
@@ -631,11 +723,18 @@ export class AbortErrorHandler {
             // billed, and the reason is its own class (one row per cause).
             // A provider without a per-request cost lookup always bills the
             // estimate by design: record it, but only real lookup failures warn.
+            // Stats not written yet: a late lookup follows (below) and keeps
+            // the warning only if they never appear.
+            const lateLookupFollows = costResult.reason === "stats-not-ready";
             const logCutOffEstimate =
-              costResult.reason === "provider-has-no-cost-lookup"
+              costResult.reason === "provider-has-no-cost-lookup" ||
+              lateLookupFollows
                 ? logger.info.bind(logger)
                 : logger.warn.bind(logger);
-            logCutOffEstimate(CUT_OFF_ESTIMATE_MESSAGES[costResult.reason], {
+            const cutOffEstimateMessage = lateLookupFollows
+              ? "[AI Stream] Cut-off step billed by estimate - generation stats pending, late lookup started"
+              : CUT_OFF_ESTIMATE_MESSAGES[costResult.reason];
+            logCutOffEstimate(cutOffEstimateMessage, {
               model,
               // Why the step was cut off (user stop, client gone, timeout)
               abortReason: streamAbort?.reason ?? error.name,
@@ -656,6 +755,10 @@ export class AbortErrorHandler {
                 elapsedMs: costResult.elapsedMs,
                 lastFailure: costResult.lastFailure,
               },
+              streamFailureEvidence: {
+                lookupResponseStatuses: costResult.responseStatuses,
+                abortSource: streamAbort?.cancelSource ?? null,
+              },
               exposedPartialText: partialMessageId !== null,
               balanceEvidence: {
                 budgetOutputTokens: ctx.creditBudgetOutputTokens,
@@ -673,7 +776,27 @@ export class AbortErrorHandler {
                   ? null
                   : Date.now() - ctx.stepPricingStartedAt,
               streamedChars: ctx.currentAssistantContent.length,
+              loopCutChars: ctx.stepLoopCutText.length,
             });
+            if (lateLookupFollows) {
+              void lateCutOffCostLookup({
+                apiProvider: modelConfig.apiProvider,
+                generationId: costResult.generationId,
+                billedCredits: modelCreditCost,
+                billedEstimateUsd: stepEstimate.estimatedUsd,
+                evidence: {
+                  model,
+                  abortReason: streamAbort?.reason ?? error.name,
+                  messageId: partialMessageId,
+                  providerModel: modelConfig.providerModel,
+                  promptTokens: tokenEstimate.promptTokens,
+                  completionTokens,
+                  streamedChars: ctx.currentAssistantContent.length,
+                  loopCutChars: ctx.stepLoopCutText.length,
+                },
+                logger,
+              });
+            }
           }
 
           const chargeMessageId =
@@ -687,11 +810,12 @@ export class AbortErrorHandler {
             const metadata = {
               promptTokens: tokenEstimate.promptTokens,
               completionTokens,
-              finishReason: "stop",
+              finishReason: partialFinishReason,
               cachedInputTokens: 0,
               cacheWriteTokens: 0,
               creditCost,
             };
+            cleanupPhase = "write-partial-token-metadata";
             await ctx.dbWriter.writeTokenMetadataOnly(
               chargeMessageId,
               metadata,
@@ -714,6 +838,7 @@ export class AbortErrorHandler {
               stepEstimate,
               billsCutOffStep,
             });
+            cleanupPhase = "settle-interrupted-credits";
             await ctx.dbWriter.deductAndEmitCredits({
               user,
               amount: modelCreditCost,
@@ -724,6 +849,15 @@ export class AbortErrorHandler {
               upstreamCost: abortUpstreamCost,
               // The interrupted request's hold (if any) settles with it.
               settlesTurnHolds: true,
+              // The cut request's id (OpenRouter generation, OpenUncensored
+              // request) so the debit joins the provider's own record.
+              ...(ctx.activeProviderRequestId
+                ? {
+                    providerJob: {
+                      providerJobId: ctx.activeProviderRequestId,
+                    },
+                  }
+                : {}),
             });
 
             logger.debug("[AI Stream] Deducted and emitted model credits", {
@@ -734,6 +868,7 @@ export class AbortErrorHandler {
         } else {
           // Stream aborted before any content was generated - emit an empty CONTENT_DONE
           // using the pre-generated assistant message ID so the frontend can close the slot.
+          cleanupPhase = "emit-content-done";
           ctx.dbWriter.emitContentDoneRaw({
             messageId: ctx.preGeneratedAssistantMessageId,
             content: "",
@@ -742,6 +877,7 @@ export class AbortErrorHandler {
           });
         }
 
+        cleanupPhase = "restore-pending-tool-messages";
         if (!isIncognito) {
           // Save pending tool messages to database
           if (ctx.pendingToolMessages.size > 0) {
@@ -779,10 +915,22 @@ export class AbortErrorHandler {
           }
         }
 
-        // Write interruption error message to DB (non-incognito) + emit SSE (always).
-        // Skipped for CLIENT_DISCONNECTED - nobody is there to see it, and it would
-        // create orphan branches if a confirm/wakeUp stream already updated the thread.
-        if (!isNoErrorStop) {
+        // Deleting a stored thread commits before sending the same cancel
+        // signal as the Stop button. An interruption belongs on a live thread.
+        cleanupPhase = "check-interruption-target";
+        const missingCancelTarget =
+          !isIncognito &&
+          streamAbort?.reason === AbortReason.USER_CANCELLED &&
+          (await findDeletedThreadNamespaces(db, [threadId])).size > 0 &&
+          (
+            await db
+              .select({ id: chatThreads.id })
+              .from(chatThreads)
+              .where(eq(chatThreads.id, threadId))
+              .limit(1)
+          ).length === 0;
+        if (!isNoErrorStop && !missingCancelTarget) {
+          cleanupPhase = "persist-interruption-message";
           // USER_CANCELLED / SERVER_SHUTDOWN: STREAM_INTERRUPTED so the UI renders
           // a neutral "stopped" indicator. Provider first-token / stall timeouts
           // use TIMEOUT_ERROR with a clear actionable message and structured log.
@@ -834,10 +982,12 @@ export class AbortErrorHandler {
           }
           const emitErrorType = isProviderTimeout
             ? StreamErrorType.TIMEOUT_ERROR
-            : streamAbort?.reason === AbortReason.USER_CANCELLED ||
-                streamAbort?.reason === AbortReason.SERVER_SHUTDOWN
-              ? StreamErrorType.STREAM_INTERRUPTED
-              : StreamErrorType.STREAM_ERROR;
+            : isRepetitionLoop
+              ? StreamErrorType.REPETITION_LOOP
+              : streamAbort?.reason === AbortReason.USER_CANCELLED ||
+                  streamAbort?.reason === AbortReason.SERVER_SHUTDOWN
+                ? StreamErrorType.STREAM_INTERRUPTED
+                : StreamErrorType.STREAM_ERROR;
           if (emitErrorType === StreamErrorType.STREAM_ERROR) {
             logger.warn("[AI Stream] Interruption shown to chat", {
               threadId,
@@ -849,6 +999,9 @@ export class AbortErrorHandler {
               providerModel: modelConfig.providerModel,
               streamFailureEvidence: {
                 ...streamFailureEvidence,
+                errorMessageParentId: ctx.lastParentId,
+                providerFailureFinishReason: ctx.providerFailureFinishReason,
+                hadPartialContent: hasPartialContent,
                 partialOutputChars: ctx.currentAssistantContent.length,
                 completedSteps: ctx.tokenStepCount,
               },
@@ -882,10 +1035,25 @@ export class AbortErrorHandler {
           });
         }
       } catch (saveError) {
+        const queryError = saveError instanceof DrizzleQueryError;
         logger.error("[AI Stream] Failed to save partial content/tools", {
-          error:
-            saveError instanceof Error ? saveError.message : String(saveError),
+          ...(queryError
+            ? databaseFailureDiagnostics(saveError)
+            : {
+                error:
+                  saveError instanceof Error
+                    ? saveError.message
+                    : String(saveError),
+              }),
           messageId: ctx.currentAssistantMessageId,
+          streamFailureEvidence: {
+            cleanupPhase,
+            threadId,
+            streamRunId: ctx.streamRunId ?? null,
+            abortReason: streamAbort?.reason ?? null,
+            pendingToolCount: ctx.pendingToolMessages.size,
+            hasPartialContent: ctx.currentAssistantContent.length > 0,
+          },
         });
       }
     }
@@ -897,7 +1065,8 @@ export class AbortErrorHandler {
     // cancel finds WAITING → sends StreamControl to a dead stream → stuck forever.
     if (
       (streamAbort?.reason === AbortReason.USER_CANCELLED ||
-        streamAbort?.reason === AbortReason.SERVER_SHUTDOWN) &&
+        streamAbort?.reason === AbortReason.SERVER_SHUTDOWN ||
+        isRepetitionLoop) &&
       threadId
     ) {
       const { PendingCalls } =
@@ -964,13 +1133,33 @@ export class StreamErrorHandler {
       t,
     } = params;
 
-    const errorMessage = error instanceof Error ? error.message : String(error);
+    const databaseError = error instanceof DrizzleQueryError ? error : null;
+    const errorMessage = databaseError
+      ? ""
+      : error instanceof Error
+        ? error.message
+        : String(error);
     // error.name, not constructor.name: the prod build minifies class names
     // (every row read errorType "p").
     const errorName = error instanceof Error ? error.name : typeof error;
+    const retryError = RetryError.isInstance(error) ? error : null;
+    const lastAttempt = retryError?.lastError ?? error;
+    const upstreamError = APICallError.isInstance(lastAttempt)
+      ? lastAttempt
+      : null;
     const providerKey =
-      providerErrorTranslationKey(providerErrorText) ?? providerErrorTranslationKey(errorMessage);
-    const disconnectCode = upstreamDisconnectCode(error);
+      providerErrorTranslationKey(
+        providerErrorText,
+        explicitUpstreamHttpStatus(providerErrorText),
+      ) ??
+      (upstreamError &&
+        providerErrorTranslationKey(
+          upstreamError.responseBody ?? upstreamError.message,
+          upstreamError.statusCode,
+        )) ??
+      providerErrorTranslationKey(errorMessage, explicitUpstreamHttpStatus(errorMessage));
+    const disconnectCode =
+      upstreamDisconnectCode(upstreamError) ?? upstreamDisconnectCode(error);
 
     let translationKey: AiStreamTranslationKey;
     let errorType = ErrorResponseTypes.UNKNOWN_ERROR;
@@ -1038,8 +1227,11 @@ export class StreamErrorHandler {
       errorType,
     });
     const errorMessageId = crypto.randomUUID();
-    logger.error("Stream error", error, {
+    logger.error("Stream error", databaseError ? undefined : error, {
       errorType: errorName,
+      ...(databaseError && {
+        databaseFailure: databaseFailureDiagnostics(databaseError),
+      }),
       model,
       apiProvider: modelConfig.apiProvider,
       providerModel: modelConfig.providerModel,
@@ -1048,6 +1240,10 @@ export class StreamErrorHandler {
       sawProviderErrorPart: providerErrorText !== null,
       streamFailureEvidence: {
         ...params.streamFailureEvidence,
+        upstreamStatus: upstreamError?.statusCode ?? null,
+        upstreamRetryable: upstreamError?.isRetryable ?? null,
+        requestAttempts: retryError?.errors.length ?? 1,
+        retryTermination: retryError?.reason ?? null,
         upstreamDisconnectCode: disconnectCode,
         errorMessageId,
         presentedErrorKey: translationKey,

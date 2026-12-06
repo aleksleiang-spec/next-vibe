@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Gemma 4 अनसेंसर्ड: बेस बनाम बदले बिल्ड | {{appName}}",
     description:
-      "Google कोई अनसेंसर्ड Gemma 4 नहीं देता। abliterated, heretic और fine-tuned बिल्ड बेस weights से कैसे अलग हैं, कौन-से यहाँ चलते हैं, और हर एक के लिए एक काम।",
+      "Google कोई अनसेंसर्ड Gemma 4 नहीं देता। Abliterated, heretic और fine-tuned बिल्ड बेस weights से कैसे अलग हैं, कौन-से यहाँ चलते हैं, और हर एक के लिए एक काम।",
     category: "मॉडल गाइड",
     imageAlt: "Gemma 4 के बेस weights और दूसरों के बदले हुए अनसेंसर्ड बिल्ड साथ-साथ",
     keywords:
@@ -152,7 +152,7 @@ export const translations: typeof enTranslations = {
     },
     difference: {
       q: "बेस Gemma 4 और अनसेंसर्ड बिल्ड में क्या फ़र्क है?",
-      a: "बेस मॉडल वो मना करता है जिसे Google नुकसानदेह मानता है। abliterated या heretic बिल्ड में इनकार का बर्ताव weights से हटा दिया जाता है; fine-tune नए डेटा पर दोबारा ट्रेन होता है और टोन भी बदलता है।",
+      a: "बेस मॉडल वो मना करता है जिसे Google नुकसानदेह मानता है। Abliterated या heretic बिल्ड में इनकार का बर्ताव weights से हटा दिया जाता है; fine-tune नए डेटा पर दोबारा ट्रेन होता है और टोन भी बदलता है।",
     },
     which: {
       q: "कौन-सा अनसेंसर्ड Gemma इस्तेमाल करूँ?",

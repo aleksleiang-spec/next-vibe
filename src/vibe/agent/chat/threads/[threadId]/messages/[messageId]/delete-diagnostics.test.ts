@@ -3,6 +3,11 @@ import { DefaultFolderId } from "next-vibe/core/execution-context";
 import { defaultLocale } from "next-vibe/core/i18n/core/config";
 import { ErrorResponseTypes } from "next-vibe/core/route/response.schema";
 import type { JwtPrivatePayloadType } from "next-vibe/identity/auth/types";
+import {
+  httpFailureSource,
+  setHttpSecurityContext,
+} from "next-vibe/logger/security-event";
+import { NextRequest } from "next-vibe/ui/lib/request";
 import { createEndpointLogger } from "next-vibe/logger/server";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
@@ -35,6 +40,13 @@ it("distinguishes a missing thread from a missing message during delete", async 
   };
   const warn = mock<EndpointLogger["warn"]>();
   const logger = { ...createEndpointLogger(false, defaultLocale), warn };
+  const request = new NextRequest(
+    "https://example.test/api/en-US/chat-delete",
+    {
+      method: "DELETE",
+    },
+  );
+  setHttpSecurityContext(logger, request.headers, undefined, request);
   const { t } = scopedTranslation.scopedT(defaultLocale);
   limit.mockResolvedValueOnce([]).mockResolvedValueOnce([thread]);
   limit.mockResolvedValueOnce([]);
@@ -64,11 +76,27 @@ it("distinguishes a missing thread from a missing message during delete", async 
     errorType: ErrorResponseTypes.NOT_FOUND,
     message: t("delete.errors.messageNotFound.title"),
   });
+  expect(
+    missingThread.success ? null : httpFailureSource(missingThread),
+  ).toEqual({
+    stage: "handler-result",
+    denialCode: "chat-delete-thread-missing",
+  });
+  expect(
+    missingMessage.success ? null : httpFailureSource(missingMessage),
+  ).toEqual({
+    stage: "handler-result",
+    denialCode: "chat-delete-message-missing",
+  });
   expect(checkPermission).not.toHaveBeenCalled();
   expect(warn.mock.calls).toEqual([
     [
       "[Chat] Thread missing for message request",
-      { operation: "delete-message", actor: "authenticated" },
+      {
+        operation: "delete-message",
+        actor: "authenticated",
+        refusalDetail: params,
+      },
     ],
     [
       "[Chat] Message missing from thread during delete",

@@ -59,7 +59,8 @@ function requiresLinkedKey(error?: VideoProviderError): boolean {
 }
 
 function providerErrorMessage(error?: VideoProviderError): string | undefined {
-  return typeof error === "string" ? error : error?.message;
+  const message = typeof error === "string" ? error : error?.message;
+  return typeof message === "string" ? message : undefined;
 }
 
 interface OpenRouterVideoSubmitResponse {
@@ -94,6 +95,15 @@ interface OpenRouterVideoRequestBody {
 }
 
 type FrameImageRole = "first" | "last" | "reference";
+
+type OpenRouterVideoPolicyRefusal = {
+  policyRefused: true;
+  stage: "submit" | "poll";
+  providerJobId: string | null;
+  providerRequestId: string | null;
+  httpStatus: number;
+  policySubject?: string;
+};
 
 /**
  * Auto-detect the OpenRouter input-reference kind from the URL file extension.
@@ -158,13 +168,16 @@ export async function generateVideoWithOpenRouter(params: {
   locale: CountryLanguage;
   fetchImpl: typeof globalThis.fetch;
 }): Promise<
-  ResponseType<{
-    videoUrl: string;
-    /** Real charge of the job in USD (no markup), when reported. */
-    upstreamCostUsd?: number;
-    downloadHeaders?: Record<string, string>;
-    providerJobId?: string;
-  }>
+  ResponseType<
+    | OpenRouterVideoPolicyRefusal
+    | {
+        videoUrl: string;
+        /** Real charge of the job in USD (no markup), when reported. */
+        upstreamCostUsd?: number;
+        downloadHeaders?: Record<string, string>;
+        providerJobId?: string;
+      }
+  >
 > {
   const {
     providerModel,
@@ -299,11 +312,14 @@ export async function generateVideoWithOpenRouter(params: {
     }
   }
 
+  const submittedSettings = {
+    duration: body.duration ?? null,
+    aspectRatio: body.aspect_ratio ?? null,
+    resolution: body.resolution ?? null,
+  };
   logger.debug("[OpenRouter Video] Submitting generation job", {
     model: providerModel,
-    duration: durationSeconds,
-    aspectRatio,
-    resolution,
+    ...submittedSettings,
   });
 
   try {
@@ -314,10 +330,33 @@ export async function generateVideoWithOpenRouter(params: {
     });
 
     const submitText = await submitRes.text();
+    const submitEvidence = {
+      status: submitRes.status,
+      providerJobId:
+        extractHeaderRequestId(submitRes.headers, [
+          "x-request-id",
+          "x-generation-id",
+          "cf-ray",
+        ]) ?? null,
+      providerModel,
+      submittedSettings,
+      frameCount: frameImageParts.length,
+      referenceCount: inputReferenceParts.length,
+      providerStepEvidence: {
+        responseBytes: Buffer.byteLength(submitText),
+        contentType:
+          submitRes.headers.get("content-type")?.split(";")[0] ?? null,
+      },
+    };
     let submitData: OpenRouterVideoSubmitResponse;
     try {
       submitData = JSON.parse(submitText) as OpenRouterVideoSubmitResponse;
     } catch {
+      logger.error("[OpenRouter Video] Submit failed", {
+        ...submitEvidence,
+        responseKind: "non-json",
+        failureKind: classifyImageProviderError(`HTTP ${submitRes.status}`),
+      });
       return fail({
         message: t("post.errors.nonJsonResponse", {
           status: String(submitRes.status),
@@ -347,24 +386,56 @@ export async function generateVideoWithOpenRouter(params: {
         );
         return unavailableModel();
       }
+      const policySubject =
+        /\binput (text|image) ['"]content\[\d+\]['"] may contain (?:sensitive information|(?:a )?real person)\b/i
+          .exec(reason ?? "")?.[1]
+          ?.toLowerCase();
+      const providerErrorCode =
+        submitData.error && typeof submitData.error === "object"
+          ? submitData.error.code
+          : undefined;
+      if (
+        submitRes.status === 400 &&
+        providerErrorCode === 400 &&
+        policySubject &&
+        !submitData.id &&
+        !submitData.generation_id &&
+        !submitData.unsigned_urls?.length &&
+        (submitData.usage?.cost ?? 0) === 0
+      ) {
+        return success<OpenRouterVideoPolicyRefusal>({
+          policyRefused: true,
+          stage: "submit",
+          providerJobId: null,
+          providerRequestId: submitEvidence.providerJobId,
+          httpStatus: submitRes.status,
+          policySubject,
+        });
+      }
       logger.error("[OpenRouter Video] Submit failed", {
-        status: submitRes.status,
-        error: reason ?? submitText.slice(0, 200),
+        ...submitEvidence,
+        responseKind: "json",
+        error: policySubject
+          ? `Provider refused ${policySubject} input`
+          : undefined,
+        providerStepEvidence: {
+          ...submitEvidence.providerStepEvidence,
+          hasProviderMessage: Boolean(reason?.trim()),
+          reportedPolicySubject: policySubject ?? null,
+          providerErrorCode:
+            typeof providerErrorCode === "number" &&
+            Number.isInteger(providerErrorCode) &&
+            providerErrorCode >= 100 &&
+            providerErrorCode <= 599
+              ? providerErrorCode
+              : null,
+        },
         // Refusal vs outage vs bad input, the same split the user message
         // gets in the repository (a 400 for an unloadable reference link is
         // explained there by the reference probe).
         failureKind: classifyImageProviderError(
-          reason ?? submitText.slice(0, 200),
+          `${reason ?? submitText.slice(0, 200)} (HTTP ${submitRes.status})`,
         ),
-        providerJobId:
-          extractHeaderRequestId(submitRes.headers, [
-            "x-request-id",
-            "x-generation-id",
-            "cf-ray",
-          ]) ?? null,
-        providerModel,
-        frameCount: frameImageParts.length,
-        referenceCount: inputReferenceParts.length,
       });
       return fail({
         message: reason
@@ -457,6 +528,33 @@ export async function generateVideoWithOpenRouter(params: {
         statusData.status === "expired"
       ) {
         const reason = providerErrorMessage(statusData.error);
+        const providerJobId =
+          normalizeProviderJobId(statusData.generation_id) ??
+          submittedJobId ??
+          null;
+        const pollRequestId =
+          extractHeaderRequestId(statusRes.headers, [
+            "x-request-id",
+            "cf-ray",
+          ]) ?? null;
+        if (
+          statusData.status === "failed" &&
+          statusRes.ok &&
+          providerModel.startsWith("google/veo-") &&
+          reason &&
+          /\bresponsible ai\b/i.test(reason) &&
+          /\bviolat(?:e[ds]?|ion|ing)\b/i.test(reason) &&
+          !statusData.unsigned_urls?.length &&
+          (statusData.usage?.cost ?? 0) === 0
+        ) {
+          return success<OpenRouterVideoPolicyRefusal>({
+            policyRefused: true,
+            stage: "poll",
+            providerJobId,
+            providerRequestId: pollRequestId,
+            httpStatus: statusRes.status,
+          });
+        }
         const referenceDownloadBlocked =
           reason !== undefined &&
           /\bfailed\s+to\s+download\b.{0,25}\bimage\b/i.test(reason) &&
@@ -467,11 +565,13 @@ export async function generateVideoWithOpenRouter(params: {
         const submittedImageUrls = [...frameImageParts, ...inputReferenceParts]
           .filter((part) => part.type === "image_url")
           .map((part) => part.image_url.url);
-        const remoteImages = submittedImageUrls.filter(
-          (url) => /^https?:\/\//i.test(url),
+        const remoteImages = submittedImageUrls.filter((url) =>
+          /^https?:\/\//i.test(url),
         );
         logger.error("[OpenRouter Video] Job terminal failure", {
           status: statusData.status,
+          pollHttpStatus: statusRes.status,
+          submitHttpStatus: submitRes.status,
           error: loggedReason,
           referenceDownloadStatus: referenceDownloadBlocked ? 403 : null,
           providerErrorCode:
@@ -480,14 +580,23 @@ export async function generateVideoWithOpenRouter(params: {
               : null,
           hasProviderError:
             statusData.error !== undefined && statusData.error !== null,
+          hasProviderMessage: Boolean(reason?.trim()),
+          providerJobId,
+          pollRequestId,
+          submittedSettings,
           submittedMedia: {
             frameCount: frameReferences?.length ?? 0,
+            inputReferenceCount: inputReferenceParts.length,
             remoteImageCount: remoteImages.length,
-            inlineImageCount: submittedImageUrls.filter(
-              (url) => url.startsWith("data:"),
+            inlineImageCount: submittedImageUrls.filter((url) =>
+              url.startsWith("data:"),
             ).length,
             hasNegativePrompt: Boolean(negativePrompt),
             generateAudio: generateAudio ?? null,
+          },
+          terminalUsage: {
+            costReported: typeof statusData.usage?.cost === "number",
+            outputUrlCount: statusData.unsigned_urls?.length ?? 0,
           },
           // contentPolicy = the provider's filter refused the prompt or the
           // output (user sees the refusal text, is not charged).

@@ -19,6 +19,7 @@ import { db, supportsAdvancedSql } from "next-vibe/database";
 import type { JwtPrivatePayloadType } from "next-vibe/identity/auth/types";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
+import { ApiProvider } from "../../models/models";
 import { truncateContent } from "../_shared/text-utils";
 import { cosineSimilarity } from "../_shared/vector-utils";
 import { cortexNodes } from "../db";
@@ -27,7 +28,11 @@ import {
   CortexCreditFeature,
   CortexNodeType,
 } from "../enum";
-import { isValidPath, normalizePath } from "../repository";
+import {
+  getRemovedTemplatePaths,
+  isValidPath,
+  normalizePath,
+} from "../repository";
 import type { CortexSearchResponseOutput } from "./definition";
 import type { CortexSearchT } from "./i18n";
 
@@ -93,7 +98,7 @@ export class CortexSearchRepository {
             : Promise.resolve([]),
           // Template files (not in DB)
           shouldSearchTemplates(path)
-            ? runTemplateSearch(query, path, locale, maxResults)
+            ? runTemplateSearch(userId, query, path, locale, maxResults)
             : Promise.resolve([]),
         ]);
 
@@ -223,8 +228,12 @@ async function runVectorSearch(
   }[]
 > {
   // Generate embedding for the query
-  const { embeddingCreditsForCost, generateEmbeddingWithCost } =
-    await import("../embeddings/service");
+  const {
+    EMBEDDING_MODEL,
+    embeddingCreditsForCost,
+    embeddingUpstreamCost,
+    generateEmbeddingWithCost,
+  } = await import("../embeddings/service");
   const queryResult = await generateEmbeddingWithCost(
     query,
     toolExecutionContext,
@@ -250,6 +259,11 @@ async function runVectorSearch(
       logger,
       tCredits,
       locale,
+      {
+        modelId: EMBEDDING_MODEL,
+        apiProvider: ApiProvider.OPENROUTER,
+      },
+      embeddingUpstreamCost(queryResult),
     );
   } catch {
     // Best-effort credit deduction
@@ -414,6 +428,7 @@ async function runVirtualSearch(
  * Search template files (memories + documents) - not in cortexNodes.
  */
 async function runTemplateSearch(
+  userId: string,
   query: string,
   path: string,
   locale: CountryLanguage,
@@ -429,7 +444,11 @@ async function runTemplateSearch(
 > {
   const { getAllTemplates } = await import("../seeds/templates");
   const lq = query.toLowerCase();
-  const templates = getAllTemplates(locale);
+  // Templates the user deleted or moved away leave tombstones: skip them.
+  const removed = await getRemovedTemplatePaths(userId);
+  const templates = getAllTemplates(locale).filter(
+    (tpl) => !removed.has(tpl.path),
+  );
   const now = new Date();
   const results: {
     path: string;

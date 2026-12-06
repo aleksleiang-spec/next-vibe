@@ -31,7 +31,8 @@ export interface FileMetadata {
    * Owning lead for files from incognito threads and guests' standalone tool
    * runs (no server-side thread row). Serving matches it against the
    * caller's leadId, so the same browser keeps access whether or not the
-   * user is logged in. Guest files are removed by guest-media-cleanup.
+   * user is logged in. The guest-media-cleanup job applies retention to these
+   * files, including incognito uploads made while signed in.
    */
   leadId?: string;
   threadId: string;

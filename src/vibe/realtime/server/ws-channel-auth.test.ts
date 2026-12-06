@@ -3,6 +3,9 @@
  * subscriptions.
  */
 
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it, mock, spyOn } from "bun:test";
 import { eq, getTableColumns, type SQL, sql } from "drizzle-orm";
@@ -18,6 +21,7 @@ import { chatThreads } from "../../agent/chat/db";
 import { ThreadModerationStatus } from "../../agent/chat/enum";
 import folderContentsEndpoints from "../../agent/chat/folder-contents/[rootFolderId]/definition";
 import messagesEndpoints from "../../agent/chat/threads/[threadId]/messages/definition";
+import type { CreateApiEndpointAny } from "../../core/definition/endpoint-base";
 import { DefaultFolderId } from "../../core/execution-context";
 import { defaultLocale } from "../../core/i18n/core/config";
 import type {
@@ -254,6 +258,42 @@ describe("WebSocket browser session authorization", () => {
       urlPathParams: messageParams,
       requestData: messageRequest,
     };
+    expect(
+      await authorizeWsChannel(
+        roleless.user,
+        messageChannel,
+        {
+          ...messageDescriptor,
+          endpointPath: messages.path.map((part) =>
+            part === "[threadId]" ? "threadId" : part,
+          ),
+        },
+        logger,
+        defaultLocale,
+      ),
+    ).toEqual({
+      allowed: false,
+      reason: "endpoint-missing",
+      registryMatch: "route-parameter",
+    });
+    expect(
+      await authorizeWsChannel(
+        roleless.user,
+        buildWsChannel<CreateApiEndpointAny>(
+          messages,
+          messageParams,
+          {},
+          logger,
+        ),
+        messageDescriptor,
+        logger,
+        defaultLocale,
+      ),
+    ).toMatchObject({
+      allowed: false,
+      reason: "descriptor-mismatch",
+      channelKeyMismatch: "request-data",
+    });
     expect(
       await authorizeWsChannel(
         roleless.user,
@@ -552,5 +592,23 @@ describe("describeSubscribeIdentity", () => {
     expect(describeSubscribeIdentity(guest, "ws-credits-GET")).toEqual({
       socketUid: LEAD,
     });
+  });
+
+  it("keeps AuthRepository, anti-farming credit schemas, and the jose barrel off WS auth", () => {
+    const wsAuthSource = readFileSync(
+      resolve(import.meta.dir, "../../identity/auth/ws-auth.ts"),
+      "utf8",
+    );
+    const wsChannelAuthSource = readFileSync(
+      resolve(import.meta.dir, "./ws-channel-auth.ts"),
+      "utf8",
+    );
+
+    expect(wsChannelAuthSource).toContain("../../identity/auth/ws-auth");
+    expect(wsChannelAuthSource).not.toContain("../../identity/auth/repository");
+    expect(wsAuthSource).toContain('from "jose/jwt/verify"');
+    expect(wsAuthSource).not.toMatch(/from\s+["']jose["']/);
+    expect(wsAuthSource).not.toMatch(/from\s+["'][^"']*anti-farming/);
+    expect(wsAuthSource).not.toMatch(/from\s+["']\.\/repository["']/);
   });
 });

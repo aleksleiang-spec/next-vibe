@@ -4,7 +4,10 @@
  */
 import "server-only";
 
-import { CRON_SCHEDULES, TASK_TIMEOUTS } from "next-vibe/tasks/constants";
+import {
+  CRON_SCHEDULE_HELPERS,
+  TASK_TIMEOUTS,
+} from "next-vibe/tasks/constants";
 import { CronTaskPriority, TaskCategory } from "next-vibe/tasks/enum";
 import {
   createCronTask,
@@ -18,7 +21,7 @@ const imapSyncTask = createCronTask(definitions.POST, tools.POST, {
   id: "imap-sync",
   name: "title",
   description: "description",
-  schedule: CRON_SCHEDULES.EVERY_15_MINUTES,
+  schedule: CRON_SCHEDULE_HELPERS.everyMinutesFrom(15, 10),
   category: TaskCategory.SYSTEM,
   enabled: false,
   priority: CronTaskPriority.MEDIUM,

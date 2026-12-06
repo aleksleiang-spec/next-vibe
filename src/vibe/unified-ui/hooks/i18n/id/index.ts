@@ -187,6 +187,8 @@ export const translations: typeof enTranslations = {
         "Server menolak unggahan karena ukurannya terlalu besar. Kurangi jumlah atau ukuran file, lalu coba lagi.",
       netFreeBlocked:
         "NetFree memblokir permintaan ini. Hubungi administrator jaringan Anda.",
+      networkPortalBlocked:
+        "Jaringan Anda atau halaman masuk Wi-Fi mencegat permintaan ini. Masuk ke jaringan Anda atau ganti koneksi, lalu coba lagi.",
       // Bare labels - kept placeholder-free for generic rendering.
       http_error: "Kesalahan HTTP",
       validation_error: "Kesalahan validasi",

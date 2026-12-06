@@ -28,22 +28,22 @@
 # Env (set by docker-compose.health.yml):
 #   NODES            space list of "name=ip" e.g. "s1=72.61.156.49 s2=179.198.214.41"
 #   HEALTH_HOST      Host header + SNI for the probe (default unbottled.ai)
-#   HEALTH_PATH      path to probe (default /robots.txt; prod: /_ha/ready)
-#   HEALTH_EXPECT    substring the body must contain (prod: ready)
-#   PROBE_COOKIE_FILE  file with one "lead_id=<uuid>" line for the probe lead
+#   HEALTH_PATH      path to probe (default /_ha/ready)
+#   HEALTH_EXPECT    substring the body must contain (default ready)
+#   PROBE_COOKIE_FILE  file with one "lead_id=<uuid>" line for legacy credits probe
 #   ZONE_FILE        rendered zone path (default /etc/powerdns/zones/unbottled.ai.zone)
 #   ZONE_TMPL        template path (default /zone.tmpl)
-#   CHECK_INTERVAL   seconds between sweeps (default 10)
-#   PROBE_TIMEOUT    per-probe curl timeout (default 4)
-#   FAIL_THRESHOLD   consecutive fails to drop a node (script default 2, prod 1)
+#   CHECK_INTERVAL   seconds between sweeps (default 2)
+#   PROBE_TIMEOUT    per-probe curl timeout (default 2)
+#   FAIL_THRESHOLD   consecutive fails to drop a node (default 2: a single 0.7-1.3 s CPU-steal readiness blip must not withdraw a node)
 #   RISE_THRESHOLD   consecutive passes to restore a node (default 2)
-#   APEX_TTL         TTL on the apex A records (default 30)
+#   APEX_TTL         TTL on the apex A records (default 10)
 #   SERVED_BY        space list "name=upstream[,upstream]" of each node's LOCAL
 #                    Caddy upstream as reported in SERVED_BY_HEADER; empty
 #                    disables the check (old behaviour)
 #   SERVED_BY_HEADER response header carrying the upstream (default X-HA-Upstream)
 #   DIRECT_URLS      space list "name=http://wg-ip:port" of each node's app
-#   DIRECT_SCOPE     self (default) | all | off
+#   DIRECT_SCOPE     off (default) | self | all
 #   SELF_NODE        this box's node name; empty = the node whose IP is SELF_IP
 #   SELF_IP          this box's public IP (compose passes NODE_PUBLIC_IP)
 #   DIRECT_TIMEOUT   per-request timeout of the direct probe (default PROBE_TIMEOUT)
@@ -56,18 +56,19 @@ set -u
 
 NODES="${NODES:?set NODES='s1=IP s2=IP'}"
 HEALTH_HOST="${HEALTH_HOST:-unbottled.ai}"
-HEALTH_PATH="${HEALTH_PATH:-/robots.txt}"
+HEALTH_PATH="${HEALTH_PATH:-/_ha/ready}"
+HEALTH_EXPECT="${HEALTH_EXPECT-ready}"
 ZONE_FILE="${ZONE_FILE:-/etc/powerdns/zones/unbottled.ai.zone}"
 ZONE_TMPL="${ZONE_TMPL:-/zone.tmpl}"
-CHECK_INTERVAL="${CHECK_INTERVAL:-10}"
-PROBE_TIMEOUT="${PROBE_TIMEOUT:-4}"
+CHECK_INTERVAL="${CHECK_INTERVAL:-2}"
+PROBE_TIMEOUT="${PROBE_TIMEOUT:-2}"
 FAIL_THRESHOLD="${FAIL_THRESHOLD:-2}"
 RISE_THRESHOLD="${RISE_THRESHOLD:-2}"
-APEX_TTL="${APEX_TTL:-30}"
+APEX_TTL="${APEX_TTL:-10}"
 SERVED_BY="${SERVED_BY:-}"
 SERVED_BY_HEADER="${SERVED_BY_HEADER:-X-HA-Upstream}"
 DIRECT_URLS="${DIRECT_URLS:-}"
-DIRECT_SCOPE="${DIRECT_SCOPE:-self}"
+DIRECT_SCOPE="${DIRECT_SCOPE:-off}"
 DIRECT_TIMEOUT="${DIRECT_TIMEOUT:-$PROBE_TIMEOUT}"
 SELF_IP="${SELF_IP:-}"
 
@@ -194,12 +195,27 @@ note_pass(){
 render(){ # render the healthy A set into the zone; bump serial + rewrite only on change
   ips="$*"
   if [ -z "$ips" ]; then
-    log "no passing origin; keeping administratively eligible addresses"
+    origin_states=""
     for n in $(node_names); do
-      [ -f "$(dirname "$ZONE_FILE")/drain.$n" ] || ips="$ips $(node_ip "$n")"
+      if [ -f "$(dirname "$ZONE_FILE")/drain.$n" ]; then
+        origin_state=drained
+      else
+        ips="$ips $(node_ip "$n")"
+        passes="$(getc "$n" pass)"
+        if [ "$passes" -gt 0 ]; then
+          origin_state="awaiting-rise($passes/$RISE_THRESHOLD)"
+        else
+          origin_state="probe-failed($(getc "$n" fail) consecutive)"
+        fi
+      fi
+      origin_states="$origin_states $n=$origin_state"
     done
     # An operator drained both nodes. Preserve the last published zone.
-    [ -n "$ips" ] || return 0
+    if [ -z "$ips" ]; then
+      log "no passing origin; preserving last published zone; origins:$origin_states"
+      return 0
+    fi
+    log "no passing origin; keeping administratively eligible addresses; origins:$origin_states"
   fi
   # canonical healthy set for change-detection (sorted, space-joined)
   newset="$(for ip in $ips; do echo "$ip"; done | sort | tr '\n' ' ')"

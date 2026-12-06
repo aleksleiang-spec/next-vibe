@@ -12,7 +12,7 @@ export const translations: typeof enTranslations = {
     container: {
       title: "Pengingat pendaftaran",
       description:
-        "Pendaftaran tertunda yang terakhir dikirimi email 2 hingga 24 jam lalu dan belum dikonfirmasi",
+        "Pendaftaran tertunda yang terakhir dikirimi email 40 menit hingga 24 jam lalu dan belum dikonfirmasi",
     },
     fields: {
       batchSize: {
@@ -61,6 +61,6 @@ export const translations: typeof enTranslations = {
   task: {
     name: "Pengingat pendaftaran",
     description:
-      "Setiap 30 menit: kirim satu pengingat untuk pendaftaran yang belum dikonfirmasi 2 jam setelah email terakhir",
+      "Setiap 30 menit: kirim satu pengingat untuk pendaftaran yang belum dikonfirmasi 40 menit setelah email terakhir",
   },
 };

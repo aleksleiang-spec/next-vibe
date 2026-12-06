@@ -8,8 +8,8 @@
 /** 1 credit = €0.01 = $0.01 (PLN: 3.75 zł per $, pack 19 zł / 500 credits) */
 export const CREDIT_VALUE_USD = 0.01;
 
-/** Standard markup percentage applied to all external API costs */
-export const STANDARD_MARKUP_PERCENTAGE = 0.3; // 30% markup
+/** Markup on funded provider cost. Targets a 30% contribution margin after payment and provider fees on the 30-day mix ending 2026-12-04. */
+export const STANDARD_MARKUP_PERCENTAGE = 0.603523265;
 
 /**
  * Monthly free credit allowance by tier.

@@ -227,7 +227,7 @@ export const translations: typeof enTranslations = {
     talemate:
       "Motor de rol multiagente con narrador, director y seguimiento del estado del mundo. Una herramienta de instalación propia para usuarios avanzados.",
     featherless:
-      "Más de 50.000 modelos de Hugging Face con una sola clave, 1.398 etiquetados como abliterated y 1.605 como uncensored. El plan Chat de 25 USD ofrece tokens ilimitados, pero con 32K de contexto, poca concurrencia y solo para uso personal.",
+      "Más de 50.000 modelos de Hugging Face con una sola clave, 1.398 etiquetados como «abliterated» y 1.605 como «uncensored». El plan Chat de 25 USD ofrece tokens ilimitados, pero con 32K de contexto, poca concurrencia y solo para uso personal.",
     arliAi:
       "Tokens ilimitados con planes de tarifa plana desde 15 USD: unos 121 modelos de texto, muchos fine-tunes derestricted o sin censura, y generación de imágenes. Core y Plus procesan una solicitud a la vez.",
     infermatic:

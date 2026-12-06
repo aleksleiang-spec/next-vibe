@@ -1,6 +1,7 @@
 import { DrizzleQueryError } from "drizzle-orm";
 import { DatabaseError } from "pg";
 
+import { pgliteQueryFailureContext } from "./pglite-pool-client";
 import { isTransientConnectError } from "./pool";
 
 export function leadEmailUniqueViolation(
@@ -30,6 +31,7 @@ export function databaseFailureDiagnostics(error: Error): {
   missingColumn?: string;
   driverFailure?: string;
   waitingForAdvisoryLock?: boolean;
+  pglite?: ReturnType<typeof pgliteQueryFailureContext>;
 } {
   const driver = error.cause instanceof Error ? error.cause : error;
   const databaseCode =
@@ -48,6 +50,8 @@ export function databaseFailureDiagnostics(error: Error): {
     "Connection terminated unexpectedly",
     "Connection terminated due to connection timeout",
   ].find((message) => message === driver.message);
+  const transient = isTransientConnectError(driver);
+  const pglite = transient ? pgliteQueryFailureContext(driver) : undefined;
   const missingColumn =
     databaseCode === "42703"
       ? /^column "([a-z_][a-z_0-9]{0,62})"(?: of relation "[a-z_][a-z_0-9]{0,62}")? does not exist$/.exec(
@@ -62,13 +66,13 @@ export function databaseFailureDiagnostics(error: Error): {
     driverFailure:
       driverFailure ??
       (databaseCode &&
-      (isTransientConnectError(driver) ||
-        /^(?:08[A-Z0-9]{3}|53300|55P03)$/.test(databaseCode))
+      (transient || /^(?:08[A-Z0-9]{3}|53300|55P03)$/.test(databaseCode))
         ? databaseCode
         : undefined),
     waitingForAdvisoryLock:
       error instanceof DrizzleQueryError
         ? /^\s*select\s+pg_advisory_xact_lock\s*\(/i.test(error.query)
         : undefined,
+    ...(pglite && { pglite }),
   };
 }

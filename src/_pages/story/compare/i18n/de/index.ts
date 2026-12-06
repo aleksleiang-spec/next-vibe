@@ -132,7 +132,7 @@ export const translations: typeof enTranslations = {
       differTitle: "Was {{appName}} anders macht",
       differ: {
         models:
-          "Mainstream-, abliterierte und echt unzensierte Modelle in einem Konto: {{modelCount}} Chat-Modelle ({{mainstream}} Mainstream, {{open}} offen, {{uncensored}} unzensiert), wechselbar pro Nachricht.",
+          "Mainstream-, abliterierte und echt unzensierte Modelle in einem Konto: {{modelCount}} Chat-Modelle ({{currentCount}} aktuell: {{mainstream}} Mainstream, {{open}} offen, {{uncensored}} unzensiert), wechselbar pro Nachricht.",
         filter:
           "Den Filter bestimmst du, nicht wir. Unzensierte Modelle werden nach einer einmaligen 18+-Bestätigung freigeschaltet, ohne eigene Verweigerungsschicht von uns obendrauf.",
         api: "Dieselben Modelle über eine OpenAI- und Anthropic-kompatible API, freigeschaltet mit jedem Tarif ab {{apiSubPrice}} im Monat.",
@@ -155,7 +155,7 @@ export const translations: typeof enTranslations = {
     price:
       "Tarife: {{planList}} pro Monat. Credit-Pakete ({{packCredits}} Credits für {{packPrice}}) laden einen aktiven Tarif auf und verfallen nie. Bezahlung: {{payment}}.",
     models:
-      "{{modelCount}} Chatmodelle von {{labCount}} Laboren ({{mainstream}} Mainstream, {{open}} offen, {{uncensored}} unzensiert). {{refusalsRemoved}} der unzensierten sind Mainstream- oder offene Modelle, denen die Verweigerungen herausgeschnitten wurden. {{ownModel}} hat ein eigenes Weltbild: trainiert auf Büchern und Dokumenten, die aus dem Mainstream-Internet verbannt wurden.",
+      "{{modelCount}} Chatmodelle von {{labCount}} Laboren ({{currentCount}} aktuell: {{mainstream}} Mainstream, {{open}} offen, {{uncensored}} unzensiert). {{refusalsRemoved}} der unzensierten sind Mainstream- oder offene Modelle, denen die Verweigerungen herausgeschnitten wurden. {{ownModel}} hat ein eigenes Weltbild: trainiert auf Büchern und Dokumenten, die aus dem Mainstream-Internet verbannt wurden.",
     filter:
       "Drei Stufen: Mainstream, offen, unzensiert. Du wählst das Modell pro Nachricht. Unzensierte Modelle schaltest du mit einer einmaligen 18+-Bestätigung frei. Keine zusätzliche Verweigerungsschicht. Mainstream-Modelle behalten die Filter ihres Herstellers.",
     privacy:
@@ -245,7 +245,7 @@ export const translations: typeof enTranslations = {
       pricingNote:
         "Kein Abo und kein Aufschlag auf Inferenz: Anbieterpreise plus 5,5 % Gebühr auf Guthaben-Käufe per Karte, 5 % bei Krypto. Eigene Anbieterschlüssel gratis bis 25.000 USD im Monat. Gratis-Modelle: 50 Anfragen am Tag, 1.000 nach einem Guthaben-Kauf von 10 USD.",
       models:
-        "477 Modelle, 11 gratis. Unzensierte Optionen sind dünn gesät: 17 passen nach Name oder Beschreibung zu Roleplay oder unzensiert, etwa Venice Uncensored (Dolphin Mistral 24B), Hermes 4 405B, Magnum und Euryale. Keine einzige Modell-ID enthält abliterated oder uncensored.",
+        "477 Modelle, 11 gratis. Unzensierte Optionen sind dünn gesät: 17 passen nach Name oder Beschreibung zu Roleplay oder unzensiert, etwa Venice Uncensored (Dolphin Mistral 24B), Hermes 4 405B, Magnum und Euryale. Keine einzige Modell-ID enthält „abliterated“ oder „uncensored“.",
       filterShort: "Regeln des Anbieters gelten pro Modell",
       filter:
         "Die Bedingungen verlangen 18+. OpenRouter prüft Eingaben auf bekanntes CSAM und Malware. Eine eigene Regel für sexuelle Inhalte gibt es nicht: Es gelten die Bedingungen des jeweiligen Modells, ob abgelehnt wird, hängt also von Modell und Anbieter ab.",
@@ -474,10 +474,10 @@ export const translations: typeof enTranslations = {
   },
   hub: {
     meta: {
-      title: "Beste unzensierte KI 2026: {{count}} Plattformen und APIs",
+      title: "Unzensierte KI: {{appName}} vs. NanoGPT im Vergleich (2026)",
       category: "Vergleich",
       description:
-        "{{count}} unzensierte KI-Plattformen im Vergleich: Venice, NanoGPT, Janitor AI, FreedomGPT, Kindroid, lokale Modelle. Preise, Filter, Datenschutz, API. Mit Quellen.",
+        "Unzensierte KI im Test: {{appName}} vs. NanoGPT bei Pay-as-you-go gegen Tarife, abliterierten Modellen, Datenschutz, API und Medien. Beide Seiten im Blick.",
       imageAlt: "Unzensierte KI-Plattformen im direkten Vergleich",
       keywords:
         "unzensierte KI, KI ohne Filter, KI ohne Zensur, beste unzensierte KI, unzensierter KI-Chat, KI Chat ohne Filter, NSFW KI Chat, Venice AI Alternative, Character AI Alternative ohne Filter, Janitor AI Alternative, abliterierte Modelle, best uncensored AI, uncensored AI chat, unfiltered AI, Venice AI alternative, Venice.ai review, NanoGPT, Janitor AI alternative, Character AI alternative, FreedomGPT, Gab AI, uncensored.ai, Kindroid, Nomi, CrushOn AI, SillyTavern, Ollama uncensored, LM Studio uncensored, abliterated models, NSFW AI chat, {{appName}}",
@@ -555,7 +555,7 @@ export const translations: typeof enTranslations = {
       filtered:
         'Gefiltert: Mainstream-Modelle und Apps wie Character.AI. Eine Sicherheitsschicht entscheidet, bevor du tippst. Auf den meisten "unzensierten" Plattformen behalten auch die Mainstream-Modelle die Filter ihres Herstellers.',
       tradeoff:
-        "Der Haken: Schon die Abliteration-Analyse selbst hat in jedem Benchmark einen Qualitätsverlust gemessen, durch zusätzliches Training teilweise wieder aufgeholt. Unzensierte Modelle sind meist kleiner als Frontier-Modelle. Nutz sie für das, was der Filter blockiert, nicht für deine härtesten Denkaufgaben.",
+        "Der Haken: Schon die Abliterationsanalyse selbst hat in jedem Benchmark einen Qualitätsverlust gemessen, durch zusätzliches Training teilweise wieder aufgeholt. Unzensierte Modelle sind meist kleiner als Frontier-Modelle. Nutz sie für das, was der Filter blockiert, nicht für deine härtesten Denkaufgaben.",
       sourceName: "Abliteration",
     },
     platforms: {
@@ -581,7 +581,7 @@ export const translations: typeof enTranslations = {
       intro:
         "Wir sind kein Modell-Labor. Wir sind der Chat, der jede Art von Modell an einen Ort bringt und dich den Filter wählen lässt.",
       models:
-        "{{modelCount}} Chatmodelle von {{labCount}} Laboren: {{mainstream}} Mainstream, {{open}} offen, {{uncensored}} unzensiert. Du wählst das Modell pro Nachricht, ein Thread kann also Claude und ein abliteriertes Modell mischen.",
+        "{{modelCount}} Chatmodelle von {{labCount}} Laboren, davon {{currentCount}} aktuell: {{mainstream}} Mainstream, {{open}} offen, {{uncensored}} unzensiert. Du wählst das Modell pro Nachricht, ein Thread kann also Claude und ein abliteriertes Modell mischen.",
       upstream:
         "Unsere unzensierten Modelle kommen von Anbietern auf dieser Seite. Venice liefert {{veniceModels}} unserer Modelle, NanoGPT {{nanoGptModels}}, uncensored.ai {{uncensoredAiModels}}, FreedomGPT {{freedomGptModels}}, Gab AI {{gabAiModels}}. Wir bündeln, wir trainieren nicht.",
       consent:

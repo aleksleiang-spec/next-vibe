@@ -60,6 +60,12 @@ test.each([DefaultFolderId.PRIVATE, DefaultFolderId.INCOGNITO])(
         mimeType: invalid.type,
         fileCount: 2,
         isIncognito: rootFolderId === DefaultFolderId.INCOGNITO,
+        refusalDetail: {
+          stage: "message-intake",
+          operation: "send",
+          sizeBytes: invalid.size,
+          declaredTypePresent: true,
+        },
       },
     );
   },

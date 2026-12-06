@@ -225,6 +225,7 @@ export function addErrorMessageToChat(
   errorCode: string | null = null,
   sequenceId: string | null = null,
   logger: EndpointLogger,
+  clientStreamFailure?: NonNullable<ChatMessage["metadata"]>["clientStreamFailure"],
 ): string {
   const msgs = getCachedMessages(threadId, rootFolderId, logger);
   // The leaf is the newest REAL message: the optimistic assistant placeholder
@@ -244,6 +245,10 @@ export function addErrorMessageToChat(
       errorType,
       errorMessage: content,
       errorCode,
+      metadata: {
+        ...leafMsg.metadata,
+        clientStreamFailure,
+      },
     });
     return leafMsg.id;
   }
@@ -278,7 +283,7 @@ export function addErrorMessageToChat(
     errorCode,
     // Never committed server-side: the next send must not chain off this id
     // (send-message skips local-only messages when resolving the parent).
-    metadata: { isLocalOnly: true },
+    metadata: { isLocalOnly: true, clientStreamFailure },
     upvotes: 0,
     downvotes: 0,
     createdAt: new Date(),

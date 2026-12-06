@@ -12,7 +12,8 @@ export const translations: typeof enTranslations = {
   },
   period: {
     label: "Okres",
-    description: "Miesiąc lub kwartał deklaracji",
+    description:
+      "Miesiąc lub kwartał. Dla małych firm w Niemczech także rok kalendarzowy.",
     month: "{{month}} {{year}}",
     quarter: "Q{{quarter}} {{year}}",
   },
@@ -20,6 +21,7 @@ export const translations: typeof enTranslations = {
     "Sprawdź kwoty przed złożeniem deklaracji przez portal podatkowy.",
   summary: "{{company}}, od {{from}} do {{to}}",
   formats: {
+    DE_UST_ANNUAL: "Niemieckie roczne rozliczenie VAT (§ 13b)",
     SK_DPH: "Pozycje deklaracji DPH (DPHv25)",
     DE_USTVA: "Umsatzsteuer-Voranmeldung (UStVA)",
     DE_EUR_SMALL_BUSINESS: "Podsumowanie EÜR (§ 19 UStG mały przedsiębiorca)",
@@ -29,6 +31,8 @@ export const translations: typeof enTranslations = {
     GENERIC_VAT: "Podsumowanie VAT według stawek",
   },
   dueByFormat: {
+    DE_UST_ANNUAL:
+      "Złóż deklarację roczną w ELSTER. Przed wysłaniem uzgodnij należne zaliczki.",
     SK_DPH: "Termin: 25. dzień następnego miesiąca, elektronicznie.",
     DE_USTVA: "Termin: 10. dzień następnego miesiąca przez ELSTER.",
     DE_EUR_SMALL_BUSINESS: "Roczne zestawienie EÜR z zeznaniem dochodowym.",
@@ -40,10 +44,11 @@ export const translations: typeof enTranslations = {
   smallBusiness: {
     title: "Deklaracja VAT nie jest wymagana (zwolnienie podmiotowe)",
     body: {
+      DE_UST_ANNUAL: "",
       SK_DPH: "Firma nie jest czynnym podatnikiem VAT.",
       DE_USTVA: "Regularna deklaracja UStVA nie jest wymagana.",
       DE_EUR_SMALL_BUSINESS:
-        "Firma korzysta ze zwolnienia § 19 UStG. Regularna deklaracja UStVA nie jest potrzebna. Poniżej znajduje się podsumowanie przychodów i kosztów (EÜR).",
+        "Zwolnienie z § 19 dotyczy sprzedaży. Podatek należny na podstawie § 13b rozlicz za właściwe okresy. Poniżej zestawienie EÜR.",
       AT_UVA: "Regularna deklaracja UVA nie jest wymagana.",
       AT_EA_SMALL_BUSINESS:
         "Firma korzysta ze zwolnienia dla małych firm (§ 6 ust. 1 Z 27 UStG). Poniżej znajduje się zestawienie przychodów i kosztów.",
@@ -116,6 +121,8 @@ export const translations: typeof enTranslations = {
     D2: "D.2 Pozostałe dostawy (klienci bez numeru VAT)",
   },
   warnings: {
+    unclassifiedReverseCharge:
+      "Sprawdź podstawę w EUR i kraj dostawcy dla {{count}} zapisów przed złożeniem deklaracji.",
     noVatId:
       "Firma nie ma ważnego numeru VAT. Uzupełnij go w ustawieniach firmy przed złożeniem.",
     noTaxId:
@@ -128,6 +135,7 @@ export const translations: typeof enTranslations = {
       "VAT odliczony z faktur uproszczonych osiągnął 3000 EUR. Przed złożeniem wykaż je w B.3.2 osobno dla każdego dostawcy.",
   },
   actions: {
+    downloadEur: "Pobierz EÜR w CSV",
     openPortal: "Otwórz {{portal}}",
     downloadXml: "Pobierz XML",
     downloadCsv: "Pobierz CSV",

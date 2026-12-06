@@ -38,6 +38,11 @@ import {
   ArticleSection,
 } from "../../_shared/article";
 import { Callout, CardLink, Cta } from "../../_shared/marketing";
+import {
+  SearchTopicAnswer,
+  SearchTopicLinks,
+} from "../../_shared/search-topics/content";
+import { searchTopicCopy } from "../../_shared/search-topics/copy";
 import { AlternativesLinks } from "../../blog/_alternatives/comparison";
 import { GuideCardGrid } from "../../blog/guide-links";
 import { scopedTranslation as blogTranslation } from "../../blog/i18n";
@@ -123,13 +128,14 @@ export const generateMetadata = async ({
   const { t } = scopedTranslation.scopedT(locale);
   const data = await tanstackLoader({ params });
   const meta = { ...data.params, count: PLATFORM_KEYS.length };
+  const { title, description } = searchTopicCopy(COMPARE_HUB_PATH, locale);
   return metadataGenerator(locale, {
     path: COMPARE_HUB_PATH.slice(1),
-    title: t("hub.meta.title", meta),
+    title,
     category: t("hub.meta.category"),
-    description: t("hub.meta.description", meta),
+    description,
+    keywords: [],
     imageAlt: t("hub.meta.imageAlt", meta),
-    keywords: [t("hub.meta.keywords", meta)],
   });
 };
 
@@ -156,8 +162,7 @@ export function TanstackPage({
     usRow(locale, t, params),
     ...PLATFORM_KEYS.map((key) => platformRow(PLATFORMS[key], locale, t)),
   ];
-  const title = t("hub.hero.title", stats);
-  const description = t("hub.meta.description", stats);
+  const { title, description } = searchTopicCopy(COMPARE_HUB_PATH, locale);
 
   const structuredData: JsonLdNode = {
     "@context": "https://schema.org",
@@ -209,6 +214,8 @@ export function TanstackPage({
       />
 
       <ArticleBody>
+        <SearchTopicAnswer path={COMPARE_HUB_PATH} locale={locale} />
+
         <Div className="flex flex-col gap-5">
           <ArticleLead>{t("hub.intro.lead", stats)}</ArticleLead>
           <ArticleP>{t("hub.intro.p2", stats)}</ArticleP>
@@ -494,6 +501,8 @@ export function TanstackPage({
             </Div>
           ))}
         </ArticleSection>
+
+        <SearchTopicLinks path={COMPARE_HUB_PATH} locale={locale} />
 
         <ArticleEnd
           back={back}

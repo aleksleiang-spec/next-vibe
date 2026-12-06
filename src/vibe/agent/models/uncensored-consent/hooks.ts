@@ -70,18 +70,20 @@ export function useUncensoredConsent(
   user: JwtPayloadType,
   logger: EndpointLogger,
 ): UseUncensoredConsentReturn {
+  const hasLead = Boolean(user.leadId);
   const query = useApiQuery({
     endpoint: uncensoredConsentEndpoints.GET,
     logger,
     user,
     options: {
+      enabled: hasLead,
       staleTime: STATUS_STALE_MS,
       refetchOnWindowFocus: false,
     },
   });
   const { locale } = useTranslation();
   const [isSaving, setIsSaving] = useState(false);
-  const status = query.data;
+  const status = hasLead ? query.data : undefined;
 
   const agree = useCallback(async (): Promise<
     ResponseType<UncensoredConsentStatus>

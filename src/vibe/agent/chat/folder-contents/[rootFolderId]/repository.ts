@@ -36,6 +36,10 @@ import {
   canViewThread,
   loadFolderPermissionMap,
 } from "../../permissions/permissions";
+import {
+  purgeDeletedThreadFiles,
+  recordThreadDeletion,
+} from "../../storage/storage-purge/thread-deletion";
 import type {
   FolderContentsItem,
   FolderContentsRequestOutput,
@@ -953,21 +957,34 @@ export class FolderContentsRepository {
             )
         : [];
 
-    if (affectedThreads.length > 0) {
-      await db
-        .delete(chatThreads)
-        .where(
-          and(
-            inArray(chatThreads.folderId, descendantIds),
-            eq(chatThreads.userId, userId),
-          ),
-        );
-    }
+    // The mirror's threads, the folder and the queue entry for the threads'
+    // stored files (only the copies on this instance) commit together.
+    const purgeJobId = await db.transaction(async (tx) => {
+      const deletedThreads =
+        affectedThreads.length > 0
+          ? await tx
+              .delete(chatThreads)
+              .where(
+                and(
+                  inArray(chatThreads.folderId, descendantIds),
+                  eq(chatThreads.userId, userId),
+                ),
+              )
+              .returning({ id: chatThreads.id })
+          : [];
 
-    // Delete the top folder — FK cascade removes all descendant folders.
-    await db
-      .delete(chatFolders)
-      .where(and(eq(chatFolders.id, mirrorId), eq(chatFolders.userId, userId)));
+      // Delete the top folder — FK cascade removes all descendant folders.
+      await tx
+        .delete(chatFolders)
+        .where(
+          and(eq(chatFolders.id, mirrorId), eq(chatFolders.userId, userId)),
+        );
+      return recordThreadDeletion(
+        tx,
+        deletedThreads.map((thread) => thread.id),
+      );
+    });
+    purgeDeletedThreadFiles(purgeJobId, logger);
 
     const { createFolderContentsEmitter } = await import("./emitter");
     const { createEndpointEmitter } =

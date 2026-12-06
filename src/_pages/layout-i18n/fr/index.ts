@@ -3,10 +3,10 @@ import type { translations as enTranslations } from "../en";
 export const translations: typeof enTranslations = {
   breadcrumbs: { home: "Accueil" },
   meta: {
-    defaultTitle: "unbottled.ai : Chat IA non censuré",
+    defaultTitle: "Chat IA sans censure | unbottled.ai",
     category: "Plateforme de chat IA",
     description:
-      "Discutez avec {{modelCount}} modèles IA grand public, ouverts et non censurés sur unbottled.ai. Vous choisissez le niveau par chat. Crédits offerts au départ.",
+      "Chat IA sans censure avec {{modelCount}} modèles grand public, ouverts et ablitérés sur unbottled.ai. Vous réglez le filtre par chat. Crédits gratuits au départ.",
     imageAlt: "unbottled.ai, la plateforme de chat IA non censurée",
     keywords:
       "IA non censurée, chat IA, GPT-4, Claude, Gemini, modèles d'IA, sans filtre, IA honnête, conversations IA",
@@ -17,12 +17,12 @@ export const translations: typeof enTranslations = {
         "Chat IA avec {{modelCount}} modèles issus de {{providerCount}} labos : grand public, open source et non censurés. Vous choisissez le niveau de filtrage pour chaque discussion. Paiement à l'usage avec des crédits. Open source et auto-hébergeable.",
       freeOffer:
         "{{guest}} crédits gratuits par mois sans compte, {{signedIn}} avec un compte gratuit, {{max}} avec un compte gratuit et la newsletter. Aucune carte bancaire requise.",
-      yearlyName: "Abonnement annuel",
+      yearlyName: "{{plan}} annuel",
       yearlyDescription:
         "{{subCredits}} crédits par mois, facturation annuelle",
       features: {
         models:
-          "Modèles d'IA grand public, abliterés et non censurés sur un seul compte",
+          "Modèles d'IA grand public, ablitérés et non censurés sur un seul compte",
         filter:
           "Niveau de filtre choisi par l'utilisateur à chaque chat ; modèles non censurés après une confirmation unique de majorité (18+)",
         media:

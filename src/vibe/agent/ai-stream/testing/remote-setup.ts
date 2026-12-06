@@ -947,12 +947,22 @@ export async function restoreAtlasIdentity(): Promise<void> {
       `restoreAtlasIdentity: admin user ${identityEnv.VIBE_ADMIN_USER_EMAIL} not found`,
     );
   }
-  await sendTestRequest({
+  const renameRes = await sendTestRequest({
     toolExecutionContext: rootlessToolExecutionContext(),
     endpoint: selfRenameDef.PATCH,
     data: { newInstanceId: ATLAS_INSTANCE_ID, propagate: false },
     user: adminUser,
   });
+  if (!renameRes.success) {
+    // Fresh DB with no instance_identities row yet: seed the canonical test
+    // identity explicitly so cross-instance test suites target ATLAS_INSTANCE_ID.
+    const { RemoteConnectionRepository } =
+      await import("next-vibe/remote-connection/repository");
+    await RemoteConnectionRepository.upsertInstanceIdentity({
+      userId: adminUser.id,
+      instanceId: ATLAS_INSTANCE_ID,
+    });
+  }
 }
 
 // ── Hermes reconnect trigger ──────────────────────────────────────────────────

@@ -30,4 +30,10 @@ export const translations: typeof enTranslations = {
   sortDate: "तारीख",
   until: "{{date}} तक",
   since: "{{date}} से",
+  options: "फ़िल्टर और व्यू",
+  editFilters: "फ़िल्टर बदलें",
+  openNamed: "{{name}} खोलें",
+  pickNamed: "{{name}} चुनें",
+  peekNamed: "{{name}} की झलक देखें",
+  rowKeys: "पंक्ति के किसी बटन पर फ़ोकस हो, तो J या K दबाकर दूसरी पंक्ति पर जाएँ।",
 };

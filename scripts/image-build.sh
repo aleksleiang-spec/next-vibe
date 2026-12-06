@@ -23,9 +23,34 @@ if ! read -r lock_reply <&"${LEASE[0]}" || [[ $lock_reply != locked ]]; then
   echo 'Image build lock unavailable. Another image build may be running.' >&2
   exit 1
 fi
+# Judge the LIVE cgroup files, not only HostConfig: on 12-03 HostConfig matched
+# while memory.swap.max read "max", so the sample check below refused the build
+# twice. Prints "<memory limit> <swap allowance>"; the target is "L 0".
+live_limits() {
+  docker exec "$container" sh -ec '
+    if [ -r /sys/fs/cgroup/memory.max ]; then
+      read -r limit < /sys/fs/cgroup/memory.max
+      read -r swap < /sys/fs/cgroup/memory.swap.max
+      echo "$limit $swap"
+    else
+      read -r limit < /sys/fs/cgroup/memory/memory.limit_in_bytes
+      read -r combined < /sys/fs/cgroup/memory/memory.memsw.limit_in_bytes
+      echo "$limit $((combined - limit))"
+    fi
+  '
+}
 limits=$(docker inspect -f '{{.HostConfig.Memory}} {{.HostConfig.MemorySwap}}' "$container")
-if [[ $limits != "$limit_bytes $limit_bytes" ]]; then
+live=$(live_limits) || live=unreadable
+if [[ $limits != "$limit_bytes $limit_bytes" || $live != "$limit_bytes 0" ]]; then
+  # Docker can skip rewriting values that equal HostConfig. Step the swap
+  # ceiling up by 1 MiB and back so the kernel files are written again.
+  docker update --memory "$limit_bytes" --memory-swap "$((limit_bytes + 1048576))" "$container" >/dev/null
   docker update --memory "$limit_bytes" --memory-swap "$limit_bytes" "$container" >/dev/null
+  live=$(live_limits) || live=unreadable
+  if [[ $live != "$limit_bytes 0" ]]; then
+    echo "BuildKit cgroup limits read '$live' after docker update, expected '$limit_bytes 0'." >&2
+    exit 1
+  fi
 fi
 
 # This shell runs INSIDE BuildKit's PID namespace, which also contains its

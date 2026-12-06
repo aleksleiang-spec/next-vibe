@@ -4,7 +4,10 @@
  */
 import "server-only";
 
-import { CRON_SCHEDULES, TASK_TIMEOUTS } from "next-vibe/tasks/constants";
+import {
+  CRON_SCHEDULE_HELPERS,
+  TASK_TIMEOUTS,
+} from "next-vibe/tasks/constants";
 import { CronTaskPriority, TaskCategory } from "next-vibe/tasks/enum";
 import {
   createCronTask,
@@ -18,7 +21,7 @@ const expirePendingPaymentsTask = createCronTask(definitions.POST, tools.POST, {
   id: "payment-expire-pending",
   name: "task.name",
   description: "task.description",
-  schedule: CRON_SCHEDULES.EVERY_HOUR,
+  schedule: CRON_SCHEDULE_HELPERS.hourlyAt(35),
   category: TaskCategory.MAINTENANCE,
   enabled: true,
   hidden: true,

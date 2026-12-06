@@ -2,8 +2,6 @@ import { getVisibilityState } from "next-vibe/ui/lib/dom";
 import { getCurrentPathname } from "next-vibe/ui/lib/location";
 import { isOnline } from "next-vibe/ui/lib/media";
 
-import { REQUEST_ID_HEADER_NAME } from "@/env/constants";
-
 import {
   CountryLanguageValues,
   defaultLocale,
@@ -11,7 +9,10 @@ import {
 import { isBrowserNetworkLossMessage } from "../../../../core/utils/parse-error";
 import { createClientLogger } from "../../../../logger/client";
 import { sanitizeRoutePath } from "../../../../logger/client-context";
-import { mintRequestId } from "../../../../logger/with-log-context";
+import {
+  mintRequestId,
+  REQUEST_ID_HEADER_NAME,
+} from "../../../../logger/with-log-context";
 
 /** Transport for TanStack's browser RPCs. A GET loader can survive one lost connection. */
 export async function fetchServerFunction(

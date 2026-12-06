@@ -10,6 +10,7 @@
 
 import "server-only";
 
+import { makeHeadlessContext } from "../../core/execution-context";
 import type { CountryLanguage } from "../../core/i18n/core/config";
 import type { InferJwtPayloadTypeFromRoles } from "../../core/route/handler-roles";
 import { type ResponseType, success } from "../../core/route/response.schema";
@@ -148,6 +149,7 @@ async function fetchRemoteToolSchemas(params: {
   locale: CountryLanguage;
   logger: EndpointLogger;
   platform: Platform;
+  abortSignal: AbortSignal | undefined;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   capabilitiesByName: Map<string, any>;
 }): Promise<Map<string, HelpToolParameters | undefined>> {
@@ -158,6 +160,7 @@ async function fetchRemoteToolSchemas(params: {
     locale,
     logger,
     platform,
+    abortSignal,
     capabilitiesByName,
   } = params;
   const result = new Map<string, HelpToolParameters | undefined>();
@@ -167,6 +170,10 @@ async function fetchRemoteToolSchemas(params: {
   const helpDef = (await import("../definition")).default;
 
   for (const toolName of toolNames) {
+    if (abortSignal?.aborted) {
+      break;
+    }
+    const startedAt = performance.now();
     // Ask the remote's own help endpoint for full detail, routed by instanceId
     // through the unified typed path (no raw cross-instance HTTP here).
     const remote = await runEndpointRemote({
@@ -177,6 +184,7 @@ async function fetchRemoteToolSchemas(params: {
       locale,
       logger,
       platform,
+      toolExecutionContext: makeHeadlessContext(abortSignal, undefined, "UTC"),
     });
     if (remote.success && remote.data?.tools?.[0]?.parameters) {
       result.set(toolName, remote.data.tools[0].parameters);
@@ -184,9 +192,26 @@ async function fetchRemoteToolSchemas(params: {
     }
     // Fallback: extract from capability snapshot fields
     const cap = capabilitiesByName.get(toolName);
-    if (cap?.fields) {
-      const extracted = extractParametersFromCapabilityFields(cap.fields);
-      result.set(toolName, extracted ?? undefined);
+    const snapshotParameters = cap?.fields
+      ? extractParametersFromCapabilityFields(cap.fields)
+      : null;
+    if (!remote.success || !Array.isArray(remote.data?.tools)) {
+      logger.warn("[Tool Help] Remote schema lookup did not supply a result", {
+        instanceId,
+        toolName,
+        platform,
+        elapsedMs: Math.round(performance.now() - startedAt),
+        failureStage: abortSignal?.aborted
+          ? "caller-aborted"
+          : remote.success
+            ? "no-inline-result"
+            : "peer-error",
+        errorKey: remote.success ? null : remote.errorType.errorKey,
+        snapshotParametersAvailable: snapshotParameters !== null,
+      });
+    }
+    if (snapshotParameters) {
+      result.set(toolName, snapshotParameters);
     }
   }
 
@@ -201,6 +226,7 @@ export async function getToolsFromRemoteInstance(
   platform: Platform,
   logger: EndpointLogger,
   isCompact: boolean,
+  abortSignal?: AbortSignal,
 ): Promise<ResponseType<HelpGetResponseOutput>> {
   const query = data.query;
   const currentPage = data.page ?? 1;
@@ -315,6 +341,7 @@ export async function getToolsFromRemoteInstance(
             locale,
             logger,
             platform,
+            abortSignal,
             capabilitiesByName,
           })
         : new Map<string, HelpToolParameters | undefined>();

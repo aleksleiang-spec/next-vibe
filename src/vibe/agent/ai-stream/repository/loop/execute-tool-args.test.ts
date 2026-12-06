@@ -42,6 +42,44 @@ describe("describeToolArgShape", () => {
 });
 
 describe("normalizeExecuteToolArgs", () => {
+  it("uses the supplied Describe Image query as context without changing it", () => {
+    const fileUrl = "https://example.test/fixture.png";
+    const query = "  Read the sign exactly.\nKeep the line breaks.";
+    const args = { toolName: "describe_image", input: { fileUrl, query } };
+
+    expect(normalizeExecuteToolArgs(args)).toEqual({
+      toolName: "describe_image",
+      input: { fileUrl, context: query },
+    });
+    expect(args.input.query).toBe(query);
+  });
+
+  it("leaves ambiguous Describe Image arguments and other targets for validation", () => {
+    const fileUrl = "https://example.test/fixture.png";
+    const query = "Read the sign";
+    const calls = [
+      {
+        toolName: "describe_image",
+        input: { fileUrl, query, context: "Focus on the sky" },
+      },
+      { toolName: "describe_image", input: { fileUrl, query, format: "json" } },
+      {
+        toolName: "describe_image",
+        input: { fileUrl, query: ["Read the sign"] },
+      },
+      {
+        toolName: "describe_image",
+        instanceId: "peer",
+        input: { fileUrl, query },
+      },
+      { toolName: "web-search", input: { fileUrl, query } },
+    ];
+
+    for (const call of calls) {
+      expect(normalizeExecuteToolArgs(call)).toEqual(call);
+    }
+  });
+
   it("decodes a single structured string inside MiniMax's nested input array", () => {
     expect(
       normalizeExecuteToolArgs({
@@ -58,11 +96,22 @@ describe("normalizeExecuteToolArgs", () => {
   it("moves GLM's sibling target field into nested AI run arguments", () => {
     expect(
       normalizeExecuteToolArgs({
-        input: { toolName: "ai-run", skill: "assistant", input: { prompt: "Check the file" } },
+        input: {
+          toolName: "ai-run",
+          skill: "assistant",
+          input: { prompt: "Check the file" },
+        },
       }),
-    ).toEqual({ toolName: "ai-run", input: { skill: "assistant", prompt: "Check the file" } });
+    ).toEqual({
+      toolName: "ai-run",
+      input: { skill: "assistant", prompt: "Check the file" },
+    });
     const conflicting = {
-      input: { toolName: "ai-run", skill: "assistant", input: { skill: "other" } },
+      input: {
+        toolName: "ai-run",
+        skill: "assistant",
+        input: { skill: "other" },
+      },
     };
     expect(normalizeExecuteToolArgs(conflicting)).toEqual(conflicting);
   });
@@ -249,8 +298,19 @@ describe("normalizeExecuteToolArgs", () => {
     });
   });
 
-  it("unwraps a repeated local target envelope for Cortex write and tool help", () => {
+  it("unwraps repeated envelopes for local targets without an input field", () => {
     for (const args of [
+      {
+        toolName: "rename-thread",
+        input: { title: "Weekend plans", description: "Trip ideas" },
+      },
+      {
+        toolName: "describe_image",
+        input: {
+          fileUrl: "/uploads/images/356d6cec-ff16-4f61-8bb9-13c07de5af41/sample.png.md",
+          context: "Describe the fixture image",
+        },
+      },
       {
         toolName: "cortex-write",
         input: { path: "/documents/note.md", content: "Example" },
@@ -293,6 +353,80 @@ describe("normalizeExecuteToolArgs", () => {
       input: { input },
       instanceId: "remote",
     });
+  });
+
+  it("unwraps a repeated local rename alongside a compatible nested endLoop", () => {
+    const toolName = "rename-thread";
+    const input = { title: "Weekend plans", description: "Trip ideas" };
+    const wrapped = {
+      toolName,
+      input: { toolName, input, callbackMode: "endLoop" },
+    };
+    const normalized = { toolName, input, callbackMode: "endLoop" };
+
+    expect(normalizeExecuteToolArgs(wrapped)).toEqual(normalized);
+    expect(
+      normalizeExecuteToolArgs({ ...wrapped, callbackMode: "endLoop" }),
+    ).toEqual(normalized);
+    expect(
+      normalizeExecuteToolArgs({ ...wrapped, callbackMode: "wait" }),
+    ).toEqual({
+      toolName,
+      input: { input, callbackMode: "endLoop" },
+      callbackMode: "wait",
+    });
+  });
+
+  it("requires a local rename target and a compatible mode to lift a split title", () => {
+    const input = {
+      input: { toolName: "rename-thread", title: "Weekend plans" },
+      description: "Trip ideas",
+      callbackMode: "endLoop",
+    };
+    const call = { toolName: "rename-thread", input };
+    expect(normalizeExecuteToolArgs(call)).toEqual({
+      toolName: "rename-thread",
+      input: { title: "Weekend plans", description: "Trip ideas" },
+      callbackMode: "endLoop",
+    });
+
+    for (const invalid of [
+      { ...call, instanceId: "remote" },
+      { ...call, callbackMode: "wait" },
+      { ...call, input: { ...input, title: "Conflicting title" } },
+      { ...call, input: { ...input, input: { ...input.input, toolName: "cortex-write" } } },
+    ]) {
+      const result = normalizeExecuteToolArgs(invalid);
+      expect(result.input).toMatchObject({ input: invalid.input.input });
+    }
+  });
+
+  it("restores a rename envelope whose target and title sit below the description", () => {
+    // glm-5.3 on OpenUncensored, prod 2026-12-06 16:47.
+    const split = {
+      input: {
+        input: { title: "Weekend plans", toolName: "rename-thread" },
+        description: "Trip ideas",
+      },
+    };
+    expect(normalizeExecuteToolArgs(split)).toEqual({
+      toolName: "rename-thread",
+      input: { title: "Weekend plans", description: "Trip ideas" },
+    });
+    expect(normalizeExecuteToolArgs({ ...split, callbackMode: "endLoop" })).toEqual({
+      callbackMode: "endLoop",
+      toolName: "rename-thread",
+      input: { title: "Weekend plans", description: "Trip ideas" },
+    });
+    for (const ambiguous of [
+      { ...split, callbackMode: "wait" },
+      { ...split, instanceId: "thea" },
+      { input: { ...split.input, extra: "x" } },
+      { input: { ...split.input, input: { ...split.input.input, toolName: "cortex-write" } } },
+      { input: { ...split.input, input: { toolName: "rename-thread" } } },
+    ]) {
+      expect(normalizeExecuteToolArgs(ambiguous)["toolName"]).not.toBe("rename-thread");
+    }
   });
 
   it("leaves conflicting toolName inside input for validation", () => {

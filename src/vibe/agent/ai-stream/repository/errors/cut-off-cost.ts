@@ -13,14 +13,14 @@
  *   balance that settles every ~30 s), so the estimate is the bill.
  *
  * Only when the lookup cannot answer does the caller fall back to the
- * estimate, logging WHY (the `reason` below) as its own error class.
+ * estimate, logging WHY (the `reason` below) as its own error class. Stats
+ * that are not written yet get a second, longer lookup off the stop path.
  */
 
 import "server-only";
 
 import type { TextStreamPart, ToolSet } from "ai";
 import { coreEnv } from "next-vibe/core/env";
-import { parseError } from "next-vibe/core/utils/parse-error";
 import { Environment } from "next-vibe/env/env-util";
 import { z } from "zod";
 
@@ -35,6 +35,16 @@ const OPENROUTER_GENERATION_URL = "https://openrouter.ai/api/v1/generation";
  */
 export const CUT_OFF_COST_RETRY_DELAYS_MS: readonly number[] = [
   0, 600, 1000, 1400, 2000,
+];
+
+/**
+ * Waits of the late lookup that follows "stats-not-ready" off the stop path
+ * (lateCutOffCostLookup): OpenRouter writes a cancelled generation's stats
+ * once its upstream endpoint has stopped, which can take tens of seconds.
+ * ~70 s in all; nothing waits on it.
+ */
+export const CUT_OFF_COST_LATE_RETRY_DELAYS_MS: readonly number[] = [
+  5000, 10_000, 15_000, 40_000,
 ];
 
 /** OpenRouter generation ids ("gen-<digits>-<alnum>"). Bounded for logs/URLs. */
@@ -94,8 +104,10 @@ export type CutOffCostResult =
       generationId: string | null;
       attempts: number;
       elapsedMs: number;
-      /** Last HTTP status or error text, bounded. */
+      /** Last bounded failure category. */
       lastFailure: string | null;
+      /** One entry per attempt. Null means the request failed before headers. */
+      responseStatuses: (number | null)[];
     };
 
 /**
@@ -109,9 +121,12 @@ export async function reconcileCutOffStepCost(params: {
   sleep?: (ms: number) => Promise<void>;
   production?: boolean;
   apiKey?: string | undefined;
+  /** Waits before each attempt (default: the stop path's short schedule). */
+  delaysMs?: readonly number[];
 }): Promise<CutOffCostResult> {
   const startedAt = Date.now();
   const generationId = params.generationId;
+  const responseStatuses: (number | null)[] = [];
   const unavailable = (
     reason: CutOffCostUnavailableReason,
     attempts = 0,
@@ -123,6 +138,7 @@ export async function reconcileCutOffStepCost(params: {
     attempts,
     elapsedMs: Date.now() - startedAt,
     lastFailure,
+    responseStatuses,
   });
 
   if (params.apiProvider !== ApiProvider.OPENROUTER) {
@@ -153,11 +169,12 @@ export async function reconcileCutOffStepCost(params: {
   let attempts = 0;
   let lastFailure: string | null = null;
   let onlyNotFound = true;
-  for (const delay of CUT_OFF_COST_RETRY_DELAYS_MS) {
+  for (const delay of params.delaysMs ?? CUT_OFF_COST_RETRY_DELAYS_MS) {
     if (delay > 0) {
       await sleep(delay);
     }
     attempts += 1;
+    let responseStatus: number | null = null;
     try {
       // oxlint-disable-next-line restricted/no-raw-fetch -- external OpenRouter generation-stats API
       const response = await fetchImpl(
@@ -170,14 +187,15 @@ export async function reconcileCutOffStepCost(params: {
           signal: AbortSignal.timeout(3000),
         },
       );
+      responseStatus = response.status;
       if (response.status === 404) {
-        await response.body?.cancel().catch(() => undefined);
+        void response.body?.cancel().catch(() => undefined);
         lastFailure = "HTTP 404";
         continue;
       }
       onlyNotFound = false;
       if (!response.ok) {
-        await response.body?.cancel().catch(() => undefined);
+        void response.body?.cancel().catch(() => undefined);
         lastFailure = `HTTP ${response.status}`;
         // Auth/permission errors will not heal within the deadline.
         if (response.status === 401 || response.status === 403) {
@@ -204,7 +222,14 @@ export async function reconcileCutOffStepCost(params: {
       };
     } catch (error) {
       onlyNotFound = false;
-      lastFailure = parseError(error).message.slice(0, 200);
+      lastFailure =
+        responseStatus !== null
+          ? "invalid generation response"
+          : error instanceof Error && error.name === "TimeoutError"
+            ? "request timed out"
+            : "request failed before headers";
+    } finally {
+      responseStatuses.push(responseStatus);
     }
   }
   return unavailable(

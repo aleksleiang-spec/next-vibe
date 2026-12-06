@@ -68,6 +68,68 @@ export interface RenderLoopDiagnostics {
   renderLoopHook: string;
 }
 
+interface WidgetContextUpdate {
+  at: number;
+  endpoint: string;
+  changed: string;
+}
+
+const WIDGET_CONTEXT_WINDOW_MS = 1_000;
+const WIDGET_CONTEXT_SAMPLE_LIMIT = 64;
+const widgetContextUpdates: WidgetContextUpdate[] = [];
+
+export function recordRenderLoopWidgetContext(
+  endpoint: string,
+  changed: string,
+): void {
+  widgetContextUpdates.push({ at: Date.now(), endpoint, changed });
+  if (widgetContextUpdates.length > WIDGET_CONTEXT_SAMPLE_LIMIT) {
+    widgetContextUpdates.shift();
+  }
+}
+
+type WidgetContextBurst = Omit<WidgetContextUpdate, "at"> & {
+  ageMs: number;
+  repeated: number;
+};
+
+function readWidgetContextBurst(): WidgetContextBurst | undefined {
+  const now = Date.now();
+  const byEndpoint = new Map<
+    string,
+    { ageMs: number; repeated: number; changed: Set<string> }
+  >();
+  for (let i = widgetContextUpdates.length - 1; i >= 0; i--) {
+    const update = widgetContextUpdates[i];
+    if (!update) {
+      continue;
+    }
+    const ageMs = now - update.at;
+    if (ageMs > WIDGET_CONTEXT_WINDOW_MS || ageMs < 0) {
+      continue;
+    }
+    const sample = byEndpoint.get(update.endpoint) ?? {
+      ageMs,
+      repeated: 0,
+      changed: new Set<string>(),
+    };
+    sample.repeated++;
+    for (const key of update.changed.split(",")) {
+      if (key) {
+        sample.changed.add(key);
+      }
+    }
+    byEndpoint.set(update.endpoint, sample);
+  }
+  let busiest: WidgetContextBurst | undefined;
+  for (const [endpoint, { repeated, ageMs, changed }] of byEndpoint) {
+    if (repeated > (busiest?.repeated ?? 0)) {
+      busiest = { endpoint, repeated, ageMs, changed: [...changed].join(",") };
+    }
+  }
+  return busiest;
+}
+
 interface RenderLoopReading {
   commitsLastSecond: number;
   peakCommitsPerSecond: number;
@@ -119,9 +181,15 @@ export function readRenderLoopDiagnostics(): RenderLoopDiagnostics | null {
 /** Metadata to spread into an error report: only for update-depth errors. */
 export function renderLoopMetadata(
   message: string,
-): RenderLoopDiagnostics | Record<string, never> {
+): Partial<RenderLoopDiagnostics> & {
+  renderLoopWidgetContext?: WidgetContextBurst;
+} {
   if (!isUpdateDepthError(message)) {
     return {};
   }
-  return readRenderLoopDiagnostics() ?? {};
+  const widgetContext = readWidgetContextBurst();
+  return {
+    ...readRenderLoopDiagnostics(),
+    ...(widgetContext ? { renderLoopWidgetContext: widgetContext } : {}),
+  };
 }

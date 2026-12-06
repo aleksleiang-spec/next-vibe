@@ -13,6 +13,13 @@ export const translations: typeof enTranslations = {
       "Há um rascunho bancário ou documento do fornecedor com dados semelhantes. Vincule o documento ou confirme que esta é uma cobrança separada.",
   },
   reverseCharge: {
+    automatic:
+      "Este fornecedor está configurado para autoliquidação alemã a 19%. Confira a data e, se aplicável, a base em EUR.",
+    eurBase: "Base tributável em EUR à taxa de câmbio do § 16, n.º 6 UStG",
+    taxDate:
+      "Data de apuramento do IVA ao abrigo do § 13b, se diferente da data da fatura",
+    review:
+      "Verifique o país do fornecedor. Se houver imposto na fatura, indique a base tributável e a taxa confirmadas.",
     title: "Inversão do sujeito passivo (opcional)",
     base: "Base tributável na moeda da conta",
     rate: "Alíquota de IVA (%)",

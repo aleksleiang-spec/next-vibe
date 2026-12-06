@@ -132,7 +132,7 @@ export const translations: typeof enTranslations = {
       differTitle: "Čím sa {{appName}} líši",
       differ: {
         models:
-          "Bežné, abliterované aj skutočne necenzurované modely v jednom účte: {{modelCount}} četových modelov (bežné: {{mainstream}}, otvorené: {{open}}, bez cenzúry: {{uncensored}}), prepínateľné pri každej správe.",
+          "Bežné, abliterované aj skutočne necenzurované modely v jednom účte: {{modelCount}} četových modelov (aktuálne: {{currentCount}}, z toho bežné: {{mainstream}}, otvorené: {{open}}, bez cenzúry: {{uncensored}}), prepínateľné pri každej správe.",
         filter:
           "Úroveň filtra určuješ ty, nie my. Modely bez cenzúry odomkne jednorazové potvrdenie veku 18+, bez akejkoľvek našej vrstvy odmietania navrchu.",
         api: "Tie isté modely cez API kompatibilné s OpenAI a Anthropic, ktoré odomkne akýkoľvek program od {{apiSubPrice}} mesačne.",
@@ -155,7 +155,7 @@ export const translations: typeof enTranslations = {
     price:
       "Predplatné mesačne: {{planList}}. Balíkom {{packCredits}} kr. za {{packPrice}} doplníš kredity pri aktívnom predplatnom. Kredity z balíka neprepadnú. Platba: {{payment}}.",
     models:
-      "{{modelCount}} četovacích modelov z {{labCount}} laboratórií ({{mainstream}} bežných, {{open}} otvorených, {{uncensored}} bez cenzúry). Z modelov bez cenzúry je {{refusalsRemoved}} odvodených z bežných alebo otvorených modelov s odstráneným odmietaním. Model {{ownModel}} má vlastný pohľad na svet. Trénoval na knihách a dokumentoch vylúčených z hlavného prúdu internetu.",
+      "{{modelCount}} četovacích modelov z {{labCount}} laboratórií ({{currentCount}} aktuálnych: {{mainstream}} bežných, {{open}} otvorených, {{uncensored}} bez cenzúry). Z modelov bez cenzúry je {{refusalsRemoved}} odvodených z bežných alebo otvorených modelov s odstráneným odmietaním. Model {{ownModel}} má vlastný pohľad na svet. Trénoval na knihách a dokumentoch vylúčených z hlavného prúdu internetu.",
     filter:
       "Tri úrovne: bežné, otvorené a necenzurované modely. Model si vyberáš pri každej správe. Modely bez cenzúry sprístupní jednorazové potvrdenie veku aspoň 18 rokov. Nepridávame vlastnú vrstvu odmietania. Bežné modely si zachovávajú filtre poskytovateľov.",
     privacy:
@@ -226,7 +226,7 @@ export const translations: typeof enTranslations = {
       pricingNote:
         "Prvý vklad: 0,10 USD v kryptomene (Bitcoin, Monero a ďalšie) alebo 1 USD kartou, potom 5 USD pri vkladoch kartou. Web má jeden bezplatný model. PRO (do mája 2026 stál 8 USD) pokrýva 60M vstupných tokenov týždenne, s bezplatným výstupom pri zahrnutých otvorených textových modeloch. Claude, GPT, Gemini a Grok čerpajú z tvojho zostatku.",
       models:
-        "Verejné API modelov vrátilo 610 položiek, z nich 54 abliterated, uncensored, Heretic, derestricted alebo podobných fine-tunov. Medzi príklady patria GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Qwen 3.8 27B Uncensored a abliterované verzie Kimi K3.1 Pro. Žiadny vlastný model.",
+        "Verejné API modelov vrátilo 610 položiek, z nich 54 abliterovaných, necenzurovaných, Heretic, derestricted alebo podobných fine-tunov. Medzi príklady patria GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Qwen 3.8 27B Uncensored a abliterované verzie Kimi K3.1 Pro. Žiadny vlastný model.",
       filterShort: "Bez plošného zákazu obsahu NSFW, vek aspoň 18 rokov",
       filter:
         "Musíš mať aspoň 18 rokov a spĺňať vekovú hranicu na uzatváranie zmlúv vo svojej krajine. Podmienky zakazujú materiál zobrazujúci sexuálne zneužívanie detí aj intímny alebo sexuálne explicitný obsah identifikovateľných osôb bez ich súhlasu vrátane deepfake obsahu. Poskytovatelia môžu uplatňovať vlastné obmedzenia.",
@@ -247,7 +247,7 @@ export const translations: typeof enTranslations = {
       pricingNote:
         "Bez predplatného a bez prirážky na inferenciu: ceny poskytovateľov plus poplatok 5,5 % pri nákupe kreditov kartou, 5 % pri krypte. Vlastné kľúče poskytovateľov zadarmo do 25 000 USD mesačne. Bezplatné modely: 50 požiadaviek denne, po nákupe kreditov za 10 USD 1 000.",
       models:
-        "477 modelov, 11 bezplatných. Necenzurovaných možností je málo: 17 sa názvom alebo popisom hlási k roleplayu alebo necenzúre, napríklad Venice Uncensored (Dolphin Mistral 24B), Hermes 4 405B, Magnum a Euryale. Ani jedno ID modelu neobsahuje abliterated alebo uncensored.",
+        "477 modelov, 11 bezplatných. Necenzurovaných možností je málo: 17 sa názvom alebo popisom hlási k roleplayu alebo necenzúre, napríklad Venice Uncensored (Dolphin Mistral 24B), Hermes 4 405B, Magnum a Euryale. Ani jedno ID modelu neobsahuje „abliterated“ alebo „uncensored“.",
       filterShort: "Platia pravidlá poskytovateľa pre každý model",
       filter:
         "Podmienky vyžadujú vek 18+. OpenRouter kontroluje vstupy na známy CSAM a malvér. Samostatné pravidlo pre sexuálny obsah neexistuje: platia podmienky každého modelu, takže odmietnutia závisia od modelu a jeho poskytovateľa.",
@@ -440,7 +440,7 @@ export const translations: typeof enTranslations = {
         "Ľubovoľný otvorený model v knižnici vrátane Dolphin 3 alebo komunitných variantov ako Qwen 3.8 abliterated. Ollama tieto komunitné modely nepreveruje.",
       filterShort: "Závisí od zvoleného modelu",
       filter:
-        "Lokálne spracovanie používa model, ktorý načítaš. Komunitné varianty upravené metódou abliteration majú znížiť počet odmietnutí. Cloudová služba má vlastné podmienky.",
+        "Lokálne spracovanie používa model, ktorý načítaš. Abliterované komunitné varianty majú znížiť počet odmietnutí. Cloudová služba má vlastné podmienky.",
       privacyShort: "Plne lokálne. Zadania zostávajú v zariadení.",
       privacy:
         "Ollama uvádza, že pri lokálnom spustení nemá prístup k zadaniam ani odpovediam. Cloudové funkcie môžeš vypnúť. Podľa zásad sa cloudové zadania a odpovede spracúvajú dočasne a nepoužívajú sa na tréning. Zhromažďuje sa obmedzený rozsah metadát.",
@@ -477,13 +477,13 @@ export const translations: typeof enTranslations = {
   },
   hub: {
     meta: {
-      title: "Najlepšie AI bez cenzúry 2026: {{count}} platforiem a API",
+      title: "AI bez cenzúry: {{appName}} vs NanoGPT (porovnanie 2026)",
       category: "Porovnanie",
       description:
-        "Porovnanie {{count}} platforiem AI bez cenzúry. Venice, NanoGPT, Janitor AI, FreedomGPT, Kindroid, lokálne modely a ďalšie. Ceny, filtre, súkromie, API a zdroje.",
+        "AI bez cenzúry: {{appName}} vs NanoGPT v platbe za použitie proti plánom, abliterovaných modeloch, súkromí, API a médiách. Jasné plusy oboch strán.",
       imageAlt: "Porovnanie platforiem AI bez cenzúry vedľa seba",
       keywords:
-        "najlepšia AI bez cenzúry, platformy AI bez cenzúry, čet s AI bez filtrov, alternatíva k Venice AI, recenzia Venice.ai, NanoGPT, alternatíva k Janitor AI, alternatíva k Character.AI, FreedomGPT, Gab AI, uncensored.ai, Kindroid, Nomi, CrushOn AI, SillyTavern, Ollama bez cenzúry, LM Studio bez cenzúry, abliterated modely, NSFW AI čet, {{appName}}",
+        "najlepšia AI bez cenzúry, platformy AI bez cenzúry, čet s AI bez filtrov, alternatíva k Venice AI, recenzia Venice.ai, NanoGPT, alternatíva k Janitor AI, alternatíva k Character.AI, FreedomGPT, Gab AI, uncensored.ai, Kindroid, Nomi, CrushOn AI, SillyTavern, Ollama bez cenzúry, LM Studio bez cenzúry, abliterované modely, abliterated models, NSFW AI čet, {{appName}}",
     },
     hero: {
       category: "Porovnanie",
@@ -529,7 +529,7 @@ export const translations: typeof enTranslations = {
       },
       local: {
         title: "Úplné súkromie a nulová cena za správu: Ollama alebo LM Studio",
-        body: "Spusti modely upravené metódou abliteration na vlastnom zariadení. Údaje z neho neodchádzajú. Kvalitu určuje hardvér.",
+        body: "Spusti abliterované modely na vlastnom zariadení. Údaje z neho neodchádzajú. Kvalitu určuje hardvér.",
       },
       filtered: {
         title: "Čet s obsahovým filtrom: Character.AI",
@@ -549,7 +549,7 @@ export const translations: typeof enTranslations = {
       intro:
         "Pred porovnaním platforiem si over, čo označenie znamená. Model má väčší vplyv ako aplikácia.",
       abliterated:
-        "Abliterated označuje bežný alebo otvorený model, ktorého váhy boli upravené tak, aby sa oslabilo odmietanie. Podľa výskumu súvisí odmietanie s jedným smerom vnútri modelu. Po jeho odstránení model častejšie odpovedá a zachováva si pôvodné znalosti aj pohľad na svet.",
+        "Abliterovaný je bežný alebo otvorený model, ktorého váhy boli upravené tak, aby sa oslabilo odmietanie. Podľa výskumu súvisí odmietanie s jedným smerom vnútri modelu. Po jeho odstránení model častejšie odpovedá a zachováva si pôvodné znalosti aj pohľad na svet.",
       finetuned:
         "Modely doladené bez odmietania, napríklad Dolphin a Venice Uncensored, sa dodatočne trénujú na údajoch bez odmietavých odpovedí. Cieľ je rovnaký, postup odlišný.",
       ownWorldview:
@@ -557,8 +557,8 @@ export const translations: typeof enTranslations = {
       filtered:
         "Filtrované sú bežné modely a aplikácie ako Character.AI. Majú vlastnú bezpečnostnú vrstvu. Na väčšine platforiem bez cenzúry si bežné modely zachovávajú filtre poskytovateľa.",
       tradeoff:
-        "Podľa práce o metóde abliteration kvalita klesla pri každom teste a dodatočné trénovanie ju obnovilo len sčasti. Modely bez cenzúry bývajú menšie než špičkové modely. Hodia sa na témy, ktoré filter blokuje. Najťažšie uvažovanie zver výkonnejšiemu modelu.",
-      sourceName: "Abliteration",
+        "Podľa práce o abliterácii kvalita klesla pri každom teste a dodatočné trénovanie ju obnovilo len sčasti. Modely bez cenzúry bývajú menšie než špičkové modely. Hodia sa na témy, ktoré filter blokuje. Najťažšie uvažovanie zver výkonnejšiemu modelu.",
+      sourceName: "Abliterácia",
     },
     platforms: {
       title: "Podrobnosti o každej platforme",
@@ -583,7 +583,7 @@ export const translations: typeof enTranslations = {
       intro:
         "V čete spájame rôzne typy modelov na jednom mieste a voľbu filtrov nechávame na tebe. Modelové laboratórium nemáme.",
       models:
-        "Počet četovacích modelov: {{modelCount}}. Počet laboratórií: {{labCount}}. Bežné: {{mainstream}}, otvorené: {{open}}, bez cenzúry: {{uncensored}}. Model si vyberáš pri každej správe, takže v jednom čete môžeš striedať Claude a model upravený metódou abliteration.",
+        "Počet četovacích modelov: {{modelCount}}. Počet laboratórií: {{labCount}}. Aktuálne: {{currentCount}}, z toho bežné: {{mainstream}}, otvorené: {{open}}, bez cenzúry: {{uncensored}}. Model si vyberáš pri každej správe, takže v jednom čete môžeš striedať Claude a abliterovaný model.",
       upstream:
         "Naše modely bez cenzúry pochádzajú od poskytovateľov na tejto stránke. Počty modelov podľa poskytovateľa: Venice {{veniceModels}}, NanoGPT {{nanoGptModels}}, uncensored.ai {{uncensoredAiModels}}, FreedomGPT {{freedomGptModels}}, Gab AI {{gabAiModels}}. Modely sprístupňujeme na jednom mieste a sami ich netrénujeme.",
       consent:
@@ -648,8 +648,8 @@ export const translations: typeof enTranslations = {
         a: "Pri lokálnom spracovaní obsah četu zostáva v zariadení. Venice a NanoGPT predvolene uchovávajú históriu v tvojom zariadení. Bezplatný webový model NanoGPT funguje bez účtu. Na {{appName}} zostáva história v prehliadači v režime inkognito. Hostované služby stále posielajú zadania modelu, ktorý odpovedá.",
       },
       difference: {
-        q: "Aký je rozdiel medzi modelmi abliterated a modelmi bez cenzúry?",
-        a: "Modely typu abliterated vychádzajú z bežných alebo otvorených modelov, ktorým z váh odstránili smer spájaný s odmietaním. Znalosti aj pohľad na svet zostávajú, odmietanie sa odstraňuje. Modely ako Dolphin sa na tento účel dodatočne trénujú. Model {{ownModel}} trénoval na knihách a dokumentoch vylúčených z hlavného prúdu internetu a má vlastné názory.",
+        q: "Aký je rozdiel medzi abliterovanými modelmi a modelmi bez cenzúry?",
+        a: "Abliterované modely vychádzajú z bežných alebo otvorených modelov, ktorým z váh odstránili smer spájaný s odmietaním. Znalosti aj pohľad na svet zostávajú, odmietanie sa odstraňuje. Modely ako Dolphin sa na tento účel dodatočne trénujú. Model {{ownModel}} trénoval na knihách a dokumentoch vylúčených z hlavného prúdu internetu a má vlastné názory.",
       },
       veniceVs: {
         q: "Je Venice AI naozaj bez cenzúry?",
@@ -673,7 +673,7 @@ export const translations: typeof enTranslations = {
       },
       local: {
         q: "Môžem spustiť AI bez cenzúry na svojom počítači?",
-        a: "Áno. Použi Ollama alebo LM Studio a model Dolphin alebo variant upravený metódou abliteration. Model s 8 miliardami parametrov má 5 GB na stiahnutie a pobeží na bežnom notebooku. Model so 70 miliardami parametrov potrebuje viac ako 40 GB pamäte. Kvalitu obmedzuje hardvér.",
+        a: "Áno. Použi Ollama alebo LM Studio a model Dolphin alebo abliterovaný variant. Model s 8 miliardami parametrov má 5 GB na stiahnutie a pobeží na bežnom notebooku. Model so 70 miliardami parametrov potrebuje viac ako 40 GB pamäte. Kvalitu obmedzuje hardvér.",
       },
       legal: {
         q: "Je používanie AI bez cenzúry legálne?",
@@ -924,9 +924,9 @@ export const translations: typeof enTranslations = {
       meta: {
         title: "{{appName}} a NanoGPT | Porovnanie 2026",
         description:
-          "{{appName}} a NanoGPT: platba za spotrebu či predplatné, modely bez cenzúry aj abliterated, súkromie, API, médiá. Od NanoGPT nakupujeme a píšeme, kde vedie.",
+          "{{appName}} a NanoGPT: platba za spotrebu či predplatné, modely bez cenzúry aj abliterované, súkromie, API, médiá. Od NanoGPT nakupujeme a píšeme, kde vedie.",
         keywords:
-          "alternatíva k NanoGPT, porovnanie NanoGPT, recenzia nano-gpt, ceny NanoGPT, NanoGPT PRO, NanoGPT bez cenzúry, API pre modely abliterated, platby za AI podľa spotreby, API pre AI bez cenzúry, {{appName}} a NanoGPT",
+          "alternatíva k NanoGPT, porovnanie NanoGPT, recenzia nano-gpt, ceny NanoGPT, NanoGPT PRO, NanoGPT bez cenzúry, API pre abliterované modely, abliterated models API, platby za AI podľa spotreby, API pre AI bez cenzúry, {{appName}} a NanoGPT",
       },
       hero: {
         title: "{{appName}} a NanoGPT",
@@ -943,7 +943,7 @@ export const translations: typeof enTranslations = {
       verdict:
         "NanoGPT vyber pre široký katalóg a prístup podľa spotreby, vrátane volaní API bez účtu platených cez Lightning. {{appName}} vyber pre odskúšaný výber od viacerých poskytovateľov, mesačné kredity zadarmo, skilly, pamäť a open source čet, ktorý si môžeš prevádzkovať sám.",
       themPros: {
-        a: "610 položiek modelov, z nich 54 abliterated, uncensored alebo podobných fine-tunov.",
+        a: "610 položiek modelov, z nich 54 abliterovaných, necenzurovaných alebo podobných fine-tunov.",
         b: "Netreba predplatné. Prvé dobitie od 0,10 USD v krypte, vrátane Monera.",
         c: "Cenníkové ceny pri automatickom smerovaní, nižšie ako u sprostredkovateľov.",
       },
@@ -1052,7 +1052,7 @@ export const translations: typeof enTranslations = {
       both: "Model Liberty od FreedomGPT je v našom výbere. Môžeš ho porovnať s inými modelmi bez cenzúry bez druhého predplatného.",
       switch: {
         title: "Prechod z FreedomGPT",
-        body: "Vo výbere zvoľ Liberty a pokračuj. Rovnaké zadanie potom vyskúšaj na modeli {{ownModel}} alebo modeli upravenom metódou abliteration. Vyber si podľa odpovede.",
+        body: "Vo výbere zvoľ Liberty a pokračuj. Rovnaké zadanie potom vyskúšaj na modeli {{ownModel}} alebo abliterovanom modeli. Vyber si podľa odpovede.",
       },
       faq: {
         q1: {
@@ -1122,11 +1122,11 @@ export const translations: typeof enTranslations = {
         c: "Nepíšeš fikciu pre dospelých a chceš čo najväčší katalóg na jednej faktúre.",
       },
       chooseUs: {
-        a: "Chceš v jednom čete porovnať Arya, {{ownModel}} a modely upravené metódou abliteration.",
+        a: "Chceš v jednom čete porovnať Arya, {{ownModel}} a abliterované modely.",
         b: "Píšeš fikciu pre dospelých alebo temné príbehy a potrebuješ modely, ktoré to umožňujú.",
         c: "Chceš začať bez účtu a uchovať čety inkognito v prehliadači.",
       },
-      both: "Arya je v našom výbere. Polož rovnakú otázku modelom Arya, {{ownModel}} a jednému modelu typu abliterated. Odpovede posúdiš sám a nepotrebuješ druhé predplatné.",
+      both: "Arya je v našom výbere. Polož rovnakú otázku modelom Arya, {{ownModel}} a jednému abliterovanému modelu. Odpovede posúdiš sám a nepotrebuješ druhé predplatné.",
       switch: {
         title: "Prechod z Gab AI",
         body: "Vo výbere zvoľ Arya a pokračuj v čete. Rovnaké zadanie potom pošli modelu {{ownModel}}. Oba odpovedajú aj na politické otázky. Vznikli však inak, čo vidno aj na odpovediach. Ak potrebuješ starší kontext, vlož ho do prvej správy.",
@@ -1172,7 +1172,7 @@ export const translations: typeof enTranslations = {
       relation:
         "Sme zákazníkom uncensored.ai. {{uncensoredAiExamples}} beží na {{appName}} cez API uncensored.ai. Model je rovnaký, čet a účtovanie sú naše.",
       verdict:
-        "uncensored.ai si vyber, ak chceš neobmedzené čety s jediným modelom za doživotne fixnú cenu Pro, fórum a hlasový režim. {{appName}} si vyber, ak chceš model {{ownModel}} vedľa ďalších modelov ({{modelCount}}), aby si v jednom čete porovnal jeho názor s Claude, GPT alebo modelom upraveným metódou abliteration. Obrázky, video a hudba sa účtujú z rovnakého zostatku.",
+        "uncensored.ai si vyber, ak chceš neobmedzené čety s jediným modelom za doživotne fixnú cenu Pro, fórum a hlasový režim. {{appName}} si vyber, ak chceš model {{ownModel}} vedľa ďalších modelov ({{modelCount}}), aby si v jednom čete porovnal jeho názor s Claude, GPT alebo abliterovaným modelom. Obrázky, video a hudba sa účtujú z rovnakého zostatku.",
       themPros: {
         a: "Pevná cena Pro je 9,99 USD mesačne alebo 99,99 USD ročne. Cena sa nemení, kým zostávaš predplatiteľom.",
         b: "Za túto cenu máš neobmedzené čety s modelom, hlasový režim, priečinky a archívy.",
@@ -1206,7 +1206,7 @@ export const translations: typeof enTranslations = {
       both: "Ľudia často používajú obe služby. uncensored.ai na každodenný neobmedzený čet s týmto modelom a {{appName}} na porovnanie jeho odpovede s iným modelom v rovnakej konverzácii.",
       switch: {
         title: "Prechod z uncensored.ai",
-        body: "Vo výbere zvoľ {{ownModel}} a otvor čet inkognito. Netreba nič migrovať. Ak potrebuješ starší kontext, vlož ho do prvej správy. Potom polož rovnakú otázku modelu upravenému metódou abliteration a porovnaj odpovede.",
+        body: "Vo výbere zvoľ {{ownModel}} a otvor čet inkognito. Netreba nič migrovať. Ak potrebuješ starší kontext, vlož ho do prvej správy. Potom polož rovnakú otázku abliterovanému modelu a porovnaj odpovede.",
       },
       faq: {
         q1: {

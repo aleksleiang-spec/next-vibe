@@ -306,7 +306,7 @@ export class RemoteConnectionConnectRepository {
       status: loginStatus,
       networkError: loginNetworkError,
     } = await RemoteTransport.callEndpointDirect({
-      connection: { remoteUrl, token: "", leadId: remotePingLeadId },
+      connection: { remoteUrl, leadId: remotePingLeadId },
       definition: loginEndpoints.POST,
       input: { email, password, rememberMe: true },
       locale,
@@ -320,7 +320,12 @@ export class RemoteConnectionConnectRepository {
       });
     }
     if (!loginResult.success) {
-      if (loginStatus === 401) {
+      if (
+        RemoteTransport.isLoginCredentialsRejected(
+          loginStatus,
+          loginResult.errorType.errorKey,
+        )
+      ) {
         return fail({
           message: t("post.errors.unauthorized.title"),
           errorType: ErrorResponseTypes.UNAUTHORIZED,

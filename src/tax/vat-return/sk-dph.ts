@@ -65,6 +65,8 @@ export interface VatReportRow {
     | "reverseCharge"
     | "purchases"
     | "nonDeductible";
+  reverseChargeScope?: "eu" | "thirdCountry" | null;
+  reverseChargeDeductible?: boolean;
   rate: number | null;
   taxableAmount: number;
   taxAmount: number;

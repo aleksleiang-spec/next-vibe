@@ -22,7 +22,11 @@ import type {
   ModelProviderConfig,
   ModelProviderConfigTokenBased,
 } from "../models";
-import { ApiProvider, calculateTokenCostUsd } from "../models";
+import {
+  ApiProvider,
+  calculateTokenCostUsd,
+  getProviderFundingFactor,
+} from "../models";
 import {
   EMAIL_SECTION_LIMIT,
   OBSERVED_COST_GAP_RATIO,
@@ -460,7 +464,8 @@ export function findObservedCostGaps(
     const observedUsd =
       ((sample.creditCost - OBSERVED_COST_ROUNDING_CREDITS) *
         CREDIT_VALUE_USD) /
-      (1 + STANDARD_MARKUP_PERCENTAGE);
+      ((1 + STANDARD_MARKUP_PERCENTAGE) *
+        getProviderFundingFactor(ref.config.apiProvider));
     const entry = byModel.get(sample.modelId) ?? {
       ratios: [],
       listedUsd: 0,

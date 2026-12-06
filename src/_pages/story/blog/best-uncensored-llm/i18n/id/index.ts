@@ -2,25 +2,38 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "LLM tanpa sensor terbaik 2026: model abliterated & NSFW",
+    title: "LLM Tanpa Sensor Terbaik 2026: Juara per Tugas, Harga Live",
     description:
-      "Bandingkan LLM tanpa sensor terbaik untuk penalaran, coding, fiksi NSFW, dan pandangan kontra: GLM 5.3, DeepSeek V4.1 Flash, UncensoredLM. Coba gratis.",
+      "LLM tanpa sensor diuji per tugas: GLM 5.3, DeepSeek V4.1 Flash, dan UncensoredLM untuk coding, penalaran, fiksi NSFW, dan debat. Harga nyata, coba gratis.",
     category: "Panduan model",
     imageAlt: "LLM tanpa sensor terbaik, diurutkan per tugas",
     keywords:
-      "LLM tanpa sensor terbaik, model AI tanpa sensor terbaik, model abliterated terbaik, LLM tanpa sensor 2026, GLM uncensored vs DeepSeek uncensored, GLM 5.3 uncensored, DeepSeek V4.1 Flash uncensored, model tanpa sensor terbaik untuk roleplay, model tanpa sensor terbaik untuk coding, peringkat LLM tanpa sensor, best uncensored LLM, {{appName}}",
+      "LLM tanpa sensor terbaik, LLM tanpa sensor terbaik 2026, model tanpa sensor terbaik, model AI tanpa sensor terbaik, model abliterated terbaik, best abliterated models, LLM tanpa sensor 2026, GLM uncensored vs DeepSeek uncensored, GLM 5.3 uncensored, DeepSeek V4.1 Flash uncensored, model tanpa sensor terbaik untuk roleplay, model tanpa sensor terbaik untuk coding, peringkat LLM tanpa sensor, best uncensored LLM, {{appName}}",
   },
   hero: {
     backToBlog: "Kembali ke Blog",
     category: "Panduan model",
     readTime: "8 menit baca",
-    title: "LLM tanpa sensor terbaik. Dipilih per tugas, bukan karena hype.",
+    title: "LLM tanpa sensor terbaik 2026: satu juara per tugas",
     subtitle:
       "Satu pemenang per tugas dari {{count}} model tanpa sensor yang aktif, plus adu GLM vs DeepSeek. Konteks dan harga dibaca langsung dari registri model kami.",
   },
   intro: {
-    lead: 'Setiap daftar "LLM tanpa sensor terbaik" menobatkan satu model. Lalu Anda mencobanya untuk pekerjaan Anda, dan ternyata salah pilih. Model yang jago menulis fiksi kelam bukan model yang Anda mau untuk kode. Yang termurah bukan yang Anda mau untuk argumen berat.',
-    p2: "Karena itu daftar ini memilih satu pemenang per tugas. Setiap pilihan jalan di {{appName}} dalam tab browser, setiap angka berasal dari registri kami, dan Anda bisa berganti model di chat yang sama.",
+    lead: "LLM tanpa sensor terbaik 2026 adalah {{reasoningModel}} untuk penalaran dan {{everydayModel}} untuk chat harian yang cepat. Untuk sisanya, pilih sesuai tugas: {{codingModel}} untuk koding, {{fictionModel}} untuk roleplay dan fiksi kelam, {{viewpointModel}} untuk pandangan politik berseberangan, dan {{visionModel}} untuk gambar. Semua {{count}} model tanpa sensor yang aktif berjalan di satu chat browser di {{appName}} dengan {{guestCredits}} kredit tamu gratis per bulan.",
+    p2: "Setiap angka di bawah dibaca langsung dari registri model kami, dan Anda bisa berganti model di tengah percakapan.",
+  },
+  quickPick: {
+    title: "LLM tanpa sensor terbaik per tugas",
+    colJob: "Tugas",
+    colPick: "Pilihan #1",
+    jobs: {
+      reasoning: "Penalaran & analisis",
+      everyday: "Chat harian",
+      coding: "Koding",
+      fiction: "Roleplay & fiksi kelam",
+      viewpoint: "Pandangan berseberangan",
+      vision: "Visi & gambar",
+    },
   },
   method: {
     title: "Cara kami memilih",
@@ -78,6 +91,15 @@ export const translations: typeof enTranslations = {
     verdict:
       "Singkatnya: kerja berpikir ke GLM, volume dan roleplay ke DeepSeek. Keduanya menjawab. Ganti di tengah chat dan bandingkan dengan pertanyaan Anda sendiri.",
     compareLink: "Perbandingan lengkap: {{a}} vs {{b}}",
+  },
+  abliterated: {
+    title: "Model abliterated terbaik",
+    intro:
+      "{{abliteratedCount}} dari model tanpa sensor yang aktif adalah abliterated: model mainstream atau terbuka yang arah penolakannya dihapus dari bobotnya. Pengetahuannya sama dengan aslinya, tanpa mengelak.",
+    footnote:
+      "Model abliterated termurah saat ini: {{abliteratedCheapest}} seharga {{abliteratedCheapestPrice}} per pesan. Pilih model abliterated kalau Anda mau kemampuan model aslinya tanpa penolakannya; pilih {{ownModel}} kalau Anda mau cara pandang yang lain.",
+    ggufLink: "Unduhan GGUF abliterated: mana yang dijalankan lokal",
+    bestAiLink: "AI tanpa sensor terbaik untuk gambar, video dan chat",
   },
   all: {
     title: "Semua {{count}} model tanpa sensor, termurah lebih dulu",

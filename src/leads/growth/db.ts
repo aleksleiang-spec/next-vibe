@@ -177,6 +177,8 @@ export const growthJourneys = pgTable(
 
     // Funnel steps (first visit = firstTouchAt). Write-once.
     firstChatAt: timestamp("first_chat_at"),
+    /** Model of the first chat message the visitor sent (model id). Write-once. */
+    firstModel: text("first_model"),
     signedUpAt: timestamp("signed_up_at"),
     newsletterConfirmedAt: timestamp("newsletter_confirmed_at"),
     firstPaidAt: timestamp("first_paid_at"),

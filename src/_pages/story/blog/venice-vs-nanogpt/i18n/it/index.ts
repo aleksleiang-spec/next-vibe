@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Venice o NanoGPT: prezzi, privacy e API (dic. 2026)",
     description:
-      "Venice gestisce una sua chat privata con API. NanoGPT raccoglie oltre 600 modelli, a consumo e senza account. Piani, pagamenti, privacy e prezzi di GLM 5.3.",
+      "Venice offre chat privata e API. NanoGPT riunisce 600+ modelli a consumo e senza account. Piani, pagamenti, privacy e prezzi di GLM 5.3 a confronto.",
     category: "Confronto",
     imageAlt: "Venice o NanoGPT: due fornitori a consumo a confronto",
     keywords:

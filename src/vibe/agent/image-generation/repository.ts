@@ -18,6 +18,8 @@ import {
   success,
 } from "next-vibe/core/route/response.schema";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
+import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
+import { withHttpFailureSource } from "next-vibe/logger/security-event";
 import type { EndpointLogger } from "next-vibe/logger/types";
 import type { Platform } from "next-vibe/platforms/platforms";
 
@@ -64,6 +66,7 @@ import {
   parseAspectRatio,
   snapAspectRatio,
 } from "./aspect-ratio";
+import { isAllBlackImage } from "./blank-image";
 import { IMAGE_GEN_ALIAS } from "./constants";
 import {
   type ImageGenerationPostRequestInput,
@@ -90,13 +93,17 @@ import {
   classifyImageProviderError,
   ImageProviderFailureKind,
 } from "./provider-error";
+import { generateWithAimlapi } from "./providers/aimlapi";
 import { generateWithFalAi } from "./providers/fal-ai";
 import { generateImageWithModelsLab } from "./providers/modelslab";
 import { generateWithOpenAI } from "./providers/openai";
 import { generateWithOpenRouter } from "./providers/openrouter";
 import { generateWithReplicate } from "./providers/replicate";
 import { generateImageWithUnbottled } from "./providers/unbottled";
-import { generateWithVenice } from "./providers/venice";
+import {
+  generateWithVenice,
+  type VeniceImageResponseEvidence,
+} from "./providers/venice";
 import { findUnusableReference } from "./reference-probe";
 
 /** Plain-language size hint for token-based (headless) image models. */
@@ -144,10 +151,13 @@ function logRatioMismatch(
   generation: {
     operation: "create" | "edit";
     configuredSize?: string;
+    originalAspectRatio?: string;
+    originalSize?: string;
     providerStepEvidence?: {
       model: string;
       providerJobId?: string;
       providerEdgeId?: string;
+      submittedSize?: string;
     };
   },
 ): void {
@@ -160,6 +170,10 @@ function logRatioMismatch(
   }
   const got = dimensions.width / dimensions.height;
   if (Math.abs(Math.log(got) - Math.log(wanted)) > 0.15) {
+    const submittedSize = generation.providerStepEvidence?.submittedSize;
+    const submitted = submittedSize
+      ? parseAspectRatio(submittedSize.replace(/x/i, ":"))
+      : null;
     logger.warn("[ImageGen] Provider delivered a different aspect ratio", {
       model,
       provider,
@@ -168,6 +182,17 @@ function logRatioMismatch(
       width: dimensions.width,
       height: dimensions.height,
       ...generation,
+      ratioEvidence: {
+        submittedAspectRatio: submitted,
+        outputMatchesSubmitted:
+          submitted !== null
+            ? Math.abs(Math.log(got / submitted)) <= 0.15
+            : null,
+        submittedMatchesSelected:
+          submitted !== null
+            ? Math.abs(Math.log(submitted / wanted)) <= 0.15
+            : null,
+      },
     });
   }
 }
@@ -179,16 +204,28 @@ function logRatioMismatch(
 function providerFailure(
   message: string,
   t: ImageGenerationT,
+  logger: EndpointLogger,
+  evidence: {
+    model: string;
+    apiProvider: ApiProvider;
+    referenceCount: number;
+  },
 ): ResponseType<never> {
   const kind = classifyImageProviderError(message);
   // The templates add their own sentence break after {{error}}; a provider
   // reason ending in "." rendered as "moderation.. This is a refusal".
   const reason = message.replace(/[.\s]+$/u, "");
   if (kind === ImageProviderFailureKind.CONTENT_POLICY) {
-    return fail({
-      message: t("post.errors.contentRejected", { error: reason }),
-      errorType: ErrorResponseTypes.BAD_REQUEST,
-    });
+    return withHttpFailureSource(
+      logger,
+      fail({
+        message: t("post.errors.contentRejected", { error: reason }),
+        errorType: ErrorResponseTypes.BAD_REQUEST,
+      }),
+      "handler-result",
+      "image-provider-content-rejected",
+      evidence,
+    );
   }
   if (kind === ImageProviderFailureKind.OUTAGE) {
     return fail({
@@ -251,20 +288,23 @@ export class ImageGenerationRepository {
     platform: Platform,
     onProviderJobId?: ProviderJobIdRecorder,
   ): Promise<ResponseType<ImageGenerationPostResponseOutput>> {
-    // model is resolved via fieldDefaults in route.ts (from favorites/skill config)
-    if (!data.model) {
-      return fail({
-        message: t("post.errors.not_found.title"),
-        errorType: ErrorResponseTypes.NOT_FOUND,
-      });
-    }
-    const modelConfig = getImageGenModelById(data.model);
-
-    if (!modelConfig) {
-      return fail({
-        message: t("post.errors.not_found.title"),
-        errorType: ErrorResponseTypes.NOT_FOUND,
-      });
+    // Model defaults normally come from the selected favorite or skill.
+    const modelConfig = data.model
+      ? getImageGenModelById(data.model)
+      : undefined;
+    if (!data.model || !modelConfig) {
+      return withHttpFailureSource(
+        logger,
+        fail({
+          message: t("post.errors.not_found.title"),
+          errorType: ErrorResponseTypes.NOT_FOUND,
+        }),
+        "handler-result",
+        data.model
+          ? "image-model-missing-from-catalog"
+          : "image-model-not-resolved",
+        { hasReference: Boolean(data.inputMediaUrl) },
+      );
     }
 
     // Uncensored image models need the caller's one-time 18+ consent, same
@@ -307,9 +347,14 @@ export class ImageGenerationRepository {
       (requestedSize === undefined || requestedSize === ImageSize.SQUARE_1024)
         ? aspectRatioToImageSize(data.aspectRatio, imageModel.supportedSizes)
         : (requestedSize ?? ImageSize.SQUARE_1024);
-    const aspectRatio = data.aspectRatio
-      ? snapAspectRatio(data.aspectRatio, imageModel.supportedAspectRatios)
-      : undefined;
+    // Edit models that keep the reference's shape never get a ratio.
+    const ratioIgnored =
+      Boolean(data.inputMediaUrl) &&
+      imageModel.editKeepsReferenceAspectRatio === true;
+    const aspectRatio =
+      data.aspectRatio && !ratioIgnored
+        ? snapAspectRatio(data.aspectRatio, imageModel.supportedAspectRatios)
+        : undefined;
 
     // Validate size against model capabilities
     if (
@@ -378,6 +423,7 @@ export class ImageGenerationRepository {
       size,
       requestedAspectRatio: data.aspectRatio ?? null,
       aspectRatio: aspectRatio ?? null,
+      aspectRatioIgnoredForEdit: ratioIgnored && Boolean(data.aspectRatio),
     });
 
     const balanceCheck = await checkMediaBalance(
@@ -408,10 +454,16 @@ export class ImageGenerationRepository {
         locale,
       );
       if (!resolvedReference) {
-        return fail({
-          message: t("post.errors.referenceUnavailable"),
-          errorType: ErrorResponseTypes.NOT_FOUND,
-        });
+        return withHttpFailureSource(
+          logger,
+          fail({
+            message: t("post.errors.referenceUnavailable"),
+            errorType: ErrorResponseTypes.NOT_FOUND,
+          }),
+          "handler-result",
+          "image-reference-unavailable",
+          { model: data.model ?? null, referenceStage: "before-dispatch" },
+        );
       }
       inputMediaUrl = resolvedReference;
     }
@@ -425,6 +477,8 @@ export class ImageGenerationRepository {
       /** Provider request/job/generation ID for dashboard charge matching. */
       providerJobId?: string;
       providerEdgeId?: string;
+      submittedSize?: string;
+      veniceResponseEvidence?: VeniceImageResponseEvidence;
       refusal?: ImageGenerationPostResponseOutput["refusal"];
     }>;
     switch (imageModel.apiProvider) {
@@ -449,6 +503,18 @@ export class ImageGenerationRepository {
           prompt: data.prompt,
           aspectRatio,
           inputMediaUrl,
+          onProviderJobId,
+          logger,
+          locale,
+          fetchImpl,
+        });
+        break;
+
+      case ApiProvider.AIMLAPI:
+        generationResult = await generateWithAimlapi({
+          providerModel: imageModel.providerModel,
+          prompt: data.prompt,
+          aspectRatio,
           onProviderJobId,
           logger,
           locale,
@@ -507,6 +573,7 @@ export class ImageGenerationRepository {
           logger,
           locale,
           fetchImpl,
+          abortSignal: toolExecutionContext.abortSignal,
         });
         break;
 
@@ -576,23 +643,37 @@ export class ImageGenerationRepository {
           })
         : null;
       if (unusable) {
-        return fail({
-          message:
-            unusable.reason === "notMedia"
-              ? t("post.errors.referenceNotImage", { host: unusable.host })
-              : t("post.errors.referenceUnreachable", {
-                  host: unusable.host,
-                  status: String(unusable.status ?? "-"),
-                }),
-          errorType: ErrorResponseTypes.BAD_REQUEST,
-        });
+        return withHttpFailureSource(
+          logger,
+          fail({
+            message:
+              unusable.reason === "notMedia"
+                ? t("post.errors.referenceNotImage", { host: unusable.host })
+                : t("post.errors.referenceUnreachable", {
+                    host: unusable.host,
+                    status: String(unusable.status ?? "-"),
+                  }),
+            errorType: ErrorResponseTypes.BAD_REQUEST,
+          }),
+          "handler-result",
+          unusable.reason === "notMedia"
+            ? "image-reference-not-media"
+            : "image-reference-unreachable",
+        );
       }
-      return providerFailure(generationResult.message, t);
+      return providerFailure(generationResult.message, t, logger, {
+        model: imageModel.id,
+        apiProvider: imageModel.apiProvider,
+        referenceCount: inputMediaUrl ? 1 : 0,
+      });
     }
 
     const { refusal } = generationResult.data;
     if (refusal) {
-      return success({ imageUrl: "", creditCost: 0, refusal }, { isErrorResponse: true });
+      return success(
+        { imageUrl: "", creditCost: 0, refusal },
+        { isErrorResponse: true },
+      );
     }
 
     let { imageUrl } = generationResult.data;
@@ -612,6 +693,7 @@ export class ImageGenerationRepository {
       : user.isPublic;
     let dimensions: ImageDimensions | null = null;
     let undelivered: Extract<MediaDownload, { delivered: false }> | null = null;
+    let blackImage: ImageDimensions | null = null;
     try {
       const download = await readDeliveredMedia(await fetchImpl(imageUrl));
       if (!download.delivered) {
@@ -624,6 +706,11 @@ export class ImageGenerationRepository {
         ) {
           undelivered = download;
         }
+      } else if (await isAllBlackImage(download.buffer)) {
+        blackImage = readImageDimensions(download.buffer) ?? {
+          width: 0,
+          height: 0,
+        };
       } else {
         const imageBuffer = download.buffer;
         dimensions = readImageDimensions(imageBuffer);
@@ -665,6 +752,59 @@ export class ImageGenerationRepository {
         errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
       });
     }
+    if (blackImage) {
+      const { veniceResponseEvidence, providerJobId, submittedSize } =
+        generationResult.data;
+      if (
+        imageModel.apiProvider === ApiProvider.VENICE_AI &&
+        veniceResponseEvidence?.contentViolation === true
+      ) {
+        logger.info(OperationalOutcome.VENICE_BLACK_IMAGE_REFUSED, {
+          model: imageModel.id,
+          operation: data.inputMediaUrl ? "edit" : "create",
+          providerJobId,
+          submittedSize,
+          status: veniceResponseEvidence.status,
+          blurred: veniceResponseEvidence.blurred,
+          ...blackImage,
+        });
+        return success(
+          {
+            imageUrl: "",
+            creditCost: 0,
+            refusal: {
+              kind: "contentPolicy",
+              message: t("post.errors.providerPromptRejected"),
+            },
+          },
+          { isErrorResponse: true },
+        );
+      }
+      logger.error(
+        "[ImageGen] Provider returned an all-black image - not billed",
+        {
+          model: imageModel.id,
+          provider: imageModel.apiProvider,
+          operation: data.inputMediaUrl ? "edit" : "create",
+          requestedAspectRatio: data.aspectRatio ?? null,
+          submittedAspectRatio: aspectRatio ?? null,
+          configuredSize: size,
+          width: blackImage.width,
+          height: blackImage.height,
+          providerStepEvidence: {
+            model: imageModel.providerModel,
+            providerJobId: generationResult.data.providerJobId,
+            providerEdgeId: generationResult.data.providerEdgeId,
+            submittedSize: generationResult.data.submittedSize,
+            veniceResponse: generationResult.data.veniceResponseEvidence,
+          },
+        },
+      );
+      return fail({
+        message: t("post.errors.blankImage"),
+        errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
+      });
+    }
     // An inline data URI must never reach a tool result (it floods the model
     // context on every later turn): no stored file, no result.
     if (imageUrl.startsWith("data:")) {
@@ -679,9 +819,12 @@ export class ImageGenerationRepository {
     const finalCreditCost =
       generationResult.data.creditCost ??
       chargeMediaGeneration({
+        apiProvider: imageModel.apiProvider,
         upstreamCostUsd: generationResult.data.upstreamCostUsd,
         listedCredits: creditCost,
-        reportsUpstreamCost: imageModel.apiProvider === ApiProvider.OPENROUTER,
+        reportsUpstreamCost:
+          imageModel.apiProvider === ApiProvider.OPENROUTER ||
+          imageModel.apiProvider === ApiProvider.AIMLAPI,
         model: imageModel.id,
         logTag: "ImageGen",
         logger,
@@ -722,10 +865,13 @@ export class ImageGenerationRepository {
       {
         operation: data.inputMediaUrl ? "edit" : "create",
         configuredSize: size,
+        originalAspectRatio: data.aspectRatio,
+        originalSize: requestedSize,
         providerStepEvidence: {
           model: imageModel.providerModel,
           providerJobId: generationResult.data.providerJobId,
           providerEdgeId: generationResult.data.providerEdgeId,
+          submittedSize: generationResult.data.submittedSize,
         },
       },
     );
@@ -816,10 +962,16 @@ export class ImageGenerationRepository {
         ? parseBase64DataUri(resolvedReference)
         : null;
       if (!resolvedReference) {
-        return fail({
-          message: t("post.errors.referenceUnavailable"),
-          errorType: ErrorResponseTypes.NOT_FOUND,
-        });
+        return withHttpFailureSource(
+          logger,
+          fail({
+            message: t("post.errors.referenceUnavailable"),
+            errorType: ErrorResponseTypes.NOT_FOUND,
+          }),
+          "handler-result",
+          "image-reference-unavailable",
+          { model: data.model ?? null, referenceStage: "before-dispatch" },
+        );
       }
       if (inline) {
         const extension = inline.mimeType.split("/")[1] ?? "png";
@@ -907,6 +1059,8 @@ export class ImageGenerationRepository {
       result.success &&
       !result.data.lastGeneratedMediaUrl &&
       !result.data.providerErrorText &&
+      result.data.providerFailureFinishReason !== "content-filter" &&
+      !result.data.cancelledBeforeOutput &&
       !toolExecutionContext.abortSignal.aborted
     ) {
       logger.info(
@@ -924,7 +1078,8 @@ export class ImageGenerationRepository {
       // The headless credit gate already recorded the refusal. Forward its
       // envelope so Studio can display the credit recovery actions.
       if (
-        result.errorType.errorCode === ErrorResponseTypes.PAYMENT_REQUIRED.errorCode
+        result.errorType.errorCode ===
+        ErrorResponseTypes.PAYMENT_REQUIRED.errorCode
       ) {
         return result;
       }
@@ -936,6 +1091,35 @@ export class ImageGenerationRepository {
 
     let imageUrl = result.data.lastGeneratedMediaUrl;
     if (!imageUrl) {
+      if (result.data.cancelledBeforeOutput) {
+        return fail({
+          message: aiStreamT("errors.userDeclinedTool"),
+          errorType: ErrorResponseTypes.VALIDATION_ERROR,
+        });
+      }
+
+      // Use the typed finish so provider policy refusals follow the same
+      // image result contract as direct provider calls.
+      if (result.data.providerFailureFinishReason === "content-filter") {
+        if (result.data.totalCreditsDeducted === 0) {
+          return success(
+            {
+              imageUrl: "",
+              creditCost: 0,
+              refusal: {
+                kind: "contentPolicy",
+                message: t("post.errors.providerPromptRejected"),
+              },
+            },
+            { isErrorResponse: true },
+          );
+        }
+        return fail({
+          message: aiStreamT("errors.contentFiltered"),
+          errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
+        });
+      }
+
       // The headless sub-stream ran but produced no image. When it carries a
       // provider error part, surface the real upstream cause (e.g. a transient
       // `provider_unavailable` outage) instead of the generic "no image" — the
@@ -943,7 +1127,11 @@ export class ImageGenerationRepository {
       // retry/fall back, rather than treat it as a permanent dead-end.
       const providerError = result.data.providerErrorText;
       if (providerError) {
-        return providerFailure(providerError, t);
+        return providerFailure(providerError, t, logger, {
+          model: modelConfig.id,
+          apiProvider: modelConfig.apiProvider,
+          referenceCount: referenceAttachments?.length ?? 0,
+        });
       }
       // No image and no provider error: the model answered with text (a
       // refusal, a description of the image) or nothing. Log what it did say

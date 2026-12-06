@@ -9,7 +9,9 @@ const MAX_PAGE = 100_000;
 const columnIdSchema = z.string().min(1).max(80);
 
 export const senseTableQuerySchema = z.object({
-  sort: z.object({ column: columnIdSchema, direction: z.enum(["asc", "desc"]) }).optional(),
+  sort: z
+    .object({ column: columnIdSchema, direction: z.enum(["asc", "desc"]) })
+    .optional(),
   search: z.string().max(SENSE_TABLE_SEARCH_MAX_LENGTH).optional(),
   columns: z.array(columnIdSchema).max(50).optional(),
   page: z.int().positive().max(MAX_PAGE).optional(),
@@ -52,7 +54,29 @@ export function getSenseTablePage(
   requestedPage = 1,
   pageSize = SENSE_TABLE_PAGE_SIZE,
 ): { page: number; pageCount: number; offset: number } {
-  const pageCount = Math.min(MAX_PAGE, Math.max(1, Math.ceil(total / pageSize)));
+  const pageCount = Math.min(
+    MAX_PAGE,
+    Math.max(1, Math.ceil(total / pageSize)),
+  );
   const page = Math.max(1, Math.min(requestedPage, pageCount));
   return { page, pageCount, offset: (page - 1) * pageSize };
+}
+
+/** Preserve the configured display order and keep a declared identity column visible. */
+export function getSenseTableVisibleColumns<
+  T extends { id: string; defaultHidden?: boolean },
+>(
+  columns: readonly T[],
+  preference?: readonly string[],
+  identityColumn?: string,
+): readonly T[] {
+  const selected = columns.filter(({ id }) => preference?.includes(id));
+  if (!selected.length) {
+    const defaults = columns.filter(
+      ({ id, defaultHidden }) => !defaultHidden || id === identityColumn,
+    );
+    return defaults.length ? defaults : columns;
+  }
+  const visible = new Set(selected.map(({ id }) => id));
+  return columns.filter(({ id }) => id === identityColumn || visible.has(id));
 }

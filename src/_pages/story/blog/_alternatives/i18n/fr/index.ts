@@ -216,7 +216,7 @@ export const translations: typeof enTranslations = {
     sandbase:
       "Réunit les appels aux modèles, les données web et les bacs à sable de code derrière une API. Les appels gratuits sont limités par jour.",
     openUncensored:
-      "Clé prépayée, sans compte ni e-mail : 58 modèles de texte, presque tous abliterated, plus des fine-tunes de jeu de rôle, 20 modèles d’image et 3 de vidéo. Prix du fournisseur sans commission, recharges dès 5 USD qui n’expirent jamais. Pas d’offre gratuite, pas de chat web.",
+      "Clé prépayée, sans compte ni e-mail : 58 modèles de texte, presque tous ablitérés, plus des fine-tunes de jeu de rôle, 20 modèles d’image et 3 de vidéo. Prix du fournisseur sans commission, recharges dès 5 USD qui n’expirent jamais. Pas d’offre gratuite, pas de chat web.",
     risuAi:
       "Client open source de chat avec des personnages : lorebooks, chats de groupe, images d’émotion et synthèse vocale. Vous fournissez et payez l’API du modèle.",
     agnai:
@@ -226,7 +226,7 @@ export const translations: typeof enTranslations = {
     talemate:
       "Moteur de jeu de rôle multi-agents avec narrateur, metteur en scène et suivi de l’état du monde. Un outil à installer soi-même, pour utilisateurs avancés.",
     featherless:
-      "Plus de 50 000 modèles Hugging Face derrière une seule clé, dont 1 398 étiquetés abliterated et 1 605 uncensored. L’offre Chat à 25 USD donne des tokens illimités, mais 32K de contexte, peu de requêtes parallèles et un usage strictement personnel.",
+      "Plus de 50 000 modèles Hugging Face derrière une seule clé, dont 1 398 étiquetés « abliterated » et 1 605 « uncensored ». L’offre Chat à 25 USD donne des tokens illimités, mais 32K de contexte, peu de requêtes parallèles et un usage strictement personnel.",
     arliAi:
       "Tokens illimités avec des forfaits fixes dès 15 USD : environ 121 modèles de texte, dont beaucoup de fine-tunes derestricted ou non censurés, plus la génération d’images. Core et Plus traitent une seule requête à la fois.",
     infermatic:
@@ -240,15 +240,15 @@ export const translations: typeof enTranslations = {
     ourDream:
       "Créateur de compagnons adultes avec chat, images et vidéo. Les médias consomment des pièces qu’on ne peut acheter qu’avec un abonnement actif.",
     refuseless:
-      "Hébergeur 100 % API pour GLM 5.3, DeepSeek V4.1 Flash et Kimi K3.1 Pro en versions abliterated, avec 1M de contexte, aux formats OpenAI, Responses et Anthropic Messages. E-mail vérifié requis, pas d’application de chat.",
+      "Hébergeur 100 % API pour GLM 5.3, DeepSeek V4.1 Flash et Kimi K3.1 Pro en versions ablitérées, avec 1M de contexte, aux formats OpenAI, Responses et Anthropic Messages. E-mail vérifié requis, pas d’application de chat.",
     nearAi:
-      "API en calcul confidentiel avec deux modèles abliterated et une attestation matérielle. Pas de dossier, pas de contrôle d’identité, paiement au token.",
+      "API en calcul confidentiel avec deux modèles ablitérés et une attestation matérielle. Pas de dossier, pas de contrôle d’identité, paiement au token.",
     uncensoredLlmAi:
-      "Passerelle prépayée listant 332 modèles de chat abliterated et non censurés, avec un contrôle quotidien des refus. Carte ou crypto dès 3 USD, revente interdite sans accord écrit.",
+      "Passerelle prépayée listant 332 modèles de chat ablitérés et non censurés, avec un contrôle quotidien des refus. Carte ou crypto dès 3 USD, revente interdite sans accord écrit.",
     abliterationAi:
-      "Ses propres modèles abliterated aux formats OpenAI et Anthropic, une région UE et une couche de politiques pour vos propres règles. Forfaits dès 20 USD par mois.",
+      "Ses propres modèles ablitérés aux formats OpenAI et Anthropic, une région UE et une couche de politiques pour vos propres règles. Forfaits dès 20 USD par mois.",
     mancer:
-      "Fine-tunes de jeu de rôle comme MythoMax et Magnum, avec une offre gratuite MythoLite. Aucun modèle abliterated, et ses conditions interdisent le contenu obscène ou lubrique.",
+      "Fine-tunes de jeu de rôle comme MythoMax et Magnum, avec une offre gratuite MythoLite. Aucun modèle ablitéré, et ses conditions interdisent le contenu obscène ou lubrique.",
   },
   articles: {
     "uncensored-ai-alternatives": {
@@ -276,7 +276,7 @@ export const translations: typeof enTranslations = {
     "openrouter-alternatives": {
       question: "Quelle alternative à OpenRouter choisir en production ?",
       answer:
-        "Pour du trafic non censuré : OpenUncensored, Refuseless ou NEAR AI Cloud pour des poids abliterated au prix du fournisseur, {{appName}} si vous voulez aussi des modèles grand public, des médias et un chat avec la même clé. Pour router vos propres comptes fournisseurs : LiteLLM ou Bifrost en auto-hébergement, Vercel en hébergé sans majoration sur les tokens. Vérifiez les fallbacks, la rétention et les frais avant de déplacer votre trafic.",
+        "Pour du trafic non censuré : OpenUncensored, Refuseless ou NEAR AI Cloud pour des poids ablitérés au prix du fournisseur, {{appName}} si vous voulez aussi des modèles grand public, des médias et un chat avec la même clé. Pour router vos propres comptes fournisseurs : LiteLLM ou Bifrost en auto-hébergement, Vercel en hébergé sans majoration sur les tokens. Vérifiez les fallbacks, la rétention et les frais avant de déplacer votre trafic.",
     },
     "venice-ai-alternatives": {
       question:

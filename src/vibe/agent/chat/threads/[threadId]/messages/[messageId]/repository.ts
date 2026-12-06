@@ -16,6 +16,7 @@ import {
 import { parseError } from "next-vibe/core/utils/parse-error";
 import { db } from "next-vibe/database";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
+import { withHttpFailureSource } from "next-vibe/logger/security-event";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
 import {
@@ -271,11 +272,20 @@ export class MessageRepository {
         logger.warn("[Chat] Thread missing for message request", {
           operation: "delete-message",
           actor,
+          refusalDetail: {
+            threadId: urlPathParams.threadId,
+            messageId: urlPathParams.messageId,
+          },
         });
-        return fail({
-          message: t("delete.errors.threadNotFound.title"),
-          errorType: ErrorResponseTypes.NOT_FOUND,
-        });
+        return withHttpFailureSource(
+          logger,
+          fail({
+            message: t("delete.errors.threadNotFound.title"),
+            errorType: ErrorResponseTypes.NOT_FOUND,
+          }),
+          "handler-result",
+          "chat-delete-thread-missing",
+        );
       }
 
       // Reject incognito threads
@@ -304,10 +314,15 @@ export class MessageRepository {
           actor,
           rootFolder: thread.rootFolderId,
         });
-        return fail({
-          message: t("delete.errors.messageNotFound.title"),
-          errorType: ErrorResponseTypes.NOT_FOUND,
-        });
+        return withHttpFailureSource(
+          logger,
+          fail({
+            message: t("delete.errors.messageNotFound.title"),
+            errorType: ErrorResponseTypes.NOT_FOUND,
+          }),
+          "handler-result",
+          "chat-delete-message-missing",
+        );
       }
 
       // Get parent folder for permission check

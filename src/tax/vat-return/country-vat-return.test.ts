@@ -1,7 +1,12 @@
 import { describe, expect, it } from "bun:test";
 
 import { buildAtUva } from "./at-uva";
-import { buildDeUstva, buildSmallBusinessEurSummary, elsterZeitraum } from "./de-ustva";
+import {
+  buildDeSmallBusinessAnnual,
+  buildDeUstva,
+  buildSmallBusinessEurSummary,
+  elsterZeitraum,
+} from "./de-ustva";
 import { buildGenericVatReturn } from "./generic-vat";
 
 describe("German UStVA and § 19 Kleinunternehmer EÜR", () => {
@@ -11,12 +16,32 @@ describe("German UStVA and § 19 Kleinunternehmer EÜR", () => {
 
     const res = buildDeUstva(
       [
-        { direction: "sales", rate: 0.19, taxableAmount: 1000.9, taxAmount: 190.17 },
+        {
+          direction: "sales",
+          rate: 0.19,
+          taxableAmount: 1000.9,
+          taxAmount: 190.17,
+        },
         { direction: "sales", rate: 0.07, taxableAmount: 200, taxAmount: 14 },
-        { direction: "purchases", rate: 0.19, taxableAmount: 300, taxAmount: 57 },
-        { direction: "reverseCharge", rate: 0.19, taxableAmount: 100, taxAmount: 19 },
+        {
+          direction: "purchases",
+          rate: 0.19,
+          taxableAmount: 300,
+          taxAmount: 57,
+        },
+        {
+          direction: "reverseCharge",
+          rate: 0.19,
+          taxableAmount: 100,
+          taxAmount: 19,
+        },
       ],
-      { euGoods: 500, exports: 250, otherExempt: 0, euServicesReverseCharge: 400 },
+      {
+        euGoods: 500,
+        exports: 250,
+        otherExempt: 0,
+        euServicesReverseCharge: 400,
+      },
       {
         companyName: "Muster GmbH",
         steuernummer: "12/345/67890",
@@ -49,12 +74,66 @@ describe("German UStVA and § 19 Kleinunternehmer EÜR", () => {
     expect(res.csv).toContain("Kz 81");
   });
 
+  it("keeps Kleinunternehmer tax payable and separates EU and third-country purchases", () => {
+    const rows: Parameters<typeof buildDeUstva>[0] = [
+      {
+        direction: "reverseCharge",
+        rate: 0.19,
+        taxableAmount: 120,
+        taxAmount: 22.8,
+        reverseChargeScope: "eu",
+        reverseChargeDeductible: false,
+      },
+      {
+        direction: "reverseCharge",
+        rate: 0.19,
+        taxableAmount: 50,
+        taxAmount: 9.5,
+        reverseChargeScope: "thirdCountry",
+        reverseChargeDeductible: false,
+      },
+    ];
+    const result = buildDeUstva(
+      rows,
+      { euGoods: 0, exports: 0, otherExempt: 0, euServicesReverseCharge: 0 },
+      {
+        companyName: "Small Business",
+        steuernummer: null,
+        vatId: null,
+        street: null,
+        postalCode: null,
+        city: null,
+        email: null,
+      },
+      { year: 2026, quarter: 4 },
+      "2026-Q4",
+    );
+    expect(result.elsterXml).toContain("<Kz46>120</Kz46>");
+    expect(result.elsterXml).toContain("<Kz85>9.50</Kz85>");
+    expect(result.elsterXml).not.toContain("<Kz67>");
+    expect(result.elsterXml).toContain("<Kz83>32.30</Kz83>");
+    const annual = buildDeSmallBusinessAnnual(rows, "2026");
+    expect(annual.csv).toContain('"Kz 846/847"');
+    expect(annual.csv).toContain('"Kz 877/878"');
+    expect(annual.lines.at(-1)?.amount).toBe(32.3);
+  });
+
   it("builds § 19 UStG EÜR summary with revenue, expenses and net surplus", () => {
     const eur = buildSmallBusinessEurSummary(
       [
-        { code: "8195", name: "Erlöse Kleinunternehmer § 19 UStG", kind: "revenue", amount: 4200 },
+        {
+          code: "8195",
+          name: "Erlöse Kleinunternehmer § 19 UStG",
+          kind: "revenue",
+          amount: 4200,
+        },
         { code: "4980", name: "Betriebsbedarf", kind: "expense", amount: 850 },
-        { code: "4970", name: "Nebenkosten des Geldverkehrs", kind: "expense", amount: 50 },
+        {
+          code: "4970",
+          name: "Nebenkosten des Geldverkehrs",
+          kind: "expense",
+          amount: 50,
+        },
       ],
       "2026-11",
       "DE",
@@ -73,7 +152,12 @@ describe("Austrian UVA (U30)", () => {
       [
         { direction: "sales", rate: 0.2, taxableAmount: 1000, taxAmount: 200 },
         { direction: "sales", rate: 0.1, taxableAmount: 300, taxAmount: 30 },
-        { direction: "purchases", rate: 0.2, taxableAmount: 400, taxAmount: 80 },
+        {
+          direction: "purchases",
+          rate: 0.2,
+          taxableAmount: 400,
+          taxAmount: 80,
+        },
       ],
       { euGoods: 200, exports: 0, otherExempt: 0, euServicesReverseCharge: 0 },
       { companyName: "Alpen GmbH", taxId: "12-345/6789", vatId: "ATU12345678" },
@@ -97,7 +181,12 @@ describe("Generic country VAT return", () => {
     const res = buildGenericVatReturn(
       [
         { direction: "sales", rate: 0.21, taxableAmount: 500, taxAmount: 105 },
-        { direction: "purchases", rate: 0.21, taxableAmount: 200, taxAmount: 42 },
+        {
+          direction: "purchases",
+          rate: 0.21,
+          taxableAmount: 200,
+          taxAmount: 42,
+        },
       ],
       { euGoods: 0, exports: 100, otherExempt: 0, euServicesReverseCharge: 0 },
       "NL",

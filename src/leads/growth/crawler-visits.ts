@@ -1,7 +1,7 @@
 /**
- * Buffered hourly visit counter for verified crawlers.
+ * Buffered hourly visit counter for known crawlers.
  *
- * Verified crawlers bypass guest lead creation, so their page views are tallied
+ * These crawler requests bypass guest lead creation, so page views are tallied
  * in hourly (bucket_hour, bot_family) buckets in `crawler_visits`. Writes are
  * coalesced in memory and flushed asynchronously so middleware adds zero DB
  * latency on the crawler request path.
@@ -70,7 +70,7 @@ export function truncateToUtcHour(date: Date): Date {
   );
 }
 
-/** Record one verified crawler document view (non-blocking, buffered). */
+/** Record one crawler document view (non-blocking, buffered). */
 export function recordVerifiedCrawlerVisit(
   botFamily: BotFamilyValue,
   logger: EndpointLogger,

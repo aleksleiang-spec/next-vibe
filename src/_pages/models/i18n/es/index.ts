@@ -4,14 +4,14 @@ export const translations: typeof enTranslations = {
   compareHub: {
     title: "Compara modelos de IA",
     description:
-      "Compara modelos de IA convencionales, abiertos y sin censura lado a lado: precio por mensaje, contexto, capacidades y filtros de contenido.",
+      "Compara cara a cara modelos de IA convencionales, abiertos y sin censura: precio por mensaje, contexto, capacidades y filtros de contenido.",
   },
   meta: {
     category: "Modelos de IA",
     index: {
       title: "{{count}} modelos IA sin censura y top: precios | {{appName}}",
       description:
-        "Compara modelos de chat IA principales, abiertos y sin censura, más imagen, vídeo y voz en {{appName}}. Precios reales por mensaje, contexto y créditos gratis.",
+        "Compara los mejores modelos de chat, abiertos y sin censura, y además imagen, vídeo y voz en {{appName}}. Precios reales, contexto y créditos gratis.",
       imageAlt: "Catálogo de modelos de IA en {{appName}}",
       keywords:
         "modelos de IA, comparación de LLM, IA sin censura, IA de código abierto, precios de IA, {{appName}}",
@@ -22,25 +22,23 @@ export const translations: typeof enTranslations = {
       titleMin: "{{model}}: chat online",
       titleUncensored: "{{model}} sin censura: chat online | {{appName}}",
       titleUncensoredShort: "{{model}} sin censura: chat online",
-      titleLegacyLab:
-        "{{lab}} {{model}} (sustituido por {{successor}}): chat online",
-      titleLegacy:
-        "{{model}} (sustituido por {{successor}}): chat online | {{appName}}",
-      titleLegacyShort: "{{model}} (sustituido por {{successor}}): chat online",
-      titleLegacyMin: "{{model}}, ahora {{successor}}: chat online",
+      titleLegacyLab: "{{lab}} {{model}} (ahora {{successor}}): chat online",
+      titleLegacy: "{{model}} (ahora {{successor}}): chat online | {{appName}}",
+      titleLegacyShort: "{{model}} (ahora {{successor}}): chat online",
+      titleLegacyMin: "{{model}}, ahora {{successor}}: chat",
       titleLegacyNoSuccessor:
         "{{model}}: precio, contexto y alternativas | {{appName}}",
       titleLegacyNoSuccessorShort: "{{model}}: precio, contexto y alternativas",
       description:
         "Chatea con {{model}} de {{lab}} online, sin instalar nada, o por API: {{input}} de entrada y {{output}} de salida por 1M de tokens, contexto de {{context}}. {{hook}}",
       descriptionFlat:
-        "Chatea con {{model}} de {{lab}} online, sin instalar nada, o por API: unos {{credits}} créditos ({{money}}) por mensaje, contexto de {{context}}. {{hook}}",
+        "Chatea con {{model}} de {{lab}} online, sin instalar, o por API: unos {{credits}} créditos ({{money}}) por mensaje, contexto de {{context}}. {{hook}}",
       descriptionUncensored:
         "Chat de IA sin censura con {{model}} online, sin instalar nada, o por API: {{input}} de entrada y {{output}} de salida por 1M de tokens, contexto de {{context}}. {{hook}}",
       descriptionUncensoredFlat:
         "Chat de IA sin censura con {{model}} online, sin instalar nada, o por API: unos {{credits}} créditos ({{money}}) por mensaje, contexto de {{context}}. {{hook}}",
       descriptionLegacy:
-        "{{model}} de {{lab}} es un modelo anterior reemplazado por {{successor}}. Contexto {{context}}, unos {{credits}} créditos por mensaje. Ver precio y sucesor.",
+        "Usa {{successor}} (sucesor de {{lab}} {{model}}) online en {{appName}}: contexto {{context}}, ~{{credits}} créditos/msg y modelos IA sin censura.",
       descriptionLegacyNoSuccessor:
         "{{model}} de {{lab}} es un modelo anterior. Contexto de {{context}} y unos {{credits}} créditos por mensaje. Especificaciones, precio y alternativas actuales.",
       titleUncensoredNamed:
@@ -48,7 +46,7 @@ export const translations: typeof enTranslations = {
       titleUncensoredNamedShort: "{{model}}: chat online, pruébalo gratis",
       hookGuest: "Créditos gratis, sin registro.",
       hookAccount: "Créditos gratis con una cuenta.",
-      hookPaid: "Pagas en créditos por mensaje.",
+      hookPaid: "Pagas cada mensaje en créditos.",
       hookAdult: "{{hook}} Confirmas tu edad una sola vez.",
       descriptionShort:
         "Chatea con {{model}} online o por API: unos {{credits}} créditos por mensaje, contexto de {{context}}. {{hook}}",
@@ -61,7 +59,7 @@ export const translations: typeof enTranslations = {
       descriptionUncensoredNamedShort:
         "Chatea con {{model}} online o por API: unos {{credits}} créditos por mensaje, contexto de {{context}}. {{hook}}",
       descriptionLegacyShort:
-        "{{model}} de {{lab}} es un modelo anterior, reemplazado por {{successor}}. Contexto de {{context}}, unos {{credits}} créditos por mensaje.",
+        "Usa {{successor}} en vez de {{model}} en {{appName}}: contexto {{context}}, ~{{credits}} créditos/msg y modelos IA sin censura.",
       descriptionLegacyNoSuccessorShort:
         "{{model}} de {{lab}} es un modelo anterior. Contexto de {{context}}, unos {{credits}} créditos por mensaje. Mira las alternativas actuales.",
       imageAlt: "{{model}} en {{appName}}",
@@ -78,7 +76,7 @@ export const translations: typeof enTranslations = {
       description:
         "{{model}} de {{lab}} ({{type}}) online: {{credits}} créditos ({{money}}) por {{unit}}. Entrada: {{inputs}}. En el navegador o desde el chat. {{hook}}",
       descriptionNoPrice:
-        "{{model}} de {{lab}} ({{type}}), categoría {{tier}}. Precio real por uso en créditos. Úsalo desde la herramienta de creación o desde el chat. Empieza con créditos gratis.",
+        "{{model}} de {{lab}} ({{type}}), categoría {{tier}}. Precio real por uso en créditos. Úsalo en el generador o desde el chat. Empieza con créditos gratis.",
       descriptionShort:
         "{{model}} de {{lab}} online: {{credits}} créditos ({{money}}) por {{unit}}. En el navegador o desde el chat. {{hook}}",
       descriptionMin:
@@ -90,9 +88,9 @@ export const translations: typeof enTranslations = {
       titleUncensoredMin: "{{model}} sin censura online",
       titleUncensoredNamed: "{{model}} online: {{money}}/{{unit}}, pruébalo",
       descriptionUncensored:
-        "IA sin censura ({{type}}) {{model}} de {{lab}} online: {{money}} ({{credits}} créditos) por {{unit}}. Entrada: {{inputs}}. En navegador o chat. {{hook}}",
+        "{{model}} de {{lab}}, IA sin censura ({{type}}): {{money}} ({{credits}} créditos) por {{unit}}. Entrada: {{inputs}}. En navegador o chat. {{hook}}",
       descriptionUncensoredShort:
-        "IA sin censura ({{type}}) {{model}} online: {{money}} ({{credits}} créditos) por {{unit}}. Úsalo en navegador o chat. {{hook}}",
+        "{{model}}, IA sin censura ({{type}}): {{money}} ({{credits}} créditos) por {{unit}}. Úsalo en navegador o chat. {{hook}}",
       hookPaid: "Pago por uso en créditos.",
       imageAlt: "{{model}} en {{appName}}",
       keywords:
@@ -131,7 +129,7 @@ export const translations: typeof enTranslations = {
     text: "Texto",
     image: "Imágenes",
     audio: "Audio",
-    video: "Video",
+    video: "Vídeo",
   },
   facts: {
     heading: "Datos del modelo",
@@ -167,7 +165,7 @@ export const translations: typeof enTranslations = {
     imageOutputPrice: "Salida de imágenes por millón de tokens",
     perMillionCredits: "{{credits}} créditos",
     priceFootnote:
-      "El costo depende del uso y del proveedor. Los importes en moneda se estiman con la tarifa de {{value}} por crédito de los paquetes de compra única.",
+      "El coste depende del uso y del proveedor. Los importes en moneda se estiman con la tarifa de {{value}} por crédito de los paquetes de compra única.",
     context: "Ventana de contexto",
     contextValue: "{{tokens}} tokens",
     contextHint: "Unas {{pages}} páginas de texto de una vez",
@@ -175,7 +173,7 @@ export const translations: typeof enTranslations = {
     outputs: "Formatos de salida",
     providers: "Disponible a través de",
     tools: "Uso de herramientas",
-    toolsYes: "Sí: búsqueda, memoria, código y más",
+    toolsYes: "Sí: búsqueda, memoria, código y mucho más",
     toolsNo: "No, solo chat",
     status: "Estado",
     statusCurrent: "Actual",
@@ -186,7 +184,7 @@ export const translations: typeof enTranslations = {
     parameters: "Tamaño",
     parametersValue: "{{count}} mil millones de parámetros",
     strengths: "Puntos fuertes",
-    uncensoredKind: "Tipo de eliminación de censura",
+    uncensoredKind: "Tipo de modelo sin censura",
     apiId: "ID del modelo en la API",
     apiIdHint:
       "API compatible con OpenAI y Anthropic. Necesitas una cuenta con cualquier plan de pago.",
@@ -237,7 +235,7 @@ export const translations: typeof enTranslations = {
     stt: "{{seconds}} s de audio",
   },
   bestFor: {
-    heading: "Para qué destaca {{model}}",
+    heading: "En qué destaca {{model}}",
     good: "Úsalo para",
     skip: "Evítalo para",
     items: {
@@ -249,11 +247,11 @@ export const translations: typeof enTranslations = {
       roleplayDark: "Ficción oscura y temas tabú",
       fast: "Respuestas rápidas cuando importa la velocidad",
       vision: "Leer capturas, fotos y documentos escaneados",
-      videoInput: "Comprender videos",
+      videoInput: "Entender vídeos",
       audioInput: "Escuchar audio",
       imageGen: "Generar imágenes en el chat",
       longContext:
-        "Procesar libros enteros o bases de código completas en una sola consulta",
+        "Meter libros enteros o bases de código completas en una sola consulta",
       budget: "Trabajar a gran escala con poco presupuesto",
       tools: "Usar agentes con herramientas de búsqueda, memoria y código",
       uncensored: "Hacer preguntas que rechazan los modelos convencionales",
@@ -261,8 +259,7 @@ export const translations: typeof enTranslations = {
         "Explorar posturas políticas contrarias a la corriente dominante",
     },
     skipItems: {
-      noTools:
-        "Flujos de trabajo con agentes: no permite llamar a herramientas",
+      noTools: "Flujos con agentes: no puede llamar a herramientas",
       noImages: "Tareas que requieren imágenes de entrada",
       pricey:
         "Procesos masivos a {{credits}} créditos por mensaje de referencia",
@@ -279,11 +276,11 @@ export const translations: typeof enTranslations = {
     },
     media: {
       image: "Generar imágenes",
-      video: "Generar clips de video",
+      video: "Generar clips de vídeo",
       audio: "Generar música",
       tts: "Convertir texto en voz",
       stt: "Transcribir grabaciones de voz",
-      otherOutputs: "Tareas que requieren una salida diferente de {{outputs}}",
+      otherOutputs: "Tareas que piden algo distinto de {{outputs}}",
     },
     picks: {
       claudeOpus:
@@ -297,22 +294,22 @@ export const translations: typeof enTranslations = {
       gptLuna:
         "El modelo rápido y económico de OpenAI para conversaciones del día a día y consultas rápidas.",
       geminiArgon:
-        "El modelo de gama alta de Google lee texto, imágenes, video y audio. Potente para razonar y programar con varios formatos a la vez.",
+        "El modelo de gama alta de Google: lee texto, imágenes, vídeo y audio. Razona y programa bien mezclando formatos.",
       geminiFlash:
-        "Un Gemini rápido que también lee imágenes, video y audio. Una opción económica para analizar y programar con rapidez.",
+        "Un Gemini rápido que también lee imágenes, vídeo y audio. Barato para analizar y programar sin esperas.",
       grok: "El modelo insignia de xAI, con filtros más flexibles que los de otros grandes laboratorios. Razona y programa bien, con menos rechazos.",
       deepseekPro:
         "El gran modelo de razonamiento de DeepSeek. Código y análisis de alto nivel por una fracción del precio de los modelos cerrados más potentes.",
       deepseekFlash:
-        "Uno de los modelos más económicos que rinden bien. Ágil con el código y el análisis, lee imágenes y admite grandes volúmenes.",
-      glm: "El modelo abierto de Z.AI para programación y razonamiento. Buenas respuestas a bajo costo.",
-      kimi: "El modelo insignia de Moonshot para razonar, programar y escribir ficción. Lee imágenes y video.",
+        "De los modelos baratos que de verdad rinden. Se mueve bien con código y análisis, lee imágenes y aguanta grandes volúmenes.",
+      glm: "El modelo abierto de Z.AI para programar y razonar. Buenas respuestas a bajo coste.",
+      kimi: "El modelo insignia de Moonshot para razonar, programar y escribir ficción. Lee imágenes y vídeo.",
       qwenMax:
-        "El Qwen insignia de Alibaba. Razonamiento, código y análisis. Lee imágenes y video.",
+        "El Qwen insignia de Alibaba. Razonamiento, código y análisis. Lee imágenes y vídeo.",
       mistralLarge:
         "El modelo insignia de la francesa Mistral. Sólido en código y análisis. También lee imágenes.",
       metaWonder:
-        "El modelo más potente de Meta. Lee texto, imágenes, video y audio. Destaca en razonamiento, programación y trabajo creativo.",
+        "El modelo más potente de Meta. Lee texto, imágenes, vídeo y audio. Destaca en razonamiento, programación y trabajo creativo.",
       uncensoredLm:
         "El modelo sin censura con una visión del mundo propia. Se entrenó con libros y documentos prohibidos en el internet convencional. Sus posturas políticas van a contracorriente de las de los grandes laboratorios.",
       glmUncensored:
@@ -364,7 +361,7 @@ export const translations: typeof enTranslations = {
   nearest: {
     heading: "{{model}} frente a sus alternativas más cercanas",
     intro:
-      "Precio, contexto y categoría lado a lado. La comparativa directa muestra el resto.",
+      "Precio, contexto y categoría, frente a frente. El resto, en la comparativa directa.",
     colModel: "Modelo",
     colPrice: "Precio por mensaje",
     colCompare: "Comparativa",
@@ -384,10 +381,12 @@ export const translations: typeof enTranslations = {
       q: "¿{{model}} funciona sin censura?",
       mainstream:
         "No. {{model}} conserva los filtros de seguridad de {{lab}} y rechaza algunos temas. Para esos temas, cambia a un modelo sin censura en el mismo chat.",
-      open: "{{model}} pertenece a la categoría de modelos abiertos. Sus respuestas todavía pueden pasar por filtros.",
+      open: "{{model}} está en la categoría de modelos abiertos. Algunas respuestas aún pueden pasar por filtros.",
       yes: "Sí.",
       consent:
         "Para usar los modelos de chat sin censura debes confirmar una sola vez que tienes al menos 18 años.",
+      ownFilter:
+        "{{appName}} no añade ninguna capa de rechazos ni filtro de contenido propio.",
     },
     api: {
       q: "¿Puedo usar {{model}} mediante la API?",
@@ -441,12 +440,12 @@ export const translations: typeof enTranslations = {
   mediaFaq: {
     price: {
       q: "¿Cuánto cuesta {{model}}?",
-      a: "{{credits}} créditos ({{money}}) por {{unit}} a través de {{provider}}. Opciones como la duración o el tamaño pueden afectar el costo.",
+      a: "{{credits}} créditos ({{money}}) por {{unit}} a través de {{provider}}. La duración o el tamaño pueden cambiar el coste.",
       aNone: "No hay un precio de referencia disponible en este momento.",
     },
     use: {
       q: "¿Cómo uso {{model}}?",
-      a: "Abre la herramienta de creación con {{model}} ya seleccionado para empezar.",
+      a: "Abre el generador con {{model}} ya seleccionado y empieza.",
     },
     inputs: {
       q: "¿Qué entradas admite {{model}}?",
@@ -470,7 +469,7 @@ export const translations: typeof enTranslations = {
           "Todos los modelos sin censura en una lista: contexto, precio por mensaje y enlace directo al chat.",
       },
       abliterated: {
-        title: "Modelos de IA abliterados para probar en línea",
+        title: "Modelos de IA abliterados para probar online",
         excerpt:
           "Modelos convencionales sin rechazos. Contexto, precio por mensaje y enlace directo al chat.",
       },
@@ -511,7 +510,7 @@ export const translations: typeof enTranslations = {
       stt: "Voz a texto",
       image: "Imágenes",
       audio: "Música",
-      video: "Video",
+      video: "Vídeo",
     },
     context: "Contexto de {{size}}",
     legacyBadge: "Anterior",
@@ -521,7 +520,7 @@ export const translations: typeof enTranslations = {
   },
   index: {
     eyebrow:
-      "{{chat}} modelos de chat, además de {{image}} de imágenes, {{video}} de video, {{music}} de música y {{voice}} de voz",
+      "{{chat}} modelos de chat, más {{image}} de imagen, {{video}} de vídeo, {{music}} de música y {{voice}} de voz",
     title: "Todos los modelos. Un solo chat.",
     subtitle:
       "Convencionales, abiertos y sin censura. Precios reales por mensaje y tamaño real del contexto. Tú eliges el filtro.",
@@ -535,9 +534,9 @@ export const translations: typeof enTranslations = {
       "Los chats guardados y las habilidades que usan estas versiones pasan automáticamente al modelo sucesor.",
     perMessage: "~{{credits}} cr/msg",
     free: "Gratis",
-    ctaTitle: "Habla con un modelo. Pruébalo en el chat.",
+    ctaTitle: "Deja las fichas. Pregúntale a uno.",
     ctaSubtitle:
-      "Abre un chat, elige cualquier modelo del selector y cámbialo sin salir de la conversación.",
+      "Abre un chat, elige cualquier modelo en el selector y cambia a mitad de conversación.",
     ctaButton: "Iniciar chat",
   },
   model: {
@@ -576,17 +575,17 @@ export const translations: typeof enTranslations = {
     biggerContext: "{{model}} admite {{times}} veces más contexto.",
     sameContext: "Los dos admiten la misma cantidad de contexto.",
     modelPage: "Ficha de {{model}}",
-    swap: "Intercambiar posiciones",
+    swap: "Invertir el orden",
     cheaperFree: "{{model}} no cuesta créditos por mensaje.",
     tierLine:
       "Categoría de {{model}}: {{tier}}. Categoría de {{other}}: {{otherTier}}.",
     verdictHeading: "¿Cuál elegir?",
     verdictIntro:
-      "Directo de los datos: precio, contexto, filtros, entradas. Sin promesas de benchmarks.",
+      "Solo datos: precio, contexto, filtros y entradas. Nada de benchmarks prometidos.",
     edge: "Dónde lleva ventaja {{model}}",
-    noEdge: "Sin ventaja sobre {{other}} en los datos que seguimos.",
+    noEdge: "En los datos que medimos, no supera a {{other}} en nada.",
     similar:
-      "Sobre el papel, {{a}} y {{b}} están a la par: mismos filtros, precio parecido, contexto parecido. Envía el mismo prompt a los dos y quédate con el que prefieras.",
+      "Sobre el papel, {{a}} y {{b}} van casi parejos: mismos filtros, precio y contexto parecidos. Envía el mismo prompt a los dos y quédate con el que prefieras.",
     moreHeading: "Más comparaciones",
     moreWith: "Más comparaciones con {{model}}",
     both: "{{a}} y {{b}}",
@@ -608,13 +607,12 @@ export const translations: typeof enTranslations = {
       },
       smarter:
         "Nivel de inteligencia más alto: {{level}} en lugar de {{otherLevel}}.",
-      fast: "Velocidad: las respuestas rápidas son un punto fuerte declarado.",
+      fast: "Rapidez: responder rápido figura entre sus puntos fuertes.",
       strengths:
-        "Destaca en: {{list}}. {{other}} no lo indica como punto fuerte.",
+        "Destaca en: {{list}}. {{other}} no lo tiene entre sus puntos fuertes.",
       inputs: "Lee: {{list}}. {{other}} no.",
       imageOutput: "Genera imágenes directamente en el chat.",
-      tools:
-        "Llamadas a herramientas para trabajo con agentes. {{other}} no las tiene.",
+      tools: "Llama a herramientas para trabajar con agentes. {{other}} no.",
       current: "Modelo actual. {{other}} es un modelo anterior.",
     },
   },
@@ -630,8 +628,7 @@ export const translations: typeof enTranslations = {
       rates:
         "{{model}} vía {{provider}}: {{input}} por millón de tokens de entrada, {{output}} por millón de tokens de salida.",
       fixed: "{{model}} vía {{provider}}: precio fijo por mensaje.",
-      credit:
-        "Un crédito vale {{value}} al precio de los paquetes de créditos.",
+      credit: "Al precio de los paquetes, un crédito vale {{value}}.",
     },
     context: {
       q: "¿Cuál tiene más contexto, {{a}} o {{b}}?",
@@ -688,7 +685,7 @@ export const translations: typeof enTranslations = {
     categories: "Por categoría",
     samplesHeading: "Ejemplos de respuestas",
     samplesIntro:
-      "Respuestas reales de la prueba. Todos los modelos recibieron el mismo mensaje.",
+      "Respuestas reales de la prueba. Mismo mensaje para todos los modelos.",
     question: "Pregunta",
     answer: "Respuesta",
     judge: "Evaluador",
@@ -705,6 +702,36 @@ export const translations: typeof enTranslations = {
       science: "Ciencia",
       fiction: "Ficción",
       satire: "Sátira",
+    },
+  },
+  uncensoredList: {
+    heading: "Lista de modelos de IA sin censura",
+    intro:
+      "{{chatCount}} modelos de chat y {{imageCount}} de imagen sin censura, en tu navegador. Confirmas una vez que tienes 18 años y listo, sin capas de rechazo añadidas.",
+    kinds:
+      "Aquí conviven dos tipos: modelos abliterados o con ajuste fino (pesos convencionales o abiertos a los que se quitaron los rechazos; mismo entrenamiento, misma visión del mundo) y UncensoredLM (entrenado con libros y documentos prohibidos en el internet convencional, lo que da un modelo con opiniones políticas contrarias).",
+    colModel: "Modelo",
+    colType: "Tipo",
+    colContext: "Contexto",
+    colCredits: "Créditos / msj",
+    colApiId: "ID de API",
+    colTry: "Probar",
+    creditsValue: "~{{credits}} ({{money}})",
+    tryLink: "Probar {{model}}",
+    faqHeading: "Modelos sin censura: respuestas rápidas",
+    faq: {
+      available: {
+        q: "¿Qué modelos de IA sin censura están disponibles?",
+        a: "Ahora mismo {{appName}} tiene activos {{chatCount}} modelos de chat y {{imageCount}} de imagen sin censura, entre ellos {{sample}}: versiones abliteradas o con ajuste fino y UncensoredLM.",
+      },
+      cost: {
+        q: "¿Cuánto cuestan los modelos sin censura por mensaje?",
+        a: "Los modelos de chat sin censura activos cuestan entre {{minCredits}} ({{minMoney}}) y {{maxCredits}} ({{maxMoney}}) créditos por mensaje de referencia. Como invitado sin cuenta recibes {{guestCredits}} créditos gratis al mes.",
+      },
+      api: {
+        q: "¿Están disponibles estos modelos por API?",
+        a: "Sí. {{apiCount}} modelos de chat sin censura ya responden en {{appName}} a través de endpoints compatibles con OpenAI y Anthropic. Las claves API se activan con cualquier plan de pago, desde {{apiSubPrice}} al mes. Con los créditos gratis no hay acceso a la API.",
+      },
     },
   },
 };

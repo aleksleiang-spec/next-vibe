@@ -54,6 +54,24 @@ export const translations: typeof enTranslations = {
         description: "Interne Lead-Tracking-ID (automatisch ausgefüllt)",
         placeholder: "lead_123",
       },
+      threadId: {
+        label: "Thread",
+        description: "Chat-Thread, der dieser Anfrage beiliegt (optional)",
+      },
+      threadRootFolderId: {
+        label: "Thread-Ordner",
+        description: "Stammordner des angehängten Threads",
+      },
+      threadExport: {
+        label: "Thread-Export",
+        description:
+          "Export eines Inkognito-Threads, hochgeladen von dem Browser, in dem er liegt",
+      },
+      shareThread: {
+        label: "Diesen Thread mit dem Support teilen",
+        description:
+          "Hängen Sie den ganzen Chat an, damit wir genau sehen, was Sie gesehen haben.",
+      },
     },
     submitButton: {
       label: "Nachricht senden",
@@ -268,6 +286,74 @@ export const translations: typeof enTranslations = {
     },
   },
 
+  threadAttachment: {
+    privacy:
+      "Den geteilten Thread liest nur Thea, unsere Support-Assistentin, und nur, um den Fehler zu finden. Er wird gelöscht, sobald Ihr Fall abgeschlossen ist, spätestens nach 30 Tagen.",
+    errors: {
+      invalidUpload: "Der angehängte Thread ließ sich nicht lesen.",
+      tooLarge: "Der Thread ist zu groß zum Anhängen.",
+      saveFailed: "Der Thread ließ sich nicht anhängen.",
+      notFound:
+        "Dieser Anfrage liegt kein Thread bei, oder er wurde bereits gelöscht.",
+      corrupt:
+        "Der angehängte Thread ist beschädigt und lässt sich nicht öffnen.",
+      readFailed: "Der angehängte Thread ließ sich nicht laden.",
+      cleanupFailed: "Abgelaufene Support-Threads ließen sich nicht löschen.",
+    },
+    get: {
+      title: "Support-Thread",
+      titleShort: "Support-Thread",
+      description:
+        "Öffnet den Chat-Thread, den ein Nutzer an eine Kontaktanfrage gehängt hat: Übersicht, JSON-Export und lesbares Protokoll.",
+      contactId: {
+        label: "ID der Kontaktanfrage",
+        description: "ID der Kontaktanfrage (steht in der Support-Mail)",
+      },
+      response: {
+        attachmentId: "Anhang-ID",
+        threadId: "Thread-ID",
+        rootFolderId: "Ordner",
+        title: "Titel",
+        messageCount: "Nachrichten",
+        createdAt: "Angehängt",
+        expiresAt: "Gelöscht am",
+        json: "JSON-Export",
+        jsonFilename: "Name der JSON-Datei",
+        markdown: "Protokoll",
+        markdownFilename: "Name der Markdown-Datei",
+      },
+      success: {
+        title: "Thread geladen",
+        description: "Der angehängte Thread ist bereit zum Lesen",
+      },
+    },
+    cleanup: {
+      title: "Abgelaufene Support-Threads löschen",
+      titleShort: "Support-Threads aufräumen",
+      description:
+        "Löscht an Kontaktanfragen angehängte Threads nach 30 Tagen oder sobald die Anfrage erledigt oder geschlossen ist.",
+      dryRun: {
+        label: "Probelauf",
+        description: "Nur zählen, was gelöscht würde",
+      },
+      deleted: "Gelöscht",
+      due: "Zur Löschung fällig",
+      success: {
+        title: "Aufräumen erledigt",
+        description: "Abgelaufene Support-Threads sind gelöscht",
+      },
+      taskName: "Support-Threads aufräumen",
+      taskDescription:
+        "Löscht an Support-Anfragen angehängte Threads nach Abschluss des Falls oder nach 30 Tagen",
+    },
+    widget: {
+      summary: "{{count}} Nachrichten · gelöscht am {{expires}}",
+      downloadJson: "JSON herunterladen",
+      downloadMarkdown: "Markdown herunterladen",
+      open: "Thread öffnen",
+    },
+  },
+
   noEmail: {
     warning: {
       title: "Keine Antwortadresse",
@@ -365,6 +451,17 @@ export const translations: typeof enTranslations = {
       viewInAdmin: "Im Admin-Panel anzeigen",
       replyToContact: "Auf Kontakt antworten",
       footer: "Dies ist eine automatische Benachrichtigung von {{appName}}",
+      thread: {
+        title: "Angehängter Thread",
+        summary: "„{{title}}“ mit {{count}} Nachrichten",
+        threadId: "Thread-ID",
+        attachmentId: "Anhang-ID",
+        open: "Öffnen mit:",
+        retention:
+          "Wird am {{date}} automatisch gelöscht oder sobald dieser Fall abgeschlossen ist.",
+        failed:
+          "Der Nutzer hat einen Thread geteilt, er ließ sich aber nicht anhängen: {{error}}",
+      },
     },
   },
 

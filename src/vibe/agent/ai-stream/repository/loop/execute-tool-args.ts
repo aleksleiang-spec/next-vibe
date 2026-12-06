@@ -19,10 +19,15 @@
  *  4. Target fields sent next to the envelope instead of inside `input`
  *     ({ toolName, path, input: { maxLines } }) move into `input` when no
  *     field would be overwritten.
- *  5. The tool-help lookup written backwards ({ toolName: "generate_image",
+ *  5. The whole target envelope repeated inside `input` for a target without
+ *     an `input` field ({ toolName: "rename-thread", input: { toolName:
+ *     "rename-thread", input: { title } } }) unwraps to the inner input.
+ *  6. The tool-help lookup written backwards ({ toolName: "generate_image",
  *     input: { toolName: "tool-help" } }) becomes the lookup it names.
- *  6. A rename-thread call with endLoop in its input puts the mode at the top
+ *  7. A rename-thread call with endLoop in its input puts the mode at the top
  *     level so validation, the executor and the loop see the same control.
+ *  8. A rename-thread call without the outer target, with target and title
+ *     nested below the description, gets its envelope back.
  *
  * Anything else is returned unchanged so genuine mistakes (e.g. no toolName at
  * all) still produce the validation error the model learns from.
@@ -30,6 +35,7 @@
 
 import { THREAD_RENAME_ALIAS } from "next-vibe/agent/chat/threads/rename/constants";
 import { CORTEX_WRITE_ALIAS } from "next-vibe/agent/cortex/constants";
+import { DESCRIBE_IMAGE_ALIAS } from "next-vibe/agent/describe-image/constants";
 import type { WidgetData } from "next-vibe/core/utils/json";
 import {
   CallbackMode,
@@ -131,6 +137,14 @@ function parseWrappedInput(value: WidgetData): ArgsRecord | null {
   return isRecord(input) ? input : null;
 }
 
+/** Targets without an `input` field of their own. */
+const REPEATED_ENVELOPE_TARGETS: ReadonlySet<string> = new Set([
+  CORTEX_WRITE_ALIAS,
+  DESCRIBE_IMAGE_ALIAS,
+  TOOL_HELP_ALIAS,
+  THREAD_RENAME_ALIAS,
+]);
+
 const DISPATCH_CONTROL_LIKE =
   /^(?:end[_-]?loop|callback[_-]?mode|instance[_-]?id)$/i;
 
@@ -206,6 +220,43 @@ export function normalizeExecuteToolArgs(args: ArgsRecord): ArgsRecord {
     }
   }
 
+  // glm-5.3 on OpenUncensored dropped the outer target and put the rename's
+  // target and title one level below its description (prod 2026-12-06 16:47:
+  // { input: { input: { title, toolName: "rename-thread" }, description } }).
+  // Every supplied field has exactly one place, so restore the envelope.
+  const splitRename = out["input"];
+  const splitRenameInner = isRecord(splitRename) ? splitRename["input"] : null;
+  const splitRenameTarget = isRecord(splitRenameInner)
+    ? splitRenameInner["toolName"]
+    : null;
+  if (
+    !Object.hasOwn(out, "toolName") &&
+    out["instanceId"] === undefined &&
+    Object.keys(out).every(
+      (key) => key === "input" || key === "callbackMode",
+    ) &&
+    (out["callbackMode"] === undefined ||
+      out["callbackMode"] === CallbackMode.END_LOOP) &&
+    isRecord(splitRename) &&
+    Object.keys(splitRename).length === 2 &&
+    typeof splitRename["description"] === "string" &&
+    isRecord(splitRenameInner) &&
+    Object.keys(splitRenameInner).length === 2 &&
+    typeof splitRenameInner["title"] === "string" &&
+    typeof splitRenameTarget === "string" &&
+    (splitRenameTarget === THREAD_RENAME_ALIAS ||
+      splitRenameTarget.endsWith(`__${THREAD_RENAME_ALIAS}`))
+  ) {
+    out = {
+      ...out,
+      toolName: splitRenameTarget,
+      input: {
+        title: splitRenameInner["title"],
+        description: splitRename["description"],
+      },
+    };
+  }
+
   const nested = out["input"];
   const redundantWrapper =
     out["toolName"] === EXECUTE_TOOL_ALIAS && !out["instanceId"];
@@ -230,8 +281,11 @@ export function normalizeExecuteToolArgs(args: ArgsRecord): ArgsRecord {
     if (
       (rawInner !== undefined &&
         targetFields.length > 0 &&
-        (!isRecord(innerInput) || targetFields.some((key) => Object.hasOwn(innerInput, key)))) ||
-      (!redundantWrapper && Object.hasOwn(out, "toolName") && out["toolName"] !== toolName) ||
+        (!isRecord(innerInput) ||
+          targetFields.some((key) => Object.hasOwn(innerInput, key)))) ||
+      (!redundantWrapper &&
+        Object.hasOwn(out, "toolName") &&
+        out["toolName"] !== toolName) ||
       (out["instanceId"] !== undefined &&
         instanceId !== undefined &&
         out["instanceId"] !== instanceId) ||
@@ -273,15 +327,29 @@ export function normalizeExecuteToolArgs(args: ArgsRecord): ArgsRecord {
     targetInput["toolName"] === targetTool
   ) {
     const repeatedInput = targetInput["input"];
-    // OpenRouter repeated the entire target envelope for these tools. Their
-    // schemas have no `input` field, so the exact two-key envelope is unambiguous.
+    const repeatedFields = Object.keys(targetInput).length;
+    const nestedRenameEndLoop =
+      targetTool === THREAD_RENAME_ALIAS &&
+      repeatedFields === 3 &&
+      targetInput["callbackMode"] === CallbackMode.END_LOOP &&
+      (out["callbackMode"] === undefined ||
+        out["callbackMode"] === CallbackMode.END_LOOP) &&
+      isRecord(repeatedInput) &&
+      !Object.hasOwn(repeatedInput, "callbackMode");
+    // OpenRouter repeated the entire target envelope for these tools, and
+    // glm-5.3 on OpenUncensored did it for rename-thread (prod 2026-12-02..04,
+    // 18 rejected calls). Qwen also included the rename's endLoop in the
+    // repeated envelope. Keep conflicting dispatch controls for validation.
     const hasRepeatedEnvelope =
-      (targetTool === CORTEX_WRITE_ALIAS || targetTool === TOOL_HELP_ALIAS) &&
+      REPEATED_ENVELOPE_TARGETS.has(targetTool) &&
       out["instanceId"] === undefined &&
-      Object.keys(targetInput).length === 2 &&
+      (repeatedFields === 2 || nestedRenameEndLoop) &&
       isRecord(repeatedInput);
     out = {
       ...out,
+      ...(hasRepeatedEnvelope && nestedRenameEndLoop
+        ? { callbackMode: CallbackMode.END_LOOP }
+        : {}),
       input: hasRepeatedEnvelope
         ? repeatedInput
         : without(targetInput, "toolName"),
@@ -336,9 +404,55 @@ export function normalizeExecuteToolArgs(args: ArgsRecord): ArgsRecord {
     };
   }
 
+  // The model retried this Describe Image call with the same file and
+  // request text under context (production 2026-12-05).
+  const describeInput = out["input"];
+  if (
+    out["toolName"] === DESCRIBE_IMAGE_ALIAS &&
+    out["instanceId"] === undefined &&
+    isRecord(describeInput) &&
+    Object.keys(describeInput).length === 2 &&
+    Object.hasOwn(describeInput, "fileUrl") &&
+    Object.hasOwn(describeInput, "query") &&
+    typeof describeInput["fileUrl"] === "string" &&
+    typeof describeInput["query"] === "string"
+  ) {
+    out = {
+      ...out,
+      input: {
+        fileUrl: describeInput["fileUrl"],
+        context: describeInput["query"],
+      },
+    };
+  }
+
   const mode = out["callbackMode"];
   const renameTarget = out["toolName"];
   const renameInput = out["input"];
+  // OpenUncensored GLM Flash put the title and repeated target one level
+  // deeper than the description. Retain the supplied title, preview and mode.
+  if (
+    renameTarget === THREAD_RENAME_ALIAS &&
+    out["instanceId"] === undefined &&
+    (mode === undefined || mode === CallbackMode.END_LOOP) &&
+    isRecord(renameInput) &&
+    Object.keys(renameInput).length === 3 &&
+    typeof renameInput["description"] === "string" &&
+    renameInput["callbackMode"] === CallbackMode.END_LOOP &&
+    isRecord(renameInput["input"]) &&
+    Object.keys(renameInput["input"]).length === 2 &&
+    renameInput["input"]["toolName"] === THREAD_RENAME_ALIAS &&
+    typeof renameInput["input"]["title"] === "string"
+  ) {
+    return {
+      ...out,
+      callbackMode: CallbackMode.END_LOOP,
+      input: {
+        title: renameInput["input"]["title"],
+        description: renameInput["description"],
+      },
+    };
+  }
   if (
     typeof renameTarget === "string" &&
     (renameTarget === THREAD_RENAME_ALIAS ||

@@ -229,7 +229,7 @@ export const translations: typeof enTranslations = {
     typingMind: {
       metaTitle: "8 alternatives à TypingMind (2026) : cloud et sans censure",
       description:
-        "Comparez 8 alternatives à TypingMind avec vos clés API ou un solde unique pour modèles sans censure et majeurs : {{appName}}, LibreChat, Open WebUI et Venice.",
+        "Comparez 8 alternatives à TypingMind avec clés API ou solde unique pour modèles sans censure et majeurs : {{appName}}, LibreChat, Open WebUI, Venice.",
       keywords:
         "alternatives à TypingMind, TypingMind ou LibreChat, TypingMind ou Open WebUI, clés API personnelles, {{appName}}",
       title: "8 alternatives à TypingMind pour discuter avec l’IA",

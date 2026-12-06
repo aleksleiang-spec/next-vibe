@@ -180,6 +180,14 @@ export function noteThreadGoneWrite(
     hasThreadGoneHandler: w.onThreadGone !== undefined,
     droppedWrites: w.threadGoneWrites,
     lastAssistantMessageId: w.lastAssistantMessageId,
+    refusalDetail: {
+      hasBoundStreamThread: streamThreadId !== undefined,
+      hasBoundRun: w.toolExecutionContext.streamRunId !== undefined,
+      hasParentToolCall: w.toolExecutionContext.callerToolCallId !== undefined,
+      abortReasonType: w.toolExecutionContext.abortSignal.aborted
+        ? typeof w.toolExecutionContext.abortSignal.reason
+        : null,
+    },
   };
   if (w.threadGoneWrites === 1) {
     (reason === "write-targets-other-thread"

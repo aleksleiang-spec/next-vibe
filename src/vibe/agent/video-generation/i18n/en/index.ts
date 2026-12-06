@@ -143,6 +143,10 @@ export const translations = {
       jobFailedStatus: "Video job ended with status: {{status}}",
       requestAborted: "Video generation was aborted",
       requestTimedOut: "Timed out waiting for video generation",
+      providerPolicyRefused:
+        "The video provider refused this request under its content policy. No credits were charged.",
+      providerPolicyRefusedTool:
+        "The video provider refused this request under its content policy. No credits were charged. Tell the user why the video was refused. Wait for them to choose a change before retrying.",
       contentRejected:
         "Refused by the video provider's content filter: {{error}}. This is a refusal, not an outage. Rephrase the prompt or pick a less filtered model. You were not charged.",
       providerOutage:

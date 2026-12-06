@@ -23,6 +23,11 @@ import { useWidgetLogger } from "next-vibe/unified-ui/_shared/use-widget-context
 import type { JSX } from "react";
 import { useEffect, useState } from "react";
 
+import {
+  inlineAttachmentMimeType,
+  safeAttachmentUrl,
+} from "../../../../attachment-safety";
+
 interface FileAttachment {
   id: string;
   url: string;
@@ -139,14 +144,21 @@ function FileAttachmentItem({
   attachment: FileAttachment;
 }): JSX.Element {
   const logger = useWidgetLogger();
-  const [displayUrl, setDisplayUrl] = useState<string | null>(
-    attachment.url || null,
-  );
+  const safeUrl = safeAttachmentUrl(attachment.url, { allowBlob: true });
+  const [blobDisplayUrl, setBlobDisplayUrl] = useState<string | null>(null);
+  const displayUrl = safeUrl ?? blobDisplayUrl;
+  // Inline bytes become a blob: URL on our own origin. Their declared type is
+  // message metadata anyone posting in a shared thread can write, so it only
+  // survives when the browser renders it without running script.
+  const mimeType =
+    attachment.data && !safeUrl
+      ? inlineAttachmentMimeType(attachment.mimeType)
+      : attachment.mimeType;
 
   // Generate blob URL from base64 for incognito mode
   useEffect(() => {
     const data = attachment.data;
-    if (!data || attachment.url) {
+    if (!data || safeUrl) {
       return;
     }
     let cancelled = false;
@@ -157,14 +169,9 @@ function FileAttachmentItem({
       if (cancelled) {
         return;
       }
-      blobUrl = createBlobUrlFromBase64(
-        data,
-        attachment.mimeType,
-        logger,
-        attachment.id,
-      );
+      blobUrl = createBlobUrlFromBase64(data, mimeType, logger, attachment.id);
       if (blobUrl) {
-        setDisplayUrl(blobUrl);
+        setBlobDisplayUrl(blobUrl);
       }
       return;
     });
@@ -174,24 +181,18 @@ function FileAttachmentItem({
         URL.revokeObjectURL(blobUrl);
       }
     };
-  }, [
-    attachment.data,
-    attachment.url,
-    attachment.mimeType,
-    attachment.id,
-    logger,
-  ]);
+  }, [attachment.data, safeUrl, mimeType, attachment.id, logger]);
 
   if (!displayUrl) {
     return <GenericAttachment attachment={attachment} displayUrl={null} />;
   }
-  if (isImage(attachment.mimeType)) {
+  if (isImage(mimeType)) {
     return <ImageAttachment attachment={attachment} displayUrl={displayUrl} />;
   }
-  if (isVideo(attachment.mimeType)) {
+  if (isVideo(mimeType)) {
     return <VideoAttachment attachment={attachment} displayUrl={displayUrl} />;
   }
-  if (isAudio(attachment.mimeType)) {
+  if (isAudio(mimeType)) {
     return <AudioAttachment attachment={attachment} displayUrl={displayUrl} />;
   }
   return <GenericAttachment attachment={attachment} displayUrl={displayUrl} />;

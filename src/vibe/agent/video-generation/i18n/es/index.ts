@@ -149,6 +149,10 @@ export const translations: typeof enTranslations = {
       jobFailedStatus: "Trabajo de vídeo terminado con el estado: {{status}}",
       requestAborted: "La generación de vídeo fue abortada",
       requestTimedOut: "Tiempo de espera para la generación de vídeo",
+      providerPolicyRefused:
+        "El proveedor de video rechazó la solicitud por sus normas de contenido. No se cobraron créditos.",
+      providerPolicyRefusedTool:
+        "El proveedor de video rechazó la solicitud por sus normas de contenido. No se cobraron créditos. Explica el motivo del rechazo. Antes de volver a intentarlo, espera a que la persona indique qué cambiar.",
       contentRejected:
         "Refusado por el filtro de contenido del proveedor de vídeo: {{error}}. Esto es un rechazo, no un outage. Rephrase el aviso o seleccione un modelo menos filtrado. No te acusaron.",
       providerOutage:

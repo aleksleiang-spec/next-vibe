@@ -62,10 +62,15 @@ export const translations: typeof enTranslations = {
         description:
           "Standard an (beide HA-Knoten). Jeder Knoten verlässt zuerst die Rotation (Caddy schickt neue Anfragen an die Gegenstelle, DNS nimmt ihn heraus), beendet seine laufenden KI-Streams und Tasks, übergibt seine WebSocket-Clients und bekommt erst dann das neue Image. Erst Server 1, dann übernimmt Server 1 den Verkehr wieder und Server 2 leert sich. Aus = sofortiger Neustart ohne Warten (altes Verhalten).",
       },
-      drainTimeout: {
-        title: "Leerungs-Timeout (Sekunden)",
+      drainStall: {
+        title: "Stillstandsgrenze beim Leeren (Sekunden)",
         description:
-          "Maximale Wartezeit eines Knotens auf laufende KI-Arbeit vor dem Neustart. Was danach noch läuft, bekommt den Shutdown-Drain (STREAM_DRAIN_TIMEOUT_MS) und wird abgebrochen, der Teilinhalt bleibt gespeichert.",
+          "Ein Knoten wartet, solange seine laufende Arbeit Fortschritt zeigt (KI-Tokens, Schritte, gestreamte Antworten). Arbeit, die so lange still bleibt, gilt als hängend: Das Deployment dieses Knotens bricht sofort ab, nennt die hängenden IDs und lässt die laufende App stehen.",
+      },
+      drainMaxWait: {
+        title: "Obergrenze beim Leeren (Sekunden)",
+        description:
+          "Sicherheitsnetz: So lange wartet ein Knoten höchstens auf Arbeit, die noch Fortschritt zeigt. Danach bricht das Deployment dieses Knotens ab, die laufende App bleibt online.",
       },
       cleanup: {
         title: "Lokal aufräumen",
@@ -197,13 +202,19 @@ export const translations: typeof enTranslations = {
         secondaryFailed:
           "Server 1 ({{target}}) läuft LIVE mit dem neuen Image, aber Server 2 ({{secondary}}) ist fehlgeschlagen: {{error}}. Server 2 hat sein vorheriges Image behalten oder wiederhergestellt.",
         drainStart:
-          "🚰 {{node}} wird geleert: neuer Verkehr geht an die Gegenstelle, laufende KI-Arbeit bekommt bis zu {{timeout}}s",
+          "🚰 {{node}} wird geleert: neuer Verkehr geht an die Gegenstelle. Laufende KI-Arbeit darf fertig werden, solange sie Fortschritt zeigt (hängend nach {{stall}}s Stillstand, Obergrenze {{maxWait}}s)",
         drainSwap:
-          "🔀 {{from}} läuft mit dem neuen Image und übernimmt den Verkehr. {{to}} wird geleert (bis zu {{timeout}}s)",
+          "🔀 {{from}} läuft mit dem neuen Image und übernimmt den Verkehr. {{to}} wird geleert (hängend nach {{stall}}s Stillstand, Obergrenze {{maxWait}}s)",
         drainUndrained:
           "{{node}} ist mit dem vorherigen Image wieder in der Rotation",
         drainLeftDrained:
           "{{node}} bleibt GELEERT (außerhalb der Rotation, die Gegenstelle bedient alles): {{error}}. Beheben, dann auf beiden Boxen: bash scripts/ha-node-drain.sh edge-off {{node}}",
+        deployScriptFailed:
+          "Deploy-Skript auf {{target}} fehlgeschlagen: {{error}}",
+        secondaryOnlyMixedBuild:
+          "Server 2 bleibt in seinem aktuellen Rotationszustand: Server 1 liefert Build {{primary}}, Server 2 läuft jetzt auf {{secondary}}. Server 1 auf diesen Commit ausrollen oder auf beiden Boxen ausführen: bash scripts/ha-node-drain.sh edge-off s2",
+        secondaryOnlyPrimaryUnreachable:
+          "Server 1 ({{target}}) ist nicht erreichbar: Server 2 ist nur auf der eigenen Box zurück in der Rotation. Sobald Server 1 wieder läuft, dort ausführen: bash scripts/ha-node-drain.sh edge-off s2",
         drainPreflightFailed:
           "Drain-Vorprüfung auf {{target}} hat das Deployment abgelehnt, nichts wurde geändert: {{error}}",
         drainScriptMissing:

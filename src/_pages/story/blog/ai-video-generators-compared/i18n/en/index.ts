@@ -17,7 +17,7 @@ export const translations = {
       "Kling vs Seedance, Veo vs Sora, Wan, Hailuo, Grok Imagine and Gemini Omni. Honest filter status, live price per second, clip lengths, frame control and sound.",
   },
   intro: {
-    lead: "No uncensored video model runs on {{appName}} today, and we won't pretend otherwise. All {{modelCount}} video models from {{labCount}} labs run behind their labs' and providers' filters. Clips start at {{cheapestClipPrice}}, with no watermark from us. Uncensored on the same balance: {{uncensoredImageCount}} image models and {{uncensoredChatCount}} chat models, from abliterated builds to UncensoredLM, trained on books and documents banned from the mainstream internet.",
+    lead: "{{appName}} runs two uncensored video models, Seedance 2.5 Uncensored and Seedance 2.5 Flash Uncensored. After a one-time 18+ confirmation they render nudity and sensual scenes; explicit sex acts still come out softened. The other video models from {{labCount}} labs sit in our Open tier behind their providers' filters. {{modelCount}} video models in total, clips from {{cheapestClipPrice}}, no watermark from us. For fully explicit generation on the same balance, we run {{uncensoredImageCount}} uncensored image models and {{uncensoredChatCount}} uncensored chat models, including abliterated builds and UncensoredLM, trained on books and documents banned from the mainstream internet.",
     p2: "Below: every live video model side by side from our registry (inputs, frame control, length, resolution, audio and real price per second), picks per job, head-to-heads, how to make a clip from a chat or the video generator page, and the honest limits.",
   },
   table: {
@@ -163,14 +163,14 @@ export const translations = {
     time: "A clip takes about a minute up to several minutes. Long jobs can time out, and a timeout costs nothing.",
     cost: "Video is the most expensive media type on {{appName}}. Draft on a cheap model, render the keeper on a premium one.",
     filters:
-      "Every video model here comes from a mainstream lab and runs behind its provider's moderation. Explicit sexual content, real public figures, minors or gore can be refused upstream. That refusal is the provider's, not ours, and it costs you nothing.",
+      "Most video models here come from mainstream labs and run behind their provider's moderation. Explicit sexual content, real public figures, minors or gore can be refused upstream. That refusal is the provider's, not ours, and it costs you nothing. The two Seedance 2.5 Uncensored models drop the nudity filter, though ByteDance's output check can still stop a clip, also at no cost.",
     chatControls:
       "In chat, length, resolution and aspect ratio stay at their defaults. The video generator page unlocks all of them.",
     snap: "Each model supports its own set of lengths. A request snaps to the nearest one, so some chat clips run a little shorter or longer than {{seconds}} seconds.",
     legacy:
       "{{legacyCount}} older models are left out of this table. They still sit in the full model list.",
     callout:
-      "Uncensored is our promise for chat models. Video runs on mainstream models with their providers' filters. None of them makes explicit content.",
+      "Our uncensored video models are Seedance 2.5 Uncensored and its Flash version: nudity and sensual scenes yes, explicit sex acts softened. Every other video model runs behind its provider's filters.",
   },
   faq: {
     title: "FAQ",
@@ -204,7 +204,7 @@ export const translations = {
     },
     uncensored: {
       q: "Is there an uncensored AI video generator?",
-      a: "Not here, and we won't pretend otherwise. All {{modelCount}} video models on {{appName}} run behind their labs' and providers' filters. For uncensored generation on the same balance, use our {{uncensoredImageCount}} uncensored image models or {{uncensoredChatCount}} uncensored chat models (abliterated builds plus UncensoredLM).",
+      a: "Yes, for nudity and sensual scenes: Seedance 2.5 Uncensored and Seedance 2.5 Flash Uncensored, after a one-time 18+ confirmation. Explicit sex acts come out softened, and we won't pretend otherwise. The other video models sit in our Open tier behind their providers' filters. For fully explicit work, use our {{uncensoredImageCount}} uncensored image models or {{uncensoredChatCount}} uncensored chat models (abliterated builds plus UncensoredLM).",
     },
     imageLink: "Uncensored AI image generator: live models and prices",
     abliteratedLink: "Abliterated models online: try them in your browser",

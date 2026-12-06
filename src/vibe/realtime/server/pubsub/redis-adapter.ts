@@ -28,6 +28,9 @@ import { createHash } from "node:crypto";
 import type { Redis, RedisOptions } from "ioredis";
 import { z } from "zod";
 
+import { defaultLocale } from "../../../core/i18n/core/config";
+import { OperationalOutcome } from "../../../logger/operational-outcomes";
+import { createEndpointLogger } from "../../../logger/server";
 import type { AnyEndpointEventEnvelope } from "../../core/structured-events";
 import { recordWsRedisFrame } from "../activity";
 import {
@@ -273,6 +276,7 @@ export class RedisPubSubAdapter implements PubSubAdapter {
    * one line when the link is back.
    */
   private watch(client: Redis, role: "publisher" | "subscriber"): void {
+    const logger = createEndpointLogger(false, defaultLocale);
     let failing = false;
     client.on("error", (error: Error) => {
       if (failing) {
@@ -287,8 +291,11 @@ export class RedisPubSubAdapter implements PubSubAdapter {
     client.on("ready", () => {
       if (failing) {
         failing = false;
-        // eslint-disable-next-line no-console
-        console.error(`[PubSub] Redis ${role} reconnected`);
+        logger.info(
+          role === "publisher"
+            ? OperationalOutcome.REDIS_PUBLISHER_READY
+            : OperationalOutcome.REDIS_SUBSCRIBER_READY,
+        );
       }
     });
   }

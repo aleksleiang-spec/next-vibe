@@ -232,8 +232,6 @@ export class CreditRepository {
     // oxlint-disable-next-line no-unused-vars
     _userId: string,
     // oxlint-disable-next-line no-unused-vars
-    _leadIds: string[],
-    // oxlint-disable-next-line no-unused-vars
     _logger: EndpointLogger,
     // oxlint-disable-next-line no-unused-vars -- required for type compatibility
     _t: CreditsT,

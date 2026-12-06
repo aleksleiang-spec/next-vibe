@@ -6,10 +6,15 @@ export const translations: typeof enTranslations = {
   checking: "Overujú sa podmienky…",
   confirming: "Potvrdzuje sa…",
   checkStatus: "Overiť stav",
-  uncertain: "Výsledok potvrdenia nie je istý. Pred ďalším pokusom overte stav.",
+  uncertain:
+    "Výsledok potvrdenia nie je istý. Pred ďalším pokusom overte stav.",
   unavailable: "Akciu sa nepodarilo overiť. Skúste znova.",
   invalidSelection: "Výber sa zmenil. Skontrolujte ho znova.",
+  latestResult: "Posledný výsledok",
+  previousResult: "Predchádzajúci výsledok",
+  resultReady: "Výsledok je pripravený",
   result: "Výsledok",
+  resultWithTitle: "{{title}}: dokončené",
   reference: "Referencia",
   entered: "Zadané",
   fromRecord: "Zo záznamu",
@@ -23,8 +28,10 @@ export const translations: typeof enTranslations = {
   keyCreateUncapped: "Vytvoriť {{name}} bez mesačného limitu",
   keyCreated: "Kľúč API {{name}} je pripravený.",
   keyNameInvalid: "Zadajte názov s 1 až 100 znakmi.",
-  keyCapInvalid: "Zadajte celé číslo od 1 do 100 000 alebo nechajte limit prázdny.",
-  keyIneligible: "Na vytvorenie kľúča API potrebuje tento účet platený prístup.",
+  keyCapInvalid:
+    "Zadajte celé číslo od 1 do 100 000 alebo nechajte limit prázdny.",
+  keyIneligible:
+    "Na vytvorenie kľúča API potrebuje tento účet platený prístup.",
   keyActiveLimit: "Pred vytvorením ďalšieho kľúča odvolajte jeden aktívny.",
   keyRevokeReview: "Skontrolovať odvolanie",
   keyRevokeConfirm: "Odvolať {{name}}",
@@ -32,5 +39,6 @@ export const translations: typeof enTranslations = {
   keyUnavailable: "Tento kľúč už nemožno odvolať.",
   keyTarget: "{{name}} ({{prefix}})",
   newGrant: "Prideliť ďalšie kredity",
-  keySecretUnavailable: "Kľúč už existuje. Jeho tajná hodnota sa zobrazí iba raz.",
+  keySecretUnavailable:
+    "Kľúč už existuje. Jeho tajná hodnota sa zobrazí iba raz.",
 };

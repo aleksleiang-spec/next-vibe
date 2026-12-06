@@ -34,8 +34,13 @@ import { canUseSetupBootstrap } from "next-vibe/identity/setup-state";
 import { loginAttempts, users } from "next-vibe/identity/user/db";
 import { UserDetailLevel } from "next-vibe/identity/user/enum";
 import { UserRepository } from "next-vibe/identity/user/repository";
+import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
+import {
+  markHttpRefusalReported,
+  withHttpFailureSource,
+} from "next-vibe/logger/security-event";
 import type { EndpointLogger } from "next-vibe/logger/types";
-import type { Platform } from "next-vibe/platforms/platforms";
+import { Platform } from "next-vibe/platforms/platforms";
 import type { NextRequest } from "next-vibe/ui/lib/request";
 
 import { AUTH_TOKEN_COOKIE_MAX_AGE_SECONDS } from "@/env/constants";
@@ -125,10 +130,15 @@ export class LoginRepository {
     // Get leadId from user prop (JWT payload) - must be present
     const leadId = user.leadId;
     if (!leadId) {
-      return fail({
-        message: t("errors.invalid_credentials"),
-        errorType: ErrorResponseTypes.FORBIDDEN,
-      });
+      return withHttpFailureSource(
+        logger,
+        fail({
+          message: t("errors.invalid_credentials"),
+          errorType: ErrorResponseTypes.FORBIDDEN,
+        }),
+        "handler-result",
+        "login-missing-lead",
+      );
     }
 
     // Get client IP for security monitoring from request headers
@@ -146,10 +156,15 @@ export class LoginRepository {
       if (isLocked) {
         logger.debug("Login failed: Account locked", { email });
         await this.recordAttemptDb(email, ipAddress, false, true);
-        return fail({
-          message: t("errors.account_locked"),
-          errorType: ErrorResponseTypes.FORBIDDEN,
-        });
+        return withHttpFailureSource(
+          logger,
+          fail({
+            message: t("errors.account_locked"),
+            errorType: ErrorResponseTypes.FORBIDDEN,
+          }),
+          "handler-result",
+          "login-account-locked",
+        );
       }
 
       // Fetch user + password hash in one query.
@@ -196,11 +211,35 @@ export class LoginRepository {
         (!isBootstrap || canUseSetupBootstrap(identityEnv, email, password));
 
       if (!userRow && pending && isPasswordValid) {
+        const browser =
+          request?.headers.get("sec-fetch-site") === "same-origin";
         if (!data.resendPending) {
-          return fail({
-            message: t("errors.pendingEmail"),
-            errorType: ErrorResponseTypes.CONFLICT,
-          });
+          const expired = pending.expiresAt.getTime() <= Date.now();
+          const mailAccepted =
+            !!pending.messageId && !pending.bounced && !pending.deliveryFailed;
+          const response = withHttpFailureSource(
+            logger,
+            fail({
+              message: t("errors.pendingEmail"),
+              errorType: ErrorResponseTypes.CONFLICT,
+            }),
+            "handler-result",
+            "login-signup-pending",
+            {
+              expired,
+              mailAccepted,
+              bounced: pending.bounced,
+              deliveryFailed: pending.deliveryFailed,
+            },
+          );
+          if (browser && !expired && mailAccepted) {
+            logger.info("Login awaiting signup confirmation", {
+              expired,
+              mailAccepted,
+            });
+            markHttpRefusalReported(response);
+          }
+          return response;
         }
         const signupT = signupTranslation.scopedT(locale).t;
         const issued = await issueSignupChallenge(
@@ -212,26 +251,48 @@ export class LoginRepository {
           logger,
           signupT,
         );
-        return fail({
-          message: issued.success
-            ? pendingStatus(issued.data, signupT, "link").message
-            : issued.message,
-          errorType: ErrorResponseTypes.CONFLICT,
-        });
+        // A rotated challenge can be saved even if the mail send failed.
+        const mailAccepted =
+          issued.success &&
+          !!issued.data.messageId &&
+          !issued.data.bounced &&
+          !issued.data.deliveryFailed;
+        const response = withHttpFailureSource(
+          logger,
+          fail({
+            message: issued.success
+              ? pendingStatus(issued.data, signupT, "link").message
+              : issued.message,
+            errorType: ErrorResponseTypes.CONFLICT,
+          }),
+          "handler-result",
+          mailAccepted
+            ? "login-signup-pending-link-resent"
+            : issued.success
+              ? "login-signup-pending-link-delivery-failed"
+              : "login-signup-pending-resend-refused",
+          { mailAccepted, challengeRotated: issued.success },
+        );
+        if (browser && mailAccepted) {
+          logger.info("Login signup confirmation link resent", {
+            mailAccepted,
+          });
+          markHttpRefusalReported(response);
+        }
+        return response;
       }
       if (!userRow || !isPasswordValid) {
         logger.debug("Login failed: Invalid credentials", { email });
+        const reason =
+          matchesPassword && isBootstrap
+            ? "setup_bootstrap_disabled"
+            : userRow
+              ? "wrong_password"
+              : pending
+                ? "pending_signup_password_mismatch"
+                : "no_account";
         // The reply stays generic to prevent account enumeration.
-        logger.warn("Login failed: invalid credentials", {
-          reason:
-            matchesPassword && isBootstrap
-              ? "setup_bootstrap_disabled"
-              : userRow
-                ? "wrong_password"
-                : pending
-                  ? "pending_signup_password_mismatch"
-                  : "no_account",
-          loginStage: "password-check",
+        const credentialEvidence = {
           browserPageRequest:
             request?.headers.get("sec-fetch-site") === "same-origin",
           requestedJson:
@@ -256,13 +317,47 @@ export class LoginRepository {
               )
             : null,
           locale,
+        };
+        const auditRecorded = await this.recordAttemptDb(
+          email,
+          ipAddress,
+          false,
+          false,
+        );
+        const response = withHttpFailureSource(
+          logger,
+          fail({
+            message: t("errors.invalid_credentials"),
+            errorType: ErrorResponseTypes.UNAUTHORIZED,
+          }),
+          "handler-result",
+          `login-${reason}`,
+          credentialEvidence,
+        );
+        // The credentials form shows this generic refusal and allows immediate
+        // correction, password reset or signup. Keep challenge and bootstrap
+        // failures, unverified clients and failed audit writes visible.
+        if (
+          auditRecorded &&
+          platform === Platform.NEXT_API &&
+          credentialEvidence.browserPageRequest &&
+          credentialEvidence.requestedJson &&
+          reason !== "setup_bootstrap_disabled" &&
+          !data.resendPending &&
+          !data.emailCode &&
+          !data.twoFactorCode
+        ) {
+          logger.info(OperationalOutcome.LOGIN_CREDENTIALS_REFUSED, { reason });
+          markHttpRefusalReported(response);
+          return response;
+        }
+        logger.warn("Login failed: invalid credentials", {
+          reason,
+          loginStage: "password-check",
           platform,
+          refusalDetail: { ...credentialEvidence, auditRecorded },
         });
-        await this.recordAttemptDb(email, ipAddress, false, false);
-        return fail({
-          message: t("errors.invalid_credentials"),
-          errorType: ErrorResponseTypes.UNAUTHORIZED,
-        });
+        return response;
       }
 
       // Suspended (banned) or deactivated accounts never get a session.
@@ -274,10 +369,15 @@ export class LoginRepository {
           isActive: userRow.isActive,
         });
         await this.recordAttemptDb(email, ipAddress, false, false);
-        return fail({
-          message: t("errors.account_suspended"),
-          errorType: ErrorResponseTypes.FORBIDDEN,
-        });
+        return withHttpFailureSource(
+          logger,
+          fail({
+            message: t("errors.account_suspended"),
+            errorType: ErrorResponseTypes.FORBIDDEN,
+          }),
+          "handler-result",
+          "login-account-suspended",
+        );
       }
 
       if (!userRow.emailVerified) {
@@ -315,7 +415,12 @@ export class LoginRepository {
           verifyTranslation.scopedT(locale).t,
         );
         if (!confirmed.success) {
-          return confirmed;
+          return withHttpFailureSource(
+            logger,
+            confirmed,
+            "handler-result",
+            "login-email-confirmation-failed",
+          );
         }
       }
 
@@ -331,15 +436,16 @@ export class LoginRepository {
         userResponse.data.id !== userRow.id ||
         !userResponse.data.emailVerified
       ) {
+        const reason = !userResponse.success
+          ? "account-lookup-failed"
+          : userResponse.data.id !== userRow.id
+            ? "account-id-changed"
+            : "email-unverified";
         logger.warn(
           "Login failed: account could not be verified after password check",
           {
             loginStage: "account-reload",
-            reason: !userResponse.success
-              ? "account-lookup-failed"
-              : userResponse.data.id !== userRow.id
-                ? "account-id-changed"
-                : "email-unverified",
+            reason,
             lookupErrorKey: userResponse.success
               ? null
               : userResponse.errorType.errorKey,
@@ -347,11 +453,16 @@ export class LoginRepository {
             platform,
           },
         );
-        return fail({
-          message: t("errors.invalid_credentials"),
-          errorType: ErrorResponseTypes.UNAUTHORIZED,
-          cause: userResponse.success ? undefined : userResponse,
-        });
+        return withHttpFailureSource(
+          logger,
+          fail({
+            message: t("errors.invalid_credentials"),
+            errorType: ErrorResponseTypes.UNAUTHORIZED,
+            cause: userResponse.success ? undefined : userResponse,
+          }),
+          "handler-result",
+          `login-${reason}`,
+        );
       }
 
       // Two-factor gate: only users who completed TOTP setup are affected.
@@ -372,17 +483,21 @@ export class LoginRepository {
           userId: userRow.id,
           missing,
         });
-        return fail({
-          message: missing
-            ? t("errors.two_factor_required")
-            : t("errors.invalid_two_factor_code"),
-          // Machine-readable discriminator: the UI keys on errorType, never on
-          // message text. Missing code -> TWO_FACTOR_REQUIRED (reveal step 2);
-          // wrong code -> UNAUTHORIZED (stay on step 2, lockout counted).
-          errorType: missing
-            ? ErrorResponseTypes.TWO_FACTOR_REQUIRED
-            : ErrorResponseTypes.UNAUTHORIZED,
-        });
+        return withHttpFailureSource(
+          logger,
+          fail({
+            message: missing
+              ? t("errors.two_factor_required")
+              : t("errors.invalid_two_factor_code"),
+            // The UI keys on errorType. A wrong code stays on step 2 and
+            // counts toward lockout.
+            errorType: missing
+              ? ErrorResponseTypes.TWO_FACTOR_REQUIRED
+              : ErrorResponseTypes.UNAUTHORIZED,
+          }),
+          "handler-result",
+          missing ? "login-two-factor-required" : "login-two-factor-invalid",
+        );
       }
 
       // Record successful attempt (clears lock for this email)
@@ -524,18 +639,11 @@ export class LoginRepository {
         logger,
       );
 
-      // Merge lead wallet into user wallet immediately
-      // This ensures user gets their pre-login credits.
-      // Also include all IP-linked leads so their shared pool collapses into the user.
+      // Initialize the account wallets from the saved lead link.
       const { CreditRepository } = await import("../../../credits/repository");
       const { t: creditsT } = creditsScopedTranslation.scopedT(locale);
-      const linkedLeadIds = await LeadAuthRepository.getLinkedLeadIds(
-        leadId,
-        logger,
-      );
       const mergeResult = await CreditRepository.mergePendingLeadWallets(
         userId,
-        [leadId, ...linkedLeadIds],
         logger,
         creditsT,
         locale,
@@ -765,7 +873,7 @@ export class LoginRepository {
     ipAddress: string,
     succeeded: boolean,
     isBlocked: boolean,
-  ): Promise<void> {
+  ): Promise<boolean> {
     try {
       await db.insert(loginAttempts).values({
         email: email.toLowerCase(),
@@ -774,8 +882,10 @@ export class LoginRepository {
         isBlocked,
         failureCount: succeeded ? 0 : 1,
       });
+      return true;
     } catch {
       // Non-critical - don't fail login if attempt recording fails
+      return false;
     }
   }
 

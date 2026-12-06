@@ -35,17 +35,19 @@ import { AdminRecordContext } from "next-vibe/unified-ui/_shared/admin-record-co
 import {
   useWidgetContext,
   useWidgetForm,
-  useWidgetResponseOnly,
   useWidgetLocale,
   useWidgetLogger,
   useWidgetNavigation,
   useWidgetPlatform,
   useWidgetResponse,
+  useWidgetResponseOnly,
   useWidgetTranslation,
   useWidgetUser,
   useWidgetValue,
 } from "next-vibe/unified-ui/_shared/use-widget-context";
 import { apiClient } from "next-vibe/unified-ui/hooks/store";
+import { EndpointsPage } from "next-vibe/unified-ui/renderers/web/EndpointsPage";
+import { scopedTranslation as actionTranslation } from "next-vibe/unified-ui/templates/action/i18n";
 import type { JSX } from "react";
 import { useContext, useState } from "react";
 import { z } from "zod";
@@ -73,7 +75,7 @@ import {
 } from "./constants";
 import apiKeysEndpoints from "./definition";
 import type reviewDefinitions from "./review/definition";
-import { scopedTranslation as actionTranslation } from "next-vibe/unified-ui/templates/action/i18n";
+import apiUnlockEndpoints from "./unlock/definition";
 
 const COPIED_RESET_MS = 2000;
 
@@ -431,6 +433,8 @@ export function ApiKeysContainer(): JSX.Element {
   const t = useWidgetTranslation<typeof apiKeysEndpoints.GET>();
   const locale = useWidgetLocale();
   const logger = useWidgetLogger();
+  const user = useWidgetUser();
+  const platform = useWidgetPlatform();
   const [selectedKeyId, setSelectedKeyId] = useState<string>();
   const [error, setError] = useState<string | null>(null);
   const refreshList = (): void => {
@@ -531,10 +535,25 @@ export function ApiKeysContainer(): JSX.Element {
         </Div>
       )}
 
+      {data.isPaid && !data.apiUnlock.unlocked && !admin ? (
+        // Card-funded account inside the waiting period: the unlock
+        // endpoint owns the explanation, the daily allowance and the ID check.
+        <EndpointsPage
+          logger={logger}
+          endpoint={apiUnlockEndpoints}
+          forceMethod="GET"
+          locale={locale}
+          user={user}
+          platform={platform}
+        />
+      ) : undefined}
+
       <Div className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm">
         <ApiKeyCreationAction canReview={data.isPaid} onChanged={refreshList} />
         {!data.isPaid && (
-          <P className="m-0 text-xs text-muted-foreground">{t("widget.createInactiveHint")}</P>
+          <P className="m-0 text-xs text-muted-foreground">
+            {t("widget.createInactiveHint")}
+          </P>
         )}
         {!admin && <ApiKeysConsent onError={setError} />}
       </Div>
@@ -747,7 +766,11 @@ export function ApiKeyCreateWidget(): JSX.Element | null {
   return (
     <WidgetShell layout="page">
       <WidgetHeader title={t("create.title")} />
-      <ApiKeyCreationAction onChanged={() => void apiClient.refetchEndpoint(apiKeysEndpoints.GET, logger)} />
+      <ApiKeyCreationAction
+        onChanged={() =>
+          void apiClient.refetchEndpoint(apiKeysEndpoints.GET, logger)
+        }
+      />
     </WidgetShell>
   );
 }
@@ -760,7 +783,9 @@ export function ApiKeyRevokeWidget(): JSX.Element | null {
   const t = useWidgetTranslation<typeof revokeEndpoints.DELETE>();
   const selected = z.uuid().safeParse(form?.watch("id"));
   if (responseOnly) {
-    return value?.message ? <Alert variant="success">{value.message}</Alert> : null;
+    return value?.message ? (
+      <Alert variant="success">{value.message}</Alert>
+    ) : null;
   }
   return (
     <WidgetShell layout="page">
@@ -768,7 +793,9 @@ export function ApiKeyRevokeWidget(): JSX.Element | null {
       {selected.success && (
         <ApiKeyRevocationAction
           id={selected.data}
-          onChanged={() => void apiClient.refetchEndpoint(apiKeysEndpoints.GET, logger)}
+          onChanged={() =>
+            void apiClient.refetchEndpoint(apiKeysEndpoints.GET, logger)
+          }
         />
       )}
     </WidgetShell>
@@ -785,11 +812,17 @@ export function ApiKeyReviewWidget(): JSX.Element | null {
   const { outcome } = value.evaluation;
   return (
     <WidgetShell>
-      {value.key && <Span className="font-medium">{t("keyTarget", {
-        name: value.key.name,
-        prefix: value.key.keyPrefix,
-      })}</Span>}
-      {outcome.status === "ineligible" && <Alert variant="destructive">{t("unavailable")}</Alert>}
+      {value.key && (
+        <Span className="font-medium">
+          {t("keyTarget", {
+            name: value.key.name,
+            prefix: value.key.keyPrefix,
+          })}
+        </Span>
+      )}
+      {outcome.status === "ineligible" && (
+        <Alert variant="destructive">{t("unavailable")}</Alert>
+      )}
       {outcome.status === "consumed" && (
         <Div className="flex flex-wrap gap-2">
           <Span>{t("reference")}</Span>

@@ -255,6 +255,130 @@
           },
           "schemaType": "primitive"
         },
+        "threadId": {
+          "schema": {
+            "def": {
+              "type": "optional",
+              "innerType": {
+                "def": {
+                  "type": "string",
+                  "format": "uuid",
+                  "check": "string_format",
+                  "abort": false,
+                  "pattern": {}
+                },
+                "type": "string"
+              }
+            },
+            "type": "optional"
+          },
+          "type": "form_field",
+          "fieldType": "uuid",
+          "label": "Conversa",
+          "description": "Conversa do chat anexada a esta solicitação (opcional)",
+          "hidden": true,
+          "columns": 12,
+          "usage": {
+            "request": "data"
+          },
+          "schemaType": "primitive"
+        },
+        "threadRootFolderId": {
+          "schema": {
+            "def": {
+              "type": "optional",
+              "innerType": {
+                "def": {
+                  "type": "enum",
+                  "entries": {
+                    "PRIVATE": "private",
+                    "SHARED": "shared",
+                    "PUBLIC": "public",
+                    "INCOGNITO": "incognito",
+                    "BACKGROUND": "cron",
+                    "REMOTE": "remote"
+                  }
+                },
+                "type": "enum",
+                "enum": {
+                  "PRIVATE": "private",
+                  "SHARED": "shared",
+                  "PUBLIC": "public",
+                  "INCOGNITO": "incognito",
+                  "BACKGROUND": "cron",
+                  "REMOTE": "remote"
+                },
+                "options": [
+                  "private",
+                  "shared",
+                  "public",
+                  "incognito",
+                  "cron",
+                  "remote"
+                ]
+              }
+            },
+            "type": "optional"
+          },
+          "type": "form_field",
+          "fieldType": "text",
+          "label": "Pasta da conversa",
+          "description": "Pasta raiz da conversa anexada",
+          "hidden": true,
+          "columns": 12,
+          "usage": {
+            "request": "data"
+          },
+          "schemaType": "primitive"
+        },
+        "threadExport": {
+          "schema": {
+            "def": {
+              "type": "optional",
+              "innerType": {
+                "def": {
+                  "type": "string",
+                  "checks": [{}]
+                },
+                "type": "string"
+              }
+            },
+            "type": "optional"
+          },
+          "type": "form_field",
+          "fieldType": "text",
+          "label": "Exportação da conversa",
+          "description": "Exportação de uma conversa anônima, enviada pelo navegador onde ela está salva",
+          "hidden": true,
+          "columns": 12,
+          "usage": {
+            "request": "data"
+          },
+          "schemaType": "primitive"
+        },
+        "shareThread": {
+          "schema": {
+            "def": {
+              "type": "optional",
+              "innerType": {
+                "def": {
+                  "type": "boolean"
+                },
+                "type": "boolean"
+              }
+            },
+            "type": "optional"
+          },
+          "type": "form_field",
+          "fieldType": "boolean",
+          "label": "Compartilhar esta conversa com o suporte",
+          "description": "Anexe o chat inteiro para a gente ver exatamente o que você viu.",
+          "columns": 12,
+          "usage": {
+            "request": "data"
+          },
+          "schemaType": "primitive"
+        },
         "success": {
           "schema": {
             "def": {
@@ -6104,7 +6228,12 @@
                           "HY_4_FLASH": "hy4-flash",
                           "STEP_5": "step-5",
                           "HEMMINGWAY_1_5": "hemmingway-1.5",
-                          "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                          "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                          "GLM_5_4": "glm-5.4",
+                          "MINIMAX_M4": "minimax-m4",
+                          "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                          "QWEN_4_35B": "qwen-4-35b",
+                          "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                         }
                       },
                       "type": "enum",
@@ -6256,7 +6385,12 @@
                         "HY_4_FLASH": "hy4-flash",
                         "STEP_5": "step-5",
                         "HEMMINGWAY_1_5": "hemmingway-1.5",
-                        "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                        "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                        "GLM_5_4": "glm-5.4",
+                        "MINIMAX_M4": "minimax-m4",
+                        "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                        "QWEN_4_35B": "qwen-4-35b",
+                        "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                       },
                       "options": [
                         "gpt-55",
@@ -6406,7 +6540,12 @@
                         "hy4-flash",
                         "step-5",
                         "hemmingway-1.5",
-                        "qwen-3.8-27b-uncensored"
+                        "qwen-3.8-27b-uncensored",
+                        "glm-5.4",
+                        "minimax-m4",
+                        "amazon-ergo-1.0",
+                        "qwen-4-35b",
+                        "qwen-4-35b-uncensored"
                       ]
                     }
                   },
@@ -9301,7 +9440,12 @@
                               "HY_4_FLASH": "hy4-flash",
                               "STEP_5": "step-5",
                               "HEMMINGWAY_1_5": "hemmingway-1.5",
-                              "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                              "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                              "GLM_5_4": "glm-5.4",
+                              "MINIMAX_M4": "minimax-m4",
+                              "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                              "QWEN_4_35B": "qwen-4-35b",
+                              "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                             }
                           },
                           "type": "enum",
@@ -9453,7 +9597,12 @@
                             "HY_4_FLASH": "hy4-flash",
                             "STEP_5": "step-5",
                             "HEMMINGWAY_1_5": "hemmingway-1.5",
-                            "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                            "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                            "GLM_5_4": "glm-5.4",
+                            "MINIMAX_M4": "minimax-m4",
+                            "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                            "QWEN_4_35B": "qwen-4-35b",
+                            "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                           },
                           "options": [
                             "gpt-55",
@@ -9603,7 +9752,12 @@
                             "hy4-flash",
                             "step-5",
                             "hemmingway-1.5",
-                            "qwen-3.8-27b-uncensored"
+                            "qwen-3.8-27b-uncensored",
+                            "glm-5.4",
+                            "minimax-m4",
+                            "amazon-ergo-1.0",
+                            "qwen-4-35b",
+                            "qwen-4-35b-uncensored"
                           ]
                         }
                       },
@@ -10521,10 +10675,6 @@
               "label": "models.names.META_MUSE_EMBER"
             },
             {
-              "value": "drummer-artemis-31b",
-              "label": "models.names.DRUMMER_ARTEMIS_31B"
-            },
-            {
               "value": "hermes-4-405b",
               "label": "models.names.HERMES_4_405B"
             },
@@ -10567,6 +10717,26 @@
             {
               "value": "qwen-3.8-27b-uncensored",
               "label": "models.names.QWEN_3_8_27B_UNCENSORED"
+            },
+            {
+              "value": "glm-5.4",
+              "label": "models.names.GLM_5_4"
+            },
+            {
+              "value": "minimax-m4",
+              "label": "models.names.MINIMAX_M4"
+            },
+            {
+              "value": "amazon-ergo-1.0",
+              "label": "models.names.AMAZON_ERGO_1"
+            },
+            {
+              "value": "qwen-4-35b",
+              "label": "models.names.QWEN_4_35B"
+            },
+            {
+              "value": "qwen-4-35b-uncensored",
+              "label": "models.names.QWEN_4_35B_UNCENSORED"
             }
           ],
           "columns": 6,
@@ -10725,7 +10895,12 @@
                     "HY_4_FLASH": "hy4-flash",
                     "STEP_5": "step-5",
                     "HEMMINGWAY_1_5": "hemmingway-1.5",
-                    "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                    "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                    "GLM_5_4": "glm-5.4",
+                    "MINIMAX_M4": "minimax-m4",
+                    "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                    "QWEN_4_35B": "qwen-4-35b",
+                    "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                   }
                 },
                 "type": "enum",
@@ -10877,7 +11052,12 @@
                   "HY_4_FLASH": "hy4-flash",
                   "STEP_5": "step-5",
                   "HEMMINGWAY_1_5": "hemmingway-1.5",
-                  "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                  "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                  "GLM_5_4": "glm-5.4",
+                  "MINIMAX_M4": "minimax-m4",
+                  "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                  "QWEN_4_35B": "qwen-4-35b",
+                  "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                 },
                 "options": [
                   "gpt-55",
@@ -11027,7 +11207,12 @@
                   "hy4-flash",
                   "step-5",
                   "hemmingway-1.5",
-                  "qwen-3.8-27b-uncensored"
+                  "qwen-3.8-27b-uncensored",
+                  "glm-5.4",
+                  "minimax-m4",
+                  "amazon-ergo-1.0",
+                  "qwen-4-35b",
+                  "qwen-4-35b-uncensored"
                 ]
               }
             },
@@ -12380,10 +12565,12 @@
                                     "RECRAFT_V4_1": "recraft-v4.1",
                                     "RECRAFT_V4_1_PRO": "recraft-v4.1-pro",
                                     "RECRAFT_V4_1_FLASH": "recraft-v4.1-flash",
+                                    "FLUX_3_1_IMAGE": "flux-3.1-image",
                                     "LUSTIFY_V8": "lustify-v8",
                                     "CHROMA": "chroma",
                                     "QWEN_EDIT": "qwen-edit",
                                     "FIRERED_IMAGE_EDIT": "firered-image-edit",
+                                    "SEEDREAM_5_5_UNCENSORED": "seedream-5.5-uncensored",
                                     "GEMINI_3_1_FLASH_IMAGE_PREVIEW": "gemini-3.1-flash-image-preview",
                                     "GEMINI_3_PRO_IMAGE_PREVIEW": "gemini-3-pro-image-preview",
                                     "GPT_5_IMAGE_MINI": "gpt-5-image-mini",
@@ -12430,10 +12617,12 @@
                                   "RECRAFT_V4_1": "recraft-v4.1",
                                   "RECRAFT_V4_1_PRO": "recraft-v4.1-pro",
                                   "RECRAFT_V4_1_FLASH": "recraft-v4.1-flash",
+                                  "FLUX_3_1_IMAGE": "flux-3.1-image",
                                   "LUSTIFY_V8": "lustify-v8",
                                   "CHROMA": "chroma",
                                   "QWEN_EDIT": "qwen-edit",
                                   "FIRERED_IMAGE_EDIT": "firered-image-edit",
+                                  "SEEDREAM_5_5_UNCENSORED": "seedream-5.5-uncensored",
                                   "GEMINI_3_1_FLASH_IMAGE_PREVIEW": "gemini-3.1-flash-image-preview",
                                   "GEMINI_3_PRO_IMAGE_PREVIEW": "gemini-3-pro-image-preview",
                                   "GPT_5_IMAGE_MINI": "gpt-5-image-mini",
@@ -12478,10 +12667,12 @@
                                   "recraft-v4.1",
                                   "recraft-v4.1-pro",
                                   "recraft-v4.1-flash",
+                                  "flux-3.1-image",
                                   "lustify-v8",
                                   "chroma",
                                   "qwen-edit",
                                   "firered-image-edit",
+                                  "seedream-5.5-uncensored",
                                   "gemini-3.1-flash-image-preview",
                                   "gemini-3-pro-image-preview",
                                   "gpt-5-image-mini",
@@ -13182,10 +13373,12 @@
                                   "RECRAFT_V4_1": "recraft-v4.1",
                                   "RECRAFT_V4_1_PRO": "recraft-v4.1-pro",
                                   "RECRAFT_V4_1_FLASH": "recraft-v4.1-flash",
+                                  "FLUX_3_1_IMAGE": "flux-3.1-image",
                                   "LUSTIFY_V8": "lustify-v8",
                                   "CHROMA": "chroma",
                                   "QWEN_EDIT": "qwen-edit",
                                   "FIRERED_IMAGE_EDIT": "firered-image-edit",
+                                  "SEEDREAM_5_5_UNCENSORED": "seedream-5.5-uncensored",
                                   "GEMINI_3_1_FLASH_IMAGE_PREVIEW": "gemini-3.1-flash-image-preview",
                                   "GEMINI_3_PRO_IMAGE_PREVIEW": "gemini-3-pro-image-preview",
                                   "GPT_5_IMAGE_MINI": "gpt-5-image-mini",
@@ -13232,10 +13425,12 @@
                                 "RECRAFT_V4_1": "recraft-v4.1",
                                 "RECRAFT_V4_1_PRO": "recraft-v4.1-pro",
                                 "RECRAFT_V4_1_FLASH": "recraft-v4.1-flash",
+                                "FLUX_3_1_IMAGE": "flux-3.1-image",
                                 "LUSTIFY_V8": "lustify-v8",
                                 "CHROMA": "chroma",
                                 "QWEN_EDIT": "qwen-edit",
                                 "FIRERED_IMAGE_EDIT": "firered-image-edit",
+                                "SEEDREAM_5_5_UNCENSORED": "seedream-5.5-uncensored",
                                 "GEMINI_3_1_FLASH_IMAGE_PREVIEW": "gemini-3.1-flash-image-preview",
                                 "GEMINI_3_PRO_IMAGE_PREVIEW": "gemini-3-pro-image-preview",
                                 "GPT_5_IMAGE_MINI": "gpt-5-image-mini",
@@ -13280,10 +13475,12 @@
                                 "recraft-v4.1",
                                 "recraft-v4.1-pro",
                                 "recraft-v4.1-flash",
+                                "flux-3.1-image",
                                 "lustify-v8",
                                 "chroma",
                                 "qwen-edit",
                                 "firered-image-edit",
+                                "seedream-5.5-uncensored",
                                 "gemini-3.1-flash-image-preview",
                                 "gemini-3-pro-image-preview",
                                 "gpt-5-image-mini",
@@ -15410,7 +15607,9 @@
                                     "SEEDANCE_2_MINI": "seedance-2-mini",
                                     "HAILUO_3_MAX": "hailuo-3-max",
                                     "RUNWAY_GEN_4_5": "runway-gen-4-5",
-                                    "SEEDANCE_2_5_FLASH": "seedance-2-5-flash"
+                                    "SEEDANCE_2_5_FLASH": "seedance-2-5-flash",
+                                    "SEEDANCE_2_5_UNCENSORED": "seedance-2-5-uncensored",
+                                    "SEEDANCE_2_5_FLASH_UNCENSORED": "seedance-2-5-flash-uncensored"
                                   }
                                 },
                                 "type": "enum",
@@ -15455,7 +15654,9 @@
                                   "SEEDANCE_2_MINI": "seedance-2-mini",
                                   "HAILUO_3_MAX": "hailuo-3-max",
                                   "RUNWAY_GEN_4_5": "runway-gen-4-5",
-                                  "SEEDANCE_2_5_FLASH": "seedance-2-5-flash"
+                                  "SEEDANCE_2_5_FLASH": "seedance-2-5-flash",
+                                  "SEEDANCE_2_5_UNCENSORED": "seedance-2-5-uncensored",
+                                  "SEEDANCE_2_5_FLASH_UNCENSORED": "seedance-2-5-flash-uncensored"
                                 },
                                 "options": [
                                   "wan-2-7-t2v",
@@ -15498,7 +15699,9 @@
                                   "seedance-2-mini",
                                   "hailuo-3-max",
                                   "runway-gen-4-5",
-                                  "seedance-2-5-flash"
+                                  "seedance-2-5-flash",
+                                  "seedance-2-5-uncensored",
+                                  "seedance-2-5-flash-uncensored"
                                 ]
                               },
                               "intelligenceRange": {
@@ -16197,7 +16400,9 @@
                                   "SEEDANCE_2_MINI": "seedance-2-mini",
                                   "HAILUO_3_MAX": "hailuo-3-max",
                                   "RUNWAY_GEN_4_5": "runway-gen-4-5",
-                                  "SEEDANCE_2_5_FLASH": "seedance-2-5-flash"
+                                  "SEEDANCE_2_5_FLASH": "seedance-2-5-flash",
+                                  "SEEDANCE_2_5_UNCENSORED": "seedance-2-5-uncensored",
+                                  "SEEDANCE_2_5_FLASH_UNCENSORED": "seedance-2-5-flash-uncensored"
                                 }
                               },
                               "type": "enum",
@@ -16242,7 +16447,9 @@
                                 "SEEDANCE_2_MINI": "seedance-2-mini",
                                 "HAILUO_3_MAX": "hailuo-3-max",
                                 "RUNWAY_GEN_4_5": "runway-gen-4-5",
-                                "SEEDANCE_2_5_FLASH": "seedance-2-5-flash"
+                                "SEEDANCE_2_5_FLASH": "seedance-2-5-flash",
+                                "SEEDANCE_2_5_UNCENSORED": "seedance-2-5-uncensored",
+                                "SEEDANCE_2_5_FLASH_UNCENSORED": "seedance-2-5-flash-uncensored"
                               },
                               "options": [
                                 "wan-2-7-t2v",
@@ -16285,7 +16492,9 @@
                                 "seedance-2-mini",
                                 "hailuo-3-max",
                                 "runway-gen-4-5",
-                                "seedance-2-5-flash"
+                                "seedance-2-5-flash",
+                                "seedance-2-5-uncensored",
+                                "seedance-2-5-flash-uncensored"
                               ]
                             },
                             "intelligenceRange": {
@@ -22605,7 +22814,12 @@
                         "HY_4_FLASH": "hy4-flash",
                         "STEP_5": "step-5",
                         "HEMMINGWAY_1_5": "hemmingway-1.5",
-                        "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                        "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                        "GLM_5_4": "glm-5.4",
+                        "MINIMAX_M4": "minimax-m4",
+                        "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                        "QWEN_4_35B": "qwen-4-35b",
+                        "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                       }
                     },
                     "type": "enum",
@@ -22757,7 +22971,12 @@
                       "HY_4_FLASH": "hy4-flash",
                       "STEP_5": "step-5",
                       "HEMMINGWAY_1_5": "hemmingway-1.5",
-                      "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                      "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                      "GLM_5_4": "glm-5.4",
+                      "MINIMAX_M4": "minimax-m4",
+                      "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                      "QWEN_4_35B": "qwen-4-35b",
+                      "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                     },
                     "options": [
                       "gpt-55",
@@ -22907,7 +23126,12 @@
                       "hy4-flash",
                       "step-5",
                       "hemmingway-1.5",
-                      "qwen-3.8-27b-uncensored"
+                      "qwen-3.8-27b-uncensored",
+                      "glm-5.4",
+                      "minimax-m4",
+                      "amazon-ergo-1.0",
+                      "qwen-4-35b",
+                      "qwen-4-35b-uncensored"
                     ]
                   }
                 },
@@ -23701,6 +23925,196 @@
     "instanceId": "local",
     "category": "ai",
     "tags": ["Conversas"],
+    "credits": 0
+  },
+  {
+    "toolName": "thread-export",
+    "title": "Exportar conversa",
+    "titleShort": "Exportar",
+    "description": "Baixe uma conversa em JSON (cada mensagem, cada chamada de ferramenta com o resultado, modelo e horário) e como transcrição legível em Markdown. Chaves e credenciais são removidas.",
+    "fields": {
+      "usage": {
+        "request": "data&urlPathParams",
+        "response": true
+      },
+      "children": {
+        "threadId": {
+          "type": "form_field",
+          "fieldType": "entity_picker",
+          "labelField": "title",
+          "label": "Conversa",
+          "description": "A conversa que você quer exportar",
+          "columns": 12,
+          "schema": {
+            "def": {
+              "type": "string",
+              "format": "uuid",
+              "check": "string_format",
+              "abort": false,
+              "pattern": {}
+            },
+            "type": "string"
+          },
+          "usage": {
+            "request": "urlPathParams"
+          },
+          "schemaType": "primitive"
+        },
+        "rootFolderId": {
+          "type": "form_field",
+          "fieldType": "text",
+          "label": "Pasta",
+          "description": "Pasta raiz da conversa. Conversas anônimas são exportadas deste navegador.",
+          "hidden": true,
+          "schema": {
+            "def": {
+              "type": "optional",
+              "innerType": {
+                "def": {
+                  "type": "enum",
+                  "entries": {
+                    "PRIVATE": "private",
+                    "SHARED": "shared",
+                    "PUBLIC": "public",
+                    "INCOGNITO": "incognito",
+                    "BACKGROUND": "cron",
+                    "REMOTE": "remote"
+                  }
+                },
+                "type": "enum",
+                "enum": {
+                  "PRIVATE": "private",
+                  "SHARED": "shared",
+                  "PUBLIC": "public",
+                  "INCOGNITO": "incognito",
+                  "BACKGROUND": "cron",
+                  "REMOTE": "remote"
+                },
+                "options": [
+                  "private",
+                  "shared",
+                  "public",
+                  "incognito",
+                  "cron",
+                  "remote"
+                ]
+              }
+            },
+            "type": "optional"
+          },
+          "usage": {
+            "request": "data"
+          },
+          "schemaType": "primitive"
+        },
+        "title": {
+          "type": "text",
+          "label": "Título",
+          "schema": {
+            "def": {
+              "type": "string"
+            },
+            "type": "string"
+          },
+          "usage": {
+            "response": true
+          },
+          "schemaType": "primitive"
+        },
+        "messageCount": {
+          "type": "text",
+          "label": "Mensagens",
+          "schema": {
+            "def": {
+              "type": "number",
+              "checks": [
+                {
+                  "def": {
+                    "type": "number",
+                    "check": "number_format",
+                    "abort": false,
+                    "format": "safeint"
+                  },
+                  "type": "number",
+                  "isFinite": true
+                },
+                {}
+              ]
+            },
+            "type": "number",
+            "isFinite": true
+          },
+          "usage": {
+            "response": true
+          },
+          "schemaType": "primitive"
+        },
+        "json": {
+          "type": "text",
+          "label": "Exportação JSON",
+          "schema": {
+            "def": {
+              "type": "string"
+            },
+            "type": "string"
+          },
+          "usage": {
+            "response": true
+          },
+          "schemaType": "primitive"
+        },
+        "jsonFilename": {
+          "type": "text",
+          "label": "Nome do arquivo JSON",
+          "schema": {
+            "def": {
+              "type": "string"
+            },
+            "type": "string"
+          },
+          "usage": {
+            "response": true
+          },
+          "schemaType": "primitive"
+        },
+        "markdown": {
+          "type": "text",
+          "label": "Transcrição em Markdown",
+          "schema": {
+            "def": {
+              "type": "string"
+            },
+            "type": "string"
+          },
+          "usage": {
+            "response": true
+          },
+          "schemaType": "primitive"
+        },
+        "markdownFilename": {
+          "type": "text",
+          "label": "Nome do arquivo Markdown",
+          "schema": {
+            "def": {
+              "type": "string"
+            },
+            "type": "string"
+          },
+          "usage": {
+            "response": true
+          },
+          "schemaType": "primitive"
+        }
+      },
+      "type": "custom-widget",
+      "schemaType": "object"
+    },
+    "executionMode": "via-execute-route",
+    "isAsync": true,
+    "instanceId": "local",
+    "category": "ai",
+    "tags": ["Exportar"],
+    "aliases": ["thread-export"],
     "credits": 0
   },
   {
@@ -25656,7 +26070,12 @@
                           "HY_4_FLASH": "hy4-flash",
                           "STEP_5": "step-5",
                           "HEMMINGWAY_1_5": "hemmingway-1.5",
-                          "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                          "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                          "GLM_5_4": "glm-5.4",
+                          "MINIMAX_M4": "minimax-m4",
+                          "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                          "QWEN_4_35B": "qwen-4-35b",
+                          "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                         }
                       },
                       "type": "enum",
@@ -25808,7 +26227,12 @@
                         "HY_4_FLASH": "hy4-flash",
                         "STEP_5": "step-5",
                         "HEMMINGWAY_1_5": "hemmingway-1.5",
-                        "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                        "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                        "GLM_5_4": "glm-5.4",
+                        "MINIMAX_M4": "minimax-m4",
+                        "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                        "QWEN_4_35B": "qwen-4-35b",
+                        "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                       },
                       "options": [
                         "gpt-55",
@@ -25958,7 +26382,12 @@
                         "hy4-flash",
                         "step-5",
                         "hemmingway-1.5",
-                        "qwen-3.8-27b-uncensored"
+                        "qwen-3.8-27b-uncensored",
+                        "glm-5.4",
+                        "minimax-m4",
+                        "amazon-ergo-1.0",
+                        "qwen-4-35b",
+                        "qwen-4-35b-uncensored"
                       ]
                     }
                   },
@@ -26906,7 +27335,12 @@
                     "HY_4_FLASH": "hy4-flash",
                     "STEP_5": "step-5",
                     "HEMMINGWAY_1_5": "hemmingway-1.5",
-                    "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                    "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                    "GLM_5_4": "glm-5.4",
+                    "MINIMAX_M4": "minimax-m4",
+                    "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                    "QWEN_4_35B": "qwen-4-35b",
+                    "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                   }
                 },
                 "type": "enum",
@@ -27058,7 +27492,12 @@
                   "HY_4_FLASH": "hy4-flash",
                   "STEP_5": "step-5",
                   "HEMMINGWAY_1_5": "hemmingway-1.5",
-                  "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                  "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                  "GLM_5_4": "glm-5.4",
+                  "MINIMAX_M4": "minimax-m4",
+                  "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                  "QWEN_4_35B": "qwen-4-35b",
+                  "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                 },
                 "options": [
                   "gpt-55",
@@ -27208,7 +27647,12 @@
                   "hy4-flash",
                   "step-5",
                   "hemmingway-1.5",
-                  "qwen-3.8-27b-uncensored"
+                  "qwen-3.8-27b-uncensored",
+                  "glm-5.4",
+                  "minimax-m4",
+                  "amazon-ergo-1.0",
+                  "qwen-4-35b",
+                  "qwen-4-35b-uncensored"
                 ]
               }
             },
@@ -27957,7 +28401,12 @@
                           "HY_4_FLASH": "hy4-flash",
                           "STEP_5": "step-5",
                           "HEMMINGWAY_1_5": "hemmingway-1.5",
-                          "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                          "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                          "GLM_5_4": "glm-5.4",
+                          "MINIMAX_M4": "minimax-m4",
+                          "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                          "QWEN_4_35B": "qwen-4-35b",
+                          "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                         }
                       },
                       "type": "enum",
@@ -28109,7 +28558,12 @@
                         "HY_4_FLASH": "hy4-flash",
                         "STEP_5": "step-5",
                         "HEMMINGWAY_1_5": "hemmingway-1.5",
-                        "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                        "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                        "GLM_5_4": "glm-5.4",
+                        "MINIMAX_M4": "minimax-m4",
+                        "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                        "QWEN_4_35B": "qwen-4-35b",
+                        "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                       },
                       "options": [
                         "gpt-55",
@@ -28259,7 +28713,12 @@
                         "hy4-flash",
                         "step-5",
                         "hemmingway-1.5",
-                        "qwen-3.8-27b-uncensored"
+                        "qwen-3.8-27b-uncensored",
+                        "glm-5.4",
+                        "minimax-m4",
+                        "amazon-ergo-1.0",
+                        "qwen-4-35b",
+                        "qwen-4-35b-uncensored"
                       ]
                     }
                   },
@@ -31235,7 +31694,7 @@
     "category": "ai",
     "tags": ["Extração de conteúdo", "Web", "Conteúdo"],
     "aliases": ["fetch-url-content", "fetch", "fetch-url"],
-    "credits": 0.13
+    "credits": 0.16
   },
   {
     "toolName": "generate_image",
@@ -31385,6 +31844,10 @@
               "label": "models.names.RECRAFT_V4_1_FLASH"
             },
             {
+              "value": "flux-3.1-image",
+              "label": "models.names.FLUX_3_1_IMAGE"
+            },
+            {
               "value": "lustify-v8",
               "label": "models.names.LUSTIFY_V8"
             },
@@ -31399,6 +31862,10 @@
             {
               "value": "firered-image-edit",
               "label": "models.names.FIRERED_IMAGE_EDIT"
+            },
+            {
+              "value": "seedream-5.5-uncensored",
+              "label": "models.names.SEEDREAM_5_5_UNCENSORED"
             },
             {
               "value": "gemini-3.1-flash-image-preview",
@@ -31468,10 +31935,12 @@
                     "RECRAFT_V4_1": "recraft-v4.1",
                     "RECRAFT_V4_1_PRO": "recraft-v4.1-pro",
                     "RECRAFT_V4_1_FLASH": "recraft-v4.1-flash",
+                    "FLUX_3_1_IMAGE": "flux-3.1-image",
                     "LUSTIFY_V8": "lustify-v8",
                     "CHROMA": "chroma",
                     "QWEN_EDIT": "qwen-edit",
                     "FIRERED_IMAGE_EDIT": "firered-image-edit",
+                    "SEEDREAM_5_5_UNCENSORED": "seedream-5.5-uncensored",
                     "GEMINI_3_1_FLASH_IMAGE_PREVIEW": "gemini-3.1-flash-image-preview",
                     "GEMINI_3_PRO_IMAGE_PREVIEW": "gemini-3-pro-image-preview",
                     "GPT_5_IMAGE_MINI": "gpt-5-image-mini",
@@ -31518,10 +31987,12 @@
                   "RECRAFT_V4_1": "recraft-v4.1",
                   "RECRAFT_V4_1_PRO": "recraft-v4.1-pro",
                   "RECRAFT_V4_1_FLASH": "recraft-v4.1-flash",
+                  "FLUX_3_1_IMAGE": "flux-3.1-image",
                   "LUSTIFY_V8": "lustify-v8",
                   "CHROMA": "chroma",
                   "QWEN_EDIT": "qwen-edit",
                   "FIRERED_IMAGE_EDIT": "firered-image-edit",
+                  "SEEDREAM_5_5_UNCENSORED": "seedream-5.5-uncensored",
                   "GEMINI_3_1_FLASH_IMAGE_PREVIEW": "gemini-3.1-flash-image-preview",
                   "GEMINI_3_PRO_IMAGE_PREVIEW": "gemini-3-pro-image-preview",
                   "GPT_5_IMAGE_MINI": "gpt-5-image-mini",
@@ -31566,10 +32037,12 @@
                   "recraft-v4.1",
                   "recraft-v4.1-pro",
                   "recraft-v4.1-flash",
+                  "flux-3.1-image",
                   "lustify-v8",
                   "chroma",
                   "qwen-edit",
                   "firered-image-edit",
+                  "seedream-5.5-uncensored",
                   "gemini-3.1-flash-image-preview",
                   "gemini-3-pro-image-preview",
                   "gpt-5-image-mini",
@@ -31686,7 +32159,7 @@
           "type": "form_field",
           "fieldType": "select",
           "label": "Proporção",
-          "description": "Proporção da imagem: 16:9 ou 21:9 na horizontal, 9:16 na vertical, 4:3, 3:4, 3:2, 2:3 ou 1:1. Deixe em branco para obter uma imagem quadrada. Cada modelo usa a proporção compatível mais próxima. Descreva a imagem com base na largura, altura e proporção reais informadas no resultado.",
+          "description": "Proporção da imagem: 16:9 ou 21:9 na horizontal, 9:16 na vertical, 4:3, 3:4, 3:2, 2:3 ou 1:1. Deixe em branco para obter uma imagem quadrada. Cada modelo usa a proporção compatível mais próxima. Descreva a imagem com base na largura, altura e proporção reais informadas no resultado. O Qwen Edit ignora esse valor ao editar uma imagem de referência e mantém o formato dela, então deixe em branco nesse caso.",
           "columns": 6,
           "options": [],
           "schema": {
@@ -36144,7 +36617,12 @@
                                             "HY_4_FLASH": "hy4-flash",
                                             "STEP_5": "step-5",
                                             "HEMMINGWAY_1_5": "hemmingway-1.5",
-                                            "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                                            "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                                            "GLM_5_4": "glm-5.4",
+                                            "MINIMAX_M4": "minimax-m4",
+                                            "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                                            "QWEN_4_35B": "qwen-4-35b",
+                                            "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                                           }
                                         },
                                         "type": "enum",
@@ -36296,7 +36774,12 @@
                                           "HY_4_FLASH": "hy4-flash",
                                           "STEP_5": "step-5",
                                           "HEMMINGWAY_1_5": "hemmingway-1.5",
-                                          "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                                          "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                                          "GLM_5_4": "glm-5.4",
+                                          "MINIMAX_M4": "minimax-m4",
+                                          "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                                          "QWEN_4_35B": "qwen-4-35b",
+                                          "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                                         },
                                         "options": [
                                           "gpt-55",
@@ -36446,7 +36929,12 @@
                                           "hy4-flash",
                                           "step-5",
                                           "hemmingway-1.5",
-                                          "qwen-3.8-27b-uncensored"
+                                          "qwen-3.8-27b-uncensored",
+                                          "glm-5.4",
+                                          "minimax-m4",
+                                          "amazon-ergo-1.0",
+                                          "qwen-4-35b",
+                                          "qwen-4-35b-uncensored"
                                         ]
                                       },
                                       "intelligenceRange": {
@@ -37254,7 +37742,12 @@
                                           "HY_4_FLASH": "hy4-flash",
                                           "STEP_5": "step-5",
                                           "HEMMINGWAY_1_5": "hemmingway-1.5",
-                                          "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                                          "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                                          "GLM_5_4": "glm-5.4",
+                                          "MINIMAX_M4": "minimax-m4",
+                                          "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                                          "QWEN_4_35B": "qwen-4-35b",
+                                          "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                                         }
                                       },
                                       "type": "enum",
@@ -37406,7 +37899,12 @@
                                         "HY_4_FLASH": "hy4-flash",
                                         "STEP_5": "step-5",
                                         "HEMMINGWAY_1_5": "hemmingway-1.5",
-                                        "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                                        "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                                        "GLM_5_4": "glm-5.4",
+                                        "MINIMAX_M4": "minimax-m4",
+                                        "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                                        "QWEN_4_35B": "qwen-4-35b",
+                                        "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                                       },
                                       "options": [
                                         "gpt-55",
@@ -37556,7 +38054,12 @@
                                         "hy4-flash",
                                         "step-5",
                                         "hemmingway-1.5",
-                                        "qwen-3.8-27b-uncensored"
+                                        "qwen-3.8-27b-uncensored",
+                                        "glm-5.4",
+                                        "minimax-m4",
+                                        "amazon-ergo-1.0",
+                                        "qwen-4-35b",
+                                        "qwen-4-35b-uncensored"
                                       ]
                                     },
                                     "intelligenceRange": {
@@ -39044,7 +39547,12 @@
                                           "HY_4_FLASH": "hy4-flash",
                                           "STEP_5": "step-5",
                                           "HEMMINGWAY_1_5": "hemmingway-1.5",
-                                          "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                                          "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                                          "GLM_5_4": "glm-5.4",
+                                          "MINIMAX_M4": "minimax-m4",
+                                          "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                                          "QWEN_4_35B": "qwen-4-35b",
+                                          "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                                         }
                                       },
                                       "type": "enum",
@@ -39196,7 +39704,12 @@
                                         "HY_4_FLASH": "hy4-flash",
                                         "STEP_5": "step-5",
                                         "HEMMINGWAY_1_5": "hemmingway-1.5",
-                                        "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                                        "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                                        "GLM_5_4": "glm-5.4",
+                                        "MINIMAX_M4": "minimax-m4",
+                                        "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                                        "QWEN_4_35B": "qwen-4-35b",
+                                        "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                                       },
                                       "options": [
                                         "gpt-55",
@@ -39346,7 +39859,12 @@
                                         "hy4-flash",
                                         "step-5",
                                         "hemmingway-1.5",
-                                        "qwen-3.8-27b-uncensored"
+                                        "qwen-3.8-27b-uncensored",
+                                        "glm-5.4",
+                                        "minimax-m4",
+                                        "amazon-ergo-1.0",
+                                        "qwen-4-35b",
+                                        "qwen-4-35b-uncensored"
                                       ]
                                     },
                                     "intelligenceRange": {
@@ -40154,7 +40672,12 @@
                                         "HY_4_FLASH": "hy4-flash",
                                         "STEP_5": "step-5",
                                         "HEMMINGWAY_1_5": "hemmingway-1.5",
-                                        "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                                        "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                                        "GLM_5_4": "glm-5.4",
+                                        "MINIMAX_M4": "minimax-m4",
+                                        "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                                        "QWEN_4_35B": "qwen-4-35b",
+                                        "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                                       }
                                     },
                                     "type": "enum",
@@ -40306,7 +40829,12 @@
                                       "HY_4_FLASH": "hy4-flash",
                                       "STEP_5": "step-5",
                                       "HEMMINGWAY_1_5": "hemmingway-1.5",
-                                      "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                                      "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                                      "GLM_5_4": "glm-5.4",
+                                      "MINIMAX_M4": "minimax-m4",
+                                      "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                                      "QWEN_4_35B": "qwen-4-35b",
+                                      "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                                     },
                                     "options": [
                                       "gpt-55",
@@ -40456,7 +40984,12 @@
                                       "hy4-flash",
                                       "step-5",
                                       "hemmingway-1.5",
-                                      "qwen-3.8-27b-uncensored"
+                                      "qwen-3.8-27b-uncensored",
+                                      "glm-5.4",
+                                      "minimax-m4",
+                                      "amazon-ergo-1.0",
+                                      "qwen-4-35b",
+                                      "qwen-4-35b-uncensored"
                                     ]
                                   },
                                   "intelligenceRange": {
@@ -41840,10 +42373,12 @@
                                                   "RECRAFT_V4_1": "recraft-v4.1",
                                                   "RECRAFT_V4_1_PRO": "recraft-v4.1-pro",
                                                   "RECRAFT_V4_1_FLASH": "recraft-v4.1-flash",
+                                                  "FLUX_3_1_IMAGE": "flux-3.1-image",
                                                   "LUSTIFY_V8": "lustify-v8",
                                                   "CHROMA": "chroma",
                                                   "QWEN_EDIT": "qwen-edit",
                                                   "FIRERED_IMAGE_EDIT": "firered-image-edit",
+                                                  "SEEDREAM_5_5_UNCENSORED": "seedream-5.5-uncensored",
                                                   "GEMINI_3_1_FLASH_IMAGE_PREVIEW": "gemini-3.1-flash-image-preview",
                                                   "GEMINI_3_PRO_IMAGE_PREVIEW": "gemini-3-pro-image-preview",
                                                   "GPT_5_IMAGE_MINI": "gpt-5-image-mini",
@@ -41890,10 +42425,12 @@
                                                 "RECRAFT_V4_1": "recraft-v4.1",
                                                 "RECRAFT_V4_1_PRO": "recraft-v4.1-pro",
                                                 "RECRAFT_V4_1_FLASH": "recraft-v4.1-flash",
+                                                "FLUX_3_1_IMAGE": "flux-3.1-image",
                                                 "LUSTIFY_V8": "lustify-v8",
                                                 "CHROMA": "chroma",
                                                 "QWEN_EDIT": "qwen-edit",
                                                 "FIRERED_IMAGE_EDIT": "firered-image-edit",
+                                                "SEEDREAM_5_5_UNCENSORED": "seedream-5.5-uncensored",
                                                 "GEMINI_3_1_FLASH_IMAGE_PREVIEW": "gemini-3.1-flash-image-preview",
                                                 "GEMINI_3_PRO_IMAGE_PREVIEW": "gemini-3-pro-image-preview",
                                                 "GPT_5_IMAGE_MINI": "gpt-5-image-mini",
@@ -41938,10 +42475,12 @@
                                                 "recraft-v4.1",
                                                 "recraft-v4.1-pro",
                                                 "recraft-v4.1-flash",
+                                                "flux-3.1-image",
                                                 "lustify-v8",
                                                 "chroma",
                                                 "qwen-edit",
                                                 "firered-image-edit",
+                                                "seedream-5.5-uncensored",
                                                 "gemini-3.1-flash-image-preview",
                                                 "gemini-3-pro-image-preview",
                                                 "gpt-5-image-mini",
@@ -42646,10 +43185,12 @@
                                                 "RECRAFT_V4_1": "recraft-v4.1",
                                                 "RECRAFT_V4_1_PRO": "recraft-v4.1-pro",
                                                 "RECRAFT_V4_1_FLASH": "recraft-v4.1-flash",
+                                                "FLUX_3_1_IMAGE": "flux-3.1-image",
                                                 "LUSTIFY_V8": "lustify-v8",
                                                 "CHROMA": "chroma",
                                                 "QWEN_EDIT": "qwen-edit",
                                                 "FIRERED_IMAGE_EDIT": "firered-image-edit",
+                                                "SEEDREAM_5_5_UNCENSORED": "seedream-5.5-uncensored",
                                                 "GEMINI_3_1_FLASH_IMAGE_PREVIEW": "gemini-3.1-flash-image-preview",
                                                 "GEMINI_3_PRO_IMAGE_PREVIEW": "gemini-3-pro-image-preview",
                                                 "GPT_5_IMAGE_MINI": "gpt-5-image-mini",
@@ -42696,10 +43237,12 @@
                                               "RECRAFT_V4_1": "recraft-v4.1",
                                               "RECRAFT_V4_1_PRO": "recraft-v4.1-pro",
                                               "RECRAFT_V4_1_FLASH": "recraft-v4.1-flash",
+                                              "FLUX_3_1_IMAGE": "flux-3.1-image",
                                               "LUSTIFY_V8": "lustify-v8",
                                               "CHROMA": "chroma",
                                               "QWEN_EDIT": "qwen-edit",
                                               "FIRERED_IMAGE_EDIT": "firered-image-edit",
+                                              "SEEDREAM_5_5_UNCENSORED": "seedream-5.5-uncensored",
                                               "GEMINI_3_1_FLASH_IMAGE_PREVIEW": "gemini-3.1-flash-image-preview",
                                               "GEMINI_3_PRO_IMAGE_PREVIEW": "gemini-3-pro-image-preview",
                                               "GPT_5_IMAGE_MINI": "gpt-5-image-mini",
@@ -42744,10 +43287,12 @@
                                               "recraft-v4.1",
                                               "recraft-v4.1-pro",
                                               "recraft-v4.1-flash",
+                                              "flux-3.1-image",
                                               "lustify-v8",
                                               "chroma",
                                               "qwen-edit",
                                               "firered-image-edit",
+                                              "seedream-5.5-uncensored",
                                               "gemini-3.1-flash-image-preview",
                                               "gemini-3-pro-image-preview",
                                               "gpt-5-image-mini",
@@ -44876,7 +45421,9 @@
                                                   "SEEDANCE_2_MINI": "seedance-2-mini",
                                                   "HAILUO_3_MAX": "hailuo-3-max",
                                                   "RUNWAY_GEN_4_5": "runway-gen-4-5",
-                                                  "SEEDANCE_2_5_FLASH": "seedance-2-5-flash"
+                                                  "SEEDANCE_2_5_FLASH": "seedance-2-5-flash",
+                                                  "SEEDANCE_2_5_UNCENSORED": "seedance-2-5-uncensored",
+                                                  "SEEDANCE_2_5_FLASH_UNCENSORED": "seedance-2-5-flash-uncensored"
                                                 }
                                               },
                                               "type": "enum",
@@ -44921,7 +45468,9 @@
                                                 "SEEDANCE_2_MINI": "seedance-2-mini",
                                                 "HAILUO_3_MAX": "hailuo-3-max",
                                                 "RUNWAY_GEN_4_5": "runway-gen-4-5",
-                                                "SEEDANCE_2_5_FLASH": "seedance-2-5-flash"
+                                                "SEEDANCE_2_5_FLASH": "seedance-2-5-flash",
+                                                "SEEDANCE_2_5_UNCENSORED": "seedance-2-5-uncensored",
+                                                "SEEDANCE_2_5_FLASH_UNCENSORED": "seedance-2-5-flash-uncensored"
                                               },
                                               "options": [
                                                 "wan-2-7-t2v",
@@ -44964,7 +45513,9 @@
                                                 "seedance-2-mini",
                                                 "hailuo-3-max",
                                                 "runway-gen-4-5",
-                                                "seedance-2-5-flash"
+                                                "seedance-2-5-flash",
+                                                "seedance-2-5-uncensored",
+                                                "seedance-2-5-flash-uncensored"
                                               ]
                                             },
                                             "intelligenceRange": {
@@ -45667,7 +46218,9 @@
                                                 "SEEDANCE_2_MINI": "seedance-2-mini",
                                                 "HAILUO_3_MAX": "hailuo-3-max",
                                                 "RUNWAY_GEN_4_5": "runway-gen-4-5",
-                                                "SEEDANCE_2_5_FLASH": "seedance-2-5-flash"
+                                                "SEEDANCE_2_5_FLASH": "seedance-2-5-flash",
+                                                "SEEDANCE_2_5_UNCENSORED": "seedance-2-5-uncensored",
+                                                "SEEDANCE_2_5_FLASH_UNCENSORED": "seedance-2-5-flash-uncensored"
                                               }
                                             },
                                             "type": "enum",
@@ -45712,7 +46265,9 @@
                                               "SEEDANCE_2_MINI": "seedance-2-mini",
                                               "HAILUO_3_MAX": "hailuo-3-max",
                                               "RUNWAY_GEN_4_5": "runway-gen-4-5",
-                                              "SEEDANCE_2_5_FLASH": "seedance-2-5-flash"
+                                              "SEEDANCE_2_5_FLASH": "seedance-2-5-flash",
+                                              "SEEDANCE_2_5_UNCENSORED": "seedance-2-5-uncensored",
+                                              "SEEDANCE_2_5_FLASH_UNCENSORED": "seedance-2-5-flash-uncensored"
                                             },
                                             "options": [
                                               "wan-2-7-t2v",
@@ -45755,7 +46310,9 @@
                                               "seedance-2-mini",
                                               "hailuo-3-max",
                                               "runway-gen-4-5",
-                                              "seedance-2-5-flash"
+                                              "seedance-2-5-flash",
+                                              "seedance-2-5-uncensored",
+                                              "seedance-2-5-flash-uncensored"
                                             ]
                                           },
                                           "intelligenceRange": {
@@ -49503,7 +50060,10 @@
                                                   "HY_4": "hy4",
                                                   "HY_4_FLASH": "hy4-flash",
                                                   "STEP_5": "step-5",
-                                                  "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                                                  "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                                                  "GLM_5_4": "glm-5.4",
+                                                  "MINIMAX_M4": "minimax-m4",
+                                                  "QWEN_4_35B": "qwen-4-35b"
                                                 }
                                               },
                                               "type": "enum",
@@ -49609,7 +50169,10 @@
                                                 "HY_4": "hy4",
                                                 "HY_4_FLASH": "hy4-flash",
                                                 "STEP_5": "step-5",
-                                                "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                                                "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                                                "GLM_5_4": "glm-5.4",
+                                                "MINIMAX_M4": "minimax-m4",
+                                                "QWEN_4_35B": "qwen-4-35b"
                                               },
                                               "options": [
                                                 "gpt-55",
@@ -49713,7 +50276,10 @@
                                                 "hy4",
                                                 "hy4-flash",
                                                 "step-5",
-                                                "qwen-3.8-27b-uncensored"
+                                                "qwen-3.8-27b-uncensored",
+                                                "glm-5.4",
+                                                "minimax-m4",
+                                                "qwen-4-35b"
                                               ]
                                             },
                                             "intelligenceRange": {
@@ -50477,7 +51043,10 @@
                                                 "HY_4": "hy4",
                                                 "HY_4_FLASH": "hy4-flash",
                                                 "STEP_5": "step-5",
-                                                "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                                                "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                                                "GLM_5_4": "glm-5.4",
+                                                "MINIMAX_M4": "minimax-m4",
+                                                "QWEN_4_35B": "qwen-4-35b"
                                               }
                                             },
                                             "type": "enum",
@@ -50583,7 +51152,10 @@
                                               "HY_4": "hy4",
                                               "HY_4_FLASH": "hy4-flash",
                                               "STEP_5": "step-5",
-                                              "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                                              "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                                              "GLM_5_4": "glm-5.4",
+                                              "MINIMAX_M4": "minimax-m4",
+                                              "QWEN_4_35B": "qwen-4-35b"
                                             },
                                             "options": [
                                               "gpt-55",
@@ -50687,7 +51259,10 @@
                                               "hy4",
                                               "hy4-flash",
                                               "step-5",
-                                              "qwen-3.8-27b-uncensored"
+                                              "qwen-3.8-27b-uncensored",
+                                              "glm-5.4",
+                                              "minimax-m4",
+                                              "qwen-4-35b"
                                             ]
                                           },
                                           "intelligenceRange": {
@@ -51366,8 +51941,173 @@
                                             },
                                             "manualModelId": {
                                               "def": {
+                                                "type": "pipe",
+                                                "in": {
+                                                  "def": {
+                                                    "type": "transform"
+                                                  },
+                                                  "type": "transform"
+                                                },
+                                                "out": {
+                                                  "def": {
+                                                    "type": "enum",
+                                                    "entries": {
+                                                      "GEMINI_3_1_PRO_PREVIEW_CUSTOM_TOOLS": "gemini-3.1-pro-preview-customtools",
+                                                      "GEMINI_3_1_FLASH_LITE_PREVIEW": "gemini-3.1-flash-lite-preview",
+                                                      "GEMINI_3_5_FLASH": "gemini-3.5-flash",
+                                                      "GEMINI_3_FLASH": "gemini-3-flash",
+                                                      "GEMINI_2_5_PRO": "gemini-2.5-pro",
+                                                      "GEMINI_2_5_FLASH": "gemini-2.5-flash",
+                                                      "GEMINI_2_5_FLASH_LITE": "gemini-2.5-flash-lite",
+                                                      "GEMINI_3_6_FLASH": "gemini-3.6-flash",
+                                                      "GEMINI_3_5_FLASH_LITE": "gemini-3.5-flash-lite",
+                                                      "GEMINI_3_7_FLASH": "gemini-3.7-flash",
+                                                      "KIMI_K3": "kimi-k3",
+                                                      "MINIMAX_M3": "minimax-m3",
+                                                      "QWEN_3_7_FLASH": "qwen-3.7-flash",
+                                                      "QWEN_3_8_MAX": "qwen-3.8-max",
+                                                      "META_MUSE_SPARK_1_2": "meta-muse-spark-1.2",
+                                                      "GEMINI_4_ARGON": "gemini-4-argon",
+                                                      "GEMINI_3_8_FLASH": "gemini-3.8-flash",
+                                                      "KIMI_K3_1_PRO": "kimi-k3.1-pro",
+                                                      "QWEN_3_8_FLASH": "qwen-3.8-flash",
+                                                      "GLM_5_3_FLASH": "glm-5.3-flash",
+                                                      "MIMO_V2_6_PRO": "mimo-v2.6-pro",
+                                                      "MIMO_V2_6_FLASH": "mimo-v2.6-flash",
+                                                      "META_MUSE_SPARK_1_3": "meta-muse-spark-1.3",
+                                                      "META_MUSE_WONDER": "meta-muse-wonder",
+                                                      "GEMINI_4_HYDROGEN": "gemini-4-hydrogen",
+                                                      "GEMINI_4_CARBON": "gemini-4-carbon",
+                                                      "MINIMAX_M3_1_FLASH": "minimax-m3.1-flash",
+                                                      "META_MUSE_EMBER": "meta-muse-ember",
+                                                      "QWEN_4_MAX": "qwen-4-max",
+                                                      "STEP_5": "step-5",
+                                                      "GLM_5_4": "glm-5.4",
+                                                      "MINIMAX_M4": "minimax-m4",
+                                                      "QWEN_4_35B": "qwen-4-35b"
+                                                    }
+                                                  },
+                                                  "type": "enum",
+                                                  "enum": {
+                                                    "GEMINI_3_1_PRO_PREVIEW_CUSTOM_TOOLS": "gemini-3.1-pro-preview-customtools",
+                                                    "GEMINI_3_1_FLASH_LITE_PREVIEW": "gemini-3.1-flash-lite-preview",
+                                                    "GEMINI_3_5_FLASH": "gemini-3.5-flash",
+                                                    "GEMINI_3_FLASH": "gemini-3-flash",
+                                                    "GEMINI_2_5_PRO": "gemini-2.5-pro",
+                                                    "GEMINI_2_5_FLASH": "gemini-2.5-flash",
+                                                    "GEMINI_2_5_FLASH_LITE": "gemini-2.5-flash-lite",
+                                                    "GEMINI_3_6_FLASH": "gemini-3.6-flash",
+                                                    "GEMINI_3_5_FLASH_LITE": "gemini-3.5-flash-lite",
+                                                    "GEMINI_3_7_FLASH": "gemini-3.7-flash",
+                                                    "KIMI_K3": "kimi-k3",
+                                                    "MINIMAX_M3": "minimax-m3",
+                                                    "QWEN_3_7_FLASH": "qwen-3.7-flash",
+                                                    "QWEN_3_8_MAX": "qwen-3.8-max",
+                                                    "META_MUSE_SPARK_1_2": "meta-muse-spark-1.2",
+                                                    "GEMINI_4_ARGON": "gemini-4-argon",
+                                                    "GEMINI_3_8_FLASH": "gemini-3.8-flash",
+                                                    "KIMI_K3_1_PRO": "kimi-k3.1-pro",
+                                                    "QWEN_3_8_FLASH": "qwen-3.8-flash",
+                                                    "GLM_5_3_FLASH": "glm-5.3-flash",
+                                                    "MIMO_V2_6_PRO": "mimo-v2.6-pro",
+                                                    "MIMO_V2_6_FLASH": "mimo-v2.6-flash",
+                                                    "META_MUSE_SPARK_1_3": "meta-muse-spark-1.3",
+                                                    "META_MUSE_WONDER": "meta-muse-wonder",
+                                                    "GEMINI_4_HYDROGEN": "gemini-4-hydrogen",
+                                                    "GEMINI_4_CARBON": "gemini-4-carbon",
+                                                    "MINIMAX_M3_1_FLASH": "minimax-m3.1-flash",
+                                                    "META_MUSE_EMBER": "meta-muse-ember",
+                                                    "QWEN_4_MAX": "qwen-4-max",
+                                                    "STEP_5": "step-5",
+                                                    "GLM_5_4": "glm-5.4",
+                                                    "MINIMAX_M4": "minimax-m4",
+                                                    "QWEN_4_35B": "qwen-4-35b"
+                                                  },
+                                                  "options": [
+                                                    "gemini-3.1-pro-preview-customtools",
+                                                    "gemini-3.1-flash-lite-preview",
+                                                    "gemini-3.5-flash",
+                                                    "gemini-3-flash",
+                                                    "gemini-2.5-pro",
+                                                    "gemini-2.5-flash",
+                                                    "gemini-2.5-flash-lite",
+                                                    "gemini-3.6-flash",
+                                                    "gemini-3.5-flash-lite",
+                                                    "gemini-3.7-flash",
+                                                    "kimi-k3",
+                                                    "minimax-m3",
+                                                    "qwen-3.7-flash",
+                                                    "qwen-3.8-max",
+                                                    "meta-muse-spark-1.2",
+                                                    "gemini-4-argon",
+                                                    "gemini-3.8-flash",
+                                                    "kimi-k3.1-pro",
+                                                    "qwen-3.8-flash",
+                                                    "glm-5.3-flash",
+                                                    "mimo-v2.6-pro",
+                                                    "mimo-v2.6-flash",
+                                                    "meta-muse-spark-1.3",
+                                                    "meta-muse-wonder",
+                                                    "gemini-4-hydrogen",
+                                                    "gemini-4-carbon",
+                                                    "minimax-m3.1-flash",
+                                                    "meta-muse-ember",
+                                                    "qwen-4-max",
+                                                    "step-5",
+                                                    "glm-5.4",
+                                                    "minimax-m4",
+                                                    "qwen-4-35b"
+                                                  ]
+                                                }
+                                              },
+                                              "type": "pipe",
+                                              "in": {
+                                                "def": {
+                                                  "type": "transform"
+                                                },
+                                                "type": "transform"
+                                              },
+                                              "out": {
+                                                "def": {
+                                                  "type": "enum",
+                                                  "entries": {
+                                                    "GEMINI_3_1_PRO_PREVIEW_CUSTOM_TOOLS": "gemini-3.1-pro-preview-customtools",
+                                                    "GEMINI_3_1_FLASH_LITE_PREVIEW": "gemini-3.1-flash-lite-preview",
+                                                    "GEMINI_3_5_FLASH": "gemini-3.5-flash",
+                                                    "GEMINI_3_FLASH": "gemini-3-flash",
+                                                    "GEMINI_2_5_PRO": "gemini-2.5-pro",
+                                                    "GEMINI_2_5_FLASH": "gemini-2.5-flash",
+                                                    "GEMINI_2_5_FLASH_LITE": "gemini-2.5-flash-lite",
+                                                    "GEMINI_3_6_FLASH": "gemini-3.6-flash",
+                                                    "GEMINI_3_5_FLASH_LITE": "gemini-3.5-flash-lite",
+                                                    "GEMINI_3_7_FLASH": "gemini-3.7-flash",
+                                                    "KIMI_K3": "kimi-k3",
+                                                    "MINIMAX_M3": "minimax-m3",
+                                                    "QWEN_3_7_FLASH": "qwen-3.7-flash",
+                                                    "QWEN_3_8_MAX": "qwen-3.8-max",
+                                                    "META_MUSE_SPARK_1_2": "meta-muse-spark-1.2",
+                                                    "GEMINI_4_ARGON": "gemini-4-argon",
+                                                    "GEMINI_3_8_FLASH": "gemini-3.8-flash",
+                                                    "KIMI_K3_1_PRO": "kimi-k3.1-pro",
+                                                    "QWEN_3_8_FLASH": "qwen-3.8-flash",
+                                                    "GLM_5_3_FLASH": "glm-5.3-flash",
+                                                    "MIMO_V2_6_PRO": "mimo-v2.6-pro",
+                                                    "MIMO_V2_6_FLASH": "mimo-v2.6-flash",
+                                                    "META_MUSE_SPARK_1_3": "meta-muse-spark-1.3",
+                                                    "META_MUSE_WONDER": "meta-muse-wonder",
+                                                    "GEMINI_4_HYDROGEN": "gemini-4-hydrogen",
+                                                    "GEMINI_4_CARBON": "gemini-4-carbon",
+                                                    "MINIMAX_M3_1_FLASH": "minimax-m3.1-flash",
+                                                    "META_MUSE_EMBER": "meta-muse-ember",
+                                                    "QWEN_4_MAX": "qwen-4-max",
+                                                    "STEP_5": "step-5",
+                                                    "GLM_5_4": "glm-5.4",
+                                                    "MINIMAX_M4": "minimax-m4",
+                                                    "QWEN_4_35B": "qwen-4-35b"
+                                                  }
+                                                },
                                                 "type": "enum",
-                                                "entries": {
+                                                "enum": {
                                                   "GEMINI_3_1_PRO_PREVIEW_CUSTOM_TOOLS": "gemini-3.1-pro-preview-customtools",
                                                   "GEMINI_3_1_FLASH_LITE_PREVIEW": "gemini-3.1-flash-lite-preview",
                                                   "GEMINI_3_5_FLASH": "gemini-3.5-flash",
@@ -51375,7 +52115,6 @@
                                                   "GEMINI_2_5_PRO": "gemini-2.5-pro",
                                                   "GEMINI_2_5_FLASH": "gemini-2.5-flash",
                                                   "GEMINI_2_5_FLASH_LITE": "gemini-2.5-flash-lite",
-                                                  "GAB_AI_ARYA": "gab-ai-arya",
                                                   "GEMINI_3_6_FLASH": "gemini-3.6-flash",
                                                   "GEMINI_3_5_FLASH_LITE": "gemini-3.5-flash-lite",
                                                   "GEMINI_3_7_FLASH": "gemini-3.7-flash",
@@ -51398,76 +52137,47 @@
                                                   "MINIMAX_M3_1_FLASH": "minimax-m3.1-flash",
                                                   "META_MUSE_EMBER": "meta-muse-ember",
                                                   "QWEN_4_MAX": "qwen-4-max",
-                                                  "STEP_5": "step-5"
-                                                }
-                                              },
-                                              "type": "enum",
-                                              "enum": {
-                                                "GEMINI_3_1_PRO_PREVIEW_CUSTOM_TOOLS": "gemini-3.1-pro-preview-customtools",
-                                                "GEMINI_3_1_FLASH_LITE_PREVIEW": "gemini-3.1-flash-lite-preview",
-                                                "GEMINI_3_5_FLASH": "gemini-3.5-flash",
-                                                "GEMINI_3_FLASH": "gemini-3-flash",
-                                                "GEMINI_2_5_PRO": "gemini-2.5-pro",
-                                                "GEMINI_2_5_FLASH": "gemini-2.5-flash",
-                                                "GEMINI_2_5_FLASH_LITE": "gemini-2.5-flash-lite",
-                                                "GAB_AI_ARYA": "gab-ai-arya",
-                                                "GEMINI_3_6_FLASH": "gemini-3.6-flash",
-                                                "GEMINI_3_5_FLASH_LITE": "gemini-3.5-flash-lite",
-                                                "GEMINI_3_7_FLASH": "gemini-3.7-flash",
-                                                "KIMI_K3": "kimi-k3",
-                                                "MINIMAX_M3": "minimax-m3",
-                                                "QWEN_3_7_FLASH": "qwen-3.7-flash",
-                                                "QWEN_3_8_MAX": "qwen-3.8-max",
-                                                "META_MUSE_SPARK_1_2": "meta-muse-spark-1.2",
-                                                "GEMINI_4_ARGON": "gemini-4-argon",
-                                                "GEMINI_3_8_FLASH": "gemini-3.8-flash",
-                                                "KIMI_K3_1_PRO": "kimi-k3.1-pro",
-                                                "QWEN_3_8_FLASH": "qwen-3.8-flash",
-                                                "GLM_5_3_FLASH": "glm-5.3-flash",
-                                                "MIMO_V2_6_PRO": "mimo-v2.6-pro",
-                                                "MIMO_V2_6_FLASH": "mimo-v2.6-flash",
-                                                "META_MUSE_SPARK_1_3": "meta-muse-spark-1.3",
-                                                "META_MUSE_WONDER": "meta-muse-wonder",
-                                                "GEMINI_4_HYDROGEN": "gemini-4-hydrogen",
-                                                "GEMINI_4_CARBON": "gemini-4-carbon",
-                                                "MINIMAX_M3_1_FLASH": "minimax-m3.1-flash",
-                                                "META_MUSE_EMBER": "meta-muse-ember",
-                                                "QWEN_4_MAX": "qwen-4-max",
-                                                "STEP_5": "step-5"
-                                              },
-                                              "options": [
-                                                "gemini-3.1-pro-preview-customtools",
-                                                "gemini-3.1-flash-lite-preview",
-                                                "gemini-3.5-flash",
-                                                "gemini-3-flash",
-                                                "gemini-2.5-pro",
-                                                "gemini-2.5-flash",
-                                                "gemini-2.5-flash-lite",
-                                                "gab-ai-arya",
-                                                "gemini-3.6-flash",
-                                                "gemini-3.5-flash-lite",
-                                                "gemini-3.7-flash",
-                                                "kimi-k3",
-                                                "minimax-m3",
-                                                "qwen-3.7-flash",
-                                                "qwen-3.8-max",
-                                                "meta-muse-spark-1.2",
-                                                "gemini-4-argon",
-                                                "gemini-3.8-flash",
-                                                "kimi-k3.1-pro",
-                                                "qwen-3.8-flash",
-                                                "glm-5.3-flash",
-                                                "mimo-v2.6-pro",
-                                                "mimo-v2.6-flash",
-                                                "meta-muse-spark-1.3",
-                                                "meta-muse-wonder",
-                                                "gemini-4-hydrogen",
-                                                "gemini-4-carbon",
-                                                "minimax-m3.1-flash",
-                                                "meta-muse-ember",
-                                                "qwen-4-max",
-                                                "step-5"
-                                              ]
+                                                  "STEP_5": "step-5",
+                                                  "GLM_5_4": "glm-5.4",
+                                                  "MINIMAX_M4": "minimax-m4",
+                                                  "QWEN_4_35B": "qwen-4-35b"
+                                                },
+                                                "options": [
+                                                  "gemini-3.1-pro-preview-customtools",
+                                                  "gemini-3.1-flash-lite-preview",
+                                                  "gemini-3.5-flash",
+                                                  "gemini-3-flash",
+                                                  "gemini-2.5-pro",
+                                                  "gemini-2.5-flash",
+                                                  "gemini-2.5-flash-lite",
+                                                  "gemini-3.6-flash",
+                                                  "gemini-3.5-flash-lite",
+                                                  "gemini-3.7-flash",
+                                                  "kimi-k3",
+                                                  "minimax-m3",
+                                                  "qwen-3.7-flash",
+                                                  "qwen-3.8-max",
+                                                  "meta-muse-spark-1.2",
+                                                  "gemini-4-argon",
+                                                  "gemini-3.8-flash",
+                                                  "kimi-k3.1-pro",
+                                                  "qwen-3.8-flash",
+                                                  "glm-5.3-flash",
+                                                  "mimo-v2.6-pro",
+                                                  "mimo-v2.6-flash",
+                                                  "meta-muse-spark-1.3",
+                                                  "meta-muse-wonder",
+                                                  "gemini-4-hydrogen",
+                                                  "gemini-4-carbon",
+                                                  "minimax-m3.1-flash",
+                                                  "meta-muse-ember",
+                                                  "qwen-4-max",
+                                                  "step-5",
+                                                  "glm-5.4",
+                                                  "minimax-m4",
+                                                  "qwen-4-35b"
+                                                ]
+                                              }
                                             },
                                             "intelligenceRange": {
                                               "def": {
@@ -52127,8 +52837,173 @@
                                           },
                                           "manualModelId": {
                                             "def": {
+                                              "type": "pipe",
+                                              "in": {
+                                                "def": {
+                                                  "type": "transform"
+                                                },
+                                                "type": "transform"
+                                              },
+                                              "out": {
+                                                "def": {
+                                                  "type": "enum",
+                                                  "entries": {
+                                                    "GEMINI_3_1_PRO_PREVIEW_CUSTOM_TOOLS": "gemini-3.1-pro-preview-customtools",
+                                                    "GEMINI_3_1_FLASH_LITE_PREVIEW": "gemini-3.1-flash-lite-preview",
+                                                    "GEMINI_3_5_FLASH": "gemini-3.5-flash",
+                                                    "GEMINI_3_FLASH": "gemini-3-flash",
+                                                    "GEMINI_2_5_PRO": "gemini-2.5-pro",
+                                                    "GEMINI_2_5_FLASH": "gemini-2.5-flash",
+                                                    "GEMINI_2_5_FLASH_LITE": "gemini-2.5-flash-lite",
+                                                    "GEMINI_3_6_FLASH": "gemini-3.6-flash",
+                                                    "GEMINI_3_5_FLASH_LITE": "gemini-3.5-flash-lite",
+                                                    "GEMINI_3_7_FLASH": "gemini-3.7-flash",
+                                                    "KIMI_K3": "kimi-k3",
+                                                    "MINIMAX_M3": "minimax-m3",
+                                                    "QWEN_3_7_FLASH": "qwen-3.7-flash",
+                                                    "QWEN_3_8_MAX": "qwen-3.8-max",
+                                                    "META_MUSE_SPARK_1_2": "meta-muse-spark-1.2",
+                                                    "GEMINI_4_ARGON": "gemini-4-argon",
+                                                    "GEMINI_3_8_FLASH": "gemini-3.8-flash",
+                                                    "KIMI_K3_1_PRO": "kimi-k3.1-pro",
+                                                    "QWEN_3_8_FLASH": "qwen-3.8-flash",
+                                                    "GLM_5_3_FLASH": "glm-5.3-flash",
+                                                    "MIMO_V2_6_PRO": "mimo-v2.6-pro",
+                                                    "MIMO_V2_6_FLASH": "mimo-v2.6-flash",
+                                                    "META_MUSE_SPARK_1_3": "meta-muse-spark-1.3",
+                                                    "META_MUSE_WONDER": "meta-muse-wonder",
+                                                    "GEMINI_4_HYDROGEN": "gemini-4-hydrogen",
+                                                    "GEMINI_4_CARBON": "gemini-4-carbon",
+                                                    "MINIMAX_M3_1_FLASH": "minimax-m3.1-flash",
+                                                    "META_MUSE_EMBER": "meta-muse-ember",
+                                                    "QWEN_4_MAX": "qwen-4-max",
+                                                    "STEP_5": "step-5",
+                                                    "GLM_5_4": "glm-5.4",
+                                                    "MINIMAX_M4": "minimax-m4",
+                                                    "QWEN_4_35B": "qwen-4-35b"
+                                                  }
+                                                },
+                                                "type": "enum",
+                                                "enum": {
+                                                  "GEMINI_3_1_PRO_PREVIEW_CUSTOM_TOOLS": "gemini-3.1-pro-preview-customtools",
+                                                  "GEMINI_3_1_FLASH_LITE_PREVIEW": "gemini-3.1-flash-lite-preview",
+                                                  "GEMINI_3_5_FLASH": "gemini-3.5-flash",
+                                                  "GEMINI_3_FLASH": "gemini-3-flash",
+                                                  "GEMINI_2_5_PRO": "gemini-2.5-pro",
+                                                  "GEMINI_2_5_FLASH": "gemini-2.5-flash",
+                                                  "GEMINI_2_5_FLASH_LITE": "gemini-2.5-flash-lite",
+                                                  "GEMINI_3_6_FLASH": "gemini-3.6-flash",
+                                                  "GEMINI_3_5_FLASH_LITE": "gemini-3.5-flash-lite",
+                                                  "GEMINI_3_7_FLASH": "gemini-3.7-flash",
+                                                  "KIMI_K3": "kimi-k3",
+                                                  "MINIMAX_M3": "minimax-m3",
+                                                  "QWEN_3_7_FLASH": "qwen-3.7-flash",
+                                                  "QWEN_3_8_MAX": "qwen-3.8-max",
+                                                  "META_MUSE_SPARK_1_2": "meta-muse-spark-1.2",
+                                                  "GEMINI_4_ARGON": "gemini-4-argon",
+                                                  "GEMINI_3_8_FLASH": "gemini-3.8-flash",
+                                                  "KIMI_K3_1_PRO": "kimi-k3.1-pro",
+                                                  "QWEN_3_8_FLASH": "qwen-3.8-flash",
+                                                  "GLM_5_3_FLASH": "glm-5.3-flash",
+                                                  "MIMO_V2_6_PRO": "mimo-v2.6-pro",
+                                                  "MIMO_V2_6_FLASH": "mimo-v2.6-flash",
+                                                  "META_MUSE_SPARK_1_3": "meta-muse-spark-1.3",
+                                                  "META_MUSE_WONDER": "meta-muse-wonder",
+                                                  "GEMINI_4_HYDROGEN": "gemini-4-hydrogen",
+                                                  "GEMINI_4_CARBON": "gemini-4-carbon",
+                                                  "MINIMAX_M3_1_FLASH": "minimax-m3.1-flash",
+                                                  "META_MUSE_EMBER": "meta-muse-ember",
+                                                  "QWEN_4_MAX": "qwen-4-max",
+                                                  "STEP_5": "step-5",
+                                                  "GLM_5_4": "glm-5.4",
+                                                  "MINIMAX_M4": "minimax-m4",
+                                                  "QWEN_4_35B": "qwen-4-35b"
+                                                },
+                                                "options": [
+                                                  "gemini-3.1-pro-preview-customtools",
+                                                  "gemini-3.1-flash-lite-preview",
+                                                  "gemini-3.5-flash",
+                                                  "gemini-3-flash",
+                                                  "gemini-2.5-pro",
+                                                  "gemini-2.5-flash",
+                                                  "gemini-2.5-flash-lite",
+                                                  "gemini-3.6-flash",
+                                                  "gemini-3.5-flash-lite",
+                                                  "gemini-3.7-flash",
+                                                  "kimi-k3",
+                                                  "minimax-m3",
+                                                  "qwen-3.7-flash",
+                                                  "qwen-3.8-max",
+                                                  "meta-muse-spark-1.2",
+                                                  "gemini-4-argon",
+                                                  "gemini-3.8-flash",
+                                                  "kimi-k3.1-pro",
+                                                  "qwen-3.8-flash",
+                                                  "glm-5.3-flash",
+                                                  "mimo-v2.6-pro",
+                                                  "mimo-v2.6-flash",
+                                                  "meta-muse-spark-1.3",
+                                                  "meta-muse-wonder",
+                                                  "gemini-4-hydrogen",
+                                                  "gemini-4-carbon",
+                                                  "minimax-m3.1-flash",
+                                                  "meta-muse-ember",
+                                                  "qwen-4-max",
+                                                  "step-5",
+                                                  "glm-5.4",
+                                                  "minimax-m4",
+                                                  "qwen-4-35b"
+                                                ]
+                                              }
+                                            },
+                                            "type": "pipe",
+                                            "in": {
+                                              "def": {
+                                                "type": "transform"
+                                              },
+                                              "type": "transform"
+                                            },
+                                            "out": {
+                                              "def": {
+                                                "type": "enum",
+                                                "entries": {
+                                                  "GEMINI_3_1_PRO_PREVIEW_CUSTOM_TOOLS": "gemini-3.1-pro-preview-customtools",
+                                                  "GEMINI_3_1_FLASH_LITE_PREVIEW": "gemini-3.1-flash-lite-preview",
+                                                  "GEMINI_3_5_FLASH": "gemini-3.5-flash",
+                                                  "GEMINI_3_FLASH": "gemini-3-flash",
+                                                  "GEMINI_2_5_PRO": "gemini-2.5-pro",
+                                                  "GEMINI_2_5_FLASH": "gemini-2.5-flash",
+                                                  "GEMINI_2_5_FLASH_LITE": "gemini-2.5-flash-lite",
+                                                  "GEMINI_3_6_FLASH": "gemini-3.6-flash",
+                                                  "GEMINI_3_5_FLASH_LITE": "gemini-3.5-flash-lite",
+                                                  "GEMINI_3_7_FLASH": "gemini-3.7-flash",
+                                                  "KIMI_K3": "kimi-k3",
+                                                  "MINIMAX_M3": "minimax-m3",
+                                                  "QWEN_3_7_FLASH": "qwen-3.7-flash",
+                                                  "QWEN_3_8_MAX": "qwen-3.8-max",
+                                                  "META_MUSE_SPARK_1_2": "meta-muse-spark-1.2",
+                                                  "GEMINI_4_ARGON": "gemini-4-argon",
+                                                  "GEMINI_3_8_FLASH": "gemini-3.8-flash",
+                                                  "KIMI_K3_1_PRO": "kimi-k3.1-pro",
+                                                  "QWEN_3_8_FLASH": "qwen-3.8-flash",
+                                                  "GLM_5_3_FLASH": "glm-5.3-flash",
+                                                  "MIMO_V2_6_PRO": "mimo-v2.6-pro",
+                                                  "MIMO_V2_6_FLASH": "mimo-v2.6-flash",
+                                                  "META_MUSE_SPARK_1_3": "meta-muse-spark-1.3",
+                                                  "META_MUSE_WONDER": "meta-muse-wonder",
+                                                  "GEMINI_4_HYDROGEN": "gemini-4-hydrogen",
+                                                  "GEMINI_4_CARBON": "gemini-4-carbon",
+                                                  "MINIMAX_M3_1_FLASH": "minimax-m3.1-flash",
+                                                  "META_MUSE_EMBER": "meta-muse-ember",
+                                                  "QWEN_4_MAX": "qwen-4-max",
+                                                  "STEP_5": "step-5",
+                                                  "GLM_5_4": "glm-5.4",
+                                                  "MINIMAX_M4": "minimax-m4",
+                                                  "QWEN_4_35B": "qwen-4-35b"
+                                                }
+                                              },
                                               "type": "enum",
-                                              "entries": {
+                                              "enum": {
                                                 "GEMINI_3_1_PRO_PREVIEW_CUSTOM_TOOLS": "gemini-3.1-pro-preview-customtools",
                                                 "GEMINI_3_1_FLASH_LITE_PREVIEW": "gemini-3.1-flash-lite-preview",
                                                 "GEMINI_3_5_FLASH": "gemini-3.5-flash",
@@ -52136,7 +53011,6 @@
                                                 "GEMINI_2_5_PRO": "gemini-2.5-pro",
                                                 "GEMINI_2_5_FLASH": "gemini-2.5-flash",
                                                 "GEMINI_2_5_FLASH_LITE": "gemini-2.5-flash-lite",
-                                                "GAB_AI_ARYA": "gab-ai-arya",
                                                 "GEMINI_3_6_FLASH": "gemini-3.6-flash",
                                                 "GEMINI_3_5_FLASH_LITE": "gemini-3.5-flash-lite",
                                                 "GEMINI_3_7_FLASH": "gemini-3.7-flash",
@@ -52159,76 +53033,47 @@
                                                 "MINIMAX_M3_1_FLASH": "minimax-m3.1-flash",
                                                 "META_MUSE_EMBER": "meta-muse-ember",
                                                 "QWEN_4_MAX": "qwen-4-max",
-                                                "STEP_5": "step-5"
-                                              }
-                                            },
-                                            "type": "enum",
-                                            "enum": {
-                                              "GEMINI_3_1_PRO_PREVIEW_CUSTOM_TOOLS": "gemini-3.1-pro-preview-customtools",
-                                              "GEMINI_3_1_FLASH_LITE_PREVIEW": "gemini-3.1-flash-lite-preview",
-                                              "GEMINI_3_5_FLASH": "gemini-3.5-flash",
-                                              "GEMINI_3_FLASH": "gemini-3-flash",
-                                              "GEMINI_2_5_PRO": "gemini-2.5-pro",
-                                              "GEMINI_2_5_FLASH": "gemini-2.5-flash",
-                                              "GEMINI_2_5_FLASH_LITE": "gemini-2.5-flash-lite",
-                                              "GAB_AI_ARYA": "gab-ai-arya",
-                                              "GEMINI_3_6_FLASH": "gemini-3.6-flash",
-                                              "GEMINI_3_5_FLASH_LITE": "gemini-3.5-flash-lite",
-                                              "GEMINI_3_7_FLASH": "gemini-3.7-flash",
-                                              "KIMI_K3": "kimi-k3",
-                                              "MINIMAX_M3": "minimax-m3",
-                                              "QWEN_3_7_FLASH": "qwen-3.7-flash",
-                                              "QWEN_3_8_MAX": "qwen-3.8-max",
-                                              "META_MUSE_SPARK_1_2": "meta-muse-spark-1.2",
-                                              "GEMINI_4_ARGON": "gemini-4-argon",
-                                              "GEMINI_3_8_FLASH": "gemini-3.8-flash",
-                                              "KIMI_K3_1_PRO": "kimi-k3.1-pro",
-                                              "QWEN_3_8_FLASH": "qwen-3.8-flash",
-                                              "GLM_5_3_FLASH": "glm-5.3-flash",
-                                              "MIMO_V2_6_PRO": "mimo-v2.6-pro",
-                                              "MIMO_V2_6_FLASH": "mimo-v2.6-flash",
-                                              "META_MUSE_SPARK_1_3": "meta-muse-spark-1.3",
-                                              "META_MUSE_WONDER": "meta-muse-wonder",
-                                              "GEMINI_4_HYDROGEN": "gemini-4-hydrogen",
-                                              "GEMINI_4_CARBON": "gemini-4-carbon",
-                                              "MINIMAX_M3_1_FLASH": "minimax-m3.1-flash",
-                                              "META_MUSE_EMBER": "meta-muse-ember",
-                                              "QWEN_4_MAX": "qwen-4-max",
-                                              "STEP_5": "step-5"
-                                            },
-                                            "options": [
-                                              "gemini-3.1-pro-preview-customtools",
-                                              "gemini-3.1-flash-lite-preview",
-                                              "gemini-3.5-flash",
-                                              "gemini-3-flash",
-                                              "gemini-2.5-pro",
-                                              "gemini-2.5-flash",
-                                              "gemini-2.5-flash-lite",
-                                              "gab-ai-arya",
-                                              "gemini-3.6-flash",
-                                              "gemini-3.5-flash-lite",
-                                              "gemini-3.7-flash",
-                                              "kimi-k3",
-                                              "minimax-m3",
-                                              "qwen-3.7-flash",
-                                              "qwen-3.8-max",
-                                              "meta-muse-spark-1.2",
-                                              "gemini-4-argon",
-                                              "gemini-3.8-flash",
-                                              "kimi-k3.1-pro",
-                                              "qwen-3.8-flash",
-                                              "glm-5.3-flash",
-                                              "mimo-v2.6-pro",
-                                              "mimo-v2.6-flash",
-                                              "meta-muse-spark-1.3",
-                                              "meta-muse-wonder",
-                                              "gemini-4-hydrogen",
-                                              "gemini-4-carbon",
-                                              "minimax-m3.1-flash",
-                                              "meta-muse-ember",
-                                              "qwen-4-max",
-                                              "step-5"
-                                            ]
+                                                "STEP_5": "step-5",
+                                                "GLM_5_4": "glm-5.4",
+                                                "MINIMAX_M4": "minimax-m4",
+                                                "QWEN_4_35B": "qwen-4-35b"
+                                              },
+                                              "options": [
+                                                "gemini-3.1-pro-preview-customtools",
+                                                "gemini-3.1-flash-lite-preview",
+                                                "gemini-3.5-flash",
+                                                "gemini-3-flash",
+                                                "gemini-2.5-pro",
+                                                "gemini-2.5-flash",
+                                                "gemini-2.5-flash-lite",
+                                                "gemini-3.6-flash",
+                                                "gemini-3.5-flash-lite",
+                                                "gemini-3.7-flash",
+                                                "kimi-k3",
+                                                "minimax-m3",
+                                                "qwen-3.7-flash",
+                                                "qwen-3.8-max",
+                                                "meta-muse-spark-1.2",
+                                                "gemini-4-argon",
+                                                "gemini-3.8-flash",
+                                                "kimi-k3.1-pro",
+                                                "qwen-3.8-flash",
+                                                "glm-5.3-flash",
+                                                "mimo-v2.6-pro",
+                                                "mimo-v2.6-flash",
+                                                "meta-muse-spark-1.3",
+                                                "meta-muse-wonder",
+                                                "gemini-4-hydrogen",
+                                                "gemini-4-carbon",
+                                                "minimax-m3.1-flash",
+                                                "meta-muse-ember",
+                                                "qwen-4-max",
+                                                "step-5",
+                                                "glm-5.4",
+                                                "minimax-m4",
+                                                "qwen-4-35b"
+                                              ]
+                                            }
                                           },
                                           "intelligenceRange": {
                                             "def": {
@@ -54586,7 +55431,12 @@
                                           "HY_4_FLASH": "hy4-flash",
                                           "STEP_5": "step-5",
                                           "HEMMINGWAY_1_5": "hemmingway-1.5",
-                                          "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                                          "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                                          "GLM_5_4": "glm-5.4",
+                                          "MINIMAX_M4": "minimax-m4",
+                                          "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                                          "QWEN_4_35B": "qwen-4-35b",
+                                          "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                                         }
                                       },
                                       "type": "enum",
@@ -54738,7 +55588,12 @@
                                         "HY_4_FLASH": "hy4-flash",
                                         "STEP_5": "step-5",
                                         "HEMMINGWAY_1_5": "hemmingway-1.5",
-                                        "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                                        "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                                        "GLM_5_4": "glm-5.4",
+                                        "MINIMAX_M4": "minimax-m4",
+                                        "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                                        "QWEN_4_35B": "qwen-4-35b",
+                                        "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                                       },
                                       "options": [
                                         "gpt-55",
@@ -54888,7 +55743,12 @@
                                         "hy4-flash",
                                         "step-5",
                                         "hemmingway-1.5",
-                                        "qwen-3.8-27b-uncensored"
+                                        "qwen-3.8-27b-uncensored",
+                                        "glm-5.4",
+                                        "minimax-m4",
+                                        "amazon-ergo-1.0",
+                                        "qwen-4-35b",
+                                        "qwen-4-35b-uncensored"
                                       ]
                                     },
                                     "intelligenceRange": {
@@ -55696,7 +56556,12 @@
                                         "HY_4_FLASH": "hy4-flash",
                                         "STEP_5": "step-5",
                                         "HEMMINGWAY_1_5": "hemmingway-1.5",
-                                        "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                                        "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                                        "GLM_5_4": "glm-5.4",
+                                        "MINIMAX_M4": "minimax-m4",
+                                        "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                                        "QWEN_4_35B": "qwen-4-35b",
+                                        "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                                       }
                                     },
                                     "type": "enum",
@@ -55848,7 +56713,12 @@
                                       "HY_4_FLASH": "hy4-flash",
                                       "STEP_5": "step-5",
                                       "HEMMINGWAY_1_5": "hemmingway-1.5",
-                                      "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                                      "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                                      "GLM_5_4": "glm-5.4",
+                                      "MINIMAX_M4": "minimax-m4",
+                                      "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                                      "QWEN_4_35B": "qwen-4-35b",
+                                      "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                                     },
                                     "options": [
                                       "gpt-55",
@@ -55998,7 +56868,12 @@
                                       "hy4-flash",
                                       "step-5",
                                       "hemmingway-1.5",
-                                      "qwen-3.8-27b-uncensored"
+                                      "qwen-3.8-27b-uncensored",
+                                      "glm-5.4",
+                                      "minimax-m4",
+                                      "amazon-ergo-1.0",
+                                      "qwen-4-35b",
+                                      "qwen-4-35b-uncensored"
                                     ]
                                   },
                                   "intelligenceRange": {
@@ -57484,7 +58359,12 @@
                                         "HY_4_FLASH": "hy4-flash",
                                         "STEP_5": "step-5",
                                         "HEMMINGWAY_1_5": "hemmingway-1.5",
-                                        "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                                        "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                                        "GLM_5_4": "glm-5.4",
+                                        "MINIMAX_M4": "minimax-m4",
+                                        "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                                        "QWEN_4_35B": "qwen-4-35b",
+                                        "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                                       }
                                     },
                                     "type": "enum",
@@ -57636,7 +58516,12 @@
                                       "HY_4_FLASH": "hy4-flash",
                                       "STEP_5": "step-5",
                                       "HEMMINGWAY_1_5": "hemmingway-1.5",
-                                      "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                                      "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                                      "GLM_5_4": "glm-5.4",
+                                      "MINIMAX_M4": "minimax-m4",
+                                      "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                                      "QWEN_4_35B": "qwen-4-35b",
+                                      "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                                     },
                                     "options": [
                                       "gpt-55",
@@ -57786,7 +58671,12 @@
                                       "hy4-flash",
                                       "step-5",
                                       "hemmingway-1.5",
-                                      "qwen-3.8-27b-uncensored"
+                                      "qwen-3.8-27b-uncensored",
+                                      "glm-5.4",
+                                      "minimax-m4",
+                                      "amazon-ergo-1.0",
+                                      "qwen-4-35b",
+                                      "qwen-4-35b-uncensored"
                                     ]
                                   },
                                   "intelligenceRange": {
@@ -58592,7 +59482,12 @@
                                       "HY_4_FLASH": "hy4-flash",
                                       "STEP_5": "step-5",
                                       "HEMMINGWAY_1_5": "hemmingway-1.5",
-                                      "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                                      "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                                      "GLM_5_4": "glm-5.4",
+                                      "MINIMAX_M4": "minimax-m4",
+                                      "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                                      "QWEN_4_35B": "qwen-4-35b",
+                                      "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                                     }
                                   },
                                   "type": "enum",
@@ -58744,7 +59639,12 @@
                                     "HY_4_FLASH": "hy4-flash",
                                     "STEP_5": "step-5",
                                     "HEMMINGWAY_1_5": "hemmingway-1.5",
-                                    "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                                    "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                                    "GLM_5_4": "glm-5.4",
+                                    "MINIMAX_M4": "minimax-m4",
+                                    "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                                    "QWEN_4_35B": "qwen-4-35b",
+                                    "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                                   },
                                   "options": [
                                     "gpt-55",
@@ -58894,7 +59794,12 @@
                                     "hy4-flash",
                                     "step-5",
                                     "hemmingway-1.5",
-                                    "qwen-3.8-27b-uncensored"
+                                    "qwen-3.8-27b-uncensored",
+                                    "glm-5.4",
+                                    "minimax-m4",
+                                    "amazon-ergo-1.0",
+                                    "qwen-4-35b",
+                                    "qwen-4-35b-uncensored"
                                   ]
                                 },
                                 "intelligenceRange": {
@@ -60278,10 +61183,12 @@
                                                 "RECRAFT_V4_1": "recraft-v4.1",
                                                 "RECRAFT_V4_1_PRO": "recraft-v4.1-pro",
                                                 "RECRAFT_V4_1_FLASH": "recraft-v4.1-flash",
+                                                "FLUX_3_1_IMAGE": "flux-3.1-image",
                                                 "LUSTIFY_V8": "lustify-v8",
                                                 "CHROMA": "chroma",
                                                 "QWEN_EDIT": "qwen-edit",
                                                 "FIRERED_IMAGE_EDIT": "firered-image-edit",
+                                                "SEEDREAM_5_5_UNCENSORED": "seedream-5.5-uncensored",
                                                 "GEMINI_3_1_FLASH_IMAGE_PREVIEW": "gemini-3.1-flash-image-preview",
                                                 "GEMINI_3_PRO_IMAGE_PREVIEW": "gemini-3-pro-image-preview",
                                                 "GPT_5_IMAGE_MINI": "gpt-5-image-mini",
@@ -60328,10 +61235,12 @@
                                               "RECRAFT_V4_1": "recraft-v4.1",
                                               "RECRAFT_V4_1_PRO": "recraft-v4.1-pro",
                                               "RECRAFT_V4_1_FLASH": "recraft-v4.1-flash",
+                                              "FLUX_3_1_IMAGE": "flux-3.1-image",
                                               "LUSTIFY_V8": "lustify-v8",
                                               "CHROMA": "chroma",
                                               "QWEN_EDIT": "qwen-edit",
                                               "FIRERED_IMAGE_EDIT": "firered-image-edit",
+                                              "SEEDREAM_5_5_UNCENSORED": "seedream-5.5-uncensored",
                                               "GEMINI_3_1_FLASH_IMAGE_PREVIEW": "gemini-3.1-flash-image-preview",
                                               "GEMINI_3_PRO_IMAGE_PREVIEW": "gemini-3-pro-image-preview",
                                               "GPT_5_IMAGE_MINI": "gpt-5-image-mini",
@@ -60376,10 +61285,12 @@
                                               "recraft-v4.1",
                                               "recraft-v4.1-pro",
                                               "recraft-v4.1-flash",
+                                              "flux-3.1-image",
                                               "lustify-v8",
                                               "chroma",
                                               "qwen-edit",
                                               "firered-image-edit",
+                                              "seedream-5.5-uncensored",
                                               "gemini-3.1-flash-image-preview",
                                               "gemini-3-pro-image-preview",
                                               "gpt-5-image-mini",
@@ -61084,10 +61995,12 @@
                                               "RECRAFT_V4_1": "recraft-v4.1",
                                               "RECRAFT_V4_1_PRO": "recraft-v4.1-pro",
                                               "RECRAFT_V4_1_FLASH": "recraft-v4.1-flash",
+                                              "FLUX_3_1_IMAGE": "flux-3.1-image",
                                               "LUSTIFY_V8": "lustify-v8",
                                               "CHROMA": "chroma",
                                               "QWEN_EDIT": "qwen-edit",
                                               "FIRERED_IMAGE_EDIT": "firered-image-edit",
+                                              "SEEDREAM_5_5_UNCENSORED": "seedream-5.5-uncensored",
                                               "GEMINI_3_1_FLASH_IMAGE_PREVIEW": "gemini-3.1-flash-image-preview",
                                               "GEMINI_3_PRO_IMAGE_PREVIEW": "gemini-3-pro-image-preview",
                                               "GPT_5_IMAGE_MINI": "gpt-5-image-mini",
@@ -61134,10 +62047,12 @@
                                             "RECRAFT_V4_1": "recraft-v4.1",
                                             "RECRAFT_V4_1_PRO": "recraft-v4.1-pro",
                                             "RECRAFT_V4_1_FLASH": "recraft-v4.1-flash",
+                                            "FLUX_3_1_IMAGE": "flux-3.1-image",
                                             "LUSTIFY_V8": "lustify-v8",
                                             "CHROMA": "chroma",
                                             "QWEN_EDIT": "qwen-edit",
                                             "FIRERED_IMAGE_EDIT": "firered-image-edit",
+                                            "SEEDREAM_5_5_UNCENSORED": "seedream-5.5-uncensored",
                                             "GEMINI_3_1_FLASH_IMAGE_PREVIEW": "gemini-3.1-flash-image-preview",
                                             "GEMINI_3_PRO_IMAGE_PREVIEW": "gemini-3-pro-image-preview",
                                             "GPT_5_IMAGE_MINI": "gpt-5-image-mini",
@@ -61182,10 +62097,12 @@
                                             "recraft-v4.1",
                                             "recraft-v4.1-pro",
                                             "recraft-v4.1-flash",
+                                            "flux-3.1-image",
                                             "lustify-v8",
                                             "chroma",
                                             "qwen-edit",
                                             "firered-image-edit",
+                                            "seedream-5.5-uncensored",
                                             "gemini-3.1-flash-image-preview",
                                             "gemini-3-pro-image-preview",
                                             "gpt-5-image-mini",
@@ -63314,7 +64231,9 @@
                                                 "SEEDANCE_2_MINI": "seedance-2-mini",
                                                 "HAILUO_3_MAX": "hailuo-3-max",
                                                 "RUNWAY_GEN_4_5": "runway-gen-4-5",
-                                                "SEEDANCE_2_5_FLASH": "seedance-2-5-flash"
+                                                "SEEDANCE_2_5_FLASH": "seedance-2-5-flash",
+                                                "SEEDANCE_2_5_UNCENSORED": "seedance-2-5-uncensored",
+                                                "SEEDANCE_2_5_FLASH_UNCENSORED": "seedance-2-5-flash-uncensored"
                                               }
                                             },
                                             "type": "enum",
@@ -63359,7 +64278,9 @@
                                               "SEEDANCE_2_MINI": "seedance-2-mini",
                                               "HAILUO_3_MAX": "hailuo-3-max",
                                               "RUNWAY_GEN_4_5": "runway-gen-4-5",
-                                              "SEEDANCE_2_5_FLASH": "seedance-2-5-flash"
+                                              "SEEDANCE_2_5_FLASH": "seedance-2-5-flash",
+                                              "SEEDANCE_2_5_UNCENSORED": "seedance-2-5-uncensored",
+                                              "SEEDANCE_2_5_FLASH_UNCENSORED": "seedance-2-5-flash-uncensored"
                                             },
                                             "options": [
                                               "wan-2-7-t2v",
@@ -63402,7 +64323,9 @@
                                               "seedance-2-mini",
                                               "hailuo-3-max",
                                               "runway-gen-4-5",
-                                              "seedance-2-5-flash"
+                                              "seedance-2-5-flash",
+                                              "seedance-2-5-uncensored",
+                                              "seedance-2-5-flash-uncensored"
                                             ]
                                           },
                                           "intelligenceRange": {
@@ -64105,7 +65028,9 @@
                                               "SEEDANCE_2_MINI": "seedance-2-mini",
                                               "HAILUO_3_MAX": "hailuo-3-max",
                                               "RUNWAY_GEN_4_5": "runway-gen-4-5",
-                                              "SEEDANCE_2_5_FLASH": "seedance-2-5-flash"
+                                              "SEEDANCE_2_5_FLASH": "seedance-2-5-flash",
+                                              "SEEDANCE_2_5_UNCENSORED": "seedance-2-5-uncensored",
+                                              "SEEDANCE_2_5_FLASH_UNCENSORED": "seedance-2-5-flash-uncensored"
                                             }
                                           },
                                           "type": "enum",
@@ -64150,7 +65075,9 @@
                                             "SEEDANCE_2_MINI": "seedance-2-mini",
                                             "HAILUO_3_MAX": "hailuo-3-max",
                                             "RUNWAY_GEN_4_5": "runway-gen-4-5",
-                                            "SEEDANCE_2_5_FLASH": "seedance-2-5-flash"
+                                            "SEEDANCE_2_5_FLASH": "seedance-2-5-flash",
+                                            "SEEDANCE_2_5_UNCENSORED": "seedance-2-5-uncensored",
+                                            "SEEDANCE_2_5_FLASH_UNCENSORED": "seedance-2-5-flash-uncensored"
                                           },
                                           "options": [
                                             "wan-2-7-t2v",
@@ -64193,7 +65120,9 @@
                                             "seedance-2-mini",
                                             "hailuo-3-max",
                                             "runway-gen-4-5",
-                                            "seedance-2-5-flash"
+                                            "seedance-2-5-flash",
+                                            "seedance-2-5-uncensored",
+                                            "seedance-2-5-flash-uncensored"
                                           ]
                                         },
                                         "intelligenceRange": {
@@ -67941,7 +68870,10 @@
                                                 "HY_4": "hy4",
                                                 "HY_4_FLASH": "hy4-flash",
                                                 "STEP_5": "step-5",
-                                                "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                                                "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                                                "GLM_5_4": "glm-5.4",
+                                                "MINIMAX_M4": "minimax-m4",
+                                                "QWEN_4_35B": "qwen-4-35b"
                                               }
                                             },
                                             "type": "enum",
@@ -68047,7 +68979,10 @@
                                               "HY_4": "hy4",
                                               "HY_4_FLASH": "hy4-flash",
                                               "STEP_5": "step-5",
-                                              "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                                              "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                                              "GLM_5_4": "glm-5.4",
+                                              "MINIMAX_M4": "minimax-m4",
+                                              "QWEN_4_35B": "qwen-4-35b"
                                             },
                                             "options": [
                                               "gpt-55",
@@ -68151,7 +69086,10 @@
                                               "hy4",
                                               "hy4-flash",
                                               "step-5",
-                                              "qwen-3.8-27b-uncensored"
+                                              "qwen-3.8-27b-uncensored",
+                                              "glm-5.4",
+                                              "minimax-m4",
+                                              "qwen-4-35b"
                                             ]
                                           },
                                           "intelligenceRange": {
@@ -68915,7 +69853,10 @@
                                               "HY_4": "hy4",
                                               "HY_4_FLASH": "hy4-flash",
                                               "STEP_5": "step-5",
-                                              "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                                              "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                                              "GLM_5_4": "glm-5.4",
+                                              "MINIMAX_M4": "minimax-m4",
+                                              "QWEN_4_35B": "qwen-4-35b"
                                             }
                                           },
                                           "type": "enum",
@@ -69021,7 +69962,10 @@
                                             "HY_4": "hy4",
                                             "HY_4_FLASH": "hy4-flash",
                                             "STEP_5": "step-5",
-                                            "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                                            "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                                            "GLM_5_4": "glm-5.4",
+                                            "MINIMAX_M4": "minimax-m4",
+                                            "QWEN_4_35B": "qwen-4-35b"
                                           },
                                           "options": [
                                             "gpt-55",
@@ -69125,7 +70069,10 @@
                                             "hy4",
                                             "hy4-flash",
                                             "step-5",
-                                            "qwen-3.8-27b-uncensored"
+                                            "qwen-3.8-27b-uncensored",
+                                            "glm-5.4",
+                                            "minimax-m4",
+                                            "qwen-4-35b"
                                           ]
                                         },
                                         "intelligenceRange": {
@@ -69804,8 +70751,173 @@
                                           },
                                           "manualModelId": {
                                             "def": {
+                                              "type": "pipe",
+                                              "in": {
+                                                "def": {
+                                                  "type": "transform"
+                                                },
+                                                "type": "transform"
+                                              },
+                                              "out": {
+                                                "def": {
+                                                  "type": "enum",
+                                                  "entries": {
+                                                    "GEMINI_3_1_PRO_PREVIEW_CUSTOM_TOOLS": "gemini-3.1-pro-preview-customtools",
+                                                    "GEMINI_3_1_FLASH_LITE_PREVIEW": "gemini-3.1-flash-lite-preview",
+                                                    "GEMINI_3_5_FLASH": "gemini-3.5-flash",
+                                                    "GEMINI_3_FLASH": "gemini-3-flash",
+                                                    "GEMINI_2_5_PRO": "gemini-2.5-pro",
+                                                    "GEMINI_2_5_FLASH": "gemini-2.5-flash",
+                                                    "GEMINI_2_5_FLASH_LITE": "gemini-2.5-flash-lite",
+                                                    "GEMINI_3_6_FLASH": "gemini-3.6-flash",
+                                                    "GEMINI_3_5_FLASH_LITE": "gemini-3.5-flash-lite",
+                                                    "GEMINI_3_7_FLASH": "gemini-3.7-flash",
+                                                    "KIMI_K3": "kimi-k3",
+                                                    "MINIMAX_M3": "minimax-m3",
+                                                    "QWEN_3_7_FLASH": "qwen-3.7-flash",
+                                                    "QWEN_3_8_MAX": "qwen-3.8-max",
+                                                    "META_MUSE_SPARK_1_2": "meta-muse-spark-1.2",
+                                                    "GEMINI_4_ARGON": "gemini-4-argon",
+                                                    "GEMINI_3_8_FLASH": "gemini-3.8-flash",
+                                                    "KIMI_K3_1_PRO": "kimi-k3.1-pro",
+                                                    "QWEN_3_8_FLASH": "qwen-3.8-flash",
+                                                    "GLM_5_3_FLASH": "glm-5.3-flash",
+                                                    "MIMO_V2_6_PRO": "mimo-v2.6-pro",
+                                                    "MIMO_V2_6_FLASH": "mimo-v2.6-flash",
+                                                    "META_MUSE_SPARK_1_3": "meta-muse-spark-1.3",
+                                                    "META_MUSE_WONDER": "meta-muse-wonder",
+                                                    "GEMINI_4_HYDROGEN": "gemini-4-hydrogen",
+                                                    "GEMINI_4_CARBON": "gemini-4-carbon",
+                                                    "MINIMAX_M3_1_FLASH": "minimax-m3.1-flash",
+                                                    "META_MUSE_EMBER": "meta-muse-ember",
+                                                    "QWEN_4_MAX": "qwen-4-max",
+                                                    "STEP_5": "step-5",
+                                                    "GLM_5_4": "glm-5.4",
+                                                    "MINIMAX_M4": "minimax-m4",
+                                                    "QWEN_4_35B": "qwen-4-35b"
+                                                  }
+                                                },
+                                                "type": "enum",
+                                                "enum": {
+                                                  "GEMINI_3_1_PRO_PREVIEW_CUSTOM_TOOLS": "gemini-3.1-pro-preview-customtools",
+                                                  "GEMINI_3_1_FLASH_LITE_PREVIEW": "gemini-3.1-flash-lite-preview",
+                                                  "GEMINI_3_5_FLASH": "gemini-3.5-flash",
+                                                  "GEMINI_3_FLASH": "gemini-3-flash",
+                                                  "GEMINI_2_5_PRO": "gemini-2.5-pro",
+                                                  "GEMINI_2_5_FLASH": "gemini-2.5-flash",
+                                                  "GEMINI_2_5_FLASH_LITE": "gemini-2.5-flash-lite",
+                                                  "GEMINI_3_6_FLASH": "gemini-3.6-flash",
+                                                  "GEMINI_3_5_FLASH_LITE": "gemini-3.5-flash-lite",
+                                                  "GEMINI_3_7_FLASH": "gemini-3.7-flash",
+                                                  "KIMI_K3": "kimi-k3",
+                                                  "MINIMAX_M3": "minimax-m3",
+                                                  "QWEN_3_7_FLASH": "qwen-3.7-flash",
+                                                  "QWEN_3_8_MAX": "qwen-3.8-max",
+                                                  "META_MUSE_SPARK_1_2": "meta-muse-spark-1.2",
+                                                  "GEMINI_4_ARGON": "gemini-4-argon",
+                                                  "GEMINI_3_8_FLASH": "gemini-3.8-flash",
+                                                  "KIMI_K3_1_PRO": "kimi-k3.1-pro",
+                                                  "QWEN_3_8_FLASH": "qwen-3.8-flash",
+                                                  "GLM_5_3_FLASH": "glm-5.3-flash",
+                                                  "MIMO_V2_6_PRO": "mimo-v2.6-pro",
+                                                  "MIMO_V2_6_FLASH": "mimo-v2.6-flash",
+                                                  "META_MUSE_SPARK_1_3": "meta-muse-spark-1.3",
+                                                  "META_MUSE_WONDER": "meta-muse-wonder",
+                                                  "GEMINI_4_HYDROGEN": "gemini-4-hydrogen",
+                                                  "GEMINI_4_CARBON": "gemini-4-carbon",
+                                                  "MINIMAX_M3_1_FLASH": "minimax-m3.1-flash",
+                                                  "META_MUSE_EMBER": "meta-muse-ember",
+                                                  "QWEN_4_MAX": "qwen-4-max",
+                                                  "STEP_5": "step-5",
+                                                  "GLM_5_4": "glm-5.4",
+                                                  "MINIMAX_M4": "minimax-m4",
+                                                  "QWEN_4_35B": "qwen-4-35b"
+                                                },
+                                                "options": [
+                                                  "gemini-3.1-pro-preview-customtools",
+                                                  "gemini-3.1-flash-lite-preview",
+                                                  "gemini-3.5-flash",
+                                                  "gemini-3-flash",
+                                                  "gemini-2.5-pro",
+                                                  "gemini-2.5-flash",
+                                                  "gemini-2.5-flash-lite",
+                                                  "gemini-3.6-flash",
+                                                  "gemini-3.5-flash-lite",
+                                                  "gemini-3.7-flash",
+                                                  "kimi-k3",
+                                                  "minimax-m3",
+                                                  "qwen-3.7-flash",
+                                                  "qwen-3.8-max",
+                                                  "meta-muse-spark-1.2",
+                                                  "gemini-4-argon",
+                                                  "gemini-3.8-flash",
+                                                  "kimi-k3.1-pro",
+                                                  "qwen-3.8-flash",
+                                                  "glm-5.3-flash",
+                                                  "mimo-v2.6-pro",
+                                                  "mimo-v2.6-flash",
+                                                  "meta-muse-spark-1.3",
+                                                  "meta-muse-wonder",
+                                                  "gemini-4-hydrogen",
+                                                  "gemini-4-carbon",
+                                                  "minimax-m3.1-flash",
+                                                  "meta-muse-ember",
+                                                  "qwen-4-max",
+                                                  "step-5",
+                                                  "glm-5.4",
+                                                  "minimax-m4",
+                                                  "qwen-4-35b"
+                                                ]
+                                              }
+                                            },
+                                            "type": "pipe",
+                                            "in": {
+                                              "def": {
+                                                "type": "transform"
+                                              },
+                                              "type": "transform"
+                                            },
+                                            "out": {
+                                              "def": {
+                                                "type": "enum",
+                                                "entries": {
+                                                  "GEMINI_3_1_PRO_PREVIEW_CUSTOM_TOOLS": "gemini-3.1-pro-preview-customtools",
+                                                  "GEMINI_3_1_FLASH_LITE_PREVIEW": "gemini-3.1-flash-lite-preview",
+                                                  "GEMINI_3_5_FLASH": "gemini-3.5-flash",
+                                                  "GEMINI_3_FLASH": "gemini-3-flash",
+                                                  "GEMINI_2_5_PRO": "gemini-2.5-pro",
+                                                  "GEMINI_2_5_FLASH": "gemini-2.5-flash",
+                                                  "GEMINI_2_5_FLASH_LITE": "gemini-2.5-flash-lite",
+                                                  "GEMINI_3_6_FLASH": "gemini-3.6-flash",
+                                                  "GEMINI_3_5_FLASH_LITE": "gemini-3.5-flash-lite",
+                                                  "GEMINI_3_7_FLASH": "gemini-3.7-flash",
+                                                  "KIMI_K3": "kimi-k3",
+                                                  "MINIMAX_M3": "minimax-m3",
+                                                  "QWEN_3_7_FLASH": "qwen-3.7-flash",
+                                                  "QWEN_3_8_MAX": "qwen-3.8-max",
+                                                  "META_MUSE_SPARK_1_2": "meta-muse-spark-1.2",
+                                                  "GEMINI_4_ARGON": "gemini-4-argon",
+                                                  "GEMINI_3_8_FLASH": "gemini-3.8-flash",
+                                                  "KIMI_K3_1_PRO": "kimi-k3.1-pro",
+                                                  "QWEN_3_8_FLASH": "qwen-3.8-flash",
+                                                  "GLM_5_3_FLASH": "glm-5.3-flash",
+                                                  "MIMO_V2_6_PRO": "mimo-v2.6-pro",
+                                                  "MIMO_V2_6_FLASH": "mimo-v2.6-flash",
+                                                  "META_MUSE_SPARK_1_3": "meta-muse-spark-1.3",
+                                                  "META_MUSE_WONDER": "meta-muse-wonder",
+                                                  "GEMINI_4_HYDROGEN": "gemini-4-hydrogen",
+                                                  "GEMINI_4_CARBON": "gemini-4-carbon",
+                                                  "MINIMAX_M3_1_FLASH": "minimax-m3.1-flash",
+                                                  "META_MUSE_EMBER": "meta-muse-ember",
+                                                  "QWEN_4_MAX": "qwen-4-max",
+                                                  "STEP_5": "step-5",
+                                                  "GLM_5_4": "glm-5.4",
+                                                  "MINIMAX_M4": "minimax-m4",
+                                                  "QWEN_4_35B": "qwen-4-35b"
+                                                }
+                                              },
                                               "type": "enum",
-                                              "entries": {
+                                              "enum": {
                                                 "GEMINI_3_1_PRO_PREVIEW_CUSTOM_TOOLS": "gemini-3.1-pro-preview-customtools",
                                                 "GEMINI_3_1_FLASH_LITE_PREVIEW": "gemini-3.1-flash-lite-preview",
                                                 "GEMINI_3_5_FLASH": "gemini-3.5-flash",
@@ -69813,7 +70925,6 @@
                                                 "GEMINI_2_5_PRO": "gemini-2.5-pro",
                                                 "GEMINI_2_5_FLASH": "gemini-2.5-flash",
                                                 "GEMINI_2_5_FLASH_LITE": "gemini-2.5-flash-lite",
-                                                "GAB_AI_ARYA": "gab-ai-arya",
                                                 "GEMINI_3_6_FLASH": "gemini-3.6-flash",
                                                 "GEMINI_3_5_FLASH_LITE": "gemini-3.5-flash-lite",
                                                 "GEMINI_3_7_FLASH": "gemini-3.7-flash",
@@ -69836,76 +70947,47 @@
                                                 "MINIMAX_M3_1_FLASH": "minimax-m3.1-flash",
                                                 "META_MUSE_EMBER": "meta-muse-ember",
                                                 "QWEN_4_MAX": "qwen-4-max",
-                                                "STEP_5": "step-5"
-                                              }
-                                            },
-                                            "type": "enum",
-                                            "enum": {
-                                              "GEMINI_3_1_PRO_PREVIEW_CUSTOM_TOOLS": "gemini-3.1-pro-preview-customtools",
-                                              "GEMINI_3_1_FLASH_LITE_PREVIEW": "gemini-3.1-flash-lite-preview",
-                                              "GEMINI_3_5_FLASH": "gemini-3.5-flash",
-                                              "GEMINI_3_FLASH": "gemini-3-flash",
-                                              "GEMINI_2_5_PRO": "gemini-2.5-pro",
-                                              "GEMINI_2_5_FLASH": "gemini-2.5-flash",
-                                              "GEMINI_2_5_FLASH_LITE": "gemini-2.5-flash-lite",
-                                              "GAB_AI_ARYA": "gab-ai-arya",
-                                              "GEMINI_3_6_FLASH": "gemini-3.6-flash",
-                                              "GEMINI_3_5_FLASH_LITE": "gemini-3.5-flash-lite",
-                                              "GEMINI_3_7_FLASH": "gemini-3.7-flash",
-                                              "KIMI_K3": "kimi-k3",
-                                              "MINIMAX_M3": "minimax-m3",
-                                              "QWEN_3_7_FLASH": "qwen-3.7-flash",
-                                              "QWEN_3_8_MAX": "qwen-3.8-max",
-                                              "META_MUSE_SPARK_1_2": "meta-muse-spark-1.2",
-                                              "GEMINI_4_ARGON": "gemini-4-argon",
-                                              "GEMINI_3_8_FLASH": "gemini-3.8-flash",
-                                              "KIMI_K3_1_PRO": "kimi-k3.1-pro",
-                                              "QWEN_3_8_FLASH": "qwen-3.8-flash",
-                                              "GLM_5_3_FLASH": "glm-5.3-flash",
-                                              "MIMO_V2_6_PRO": "mimo-v2.6-pro",
-                                              "MIMO_V2_6_FLASH": "mimo-v2.6-flash",
-                                              "META_MUSE_SPARK_1_3": "meta-muse-spark-1.3",
-                                              "META_MUSE_WONDER": "meta-muse-wonder",
-                                              "GEMINI_4_HYDROGEN": "gemini-4-hydrogen",
-                                              "GEMINI_4_CARBON": "gemini-4-carbon",
-                                              "MINIMAX_M3_1_FLASH": "minimax-m3.1-flash",
-                                              "META_MUSE_EMBER": "meta-muse-ember",
-                                              "QWEN_4_MAX": "qwen-4-max",
-                                              "STEP_5": "step-5"
-                                            },
-                                            "options": [
-                                              "gemini-3.1-pro-preview-customtools",
-                                              "gemini-3.1-flash-lite-preview",
-                                              "gemini-3.5-flash",
-                                              "gemini-3-flash",
-                                              "gemini-2.5-pro",
-                                              "gemini-2.5-flash",
-                                              "gemini-2.5-flash-lite",
-                                              "gab-ai-arya",
-                                              "gemini-3.6-flash",
-                                              "gemini-3.5-flash-lite",
-                                              "gemini-3.7-flash",
-                                              "kimi-k3",
-                                              "minimax-m3",
-                                              "qwen-3.7-flash",
-                                              "qwen-3.8-max",
-                                              "meta-muse-spark-1.2",
-                                              "gemini-4-argon",
-                                              "gemini-3.8-flash",
-                                              "kimi-k3.1-pro",
-                                              "qwen-3.8-flash",
-                                              "glm-5.3-flash",
-                                              "mimo-v2.6-pro",
-                                              "mimo-v2.6-flash",
-                                              "meta-muse-spark-1.3",
-                                              "meta-muse-wonder",
-                                              "gemini-4-hydrogen",
-                                              "gemini-4-carbon",
-                                              "minimax-m3.1-flash",
-                                              "meta-muse-ember",
-                                              "qwen-4-max",
-                                              "step-5"
-                                            ]
+                                                "STEP_5": "step-5",
+                                                "GLM_5_4": "glm-5.4",
+                                                "MINIMAX_M4": "minimax-m4",
+                                                "QWEN_4_35B": "qwen-4-35b"
+                                              },
+                                              "options": [
+                                                "gemini-3.1-pro-preview-customtools",
+                                                "gemini-3.1-flash-lite-preview",
+                                                "gemini-3.5-flash",
+                                                "gemini-3-flash",
+                                                "gemini-2.5-pro",
+                                                "gemini-2.5-flash",
+                                                "gemini-2.5-flash-lite",
+                                                "gemini-3.6-flash",
+                                                "gemini-3.5-flash-lite",
+                                                "gemini-3.7-flash",
+                                                "kimi-k3",
+                                                "minimax-m3",
+                                                "qwen-3.7-flash",
+                                                "qwen-3.8-max",
+                                                "meta-muse-spark-1.2",
+                                                "gemini-4-argon",
+                                                "gemini-3.8-flash",
+                                                "kimi-k3.1-pro",
+                                                "qwen-3.8-flash",
+                                                "glm-5.3-flash",
+                                                "mimo-v2.6-pro",
+                                                "mimo-v2.6-flash",
+                                                "meta-muse-spark-1.3",
+                                                "meta-muse-wonder",
+                                                "gemini-4-hydrogen",
+                                                "gemini-4-carbon",
+                                                "minimax-m3.1-flash",
+                                                "meta-muse-ember",
+                                                "qwen-4-max",
+                                                "step-5",
+                                                "glm-5.4",
+                                                "minimax-m4",
+                                                "qwen-4-35b"
+                                              ]
+                                            }
                                           },
                                           "intelligenceRange": {
                                             "def": {
@@ -70565,8 +71647,173 @@
                                         },
                                         "manualModelId": {
                                           "def": {
+                                            "type": "pipe",
+                                            "in": {
+                                              "def": {
+                                                "type": "transform"
+                                              },
+                                              "type": "transform"
+                                            },
+                                            "out": {
+                                              "def": {
+                                                "type": "enum",
+                                                "entries": {
+                                                  "GEMINI_3_1_PRO_PREVIEW_CUSTOM_TOOLS": "gemini-3.1-pro-preview-customtools",
+                                                  "GEMINI_3_1_FLASH_LITE_PREVIEW": "gemini-3.1-flash-lite-preview",
+                                                  "GEMINI_3_5_FLASH": "gemini-3.5-flash",
+                                                  "GEMINI_3_FLASH": "gemini-3-flash",
+                                                  "GEMINI_2_5_PRO": "gemini-2.5-pro",
+                                                  "GEMINI_2_5_FLASH": "gemini-2.5-flash",
+                                                  "GEMINI_2_5_FLASH_LITE": "gemini-2.5-flash-lite",
+                                                  "GEMINI_3_6_FLASH": "gemini-3.6-flash",
+                                                  "GEMINI_3_5_FLASH_LITE": "gemini-3.5-flash-lite",
+                                                  "GEMINI_3_7_FLASH": "gemini-3.7-flash",
+                                                  "KIMI_K3": "kimi-k3",
+                                                  "MINIMAX_M3": "minimax-m3",
+                                                  "QWEN_3_7_FLASH": "qwen-3.7-flash",
+                                                  "QWEN_3_8_MAX": "qwen-3.8-max",
+                                                  "META_MUSE_SPARK_1_2": "meta-muse-spark-1.2",
+                                                  "GEMINI_4_ARGON": "gemini-4-argon",
+                                                  "GEMINI_3_8_FLASH": "gemini-3.8-flash",
+                                                  "KIMI_K3_1_PRO": "kimi-k3.1-pro",
+                                                  "QWEN_3_8_FLASH": "qwen-3.8-flash",
+                                                  "GLM_5_3_FLASH": "glm-5.3-flash",
+                                                  "MIMO_V2_6_PRO": "mimo-v2.6-pro",
+                                                  "MIMO_V2_6_FLASH": "mimo-v2.6-flash",
+                                                  "META_MUSE_SPARK_1_3": "meta-muse-spark-1.3",
+                                                  "META_MUSE_WONDER": "meta-muse-wonder",
+                                                  "GEMINI_4_HYDROGEN": "gemini-4-hydrogen",
+                                                  "GEMINI_4_CARBON": "gemini-4-carbon",
+                                                  "MINIMAX_M3_1_FLASH": "minimax-m3.1-flash",
+                                                  "META_MUSE_EMBER": "meta-muse-ember",
+                                                  "QWEN_4_MAX": "qwen-4-max",
+                                                  "STEP_5": "step-5",
+                                                  "GLM_5_4": "glm-5.4",
+                                                  "MINIMAX_M4": "minimax-m4",
+                                                  "QWEN_4_35B": "qwen-4-35b"
+                                                }
+                                              },
+                                              "type": "enum",
+                                              "enum": {
+                                                "GEMINI_3_1_PRO_PREVIEW_CUSTOM_TOOLS": "gemini-3.1-pro-preview-customtools",
+                                                "GEMINI_3_1_FLASH_LITE_PREVIEW": "gemini-3.1-flash-lite-preview",
+                                                "GEMINI_3_5_FLASH": "gemini-3.5-flash",
+                                                "GEMINI_3_FLASH": "gemini-3-flash",
+                                                "GEMINI_2_5_PRO": "gemini-2.5-pro",
+                                                "GEMINI_2_5_FLASH": "gemini-2.5-flash",
+                                                "GEMINI_2_5_FLASH_LITE": "gemini-2.5-flash-lite",
+                                                "GEMINI_3_6_FLASH": "gemini-3.6-flash",
+                                                "GEMINI_3_5_FLASH_LITE": "gemini-3.5-flash-lite",
+                                                "GEMINI_3_7_FLASH": "gemini-3.7-flash",
+                                                "KIMI_K3": "kimi-k3",
+                                                "MINIMAX_M3": "minimax-m3",
+                                                "QWEN_3_7_FLASH": "qwen-3.7-flash",
+                                                "QWEN_3_8_MAX": "qwen-3.8-max",
+                                                "META_MUSE_SPARK_1_2": "meta-muse-spark-1.2",
+                                                "GEMINI_4_ARGON": "gemini-4-argon",
+                                                "GEMINI_3_8_FLASH": "gemini-3.8-flash",
+                                                "KIMI_K3_1_PRO": "kimi-k3.1-pro",
+                                                "QWEN_3_8_FLASH": "qwen-3.8-flash",
+                                                "GLM_5_3_FLASH": "glm-5.3-flash",
+                                                "MIMO_V2_6_PRO": "mimo-v2.6-pro",
+                                                "MIMO_V2_6_FLASH": "mimo-v2.6-flash",
+                                                "META_MUSE_SPARK_1_3": "meta-muse-spark-1.3",
+                                                "META_MUSE_WONDER": "meta-muse-wonder",
+                                                "GEMINI_4_HYDROGEN": "gemini-4-hydrogen",
+                                                "GEMINI_4_CARBON": "gemini-4-carbon",
+                                                "MINIMAX_M3_1_FLASH": "minimax-m3.1-flash",
+                                                "META_MUSE_EMBER": "meta-muse-ember",
+                                                "QWEN_4_MAX": "qwen-4-max",
+                                                "STEP_5": "step-5",
+                                                "GLM_5_4": "glm-5.4",
+                                                "MINIMAX_M4": "minimax-m4",
+                                                "QWEN_4_35B": "qwen-4-35b"
+                                              },
+                                              "options": [
+                                                "gemini-3.1-pro-preview-customtools",
+                                                "gemini-3.1-flash-lite-preview",
+                                                "gemini-3.5-flash",
+                                                "gemini-3-flash",
+                                                "gemini-2.5-pro",
+                                                "gemini-2.5-flash",
+                                                "gemini-2.5-flash-lite",
+                                                "gemini-3.6-flash",
+                                                "gemini-3.5-flash-lite",
+                                                "gemini-3.7-flash",
+                                                "kimi-k3",
+                                                "minimax-m3",
+                                                "qwen-3.7-flash",
+                                                "qwen-3.8-max",
+                                                "meta-muse-spark-1.2",
+                                                "gemini-4-argon",
+                                                "gemini-3.8-flash",
+                                                "kimi-k3.1-pro",
+                                                "qwen-3.8-flash",
+                                                "glm-5.3-flash",
+                                                "mimo-v2.6-pro",
+                                                "mimo-v2.6-flash",
+                                                "meta-muse-spark-1.3",
+                                                "meta-muse-wonder",
+                                                "gemini-4-hydrogen",
+                                                "gemini-4-carbon",
+                                                "minimax-m3.1-flash",
+                                                "meta-muse-ember",
+                                                "qwen-4-max",
+                                                "step-5",
+                                                "glm-5.4",
+                                                "minimax-m4",
+                                                "qwen-4-35b"
+                                              ]
+                                            }
+                                          },
+                                          "type": "pipe",
+                                          "in": {
+                                            "def": {
+                                              "type": "transform"
+                                            },
+                                            "type": "transform"
+                                          },
+                                          "out": {
+                                            "def": {
+                                              "type": "enum",
+                                              "entries": {
+                                                "GEMINI_3_1_PRO_PREVIEW_CUSTOM_TOOLS": "gemini-3.1-pro-preview-customtools",
+                                                "GEMINI_3_1_FLASH_LITE_PREVIEW": "gemini-3.1-flash-lite-preview",
+                                                "GEMINI_3_5_FLASH": "gemini-3.5-flash",
+                                                "GEMINI_3_FLASH": "gemini-3-flash",
+                                                "GEMINI_2_5_PRO": "gemini-2.5-pro",
+                                                "GEMINI_2_5_FLASH": "gemini-2.5-flash",
+                                                "GEMINI_2_5_FLASH_LITE": "gemini-2.5-flash-lite",
+                                                "GEMINI_3_6_FLASH": "gemini-3.6-flash",
+                                                "GEMINI_3_5_FLASH_LITE": "gemini-3.5-flash-lite",
+                                                "GEMINI_3_7_FLASH": "gemini-3.7-flash",
+                                                "KIMI_K3": "kimi-k3",
+                                                "MINIMAX_M3": "minimax-m3",
+                                                "QWEN_3_7_FLASH": "qwen-3.7-flash",
+                                                "QWEN_3_8_MAX": "qwen-3.8-max",
+                                                "META_MUSE_SPARK_1_2": "meta-muse-spark-1.2",
+                                                "GEMINI_4_ARGON": "gemini-4-argon",
+                                                "GEMINI_3_8_FLASH": "gemini-3.8-flash",
+                                                "KIMI_K3_1_PRO": "kimi-k3.1-pro",
+                                                "QWEN_3_8_FLASH": "qwen-3.8-flash",
+                                                "GLM_5_3_FLASH": "glm-5.3-flash",
+                                                "MIMO_V2_6_PRO": "mimo-v2.6-pro",
+                                                "MIMO_V2_6_FLASH": "mimo-v2.6-flash",
+                                                "META_MUSE_SPARK_1_3": "meta-muse-spark-1.3",
+                                                "META_MUSE_WONDER": "meta-muse-wonder",
+                                                "GEMINI_4_HYDROGEN": "gemini-4-hydrogen",
+                                                "GEMINI_4_CARBON": "gemini-4-carbon",
+                                                "MINIMAX_M3_1_FLASH": "minimax-m3.1-flash",
+                                                "META_MUSE_EMBER": "meta-muse-ember",
+                                                "QWEN_4_MAX": "qwen-4-max",
+                                                "STEP_5": "step-5",
+                                                "GLM_5_4": "glm-5.4",
+                                                "MINIMAX_M4": "minimax-m4",
+                                                "QWEN_4_35B": "qwen-4-35b"
+                                              }
+                                            },
                                             "type": "enum",
-                                            "entries": {
+                                            "enum": {
                                               "GEMINI_3_1_PRO_PREVIEW_CUSTOM_TOOLS": "gemini-3.1-pro-preview-customtools",
                                               "GEMINI_3_1_FLASH_LITE_PREVIEW": "gemini-3.1-flash-lite-preview",
                                               "GEMINI_3_5_FLASH": "gemini-3.5-flash",
@@ -70574,7 +71821,6 @@
                                               "GEMINI_2_5_PRO": "gemini-2.5-pro",
                                               "GEMINI_2_5_FLASH": "gemini-2.5-flash",
                                               "GEMINI_2_5_FLASH_LITE": "gemini-2.5-flash-lite",
-                                              "GAB_AI_ARYA": "gab-ai-arya",
                                               "GEMINI_3_6_FLASH": "gemini-3.6-flash",
                                               "GEMINI_3_5_FLASH_LITE": "gemini-3.5-flash-lite",
                                               "GEMINI_3_7_FLASH": "gemini-3.7-flash",
@@ -70597,76 +71843,47 @@
                                               "MINIMAX_M3_1_FLASH": "minimax-m3.1-flash",
                                               "META_MUSE_EMBER": "meta-muse-ember",
                                               "QWEN_4_MAX": "qwen-4-max",
-                                              "STEP_5": "step-5"
-                                            }
-                                          },
-                                          "type": "enum",
-                                          "enum": {
-                                            "GEMINI_3_1_PRO_PREVIEW_CUSTOM_TOOLS": "gemini-3.1-pro-preview-customtools",
-                                            "GEMINI_3_1_FLASH_LITE_PREVIEW": "gemini-3.1-flash-lite-preview",
-                                            "GEMINI_3_5_FLASH": "gemini-3.5-flash",
-                                            "GEMINI_3_FLASH": "gemini-3-flash",
-                                            "GEMINI_2_5_PRO": "gemini-2.5-pro",
-                                            "GEMINI_2_5_FLASH": "gemini-2.5-flash",
-                                            "GEMINI_2_5_FLASH_LITE": "gemini-2.5-flash-lite",
-                                            "GAB_AI_ARYA": "gab-ai-arya",
-                                            "GEMINI_3_6_FLASH": "gemini-3.6-flash",
-                                            "GEMINI_3_5_FLASH_LITE": "gemini-3.5-flash-lite",
-                                            "GEMINI_3_7_FLASH": "gemini-3.7-flash",
-                                            "KIMI_K3": "kimi-k3",
-                                            "MINIMAX_M3": "minimax-m3",
-                                            "QWEN_3_7_FLASH": "qwen-3.7-flash",
-                                            "QWEN_3_8_MAX": "qwen-3.8-max",
-                                            "META_MUSE_SPARK_1_2": "meta-muse-spark-1.2",
-                                            "GEMINI_4_ARGON": "gemini-4-argon",
-                                            "GEMINI_3_8_FLASH": "gemini-3.8-flash",
-                                            "KIMI_K3_1_PRO": "kimi-k3.1-pro",
-                                            "QWEN_3_8_FLASH": "qwen-3.8-flash",
-                                            "GLM_5_3_FLASH": "glm-5.3-flash",
-                                            "MIMO_V2_6_PRO": "mimo-v2.6-pro",
-                                            "MIMO_V2_6_FLASH": "mimo-v2.6-flash",
-                                            "META_MUSE_SPARK_1_3": "meta-muse-spark-1.3",
-                                            "META_MUSE_WONDER": "meta-muse-wonder",
-                                            "GEMINI_4_HYDROGEN": "gemini-4-hydrogen",
-                                            "GEMINI_4_CARBON": "gemini-4-carbon",
-                                            "MINIMAX_M3_1_FLASH": "minimax-m3.1-flash",
-                                            "META_MUSE_EMBER": "meta-muse-ember",
-                                            "QWEN_4_MAX": "qwen-4-max",
-                                            "STEP_5": "step-5"
-                                          },
-                                          "options": [
-                                            "gemini-3.1-pro-preview-customtools",
-                                            "gemini-3.1-flash-lite-preview",
-                                            "gemini-3.5-flash",
-                                            "gemini-3-flash",
-                                            "gemini-2.5-pro",
-                                            "gemini-2.5-flash",
-                                            "gemini-2.5-flash-lite",
-                                            "gab-ai-arya",
-                                            "gemini-3.6-flash",
-                                            "gemini-3.5-flash-lite",
-                                            "gemini-3.7-flash",
-                                            "kimi-k3",
-                                            "minimax-m3",
-                                            "qwen-3.7-flash",
-                                            "qwen-3.8-max",
-                                            "meta-muse-spark-1.2",
-                                            "gemini-4-argon",
-                                            "gemini-3.8-flash",
-                                            "kimi-k3.1-pro",
-                                            "qwen-3.8-flash",
-                                            "glm-5.3-flash",
-                                            "mimo-v2.6-pro",
-                                            "mimo-v2.6-flash",
-                                            "meta-muse-spark-1.3",
-                                            "meta-muse-wonder",
-                                            "gemini-4-hydrogen",
-                                            "gemini-4-carbon",
-                                            "minimax-m3.1-flash",
-                                            "meta-muse-ember",
-                                            "qwen-4-max",
-                                            "step-5"
-                                          ]
+                                              "STEP_5": "step-5",
+                                              "GLM_5_4": "glm-5.4",
+                                              "MINIMAX_M4": "minimax-m4",
+                                              "QWEN_4_35B": "qwen-4-35b"
+                                            },
+                                            "options": [
+                                              "gemini-3.1-pro-preview-customtools",
+                                              "gemini-3.1-flash-lite-preview",
+                                              "gemini-3.5-flash",
+                                              "gemini-3-flash",
+                                              "gemini-2.5-pro",
+                                              "gemini-2.5-flash",
+                                              "gemini-2.5-flash-lite",
+                                              "gemini-3.6-flash",
+                                              "gemini-3.5-flash-lite",
+                                              "gemini-3.7-flash",
+                                              "kimi-k3",
+                                              "minimax-m3",
+                                              "qwen-3.7-flash",
+                                              "qwen-3.8-max",
+                                              "meta-muse-spark-1.2",
+                                              "gemini-4-argon",
+                                              "gemini-3.8-flash",
+                                              "kimi-k3.1-pro",
+                                              "qwen-3.8-flash",
+                                              "glm-5.3-flash",
+                                              "mimo-v2.6-pro",
+                                              "mimo-v2.6-flash",
+                                              "meta-muse-spark-1.3",
+                                              "meta-muse-wonder",
+                                              "gemini-4-hydrogen",
+                                              "gemini-4-carbon",
+                                              "minimax-m3.1-flash",
+                                              "meta-muse-ember",
+                                              "qwen-4-max",
+                                              "step-5",
+                                              "glm-5.4",
+                                              "minimax-m4",
+                                              "qwen-4-35b"
+                                            ]
+                                          }
                                         },
                                         "intelligenceRange": {
                                           "def": {
@@ -73639,7 +74856,7 @@
           "variant": "muted",
           "label": "Escolha entre {{count}} modelos e ajuste os critérios de inteligência, conteúdo e custo.",
           "contentParams": {
-            "count": 276
+            "count": 285
           },
           "usage": {
             "response": true
@@ -74177,7 +75394,12 @@
                                 "HY_4_FLASH": "hy4-flash",
                                 "STEP_5": "step-5",
                                 "HEMMINGWAY_1_5": "hemmingway-1.5",
-                                "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                                "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                                "GLM_5_4": "glm-5.4",
+                                "MINIMAX_M4": "minimax-m4",
+                                "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                                "QWEN_4_35B": "qwen-4-35b",
+                                "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                               }
                             },
                             "type": "enum",
@@ -74329,7 +75551,12 @@
                               "HY_4_FLASH": "hy4-flash",
                               "STEP_5": "step-5",
                               "HEMMINGWAY_1_5": "hemmingway-1.5",
-                              "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored"
+                              "QWEN_3_8_27B_UNCENSORED": "qwen-3.8-27b-uncensored",
+                              "GLM_5_4": "glm-5.4",
+                              "MINIMAX_M4": "minimax-m4",
+                              "AMAZON_ERGO_1": "amazon-ergo-1.0",
+                              "QWEN_4_35B": "qwen-4-35b",
+                              "QWEN_4_35B_UNCENSORED": "qwen-4-35b-uncensored"
                             },
                             "options": [
                               "gpt-55",
@@ -74479,7 +75706,12 @@
                               "hy4-flash",
                               "step-5",
                               "hemmingway-1.5",
-                              "qwen-3.8-27b-uncensored"
+                              "qwen-3.8-27b-uncensored",
+                              "glm-5.4",
+                              "minimax-m4",
+                              "amazon-ergo-1.0",
+                              "qwen-4-35b",
+                              "qwen-4-35b-uncensored"
                             ]
                           }
                         },
@@ -75285,7 +76517,9 @@
                     "SEEDANCE_2_MINI": "seedance-2-mini",
                     "HAILUO_3_MAX": "hailuo-3-max",
                     "RUNWAY_GEN_4_5": "runway-gen-4-5",
-                    "SEEDANCE_2_5_FLASH": "seedance-2-5-flash"
+                    "SEEDANCE_2_5_FLASH": "seedance-2-5-flash",
+                    "SEEDANCE_2_5_UNCENSORED": "seedance-2-5-uncensored",
+                    "SEEDANCE_2_5_FLASH_UNCENSORED": "seedance-2-5-flash-uncensored"
                   }
                 },
                 "type": "enum",
@@ -75330,7 +76564,9 @@
                   "SEEDANCE_2_MINI": "seedance-2-mini",
                   "HAILUO_3_MAX": "hailuo-3-max",
                   "RUNWAY_GEN_4_5": "runway-gen-4-5",
-                  "SEEDANCE_2_5_FLASH": "seedance-2-5-flash"
+                  "SEEDANCE_2_5_FLASH": "seedance-2-5-flash",
+                  "SEEDANCE_2_5_UNCENSORED": "seedance-2-5-uncensored",
+                  "SEEDANCE_2_5_FLASH_UNCENSORED": "seedance-2-5-flash-uncensored"
                 },
                 "options": [
                   "wan-2-7-t2v",
@@ -75373,7 +76609,9 @@
                   "seedance-2-mini",
                   "hailuo-3-max",
                   "runway-gen-4-5",
-                  "seedance-2-5-flash"
+                  "seedance-2-5-flash",
+                  "seedance-2-5-uncensored",
+                  "seedance-2-5-flash-uncensored"
                 ]
               }
             },
@@ -76087,7 +77325,7 @@
     "category": "ai",
     "tags": ["Busca", "Web", "Internet"],
     "aliases": ["brave-search"],
-    "credits": 0.65
+    "credits": 0.8
   },
   {
     "toolName": "web-search",
@@ -76591,7 +77829,7 @@
     "category": "ai",
     "tags": ["Busca", "Web", "Internet"],
     "aliases": ["web-search"],
-    "credits": 0.65
+    "credits": 0.8
   },
   {
     "toolName": "kagi-search",
@@ -76740,7 +77978,7 @@
     "category": "ai",
     "tags": ["Busca", "Web", "IA"],
     "aliases": ["kagi-search"],
-    "credits": 1.95
+    "credits": 2.41
   },
   {
     "toolName": "mojeek-search",
@@ -76988,7 +78226,7 @@
     "category": "ai",
     "tags": ["Busca", "Web", "Internet"],
     "aliases": ["mojeek-search"],
-    "credits": 0.52
+    "credits": 0.64
   },
   {
     "toolName": "yep-search",
@@ -77236,7 +78474,7 @@
     "category": "ai",
     "tags": ["Busca", "Web", "Internet"],
     "aliases": ["yep-search"],
-    "credits": 0.52
+    "credits": 0.64
   },
   {
     "toolName": "execute-tool",
@@ -79905,6 +81143,30 @@
                                 },
                                 "type": "optional"
                               },
+                              "keywords": {
+                                "def": {
+                                  "type": "optional",
+                                  "innerType": {
+                                    "def": {
+                                      "type": "array",
+                                      "element": {
+                                        "def": {
+                                          "type": "string"
+                                        },
+                                        "type": "string"
+                                      }
+                                    },
+                                    "type": "array",
+                                    "element": {
+                                      "def": {
+                                        "type": "string"
+                                      },
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "type": "optional"
+                              },
                               "title": {
                                 "def": {
                                   "type": "string"
@@ -80003,6 +81265,47 @@
                                 },
                                 "options": ["platform", "company", "self"]
                               },
+                              "webPage": {
+                                "def": {
+                                  "type": "optional",
+                                  "innerType": {
+                                    "def": {
+                                      "type": "object",
+                                      "shape": {
+                                        "path": {
+                                          "def": {
+                                            "type": "string",
+                                            "checks": [{}]
+                                          },
+                                          "type": "string"
+                                        },
+                                        "openToolView": {
+                                          "def": {
+                                            "type": "optional",
+                                            "innerType": {
+                                              "def": {
+                                                "type": "literal",
+                                                "values": [true]
+                                              },
+                                              "type": "literal",
+                                              "values": {}
+                                            }
+                                          },
+                                          "type": "optional"
+                                        }
+                                      },
+                                      "catchall": {
+                                        "def": {
+                                          "type": "never"
+                                        },
+                                        "type": "never"
+                                      }
+                                    },
+                                    "type": "object"
+                                  }
+                                },
+                                "type": "optional"
+                              },
                               "space": {
                                 "def": {
                                   "type": "optional",
@@ -80076,6 +81379,30 @@
                               "type": "string"
                             },
                             "aliases": {
+                              "def": {
+                                "type": "optional",
+                                "innerType": {
+                                  "def": {
+                                    "type": "array",
+                                    "element": {
+                                      "def": {
+                                        "type": "string"
+                                      },
+                                      "type": "string"
+                                    }
+                                  },
+                                  "type": "array",
+                                  "element": {
+                                    "def": {
+                                      "type": "string"
+                                    },
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "type": "optional"
+                            },
+                            "keywords": {
                               "def": {
                                 "type": "optional",
                                 "innerType": {
@@ -80196,6 +81523,47 @@
                                 "self": "self"
                               },
                               "options": ["platform", "company", "self"]
+                            },
+                            "webPage": {
+                              "def": {
+                                "type": "optional",
+                                "innerType": {
+                                  "def": {
+                                    "type": "object",
+                                    "shape": {
+                                      "path": {
+                                        "def": {
+                                          "type": "string",
+                                          "checks": [{}]
+                                        },
+                                        "type": "string"
+                                      },
+                                      "openToolView": {
+                                        "def": {
+                                          "type": "optional",
+                                          "innerType": {
+                                            "def": {
+                                              "type": "literal",
+                                              "values": [true]
+                                            },
+                                            "type": "literal",
+                                            "values": {}
+                                          }
+                                        },
+                                        "type": "optional"
+                                      }
+                                    },
+                                    "catchall": {
+                                      "def": {
+                                        "type": "never"
+                                      },
+                                      "type": "never"
+                                    }
+                                  },
+                                  "type": "object"
+                                }
+                              },
+                              "type": "optional"
                             },
                             "space": {
                               "def": {

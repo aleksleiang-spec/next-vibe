@@ -208,6 +208,19 @@ export class RunningTaskRegistry {
   }
 
   /**
+   * The runs this process holds, oldest first (deploy drain status). Runs
+   * record no progress, so the drain can only judge them by age.
+   */
+  static describeRunning(): { id: string; label: string; ageMs: number }[] {
+    const now = Date.now();
+    return Array.from(entries(), ([id, entry]) => ({
+      id,
+      label: entry.label,
+      ageMs: now - entry.startedAt,
+    })).toSorted((a, b) => b.ageMs - a.ageMs);
+  }
+
+  /**
    * Abort every run this process holds (shutdown drain timed out). Each run
    * finishes as CANCELLED instead of staying RUNNING until the watchdog sweep.
    */

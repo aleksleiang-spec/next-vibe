@@ -9,9 +9,9 @@ export const translations: Omit<typeof enTranslations, "posts"> & {
     subtitle:
       "Cara {{appName}} dan next-vibe dibangun. Keputusan arsitektur, jalan buntu, dan hal-hal yang ternyata paling penting.",
     meta: {
-      title: "Panduan AI Tanpa Sensor, Ulasan Model & Blog | {{appName}}",
+      title: "Blog AI Tanpa Sensor: Uji Model, Panduan, API | {{appName}}",
       description:
-        "Panduan chat AI tanpa sensor, model abliterated, alternatif platform, API yang kompatibel dengan OpenAI, dan rekayasa open source dari {{appName}}.",
+        "Panduan AI tanpa sensor dengan harga nyata di {{appName}}: model abliterated, alternatif platform, tutorial API OpenAI, dan teknik open source.",
       category: "Blog",
       imageAlt: "Build Log next-vibe & {{appName}}",
       keywords:
@@ -19,6 +19,55 @@ export const translations: Omit<typeof enTranslations, "posts"> & {
     },
   },
   posts: {
+    aiWithNoRestrictions: {
+      title: "AI tanpa batasan: mana yang benar-benar menjawab",
+      category: "AI tanpa sensor",
+      excerpt:
+        "Batasan mana yang dibuang model tanpa sensor dan mana yang tetap, model yang menjawab saat ChatGPT menolak, dan cara memakainya gratis tanpa akun.",
+      readTime: "7 menit baca",
+    },
+    bestUncensoredAi: {
+      title: "AI tanpa sensor terbaik, dipilih sesuai apa yang Anda buat",
+      category: "AI tanpa sensor",
+      excerpt:
+        "Satu pilihan untuk pertanyaan sulit, chat harian, kode, roleplay, gambar dan video, dengan harga live, plus jenis platform yang cocok untuk Anda.",
+      readTime: "7 menit baca",
+    },
+    askUncensoredAi: {
+      title: "Tanya apa saja ke AI tanpa sensor: dapat jawaban, bukan ceramah",
+      category: "AI tanpa sensor",
+      excerpt:
+        "Model tanpa sensor mana yang ditanya soal fakta, politik, kesehatan, atau fiksi, cara menyusun pertanyaan, biaya satu pertanyaan, dan cara mengecek jawabannya.",
+      readTime: "7 menit baca",
+    },
+    glmFlashVsDeepseekFlash: {
+      title: "GLM 5.3 Flash vs DeepSeek V4.1 Flash: Flash tanpa sensor mana?",
+      category: "Perbandingan",
+      excerpt:
+        "Dua model abliterated termurah berdampingan: harga live per pesan dan per sejuta token, konteks, gambar, tools, dan kapan memilih yang mana.",
+      readTime: "7 menit baca",
+    },
+    gemini4VsGpt62: {
+      title: "Gemini 4 vs GPT-6.2: model mana untuk pekerjaan apa",
+      category: "Perbandingan",
+      excerpt:
+        "Hydrogen, Argon, dan Carbon melawan Sol dan Astra: harga token live, input video dan audio, biaya tambahan prompt panjang, dan yang harus dilakukan saat model menolak.",
+      readTime: "8 menit baca",
+    },
+    seedreamUncensoredGuide: {
+      title: "Seedream tanpa sensor? Batas 4.5 dan 5.5, dan apa gantinya",
+      category: "Model gambar",
+      excerpt:
+        "Seedream editor hebat dengan filter ringan, bukan model tanpa sensor. Tingkat dan harga live, plus model gambar yang menerima prompt eksplisit.",
+      readTime: "6 menit baca",
+    },
+    deepseekR1Guide: {
+      title: "DeepSeek R1 tahun 2026: masih layak, atau saatnya pindah?",
+      category: "Panduan Model",
+      excerpt:
+        "Apa itu R1, kenapa kami menandainya legacy, model DeepSeek mana yang menggantikannya untuk penalaran dan kerja harian, dan build tanpa sensor tanpa penolakan bawaan.",
+      readTime: "6 menit baca",
+    },
     veniceUncensored12Guide: {
       title: "Venice Uncensored 1.2: ID yang tepat untuk tugas yang tepat",
       category: "Panduan Model",
@@ -457,10 +506,10 @@ export const translations: Omit<typeof enTranslations, "posts"> & {
       readTime: "6 menit baca",
     },
     whatsNewApril2026: {
-      title: "123 model. Modalitas apa pun. Satu teman.",
+      title: "Cara baru berkarya lewat chat",
       category: "Update Produk",
       excerpt:
-        "Multimodal sungguhan di 123 model, teman AI dengan karakter yang nyata, ekonomi skill, dan perombakan total semua yang masih kasar. Ini yang berubah.",
+        "Ganti model di tengah percakapan dan buat gambar, video, atau musik di chat yang sama. Pembaruan April juga menghadirkan pendamping AI dengan karakter berbeda dan bursa skill.",
       readTime: "7 menit baca",
     },
     oneCodebase: {

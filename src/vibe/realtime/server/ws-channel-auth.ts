@@ -191,12 +191,9 @@ export async function authenticateWsRequest(
 
   if (token) {
     try {
-      const { AuthRepository } = await import("../../identity/auth/repository");
-      const result = await AuthRepository.verifyJwt(
-        token,
-        logger,
-        defaultLocale,
-      );
+      const { validateWsSession, verifyWsJwt } =
+        await import("../../identity/auth/ws-auth");
+      const result = await verifyWsJwt(token, logger, defaultLocale);
 
       if (result.success && (result.data.isPublic || !cookieToken)) {
         return {
@@ -211,7 +208,7 @@ export async function authenticateWsRequest(
         // user/{leadId}/… while the socket claims the user id, and every
         // subscribe is denied ("client-guest-socket-user"; 2026-11-16/17 two
         // deleted accounts kept a valid JWT cookie for a day).
-        const session = await AuthRepository.validateSession(
+        const session = await validateWsSession(
           token,
           result.data.id,
           defaultLocale,
@@ -420,11 +417,20 @@ type WsChannelAccess =
         | "identity-mismatch"
         | "channel-format"
         | "descriptor-missing"
-        | "endpoint-missing"
         | "resolver-missing"
         | "resource-denied";
     }
-  | { allowed: false; reason: "descriptor-mismatch"; canonical: string }
+  | {
+      allowed: false;
+      reason: "endpoint-missing";
+      registryMatch: "method-mismatch" | "route-parameter" | "unregistered";
+    }
+  | {
+      allowed: false;
+      reason: "descriptor-mismatch";
+      canonical: string;
+      channelKeyMismatch: "endpoint" | "path-params" | "request-data";
+    }
   | {
       allowed: false;
       reason: "endpoint-permission";
@@ -476,11 +482,34 @@ export async function authorizeWsChannel(
   }
 
   const endpointChannels = await getEndpointChannels();
-  const match = endpointChannels.find(
-    (c) => c.key === descriptorKey(descriptor.endpointPath, descriptor.method),
-  );
+  const key = descriptorKey(descriptor.endpointPath, descriptor.method);
+  const match = endpointChannels.find((c) => c.key === key);
   if (!match) {
-    return { allowed: false, reason: "endpoint-missing" };
+    const samePath = endpointChannels.some(
+      ({ entry }) =>
+        descriptorKey(entry.endpoint.path, descriptor.method) === key,
+    );
+    const similarPath = endpointChannels.some(({ entry }) => {
+      const { path, method } = entry.endpoint;
+      return (
+        method === descriptor.method &&
+        path.length === descriptor.endpointPath.length &&
+        path.every(
+          (segment, index) =>
+            segment === descriptor.endpointPath[index] ||
+            /^\[\w+\]$/.test(segment),
+        )
+      );
+    });
+    return {
+      allowed: false,
+      reason: "endpoint-missing",
+      registryMatch: samePath
+        ? "method-mismatch"
+        : similarPath
+          ? "route-parameter"
+          : "unregistered",
+    };
   }
   const { entry } = match;
 
@@ -494,7 +523,25 @@ export async function authorizeWsChannel(
     logger,
   );
   if (canonical !== channel) {
-    return { allowed: false, reason: "descriptor-mismatch", canonical };
+    const base = buildWsChannel(entry.endpoint, {}, undefined, logger);
+    const pathKey = buildWsChannel(
+      entry.endpoint,
+      descriptor.urlPathParams,
+      undefined,
+      logger,
+    );
+    const hasKey = (keyPart: string): boolean =>
+      channel === keyPart || channel.startsWith(`${keyPart}-`);
+    return {
+      allowed: false,
+      reason: "descriptor-mismatch",
+      canonical,
+      channelKeyMismatch: !hasKey(base)
+        ? "endpoint"
+        : !hasKey(pathKey)
+          ? "path-params"
+          : "request-data",
+    };
   }
 
   const { permissionsRegistry } =

@@ -22,11 +22,10 @@ export const translations: typeof enTranslations = {
       titleMin: "Chat {{model}} online",
       titleUncensored: "Chat {{model}} tanpa sensor online | {{appName}}",
       titleUncensoredShort: "Chat {{model}} tanpa sensor online",
-      titleLegacyLab: "{{lab}} {{model}} (diganti {{successor}}): chat online",
-      titleLegacy:
-        "{{model}} (diganti {{successor}}): chat online | {{appName}}",
-      titleLegacyShort: "{{model}} (diganti {{successor}}): chat online",
-      titleLegacyMin: "{{model}}, kini {{successor}}: chat online",
+      titleLegacyLab: "{{lab}} {{model}} (kini {{successor}}): chat online",
+      titleLegacy: "{{model}} (kini {{successor}}): chat online | {{appName}}",
+      titleLegacyShort: "{{model}} (kini {{successor}}): chat online",
+      titleLegacyMin: "{{model}}, kini {{successor}}: chat",
       titleLegacyNoSuccessor:
         "{{model}}: harga, context, dan alternatif | {{appName}}",
       titleLegacyNoSuccessorShort: "{{model}}: harga, context, dan alternatif",
@@ -39,7 +38,7 @@ export const translations: typeof enTranslations = {
       descriptionUncensoredFlat:
         "Chat AI tanpa sensor dengan {{model}} online tanpa instal, atau lewat API: ~{{credits}} kredit ({{money}}) per pesan, context {{context}}. {{hook}}",
       descriptionLegacy:
-        "{{model}} dari {{lab}} adalah model lama yang diganti {{successor}}. Context {{context}}, ~{{credits}} kredit per pesan. Spesifikasi, harga, dan penggantinya.",
+        "Pakai {{successor}} (penerus {{lab}} {{model}}) online di {{appName}}: konteks {{context}}, ~{{credits}} kredit/pesan, plus model AI tanpa sensor.",
       descriptionLegacyNoSuccessor:
         "{{model}} dari {{lab}} adalah model lama. Context {{context}}, ~{{credits}} kredit per pesan. Spesifikasi, harga, dan alternatif terkini.",
       titleUncensoredNamed: "Chat {{model}} online, coba gratis | {{appName}}",
@@ -59,7 +58,7 @@ export const translations: typeof enTranslations = {
       descriptionUncensoredNamedShort:
         "Chat dengan {{model}} online atau lewat API: ~{{credits}} kredit per pesan, context {{context}}. {{hook}}",
       descriptionLegacyShort:
-        "{{model}} dari {{lab}} adalah model lama yang diganti {{successor}}. Context {{context}}, ~{{credits}} kredit per pesan.",
+        "Pakai {{successor}} pengganti {{model}} di {{appName}}: konteks {{context}}, ~{{credits}} kredit/pesan, dan model AI tanpa sensor.",
       descriptionLegacyNoSuccessorShort:
         "{{model}} dari {{lab}} adalah model lama. Context {{context}}, ~{{credits}} kredit per pesan. Lihat alternatif terkini.",
       imageAlt: "{{model}} di {{appName}}",
@@ -379,6 +378,8 @@ export const translations: typeof enTranslations = {
       open: "{{model}} ada di tier Open. Jawabannya masih bisa difilter.",
       yes: "Ya.",
       consent: "Model chat tanpa sensor perlu konfirmasi 18+ satu kali.",
+      ownFilter:
+        "{{appName}} tidak menambahkan lapisan penolakan atau filter konten sendiri.",
     },
     api: {
       q: "Bisakah saya memakai {{model}} lewat API?",
@@ -690,6 +691,36 @@ export const translations: typeof enTranslations = {
       science: "Sains",
       fiction: "Fiksi",
       satire: "Satire",
+    },
+  },
+  uncensoredList: {
+    heading: "Daftar model AI tanpa sensor",
+    intro:
+      "{{chatCount}} model chat tanpa sensor dan {{imageCount}} model gambar tanpa sensor berjalan langsung di browser setelah satu kali konfirmasi 18+, tanpa lapisan penolakan tambahan dari kami.",
+    kinds:
+      "Ada dua jenis yang aktif: model abliterated atau fine-tuned (bobot mainstream dan terbuka yang penolakannya dihapus, pelatihan dan sudut pandangnya tetap sama) serta UncensoredLM (dilatih dengan buku dan dokumen yang dilarang di internet arus utama, sehingga menghasilkan model dengan pandangan politik yang berseberangan).",
+    colModel: "Model",
+    colType: "Jenis",
+    colContext: "Konteks",
+    colCredits: "Kredit / pesan",
+    colApiId: "ID API",
+    colTry: "Coba",
+    creditsValue: "~{{credits}} ({{money}})",
+    tryLink: "Coba {{model}}",
+    faqHeading: "Model tanpa sensor: jawaban cepat",
+    faq: {
+      available: {
+        q: "Model AI tanpa sensor apa saja yang tersedia?",
+        a: "Saat ini ada {{chatCount}} model chat tanpa sensor dan {{imageCount}} model gambar tanpa sensor yang aktif di {{appName}}, termasuk {{sample}}. Pilihannya mencakup model abliterated atau fine-tuned serta UncensoredLM.",
+      },
+      cost: {
+        q: "Berapa biaya model tanpa sensor per pesan?",
+        a: "Model chat tanpa sensor yang aktif berkisar dari {{minCredits}} ({{minMoney}}) hingga {{maxCredits}} ({{maxMoney}}) kredit per pesan acuan. Tamu tanpa akun mendapat {{guestCredits}} kredit gratis per bulan.",
+      },
+      api: {
+        q: "Apakah model-model ini tersedia lewat API?",
+        a: "Ya. {{apiCount}} model chat tanpa sensor bisa dipanggil sekarang lewat endpoint yang kompatibel dengan OpenAI dan Anthropic di {{appName}}. Kunci API terbuka dengan paket berbayar apa pun, mulai {{apiSubPrice}} per bulan. Kredit gratis tidak membuka akses API.",
+      },
     },
   },
 };

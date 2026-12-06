@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Lustify v8 : réglages, prix et limites | {{appName}}",
     description:
-      "Ce qu'est Lustify v8, les réglages actifs sur {{appName}}, un portrait pas à pas, le prix par image et quand Chroma ou Qwen Edit Uncensored convient mieux.",
+      "Tout sur Lustify v8 : réglages actifs sur {{appName}}, portrait pas à pas, prix par image et quand préférer Chroma ou Qwen Edit Uncensored.",
     category: "Guide de modèle",
     imageAlt: "{{appName}} : guide du modèle d'image Lustify v8",
     keywords:
@@ -173,9 +173,9 @@ export const translations: typeof enTranslations = {
     weak: "Nos notes sur le modèle le jugent faible pour le texte dans l'image, les scènes complexes et les styles artistiques.",
     commercial:
       "Usage commercial : notre catalogue l'indique comme restreint par une licence communautaire, et la page Civitai porte les conditions de licence de l'auteur. Lisez les deux avant de vendre quoi que ce soit créé avec.",
-    law: "Pas de filtre de notre part, donc la loi est votre affaire. Les images sexuelles de mineurs sont illégales partout. Dans de nombreux pays, les images sexuelles d'une personne réelle sans son consentement le sont aussi.",
+    law: "Sans censure, la loi reste votre affaire. Les images sexuelles de mineurs sont illégales partout. Dans de nombreux pays, les images sexuelles d'une personne réelle sans son consentement le sont aussi.",
     callout:
-      "Non censuré veut dire que nous n'ajoutons aucun filtre. Pas que le modèle sait tout faire. Utilisez-le là où il excelle.",
+      "Sans censure veut dire que nous ne censurons ni vos prompts ni vos images. Pas que le modèle sait tout faire. Utilisez-le là où il excelle.",
   },
   faq: {
     title: "FAQ",
@@ -209,7 +209,7 @@ export const translations: typeof enTranslations = {
     },
     roleplayLink:
       "Des personnages pour vos histoires : le guide du jeu de rôle non censuré",
-    abliteratedLink: "Modèles abliterés ou non censurés : la différence",
+    abliteratedLink: "Modèles ablitérés ou non censurés : la différence",
     faqLink: "FAQ sur l'IA non censurée : des réponses claires",
     pricingLink: "Voir les abonnements et packs de crédits",
   },

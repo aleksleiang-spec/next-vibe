@@ -1,7 +1,5 @@
 import { and, eq, isNull, ne, or, sql } from "drizzle-orm";
 
-import { linkHostingGuestPool } from "@/credits/anti-farming/related-pool";
-
 import { coreEnv } from "../../core/env";
 import type { CountryLanguage } from "../../core/i18n/core/config";
 import { getLanguageAndCountryFromLocale } from "../../core/i18n/core/language-utils";
@@ -154,7 +152,21 @@ export async function createAnonymousLead(
           findReusable,
         );
   if (lead.created) {
-    void linkHostingGuestPool(lead.id, clientInfo.ipAddress, logger);
+    // Defer the credit anti-farming schema and pool linker off cold auth/WS imports.
+    void import("@/credits/anti-farming/related-pool")
+      .then(({ linkHostingGuestPool }) =>
+        linkHostingGuestPool(
+          lead.id,
+          clientInfo.ipAddress,
+          clientInfo.userAgent,
+          logger,
+        ),
+      )
+      .catch((error) => {
+        logger.warn("Failed to load hosting guest pool linker", {
+          error: parseError(error).message,
+        });
+      });
   }
   return lead.id;
 }
@@ -362,6 +374,10 @@ async function linkLeadsByIp(
       ),
       stage: "insert-select-links",
       transactional,
+      refusalDetail: {
+        addressFamily: ipAddress.includes(":") ? "ipv6" : "ipv4",
+        provisioningConnection: transactional ? "guest-lead-pool" : "main-pool",
+      },
       elapsedMs: Math.round(performance.now() - startedAt),
     });
     if (transactional) {

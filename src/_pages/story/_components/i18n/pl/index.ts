@@ -126,7 +126,7 @@ export const translations: typeof enTranslations = {
       or: "LUB",
       clickToExplore: "Odkryj",
       badge: "Mały zespół · Open source · Rozwijamy otwarcie",
-      header: "AI, które nie mówi ci, co masz myśleć.",
+      header: "Czat AI bez cenzury. Ty wybierasz model.",
       subheader:
         "Bez odmów. Nikt nie czyta Twoich rozmów. To Ty decydujesz, jak działa Twoja AI.",
       chipChat: "Czat",

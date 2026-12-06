@@ -19,6 +19,7 @@ import {
   isPglite,
   pgliteClient,
   reopenPgliteAfterMigrations,
+  retainPgliteIdleConnection,
 } from "../../../database/client";
 import { databaseEnv } from "../../../database/env";
 import { DatabaseGenerateRepository } from "../../../database/generate/repository";
@@ -75,6 +76,7 @@ export class DevDatabaseSetup {
     }
 
     if (isPglite) {
+      retainPgliteIdleConnection();
       logger.vibe(formatDatabase("PGlite mode — skipping Docker", "🐘"));
       const ready = await DevDatabaseSetup.performDatabaseOperations(
         data,
@@ -545,6 +547,7 @@ export class DevDatabaseSetup {
 
         const pool = new Pool({
           connectionString: databaseEnv.DATABASE_URL,
+          application_name: "vibe-dev-probe",
           connectionTimeoutMillis: 5000,
         });
 

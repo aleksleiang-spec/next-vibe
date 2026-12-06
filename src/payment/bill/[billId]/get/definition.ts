@@ -78,6 +78,11 @@ const { GET } = createEndpoint({
         hidden: true,
         schema: z.boolean(),
       }),
+      automaticReverseCharge: responseField(scopedTranslation, {
+        type: WidgetType.TEXT,
+        label: "widget.reverseCharge",
+        schema: z.boolean().optional(),
+      }),
       canRecordReverseCharge: responseField(scopedTranslation, {
         type: WidgetType.TEXT,
         hidden: true,
@@ -121,6 +126,8 @@ const { GET } = createEndpoint({
             base: z.number(),
             ratePercent: z.number(),
             amount: z.number(),
+            eurBase: z.number().optional(),
+            eurAmount: z.number().optional(),
           })
           .nullish(),
       }),

@@ -69,6 +69,40 @@ describe("remote_connections narrow projections and SQL capability lookups", () 
     expect("transportMode" in REMOTE_CONNECTION_METADATA_COLUMNS).toBe(true);
   });
 
+  it("diagnoses missing and inactive targets without looking up another owner", async () => {
+    const { RemoteConnectionRepository } = await import("./repository");
+    const userId = crypto.randomUUID();
+    await pg.query(
+      `INSERT INTO remote_connections (
+        user_id, instance_id, remote_url, token, lead_id, is_active
+      ) VALUES ($1, 'offline-test', 'https://offline.example', '', 'lead-offline', false)`,
+      [userId],
+    );
+
+    expect(
+      await RemoteConnectionRepository.describeUnavailableDispatchTarget(
+        userId,
+        "offline-test",
+      ),
+    ).toBe("inactive");
+    expect(
+      await RemoteConnectionRepository.describeUnavailableDispatchTarget(
+        crypto.randomUUID(),
+        "offline-test",
+      ),
+    ).toBe("no-connection");
+    await pg.query(
+      "UPDATE remote_connections SET is_active = true WHERE user_id = $1",
+      [userId],
+    );
+    expect(
+      await RemoteConnectionRepository.describeUnavailableDispatchTarget(
+        userId,
+        "offline-test",
+      ),
+    ).toBe("became-active");
+  });
+
   it("loads transport, tool names, filtered capabilities, and single-tool checks without transferring full snapshots", async () => {
     const { RemoteConnectionRepository } = await import("./repository");
     const userId = crypto.randomUUID();
@@ -82,11 +116,12 @@ describe("remote_connections narrow projections and SQL capability lookups", () 
     await pg.query(
       `INSERT INTO remote_connections (
          user_id, instance_id, remote_url, token, lead_id,
-         transport_mode, remote_transport_mode, is_active, is_reverse_entry, capabilities
+         transport_mode, remote_transport_mode, is_active, is_reverse_entry, capabilities,
+         capabilities_version, last_synced_at
        ) VALUES
-         ($1, 'hermes', 'https://hermes.example', $2, 'lead-h', 'reverse-ws', 'direct-http', true, false, $3::jsonb),
-         ($1, 'empty-peer', 'https://empty.example', $2, 'lead-e', 'direct-http', 'direct-http', true, false, '[]'::jsonb),
-         ($1, 'null-peer', 'https://null.example', $2, 'lead-n', 'direct-http', 'direct-http', true, true, NULL)`,
+         ($1, 'hermes', 'https://hermes.example', $2, 'lead-h', 'reverse-ws', 'direct-http', true, false, $3::jsonb, 'f001fee', '2026-12-04T00:00:00Z'),
+         ($1, 'empty-peer', 'https://empty.example', $2, 'lead-e', 'direct-http', 'direct-http', true, false, '[]'::jsonb, NULL, NULL),
+         ($1, 'null-peer', 'https://null.example', $2, 'lead-n', 'direct-http', 'direct-http', true, true, NULL, NULL, NULL)`,
       [userId, encToken, JSON.stringify(caps)],
     );
 
@@ -116,6 +151,8 @@ describe("remote_connections narrow projections and SQL capability lookups", () 
       known: true,
       knownCount: 3,
       capabilitySnapshot: "present",
+      capabilitiesVersion: "f001fee",
+      lastSyncedAt: new Date("2026-12-04T00:00:00Z"),
     });
 
     expect(
@@ -128,6 +165,8 @@ describe("remote_connections narrow projections and SQL capability lookups", () 
       known: false,
       knownCount: 3,
       capabilitySnapshot: "tool-not-listed",
+      capabilitiesVersion: "f001fee",
+      lastSyncedAt: new Date("2026-12-04T00:00:00Z"),
     });
 
     expect(
@@ -140,6 +179,8 @@ describe("remote_connections narrow projections and SQL capability lookups", () 
       known: false,
       knownCount: 0,
       capabilitySnapshot: "empty",
+      capabilitiesVersion: null,
+      lastSyncedAt: null,
     });
 
     expect(
@@ -152,6 +193,8 @@ describe("remote_connections narrow projections and SQL capability lookups", () 
       known: false,
       knownCount: 0,
       capabilitySnapshot: "missing",
+      capabilitiesVersion: null,
+      lastSyncedAt: null,
     });
 
     expect(

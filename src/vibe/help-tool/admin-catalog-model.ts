@@ -80,12 +80,14 @@ export function buildLibraryCatalog({
     placements.set(route, {
       route,
       aliases: tool.aliases.length ? [...tool.aliases] : undefined,
-      title: tool.titleShort || tool.title,
+      keywords: tool.tags.length ? [...tool.tags] : undefined,
+      title: meta.webPage ? tool.title : tool.titleShort || tool.title,
       description: tool.description,
       categoryLabel: categoryLabel(tool.category, locale, category),
       kind: meta.kind,
       job: meta.job,
       scope: meta.scope,
+      webPage: meta.webPage,
       space: meta.space,
       recordOf: meta.recordOf,
     });

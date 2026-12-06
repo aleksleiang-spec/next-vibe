@@ -12,7 +12,8 @@ export const translations: typeof enTranslations = {
   },
   period: {
     label: "Période",
-    description: "Mois ou trimestre de la déclaration",
+    description:
+      "Mois ou trimestre. Pour les petites entreprises allemandes, l’année civile est aussi disponible.",
     month: "{{month}} {{year}}",
     quarter: "T{{quarter}} {{year}}",
   },
@@ -20,6 +21,7 @@ export const translations: typeof enTranslations = {
     "Vérifiez les montants avant de déposer la déclaration sur votre espace fiscal.",
   summary: "{{company}}, du {{from}} au {{to}}",
   formats: {
+    DE_UST_ANNUAL: "Déclaration annuelle de TVA allemande (§ 13b)",
     SK_DPH: "Lignes de la déclaration DPH (DPHv25)",
     DE_USTVA: "Umsatzsteuer-Voranmeldung (UStVA)",
     DE_EUR_SMALL_BUSINESS: "Synthèse EÜR (franchise § 19 UStG)",
@@ -28,6 +30,8 @@ export const translations: typeof enTranslations = {
     GENERIC_VAT: "Synthèse de TVA par taux",
   },
   dueByFormat: {
+    DE_UST_ANNUAL:
+      "Déposez la déclaration annuelle dans ELSTER après avoir rapproché les acomptes dus.",
     SK_DPH:
       "À déposer par voie électronique au plus tard le 25 du mois suivant.",
     DE_USTVA: "Échéance le 10 du mois suivant via ELSTER.",
@@ -41,10 +45,11 @@ export const translations: typeof enTranslations = {
   smallBusiness: {
     title: "Aucune déclaration de TVA requise (franchise petite entreprise)",
     body: {
+      DE_UST_ANNUAL: "",
       SK_DPH: "Cette entreprise n'est pas assujettie à la TVA.",
       DE_USTVA: "Aucune déclaration UStVA périodique n'est requise.",
       DE_EUR_SMALL_BUSINESS:
-        "Cette entreprise applique le régime § 19 UStG. Aucune UStVA périodique n'est due. Voici votre synthèse EÜR pour la période.",
+        "L’exonération du § 19 couvre vos ventes. Déclarez la TVA due au titre du § 13b pour les périodes concernées. Le récapitulatif EÜR figure ci-dessous.",
       AT_UVA: "Aucune déclaration UVA périodique n'est requise.",
       AT_EA_SMALL_BUSINESS:
         "Cette entreprise applique la franchise § 6 al. 1 Z 27 UStG. Voici votre synthèse recettes-dépenses pour la période.",
@@ -116,6 +121,8 @@ export const translations: typeof enTranslations = {
     D2: "D.2 Autres opérations (clients sans numéro de TVA)",
   },
   warnings: {
+    unclassifiedReverseCharge:
+      "Vérifiez la base en EUR et le pays du fournisseur pour {{count}} écritures d’autoliquidation avant le dépôt.",
     noVatId:
       "L'entreprise n'a pas de numéro de TVA valide configuré. Ajoutez-le avant le dépôt.",
     noTaxId:
@@ -128,6 +135,7 @@ export const translations: typeof enTranslations = {
       "La TVA déduite sur les factures simplifiées a atteint 3 000 EUR. Détaillez-les par fournisseur en B.3.2 avant le dépôt.",
   },
   actions: {
+    downloadEur: "Télécharger le CSV EÜR",
     openPortal: "Ouvrir {{portal}}",
     downloadXml: "Télécharger le XML",
     downloadCsv: "Télécharger le CSV",

@@ -2,30 +2,66 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Alternatywy dla ChatGPT bez cenzury | {{appName}}",
+    title: "ChatGPT bez cenzury? Ta alternatywa odpowie | {{appName}}",
     description:
-      "Szukasz ChatGPT bez cenzury? Porównaj modele abliterowane i UncensoredLM na {{appName}} z Venice, NanoGPT i aplikacjami lokalnymi. Darmowe kredyty.",
+      "Alternatywa dla ChatGPT bez cenzury: modele bez cenzury obok GPT w jednym czacie. Na co odpowiadają, gdy GPT odmawia, porównanie, darmowe kredyty.",
     category: "Poradnik",
     imageAlt: "{{appName}}: alternatywy dla ChatGPT bez ograniczeń",
     keywords:
-      "alternatywa dla ChatGPT, alternatywa dla ChatGPT bez filtrów, niecenzurowany ChatGPT, ChatGPT bez ograniczeń, ChatGPT bez cenzury, niecenzurowany czat AI, niecenzurowana AI, UncensoredLM, niecenzurowana AI do polityki, {{appName}}, Claude, GPT, Gemini, DeepSeek, Venice",
+      "alternatywa dla ChatGPT bez cenzury, alternatywy dla ChatGPT bez cenzury, nieocenzurowana alternatywa dla ChatGPT, alternatywa dla ChatGPT bez ograniczeń, alternatywa dla ChatGPT, alternatywa dla ChatGPT bez filtrów, niecenzurowany ChatGPT, ChatGPT bez ograniczeń, ChatGPT bez cenzury, niecenzurowany czat AI, niecenzurowana AI, UncensoredLM, niecenzurowana AI do polityki, {{appName}}, Claude, GPT, Gemini, DeepSeek, Venice",
   },
   hero: {
     backToBlog: "Wróć do bloga",
     category: "Poradnik",
     readTime: "7 min czytania",
-    title: "Czy istnieje ChatGPT bez ograniczeń?",
+    title:
+      "Alternatywa dla ChatGPT bez cenzury: odpowiada tam, gdzie GPT odmawia",
     subtitle:
-      "Nie. Ale modele bez cenzury odpowiadają tam, gdzie GPT odmawia, w tym samym czacie. Porównaj modele mainstreamowe, otwarte i bez cenzury w {{appName}} oraz ich ceny.",
+      "GPT wszędzie trzyma się swoich zabezpieczeń. Modele bez cenzury odpowiadają w tym samym czacie. Porównaj modele mainstreamowe, otwarte i bez cenzury w {{appName}} oraz ich ceny.",
   },
   intro: {
-    lead: "Nie. ChatGPT i każdy model GPT zachowują zabezpieczenia OpenAI: w aplikacji, w API i w {{appName}}, a prompty jailbreak przestają działać po kolejnej aktualizacji. Jeśli chcesz odpowiedzi bez tych ograniczeń, przejdź na model z poziomu bez cenzury. On też może odmówić albo się pomylić.",
+    lead: "Alternatywa dla ChatGPT bez cenzury, która naprawdę działa, to inny model w takim samym czacie: w {{appName}} obok GPT czeka {{uncensored}} modeli bez cenzury, a przełączasz się jednym kliknięciem. Samo GPT zachowuje zabezpieczenia OpenAI w aplikacji, w API i w {{appName}}, a prompty jailbreak przestają działać po kolejnej aktualizacji.",
     p2: "W {{appName}} masz do wyboru {{modelCount}} modeli w trzech kategoriach. Wszystkie korzystają z tego samego salda kredytów.",
   },
   exists: {
     title: "Dlaczego GPT wszędzie zachowuje swoje zabezpieczenia",
     p1: "ChatGPT korzysta z zabezpieczeń OpenAI. Jeśli wybierzesz GPT w {{appName}}, nadal obowiązują zabezpieczenia dostawcy.",
     p2: "Aby wypróbować czat z mniejszą liczbą ograniczeń, wybierz w {{appName}} model z kategorii bez cenzury. Możesz zacząć jako gość w przeglądarce.",
+  },
+  versus: {
+    title: "ChatGPT kontra alternatywa bez cenzury",
+    intro: "Co naprawdę się zmienia, gdy zmieniasz model, a nie aplikację.",
+    colTopic: "Co się zmienia",
+    colChatgpt: "ChatGPT",
+    colUs: "Modele bez cenzury w {{appName}}",
+    rows: {
+      rules: {
+        topic: "Kto decyduje, na co dostaniesz odpowiedź",
+        chatgpt: "Zasady korzystania i zabezpieczenia OpenAI.",
+        us: "Na poziomie bez cenzury nie ma warstwy odmów ani dodatkowego filtra.",
+      },
+      models: {
+        topic: "Wybór modeli",
+        chatgpt: "Modele GPT od OpenAI.",
+        us: "{{modelCount}} modeli, w tym {{uncensored}} bez cenzury, a GPT też.",
+      },
+      viewpoint: {
+        topic: "Inny światopogląd",
+        chatgpt: "Dane treningowe i dostrojenie jednego laboratorium.",
+        us: "UncensoredLM, model z przeciwnymi poglądami politycznymi, obok modeli abliterowanych.",
+      },
+      switch: {
+        topic: "Zmiana modelu w trakcie czatu",
+        chatgpt: "Tylko między wersjami GPT.",
+        us: "Dowolny model do następnej wiadomości, historia rozmowy zostaje.",
+      },
+      api: {
+        topic: "API",
+        chatgpt: "API OpenAI, te same zabezpieczenia.",
+        us: "Endpointy zgodne z OpenAI i Anthropic, klucze przy każdym zakupie.",
+      },
+    },
+    restrictionsLink: "AI bez ograniczeń: co znika, a co zostaje",
   },
   tiers: {
     title: "Co właściwie znaczy „bez cenzury”?",

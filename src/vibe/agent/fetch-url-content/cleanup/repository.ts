@@ -17,9 +17,16 @@ const CACHE_THREAD_ID = "url-fetch-cache";
 const RETENTION_DAYS = 7;
 const RETENTION_MS = RETENTION_DAYS * 24 * 60 * 60 * 1000;
 
+function yieldEventLoopTurn(): Promise<void> {
+  return new Promise<void>((resolve) => {
+    setTimeout(resolve, 0);
+  });
+}
+
 export class UrlCacheCleanupRepository {
   static async cleanup(
     logger: EndpointLogger,
+    abortSignal?: AbortSignal,
   ): Promise<ResponseType<UrlCacheCleanupPostResponseOutput>> {
     const cutoff = new Date(Date.now() - RETENTION_MS);
 
@@ -28,13 +35,21 @@ export class UrlCacheCleanupRepository {
     );
 
     const adapter = getStorageAdapter();
-    const allFiles = await adapter.listFilesByThread(CACHE_THREAD_ID);
+    const allFiles = await adapter.listFilesByThread(CACHE_THREAD_ID, {
+      signal: abortSignal,
+    });
 
     let deletedCount = 0;
     const totalScanned = allFiles.length;
 
     for (const metadata of allFiles) {
+      if (abortSignal?.aborted) {
+        break;
+      }
       if (metadata.uploadedAt < cutoff) {
+        if (deletedCount > 0) {
+          await yieldEventLoopTurn();
+        }
         await adapter.deleteFile(metadata.id, CACHE_THREAD_ID);
         deletedCount++;
       }

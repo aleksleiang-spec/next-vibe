@@ -40,7 +40,7 @@ import {
 import { FormAlertWidget } from "next-vibe/unified-ui/widgets/interactive/form-alert/widget";
 import { SubmitButtonWidget } from "next-vibe/unified-ui/widgets/interactive/submit-button/widget";
 import type { JSX } from "react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { AnyRoleModelSelection } from "../models/selection";
 import {
@@ -86,23 +86,7 @@ export function SpeechToTextContainer(): JSX.Element {
 
   const [copied, setCopied] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const fileInputRef = useRef<InputRefObject | null>(null);
-
-  const startTimer = useCallback((): void => {
-    setRecordingSeconds(0);
-    timerRef.current = setInterval(() => {
-      setRecordingSeconds((s) => s + 1);
-    }, 1000);
-  }, []);
-
-  const stopTimer = useCallback((): void => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-    setRecordingSeconds(0);
-  }, []);
 
   const {
     isRecording,
@@ -116,31 +100,27 @@ export function SpeechToTextContainer(): JSX.Element {
     language,
     user,
     logger,
-    onTranscript: () => {
-      stopTimer();
-    },
-    onError: () => {
-      stopTimer();
-    },
   });
+
+  useEffect(() => {
+    if (!isRecording) {
+      return;
+    }
+    const timer = setInterval(() => {
+      setRecordingSeconds((seconds) => seconds + 1);
+    }, 1000);
+    return (): void => clearInterval(timer);
+  }, [isRecording]);
 
   const handleMicClick = useCallback(async (): Promise<void> => {
     if (isRecording) {
       stopRecording();
-      stopTimer();
     } else {
+      setRecordingSeconds(0);
       clearError();
       await startRecording();
-      startTimer();
     }
-  }, [
-    isRecording,
-    startRecording,
-    stopRecording,
-    startTimer,
-    stopTimer,
-    clearError,
-  ]);
+  }, [isRecording, startRecording, stopRecording, clearError]);
 
   const handleFileChange = useCallback(
     (e: InputChangeEvent<"file">): void => {

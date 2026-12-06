@@ -590,12 +590,15 @@ export class RemoteConnectionInstanceRepository {
     let newLeadId: string;
     {
       const loginEndpoints = await import("@/user/public/login/definition");
+      const remotePingLeadId =
+        (await RemoteTransport.fetchLeadId(remoteUrl)) ??
+        (row.leadId || undefined);
       const {
         response: loginResult,
         status: loginStatus,
         networkError: loginNetworkError,
       } = await RemoteTransport.callEndpointDirect({
-        connection: { remoteUrl, token: "" },
+        connection: { remoteUrl, leadId: remotePingLeadId },
         definition: loginEndpoints.default.POST,
         input: { email, password, rememberMe: true },
         locale,
@@ -610,7 +613,12 @@ export class RemoteConnectionInstanceRepository {
         });
       }
       if (!loginResult.success) {
-        if (loginStatus === 401) {
+        if (
+          RemoteTransport.isLoginCredentialsRejected(
+            loginStatus,
+            loginResult.errorType.errorKey,
+          )
+        ) {
           return fail({
             message: t("get.errors.unauthorized.title"),
             errorType: ErrorResponseTypes.UNAUTHORIZED,
@@ -679,7 +687,7 @@ export class RemoteConnectionInstanceRepository {
     let peerLeg: "reverse-ws" | "direct-http" | undefined;
     if (reverseToken) {
       const selfInstanceId =
-        RemoteConnectionRepository.deriveDefaultSelfInstanceId();
+        await RemoteConnectionRepository.getLocalInstanceId(user.id);
 
       let pushed = false;
       const RETRY_DELAYS_MS = [0, 1000, 3000];
@@ -702,6 +710,7 @@ export class RemoteConnectionInstanceRepository {
             localUrl,
             reverseToken,
             reverseLeadId: reverseLeadId ?? user.leadId,
+            selfUserId: user.id,
             // connect-reverse REQUIRES syncScope — the reauth re-register must
             // carry THIS connection's current scope (from the DB row), not omit
             // it (omission 400'd every reauth push, so the remote kept the stale

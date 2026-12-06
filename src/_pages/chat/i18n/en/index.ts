@@ -490,15 +490,6 @@ export const translations = {
       create: "Create Skill",
     },
   },
-  searchToggle: {
-    search: "Search",
-    enabledTitle: "Brave Search enabled (+0.65 credits per search)",
-    disabledTitle: "Brave Search disabled (+0.65 credits per search)",
-    creditIndicator: "+0.65",
-    unconfiguredTitle: "Web search not configured",
-    unconfiguredBrave: "For Brave Search, add to your .env:",
-    unconfiguredKagi: "For Kagi Search, add to your .env:",
-  },
   toolsButton: {
     title: "Configure AI Tools",
     tools: "Tools",

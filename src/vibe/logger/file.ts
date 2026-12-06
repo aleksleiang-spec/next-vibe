@@ -179,6 +179,16 @@ export function writeServerLogOfflineHint(): void {
 }
 
 /**
+ * Name the per-tab sink using only bounded browser tab IDs. Reports without a
+ * usable ID still reach the local log under a fixed filename.
+ */
+export function clientLogFilename(tabId: string): string {
+  return /^[A-Za-z0-9_-]{1,80}$/.test(tabId)
+    ? `vibe-client-${tabId}.log`
+    : "vibe-client-unattributed.log";
+}
+
+/**
  * Append a log entry to a per-tab client log file (.tmp/vibe-client-{tabId}.log).
  * Called from the client-log API endpoint when a browser tab reports an error/warn.
  */
@@ -188,7 +198,7 @@ export function clientFileLog(
   data?: Record<string, LoggerMetadata>,
 ): void {
   try {
-    const path = getLogFilePath(`vibe-client-${tabId}.log`);
+    const path = getLogFilePath(clientLogFilename(tabId));
     if (!path) {
       return;
     }

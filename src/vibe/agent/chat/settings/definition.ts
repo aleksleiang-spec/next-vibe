@@ -30,9 +30,17 @@ import { ViewMode, ViewModeDB, ViewModeOptions } from "../enum";
 import {
   CHAT_SETTINGS_GET_ALIAS,
   CHAT_SETTINGS_UPDATE_ALIAS,
+  DEFAULT_TURN_CREDIT_LIMIT,
   DEFAULT_TURN_STEP_LIMIT,
+  turnCreditLimitSchema,
   turnStepLimitSchema,
 } from "./constants";
+import {
+  DetailsDisplay,
+  DetailsDisplayDB,
+  DetailsDisplaySelectableDB,
+  DetailsDisplaySelectableOptions,
+} from "./enum";
 import { scopedTranslation } from "./i18n";
 import {
   toolPreferencePatchSchema,
@@ -116,11 +124,21 @@ const { GET } = createEndpoint({
         hidden: true,
         schema: z.enum(ViewModeDB),
       }),
+      detailsDisplay: responseField(scopedTranslation, {
+        type: WidgetType.TEXT,
+        hidden: true,
+        schema: z.enum(DetailsDisplayDB).default(DetailsDisplay.AUTO),
+      }),
 
       turnStepLimit: responseField(scopedTranslation, {
         type: WidgetType.TEXT,
         hidden: true,
         schema: turnStepLimitSchema.default(DEFAULT_TURN_STEP_LIMIT),
+      }),
+      turnCreditLimit: responseField(scopedTranslation, {
+        type: WidgetType.TEXT,
+        hidden: true,
+        schema: turnCreditLimitSchema.default(DEFAULT_TURN_CREDIT_LIMIT),
       }),
 
       // Preferred web search provider. null = auto-detect
@@ -304,9 +322,11 @@ const { GET } = createEndpoint({
         activeFavoriteId: null,
         ttsAutoplay: false,
         viewMode: ViewMode.LINEAR,
+        detailsDisplay: DetailsDisplay.AUTO,
         searchProvider: null,
         codingAgent: null,
         turnStepLimit: DEFAULT_TURN_STEP_LIMIT,
+        turnCreditLimit: DEFAULT_TURN_CREDIT_LIMIT,
         dreamerEnabled: false,
         dreamerFavoriteId: null,
         dreamerSchedule: "0 2 * * *",
@@ -408,12 +428,28 @@ const { POST } = createEndpoint({
         columns: 6,
         schema: z.enum(ViewModeDB).optional(),
       }),
+      detailsDisplay: requestField(scopedTranslation, {
+        type: WidgetType.FORM_FIELD,
+        fieldType: FieldDataType.SELECT,
+        label: "post.detailsDisplay.label" as const,
+        description: "post.detailsDisplay.description" as const,
+        options: DetailsDisplaySelectableOptions,
+        columns: 6,
+        schema: z.enum(DetailsDisplaySelectableDB).optional(),
+      }),
       turnStepLimit: requestField(scopedTranslation, {
         type: WidgetType.FORM_FIELD,
         fieldType: FieldDataType.NUMBER,
         label: "post.turnStepLimit.label",
         description: "post.turnStepLimit.description",
         schema: turnStepLimitSchema.optional(),
+      }),
+      turnCreditLimit: requestField(scopedTranslation, {
+        type: WidgetType.FORM_FIELD,
+        fieldType: FieldDataType.NUMBER,
+        label: "post.turnCreditLimit.label",
+        description: "post.turnCreditLimit.description",
+        schema: turnCreditLimitSchema.optional(),
       }),
       // Preferred web search provider. null = auto-detect
       searchProvider: requestField(scopedTranslation, {

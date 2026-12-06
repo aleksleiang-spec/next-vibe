@@ -150,7 +150,7 @@ export const translations: typeof enTranslations = {
     weak: "Wo die anderen vorn liegen: Die Kartenbibliothek von Chub und der öffentliche Katalog von Character.AI sind beide weit größer als unserer, und Character.AI hat die ausgereiftere Handy-App.",
     skillsLink: "Charaktere und Skills ansehen",
     buildLink: "Charakter bauen oder importieren",
-    modelLink: "Leitfaden: KI-Rollenspiel ohne Filter",
+    modelLink: "Leitfaden: unzensiertes KI-Rollenspiel",
     versusLink: "{{appName}} vs Character.AI: der ganze Vergleich",
   },
   faq: {

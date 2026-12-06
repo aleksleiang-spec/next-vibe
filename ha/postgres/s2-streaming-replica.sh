@@ -51,7 +51,8 @@ init)
     --log-opt max-size=20m --log-opt max-file=5 \
     -v "$DATA":/var/lib/postgresql/data \
     "$IMAGE" postgres -c hot_standby=on -c hot_standby_feedback=on \
-      -c wal_level=replica -c max_wal_senders=10 -c max_replication_slots=10
+      -c wal_level=replica -c max_wal_senders=10 -c max_replication_slots=10 \
+      -c "log_line_prefix=%m [%p] %q%u@%d/%h app=%a "
   echo "started $NAME"; sleep 5; exec bash "$0" status
   ;;
 status)

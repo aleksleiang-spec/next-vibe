@@ -37,11 +37,14 @@ import { CSRF_TOKEN_COOKIE_NAME } from "@/env/constants";
 
 import type { CountryLanguage } from "../../core/i18n/core/config";
 import {
-  nearbyBrowserTransportFailure,
+  browserTransportComparison,
   recordBrowserTransportFailure,
 } from "../../logger/browser-transport-evidence";
+import { currentBuildId } from "../../logger/chunk-reload";
+import { OperationalOutcome } from "../../logger/operational-outcomes";
+import { readPageBuildId } from "../../logger/page-build-header";
 import { navigationTimingEvidence } from "../../logger/resource-diagnostics";
-import type { EndpointLogger } from "../../logger/types";
+import type { EndpointLogger, LoggerMetadata } from "../../logger/types";
 import { mintRequestId } from "../../logger/with-log-context";
 import type {
   EventHandler,
@@ -55,6 +58,7 @@ import {
   parseWsClientFrame,
   WS_BROWSER_HEARTBEAT_FRAME,
   WS_BROWSER_HEARTBEAT_PARAM,
+  WS_DOCUMENT_BUILD_PARAM,
 } from "../core/types";
 import {
   classifyWsDrop,
@@ -78,6 +82,8 @@ interface ChannelState {
   listeners: Map<string, Set<WireHandler>>;
   /** Locale used when subscribing — sent to the server for authorization. */
   locale: CountryLanguage;
+  /** Which browser entry point first registered this channel. */
+  subscribeSource: "listener" | "prewarm";
   /**
    * Structured descriptor for endpoint (ws-*) channels. The server rebuilds and
    * authorizes the channel from this; absent for user-scoped (user/{uid}/…)
@@ -114,7 +120,7 @@ const WS_IDENTITY_CHANGED_CODE = 4001;
 const WS_ABNORMAL_CLOSE_CODE = 1006;
 /** How long the new socket waits before resubscribing pre-switch channels. */
 const IDENTITY_RESUBSCRIBE_GRACE_MS = 3_000;
-/** Report an ongoing drop after this much wall-clock time. */
+/** Report the drop after this much time available to recover. */
 const DROP_REPORT_AFTER_MS = 20_000;
 /** How often to check whether an open outage is due to be reported. */
 const DROP_CHECK_INTERVAL_MS = 5_000;
@@ -166,15 +172,62 @@ const STREAM_ACTIVITY_WINDOW_MS = 10 * 60_000;
  * drops were indistinguishable from a real mid-session cut ("silent-drop").
  */
 const LIVENESS_TICK_MS = 5_000;
+/**
+ * Hidden at least this long, a resume reconciles over HTTP instead of trusting
+ * the socket: one liveness tick, the shortest silence the client can tell
+ * apart from a live socket. Shorter trips rely on the resume probe alone.
+ */
+const RESUME_RECONCILE_HIDDEN_MS = LIVENESS_TICK_MS;
 /** The hub pings every 20s. Allow three missed replies and scheduling slack. */
 const BROWSER_HEARTBEAT_DEADLINE_MS = 65_000;
 const BROWSER_HEARTBEAT_STALE_REASON = "browser-heartbeat-silent";
+/**
+ * Resume probe: the hub's ping cadence, used as the probe deadline until this
+ * socket has shown its own gap between two heartbeats.
+ */
+const HUB_PING_INTERVAL_MS = 20_000;
+/** A live socket answers a resubscribe within a few of its own ack round trips. */
+const RESUME_PROBE_ACK_FACTOR = 4;
+const RESUME_PROBE_STALE_REASON = "resume-probe-silent";
 const BACKGROUND_PARK_CLOSE_CODE = 1000;
 const BACKGROUND_PARK_CLOSE_REASON = "background-park";
+/**
+ * Mobile OS background network policies (e.g. Android Doze / App Standby) abort
+ * hidden WebSocket handshakes locally within milliseconds before any packet
+ * reaches our edge. Two consecutive rapid hidden 1006 handshake aborts prove
+ * the OS is blocking background sockets: stop burning retries and wait for
+ * foreground visibility instead of tripping the outage deadline while hidden.
+ */
+const HIDDEN_NETWORK_BLOCK_HANDSHAKE_MS = 250;
+const HIDDEN_NETWORK_BLOCK_CONSECUTIVE_FAILURES = 2;
+
+declare global {
+  /** Page Lifecycle API (Chromium): fired when a page is frozen / runs again. */
+  interface DocumentEventMap {
+    freeze: Event;
+    resume: Event;
+  }
+}
 
 // Shared connection state
 let sharedWs: WebSocket | null = null;
-let checkSocketHeartbeat: ((now: number) => void) | null = null;
+let checkSocketHeartbeat:
+  | ((now: number, resumeProbeExpired?: boolean) => void)
+  | null = null;
+/**
+ * Slowest subscribe -> subscribed round trip seen on the current socket, and
+ * when each channel's last subscribe left. The resume probe deadline grows
+ * from these real measurements.
+ */
+let slowestSubscribeAckMs: number | null = null;
+const subscribeSentAt = new Map<string, number>();
+/** Gap between the last two hub heartbeats on the current socket. */
+let browserHeartbeatGapMs: number | null = null;
+let resumeProbe: {
+  timer: ReturnType<typeof setTimeout>;
+  pendingChannels: Set<string>;
+  observedInbound: boolean;
+} | null = null;
 let pendingHandshake: {
   requestId: string;
   startedAt: number;
@@ -196,7 +249,7 @@ const channels = new Map<string, ChannelState>();
 
 // Gap-too-old handlers per channel (refetch the channel's data). Kept apart
 // from ChannelState so a handler can register before/after the subscription.
-const resyncHandlers = new Map<string, Set<() => void>>();
+const resyncHandlers = new Map<string, Map<() => void, () => boolean>>();
 const guestIdentityChangeHandlers = new Set<() => void>();
 
 // Last real logger handed to connect(): the visibility-restore reconnect has
@@ -216,6 +269,7 @@ let lastFrameAt: number | null = null;
 let lastApplicationEventAt: number | null = null;
 let lastVisibilityChangeAt: number | null = null;
 let lastNetworkChangeAt: number | null = null;
+let lastPageCacheRestoreAt: number | null = null;
 // Background park state: when the last stream request pre-warmed a channel,
 // the pending quiet check, and whether the current outage waits for the tab
 // to become visible again instead of retrying in the background.
@@ -224,14 +278,33 @@ let parkTimer: ReturnType<typeof setTimeout> | null = null;
 let backgroundParkedAt: number | null = null;
 let visibilityResumeTimer: ReturnType<typeof setTimeout> | null = null;
 let reconnectHeldForVisibility = false;
+let reconnectHeldForCookieLoss = false;
 let livenessTimer: ReturnType<typeof setInterval> | null = null;
 let lastLivenessTickAt: number | null = null;
 let lastDeviceResumeAt: number | null = null;
+// Evidence that the page was away long enough for its socket to be dead
+// without a close (hidden for a while, frozen, offline, BFCache). The next
+// resume then reconciles every owned channel with the server over HTTP.
+let hiddenSinceAt: number | null = null;
+let awayEvidence: "frozen" | "offline" | "page-cache" | null = null;
+// Channels whose data a resume refetched while their replay cursor was
+// dropped: their next subscribe ack refetches once more, covering the events
+// between that first refetch and the fresh cursor.
+const resyncAfterAck = new Set<string>();
 
 /** Close details of the socket that started the current outage. */
 interface DropInfo {
   requestId: string;
   closedAtMs: number;
+  closeObservation: {
+    source:
+      | "native-event"
+      | "handshake-deadline"
+      | "heartbeat-deadline"
+      | "resume-probe-deadline";
+    socketState: number;
+    errorToCloseMs: number | null;
+  };
   code: number;
   reason: string;
   wasClean: boolean;
@@ -259,6 +332,10 @@ interface DropInfo {
     backgroundActivityRemainingMs: number;
   };
   backgroundStreamRetryUntil: number | null;
+  firstBackgroundRetryAt: number | null;
+  backgroundRetrySuspendedMs: number;
+  backgroundNetworkBlocked: boolean;
+  foregroundWakeRecoveryGranted: boolean;
   socketErrorPhase: "handshake" | "connected" | null;
   lastValidFrame:
     | "event"
@@ -279,11 +356,14 @@ interface DropInfo {
 // The current outage: its first close, whether it was reported, and how long
 // it lasted while the user could notice it (tab visible + browser online).
 let pendingDrop: DropInfo | null = null;
+let backgroundRetryClock: { checkedAt: number; wasHidden: boolean } | null =
+  null;
 let dropReported = false;
 let reconnectExhaustionReported = false;
 let dropReconnectCount = 0;
 let failedHandshakesDuringDrop = 0;
-let firstFailedRetry: {
+interface FailedRetry {
+  [key: string]: string | number | boolean | null | undefined;
   requestId: string;
   startedAtMs: number;
   durationMs: number;
@@ -291,7 +371,11 @@ let firstFailedRetry: {
   timedOut: boolean;
   visibleAtStart: boolean;
   onlineAtClose: boolean;
-} | null = null;
+  socketErrorPhase?: DropInfo["socketErrorPhase"];
+  closeSource?: DropInfo["closeObservation"]["source"];
+}
+let firstFailedRetry: FailedRetry | null = null;
+const retryHandshakes: FailedRetry[] = [];
 let lastFailedHandshakeRequestId: string | null = null;
 let lastFailedHandshakeMs: number | null = null;
 let lastFailedHandshakeCode: number | null = null;
@@ -322,6 +406,7 @@ function isTabVisible(): boolean {
 
 function readHandshakeContext(): ReturnType<typeof navigationTimingEvidence> & {
   csrfCookieReadable: boolean | null;
+  msSincePageCacheRestore: number | null;
 } {
   let csrfCookieReadable: boolean | null = null;
   try {
@@ -336,6 +421,10 @@ function readHandshakeContext(): ReturnType<typeof navigationTimingEvidence> & {
   return {
     ...navigationTimingEvidence(),
     csrfCookieReadable,
+    msSincePageCacheRestore:
+      lastPageCacheRestoreAt === null
+        ? null
+        : Math.max(0, Date.now() - lastPageCacheRestoreAt),
   };
 }
 
@@ -367,8 +456,23 @@ function updateDropVisibility(): void {
       isTabVisible() && isOnline() ? now : null;
   }
   if (disconnectedAt !== null) {
+    const now = Date.now();
+    updateBackgroundRetryClock(now);
     noticeableDownMs = currentNoticeableDownMs();
-    noticeableSince = isTabVisible() && isOnline() ? Date.now() : null;
+    noticeableSince = isTabVisible() && isOnline() ? now : null;
+    if (
+      pendingDrop?.hiddenAtClose &&
+      !pendingDrop.foregroundWakeRecoveryGranted &&
+      !dropReported &&
+      isTabVisible() &&
+      isOnline() &&
+      hasOnlyHiddenFailedRetries()
+    ) {
+      // Every failed retry so far ran while hidden. Grant the foreground wake
+      // the full visible-online recovery budget instead of letting background
+      // failures trip the wall deadline seconds after the user returns.
+      pendingDrop.foregroundWakeRecoveryGranted = true;
+    }
   }
 }
 
@@ -379,137 +483,332 @@ function stopDropCheck(): void {
   }
 }
 
+function dropWallStartedAt(drop: DropInfo): number {
+  return drop.hiddenAtClose
+    ? (drop.firstBackgroundRetryAt ?? drop.closedAtMs)
+    : drop.closedAtMs;
+}
+
+function isHiddenNetworkBlockedRetry(retry: FailedRetry): boolean {
+  return (
+    !retry.visibleAtStart &&
+    !retry.timedOut &&
+    retry.closeCode === WS_ABNORMAL_CLOSE_CODE &&
+    retry.socketErrorPhase === "handshake" &&
+    retry.durationMs < HIDDEN_NETWORK_BLOCK_HANDSHAKE_MS
+  );
+}
+
+function isBackgroundNetworkBlocked(): boolean {
+  if (retryHandshakes.length < HIDDEN_NETWORK_BLOCK_CONSECUTIVE_FAILURES) {
+    return false;
+  }
+  return retryHandshakes
+    .slice(-HIDDEN_NETWORK_BLOCK_CONSECUTIVE_FAILURES)
+    .every(isHiddenNetworkBlockedRetry);
+}
+
+function hasOnlyHiddenFailedRetries(): boolean {
+  return (
+    failedHandshakesDuringDrop > 0 &&
+    retryHandshakes.length > 0 &&
+    retryHandshakes.every((retry) => !retry.visibleAtStart)
+  );
+}
+
 function usesVisibleDropClock(): boolean {
+  const drop = pendingDrop;
+  if (drop?.hiddenAtClose && drop.firstBackgroundRetryAt === null) {
+    // Background timers may never run before the user returns. The first
+    // foreground upgrade still needs its budget when that happens.
+    return true;
+  }
+  if (
+    drop?.hiddenAtClose &&
+    (drop.backgroundNetworkBlocked || drop.foregroundWakeRecoveryGranted)
+  ) {
+    return true;
+  }
+  const retryUntil = drop?.backgroundStreamRetryUntil ?? null;
+  // A visibility-held retry can outlive a short remaining stream window.
+  // Keep the wall deadline if it was reachable while background work was due.
   return (
     reconnectHeldForVisibility &&
-    (pendingDrop?.backgroundStreamRetryUntil ?? null) === null
+    (retryUntil === null ||
+      (drop !== null &&
+        retryUntil - dropWallStartedAt(drop) < DROP_REPORT_AFTER_MS))
+  );
+}
+
+function updateBackgroundRetryClock(now: number): void {
+  const drop = pendingDrop;
+  if (!drop?.hiddenAtClose || drop.firstBackgroundRetryAt === null) {
+    return;
+  }
+  const retryUntil = drop.backgroundStreamRetryUntil;
+  if (retryUntil === null) {
+    return;
+  }
+  const previous = backgroundRetryClock ?? {
+    checkedAt: drop.firstBackgroundRetryAt,
+    wasHidden: true,
+  };
+  const expectedCheck = previous.checkedAt + DROP_CHECK_INTERVAL_MS;
+  if (previous.wasHidden && now - expectedCheck >= DEVICE_SUSPEND_MIN_MS) {
+    // When the scheduler skips outage checks, retry and handshake timers can
+    // be late too. Exclude that hidden gap from the time available for retry.
+    drop.backgroundRetrySuspendedMs += Math.max(
+      0,
+      Math.min(now, retryUntil) - expectedCheck,
+    );
+  }
+  backgroundRetryClock = { checkedAt: now, wasHidden: !isTabVisible() };
+}
+
+function dropDeadlineElapsedMs(droppedAt: number, now: number): number {
+  updateBackgroundRetryClock(now);
+  const visibleMs = currentNoticeableDownMs();
+  if (usesVisibleDropClock()) {
+    return visibleMs;
+  }
+  const drop = pendingDrop;
+  if (drop?.hiddenAtClose && drop.backgroundStreamRetryUntil !== null) {
+    const backgroundElapsedMs =
+      Math.min(now, drop.backgroundStreamRetryUntil) -
+      dropWallStartedAt(drop) -
+      drop.backgroundRetrySuspendedMs;
+    return Math.max(visibleMs, backgroundElapsedMs);
+  }
+  return Math.max(
+    visibleMs,
+    now - (drop ? dropWallStartedAt(drop) : droppedAt),
+  );
+}
+
+function lastFailedRetryTransport(): ReturnType<
+  typeof browserTransportComparison
+> {
+  const retry = retryHandshakes.at(-1);
+  return retry
+    ? browserTransportComparison("http", retry.startedAtMs + retry.durationMs)
+    : undefined;
+}
+
+function dropEvidence(
+  reportedAt: number,
+  droppedAt: number,
+): Record<string, LoggerMetadata> {
+  const { firstBackgroundRetryAt = null, ...observedDrop } = pendingDrop ?? {};
+  return {
+    ...observedDrop,
+    firstBackgroundRetryDelayMs:
+      firstBackgroundRetryAt === null
+        ? null
+        : firstBackgroundRetryAt - droppedAt,
+    plannedRestart:
+      pendingDrop?.plannedRestart ??
+      pendingDrop?.code === WS_SERVICE_RESTART_CODE,
+    dropCause: pendingDrop
+      ? classifyWsDrop({ ...pendingDrop, maxReconnectTimerOverrunMs })
+      : null,
+    browserTransportDetail: pendingDrop
+      ? browserTransportComparison("http", pendingDrop.closedAtMs)
+      : undefined,
+    lastFailedRetryTransport: lastFailedRetryTransport(),
+    offlineMs: reportedAt - droppedAt,
+    noticeableDownMs: currentNoticeableDownMs(),
+    attempts: dropReconnectCount,
+    failedHandshakesDuringDrop,
+    firstFailedRetry,
+    retryHandshakes: [...retryHandshakes],
+    lastFailedHandshakeRequestId,
+    lastFailedHandshakeMs,
+    lastFailedHandshakeCode,
+    lastFailedHandshakeContext,
+    slowestFailedHandshake,
+    maxReconnectTimerOverrunMs,
+    reconnectPaused,
+    reconnectHeldForVisibility,
+    activeChannelCount: channels.size,
+    replayableChannelCount: [...channels.values()].filter(
+      (channel) => channel.lastSeq !== null,
+    ).length,
+    pendingHandshakeRequestId: pendingHandshake?.requestId ?? null,
+    pendingHandshakeMs: pendingHandshake
+      ? reportedAt - pendingHandshake.startedAt
+      : null,
+    pendingHandshakeVisibleAtStart: pendingHandshake?.visibleAtStart ?? null,
+    msSinceVisibilityChangeAtReport:
+      lastVisibilityChangeAt === null
+        ? null
+        : reportedAt - lastVisibilityChangeAt,
+    retryScheduled: reconnectTimer !== null,
+    visibleAtReport: isTabVisible(),
+    onlineAtReport: isOnline(),
+  };
+}
+
+/**
+ * Stay well below the 24-hour CSRF cookie TTL so normal idle-tab cookie
+ * expiration can never be mistaken for an active mid-session cookie wipe.
+ */
+const MID_SESSION_COOKIE_LOSS_MAX_CONNECTED_MS = 12 * 60 * 60 * 1000;
+
+/**
+ * Browser cookie/site-data wipe mid-session: the dropped socket opened with a
+ * readable CSRF cookie less than 12 hours earlier, and a fast online handshake
+ * retry then failed with 1006 after cookies disappeared on the document (prod
+ * `L8Y-HbrfLLMjhvfl`: S2 rejected `/ws` with 401 `hasCookieHeader: false`).
+ */
+function isMidSessionCookieLossDrop(): boolean {
+  return (
+    pendingDrop !== null &&
+    pendingDrop.handshakeContext.csrfCookieReadable === true &&
+    pendingDrop.connectedForMs !== null &&
+    pendingDrop.connectedForMs < MID_SESSION_COOKIE_LOSS_MAX_CONNECTED_MS &&
+    failedHandshakesDuringDrop > 0 &&
+    lastFailedHandshakeContext !== null &&
+    lastFailedHandshakeContext.csrfCookieReadable === false &&
+    lastFailedHandshakeCode === WS_ABNORMAL_CLOSE_CODE &&
+    !lastFailedHandshakeContext.timedOut &&
+    lastFailedHandshakeContext.socketErrorPhase === "handshake" &&
+    lastFailedHandshakeContext.onlineAtClose &&
+    readHandshakeContext().csrfCookieReadable === false
   );
 }
 
 function reportDrop(
   logger: EndpointLogger,
-  dropReportTrigger: "reconnected" | "deadline" | "pagehide",
-  recovery?: {
-    reconnectRequestId: string;
-    reconnectHandshakeMs: number;
-    reconnectOpenedVisible: boolean;
-    reconnectReplayableChannels: number;
-  },
+  dropReportTrigger: "deadline" | "pagehide" | "cookie-loss",
+  lateOpen?: { requestId: string; handshakeMs: number },
 ): void {
   if (disconnectedAt === null || dropReported) {
     return;
   }
   dropReported = true;
   stopDropCheck();
-  const plannedRestart =
-    pendingDrop?.plannedRestart ??
-    pendingDrop?.code === WS_SERVICE_RESTART_CODE;
-  const dropCause = pendingDrop
-    ? classifyWsDrop({ ...pendingDrop, maxReconnectTimerOverrunMs })
-    : null;
-  const seamless =
-    plannedRestart &&
-    dropReportTrigger === "reconnected" &&
-    currentNoticeableDownMs() < FIRST_RESTART_HANDSHAKE_MS &&
-    failedHandshakesDuringDrop === 0;
-  // The device slept (or the tab was frozen / background-parked) and the
-  // first handshake after wake restored the socket with replay before the
-  // user could notice: the same recovery as a planned restart. Any failed
-  // retry handshake, a second attempt, a handshake timeout, or a visible
-  // outage >= 5s stays an error.
-  const seamlessWakeRecovery =
-    !seamless &&
-    dropReportTrigger === "reconnected" &&
-    failedHandshakesDuringDrop === 0 &&
-    dropReconnectCount <= 1 &&
-    currentNoticeableDownMs() < FIRST_RESTART_HANDSHAKE_MS &&
-    (dropCause === "device-suspended" ||
-      dropCause === "detected-on-resume" ||
-      dropCause === "resume-handshake-failed");
-  // Our hub never sends 1001 (it drains with 1012). A clean 1001 on a page
-  // that stays open comes from the edge proxy: Caddy keeps WebSocket streams
-  // across a config reload for stream_close_delay, then closes them with
-  // 1001 Going Away (prod 2026-11-30: reload 15:35:06 UTC, close 15:45:07).
-  // A single seamless retry with replay is the planned recovery for that.
-  const edgeStreamClose =
-    !seamless &&
-    !seamlessWakeRecovery &&
-    dropReportTrigger === "reconnected" &&
-    dropCause === "going-away" &&
-    failedHandshakesDuringDrop === 0 &&
-    dropReconnectCount <= 1 &&
-    currentNoticeableDownMs() < FIRST_RESTART_HANDSHAKE_MS;
-  // Firefox sends a clean 1001 "Going Away" close on navigation/tab close
-  // right before window.pagehide fires. That close is part of the page
-  // unload itself, not a mid-session drop.
-  const firefoxUnloadClose =
-    dropReportTrigger === "pagehide" &&
-    pendingDrop?.code === 1001 &&
-    pendingDrop.wasClean &&
-    Date.now() - pendingDrop.closedAtMs < FIRST_RESTART_HANDSHAKE_MS;
-  const log =
-    seamless || seamlessWakeRecovery || edgeStreamClose || firefoxUnloadClose
-      ? logger.info
-      : logger.error;
+
   const reportedAt = Date.now();
-  log(
-    seamless
-      ? "[WS Client] Planned reconnect after server restart"
-      : seamlessWakeRecovery
-        ? "[WS Client] Reconnected after sleep/resume"
-        : edgeStreamClose
-          ? "[WS Client] Reconnected after the edge closed the stream"
-          : firefoxUnloadClose
-            ? "[WS Client] Socket closed on page unload"
-            : "[WS Client] Connection lost",
-    {
-      ...pendingDrop,
-      ...recovery,
-      plannedRestart,
-      dropCause,
-      browserTransportDetail:
-        pendingDrop?.code === WS_ABNORMAL_CLOSE_CODE
-          ? nearbyBrowserTransportFailure("http", pendingDrop.closedAtMs)
-          : undefined,
-      offlineMs: reportedAt - disconnectedAt,
-      noticeableDownMs: currentNoticeableDownMs(),
-      attempts: dropReconnectCount,
-      failedHandshakesDuringDrop,
-      firstFailedRetry,
-      lastFailedHandshakeRequestId,
-      lastFailedHandshakeMs,
-      lastFailedHandshakeCode,
-      lastFailedHandshakeContext,
-      slowestFailedHandshake,
-      maxReconnectTimerOverrunMs,
-      reconnectPaused,
-      reconnectHeldForVisibility,
-      activeChannelCount: channels.size,
-      replayableChannelCount: [...channels.values()].filter(
-        (channel) => channel.lastSeq !== null,
-      ).length,
-      pendingHandshakeRequestId: pendingHandshake?.requestId ?? null,
-      pendingHandshakeMs: pendingHandshake
-        ? reportedAt - pendingHandshake.startedAt
+  const evidence = {
+    ...dropEvidence(reportedAt, disconnectedAt),
+    recovered: false,
+    dropReportTrigger,
+    deadlineClock:
+      dropReportTrigger === "deadline"
+        ? usesVisibleDropClock()
+          ? "visible-online"
+          : "wall"
         : null,
-      pendingHandshakeVisibleAtStart: pendingHandshake?.visibleAtStart ?? null,
-      msSinceVisibilityChangeAtReport:
-        lastVisibilityChangeAt === null
-          ? null
-          : reportedAt - lastVisibilityChangeAt,
-      retryScheduled: reconnectTimer !== null,
-      recovered: dropReportTrigger === "reconnected",
-      dropReportTrigger,
-      visibleAtReport: isTabVisible(),
-      onlineAtReport: isOnline(),
-      deadlineClock:
-        dropReportTrigger === "deadline"
-          ? usesVisibleDropClock()
-            ? "visible-online"
-            : "wall"
-          : null,
-    },
+    deadlineObservedBy:
+      dropReportTrigger !== "deadline"
+        ? null
+        : lateOpen
+          ? "late-transport-open"
+          : "deadline-check",
+    ...(lateOpen && {
+      reconnectRequestId: lateOpen.requestId,
+      reconnectHandshakeMs: lateOpen.handshakeMs,
+    }),
+  };
+  const isCleanUnloadClose = pendingDrop?.code === 1001 && pendingDrop.wasClean;
+  const isPlannedRestartBeforeFailure =
+    (pendingDrop?.plannedRestart === true ||
+      pendingDrop?.code === WS_SERVICE_RESTART_CODE) &&
+    failedHandshakesDuringDrop === 0;
+  if (dropReportTrigger === "cookie-loss" || isMidSessionCookieLossDrop()) {
+    logger.info(OperationalOutcome.WS_SESSION_COOKIES_CLEARED, evidence);
+    return;
+  }
+  if (
+    dropReportTrigger === "pagehide" &&
+    pendingDrop !== null &&
+    (isCleanUnloadClose || isPlannedRestartBeforeFailure) &&
+    reportedAt - pendingDrop.closedAtMs < FIRST_RESTART_HANDSHAKE_MS
+  ) {
+    logger.info(OperationalOutcome.WS_CLOSED_ON_UNLOAD, evidence);
+    return;
+  }
+  logger.error(
+    dropReportTrigger === "deadline"
+      ? "[WS Client] Connection did not recover by the outage deadline"
+      : "[WS Client] Connection was still down when the page left",
+    evidence,
   );
+}
+
+interface SubscriptionRecovery {
+  logger: EndpointLogger;
+  evidence: Record<string, LoggerMetadata>;
+  pending: Set<string>;
+  incomplete: boolean;
+  timer: ReturnType<typeof setTimeout>;
+}
+
+let subscriptionRecovery: SubscriptionRecovery | null = null;
+
+function clearSubscriptionRecovery(): void {
+  if (subscriptionRecovery) {
+    clearTimeout(subscriptionRecovery.timer);
+    subscriptionRecovery = null;
+  }
+}
+
+function verifyReconnectedSubscriptions(
+  logger: EndpointLogger,
+  evidence: SubscriptionRecovery["evidence"],
+): void {
+  clearSubscriptionRecovery();
+  const pending = new Set(
+    [...channels.entries()]
+      .filter(([, channel]) => !channel.identityStale)
+      .map(([name]) => name),
+  );
+  if (pending.size === 0) {
+    return;
+  }
+  const timer = setTimeout(() => {
+    if (subscriptionRecovery?.pending !== pending) {
+      return;
+    }
+    logger.error(
+      "[WS Client] Reconnected socket did not restore subscriptions",
+      {
+        ...evidence,
+        unacknowledgedChannels: pending.size,
+        visibleAtDeadline: isTabVisible(),
+        onlineAtDeadline: isOnline(),
+      },
+    );
+    clearSubscriptionRecovery();
+  }, DROP_REPORT_AFTER_MS);
+  subscriptionRecovery = {
+    logger,
+    evidence,
+    pending,
+    incomplete: false,
+    timer,
+  };
+}
+
+function settleReconnectedSubscription(
+  channel: string,
+  complete: boolean,
+): void {
+  const recovery = subscriptionRecovery;
+  if (!recovery?.pending.delete(channel)) {
+    return;
+  }
+  recovery.incomplete ||= !complete;
+  if (recovery.pending.size > 0) {
+    return;
+  }
+  if (!recovery.incomplete) {
+    recovery.logger.info(OperationalOutcome.WS_REPLAY_RESTORED, {
+      ...recovery.evidence,
+      recoveryStage: "subscriptions-replayed",
+    });
+  }
+  clearSubscriptionRecovery();
 }
 
 function startDropCheck(logger: EndpointLogger): void {
@@ -518,12 +817,9 @@ function startDropCheck(logger: EndpointLogger): void {
       stopDropCheck();
       return;
     }
-    // A drop that waits for the tab to come back is only an outage once the
-    // user can see it: count visible + online time, not wall-clock time.
-    const downMs = usesVisibleDropClock()
-      ? currentNoticeableDownMs()
-      : Date.now() - disconnectedAt;
-    if (downMs >= DROP_REPORT_AFTER_MS) {
+    if (
+      dropDeadlineElapsedMs(disconnectedAt, Date.now()) >= DROP_REPORT_AFTER_MS
+    ) {
       reportDrop(logger, "deadline");
     }
   }, DROP_CHECK_INTERVAL_MS);
@@ -536,7 +832,12 @@ function sendToServer(msg: WsClientMessage): void {
   }
 }
 
-function sendSubscribe(channel: string, state: ChannelState): void {
+function sendSubscribe(
+  channel: string,
+  state: ChannelState,
+  trigger?: "resume-probe" | "identity-grace",
+): void {
+  subscribeSentAt.set(channel, Date.now());
   sendToServer({
     type: "subscribe",
     channel,
@@ -544,6 +845,9 @@ function sendSubscribe(channel: string, state: ChannelState): void {
     descriptor: state.descriptor,
     replay: true,
     since: state.lastSeq ?? undefined,
+    resumeProbe: trigger === "resume-probe" ? true : undefined,
+    browserSubscribeSource:
+      trigger === "identity-grace" ? trigger : state.subscribeSource,
     refreshGuestIdentity: state.refreshGuestIdentity ? true : undefined,
   });
 }
@@ -557,61 +861,38 @@ function handleOpen(
   lastFrameAt = null;
   lastApplicationEventAt = null;
   if (disconnectedAt !== null) {
-    // Correlate the successful retry with its own edge and server records.
-    const recovery = {
+    // At OPEN only the transport has recovered. The subscribe frames below
+    // verify whether the client also received its missed application events.
+    const downMs = dropDeadlineElapsedMs(disconnectedAt, openedAt);
+    const reconnectHandshakeMs = openedAt - connectStartedAt;
+    if (downMs >= DROP_REPORT_AFTER_MS) {
+      reportDrop(logger, "deadline", {
+        requestId,
+        handshakeMs: reconnectHandshakeMs,
+      });
+    }
+    const evidence = {
+      ...dropEvidence(openedAt, disconnectedAt),
+      recoveryStage: "transport-open",
       reconnectRequestId: requestId,
-      reconnectHandshakeMs: openedAt - connectStartedAt,
+      reconnectHandshakeMs,
       reconnectOpenedVisible: isTabVisible(),
       reconnectReplayableChannels: [...channels.values()].filter(
         (channel) => channel.lastSeq !== null,
       ).length,
     };
-    if (dropReported) {
-      const plannedRestart =
-        pendingDrop?.plannedRestart ??
-        pendingDrop?.code === WS_SERVICE_RESTART_CODE;
-      logger.warn(
-        plannedRestart
-          ? "[WS Client] Reconnected after server restart"
-          : "[WS Client] Reconnected after disconnect",
-        {
-          ...pendingDrop,
-          ...recovery,
-          plannedRestart,
-          dropCause: pendingDrop
-            ? classifyWsDrop({ ...pendingDrop, maxReconnectTimerOverrunMs })
-            : null,
-          browserTransportDetail:
-            pendingDrop?.code === WS_ABNORMAL_CLOSE_CODE
-              ? nearbyBrowserTransportFailure("http", pendingDrop.closedAtMs)
-              : undefined,
-          attempts: dropReconnectCount,
-          failedHandshakesDuringDrop,
-          firstFailedRetry,
-          lastFailedHandshakeRequestId,
-          lastFailedHandshakeMs,
-          lastFailedHandshakeCode,
-          lastFailedHandshakeContext,
-          slowestFailedHandshake,
-          maxReconnectTimerOverrunMs,
-          reconnectHeldForVisibility,
-          offlineMs: Date.now() - disconnectedAt,
-          noticeableDownMs: currentNoticeableDownMs(),
-          channelCount: channels.size,
-          recovered: true,
-        },
-      );
-    } else {
-      reportDrop(logger, "reconnected", recovery);
-    }
+    logger.info(OperationalOutcome.WS_TRANSPORT_RESTORED, evidence);
+    verifyReconnectedSubscriptions(logger, evidence);
   }
   disconnectedAt = null;
   pendingDrop = null;
+  backgroundRetryClock = null;
   dropReported = false;
   reconnectExhaustionReported = false;
   dropReconnectCount = 0;
   failedHandshakesDuringDrop = 0;
   firstFailedRetry = null;
+  retryHandshakes.length = 0;
   lastFailedHandshakeRequestId = null;
   lastFailedHandshakeMs = null;
   lastFailedHandshakeCode = null;
@@ -621,6 +902,7 @@ function handleOpen(
   noticeableDownMs = 0;
   noticeableSince = null;
   reconnectHeldForVisibility = false;
+  reconnectHeldForCookieLoss = false;
   stopDropCheck();
   reconnectAttempts = 0;
   reconnectPaused = false;
@@ -640,7 +922,7 @@ function handleOpen(
       for (const [channel, state] of channels.entries()) {
         if (state.identityStale) {
           state.identityStale = false;
-          sendSubscribe(channel, state);
+          sendSubscribe(channel, state, "identity-grace");
         }
       }
     }, IDENTITY_RESUBSCRIBE_GRACE_MS);
@@ -740,6 +1022,7 @@ function scheduleBackgroundPark(): void {
     parkTimer = setTimeout(scheduleBackgroundPark, activityRemainingMs);
     return;
   }
+  clearSubscriptionRecovery();
   sharedWs = null;
   checkSocketHeartbeat = null;
   pendingHandshake = null;
@@ -766,24 +1049,47 @@ function handleSubscribed(
     return;
   }
   const since = state.lastSeq;
+  const sentAt = subscribeSentAt.get(frame.channel);
+  if (sentAt !== undefined) {
+    subscribeSentAt.delete(frame.channel);
+    slowestSubscribeAckMs = Math.max(
+      slowestSubscribeAckMs ?? 0,
+      Date.now() - sentAt,
+    );
+  }
   state.acked = true;
+  settleReconnectedSubscription(frame.channel, frame.complete);
+  settleResumeProbeChannel(frame.channel);
   state.lastSeq = Math.max(state.lastSeq ?? 0, frame.cursor);
+  if (resyncAfterAck.delete(frame.channel)) {
+    // Fresh cursor after a resume reconcile: events from here on arrive live,
+    // the ones since the resume's refetch come with this second refetch.
+    runResyncHandlers(frame.channel, logger, "resume-reconcile-ack");
+    return;
+  }
   if (frame.complete) {
     return;
   }
-  // The gap is older than the server's replay buffer: events are missing for
-  // good, so the channel's data has to be refetched.
+  // The server could not deliver a complete replay. Refetch the channel's
+  // current data before relying on the cursor that ends the gap.
   const handlers = resyncHandlers.get(frame.channel);
-  logger.info("[WS Client] Replay gap too old - refetching channel", {
+  logger.info("[WS Client] Replay incomplete - requesting channel refetch", {
     channel: frame.channel,
     since,
     cursor: frame.cursor,
     handlerCount: handlers?.size ?? 0,
   });
   if (!handlers) {
+    if (since !== null) {
+      logger.error("[WS Client] Replay gap has no recovery handler", {
+        channel: frame.channel,
+        since,
+        cursor: frame.cursor,
+      });
+    }
     return;
   }
-  for (const handler of handlers) {
+  for (const handler of handlers.keys()) {
     try {
       handler();
     } catch (error) {
@@ -806,6 +1112,7 @@ function dispatch(msg: WsWireMessage, logger: EndpointLogger): void {
   }
   const handlers = state?.listeners.get(msg.event);
   if (handlers) {
+    const recovery = subscriptionRecovery;
     for (const handler of handlers) {
       try {
         handler(msg.data);
@@ -813,10 +1120,21 @@ function dispatch(msg: WsWireMessage, logger: EndpointLogger): void {
         // One broken applier used to abort the loop, so the remaining
         // handlers (other widgets on the same channel) silently missed the
         // event too. Report it and keep delivering.
+        const duringReconnectReplay = recovery?.pending.has(msg.channel);
+        if (duringReconnectReplay && recovery) {
+          recovery.incomplete = true;
+        }
         logger.error(
           "[WS Client] Event handler threw",
           error instanceof Error ? error : String(error),
-          { channel: msg.channel, event: msg.event },
+          {
+            channel: msg.channel,
+            event: msg.event,
+            ...(duringReconnectReplay && {
+              duringReconnectReplay,
+              reconnectRequestId: recovery?.evidence["reconnectRequestId"],
+            }),
+          },
         );
       }
     }
@@ -889,7 +1207,11 @@ function connect(logger: EndpointLogger): void {
     pendingDrop?.plannedRestart || pendingDrop?.code === WS_SERVICE_RESTART_CODE
       ? "&restart=1"
       : "";
-  const url = `${protocol}//${getCurrentHost()}/ws?requestId=${requestId}&rf=1&${WS_BROWSER_HEARTBEAT_PARAM}=1${retry}${restart}`;
+  const documentBuildId = readPageBuildId(currentBuildId());
+  const documentBuild = documentBuildId
+    ? `&${WS_DOCUMENT_BUILD_PARAM}=${encodeURIComponent(documentBuildId)}`
+    : "";
+  const url = `${protocol}//${getCurrentHost()}/ws?requestId=${requestId}&rf=1&${WS_BROWSER_HEARTBEAT_PARAM}=1${retry}${restart}${documentBuild}`;
 
   lastLogger = logger;
   ensureLivenessTimer();
@@ -901,26 +1223,41 @@ function connect(logger: EndpointLogger): void {
       ? Math.max(0, connectStartedAt - backgroundParkedAt)
       : null;
   backgroundParkedAt = null;
+  slowestSubscribeAckMs = null;
+  browserHeartbeatGapMs = null;
+  subscribeSentAt.clear();
+  clearResumeProbe();
   const handshakeContext = readHandshakeContext();
   const ws = new WebSocket(url);
   const handshakeVisibleAtStart = isTabVisible();
   let socketErrorPhase: DropInfo["socketErrorPhase"] = null;
+  let socketErrorAt: number | null = null;
   let lastValidFrame: DropInfo["lastValidFrame"] = null;
   let serverRestartNotice: { reason: string } | null = null;
   let lastBrowserHeartbeatAt: number | null = null;
   sharedWs = ws;
   if (pendingDrop !== null) {
     dropReconnectCount++;
+    if (!handshakeVisibleAtStart) {
+      pendingDrop.firstBackgroundRetryAt ??= connectStartedAt;
+    }
   }
 
   const handleMessage = (event: MessageEvent): void => {
     if (sharedWs !== ws) {
       return; // a replaced socket (identity change) - its frames are stale
     }
+    if (resumeProbe) {
+      resumeProbe.observedInbound = true;
+    }
     if (event.data === WS_BROWSER_HEARTBEAT_FRAME) {
       // Heartbeats prove the tunnel is alive. They do not keep an idle
       // background tab subscribed.
-      lastBrowserHeartbeatAt = Date.now();
+      const heartbeatAt = Date.now();
+      if (lastBrowserHeartbeatAt !== null) {
+        browserHeartbeatGapMs = heartbeatAt - lastBrowserHeartbeatAt;
+      }
+      lastBrowserHeartbeatAt = heartbeatAt;
       return;
     }
     lastFrameAt = Date.now();
@@ -964,17 +1301,26 @@ function connect(logger: EndpointLogger): void {
 
   const handleClose = (
     event: Pick<CloseEvent, "code" | "reason" | "wasClean">,
+    source: DropInfo["closeObservation"]["source"],
   ): void => {
     if (sharedWs !== ws) {
       return; // replaced on purpose (identity change); the new socket owns state
     }
     const handshake = pendingHandshake;
     const timedOut = handshake?.timedOut ?? false;
+    clearResumeProbe();
+    clearSubscriptionRecovery();
     sharedWs = null;
     checkSocketHeartbeat = null;
     pendingHandshake = null;
     refreshHandshakeDeadline();
     const closedAt = Date.now();
+    const closeObservation = {
+      source,
+      socketState: ws.readyState,
+      errorToCloseMs:
+        socketErrorAt === null ? null : Math.max(0, closedAt - socketErrorAt),
+    };
     const visibleAtClose = isTabVisible();
     const onlineAtClose = isOnline();
     const msSinceVisibilityChange =
@@ -1007,7 +1353,7 @@ function connect(logger: EndpointLogger): void {
       lastFailedHandshakeRequestId = requestId;
       lastFailedHandshakeMs = closedAt - connectStartedAt;
       lastFailedHandshakeCode = event.code;
-      firstFailedRetry ??= {
+      const failedRetry = {
         requestId,
         startedAtMs: connectStartedAt,
         durationMs: lastFailedHandshakeMs,
@@ -1016,6 +1362,17 @@ function connect(logger: EndpointLogger): void {
         visibleAtStart: handshakeVisibleAtStart,
         onlineAtClose,
       };
+      firstFailedRetry ??= failedRetry;
+      // Retain every fast retry ID for the edge and origin log join. Bound
+      // the sample even if a visible tab keeps retrying through a long outage.
+      retryHandshakes.push({
+        ...failedRetry,
+        socketErrorPhase,
+        closeSource: source,
+      });
+      if (retryHandshakes.length > MAX_FAST_RECONNECT_ATTEMPTS) {
+        retryHandshakes.shift();
+      }
       lastFailedHandshakeContext = {
         ...handshakeContext,
         timedOut,
@@ -1051,6 +1408,7 @@ function connect(logger: EndpointLogger): void {
         recordBrowserTransportFailure("websocket", requestId, closedAt);
       }
       disconnectedAt = closedAt;
+      backgroundRetryClock = null;
       dropReported = false;
       dropReconnectCount = 0;
       noticeableDownMs = 0;
@@ -1058,6 +1416,7 @@ function connect(logger: EndpointLogger): void {
       pendingDrop = {
         requestId,
         closedAtMs: closedAt,
+        closeObservation,
         code: event.code,
         reason: closeReason,
         wasClean: event.wasClean,
@@ -1068,6 +1427,10 @@ function connect(logger: EndpointLogger): void {
         hiddenAtClose: !visibleAtClose,
         backgroundParkScheduled: parkTimer !== null,
         backgroundStreamRetryUntil: activeStream ? activityUntil : null,
+        firstBackgroundRetryAt: null,
+        backgroundRetrySuspendedMs: 0,
+        backgroundNetworkBlocked: false,
+        foregroundWakeRecoveryGranted: false,
         channelCount: channels.size,
         connectedForMs:
           socketOpenedAt === null ? null : closedAt - socketOpenedAt,
@@ -1108,6 +1471,18 @@ function connect(logger: EndpointLogger): void {
       };
       startDropCheck(logger);
     }
+    if (
+      disconnectedAt !== null &&
+      socketOpenedAt === null &&
+      isMidSessionCookieLossDrop()
+    ) {
+      // Stop hammering `/ws` with doomed 401 upgrades until site cookies return
+      // (or `reconnectForIdentityChange` establishes a fresh session).
+      reconnectHeldForCookieLoss = true;
+      clearReconnectTimer();
+      reportDrop(logger, "cookie-loss");
+      return;
+    }
     // Hidden tab and the socket carried no live traffic (or never opened):
     // nothing in the background needs it. Wait for the tab to come back
     // instead of retrying where the browser throttles timers and the OS
@@ -1115,12 +1490,23 @@ function connect(logger: EndpointLogger): void {
     // the drop is reported then, with its visible downtime. An active stream
     // (recent frames) keeps retrying so a hidden tab still receives it.
     const streamRetryUntil = pendingDrop?.backgroundStreamRetryUntil ?? null;
+    const backgroundNetworkBlocked =
+      !visibleAtClose &&
+      pendingDrop?.hiddenAtClose === true &&
+      isBackgroundNetworkBlocked();
+    if (backgroundNetworkBlocked && pendingDrop) {
+      pendingDrop.backgroundNetworkBlocked = true;
+    }
     const canRetryHiddenStream =
-      streamRetryUntil !== null && isOnline() && closedAt < streamRetryUntil;
+      streamRetryUntil !== null &&
+      isOnline() &&
+      closedAt < streamRetryUntil &&
+      !backgroundNetworkBlocked;
     if (
       !visibleAtClose &&
       !canRetryHiddenStream &&
-      (streamRetryUntil !== null ||
+      (backgroundNetworkBlocked ||
+        streamRetryUntil !== null ||
         socketOpenedAt === null ||
         activityRemainingMs <= 0)
     ) {
@@ -1147,6 +1533,8 @@ function connect(logger: EndpointLogger): void {
           firstDropCode: pendingDrop?.code ?? null,
           failedHandshakesDuringDrop,
           firstFailedRetry,
+          retryHandshakes: [...retryHandshakes],
+          lastFailedRetryTransport: lastFailedRetryTransport(),
           lastFailedHandshakeRequestId,
           lastFailedHandshakeMs,
           lastFailedHandshakeCode,
@@ -1183,26 +1571,32 @@ function connect(logger: EndpointLogger): void {
     scheduleReconnect(logger, delay);
   };
 
-  checkSocketHeartbeat = (now): void => {
+  checkSocketHeartbeat = (now, resumeProbeExpired): void => {
+    if (sharedWs !== ws || ws.readyState !== WS_OPEN || channels.size === 0) {
+      return;
+    }
+    const lastInboundAt = Math.max(
+      lastBrowserHeartbeatAt ?? 0,
+      lastFrameAt ?? 0,
+    );
     if (
-      sharedWs !== ws ||
-      ws.readyState !== WS_OPEN ||
-      channels.size === 0 ||
-      lastBrowserHeartbeatAt === null ||
-      now - Math.max(lastBrowserHeartbeatAt, lastFrameAt ?? 0) <
-        BROWSER_HEARTBEAT_DEADLINE_MS
+      !resumeProbeExpired &&
+      (lastBrowserHeartbeatAt === null ||
+        now - lastInboundAt < BROWSER_HEARTBEAT_DEADLINE_MS)
     ) {
       return;
     }
     // A broken tunnel can withhold the native close event too. Reuse outage
     // handling immediately so the replacement resubscribes from its cursor.
     const code = WS_BROWSER_HEARTBEAT_STALE_CODE;
-    handleClose({
-      code,
-      reason: BROWSER_HEARTBEAT_STALE_REASON,
-      wasClean: false,
-    });
-    ws.close(code, BROWSER_HEARTBEAT_STALE_REASON);
+    const reason = resumeProbeExpired
+      ? RESUME_PROBE_STALE_REASON
+      : BROWSER_HEARTBEAT_STALE_REASON;
+    handleClose(
+      { code, reason, wasClean: false },
+      resumeProbeExpired ? "resume-probe-deadline" : "heartbeat-deadline",
+    );
+    ws.close(code, reason);
   };
 
   pendingHandshake = {
@@ -1215,7 +1609,7 @@ function connect(logger: EndpointLogger): void {
       // suspended. Release this attempt now so a fresh upgrade can start.
       const code = 4003;
       const reason = "reconnect-handshake-timeout";
-      handleClose({ code, reason, wasClean: false });
+      handleClose({ code, reason, wasClean: false }, "handshake-deadline");
       ws.close(code, reason);
     },
     resumedFromBackgroundPark,
@@ -1238,12 +1632,13 @@ function connect(logger: EndpointLogger): void {
   ws.addEventListener("error", () => {
     if (sharedWs === ws) {
       socketErrorPhase = openedAt === null ? "handshake" : "connected";
+      socketErrorAt = Date.now();
     }
   });
-  ws.addEventListener("close", handleClose);
+  ws.addEventListener("close", (event) => handleClose(event, "native-event"));
 }
 
-function refreshHandshakeDeadline(): void {
+function refreshHandshakeDeadline(expireOverdueBackground = false): void {
   if (handshakeTimer !== null) {
     clearTimeout(handshakeTimer);
     handshakeTimer = null;
@@ -1288,24 +1683,191 @@ function refreshHandshakeDeadline(): void {
           handshake.startedAt + FIRST_WAKE_HANDSHAKE_MS,
           hiddenStreamDeadline,
         );
-  handshakeTimer = setTimeout(
+  const expireIfPending = (): void => {
+    handshakeTimer = null;
+    if (
+      sharedWs === ws &&
+      ws.readyState === WS_CONNECTING &&
+      (isTabVisible() || hiddenStreamDeadline !== null) &&
+      isOnline()
+    ) {
+      handshake.timedOut = true;
+      handshake.expire();
+    }
+  };
+  const remainingMs = deadline - Date.now();
+  if (
+    expireOverdueBackground &&
+    visible &&
+    !handshake.visibleAtStart &&
+    remainingMs <= 0
+  ) {
+    expireIfPending();
+    return;
+  }
+  handshakeTimer = setTimeout(expireIfPending, Math.max(0, remainingMs));
+}
+
+function clearResumeProbe(): void {
+  if (resumeProbe) {
+    clearTimeout(resumeProbe.timer);
+    resumeProbe = null;
+  }
+}
+
+function settleResumeProbeChannel(channel: string): void {
+  const pendingChannels = resumeProbe?.pendingChannels;
+  if (pendingChannels?.delete(channel) && pendingChannels.size === 0) {
+    // Every remaining channel replied. A later wake can probe immediately.
+    clearResumeProbe();
+  }
+}
+
+/**
+ * How long a resubscribe may stay unanswered: a few of this socket's slowest
+ * subscribe round trips (never below the liveness tick), at most one hub
+ * heartbeat gap, after which the socket would have proven itself anyway.
+ */
+export function resumeProbeDeadlineMs(
+  slowestAckMs: number | null,
+  heartbeatGapMs: number | null,
+): number {
+  const heartbeatBound = heartbeatGapMs ?? HUB_PING_INTERVAL_MS;
+  const ackBound =
+    slowestAckMs === null
+      ? heartbeatBound
+      : Math.max(LIVENESS_TICK_MS, slowestAckMs * RESUME_PROBE_ACK_FACTOR);
+  return Math.min(ackBound, heartbeatBound);
+}
+
+/**
+ * The page came back (visible, pageshow, online, Page Lifecycle resume) with
+ * a socket the browser still reports open. Android Chrome freezes hidden tabs
+ * and can drop their socket without ever delivering a close, so the page
+ * would wait on a dead socket while the answer finished on the server
+ * (prod report 2026-12-05). Resubscribe every channel from its cursor: a live
+ * socket answers at once with the missed events (or `complete: false`, which
+ * refetches), and silence past the deadline replaces the socket, which
+ * resubscribes from the same cursors.
+ */
+function probeSocketAfterResume(): void {
+  const ws = sharedWs;
+  if (
+    !ws ||
+    ws.readyState !== WS_OPEN ||
+    channels.size === 0 ||
+    pageUnloading ||
+    !isTabVisible() ||
+    resumeProbe !== null
+  ) {
+    return;
+  }
+  const pendingChannels = new Set<string>();
+  for (const [channel, state] of channels) {
+    if (state.acked && !state.identityStale) {
+      pendingChannels.add(channel);
+      sendSubscribe(channel, state, "resume-probe");
+    }
+  }
+  const timer = setTimeout(
     () => {
-      handshakeTimer = null;
-      if (
-        sharedWs === ws &&
-        ws.readyState === WS_CONNECTING &&
-        (isTabVisible() || hiddenStreamDeadline !== null) &&
-        isOnline()
-      ) {
-        handshake.timedOut = true;
-        handshake.expire();
+      const probe = resumeProbe;
+      resumeProbe = null;
+      // Only messages actually received during this probe prove the socket. An
+      // earlier frame can share the time of this wake at millisecond precision.
+      if (sharedWs === ws && probe && !probe.observedInbound) {
+        checkSocketHeartbeat?.(Date.now(), true);
       }
     },
-    Math.max(0, deadline - Date.now()),
+    resumeProbeDeadlineMs(slowestSubscribeAckMs, browserHeartbeatGapMs),
   );
+  resumeProbe = { timer, pendingChannels, observedInbound: false };
+}
+
+function runResyncHandlers(
+  channel: string,
+  logger: EndpointLogger,
+  reason: "resume-reconcile" | "resume-reconcile-ack",
+): void {
+  for (const handler of resyncHandlers.get(channel)?.keys() ?? []) {
+    try {
+      handler();
+    } catch (error) {
+      logger.error(
+        "[WS Client] Resync handler threw",
+        error instanceof Error ? error : String(error),
+        { channel, reason },
+      );
+    }
+  }
+}
+
+/**
+ * The page is back after a trip long enough for Android to have frozen it
+ * and killed its socket without a close (prod report 2026-12-06: the answer
+ * finished on the server, the chat kept showing "Thinking..." until a manual
+ * reload, in the tab and in the installed PWA). Never wait for the socket to
+ * prove itself when a channel has a server snapshot. Its refetch starts at
+ * once, and the fresh subscription's ack refetches the intervening updates.
+ * Channels backed only by local data keep their cursors for replay.
+ */
+function reconcileChannelsAfterResume(): void {
+  const now = Date.now();
+  const hiddenMs = hiddenSinceAt === null ? 0 : now - hiddenSinceAt;
+  const evidence =
+    awayEvidence ?? (hiddenMs >= RESUME_RECONCILE_HIDDEN_MS ? "hidden" : null);
+  if (!isTabVisible() || pageUnloading) {
+    return;
+  }
+  hiddenSinceAt = null;
+  awayEvidence = null;
+  const logger = lastLogger;
+  if (!evidence || !logger) {
+    return;
+  }
+  const reconciled: string[] = [];
+  for (const [channel, state] of channels) {
+    const handlers = resyncHandlers.get(channel);
+    if (
+      !handlers?.size ||
+      state.identityStale ||
+      ![...handlers.values()].every((canReadServerSnapshot) =>
+        canReadServerSnapshot(),
+      )
+    ) {
+      continue;
+    }
+    state.lastSeq = null;
+    resyncAfterAck.add(channel);
+    reconciled.push(channel);
+    runResyncHandlers(channel, logger, "resume-reconcile");
+  }
+  if (reconciled.length === 0) {
+    return;
+  }
+  // A probe still running from an earlier wake would skip these channels:
+  // restart it so they resubscribe with the fresh cursor now.
+  clearResumeProbe();
+  logger.info("[WS Client] Resumed page requested channel snapshots", {
+    evidence,
+    hiddenMs,
+    channelCount: reconciled.length,
+    socketState: sharedWs?.readyState ?? null,
+  });
 }
 
 function resumeReconnect(): void {
+  if (reconnectHeldForCookieLoss) {
+    if (readHandshakeContext().csrfCookieReadable !== true) {
+      return;
+    }
+    reconnectHeldForCookieLoss = false;
+  }
+  // A visibility or resume event can arrive before throttled timers. Release
+  // an already expired background upgrade so this wake can reconnect now.
+  refreshHandshakeDeadline(true);
+  reconcileChannelsAfterResume();
+  probeSocketAfterResume();
   if (
     lastLogger &&
     channels.size > 0 &&
@@ -1323,6 +1885,8 @@ function resumeReconnect(): void {
 if (typeof document !== "undefined") {
   addWindowListener("pagehide", () => {
     pageUnloading = true;
+    clearResumeProbe();
+    clearSubscriptionRecovery();
     clearReconnectTimer();
     clearParkTimer();
     clearVisibilityResumeTimer();
@@ -1349,6 +1913,8 @@ if (typeof document !== "undefined") {
     updateDropVisibility();
     refreshHandshakeDeadline();
     if ("persisted" in event && event.persisted) {
+      lastPageCacheRestoreAt = Date.now();
+      awayEvidence = "page-cache";
       // BFCache restore (back_forward): give the browser a brief beat to wake
       // its network stack so the first /ws handshake does not race into a 100ms
       // 1006 close.
@@ -1388,6 +1954,8 @@ if (typeof document !== "undefined") {
         resumeReconnect();
       }
     } else {
+      hiddenSinceAt ??= Date.now();
+      clearResumeProbe();
       clearVisibilityResumeTimer();
       scheduleBackgroundPark();
     }
@@ -1398,7 +1966,17 @@ if (typeof document !== "undefined") {
     refreshHandshakeDeadline();
     resumeReconnect();
   });
+  // Page Lifecycle: a frozen page (Android Chrome background tab) resumes
+  // without a visibilitychange when it was already visible again.
+  addDocumentListener("resume", () => {
+    lastDeviceResumeAt = Date.now();
+    resumeReconnect();
+  });
+  addDocumentListener("freeze", () => {
+    awayEvidence = "frozen";
+  });
   addWindowListener("offline", () => {
+    awayEvidence = "offline";
     lastNetworkChangeAt = Date.now();
     updateDropVisibility();
     refreshHandshakeDeadline();
@@ -1406,6 +1984,12 @@ if (typeof document !== "undefined") {
 }
 
 function ensureConnected(logger: EndpointLogger): void {
+  if (reconnectHeldForCookieLoss) {
+    if (readHandshakeContext().csrfCookieReadable !== true) {
+      return;
+    }
+    reconnectHeldForCookieLoss = false;
+  }
   // A new subscription resets the pause (e.g. user navigated to a new view)
   // so a fresh connect attempt is made with potentially refreshed cookies.
   if (reconnectPaused) {
@@ -1425,8 +2009,10 @@ function getOrCreateChannel(
   channel: string,
   locale: CountryLanguage,
   logger: EndpointLogger,
+  subscribeSource: ChannelState["subscribeSource"],
   descriptor?: WsChannelDescriptor,
   refreshGuestIdentity = false,
+  resumeFromSeq?: number,
 ): ChannelState {
   const existing = channels.get(channel);
   if (existing) {
@@ -1449,8 +2035,12 @@ function getOrCreateChannel(
   const state: ChannelState = {
     listeners: new Map(),
     locale,
+    subscribeSource,
     descriptor,
-    lastSeq: null,
+    // A channel reopened by a subscriber whose cached data stopped at this
+    // seq: subscribe with `since` so the server replays the gap (or answers
+    // incomplete and the resync handlers refetch).
+    lastSeq: resumeFromSeq ?? null,
     acked: false,
     identityStale: false,
     refreshGuestIdentity,
@@ -1482,6 +2072,9 @@ function addListener(
     }
     if (state.listeners.size === 0) {
       channels.delete(channel);
+      resyncAfterAck.delete(channel);
+      settleResumeProbeChannel(channel);
+      settleReconnectedSubscription(channel, false);
       sendToServer({ type: "unsubscribe", channel });
     }
   };
@@ -1501,15 +2094,31 @@ export function subscribeToChannel<T = WsWireMessage["data"]>(
   logger: EndpointLogger,
   descriptor?: WsChannelDescriptor,
   refreshGuestIdentity = false,
+  /**
+   * Last seq the caller's data already contains, from an earlier subscription
+   * of this channel. Used only when the channel is not open yet: the server
+   * replays what was published since. Omit when the data was fetched fresh.
+   */
+  resumeFromSeq?: number,
 ): () => void {
   const state = getOrCreateChannel(
     channel,
     locale,
     logger,
+    "listener",
     descriptor,
     refreshGuestIdentity,
+    resumeFromSeq,
   );
   return addListener(state, event, handler as WireHandler, channel);
+}
+
+/**
+ * Last replay seq delivered on an open channel (null = closed or nothing seen
+ * yet). Read it before unsubscribing to resume the channel later.
+ */
+export function getChannelCursor(channel: string): number | null {
+  return channels.get(channel)?.lastSeq ?? null;
 }
 
 /** The socket used a newer guest cookie than the page's rendered identity. */
@@ -1532,24 +2141,25 @@ export function preWarmChannel(
   descriptor?: WsChannelDescriptor,
 ): void {
   lastPreWarmAt = Date.now();
-  getOrCreateChannel(channel, locale, logger, descriptor);
+  getOrCreateChannel(channel, locale, logger, "prewarm", descriptor);
 }
 
 /**
- * Register a handler for "the replay gap on this channel was too old": the
- * events missed while the socket was down are gone, so the owner of the
- * channel's data refetches it. Returns the unregister function.
+ * Register a handler for incomplete replay. The owner of the channel's data
+ * refetches it when the server could not deliver all missed events.
+ * Returns the unregister function.
  */
 export function onChannelResync(
   channel: string,
   handler: () => void,
+  canReadServerSnapshot: () => boolean = () => true,
 ): () => void {
   let handlers = resyncHandlers.get(channel);
   if (!handlers) {
-    handlers = new Set();
+    handlers = new Map();
     resyncHandlers.set(channel, handlers);
   }
-  handlers.add(handler);
+  handlers.set(handler, canReadServerSnapshot);
   return (): void => {
     handlers.delete(handler);
     if (handlers.size === 0 && resyncHandlers.get(channel) === handlers) {
@@ -1571,7 +2181,9 @@ export function onChannelResync(
  */
 export function reconnectForIdentityChange(logger: EndpointLogger): void {
   clearVisibilityResumeTimer();
+  clearSubscriptionRecovery();
   backgroundParkedAt = null;
+  reconnectHeldForCookieLoss = false;
   const old = sharedWs;
   if (!old) {
     for (const state of channels.values()) {

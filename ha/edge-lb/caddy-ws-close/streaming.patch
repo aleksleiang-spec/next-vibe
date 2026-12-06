@@ -1,0 +1,61 @@
+--- a/modules/caddyhttp/reverseproxy/streaming.go
++++ b/modules/caddyhttp/reverseproxy/streaming.go
+@@ -85,6 +85,8 @@
+ 		return
+ 	}
+ 
++	closeEvidence := newWsCloseEvidence(h.logger, req)
++
+ 	// write header first, response headers should not be counted in size
+ 	// like the rest of handler chain.
+ 	copyHeader(rw.Header(), res.Header)
+@@ -110,6 +112,7 @@
+ 		//nolint:bodyclose
+ 		flushErr := http.NewResponseController(rw).Flush()
+ 		if flushErr != nil {
++			closeEvidence.record("downstream", "upgrade-flush", wsCloseResult(flushErr))
+ 			if c := h.logger.Check(zap.ErrorLevel, "failed to flush http2 websocket response"); c != nil {
+ 				c.Write(zap.Error(flushErr))
+ 			}
+@@ -136,6 +139,7 @@
+ 		}
+ 
+ 		if hijackErr != nil {
++			closeEvidence.record("downstream", "upgrade-hijack", wsCloseResult(hijackErr))
+ 			if c := h.logger.Check(zap.ErrorLevel, "hijack failed on protocol switch"); c != nil {
+ 				c.Write(zap.Error(hijackErr))
+ 			}
+@@ -143,6 +147,9 @@
+ 		}
+ 	}
+ 
++	conn = closeEvidence.wrap(conn, "downstream")
++	backConn = closeEvidence.wrap(backConn, "upstream")
++
+ 	// adopted from https://github.com/golang/go/commit/8bcf2834afdf6a1f7937390903a41518715ef6f5
+ 	backConnCloseCh := make(chan struct{})
+ 	go func() {
+@@ -150,6 +157,7 @@
+ 		// See issue https://golang.org/issue/35559.
+ 		select {
+ 		case <-req.Context().Done():
++			closeEvidence.record("downstream", "request-context", wsCloseResult(req.Context().Err()))
+ 		case <-backConnCloseCh:
+ 		}
+ 		backConn.Close()
+@@ -194,6 +202,7 @@
+ 	gracefulClose := func(conn io.ReadWriteCloser, isClient bool) func() error {
+ 		if isWebsocket(req) {
+ 			return func() error {
++				closeEvidence.record("proxy", "graceful-close", "shutdown-or-reload")
+ 				return writeCloseControl(conn, isClient)
+ 			}
+ 		}
+@@ -224,6 +233,7 @@
+ 			c.Write(zap.Error(err))
+ 		}
+ 	case time := <-timeoutc:
++		closeEvidence.record("proxy", "stream-timeout", "timeout")
+ 		if c := logger.Check(zapcore.DebugLevel, "stream timed out"); c != nil {
+ 			c.Write(zap.Time("timeout", time))
+ 		}

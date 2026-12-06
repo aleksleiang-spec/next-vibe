@@ -7,7 +7,10 @@
 
 import "server-only";
 
-import { CRON_SCHEDULES, TASK_TIMEOUTS } from "next-vibe/tasks/constants";
+import {
+  CRON_SCHEDULE_HELPERS,
+  TASK_TIMEOUTS,
+} from "next-vibe/tasks/constants";
 import { CronTaskPriority, TaskCategory } from "next-vibe/tasks/enum";
 import {
   createCronTask,
@@ -25,7 +28,7 @@ const leadRetentionCleanupTask = createCronTask(definitions.POST, tools.POST, {
   id: LEAD_RETENTION_CLEANUP_TASK_ID,
   name: "task.name",
   description: "task.description",
-  schedule: CRON_SCHEDULES.DAILY_MIDNIGHT,
+  schedule: CRON_SCHEDULE_HELPERS.dailyAt(0, 38),
   category: TaskCategory.MAINTENANCE,
   // Off by default everywhere: an admin enables it once on prod (cron-update
   // keeps `enabled` across reseeds). Deletes still need the prod cron guard.

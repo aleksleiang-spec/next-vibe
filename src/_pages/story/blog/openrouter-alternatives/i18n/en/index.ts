@@ -1,24 +1,43 @@
 export const translations = {
   meta: {
-    title: "Uncensored OpenRouter Alternatives, Compared | {{appName}}",
+    title: "OpenRouter Uncensored Models & Alternatives | {{appName}}",
     description:
-      "OpenRouter lists no abliterated models. Compare OpenUncensored, Refuseless, NEAR AI Cloud, NanoGPT, Venice and {{appName}} on fees, privacy and API formats.",
+      "Which OpenRouter models are uncensored? 17 roleplay tunes, 0 abliterated. Compare OpenRouter with abliterated APIs, NanoGPT, Venice and {{appName}}.",
     category: "Developer Guide",
-    imageAlt: "Uncensored OpenRouter alternatives for developers, compared",
+    imageAlt: "OpenRouter uncensored models and abliterated API alternatives",
     keywords:
-      "uncensored OpenRouter alternative, OpenRouter alternative, OpenRouter alternatives, OpenRouter uncensored models, abliterated model API, uncensored LLM API, OpenUncensored, Refuseless, NEAR AI Cloud, UncensoredLLM.ai, abliteration.ai, Featherless, OpenRouter vs NanoGPT, sites like OpenRouter, LLM API gateway, OpenAI compatible API, Anthropic compatible API, {{appName}}",
+      "OpenRouter uncensored models, uncensored OpenRouter alternative, OpenRouter alternative, OpenRouter alternatives, abliterated model API, uncensored LLM API, OpenUncensored, Refuseless, NEAR AI Cloud, UncensoredLLM.ai, abliteration.ai, Featherless, OpenRouter vs NanoGPT, sites like OpenRouter, LLM API gateway, OpenAI compatible API, Anthropic compatible API, {{appName}}",
   },
   hero: {
     backToBlog: "Back to Blog",
     category: "Developer Guide",
     readTime: "11 min read",
-    title: "Uncensored OpenRouter alternatives",
+    title:
+      "OpenRouter uncensored models: what is on OpenRouter, and where to get abliterated models",
     subtitle:
-      "{{count}} alternatives and {{appName}}, compared on uncensored coverage, API formats and fees. Checked {{date}}.",
+      "OpenRouter lists 17 roleplay tunes and 0 abliterated models. Compare {{count}} uncensored APIs and {{appName}} on coverage, formats and fees. Checked {{date}}.",
   },
   intro: {
-    lead: "OpenRouter puts 477 models behind one key. For uncensored work the shelf is thin: 17 roleplay or uncensored tunes, and not one abliterated model.",
-    p2: "So we checked uncensored API hosts, flat-rate roleplay hosts, gateways and apps against their own docs, pricing and model lists. We buy model access from OpenRouter too: {{openRouterModels}} of our models route through it.",
+    lead: "OpenRouter carries 17 roleplay or uncensored fine-tunes out of 477 models (including Venice Uncensored, Hermes 4 405B and Magnum v4 72B), and zero abliterated models. If you need abliterated weights such as {{abliteratedSample}} or an own-worldview model over an API, you need a second provider.",
+    p2: "We audited OpenRouter's live catalog alongside uncensored API hosts, flat-rate roleplay hosts, gateways and apps against their own docs and pricing. We also route {{openRouterModels}} of our own models through OpenRouter.",
+  },
+  summaryTable: {
+    colOpenRouter: "OpenRouter (17 tunes, 0 abliterated)",
+    colUs: "{{appName}} (abliterated & uncensored live)",
+    row1Left:
+      "17 roleplay or uncensored fine-tunes out of 477 models: Venice Uncensored, Hermes 4 405B, Cydonia, Skyfall, Magnum v4 72B, Euryale, MythoMax.",
+    row1Right:
+      "{{abliteratedCount}} live abliterated models on the API, including {{abliteratedSample}}.",
+    row2Left:
+      "0 abliterated models. Stock flagship models keep their vendor's safety filters.",
+    row2RightOwn:
+      "{{ownModel}}: trained on books and documents banned from the mainstream internet, resulting in a model with contrary political opinions.",
+    row2RightAlt:
+      "{{apiUncensored}} live uncensored models total, with no extra refusal layer added on top.",
+    row3Left:
+      "API only (5.5% credit top-up fee, no inference markup). OpenAI format.",
+    row3Right:
+      "OpenAI, Responses and Anthropic Messages API plus browser chat on one balance. API access comes with any plan from {{apiSubPrice}}/mo.",
   },
   shelf: {
     title: "What OpenRouter carries for uncensored work",

@@ -8,6 +8,10 @@ export async function runWithAsyncTaskDeadline<T>(
   maxMs: number,
   timeoutError: Error,
 ): Promise<{ timedOut: false; result: T } | { timedOut: true }> {
+  if (maxMs === 0) {
+    return { timedOut: false, result: await run(taskSignal) };
+  }
+
   const handlerAbort = new AbortController();
   const handlerSignal = AbortSignal.any([taskSignal, handlerAbort.signal]);
   const timedOut = Symbol("async-task-deadline");

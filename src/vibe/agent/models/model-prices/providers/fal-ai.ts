@@ -11,6 +11,10 @@ import "server-only";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
 import { imageGenModelDefinitions } from "../../../image-generation/models";
+import {
+  MUSIC_DURATION_SECONDS,
+  MusicDuration,
+} from "../../../music-generation/enum";
 import { musicGenModelDefinitions } from "../../../music-generation/models";
 import { ApiProvider } from "../../models";
 import type { ProviderPriceResult } from "./base";
@@ -20,6 +24,9 @@ import { PriceFetcher } from "./base";
 const FAL_AI_CLIP_PRICES: Record<string, number> = {
   "fal-ai/udio": 0.05, // ~$0.05 per 30s clip
   "fal-ai/stable-audio": 0.01, // ~$0.01 per clip (GPU-A100 compute, ~20s generation time)
+  // $0.02 per output minute. The runtime charges a flat price per clip.
+  "cassetteai/music-generator":
+    (0.02 * MUSIC_DURATION_SECONDS[MusicDuration.LONG]) / 60,
 };
 
 // USD per image (image generation models - $0.003/megapixel at 1MP default)

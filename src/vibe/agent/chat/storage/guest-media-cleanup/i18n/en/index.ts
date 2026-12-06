@@ -3,12 +3,12 @@ export const translations = {
     maintenance: "Maintenance",
   },
   post: {
-    title: "Guest Media Cleanup",
-    titleShort: "Guest Media Cleanup",
+    title: "Incognito and Guest Media Cleanup",
+    titleShort: "Media retention",
     description:
-      "Delete media that guests generated in incognito chats and standalone tool runs once it passes the retention window. Only guests who never signed up or logged in. Saved threads and account files are never touched.",
+      "Remove media from incognito chats and guest tool runs after four months. The same cutoff applies to incognito files created while signed in.",
     container: {
-      title: "Guest Media Cleanup",
+      title: "Incognito and Guest Media Cleanup",
       description: "Preview the scheduled cleanup",
     },
     fields: {
@@ -34,7 +34,7 @@ export const translations = {
       skippedTooNew: "Kept: inside retention",
       skippedUserOwned: "Kept: account-owned",
       skippedUnowned: "Kept: no owner",
-      skippedAccountLead: "Kept: lead linked to an account",
+      skippedAccountLead: "Kept: Studio media linked to an account",
       deferred: "Deferred to next run",
       failed: "Failed",
       rowsDeleted: "Studio rows deleted",
@@ -43,20 +43,20 @@ export const translations = {
     },
     success: {
       title: "Cleanup done",
-      description: "Guest media scan finished",
+      description: "Media retention scan finished",
     },
   },
   errors: {
-    scheduledOnly: "Only the production guest media cron can delete files.",
-    failed: "Guest media cleanup failed: {{error}}",
+    scheduledOnly: "Only the scheduled production task can delete files.",
+    failed: "Media cleanup failed: {{error}}",
     server: {
       title: "Cleanup error",
-      description: "Guest media cleanup failed",
+      description: "Media cleanup failed",
     },
   },
   task: {
-    name: "Guest Media Cleanup",
+    name: "Incognito and Guest Media Cleanup",
     description:
-      "Daily removal of expired guest media from incognito chats and standalone tool runs",
+      "Daily cleanup of expired media from incognito chats and guest tool runs",
   },
 };

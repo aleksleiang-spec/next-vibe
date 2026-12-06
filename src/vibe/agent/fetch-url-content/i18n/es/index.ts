@@ -71,6 +71,8 @@ export const translations: typeof enTranslations = {
       scraperUnavailable:
         "El servicio de consulta no pudo cargar esta página. Inténtalo más tarde o usa otra fuente.",
       target: {
+        noContent:
+          "Esta dirección no devuelve contenido (HTTP 204). Usa el enlace directo a la página que quieres consultar.",
         httpStatus:
           "El sitio respondió con HTTP {{status}}. Vuelve a intentarlo más tarde o usa otra fuente.",
         network: {

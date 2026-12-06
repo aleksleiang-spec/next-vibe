@@ -45,20 +45,22 @@ export function ToolsButton({
   const user = useWidgetUser();
   const logger = useWidgetLogger();
   const openToolsModal = useToolsModalStore((state) => state.open);
+  const hasLead = Boolean(user.leadId);
 
-  // Fetch tool count from help endpoint - cached with long staleTime
+  // Public crawler documents render the button without a lead for the API read.
   const helpEndpoint = useEndpoint(
     helpDefinitions,
     useMemo(
       () => ({
         read: {
           queryOptions: {
+            enabled: hasLead,
             staleTime: 5 * 60 * 1000,
             refetchOnWindowFocus: false,
           },
         },
       }),
-      [],
+      [hasLead],
     ),
     logger,
     user,

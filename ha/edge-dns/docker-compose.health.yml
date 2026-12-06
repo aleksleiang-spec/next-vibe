@@ -57,7 +57,7 @@ services:
       # delegates). Set EDGE_PROBE_INSECURE=0 at cutover once both boxes hold a
       # real LE cert for unbottled.ai. Liveness (200 on /robots.txt) is unchanged.
       PROBE_INSECURE: "${EDGE_PROBE_INSECURE:-0}"
-      FAIL_THRESHOLD: "${EDGE_FAIL_THRESHOLD:-1}"
+      FAIL_THRESHOLD: "${EDGE_FAIL_THRESHOLD:-2}"
       RISE_THRESHOLD: "${EDGE_RISE_THRESHOLD:-2}"
       APEX_TTL: "${EDGE_APEX_TTL:-10}"
     volumes:

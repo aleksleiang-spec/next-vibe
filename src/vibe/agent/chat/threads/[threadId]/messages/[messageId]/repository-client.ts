@@ -17,7 +17,7 @@ import { parseError } from "next-vibe/core/utils/parse-error";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
 import {
-  deleteMessage,
+  deleteMessageWithLookupEvidence,
   getIncognitoThread,
   getMessagesForThread,
   updateIncognitoMessage,
@@ -136,19 +136,20 @@ export class ChatMessageByIdRepositoryClient {
   ): Promise<ResponseType<MessageDeleteResponseOutput>> {
     const { t } = scopedTranslation.scopedT(locale);
     try {
-      const message = await deleteMessage(messageId, logger, threadId);
-
-      if (!message) {
-        const [thread, messages] = await Promise.all([
-          getIncognitoThread(threadId, logger),
-          getMessagesForThread(threadId, logger),
-        ]);
+      const result = await deleteMessageWithLookupEvidence(
+        messageId,
+        logger,
+        threadId,
+      );
+      if (result.message === null) {
+        const thread = await getIncognitoThread(threadId, logger);
         logger.warn("Incognito delete could not find the message in storage", {
           threadId,
           messageId,
+          lookup: result.lookup,
           hasStoredThread: thread !== null,
-          storedMessageCount: messages.length,
-          hasStoredChildren: messages.some((row) => row.parentId === messageId),
+          storedMessageCount: result.storedMessageCount,
+          hasStoredChildren: result.hasStoredChildren,
         });
         return fail({
           message: t("delete.errors.notFound.title"),
@@ -156,10 +157,11 @@ export class ChatMessageByIdRepositoryClient {
         });
       }
 
+      const { message } = result;
       logger.debug("Client: deleted incognito message", { messageId });
 
       return success({
-        role: message.role as MessageDeleteResponseOutput["role"],
+        role: message.role,
         content: message.content,
         parentId: message.parentId,
         authorId: message.authorId,

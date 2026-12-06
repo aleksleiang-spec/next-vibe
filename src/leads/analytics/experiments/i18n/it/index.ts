@@ -11,6 +11,8 @@ export const translations: typeof enTranslations = {
       all: "Tutti gli esperimenti",
       modelStarterV1: "Prompt iniziali modello (v1)",
       pricingGuestSignupV1: "Scheda ospite prezzi (v1)",
+      lowCreditPackNudgeV1: "Promemoria pacchetto saldo basso (v1)",
+      guestCreditWallV1: "Aiuto al limite crediti ospite (v1)",
     },
     gateStatus: {
       underpowered: "Campione insufficiente",
@@ -103,6 +105,9 @@ export const translations: typeof enTranslations = {
     colMature7d: "Maturi 7g",
     colSignups7d: "Iscrizioni (7g / oss.)",
     colPaidObs: "Paganti (oss.)",
+    colPackBuyers: "Acquirenti pacchetti (7g / oss.)",
+    colPackNetUsd: "Pacchetti netto USD",
+    colPackRefunds: "Rimborsi pacchetti",
     srmLabel: "SRM p={{p}}",
     liftLabel: "Variazione {{lift}} (IC 95% {{low}} a {{high}})",
     noLiftYet: "Nessun dato maturo",

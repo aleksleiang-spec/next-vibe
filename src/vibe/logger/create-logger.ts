@@ -15,6 +15,12 @@ import {
   formatMetadata,
   usesCompactMetadata,
 } from "./formatters";
+import {
+  boundedOutcomeCount,
+  HOST_CPU_STEAL_DAILY_WARNING,
+  isOperationalOutcome,
+  type OperationalOutcomeName,
+} from "./operational-outcomes";
 import { serializeLogRecord } from "./serialize";
 import type { EndpointLogger, ErrorLogLevel, LoggerMetadata } from "./types";
 import { formatElapsed } from "./uptime";
@@ -121,6 +127,7 @@ export function createLogger(
   locale: CountryLanguage,
   onPersist?: PersistFn,
   rawOnFileLog?: FileLogFn,
+  onOutcome?: (outcome: OperationalOutcomeName, count: number) => void,
 ): EndpointLogger {
   const onFileLog = withSerializedData(rawOnFileLog);
   const noTimePrefix = !!process.env["NEXT_RUNTIME"];
@@ -136,6 +143,18 @@ export function createLogger(
 
   return {
     info(message: string, ...metadata: LoggerMetadata[]): void {
+      if (onOutcome && isOperationalOutcome(message)) {
+        const sample = metadata[0];
+        const count =
+          sample !== null &&
+          typeof sample === "object" &&
+          "outcomeCount" in sample &&
+          typeof sample.outcomeCount === "number" &&
+          Number.isInteger(sample.outcomeCount)
+            ? boundedOutcomeCount(sample.outcomeCount)
+            : 1;
+        onOutcome(message, count);
+      }
       const metadataObj = metadata.length > 0 ? { metadata } : undefined;
       if (mcpSilentMode) {
         onFileLog?.(`[INFO] ${fmt(message)}`, metadataObj);
@@ -183,7 +202,11 @@ export function createLogger(
     },
 
     warn(message: string, ...metadata: LoggerMetadata[]): void {
-      onPersist?.("warn", message, undefined, metadata, locale);
+      // The daily infrastructure summary is derived from persisted hourly
+      // outcomes. Leave it at warning level in the process and file logs.
+      if (message !== HOST_CPU_STEAL_DAILY_WARNING) {
+        onPersist?.("warn", message, undefined, metadata, locale);
+      }
 
       const metadataObj = metadata.length > 0 ? { metadata } : undefined;
       if (mcpSilentMode) {

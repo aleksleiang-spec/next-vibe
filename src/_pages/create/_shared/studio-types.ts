@@ -1,4 +1,5 @@
 import type { CommercialUseInfo } from "next-vibe/agent/models/commercial-use/enum";
+import type { ApiProvider } from "next-vibe/agent/models/models";
 import type { ContentLevelValue } from "next-vibe/agent/skills/enum";
 
 export interface StudioModel {
@@ -11,6 +12,8 @@ export interface StudioModel {
   isTokenPriced: boolean;
   requiresImage: boolean;
   providerRate: number;
+  /** Provider of the voice or transcription route; null for other kinds. */
+  providerApi: ApiProvider | null;
   /** Omitted when unknown; restricted/unclear models get a label in the picker. */
   commercialUse?: CommercialUseInfo;
 }

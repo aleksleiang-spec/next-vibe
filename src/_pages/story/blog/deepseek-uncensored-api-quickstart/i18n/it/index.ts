@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "API DeepSeek senza censura: guida rapida | {{appName}}",
     description:
-      "DeepSeek V4.1 Flash senza censura con un'API compatibile OpenAI: ID esatti dei modelli, una richiesta curl e Python funzionante, fatturazione ed errori tipici.",
+      "DeepSeek V4.1 Flash senza censura via API compatibile OpenAI: ID esatti dei modelli, esempi curl e Python funzionanti, costi ed errori comuni.",
     category: "Guida per sviluppatori",
     imageAlt:
       "La prima richiesta all'API DeepSeek senza censura, passo per passo",

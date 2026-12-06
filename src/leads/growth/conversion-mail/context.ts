@@ -629,6 +629,9 @@ export async function loadConversionContext(
       : "",
     revenue,
     balance: balance === null ? "" : Math.round(balance).toLocaleString("en"),
+    // Chatted before first models were recorded: unknown, not "none".
+    firstModel:
+      journey?.firstModel ?? (journey?.firstChatAt ? t("value.unknown") : ""),
     topModel: topModel
       ? t("value.topModel", {
           model: topModel.modelId,

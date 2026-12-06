@@ -22,7 +22,7 @@ type Review<T> = { input: T; review: ActionReview };
 
 export type ActionState<T> =
   | { kind: "editing"; error?: string; input?: T }
-  | { kind: "checking" }
+  | { kind: "checking"; recovering?: true }
   | ({ kind: "review" } & Review<T>)
   | ({ kind: "confirming" } & Review<T>)
   | ({ kind: "uncertain" } & Review<T>)
@@ -95,7 +95,7 @@ export function useReviewedAction<T>(options: ActionOptions<T>): {
     }
     const { action, records, scope, evaluate: load, logger, storageKey } = current.current;
     busy.current = true;
-    setState({ kind: "checking" });
+    setState(previous ? { kind: "checking", recovering: true } : { kind: "checking" });
     try {
       const response = await load(input, quote);
       if (!mounted.current) {

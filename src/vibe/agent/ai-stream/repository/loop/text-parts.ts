@@ -66,6 +66,10 @@ export async function onTextDelta(
       messageId,
       threadId,
       content: textDelta,
+      onEmitted: (): void => {
+        ctx.streamStartTime ??= Date.now();
+        state.p.timing?.emittedText();
+      },
       parentId: currentParentId,
       userId,
       model,
@@ -94,6 +98,8 @@ export async function onTextDelta(
     textDelta,
     newContent,
   );
+  ctx.streamStartTime ??= Date.now();
+  state.p.timing?.emittedText();
 
   if (ttsHandler) {
     void ttsHandler.addDelta(textDelta);

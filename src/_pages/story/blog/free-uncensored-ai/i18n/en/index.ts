@@ -1,23 +1,25 @@
 export const translations = {
   meta: {
-    title: "Free Uncensored AI: What Each Free Tier Really Gives (2026)",
+    title: "Free Uncensored AI Chat: What Each Free Tier Gives (2026)",
     description:
       "Free uncensored AI, checked: Venice, uncensored.ai, FreedomGPT, Gab AI, NanoGPT, OpenRouter, LM Studio, Ollama, {{appName}}. Limits, filters, the catch.",
     category: "Guide",
     imageAlt: "Free uncensored AI options compared",
     keywords:
-      "free uncensored AI, uncensored AI free, free unfiltered AI chat, free uncensored AI chat, uncensored AI no sign up free, free AI without restrictions, free uncensored chatbot, unlimited uncensored AI, {{appName}}",
+      "free uncensored AI, uncensored AI chat free, uncensored AI free chat, uncensored AI free, free unfiltered AI chat, free uncensored AI chat, uncensored AI no sign up free, free AI without restrictions, free uncensored chatbot, unlimited uncensored AI, {{appName}}",
   },
   hero: {
     backToBlog: "Back to Blog",
     category: "Guide",
     readTime: "8 min read",
-    title: "Free uncensored AI. What free really means.",
+    title: "Free uncensored AI chat. What free really means.",
     subtitle:
       "{{count}} free options and {{appName}}, checked on their own pricing, filter and privacy pages. Every limit the landing page leaves out.",
   },
   intro: {
-    lead: "Free and uncensored: plenty of sites promise it. Then comes the daily cap after three answers, the basic model instead of the good one, the email check before any credits, or a 40 GB download.",
+    lead: "Yes, you can chat with uncensored AI for free: {{appName}} gives you {{guestCredits}} credits a month without an account, about {{cheapMessages}} messages on {{cheapName}}. Plenty of other sites promise free and uncensored too; then comes the daily cap, the basic model instead of the good one, or a 40 GB download.",
+    leadNone:
+      "Free and uncensored: plenty of sites promise it. Then comes the daily cap after three answers, the basic model instead of the good one, the email check before any credits, or a 40 GB download.",
     p2: "Here is what each option really gives you for free, according to its own pages (last checked {{date}}). Full disclosure: we buy models from some of these providers and offer them in our chat. Where they give more for free, we say so.",
   },
   short: {
@@ -43,6 +45,20 @@ export const translations = {
       "The hardware: local messages cost nothing, but good models need a lot of memory and a strong graphics card.",
     callout:
       "Every hosted model sees your prompt, free or paid. Only a local app keeps it on your device.",
+  },
+  budget: {
+    title: "How far the free credits go",
+    intro:
+      "The three cheapest uncensored models, with live prices. One reference message each; long chats and long answers cost more.",
+    colModel: "Model",
+    colPrice: "Per message",
+    colGuest: "With {{guestCredits}} guest credits",
+    colAccount: "With {{freeCredits}} account credits",
+    messages: "about {{count}} messages",
+    footnote:
+      "Free credits renew every month. Running out mid-month? Wait for the renewal, create a free account, or pick a plan.",
+    restrictionsLink: "AI with no restrictions: what goes away, what stays",
+    bestLink: "The best uncensored AI for each job",
   },
   table: {
     title: "Every free option side by side",

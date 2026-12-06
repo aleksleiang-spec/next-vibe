@@ -38,7 +38,7 @@ export async function refreshBillDocuments(
   ]);
   await Promise.all([
     apiClient.refetchEndpoint(dashboard.default.GET, logger),
-    apiClient.refetchEndpoint(list.default.GET, logger),
+    apiClient.refetchEndpointVariants(list.default.GET, logger),
     billId
       ? apiClient.refetchEndpoint(detail.default.GET, logger, {
           urlPathParams: { billId },

@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Model AI abliterated vs tanpa sensor: apa bedanya",
+    title: "Model Tanpa Sensor vs Abliterated: Mana Lebih Bebas?",
     description:
-      "Apa yang dipotong abliteration dari bobot model, bedanya dengan fine-tune tanpa sensor dan UncensoredLM, dan cara mencoba keduanya gratis.",
+      "Model tanpa sensor vs bobot abliterated: lihat mana yang paling jarang menolak, bedanya UncensoredLM, lalu uji keduanya gratis di browser tanpa daftar.",
     category: "Panduan model",
     imageAlt: "Tiga jenis model AI tanpa sensor, dijelaskan",
     keywords:

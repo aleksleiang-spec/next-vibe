@@ -74,17 +74,31 @@ const { GET } = createEndpoint({
       {
         id: "failed",
         title: PaymentStatus.FAILED,
-        filters: [{ column: "status", operator: "equals", value: PaymentStatus.FAILED }],
+        filters: [
+          { column: "status", operator: "equals", value: PaymentStatus.FAILED },
+        ],
       },
       {
         id: "pending",
         title: PaymentStatus.PENDING,
-        filters: [{ column: "status", operator: "equals", value: PaymentStatus.PENDING }],
+        filters: [
+          {
+            column: "status",
+            operator: "equals",
+            value: PaymentStatus.PENDING,
+          },
+        ],
       },
       {
         id: "refunded",
         title: PaymentStatus.REFUNDED,
-        filters: [{ column: "status", operator: "equals", value: PaymentStatus.REFUNDED }],
+        filters: [
+          {
+            column: "status",
+            operator: "equals",
+            value: PaymentStatus.REFUNDED,
+          },
+        ],
       },
     ],
   },
@@ -198,6 +212,7 @@ const { GET } = createEndpoint({
         fieldType: FieldDataType.JSON,
         label: "response.transactions",
         hidden: true,
+        includeInCacheKey: true,
         schema: collectionQuerySchema,
       }),
       collectionExport: responseField(scopedTranslation, {
@@ -351,7 +366,9 @@ const { GET } = createEndpoint({
       statusCounts: responseField(scopedTranslation, {
         type: WidgetType.TEXT,
         label: "search.status",
-        schema: z.array(z.object({ status: z.enum(PaymentStatus), count: z.number() })).optional(),
+        schema: z
+          .array(z.object({ status: z.enum(PaymentStatus), count: z.number() }))
+          .optional(),
       }),
       totals: responseArrayField(scopedTranslation, {
         type: WidgetType.CONTAINER,

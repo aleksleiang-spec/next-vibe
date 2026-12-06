@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Censura de pagos: nos cortaron las tarjetas y no cedimos",
     description:
-      "Nuestro procesador de tarjetas llamó contenido adulto a una IA de libre expresión y cortó los pagos. No capamos los modelos. Tarjetas de vuelta en 4,5 horas.",
+      "Nuestro procesador tildó de adulto a una IA de libre expresión y cortó los pagos. No capamos los modelos. Tarjetas de vuelta en 4,5 horas.",
     category: "Entre bastidores",
     imageAlt:
       "Censura de pagos: cómo {{appName}} conservó sus modelos sin censura después de que le cortaran los pagos con tarjeta",

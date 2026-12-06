@@ -7,18 +7,19 @@ export const translations: typeof enTranslations = {
   breadcrumb: "Ajuda",
   meta: {
     contact: {
-      title: "Ajuda {{appName}}: IA sem censura, créditos e API",
+      title: "Ajuda IA sem censura: créditos, modelos e API | {{appName}}",
       description:
-        "Respostas rápidas sobre IA sem censura, créditos grátis, planos, privacidade, API e self-hosting no {{appName}}. Suporte por e-mail e Discord.",
+        "Ajuda de IA sem censura no {{appName}}: respostas diretas sobre modelos abliterados, créditos grátis, planos, privacidade, API, self-hosting e suporte.",
       category: "Suporte",
       imageAlt: "Central de ajuda do {{appName}}",
       keywords:
         "ajuda {{appName}}, FAQ {{appName}}, suporte chat de IA, ajuda IA sem censura, créditos de IA, acesso à API de IA",
-      ogTitle: "Central de ajuda do {{appName}}",
+      ogTitle: "Central de ajuda IA sem censura | {{appName}}",
       ogDescription:
-        "Créditos, pagamentos, privacidade, modelos sem censura e acesso à API: tudo respondido.",
-      twitterTitle: "Central de ajuda do {{appName}}",
-      twitterDescription: "Respostas, guias e suporte direto.",
+        "Respostas rápidas sobre modelos de IA sem censura, créditos grátis, privacidade, API e self-hosting.",
+      twitterTitle: "Central de ajuda IA sem censura | {{appName}}",
+      twitterDescription:
+        "Respostas sobre IA sem censura, créditos grátis, API e suporte direto.",
     },
   },
   pages: {
@@ -34,7 +35,7 @@ export const translations: typeof enTranslations = {
         },
         uncensored: {
           title: "Chat de IA sem censura",
-          body: "Quais modelos respondem sem os filtros das IAs populares, e como começar.",
+          body: "Quais modelos sem censura respondem direto, e como começar.",
         },
         skills: {
           title: "Skills",
@@ -99,9 +100,9 @@ export const translations: typeof enTranslations = {
           },
           q6: {
             question:
-              "Qual é a diferença entre modelos abliterated e sem censura?",
+              "Qual é a diferença entre modelos abliterados e sem censura?",
             answer:
-              "Modelos abliterated são modelos populares sem o comportamento de recusa, então respondem em vez de desconversar. O Uncensored LM é diferente: ele foi treinado com livros e documentos banidos da internet mainstream, o que resulta em um modelo com opiniões políticas contrárias.",
+              "Modelos abliterados são modelos populares sem o comportamento de recusa, então respondem em vez de desconversar. O Uncensored LM é diferente: ele foi treinado com livros e documentos banidos da internet mainstream, o que resulta em um modelo com opiniões políticas contrárias.",
           },
           q7: {
             question: "Como consigo acesso à API?",
@@ -121,7 +122,7 @@ export const translations: typeof enTranslations = {
           q10: {
             question: "Por que às vezes a resposta demora?",
             answer:
-              "Alguns modelos pensam antes de escrever, e modelos grandes em provedores lotados respondem mais devagar. Se um modelo fica em silêncio por tempo demais, tentamos de novo uma vez quando isso ajuda. Se ele trava no meio da resposta por 2 minutos, o turno termina com uma mensagem clara e opções para continuar, tentar de novo ou trocar de modelo. O que já foi feito fica salvo. Quer velocidade? Escolha um modelo menor.",
+              "Alguns modelos pensam antes de escrever, e modelos grandes em provedores lotados respondem mais devagar. Enquanto o modelo trabalha, o chat mostra “Pensando…” ou “Recebendo resposta…”, então você sabe que ele continua. Se um provedor estiver sobrecarregado ou sem cota, tentamos de novo automaticamente. Se a conexão com o provedor cair, você vê na hora uma mensagem clara e pode tentar de novo ou trocar de modelo. O que já foi feito fica salvo. Quer velocidade? Escolha um modelo menor.",
           },
         },
       },

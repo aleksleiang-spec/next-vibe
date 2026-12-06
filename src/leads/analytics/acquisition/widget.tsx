@@ -5,6 +5,7 @@
  * per platform).
  */
 
+import { formatDate } from "next-vibe/core/i18n/core/localization-utils";
 import {
   AnalyticsToolbar,
   BreakdownTable,
@@ -12,7 +13,6 @@ import {
   KpiTile,
   TimeSeriesChart,
 } from "next-vibe/ui/components/analytics";
-import { formatDate } from "next-vibe/core/i18n/core/localization-utils";
 import { Div } from "next-vibe/ui/components/div";
 import { EmptyBlock } from "next-vibe/ui/components/empty-block";
 import { LoadingBlock } from "next-vibe/ui/components/loading-block";
@@ -32,6 +32,7 @@ import {
 import { AnalyticsRange } from "next-vibe/unified-ui/analytics/enum";
 import { formatAnalyticsValue } from "next-vibe/unified-ui/analytics/format";
 import { toDayKey } from "next-vibe/unified-ui/analytics/window";
+import { formatSenseCountAnswer } from "next-vibe/unified-ui/templates/dashboard/metric-answer";
 import type { JSX } from "react";
 
 import { FunnelReach, LeadDimension, TrafficFilter } from "../enum";
@@ -177,6 +178,20 @@ export function AcquisitionReportWidget(): JSX.Element {
   }
 
   const { kpis, trend, coverage } = value;
+  const humanVisitMetric = value.sense?.metrics.find(
+    ({ key }) => key === "humanVisits",
+  );
+  const answer =
+    value.sense && humanVisitMetric
+      ? formatSenseCountAnswer({
+          metric: humanVisitMetric.id,
+          label: t("widget.humanVisits"),
+          current: kpis.humanVisits.value,
+          previous: kpis.humanVisits.previous,
+          context: value.sense.context,
+          locale,
+        })
+      : undefined;
   const series = (key: string): number[] =>
     trend.series.find((entry) => entry.key === key)?.values ?? [];
   // Bot share of ALL leads: unknown (no user agent) is neither human nor bot.
@@ -223,7 +238,7 @@ export function AcquisitionReportWidget(): JSX.Element {
       <WidgetHeader
         size="page"
         title={t("get.title")}
-        subtitle={t("widget.pageSubtitle")}
+        subtitle={answer ?? t("widget.pageSubtitle")}
       />
       {toolbar}
       <SectionGroup
@@ -238,7 +253,7 @@ export function AcquisitionReportWidget(): JSX.Element {
         <Span className="text-xs text-muted-foreground">
           {t("widget.coverage", {
             date: formatDate(
-              new Date(coverage.visitsSince + "T12:00:00"),
+              new Date(`${coverage.visitsSince  }T12:00:00`),
               locale,
               "PP",
             ),
@@ -246,7 +261,94 @@ export function AcquisitionReportWidget(): JSX.Element {
         </Span>
       ) : null}
 
-      <KpiGrid columns={6}>
+      <KpiGrid columns={2}>
+        <KpiTile
+          wrapLabel
+          label={metricLabel.signups}
+          value={kpis.signups.value}
+          previous={kpis.signups.previous}
+          sparkline={series("signups")}
+          sparklineWideOnly
+          locale={locale}
+          onClick={() =>
+            drill({ ...filters, ...stepInWindow(FunnelReach.SIGNED_UP) })
+          }
+        />
+        <KpiTile
+          wrapLabel
+          label={metricLabel.payers}
+          value={kpis.payers.value}
+          previous={kpis.payers.previous}
+          tone="positive"
+          sparkline={series("payers")}
+          sparklineWideOnly
+          locale={locale}
+          onClick={() =>
+            drill({ ...filters, ...stepInWindow(FunnelReach.PAID) })
+          }
+        />
+      </KpiGrid>
+
+      {leadsTotal === 0 &&
+        kpis.visits.value === 0 &&
+        kpis.signups.value === 0 &&
+        kpis.firstChats.value === 0 &&
+        kpis.payers.value === 0 && (
+          <EmptyBlock
+            title={t("widget.noActivity")}
+            message={t("widget.emptyHint")}
+            action={
+              chips.length
+                ? { label: t("widget.clearFilters"), onClick: clearFilters }
+                : form.watch("range") !== AnalyticsRange.LAST_90_DAYS
+                  ? {
+                      label: t("widget.showLast90Days"),
+                      onClick: (): void => {
+                        form.setValue("range", AnalyticsRange.LAST_90_DAYS, {
+                          shouldDirty: true,
+                        });
+                        submit();
+                      },
+                    }
+                  : undefined
+            }
+          />
+        )}
+
+      <Div className="flex min-w-0 flex-col gap-2">
+        <DimensionTabs
+          value={dimension}
+          t={st}
+          ariaLabel={st("leadAnalytics.dimension.label")}
+          onChange={(next) => {
+            form.setValue("dimension", next, { shouldDirty: true });
+            submit();
+          }}
+        />
+        <BreakdownTable
+          title={t("widget.breakdownTitle")}
+          footer={t("widget.breakdownSubtitle")}
+          fitOnNarrow
+          dimensionLabel={st(DIMENSION_LABEL[value.dimensionUsed])}
+          columns={breakdownColumns}
+          locale={locale}
+          emptyLabel={t("widget.empty")}
+          rows={value.breakdown.map((row) => ({
+            id: row.key ?? "(none)",
+            label: dimensionValueLabel(row.key, st),
+            sublabel: noneRowHint(row.key, st),
+            values: row.metrics,
+            onClick: () =>
+              drill({
+                ...filters,
+                ...dimensionFilter(value.dimensionUsed, row.key),
+                ...inWindow,
+              }),
+          }))}
+        />
+      </Div>
+
+      <KpiGrid columns={4}>
         <KpiTile
           label={metricLabel.visits}
           value={kpis.humanVisits.value}
@@ -302,16 +404,6 @@ export function AcquisitionReportWidget(): JSX.Element {
           }
         />
         <KpiTile
-          label={metricLabel.signups}
-          value={kpis.signups.value}
-          previous={kpis.signups.previous}
-          sparkline={series("signups")}
-          locale={locale}
-          onClick={() =>
-            drill({ ...filters, ...stepInWindow(FunnelReach.SIGNED_UP) })
-          }
-        />
-        <KpiTile
           label={metricLabel.firstChats}
           value={kpis.firstChats.value}
           previous={kpis.firstChats.previous}
@@ -321,76 +413,7 @@ export function AcquisitionReportWidget(): JSX.Element {
             drill({ ...filters, ...stepInWindow(FunnelReach.FIRST_CHAT) })
           }
         />
-        <KpiTile
-          label={metricLabel.payers}
-          value={kpis.payers.value}
-          previous={kpis.payers.previous}
-          tone="positive"
-          sparkline={series("payers")}
-          locale={locale}
-          onClick={() =>
-            drill({ ...filters, ...stepInWindow(FunnelReach.PAID) })
-          }
-        />
       </KpiGrid>
-
-      {leadsTotal === 0 &&
-        kpis.visits.value === 0 &&
-        kpis.signups.value === 0 &&
-        kpis.firstChats.value === 0 &&
-        kpis.payers.value === 0 && (
-          <EmptyBlock
-            title={t("widget.noActivity")}
-            message={t("widget.emptyHint")}
-            action={
-              chips.length
-                ? { label: t("widget.clearFilters"), onClick: clearFilters }
-                : form.watch("range") !== AnalyticsRange.LAST_90_DAYS
-                  ? {
-                      label: t("widget.showLast90Days"),
-                      onClick: (): void => {
-                        form.setValue("range", AnalyticsRange.LAST_90_DAYS, {
-                          shouldDirty: true,
-                        });
-                        submit();
-                      },
-                    }
-                  : undefined
-            }
-          />
-        )}
-
-      <Div className="flex min-w-0 flex-col gap-2">
-        <DimensionTabs
-          value={dimension}
-          t={st}
-          ariaLabel={st("leadAnalytics.dimension.label")}
-          onChange={(next) => {
-            form.setValue("dimension", next, { shouldDirty: true });
-            submit();
-          }}
-        />
-        <BreakdownTable
-          title={t("widget.breakdownTitle")}
-          subtitle={t("widget.breakdownSubtitle")}
-          dimensionLabel={st(DIMENSION_LABEL[value.dimensionUsed])}
-          columns={breakdownColumns}
-          locale={locale}
-          emptyLabel={t("widget.empty")}
-          rows={value.breakdown.map((row) => ({
-            id: row.key ?? "(none)",
-            label: dimensionValueLabel(row.key, st),
-            sublabel: noneRowHint(row.key, st),
-            values: row.metrics,
-            onClick: () =>
-              drill({
-                ...filters,
-                ...dimensionFilter(value.dimensionUsed, row.key),
-                ...inWindow,
-              }),
-          }))}
-        />
-      </Div>
 
       <Div className="grid min-w-0 grid-cols-1 gap-4 @3xl:grid-cols-2">
         <TimeSeriesChart
@@ -548,9 +571,7 @@ export function AcquisitionReportWidget(): JSX.Element {
             values: { leads: row.count },
             onClick: () => {
               const today = new Date();
-              const from = new Date(
-                today.getTime() - 30 * 24 * 60 * 60 * 1000,
-              );
+              const from = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
               drill({
                 traffic: TrafficFilter.NOT_BOTS,
                 browserLanguage: row.language,

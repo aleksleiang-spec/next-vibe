@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "AI bez cenzúry: otázky a priame odpovede | {{appName}}",
+    title: "FAQ AI bez cenzúry: modely, ceny a API | {{appName}}",
     description:
-      "Najlepšia AI bez cenzúry, ChatGPT bez obmedzení, abliterovaný model alebo bez cenzúry, kredity zadarmo, ceny, API a vlastný hosting. Stručne a aktuálne.",
+      "AI bez cenzúry priamo k veci: najlepšie modely, abliterácia vs fine-tuning, kredity zadarmo bez registrácie, reálne ceny, súkromie, API a vlastný hosting.",
     category: "Časté otázky",
     imageAlt: "Otázky o AI bez cenzúry s priamymi odpoveďami",
     keywords:
@@ -116,6 +116,10 @@ export const translations: typeof enTranslations = {
     link: "AI bez cenzúry zadarmo: čo jednotlivé platformy naozaj ponúkajú",
     noSignUpLink: "AI čet bez cenzúry a bez registrácie: kredity hostí",
   },
+  noSignUp: {
+    q: "Môžem používať AI bez cenzúry bez registrácie?",
+    a: "Áno. Otvor {{appName}} v prehliadači ako hosť: dostaneš {{guestCredits}} kreditov mesačne zadarmo bez účtu, e-mailu a karty. Raz potvrdíš, že máš aspoň 18 rokov, vyberieš model bez cenzúry a hneď píšeš.",
+  },
   price: {
     q: "Koľko stojí čet s AI bez cenzúry?",
     a: "Programy začínajú na {{subPrice}} mesačne: {{planList}}. 1 kredit má hodnotu 0,01 $ a každá stránka modelu uvádza cenu za správu. Predplatitelia si môžu dokúpiť balíky kreditov ({{packPrice}} za {{packCredits}} kreditov), ktoré neprepadnú.",
@@ -156,6 +160,7 @@ export const translations: typeof enTranslations = {
     link: "AI na písanie bez cenzúry: modely a postup pri próze",
     roleplayLink: "Hranie rolí s AI na modeloch bez cenzúry",
     imageLink: "Generátor obrázkov AI bez cenzúry: modely a ceny",
+    videoLink: "Generátor videa AI bez cenzúry? Porovnanie všetkých modelov",
   },
   gpu: {
     q: "Potrebujem GPU na modely bez cenzúry?",

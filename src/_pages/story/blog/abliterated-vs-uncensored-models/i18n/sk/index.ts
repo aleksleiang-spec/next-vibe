@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Abliterované vs necenzurované AI modely: rozdiely",
+    title: "Modely bez cenzúry vs abliterované: čo menej odmieta?",
     description:
-      "Čo abliterácia odstraňuje z váh modelu, ako sa líši od necenzurovaného fine-tuningu a UncensoredLM, a kde si oba prístupy vyskúšaš online zadarmo.",
+      "Modely bez cenzúry verzus abliterované váhy: zisti, ktoré odmietajú menej, v čom je iný UncensoredLM a vyskúšaj oba zadarmo v prehliadači bez registrácie.",
     category: "Sprievodca modelmi",
     imageAlt: "Vysvetlenie troch druhov modelov AI bez cenzúry",
     keywords:

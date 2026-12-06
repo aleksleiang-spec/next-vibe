@@ -4,6 +4,7 @@ import {
   success,
 } from "next-vibe/core/route/response.schema";
 
+import { fetchProviderUrl } from "../provider-host";
 import type { ForwardLeadFn } from "../types";
 
 const apiContactsUrl = "https://{domain}/v2/Api/Subscribers/";
@@ -12,8 +13,7 @@ export const forwardLead: ForwardLeadFn = async (credentials, lead, t) => {
   const { expertSenderApiDomain, expertSenderApiKey } = credentials;
   const { firstName, email, listId } = lead;
 
-  // oxlint-disable-next-line restricted/no-raw-fetch
-  const response = await fetch(
+  const response = await fetchProviderUrl(
     apiContactsUrl.replace("{domain}", expertSenderApiDomain),
     {
       method: "post",
@@ -35,6 +35,13 @@ export const forwardLead: ForwardLeadFn = async (credentials, lead, t) => {
 </ApiRequest>`,
     },
   );
+
+  if (!response) {
+    return fail({
+      message: t("errors.providerError"),
+      errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
+    });
+  }
 
   await response.text();
 

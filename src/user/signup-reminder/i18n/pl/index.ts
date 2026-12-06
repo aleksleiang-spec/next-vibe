@@ -12,7 +12,7 @@ export const translations: typeof enTranslations = {
     container: {
       title: "Przypomnienie o rejestracji",
       description:
-        "Niepotwierdzone rejestracje, ostatni e-mail 2 do 24 godzin temu",
+        "Niepotwierdzone rejestracje, ostatni e-mail od 40 minut do 24 godzin temu",
     },
     fields: {
       batchSize: {
@@ -61,6 +61,6 @@ export const translations: typeof enTranslations = {
   task: {
     name: "Przypomnienie o rejestracji",
     description:
-      "Co 30 minut: jedno przypomnienie dla rejestracji niepotwierdzonych 2 godziny po ostatnim e-mailu",
+      "Co 30 minut: jedno przypomnienie dla rejestracji niepotwierdzonych 40 minut po ostatnim e-mailu",
   },
 };

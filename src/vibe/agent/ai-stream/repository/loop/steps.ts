@@ -40,7 +40,8 @@ import {
 export async function onFinishStep(
   state: StreamLoopState,
 ): Promise<{ shouldAbort: boolean }> {
-  const { ctx, streamAbortController, toolExecutionContext, logger } = state.p;
+  const { ctx, streamAbortController, toolExecutionContext, logger, ttsHandler } =
+    state.p;
 
   // Finalize current ASSISTANT message before resetting for next step.
   // For tool-loop steps the usage/finishReason promises may not resolve yet,
@@ -93,6 +94,11 @@ export async function onFinishStep(
   // shouldStopLoop persists across steps - once set it stays true until abort.
   // Only abort when pendingToolMessages is empty (all tool steps done, AI response turn next).
   if (ctx.shouldStopLoop && ctx.pendingToolMessages.size === 0) {
+    // The SDK's stop predicate already blocks the next model step. Finish
+    // speech for this step while the turn's user cancellation signal is live.
+    if (ttsHandler) {
+      await ttsHandler.flush();
+    }
     logger.debug(
       "[AI Stream] Step complete - model requested loop stop via endLoop, aborting stream",
     );
@@ -235,10 +241,22 @@ export async function prepareStep(
   const finalStepGuard: { toolChoice?: "none" } = isFinalStep
     ? { toolChoice: "none" }
     : {};
-  const withFinalStepNote = (messages: ModelMessage[]): ModelMessage[] =>
-    isFinalStep
-      ? [...messages, { role: "system", content: FINAL_STEP_INSTRUCTIONS }]
-      : messages;
+  // A repeated identical tool call (tool-repetition.ts) is pointed out to
+  // the model once, in the step right after it.
+  const repeatNote =
+    stepNumber > 0 ? state.p.ctx.pendingRepeatedToolCallNote : null;
+  if (repeatNote !== null) {
+    state.p.ctx.pendingRepeatedToolCallNote = null;
+  }
+  const withFinalStepNote = (messages: ModelMessage[]): ModelMessage[] => [
+    ...messages,
+    ...(repeatNote !== null
+      ? [{ role: "system" as const, content: repeatNote }]
+      : []),
+    ...(isFinalStep
+      ? [{ role: "system" as const, content: FINAL_STEP_INSTRUCTIONS }]
+      : []),
+  ];
 
   // Step 0 = initial request, already has fresh context from stream-setup
   if (stepNumber === 0) {
@@ -269,11 +287,13 @@ export async function prepareStep(
 
   // Runs before cortex refresh so the refreshed context is applied
   // to the compacted messages (not the full accumulated history).
+  const { ctx, timing } = state.p;
+  const compactionDone = timing?.stepPreparationPhase(stepNumber, "compaction");
   const compacted = await performMidStreamCompacting(
     state,
     stepMessages,
     stepNumber,
-  );
+  ).finally(() => compactionDone?.());
 
   // wakeUp results that completed while this stream runs: write the
   // deferred message at the live chain tip and inject the result
@@ -281,7 +301,7 @@ export async function prepareStep(
   // natural next step (no separate revival turn).
   // Fixture runs leave them for the post-stream revival instead, so the
   // call sequence never depends on task timing (testing/fixture-wakeup.ts).
-  const { ctx } = state.p;
+  const wakeUpDone = timing?.stepPreparationPhase(stepNumber, "wakeUpInjection");
   const injectWakeUpNow =
     ctx.pendingWakeUpInjections.length > 0 &&
     !(await (
@@ -299,13 +319,19 @@ export async function prepareStep(
         logger: state.p.logger,
       })
     : null;
+  wakeUpDone?.();
   const activeMessages = wakeUpDrained ?? compacted;
 
   // If a user message was queued while this stream is running, inject
   // it as the next user turn so the loop continues without restarting.
   // Race safety: QueueRegistry.shift() is synchronous and atomic in
   // the single-threaded JS event loop - no double-consumption possible.
-  const injected = await injectQueuedMessage(state, activeMessages, stepNumber);
+  const queueDone = timing?.stepPreparationPhase(stepNumber, "queuedMessage");
+  const injected = await injectQueuedMessage(
+    state,
+    activeMessages,
+    stepNumber,
+  ).finally(() => queueDone?.());
   if (injected === "skip-cortex") {
     // DB failure writing dequeue — entry re-queued; return compacted messages.
     return {
@@ -319,6 +345,11 @@ export async function prepareStep(
     // final-step guard).
     state.p.ctx.queuedMessageInjected = true;
     state.p.ctx.turnStepOffset = stepNumber;
+    // The new turn's credit limit counts from here.
+    state.p.ctx.turnCreditOffset =
+      state.p.ctx.dbWriter.totalCreditsDeducted +
+      TokenAccumulator.spentCredits(state.p.ctx, state.p.modelConfig);
+    state.p.ctx.toolCallRepeats.clear();
     state.p.ctx.sdkTurnHasAnswerText = false;
     state.p.ctx.turnHasAnswerText = false;
     state.p.ctx.forcedAnswerStepUsed = false;
@@ -335,12 +366,13 @@ export async function prepareStep(
   // Skipped if a queued message was just injected in a prior step —
   // the context was fresh at injection time; re-embedding now is wasteful
   // and creates an extra API call that makes fixture replay non-deterministic.
+  const cortexDone = timing?.stepPreparationPhase(stepNumber, "cortexRefresh");
   const updatedMessages = await refreshCortexContext(
     state,
     activeMessages,
     stepNumber,
     activeMessages !== stepMessages,
-  );
+  ).finally(() => cortexDone?.());
 
   // ai@7 validates stepMessages through modelMessageSchema (Zod). The SDK's
   // own accumulated step messages can include Date objects or other non-JSON
@@ -406,6 +438,7 @@ async function performMidStreamCompacting(
     await import("../compacting/mid-stream");
   const compactResult = await MidStreamCompactingHandler.compact({
     stepMessages,
+    threshold: state.p.midStreamCompactingThreshold,
     ctx,
     ...state.p.midStreamCompactingParams,
     modelConfig,
@@ -574,18 +607,18 @@ async function refreshCortexContext(
   try {
     const { buildSystemPrompt } = await import("../../system-prompt/builder");
 
-    // Await the previous assistant message's write-time embed so the cortex
-    // search below sees this turn's assistant vector. The search reads STORED
-    // message vectors only — no query is re-embedded here. Best-effort: a failed
-    // embed just means one fewer query vector, never a blocked refresh.
-    if (ctx.dbWriter.assistantEmbedPromise) {
-      await ctx.dbWriter.assistantEmbedPromise.catch(() => undefined);
-    }
-
-    const refreshed = await buildSystemPrompt({
-      ...state.p.systemPromptParams,
-      voiceTranscription: null,
-    });
+    // Only the Cortex vector search needs the previous assistant's embed.
+    // Other prompt fragments and Cortex reads can run while it lands.
+    const refreshed = await buildSystemPrompt(
+      {
+        ...state.p.systemPromptParams,
+        messageEmbedReady:
+          ctx.dbWriter.assistantEmbedPromise ??
+          state.p.systemPromptParams.messageEmbedReady,
+        voiceTranscription: null,
+      },
+      "trailing",
+    );
 
     // Find the trailing system message index and replace it.
     // It's the last system message before the context line.

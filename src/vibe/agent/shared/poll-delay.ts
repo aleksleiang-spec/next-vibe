@@ -12,10 +12,22 @@ import { FIXTURE_REPLAY_HEADER } from "../ai-stream/testing/fetch-cache";
 export async function pollDelay(
   ms: number,
   lastResponse?: Response,
+  signal?: AbortSignal,
 ): Promise<void> {
+  if (signal?.aborted) {
+    return;
+  }
   const replayed = lastResponse?.headers.get(FIXTURE_REPLAY_HEADER) === "true";
   const effective = replayed ? 10 : ms;
   await new Promise<void>((resolve) => {
-    setTimeout(resolve, effective);
+    const onAbort = (): void => {
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, effective);
+    signal?.addEventListener("abort", onAbort, { once: true });
   });
 }

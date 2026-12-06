@@ -21,6 +21,12 @@ export const {
   CREDIT_WALL: "enums.engagementTypes.creditWall",
   /** The 18+ consent dialog for an uncensored model was closed without agreeing */
   CONSENT_DECLINED: "enums.engagementTypes.consentDeclined",
+  /** The 18+ consent dialog opened (model picked, or a send was held back) */
+  CONSENT_SHOWN: "enums.engagementTypes.consentShown",
+  /** The 18+ consent was saved (server side, the POST that stored it) */
+  CONSENT_ACCEPTED: "enums.engagementTypes.consentAccepted",
+  /** The server refused a run of an uncensored model: no current consent */
+  CONSENT_SEND_BLOCKED: "enums.engagementTypes.consentSendBlocked",
   /** checkout.opened: a payment provider checkout was opened (payment/checkout/opened-event.ts) */
   CHECKOUT_OPENED: "enums.engagementTypes.checkoutOpened",
   /** A form submit was refused by client validation (leads/tracking/form-block-beacon.ts) */
@@ -571,6 +577,9 @@ export const EngagementTypesDB = [
   EngagementTypes.CONSENT_DECLINED,
   EngagementTypes.CHECKOUT_OPENED,
   EngagementTypes.FORM_BLOCKED,
+  EngagementTypes.CONSENT_SHOWN,
+  EngagementTypes.CONSENT_ACCEPTED,
+  EngagementTypes.CONSENT_SEND_BLOCKED,
 ] as const;
 
 export const LeadStatusDB = [

@@ -152,6 +152,7 @@ export function truncateToContextWindow(
   // message that read like success (prod 2026-11-27 19:42: a 3.5 MB text
   // attachment, ~743k estimated tokens for a 32k model, 0 droppable).
   const stillOverLimit = tokens > limit;
+  const largestContent = messages[largestIndex]?.content;
   logger.warn(
     stillOverLimit
       ? "[Truncation] Protected messages still exceed the context window"
@@ -178,6 +179,14 @@ export function truncateToContextWindow(
       // context-length error is the real failure.
       protectedCount: systemIndices.size,
       stillOverLimit,
+      refusalDetail: {
+        overBudgetTokens: Math.max(0, tokens - limit),
+        largestMessageProtected: systemIndices.has(largestIndex),
+        largestContentTypes: Array.isArray(largestContent)
+          ? [...new Set(largestContent.map((part) => part.type))]
+          : typeof largestContent,
+        latestUserIsLargest: lastUserIndex >= 0 && lastUserIndex === largestIndex,
+      },
     },
   );
 

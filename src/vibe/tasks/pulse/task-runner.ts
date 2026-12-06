@@ -27,7 +27,7 @@ function yieldToEventLoop(): Promise<void> {
 /**
  * Warm PulseHealthRepository's heavier leaf modules in yielded slices before
  * evaluating `./repository`. Importing `./repository` cold in a single turn
- * evaluates auth, watchdog guard, cron emitter/repository, and notifications
+ * evaluates auth, watchdog guard, cron emitter, and notifications
  * back to back (80+ ms locally, longer on cold container overlayfs - prod
  * [EventLoop] n2Mk2s). Splitting the graph across event-loop turns lets
  * incoming proxy/WS traffic and timers run in between.
@@ -42,9 +42,6 @@ export async function warmPulseRepositoryModules(): Promise<void> {
     },
     "cron-emitter": async (): Promise<void> => {
       await import("../cron/emitter");
-    },
-    "cron-repository": async (): Promise<void> => {
-      await import("../cron/repository");
     },
     "notifications-repository": async (): Promise<void> => {
       await import("@/notifications/repository");

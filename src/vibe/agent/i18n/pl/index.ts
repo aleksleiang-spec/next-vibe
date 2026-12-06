@@ -2,6 +2,12 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   category: "Agent",
+  media: {
+    remoteImageMissing:
+      "Pod tym adresem nie ma obrazu. Prześlij obraz lub podaj bezpośredni link do pliku.",
+    pdfInImageTool:
+      "To narzędzie analizuje obrazy. Dodaj PDF do rozmowy, żeby odczytać tekst, albo prześlij stronę jako obraz, żeby ją obejrzeć.",
+  },
   tags: {
     streaming: "Strumieniowanie",
     chat: "Czat",
@@ -1442,7 +1448,7 @@ export const translations: typeof enTranslations = {
         qwen36PlusUncensored:
           "Model rozumujący Qwen 3.6 Plus od Alibaby bez odmów, dostarczany przez Venice. Jeden z najmocniejszych programistów i analityków wśród modeli bez cenzury. Czyta obrazy, wywołuje narzędzia, 256K kontekstu. Już nie odmawia, ale trening i światopogląd Qwena zostają; po inne spojrzenie na politykę sięgnij po UncensoredLM, który ma własne. Droższy od modeli flash. Drugi ciężki zawodnik to GLM 5.3 Uncensored: 1M kontekstu, ale tylko tekst.",
         glm47FlashHeretic:
-          "Zabliterowany GLM 4.7 Flash: odmowy usunięte, więc odpowiada zamiast prawić kazania. Grosze za wiadomość, szybki, obsługuje narzędzia, dobry do rozmów bez cenzury i pisania twórczego. Ten sam trening i światopogląd co bazowy GLM: po prostu przestał się wykręcać. Słaby w głębokiej analizie. GLM 5.3 Flash Uncensored to nowszy i bystrzejszy wybór bez cenzury, trochę droższy.",
+          "Abliterowany GLM 4.7 Flash: odmowy usunięte, więc odpowiada zamiast prawić kazania. Grosze za wiadomość, szybki, obsługuje narzędzia, dobry do rozmów bez cenzury i pisania twórczego. Ten sam trening i światopogląd co bazowy GLM: po prostu przestał się wykręcać. Słaby w głębokiej analizie. GLM 5.3 Flash Uncensored to nowszy i bystrzejszy wybór bez cenzury, trochę droższy.",
         glm53Abliterated:
           "Pełny GLM 5.3, któremu Abliteration.ai wycięło odmowy prosto z wag. Czołowe rozumowanie, narzędzia, kontekst 1M. Najcięższy kaliber. Odmów brak, ale trening i spojrzenie bazowego GLM zostają.",
         deepseekV41FlashAbliterated:
@@ -1851,7 +1857,7 @@ export const translations: typeof enTranslations = {
         qwen4Max:
           "Nowy flagowiec Alibaby i pierwszy Qwen 4. Rozumowanie, kod i analiza na najwyższym poziomie, czyta obrazy i wideo, wywołuje narzędzia, 1M kontekstu. Luźniejsze filtry niż u amerykańskich laboratoriów. Myśli przed każdą odpowiedzią, więc chwilę to trwa. O jedną czwartą tańszy od Qwen 3.8 Max, który zastępuje.",
         kimiK31ProUncensored:
-          "Najmocniejsze Kimi od Moonshot AI z usuniętymi odmowami (abliterated). Nowy szczyt wśród modeli bez cenzury: rozumowanie, kod, długie teksty i narzędzia, 1M kontekstu. Odmowy usunięte, światopogląd nietknięty: w polityce odpowiada tak, jak ujmuje to bazowe Kimi. Po poglądy polityczne pod prąd mainstreamu weź UncensoredLM. Tylko tekst. Cena premium, kilka razy więcej niż GLM 5.3 Uncensored, tańszy ciężki zawodnik.",
+          "Najmocniejsze Kimi od Moonshot AI z usuniętymi odmowami (abliterowane). Nowy szczyt wśród modeli bez cenzury: rozumowanie, kod, długie teksty i narzędzia, 1M kontekstu. Odmowy usunięte, światopogląd nietknięty: w polityce odpowiada tak, jak ujmuje to bazowe Kimi. Po poglądy polityczne pod prąd mainstreamu weź UncensoredLM. Tylko tekst. Cena premium, kilka razy więcej niż GLM 5.3 Uncensored, tańszy ciężki zawodnik.",
         hy4: "Hy4, flagowiec Tencenta. Domyślnie rozumuje, programuje, czyta obrazy, wywołuje narzędzia, kontekst 1M. Standardowe filtry w niskiej cenie jak na tę klasę. To nowa nazwa, więc sprawdź go na własnych promptach. Hy4 Flash to tańszy i szybszy brat.",
         hy4Flash:
           "Mały Hy4 od Tencenta. Czyta tekst i obrazy, programuje, wywołuje narzędzia, kontekst 1M. Jeden z najtańszych modeli w katalogu, stworzony do pracy na dużą skalę. Szybkość zamiast głębi: trudne zadania zostaw Hy4.",
@@ -1861,6 +1867,16 @@ export const translations: typeof enTranslations = {
           "Model do pisania od Hemmingway AI, wytrenowany, by pisać jak człowiek, a nie jak chatbot. Maile, artykuły, dialogi i fikcja. Myśli przed odpowiedzią i wywołuje narzędzia. Tylko tekst, kontekst 262K. Standardowe filtry: do fikcji bez odmów wybierz model bez cenzury.",
         qwen3827bUncensored:
           "Qwen 3.8 27B z odmowami usuniętymi treningiem. Średni i szybki: czat, pisanie kreatywne i kod, czyta obrazy, wywołuje narzędzia, kontekst 1M. Odmowy usunięte, światopogląd nietknięty. Po polityczne opinie pod prąd sięgnij po UncensoredLM.",
+        glm54:
+          "GLM-5.4 od Z.AI, pierwszy flagowiec tej firmy, który widzi: czyta obrazy i wideo obok tekstu. Zbudowany do długich sesji kodowania i pracy agentowej, rozumuje, wywołuje narzędzia, kontekst 1M. Łagodniejsze filtry niż u amerykańskich laboratoriów. Za wyjście płacisz mniej więcej trzy razy tyle co za GLM-5.3: do samego tekstu za grosze GLM-5.3 nadal wygrywa.",
+        minimaxM4:
+          "M4, flagowiec MiniMax z otwartymi wagami: mixture-of-experts z 2,74T parametrów, 66B aktywnych. Myśli przed każdą odpowiedzią, radzi sobie z trudnym kodem i długimi zadaniami agentowymi, czyta obrazy i wideo, wywołuje narzędzia, kontekst 1M. Łagodniejsze filtry niż u amerykańskich laboratoriów. Do szybkiego, taniego czatu MiniMax M3.1 Flash kosztuje jedną piątą albo mniej.",
+        amazonErgo1:
+          "Ergo 1.0, model Amazona z otwartymi wagami: mixture-of-experts z 1,1T parametrów, 55B aktywnych, zbudowany do kodu i długiej pracy agentowej. Zawsze rozumuje, wywołuje narzędzia, kontekst 1M. Tylko tekst. Standardowe filtry. Nowa nazwa, więc sprawdź go na własnych promptach.",
+        qwen435b:
+          "Mały Qwen 4 od Alibaby: 35B parametrów, 3B aktywnych, zbudowany jak Qwen 4 Max. Czyta tekst, obrazy i wideo, programuje, wywołuje narzędzia, kontekst 1M. Jeden z najtańszych modeli w katalogu, z łagodniejszymi filtrami. Stawia na szybkość, nie głębię: trudne problemy bierze Qwen 4 Max.",
+        qwen435bUncensored:
+          "Mały Qwen 4 z usuniętymi odmowami (abliterowany): model 35B od Alibaby, lekko zmieniony, żeby nie wykręcał się od odpowiedzi. Szybki i tani do czatu, pisania i kodu, wywołuje narzędzia. Tylko tekst, kontekst 262K. Odmowy usunięte, światopogląd nietknięty. Po poglądy polityczne pod prąd mainstreamu weź UncensoredLM.",
         deepseekV41Flash:
           "Szybki model DeepSeek, teraz także z rozumieniem obrazów. Poważne kodowanie i analiza prawie za darmo: najtańszy model w katalogu. Wywołuje narzędzia, 1M kontekstu, luźniejsze filtry. Nie myśli głęboko. Do trudnych problemów weź DeepSeek V4 Pro, a bez odmów DeepSeek V4.1 Flash Uncensored.",
         qwen38Flash:
@@ -1896,11 +1912,11 @@ export const translations: typeof enTranslations = {
         grokImagineImage2:
           "Druga generacja modelu obrazów Grok Imagine od xAI. Przyjmuje tekst albo obraz referencyjny, więc ogarnia edycje i nowe obrazy. Średnia półka cenowa. Poziom open: łagodniejsze filtry niż mainstream, bez treści dosadnych. Krok wyżej od Grok Imagine T2I, gdy potrzebujesz edycji albo wierniejszego trzymania się promptu.",
         recraftV41:
-          "Recraft V4.1. Zrobiony do pracy projektowej: logo, plakaty, opakowania, reklamy i wszystko, na czym jest tekst. Czysta typografia, dobra kompozycja, przyjmuje jeden obraz referencyjny. Około 3,5 kredytu za obraz w rozdzielczości ok. 1K. Mainstream: obowiązują filtry. Pro daje 2K do druku, Flash tanie szkice.",
+          "Recraft V4.1. Zrobiony do pracy projektowej: logo, plakaty, opakowania, reklamy i wszystko, na czym jest tekst. Czysta typografia, dobra kompozycja, przyjmuje jeden obraz referencyjny. Generuje w ok. 1K, cena za obraz ze środka stawki. Mainstream: obowiązują filtry. Pro daje 2K do druku, Flash tanie szkice.",
         recraftV41Pro:
-          "Recraft V4.1 w wersji premium. To samo wyczucie designu i ostra typografia, do tego ok. 2K i więcej detali. Do druku, zdjęć produktów i materiałów marki, które idą prosto do użytku. Około 21 kredytów za obraz, więc szkicuj najpierw w V4.1 albo Flash. Mainstream: obowiązują filtry.",
+          "Recraft V4.1 w wersji premium. To samo wyczucie designu i ostra typografia, do tego ok. 2K i więcej detali. Do druku, zdjęć produktów i materiałów marki, które idą prosto do użytku. Kosztuje mniej więcej sześć razy tyle co V4.1, więc szkicuj najpierw w V4.1 albo Flash. Mainstream: obowiązują filtry.",
         recraftV41Flash:
-          "Szybka wersja Recraft. Około 1,5 sekundy na obraz, poniżej 1 kredytu, tylko prompty tekstowe. Świetna do moodboardów, miniatur i testowania wielu pomysłów naraz. Mniej detali niż Recraft V4.1. Mainstream: obowiązują filtry.",
+          "Szybka wersja Recraft. Około 1,5 sekundy na obraz za jedną piątą ceny V4.1, tylko prompty tekstowe. Świetna do moodboardów, miniatur i testowania wielu pomysłów naraz. Mniej detali niż Recraft V4.1. Mainstream: obowiązują filtry.",
         qwenImage3:
           "Szybka wersja Qwen Image 3 od Alibaby. Generuje z tekstu i edytuje obraz referencyjny, a przy tym jest tania. Dobra do szybkich poprawek, grafik z dużą ilością tekstu i iteracji. Qwen Image 3 Pro daje więcej detali za niewiele wyższą cenę; do edycji bez cenzury jest Qwen Edit Uncensored.",
         qwenImage3Pro:
@@ -1918,31 +1934,39 @@ export const translations: typeof enTranslations = {
         lyria3ClipPreview:
           "Lyria 3 Clip od Google do krótkich form, w fazie preview. Szybkie i tanie klipy muzyczne na intra, przerywniki i posty w social media. Obowiązują filtry mainstream. Tylko krótkie długości; do dłuższych utworów użyj Lyria 3 albo Lyria 3 Pro Preview.",
         geminiNanoBanana21:
-          "Nano Banana 2.1 od Google. Generuje i edytuje obrazy prosto w czacie, tekst i grafika w jednej odpowiedzi. Około 3 do 4 kredytów za obraz, połowa ceny pierwszego Nano Banana, którego zastępuje. Mocny w precyzyjnych edycjach i czytelnym tekście na obrazie. Filtry mainstreamowe, bez wywołań narzędzi. Przy złożonych scenach Nano Banana Pro wciąż wygrywa, za mniej więcej czterokrotność ceny.",
+          "Nano Banana 2.1 od Google. Generuje i edytuje obrazy prosto w czacie, tekst i grafika w jednej odpowiedzi. Obraz kosztuje połowę tego, co w pierwszym Nano Banana, którego zastępuje. Mocny w precyzyjnych edycjach i czytelnym tekście na obrazie. Filtry mainstreamowe, bez wywołań narzędzi. Przy złożonych scenach Nano Banana Pro wciąż wygrywa, za mniej więcej czterokrotność ceny.",
         seedream55:
-          "Seedream 5.5 od ByteDance. Generuje z tekstu albo edytuje na podstawie nawet dziesięciu obrazów referencyjnych. Mocny w portretach, spójnych postaciach i scenach z kilku obrazów. 2 kredyty za obraz, połowa ceny Seedream 4.5, który zastępuje. Poziom open: łagodniejsze filtry niż mainstream, bez treści dosadnych.",
+          "Seedream 5.5 od ByteDance. Generuje z tekstu albo edytuje na podstawie nawet dziesięciu obrazów referencyjnych. Mocny w portretach, spójnych postaciach i scenach z kilku obrazów. Kosztuje połowę tego co Seedream 4.5, który zastępuje. Poziom open: łagodniejsze filtry niż mainstream, bez treści dosadnych.",
         flux3Image:
-          "FLUX.3 od Black Forest Labs. Ostrzejsze detale, czystszy tekst i lepsze trzymanie się promptu niż FLUX.2, z tekstu albo obrazów referencyjnych. Około 5 kredytów za obraz, taniej niż FLUX.2 Max, który zastępuje. Poziom open, bez treści dosadnych. Na co dzień FLUX.2 Pro jest tańszy; do dużych serii masz FLUX.3 Klein.",
+          "FLUX.3 od Black Forest Labs. Ostrzejsze detale, czystszy tekst i lepsze trzymanie się promptu niż FLUX.2, z tekstu albo obrazów referencyjnych. Tańszy niż FLUX.2 Max, który zastępuje. Poziom open, bez treści dosadnych. Na co dzień FLUX.2 Pro jest tańszy; do dużych serii masz FLUX.3 Klein.",
         flux3Klein:
-          "Mały, szybki FLUX.3. Poniżej 1 kredytu za obraz, jeden z najtańszych w katalogu, a mimo to przyjmuje obrazy referencyjne do edycji. Stworzony do szkiców, miniatur i dużych serii. Mniej detali niż pełny FLUX.3. Poziom open, bez treści dosadnych.",
+          "Mały, szybki FLUX.3. Jeden z najtańszych modeli obrazów w katalogu, a mimo to przyjmuje obrazy referencyjne do edycji. Stworzony do szkiców, miniatur i dużych serii. Mniej detali niż pełny FLUX.3. Poziom open, bez treści dosadnych.",
+        flux31Image:
+          "FLUX.3.1 od Black Forest Labs. Tworzy obrazy z tekstu albo edytuje na podstawie do dziesięciu obrazów referencyjnych, z ostrzejszymi detalami i czystszym tekstem. Kosztuje około jednej trzeciej ceny FLUX.3, który zastępuje. Poziom otwarty, bez treści dosłownych. Do szkiców w dużych ilościach FLUX.3 Klein zostaje tańszy.",
         gptImage26Flare:
-          "GPT Image 2.6 od OpenAI w wersji na szybkość. Tekst albo obraz referencyjny na wejściu, czyste wyniki w krótkim czasie, dobrze radzi sobie z tekstem i układem. Około 4 kredytów za obraz. Mainstream: obowiązują surowe filtry OpenAI. Do gęstych kompozycji i edycji pełnych detali sięgnij po Sunburst.",
+          "GPT Image 2.6 od OpenAI w wersji na szybkość. Tekst albo obraz referencyjny na wejściu, czyste wyniki w krótkim czasie, dobrze radzi sobie z tekstem i układem. Kosztuje około dwóch trzecich ceny Sunburst. Mainstream: obowiązują surowe filtry OpenAI. Do gęstych kompozycji i edycji pełnych detali sięgnij po Sunburst.",
         gptImage26Sunburst:
-          "GPT Image 2.6 od OpenAI, nastawiony na detal. Gęste kompozycje, plakaty pełne tekstu i edycje, które trzymają szczegóły runda po rundzie. Około 6 kredytów za obraz. Mainstream: obowiązują surowe filtry OpenAI. Flare jest szybszy i tańszy, gdy drobne detale mniej się liczą.",
+          "GPT Image 2.6 od OpenAI, nastawiony na detal. Gęste kompozycje, plakaty pełne tekstu i edycje, które trzymają szczegóły runda po rundzie. Mainstream: obowiązują surowe filtry OpenAI. Flare jest szybszy i tańszy, gdy drobne detale mniej się liczą.",
         geminiOmni12Flash:
-          "Gemini Omni 1.2 Flash, model wideo od Google. Klipy od 3 do 15 sekund z natywnym dźwiękiem, od 360p aż do 4K, z kontrolą pierwszej i ostatniej klatki. Około 7 kredytów za sekundę w 720p i 10 w 1080p, taniej niż Veo 3.1 Fast w tej samej rozdzielczości. Obowiązują filtry Google.",
+          "Gemini Omni 1.2 Flash, model wideo od Google. Klipy od 3 do 15 sekund z natywnym dźwiękiem, od 360p aż do 4K, z kontrolą pierwszej i ostatniej klatki. Taniej niż Veo 3.1 Fast w tej samej rozdzielczości. Obowiązują filtry Google.",
         grokImagineVideo15Lite:
-          "Szybka i tania wersja Grok Imagine Video 1.5 od xAI. Klipy od 1 do 15 sekund w 480p, 720p albo 1080p, z opcjonalną pierwszą klatką. 3 kredyty za sekundę w 720p, mniej niż połowa ceny pierwszego wideo Grok Imagine, które zastępuje. Trochę jakości w zamian za tempo; pełny Grok Imagine Video 1.5 wygląda lepiej. Poziom open, bez treści dosadnych.",
+          "Szybka i tania wersja Grok Imagine Video 1.5 od xAI. Klipy od 1 do 15 sekund w 480p, 720p albo 1080p, z opcjonalną pierwszą klatką. W 720p kosztuje mniej niż połowę pierwszego wideo Grok Imagine, które zastępuje. Trochę jakości w zamian za tempo; pełny Grok Imagine Video 1.5 wygląda lepiej. Poziom open, bez treści dosadnych.",
         wan30:
-          "Wan 3.0 od Alibaby. Klipy od 2 do 30 sekund z natywnym dźwiękiem, od 480p do 1080p, z kontrolą pierwszej i ostatniej klatki. 10 kredytów za sekundę w 720p, tyle co Wan 2.7, który zastępuje, plus poziom 480p za połowę tej ceny. Długie ujęcia przy małym budżecie. Poziom open, bez treści dosadnych.",
+          "Wan 3.0 od Alibaby. Klipy od 2 do 30 sekund z natywnym dźwiękiem, od 480p do 1080p, z kontrolą pierwszej i ostatniej klatki. Zastępuje Wan 2.7. Poziom 480p kosztuje połowę stawki za 720p. Długie ujęcia przy małym budżecie. Poziom open, bez treści dosadnych.",
         seedance2Mini:
-          "Budżetowy Seedance 2.0. Tekst albo obraz na wideo, od 4 do 15 sekund, natywny dźwięk, kontrola pierwszej i ostatniej klatki, w 480p albo 720p. Około 7,6 kredytu za sekundę w 720p, taniej niż Seedance 2.0 Fast. Dobry do szkiców i klipów na social media; gdy potrzebujesz 4K, masz Seedance 2.0. Poziom open, bez treści dosadnych.",
+          "Budżetowy Seedance 2.0. Tekst albo obraz na wideo, od 4 do 15 sekund, natywny dźwięk, kontrola pierwszej i ostatniej klatki, w 480p albo 720p. Sekunda wychodzi taniej niż w Seedance 2.0 Fast. Dobry do szkiców i klipów na social media; gdy potrzebujesz 4K, masz Seedance 2.0. Poziom open, bez treści dosadnych.",
         seedance25Flash:
-          "Seedance 2.5 Flash od ByteDance, szybka wersja Seedance 2.5. Tekst albo obraz na wideo, od 4 do 30 sekund, natywny dźwięk, w 480p albo 720p. 8,4 kredytu za sekundę w 480p, 18,9 w 720p, taniej niż pełny Seedance 2.5. Długie ujęcia za mniej. Działa anonimowo przez Venice.ai. Poziom open, bez treści dosadnych.",
+          "Seedance 2.5 Flash od ByteDance, szybka wersja Seedance 2.5. Tekst albo obraz na wideo, od 4 do 30 sekund, natywny dźwięk, w 480p albo 720p. W obu rozdzielczościach mniej więcej o połowę taniej niż pełny Seedance 2.5. Długie ujęcia za mniej. Działa anonimowo przez Venice.ai. Poziom open, bez treści dosadnych.",
+        seedance25Uncensored:
+          "Seedance 2.5 od ByteDance bez typowego filtra, udostępniany przez AI/ML API. Tekst na wideo, od 4 do 30 sekund, 480p albo 720p, bez dźwięku. Pokazuje nagość i zmysłowe sceny, których zwykły Seedance 2.5 odmawia. Dosadny seks wychodzi złagodzony, a własna kontrola ByteDance nadal zatrzymuje część klipów; za zatrzymany klip nie płacisz. Poziom uncensored, tylko od 18 lat.",
+        seedance25FlashUncensored:
+          "Szybki Seedance 2.5 Flash bez typowego filtra, udostępniany przez AI/ML API. Tekst na wideo, od 4 do 30 sekund w 480p, bez dźwięku. Ta sama nagość i te same zmysłowe sceny co w Seedance 2.5 Uncensored, przy nieco słabszym ruchu i anatomii, za to mniej więcej o jedną czwartą taniej. Dosadny seks wychodzi złagodzony. Poziom uncensored, tylko od 18 lat.",
+        seedream55Uncensored:
+          "Model obrazów Seedream 5.5 od ByteDance bez typowego filtra, udostępniany przez AI/ML API. Wpisujesz tekst, dostajesz obraz 2 megapiksele. Tworzy dosadne sceny dla dorosłych, których zwykły Seedream 5.5 odmawia. Każdy obraz ma widoczny znak „AI generated”, którego dostawca nie potrafi wyłączyć. Poziom uncensored, tylko od 18 lat.",
         hailuo3Max:
-          "Hailuo 3 Max od MiniMax, szybsza, dotrenowana wersja Hailuo 3. Klipy od 5 do 15 sekund w 768p albo 480p, z kontrolą pierwszej i ostatniej klatki, bez dźwięku. 8 kredytów za sekundę, wyraźnie poniżej Hailuo 3. Świetny do szybkich iteracji; Hailuo 3 dokłada 2K i dźwięk. Poziom open, bez treści dosadnych.",
+          "Hailuo 3 Max od MiniMax, szybsza, dotrenowana wersja Hailuo 3. Klipy od 5 do 15 sekund w 768p albo 480p, z kontrolą pierwszej i ostatniej klatki, bez dźwięku. Wyraźnie taniej niż Hailuo 3. Świetny do szybkich iteracji; Hailuo 3 dokłada 2K i dźwięk. Poziom open, bez treści dosadnych.",
         runwayGen45:
-          "Gen-4.5 od Runway. Filmowy ruch i wierność promptowi, tekst albo pierwsza klatka na wejściu, klipy od 2 do 10 sekund w 720p, bez dźwięku. 12 kredytów za sekundę, wyższa średnia półka. Mocny wybór do ujęć w filmowym stylu; jeśli potrzebujesz dźwięku w klipie, weź Veo 3.1 Fast albo Wan 3.0. Poziom open, bez treści dosadnych.",
+          "Gen-4.5 od Runway. Filmowy ruch i wierność promptowi, tekst albo pierwsza klatka na wejściu, klipy od 2 do 10 sekund w 720p, bez dźwięku. Cena za sekundę z wyższej średniej półki. Mocny wybór do ujęć w filmowym stylu; jeśli potrzebujesz dźwięku w klipie, weź Veo 3.1 Fast albo Wan 3.0. Poziom open, bez treści dosadnych.",
       },
     },
     modelUtilities: {
@@ -2594,7 +2618,7 @@ export const translations: typeof enTranslations = {
     models: {
       descriptions: {
         openaiAlloy:
-          "Głos Alloy od OpenAI. Wyważony i neutralny, ani wyraźnie męski, ani kobiecy, w spokojnym tempie. Pasuje do narracji, materiałów objaśniających i treści profesjonalnych, w których głos ma nie odciągać uwagi. Kosztuje ułamki centa. Mniej ciepła niż Nova, mniej powagi niż Onyx.",
+          "Głos Alloy od OpenAI. Wyważony i neutralny, ani wyraźnie męski, ani kobiecy, w spokojnym tempie. Pasuje do narracji, materiałów objaśniających i treści profesjonalnych, w których głos ma nie odciągać uwagi. Kosztuje ułamek ceny głosów ElevenLabs. Mniej ciepła niż Nova, mniej powagi niż Onyx.",
         openaiNova:
           "Głos Nova od OpenAI. Jasny, ciepły i przyjazny, o kobiecej barwie. Pasuje do asystentów, aplikacji konwersacyjnych i pogodnych tekstów. Bardzo tani. Gorzej sprawdza się w poważnych czy formalnych treściach; tam lepiej wypada Onyx.",
         openaiOnyx:

@@ -1,8 +1,8 @@
 export const translations = {
   meta: {
-    title: "Abliterated vs Uncensored AI Models: What Changes",
+    title: "Uncensored vs Abliterated Models: Which Refuses Less?",
     description:
-      "What abliteration cuts from model weights, how it compares to uncensored fine-tunes and UncensoredLM, and where to test both online with free guest credits.",
+      "Uncensored fine-tunes vs abliterated weights: see which models refuse less, how UncensoredLM differs from edited weights, and test both free with no sign-up.",
     category: "Model Guide",
     imageAlt: "Three kinds of uncensored AI model, explained",
     keywords:

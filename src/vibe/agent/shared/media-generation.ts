@@ -13,6 +13,12 @@ import {
   success,
 } from "next-vibe/core/route/response.schema";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
+import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
+import {
+  httpCallerForLogger,
+  markHttpRefusalReported,
+  withHttpFailureSource,
+} from "next-vibe/logger/security-event";
 import type { EndpointLogger } from "next-vibe/logger/types";
 import { Platform } from "next-vibe/platforms/platforms";
 
@@ -21,7 +27,10 @@ import { protectedBalance } from "@/credits/anti-farming/spending";
 import type { UsageAttribution, UsageUpstreamCost } from "@/credits/db";
 import type { CreditsT } from "@/credits/i18n";
 import { scopedTranslation as creditsScopedTranslation } from "@/credits/i18n";
-import { CreditRepository } from "@/credits/repository";
+import {
+  CREDIT_HOLD_KEEPALIVE_MS,
+  CreditRepository,
+} from "@/credits/repository";
 import {
   CREDIT_VALUE_USD,
   STANDARD_MARKUP_PERCENTAGE,
@@ -30,7 +39,12 @@ import {
 import { parseStorageFileRef } from "../chat/storage/storage-url";
 import { mimeFromUrl } from "../chat/storage/url-utils";
 import { ChatFileRepository } from "../chat/threads/files/[threadId]/[filename]/repository";
-import { ApiProvider, resolveMediaCharge } from "../models/models";
+import { scopedTranslation as agentScopedTranslation } from "../i18n";
+import {
+  ApiProvider,
+  getProviderFundingFactor,
+  resolveMediaCharge,
+} from "../models/models";
 
 /** `data:<type>/<subtype>[;params];base64,<payload>` */
 const BASE64_DATA_URI =
@@ -60,9 +74,14 @@ export async function resolveMediaReference(
   user: JwtPayloadType,
   logger: EndpointLogger,
   locale: CountryLanguage,
+  onFailure?: (reason: string) => void,
 ): Promise<string | null> {
   if (url.startsWith("data:")) {
-    return BASE64_DATA_URI.test(url) ? url : null;
+    if (BASE64_DATA_URI.test(url)) {
+      return url;
+    }
+    onFailure?.("invalid-data-uri");
+    return null;
   }
   // A Cortex upload path ("/uploads/images/<thread>/<file>.md", sometimes
   // prefixed with our origin by the model) names a stored attachment, not a
@@ -77,13 +96,20 @@ export async function resolveMediaReference(
       logger.info("[Media] Resolved Cortex upload path to its stored file", {
         uploadPath,
       });
-      return resolveMediaReference(attachmentUrl, user, logger, locale);
+      return resolveMediaReference(
+        attachmentUrl,
+        user,
+        logger,
+        locale,
+        onFailure,
+      );
     }
   }
   const ref = parseStorageFileRef(url);
   if (ref) {
     const file = await ChatFileRepository.getFile(ref, user, logger, locale);
     if (file.buffer.length === 0) {
+      onFailure?.(file.failure ?? "attachment-content-empty");
       return null;
     }
     const mimeType =
@@ -93,7 +119,13 @@ export async function resolveMediaReference(
         : file.contentType;
     return `data:${mimeType};base64,${file.buffer.toString("base64")}`;
   }
-  return url.startsWith("https://") || url.startsWith("http://") ? url : null;
+  if (url.startsWith("https://") || url.startsWith("http://")) {
+    return url;
+  }
+  onFailure?.(
+    uploadPath ? "unresolved-cortex-upload" : "unsupported-reference",
+  );
+  return null;
 }
 
 /** "/uploads/..." path of a Cortex upload reference (bare or with an origin). */
@@ -126,10 +158,62 @@ export function parseBase64DataUri(
   return { mimeType, base64: uri.slice(comma + 1) };
 }
 
+export function rejectPdfInImageTool(
+  tool: "view-image" | "describe-image",
+  locale: CountryLanguage,
+  logger: EndpointLogger,
+): ResponseType<never> {
+  logger.info(OperationalOutcome.PDF_IMAGE_TOOL_REJECTED, { tool });
+  const { t } = agentScopedTranslation.scopedT(locale);
+  return fail({
+    message: t("media.pdfInImageTool"),
+    errorType: ErrorResponseTypes.INVALID_FORMAT_ERROR,
+    expected: true,
+  });
+}
+
+export function rejectMissingRemoteImage(
+  tool: "describe-image" | "venice-edit",
+  locale: CountryLanguage,
+  logger: EndpointLogger,
+  redirectedAppPage = false,
+): ResponseType<never> {
+  const { t } = agentScopedTranslation.scopedT(locale);
+  logger.info(
+    redirectedAppPage
+      ? OperationalOutcome.REDIRECTED_IMAGE_MISSING
+      : OperationalOutcome.REMOTE_IMAGE_MISSING,
+    { tool, status: 404 },
+  );
+  return fail({
+    message: t("media.remoteImageMissing"),
+    errorType: ErrorResponseTypes.NOT_FOUND,
+    expected: true,
+  });
+}
+
+/**
+ * Node/Bun timers are objects with unref(). Taken as a parameter so the union
+ * survives regardless of which setInterval overload the active lib picked.
+ */
+function unrefTimer(handle: number | { unref?: () => void }): void {
+  if (typeof handle === "object") {
+    handle.unref?.();
+  }
+}
+
+export interface MediaBalanceCheckResult {
+  tCredits: CreditsT;
+  holdId?: string;
+  releaseHold?: (settled?: boolean) => Promise<void>;
+}
+
 /**
  * Check that the user has sufficient credits for a generation request.
  * Uses the credits scoped translation internally.
  * Returns a fail() if balance check fails or balance is insufficient.
+ * When `options.reserve` is true, acquires a pool credit hold with keepalive so
+ * concurrent activity cannot deplete the wallet before post-generation billing.
  */
 export async function checkMediaBalance(
   user: JwtPayloadType,
@@ -137,7 +221,8 @@ export async function checkMediaBalance(
   locale: CountryLanguage,
   logger: EndpointLogger,
   model?: UsageAttribution["modelId"],
-): Promise<ResponseType<{ tCredits: CreditsT }>> {
+  options?: { reserve?: boolean },
+): Promise<ResponseType<MediaBalanceCheckResult>> {
   const { t: tCredits } = creditsScopedTranslation.scopedT(locale);
 
   const balanceResult = await CreditRepository.getBalance(
@@ -167,18 +252,41 @@ export async function checkMediaBalance(
     return eligible;
   }
   if (balanceResult.data.total < creditCost) {
-    logger.warn("[MediaGen] Wallet balance refused generation", {
+    logger.info(OperationalOutcome.MEDIA_WALLET_BELOW_ESTIMATE, {
       refusalDetail: {
         model: model ?? null,
+        publicCaller: user.isPublic,
         balanceCredits: balanceResult.data.total,
+        eligibleCredits: eligible.data,
+        freeCredits: balanceResult.data.free,
+        permanentCredits: balanceResult.data.permanent,
+        expiringCredits: balanceResult.data.expiring,
+        earnedCredits: balanceResult.data.earned,
         requiredCredits: creditCost,
         stage: "before-provider-request",
       },
     });
-    return fail({
-      message: tCredits("errors.insufficientCredits", { cost: creditCost }),
-      errorType: ErrorResponseTypes.PAYMENT_REQUIRED,
-    });
+    const refusal = withHttpFailureSource(
+      logger,
+      fail({
+        message: tCredits("errors.insufficientCredits", { cost: creditCost }),
+        errorType: ErrorResponseTypes.PAYMENT_REQUIRED,
+      }),
+      "handler-result",
+      "media-wallet-below-estimate",
+      {
+        model: model ?? null,
+        balanceCredits: balanceResult.data.total,
+        eligibleCredits: eligible.data,
+        requiredCredits: creditCost,
+      },
+    );
+    if (
+      httpCallerForLogger(logger)?.requestContext?.fetchSite === "same-origin"
+    ) {
+      markHttpRefusalReported(refusal);
+    }
+    return refusal;
   }
 
   if (balanceResult.data.total === balanceResult.data.free) {
@@ -193,8 +301,77 @@ export async function checkMediaBalance(
       locale,
     );
     if (!cap.success) {
-      return cap;
+      return withHttpFailureSource(
+        logger,
+        cap,
+        "handler-result",
+        "media-daily-allowance",
+        { model: model ?? null, requiredCredits: creditCost },
+      );
     }
+  }
+
+  if (options?.reserve && model !== undefined) {
+    const reservation = await CreditRepository.reserveModelRequest(
+      {
+        user,
+        model,
+        desired: creditCost,
+        minimum: creditCost,
+      },
+      logger,
+      tCredits,
+      locale,
+    );
+    if (!reservation.success) {
+      return reservation;
+    }
+    if (!reservation.data.holdId) {
+      logger.info("[MediaGen] Pool credits held by another in-flight request", {
+        refusalDetail: {
+          model,
+          publicCaller: user.isPublic,
+          requiredCredits: creditCost,
+          spendableCredits: reservation.data.spendable,
+          reservedCredits: reservation.data.reserved,
+          availableCredits: reservation.data.available,
+          activeHolderCount: reservation.data.activeHolderCount ?? 0,
+          stage: "before-provider-request",
+        },
+      });
+      return withHttpFailureSource(
+        logger,
+        fail({
+          message: tCredits("errors.insufficientCredits", { cost: creditCost }),
+          errorType: ErrorResponseTypes.PAYMENT_REQUIRED,
+        }),
+        "handler-result",
+        "media-credit-hold-contention",
+        {
+          model,
+          requiredCredits: creditCost,
+          availableCredits: reservation.data.available,
+          reservedCredits: reservation.data.reserved,
+        },
+      );
+    }
+    const holdId = reservation.data.holdId;
+    const keepAliveTimer = setInterval(() => {
+      void CreditRepository.extendCreditHolds([holdId], logger);
+    }, CREDIT_HOLD_KEEPALIVE_MS);
+    unrefTimer(keepAliveTimer);
+    let released = false;
+    const releaseHold = async (settled = false): Promise<void> => {
+      if (released) {
+        return;
+      }
+      released = true;
+      clearInterval(keepAliveTimer);
+      if (!settled) {
+        await CreditRepository.releaseCreditHolds([holdId], logger);
+      }
+    };
+    return success({ tCredits, holdId, releaseHold });
   }
 
   return success({ tCredits });
@@ -207,6 +384,7 @@ export async function checkMediaBalance(
  * so a missing cost is visible instead of silently billing the list price.
  */
 export function chargeMediaGeneration(params: {
+  apiProvider: ApiProvider;
   upstreamCostUsd: number | undefined;
   listedCredits: number;
   reportsUpstreamCost: boolean;
@@ -217,6 +395,7 @@ export function chargeMediaGeneration(params: {
   const charge = resolveMediaCharge(
     params.upstreamCostUsd,
     params.listedCredits,
+    params.apiProvider,
   );
   if (!charge.fromUpstreamCost && params.reportsUpstreamCost) {
     params.logger.warn(
@@ -255,7 +434,10 @@ export function resolveMediaUpstreamCost(
   return {
     upstreamCostUsd: 0,
     fallbackCostUsd:
-      (creditCost / (1 + STANDARD_MARKUP_PERCENTAGE)) * CREDIT_VALUE_USD,
+      (creditCost /
+        ((1 + STANDARD_MARKUP_PERCENTAGE) *
+          getProviderFundingFactor(apiProvider))) *
+      CREDIT_VALUE_USD,
     upstreamProvider: null,
     billingBasis: "token_price",
   };
@@ -275,7 +457,11 @@ export async function deductMediaCredits(
   tCredits: CreditsT,
   attribution: UsageAttribution,
   upstreamCostUsd?: number,
+  holdIds?: readonly string[],
 ): Promise<ResponseType<void>> {
+  // Listed-price media (Venice images, ModelsLab) report no cost: record the
+  // listed estimate as fallbackCostUsd so the ledger keeps a provider cost
+  // (prod 2026-12-05 21:33 .. 12-06: 198 Venice image rows had none).
   const upstreamCost = resolveMediaUpstreamCost(
     creditCost,
     attribution.apiProvider,
@@ -290,6 +476,7 @@ export async function deductMediaCredits(
     locale,
     attribution,
     upstreamCost,
+    holdIds,
   );
 
   if (!deductResult.success) {

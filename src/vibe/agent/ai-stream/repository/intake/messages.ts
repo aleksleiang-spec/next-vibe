@@ -312,6 +312,12 @@ export async function createUserMessageWithAttachments(params: {
       mimeType: unsupported.type,
       fileCount: attachments?.length ?? 0,
       isIncognito,
+      refusalDetail: {
+        stage: "message-intake",
+        operation,
+        sizeBytes: unsupported.size,
+        declaredTypePresent: unsupported.type.length > 0,
+      },
     });
     return fail({
       message: t("route.errors.fileTypeNotAllowed", {
@@ -407,6 +413,16 @@ export async function createUserMessageWithAttachments(params: {
         threadId,
         files: attachmentMetadata,
         logger,
+      }).then((result) => {
+        // The current turn keeps its inline bytes. It can also name each
+        // stored file once the background upload and row update have finished.
+        result.attachments?.forEach((stored, index) => {
+          const inline = attachmentMetadata[index];
+          if (inline) {
+            inline.url = stored.url;
+          }
+        });
+        return result;
       });
     }
     const { resolvedParentId, embedPromise } = await insertPromise;

@@ -188,6 +188,8 @@ export const translations: typeof enTranslations = {
         "Le transfert est trop volumineux. Retirez ou réduisez des fichiers, puis réessayez.",
       netFreeBlocked:
         "NetFree a bloqué cette requête. Contactez votre administrateur réseau.",
+      networkPortalBlocked:
+        "Votre réseau ou une page de connexion Wi-Fi a intercepté cette requête. Connectez-vous au réseau ou changez de connexion, puis réessayez.",
       http_error: "Erreur HTTP",
       validation_error: "Erreur de validation",
       internal_error: "Erreur interne",

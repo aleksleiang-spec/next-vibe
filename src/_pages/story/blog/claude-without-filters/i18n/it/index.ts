@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Claude senza censura? Perché rifiuta | {{appName}}",
     description:
-      "Claude senza censura non esiste. Perché rifiuta, perché jailbreak e siti falsi non reggono e cosa funziona: Claude più modelli senza censura nella stessa chat.",
+      "Claude senza censura non esiste. Perché rifiuta, perché jailbreak e siti falsi falliscono e cosa funziona: Claude e modelli senza censura insieme.",
     category: "Guida ai modelli",
     imageAlt: "Claude accanto a modelli senza censura nella stessa chat",
     keywords:
@@ -30,7 +30,7 @@ export const translations: typeof enTranslations = {
     policy:
       "Regole ovunque. La policy d'uso di Anthropic vale in ogni app e ogni API che offre Claude, compresa la nostra. Un'interfaccia diversa non cambia il modello.",
     closed:
-      "Pesi chiusi. Nessuno fuori da Anthropic può modificare Claude. I modelli aperti si possono rendere abliterated, cioè leggermente modificati perché smettano di schivare. Claude no.",
+      "Pesi chiusi. Nessuno fuori da Anthropic può modificare Claude. I modelli aperti si possono rendere abliterati, cioè leggermente modificati perché smettano di schivare. Claude no.",
   },
   tricks: {
     title: "Cosa non funziona",
@@ -86,7 +86,7 @@ export const translations: typeof enTranslations = {
     intro: "Stessa chat di Claude. Scegli in base al lavoro, non all'hype.",
     long: {
       title: "Lavori creativi lunghi: {{model}}",
-      body: "Il Kimi di punta di Moonshot AI, abliterated. Tiene insieme una trama lunga e la ragiona fino in fondo. {{price}} a messaggio.",
+      body: "Il Kimi di punta di Moonshot AI, abliterato. Tiene insieme una trama lunga e la ragiona fino in fondo. {{price}} a messaggio.",
     },
     fast: {
       title: "Tuttofare veloce: {{model}}",
@@ -131,7 +131,7 @@ export const translations: typeof enTranslations = {
     },
     best: {
       q: "Qual è la migliore alternativa a Claude per la narrativa?",
-      a: "Per narrativa lunga, cupa o esplicita: un modello abliterated come {{firstName}}. Per personaggi che vanno contro il mainstream: {{ownModel}}. Per il gioco di ruolo: un modello affinato per il roleplay. Su {{appName}} sono tutti accanto a Claude.",
+      a: "Per narrativa lunga, cupa o esplicita: un modello abliterato come {{firstName}}. Per personaggi che vanno contro il mainstream: {{ownModel}}. Per il gioco di ruolo: un modello affinato per il roleplay. Su {{appName}} sono tutti accanto a Claude.",
     },
     same: {
       q: "Posso usare Claude e un modello senza censura nella stessa chat?",

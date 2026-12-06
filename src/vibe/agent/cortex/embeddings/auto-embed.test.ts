@@ -14,8 +14,21 @@
  */
 
 import { describe, expect, it, vi } from "vitest";
+import { rootlessToolExecutionContext } from "next-vibe/core/execution-context";
+import { success } from "next-vibe/core/route/response.schema";
+import type { JwtPayloadType } from "next-vibe/identity/auth/types";
+import { UserPermissionRole } from "next-vibe/identity/roles/enum";
+import { createEndpointLogger } from "next-vibe/logger/server";
 
-import { computeEmbeddingHash } from "./service";
+import { CreditRepository } from "@/credits/repository";
+
+import { ApiProvider } from "../../models/models";
+import { CORTEX_CREDIT_FEATURE, CortexCreditFeature } from "../enum";
+import {
+  computeEmbeddingHash,
+  EMBEDDING_MODEL,
+  embeddingCreditsForCost,
+} from "./service";
 
 // ── Hash determinism ──────────────────────────────────────────────────────────
 
@@ -91,5 +104,54 @@ describe("queueEmbedding fires non-blocking", () => {
     expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), 0);
 
     setTimeoutSpy.mockRestore();
+  });
+});
+
+describe("deductEmbeddingCredits", () => {
+  it("records OpenRouter attribution and upstream/fallback cost without changing billed credits", async () => {
+    const deductSpy = vi
+      .spyOn(CreditRepository, "deductCreditsForFeature")
+      .mockResolvedValue(success({ deducted: 0.01 }));
+    try {
+      const { deductEmbeddingCredits } = await import("./auto-embed");
+      const logger = createEndpointLogger(false, "en-US");
+      const user: JwtPayloadType = {
+        isPublic: false,
+        id: "user-1",
+        leadId: "lead-1",
+        roles: [UserPermissionRole.CUSTOMER],
+      };
+      await deductEmbeddingCredits(
+        {
+          billCredits: true,
+          user,
+          locale: "en-US",
+          logger,
+          feature: CortexCreditFeature.WRITE,
+          toolExecutionContext: rootlessToolExecutionContext(),
+        },
+        {
+          costUsd: 0.00015,
+          reportedCostUsd: 0.00015,
+          fallbackCostUsd: 0,
+        },
+      );
+      expect(deductSpy).toHaveBeenCalledTimes(1);
+      const call = deductSpy.mock.calls[0];
+      expect(call?.[1]).toBe(embeddingCreditsForCost(0.00015));
+      expect(call?.[2]).toBe(CORTEX_CREDIT_FEATURE[CortexCreditFeature.WRITE]);
+      expect(call?.[6]).toEqual({
+        modelId: EMBEDDING_MODEL,
+        apiProvider: ApiProvider.OPENROUTER,
+      });
+      expect(call?.[7]).toEqual({
+        upstreamCostUsd: 0.00015,
+        fallbackCostUsd: 0,
+        upstreamProvider: null,
+        billingBasis: "upstream_cost",
+      });
+    } finally {
+      deductSpy.mockRestore();
+    }
   });
 });

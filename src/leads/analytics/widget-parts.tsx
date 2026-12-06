@@ -7,9 +7,11 @@
  */
 
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
+import { Platform } from "next-vibe/platforms/platforms";
 import type { AnalyticsFilterChip } from "next-vibe/ui/components/analytics";
 import { Button } from "next-vibe/ui/components/button";
 import { Div } from "next-vibe/ui/components/div";
+import { Nav } from "next-vibe/ui/components/nav";
 import {
   Select,
   SelectContent,
@@ -20,6 +22,7 @@ import {
 import { Span } from "next-vibe/ui/components/span";
 import { isValidEnumValue } from "next-vibe/unified-ui/_shared/enum";
 import { useRelatedEntityNavigation } from "next-vibe/unified-ui/_shared/related-entities";
+import { useWidgetPlatform } from "next-vibe/unified-ui/_shared/use-widget-context";
 import type { AnalyticsBucket } from "next-vibe/unified-ui/analytics/enum";
 import { AnalyticsFilterPanel } from "next-vibe/unified-ui/analytics/filter-panel";
 import { nextBucket, toDayKey } from "next-vibe/unified-ui/analytics/window";
@@ -309,9 +312,11 @@ export function CompactSelect<TValue extends string>({
       <Select<TValue> value={value} onValueChange={onChange}>
         <SelectTrigger
           aria-label={label}
-          className="h-10 w-auto min-w-24 gap-2 text-xs"
+          className="h-11 w-auto min-w-24 gap-2 text-xs"
         >
-          <SelectValue placeholder={label} />
+          <SelectValue placeholder={label}>
+            {options.find((option) => option.value === value)?.label}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           {options.map((option) => (
@@ -329,7 +334,7 @@ export function CompactSelect<TValue extends string>({
   );
 }
 
-/** Most useful dimensions first; every one is a single click. */
+/** Most used dimensions come first in both controls. */
 const DIMENSION_TABS = [
   LeadDimension.CHANNEL,
   LeadDimension.CHANNEL_TYPE,
@@ -347,7 +352,7 @@ const DIMENSION_TABS = [
   LeadDimension.MEDIUM,
 ] as const;
 
-/** One-click dimension switcher shown above breakdown tables. */
+/** Dimension control above breakdown tables. */
 export function DimensionTabs({
   value,
   onChange,
@@ -359,26 +364,47 @@ export function DimensionTabs({
   t: SharedT;
   ariaLabel: string;
 }): JSX.Element {
+  const platform = useWidgetPlatform();
+  const web =
+    platform === Platform.NEXT_PAGE ||
+    platform === Platform.ELECTRON ||
+    platform === Platform.FRAME;
+  const options = DIMENSION_TABS.map((dimension) => ({
+    value: dimension,
+    label: t(DIMENSION_LABEL[dimension]),
+  }));
+  const picker = (
+    <CompactSelect<LeadDimensionValue>
+      label={ariaLabel}
+      value={value}
+      options={options}
+      onChange={onChange}
+    />
+  );
+  if (!web) {
+    return picker;
+  }
   return (
-    <Div
-      role="tablist"
-      aria-label={ariaLabel}
-      className="flex max-w-full flex-wrap gap-1"
-    >
-      {DIMENSION_TABS.map((dimension) => (
-        <Button
-          key={dimension}
-          type="button"
-          role="tab"
-          aria-selected={dimension === value}
-          variant={dimension === value ? "secondary" : "ghost"}
-          size="sm"
-          className="h-7 shrink-0 px-2.5 text-xs"
-          onClick={() => onChange(dimension)}
-        >
-          {t(DIMENSION_LABEL[dimension])}
-        </Button>
-      ))}
+    <Div className="min-w-0">
+      <Div className="@3xl:hidden">{picker}</Div>
+      <Nav
+        aria-label={ariaLabel}
+        className="hidden min-w-0 flex-wrap gap-1 @3xl:flex"
+      >
+        {options.map(({ value: dimension, label }) => (
+          <Button
+            key={dimension}
+            type="button"
+            aria-pressed={dimension === value}
+            variant={dimension === value ? "secondary" : "ghost"}
+            size="sm"
+            className="min-h-11 shrink-0 px-2.5 text-xs"
+            onClick={() => onChange(dimension)}
+          >
+            {label}
+          </Button>
+        ))}
+      </Nav>
     </Div>
   );
 }

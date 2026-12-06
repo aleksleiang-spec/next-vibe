@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-import { OPENUNCENSORED_SETTLEMENT_MULTIPLIER } from "@/vibe/agent/ai-stream/providers/openuncensored-pricing";
-
 import { FINANCE_CONFIG } from "./config";
 import { startOfUtcHour } from "./logic";
 import type { JsonValue } from "./sources/http";
@@ -146,7 +144,7 @@ export function sumOpenUncensoredAttempts(
   };
   const seen = new Map<
     string,
-    { usd: number; endedAt: number; basis: string }
+    { usd: number; endedAt: number; basis: string; multiplier: number | undefined }
   >();
   const start = from.getTime();
   const end = to.getTime();
@@ -167,13 +165,15 @@ export function sumOpenUncensoredAttempts(
       }
       const inWindow = endedAt >= start && endedAt < end;
       const id = receipt.id?.trim();
+      const multiplier =
+        billingBasis === "reported-cost" ? undefined : settlementMultiplier;
       if (
         !id ||
         (startedAt !== undefined && endedAt < startedAt) ||
         billingBasis === "no-charge-evidence" ||
         usd <= 0 ||
         (billingBasis !== "reported-cost" &&
-          settlementMultiplier !== OPENUNCENSORED_SETTLEMENT_MULTIPLIER)
+          (multiplier === undefined || multiplier <= 1))
       ) {
         totals.missingEvidence ||= inWindow;
         continue;
@@ -184,16 +184,18 @@ export function sumOpenUncensoredAttempts(
           (inWindow || (prior.endedAt >= start && prior.endedAt < end)) &&
           (prior.usd !== usd ||
             prior.endedAt !== endedAt ||
-            prior.basis !== billingBasis);
+            prior.basis !== billingBasis ||
+            prior.multiplier !== multiplier);
         continue;
       }
-      seen.set(id, { usd, endedAt, basis: billingBasis });
+      seen.set(id, { usd, endedAt, basis: billingBasis, multiplier });
       if (!inWindow) {
         continue;
       }
       totals.attempts += 1;
-      // The persisted tariff and fallback USD already include the supplier
-      // multiplier. Reported USD is the provider's amount. All are pre-markup.
+      // The persisted tariff and fallback USD include the multiplier in use
+      // when the attempt ran. A pricing deployment can change it mid-window.
+      // Reported USD is the provider's amount. All are pre-markup.
       if (billingBasis === "estimate") {
         totals.estimateUsd += usd;
       } else if (billingBasis === "host-tariff") {
@@ -211,7 +213,17 @@ export function reconcileOpenUncensoredSpend(
   ledger: ReturnType<typeof sumOpenUncensoredAttempts>,
   funding: FundingEvidence | null,
 ):
-  | { status: "fundingUnresolved" | "missingAttempts" }
+  | {
+      status: "fundingUnresolved";
+      reason: "missingOrInvalid" | "windowNotCovered" | "balanceInconsistent";
+    }
+  | {
+      status: "missingAttempts";
+      actualUsd: number;
+      fundingUsd: number;
+      recordedUsd: number | null;
+      recordedDriftPercent: number | null;
+    }
   | {
       status: "withinLimit" | "drift";
       actualUsd: number;
@@ -221,12 +233,11 @@ export function reconcileOpenUncensoredSpend(
     } {
   const start = balanceWindow.from.getTime();
   const end = balanceWindow.to.getTime();
-  if (
-    !funding ||
-    Date.parse(funding.from) > start ||
-    Date.parse(funding.to) < end
-  ) {
-    return { status: "fundingUnresolved" };
+  if (!funding) {
+    return { status: "fundingUnresolved", reason: "missingOrInvalid" };
+  }
+  if (Date.parse(funding.from) > start || Date.parse(funding.to) < end) {
+    return { status: "fundingUnresolved", reason: "windowNotCovered" };
   }
   const fundingUsd = funding.adjustments.reduce((total, { at, usd }) => {
     const time = Date.parse(at);
@@ -236,17 +247,28 @@ export function reconcileOpenUncensoredSpend(
     balanceWindow.openingUsd + fundingUsd - balanceWindow.closingUsd;
   if (!Number.isFinite(actualUsd) || actualUsd < -BALANCE_PRECISION_USD) {
     // A rise unexplained by the documented adjustments contradicts them.
-    return { status: "fundingUnresolved" };
+    return { status: "fundingUnresolved", reason: "balanceInconsistent" };
   }
+  const actual = Math.max(0, actualUsd);
   const ledgerUsd = ledger.estimateUsd + ledger.tariffUsd + ledger.reportedUsd;
   if (
     ledger.missingEvidence ||
     ledger.attempts === 0 ||
     !Number.isFinite(ledgerUsd)
   ) {
-    return { status: "missingAttempts" };
+    const recordedUsd =
+      ledger.attempts > 0 && Number.isFinite(ledgerUsd) ? ledgerUsd : null;
+    return {
+      status: "missingAttempts",
+      actualUsd: actual,
+      fundingUsd,
+      recordedUsd,
+      recordedDriftPercent:
+        actual > 0 && recordedUsd !== null
+          ? ((recordedUsd - actual) / actual) * 100
+          : null,
+    };
   }
-  const actual = Math.max(0, actualUsd);
   const driftPercent =
     actual > 0 ? ((ledgerUsd - actual) / actual) * 100 : null;
   const limit = DRIFT_LIMIT_PERCENT / 100;

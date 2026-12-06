@@ -257,6 +257,29 @@ export function createPromptEngineeredProvider(
         response.headers,
         await response.text(),
       );
+      const imageParts = modifiedMessages.flatMap((message) =>
+        Array.isArray(message.content)
+          ? message.content.filter((part) => part.type === "image_url")
+          : [],
+      );
+      const imageSources = imageParts.reduce(
+        (counts, part) => {
+          const image = part["image_url"];
+          const url = image && typeof image === "object" && !Array.isArray(image)
+            ? image["url"]
+            : null;
+          if (typeof url === "string" && /^data:image\/[^;,]+;base64,/i.test(url)) {
+            counts.inline += 1;
+            counts.longestInlineChars = Math.max(counts.longestInlineChars, url.length);
+          } else if (typeof url === "string" && /^https?:\/\//i.test(url)) {
+            counts.remote += 1;
+          } else {
+            counts.other += 1;
+          }
+          return counts;
+        },
+        { inline: 0, remote: 0, other: 0, longestInlineChars: 0 },
+      );
       logger.error(`[${config.label}] API Error`, {
         status: response.status,
         statusText: response.statusText,
@@ -266,6 +289,7 @@ export function createPromptEngineeredProvider(
         requestChars: bodyString.length,
         providerStepEvidence: {
           requestBytes: Buffer.byteLength(bodyString),
+          imageSources,
         },
       });
       return upstreamErrorResponse(response, upstreamError);

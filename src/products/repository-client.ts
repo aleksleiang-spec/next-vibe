@@ -19,9 +19,11 @@ import { SubscriptionPlan } from "@/subscription/enum";
 
 import type { PaymentInterval } from "../payment/providers/types";
 import {
+  CREDIT_VALUE_USD,
   FREE_CREDIT_ALLOWANCE,
   FREE_CREDIT_MAX_TOTAL,
   FREE_CREDIT_SIGNED_IN_TOTAL,
+  STANDARD_MARKUP_PERCENTAGE,
 } from "./constants";
 import type { ProductsTranslationKey } from "./i18n";
 
@@ -37,24 +39,17 @@ import type { ProductsTranslationKey } from "./i18n";
  * 1 credit = €0.01 = $0.01. PLN converts every price at 3.75 zł per $/€
  * (8 -> 30 zł, rounded to whole złoty): pack 19 zł / 500 credits.
  */
-export const CREDIT_VALUE_USD = 0.01;
-
-/**
- * Standard markup percentage applied to all external API costs
- */
-export const STANDARD_MARKUP_PERCENTAGE = 0.3; // 30% markup
+export { CREDIT_VALUE_USD, STANDARD_MARKUP_PERCENTAGE };
 
 /**
  * TTS and STT have no flat rate: each voice / transcription route bills its
- * own provider price x STANDARD_MARKUP_PERCENTAGE (calculateTtsCharge in
+ * own provider price with the standard markup (calculateTtsCharge in
  * text-to-speech/models.ts, calculateSttCharge in speech-to-text/models.ts).
  */
 
 /**
  * Brave Search Pricing
  * Base: $5.00/1,000 requests
- * With 30% markup: $6.50/1,000 requests
- * Per request: $0.0065 = 0.65 credits
  *
  * NOTE: Rounded to 2 decimal places to avoid floating point display issues
  */
@@ -101,8 +96,6 @@ export const YEP_SEARCH_COST_PER_REQUEST =
 /**
  * Scrappey (URL Fetcher) Pricing
  * Base: $10.00/10,000 requests
- * With 30% markup: $13.00/10,000 requests
- * Per request: $0.0013 = 0.13 credits
  *
  * NOTE: Rounded to 2 decimal places to avoid floating point display issues
  */
@@ -118,8 +111,6 @@ export const SCRAPPEY_COST_PER_REQUEST =
 /**
  * Kagi Search Pricing
  * Base: $0.015 per request (1.5 cents)
- * With 30% markup: $0.0195 per request
- * Per request: $0.0195 = 1.95 credits
  *
  * NOTE: Rounded to 2 decimal places to avoid floating point display issues
  */
@@ -137,8 +128,8 @@ export const KAGI_SEARCH_COST_PER_REQUEST =
  */
 export const FEATURE_COSTS = {
   /**
-   * Brave Search: 0.65 credits per search
-   * Based on $5/1000 requests + 30% markup
+   * Brave Search:
+   * Based on $5/1000 requests + standard markup
    */
   BRAVE_SEARCH: BRAVE_SEARCH_COST_PER_REQUEST,
 
@@ -153,14 +144,14 @@ export const FEATURE_COSTS = {
   YEP_SEARCH: YEP_SEARCH_COST_PER_REQUEST,
 
   /**
-   * Kagi Search: 1.95 credits per search
-   * Based on $0.015/request (1.5 cents) + 30% markup
+   * Kagi Search:
+   * Based on $0.015/request (1.5 cents) + standard markup
    */
   KAGI_SEARCH: KAGI_SEARCH_COST_PER_REQUEST,
 
   /**
-   * Fetch URL Content (Scrappey): 0.13 credits per request
-   * Based on $10/10,000 requests + 30% markup
+   * Fetch URL Content (Scrappey):
+   * Based on $10/10,000 requests + standard markup
    */
   FETCH_URL_CONTENT: SCRAPPEY_COST_PER_REQUEST,
 } as const;

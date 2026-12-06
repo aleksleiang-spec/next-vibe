@@ -132,7 +132,7 @@ export const translations: typeof enTranslations = {
   faq: {
     title: "Časté otázky",
     best: {
-      q: "Aká AI na fanfikcie bez filtra je najlepšia?",
+      q: "Aká AI bez cenzúry na fanfikcie je najlepšia?",
       a: "Na dlhé fanfikcie tá, ktorá udrží naraz bibliu aj posledné kapitoly: na {{appName}} je to {{longestName}}, približne {{longestPages}} strán. Na koncepty a kontroly stačí lacnejší model ako {{cheapestName}}. Všetkých {{fictionCount}} modelov na fikciu je necenzurovaných a beží v tom istom chate.",
     },
     canon: {
@@ -156,7 +156,7 @@ export const translations: typeof enTranslations = {
       a: "Áno, po jednorazovom potvrdení veku 18+. Necenzurované modely píšu temný kánon bez škrtov. Nezákonný obsah zostáva podľa našich podmienok zakázaný, bez ohľadu na fandom.",
     },
     writerLink: "Necenzurovaná AI na písanie príbehov: modely a ceny",
-    roleplayLink: "Rolové hry s AI bez filtra",
+    roleplayLink: "Rolové hry s AI bez cenzúry",
     bestLink: "Najlepší necenzurovaný LLM podľa úlohy",
   },
   sources: {

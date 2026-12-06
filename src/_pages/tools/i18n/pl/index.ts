@@ -24,6 +24,11 @@ export const translations: typeof enTranslations = {
     requiresConfirmation: "wymaga potwierdzenia",
     loadingTools: "Ładowanie narzędzi...",
   },
+  guest: {
+    description: "Zarządzaj kontem, sprawdzaj saldo kredytów i twórz z AI.",
+    signIn: "Zaloguj się, by zobaczyć swoje narzędzia",
+    publicTools: "Dostępne bez logowania",
+  },
   loadError: {
     title: "Nie udało się wczytać panelu",
     message:

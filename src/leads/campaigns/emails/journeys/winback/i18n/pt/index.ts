@@ -21,7 +21,7 @@ export const translations: typeof enTranslations = {
     improvements:
       "Mudamos várias coisas desde o seu cancelamento. Talvez alguma delas resolva o que não funcionava para você.",
     specificChange:
-      "As respostas agora chegam 3 vezes mais rápido. Adicionamos 12 modelos e refizemos a interface com base no que os assinantes nos contaram.",
+      "As respostas chegam três vezes mais rápido. Acrescentamos modelos e refizemos a interface com base nas sugestões de quem assina.",
     openDoor:
       "Se quiser testar as mudanças, você tem 14 dias grátis ao voltar a assinar. Sem compromisso.",
     signature: "Equipe unbottled.ai",

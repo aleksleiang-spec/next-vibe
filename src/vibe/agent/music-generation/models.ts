@@ -79,7 +79,7 @@ export const musicGenModelDefinitions: Record<
         id: MusicGenModelId.MUSICGEN_STEREO,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "musicgen-stereo",
-        creditCostPerClip: 5.98, // updated: 2026-12-03 from unbottled.ai (4.6 * 1.3)
+        creditCostPerClip: 7.3763, // updated: 2026-12-04 from unbottled.ai
         defaultDurationSeconds: 8,
         supportedDurations: [
           "post.duration.short",
@@ -122,7 +122,7 @@ export const musicGenModelDefinitions: Record<
         id: MusicGenModelId.MUSIC_GEN,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "music-gen",
-        creditCostPerClip: 27.3, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerClip: 33.674, // updated: 2026-12-04 from unbottled.ai
         defaultDurationSeconds: 30,
         minDurationSeconds: 30,
         supportedDurations: ["post.duration.long"],
@@ -162,7 +162,7 @@ export const musicGenModelDefinitions: Record<
         id: MusicGenModelId.CASSETTE_MUSIC,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "cassette-music",
-        creditCostPerClip: 15.6, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerClip: 1.6036, // updated: 2026-12-04 from unbottled.ai
         defaultDurationSeconds: 30,
         supportedDurations: [
           "post.duration.short",
@@ -204,7 +204,7 @@ export const musicGenModelDefinitions: Record<
         id: MusicGenModelId.ELEVENLABS_MUSIC,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "elevenlabs-music",
-        creditCostPerClip: 27.3, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerClip: 33.674, // updated: 2026-12-04 from unbottled.ai
         defaultDurationSeconds: 30,
         supportedDurations: [
           "post.duration.short",
@@ -246,7 +246,7 @@ export const musicGenModelDefinitions: Record<
         id: MusicGenModelId.SONAUTO_SONG,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "sonauto-song",
-        creditCostPerClip: 10.4, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerClip: 12.8282, // updated: 2026-12-04 from unbottled.ai
         defaultDurationSeconds: 30,
         supportedDurations: [
           "post.duration.short",
@@ -288,7 +288,7 @@ export const musicGenModelDefinitions: Record<
         id: MusicGenModelId.LYRIA_3,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "lyria-3",
-        creditCostPerClip: 6.5, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerClip: 8.0177, // updated: 2026-12-04 from unbottled.ai
         defaultDurationSeconds: 30,
         supportedDurations: ["post.duration.long"],
       },
@@ -326,7 +326,7 @@ export const musicGenModelDefinitions: Record<
         id: MusicGenModelId.LYRIA_3_PRO_PREVIEW,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "lyria-3-pro-preview",
-        creditCostPerClip: 10.4,
+        creditCostPerClip: 14.5472, // updated: 2026-12-04 from unbottled.ai
         defaultDurationSeconds: 30,
         supportedDurations: ["post.duration.long"],
       },
@@ -364,7 +364,7 @@ export const musicGenModelDefinitions: Record<
         id: MusicGenModelId.LYRIA_3_CLIP_PREVIEW,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "lyria-3-clip-preview",
-        creditCostPerClip: 5.2,
+        creditCostPerClip: 7.2736, // updated: 2026-12-04 from unbottled.ai
         defaultDurationSeconds: 15,
         supportedDurations: ["post.duration.short", "post.duration.medium"],
       },

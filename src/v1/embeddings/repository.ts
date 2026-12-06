@@ -11,7 +11,10 @@ import "server-only";
 import { createFixtureFetch } from "next-vibe/agent/ai-stream/testing/fetch-cache";
 import { estimateEmbeddingTokens } from "next-vibe/agent/cortex/embeddings/chunking";
 import { agentEnv } from "next-vibe/agent/env";
-import { listedCostToCredits } from "next-vibe/agent/models/models";
+import {
+  ApiProvider,
+  listedCostToCredits,
+} from "next-vibe/agent/models/models";
 import type { ToolExecutionContext } from "next-vibe/core/execution-context";
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
 import type { StreamingResponse } from "next-vibe/core/route/response.schema";
@@ -212,6 +215,7 @@ export class V1EmbeddingsRepository {
     const estimatedCredits = listedCostToCredits(
       (Math.max(1, checked.estimatedTokens) * model.usdPerMillionTokens) /
         1_000_000,
+      ApiProvider.OPENROUTER,
     );
     const funds = await V1EmbeddingsRepository.checkFunds(
       gate.user,
@@ -282,7 +286,7 @@ export class V1EmbeddingsRepository {
       model,
       checked.estimatedTokens,
     );
-    const credits = listedCostToCredits(costUsd);
+    const credits = listedCostToCredits(costUsd, ApiProvider.OPENROUTER);
     const { t: creditsT } = creditsScopedTranslation.scopedT(locale);
     const charged = await CreditRepository.deductCreditsForFeature(
       gate.user,
@@ -291,7 +295,10 @@ export class V1EmbeddingsRepository {
       logger,
       creditsT,
       locale,
-      undefined,
+      {
+        modelId: model.id,
+        apiProvider: ApiProvider.OPENROUTER,
+      },
       {
         upstreamCostUsd: reported ? costUsd : 0,
         fallbackCostUsd: reported ? 0 : costUsd,

@@ -27,7 +27,11 @@ import type { EndpointLogger } from "../../logger/types";
 import { scopedTranslation as aiTranslation } from "../../platforms/ai/i18n";
 import { Platform } from "../../platforms/platforms";
 import { RouteExecutionExecutor } from "./core";
-import { auditInputKeys, isEveryKeyUnknown } from "./input-keys";
+import {
+  auditInputKeys,
+  isEveryKeyUnknown,
+  splitUrlPathArgs,
+} from "./input-keys";
 
 const logger = createEndpointLogger(false, defaultLocale);
 
@@ -98,6 +102,39 @@ describe("auditInputKeys", () => {
     });
     expect(audit?.unknownKeys).toEqual(["random_string"]);
     expect(audit && isEveryKeyUnknown(audit)).toBe(false);
+  });
+});
+
+describe("splitUrlPathArgs", () => {
+  const message = {
+    requestUrlPathParamsSchema: z.object({
+      threadId: z.string(),
+      messageId: z.string(),
+    }),
+  };
+
+  it("keeps sent path params when another one is missing", () => {
+    expect(
+      splitUrlPathArgs(message, { messageId: "m1", rootFolderId: "private" }),
+    ).toEqual({
+      urlPathParams: { messageId: "m1" },
+      data: { rootFolderId: "private" },
+    });
+  });
+
+  it("splits a complete call and leaves path-less endpoints alone", () => {
+    expect(
+      splitUrlPathArgs(message, { threadId: "t1", messageId: "m1", limit: 5 }),
+    ).toEqual({
+      urlPathParams: { threadId: "t1", messageId: "m1" },
+      data: { limit: 5 },
+    });
+    expect(
+      splitUrlPathArgs(
+        { requestUrlPathParamsSchema: z.never() },
+        { query: "x" },
+      ),
+    ).toEqual({ urlPathParams: {}, data: { query: "x" } });
   });
 });
 

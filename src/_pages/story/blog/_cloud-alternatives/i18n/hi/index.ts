@@ -108,7 +108,7 @@ export const translations: typeof enTranslations = {
         "शोर भरा कैटलॉग, जिसमें कई मिलते-जुलते अनसेंसर्ड id हैं। प्रोडक्ट गेटवे-पहले सोच पर बना है।",
     },
     openUncensored: {
-      what: "abliterated weights के लिए API राउटर: प्रीपेड key पर 58 टेक्स्ट, 20 इमेज और 3 वीडियो मॉडल। आपकी key ही आपका अकाउंट है।",
+      what: "Abliterated weights के लिए API राउटर: प्रीपेड key पर 58 टेक्स्ट, 20 इमेज और 3 वीडियो मॉडल। आपकी key ही आपका अकाउंट है।",
       strength:
         "प्रोवाइडर की कीमतों पर कोई कमीशन नहीं। GLM 5.3 Flash Uncensored $0.12 / $0.50 से। OpenAI, Responses और Anthropic फ़ॉर्मेट एक ही base URL पर।",
       catch:
@@ -136,7 +136,7 @@ export const translations: typeof enTranslations = {
         "Together के टर्म्स अश्लील कंटेंट और पोर्नोग्राफ़ी पर रोक लगाते हैं। Fireworks आपसे वारंटी लेता है कि आपके इनपुट में न्यूडिटी या सेक्शुअली सजेस्टिव कंटेंट नहीं है।",
     },
     selfHost: {
-      what: "abliterated weights ख़ुद चलाइए। वर्कस्टेशन पर Ollama और LM Studio, अपने GPU पर vLLM या TGI। सब OpenAI chat completions फ़ॉर्मेट बोलते हैं।",
+      what: "Abliterated weights ख़ुद चलाइए। वर्कस्टेशन पर Ollama और LM Studio, अपने GPU पर vLLM या TGI। सब OpenAI chat completions फ़ॉर्मेट बोलते हैं।",
       strength:
         "आपके प्रॉम्प्ट कभी आपकी मशीनों से बाहर नहीं जाते। कोई भी abliterated GGUF या safetensors मॉडल, जो आप डाउनलोड कर सकें। लोकल इस्तेमाल पर हार्डवेयर के अलावा कोई ख़र्च नहीं।",
       catch:

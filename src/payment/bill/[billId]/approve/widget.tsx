@@ -18,6 +18,7 @@ import {
 import { useEndpoint } from "next-vibe/unified-ui/hooks/use-endpoint";
 import { AdminForm } from "next-vibe/unified-ui/widgets/containers/admin-form/widget";
 import { BooleanFieldWidget } from "next-vibe/unified-ui/widgets/form-fields/boolean-field/widget";
+import { DateFieldWidget } from "next-vibe/unified-ui/widgets/form-fields/date-field/widget";
 import { EntityPickerFieldWidget } from "next-vibe/unified-ui/widgets/form-fields/entity-picker-field/widget";
 import { NumberFieldWidget } from "next-vibe/unified-ui/widgets/form-fields/number-field/widget";
 import { SubmitButtonWidget } from "next-vibe/unified-ui/widgets/interactive/submit-button/widget";
@@ -56,10 +57,14 @@ export function BillApproveWidget({
   const loaded = useEndpoint(billDefinition, detailOptions, logger, user).read
     ?.data;
   const bill = loaded?.id === billId ? loaded : undefined;
+  const requiresEurBase =
+    bill?.automaticReverseCharge && bill.currency !== "EUR";
   const toggleCharge = (): void => {
     if (expanded) {
       form.setValue("reverseChargeBase", undefined);
       form.setValue("reverseChargeRatePercent", undefined);
+      form.setValue("reverseChargeEurBase", undefined);
+      form.setValue("reverseChargeTaxDate", undefined);
     }
     setExpanded(!expanded);
   };
@@ -153,16 +158,23 @@ export function BillApproveWidget({
 
           {bill?.canRecordReverseCharge && (
             <Div className="space-y-2">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                aria-expanded={expanded}
-                onClick={toggleCharge}
-              >
-                {t("reverseCharge.title")}
-              </Button>
-              {expanded && (
+              {!requiresEurBase && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  aria-expanded={expanded}
+                  onClick={toggleCharge}
+                >
+                  {t("reverseCharge.title")}
+                </Button>
+              )}
+              {bill.automaticReverseCharge && (
+                <P className="text-sm text-muted-foreground">
+                  {t("reverseCharge.automatic")}
+                </P>
+              )}
+              {(expanded || requiresEurBase) && (
                 <Div className="space-y-3 rounded-lg border p-3">
                   <P className="text-sm text-muted-foreground">
                     {t("reverseCharge.help")}
@@ -176,6 +188,26 @@ export function BillApproveWidget({
                       undefined,
                       null,
                     )}
+                  />
+                  {bill.currency !== "EUR" && (
+                    <NumberFieldWidget
+                      fieldName="reverseChargeEurBase"
+                      presentation="money"
+                      currency="EUR"
+                      field={withValue(
+                        field.children.reverseChargeEurBase,
+                        undefined,
+                        null,
+                      )}
+                    />
+                  )}
+                  <DateFieldWidget
+                    fieldName="reverseChargeTaxDate"
+                    utcCalendarDay
+                    field={{
+                      ...field.children.reverseChargeTaxDate,
+                      description: undefined,
+                    }}
                   />
                   <NumberFieldWidget
                     fieldName="reverseChargeRatePercent"

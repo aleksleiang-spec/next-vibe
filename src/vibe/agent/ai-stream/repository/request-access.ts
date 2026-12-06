@@ -64,6 +64,13 @@ export function checkRunRootAccess(
     platform,
     hasParentToolCall: Boolean(callerToolCallId),
     isCron: Boolean(cronTaskId),
+    refusalDetail: {
+      rootSource: rootFolder === undefined ? "default" : "explicit",
+      decision:
+        rootFolderId === DefaultFolderId.BACKGROUND
+          ? "direct-guest-background"
+          : "guest-persistent-root",
+    },
     ...httpValidationEvidence(logger),
   });
   return fail({

@@ -5,6 +5,8 @@ import "server-only";
  *
  * Scopes account/payment lookups strictly to exposed leads (avoiding a full
  * users x leads lateral scan) so queries finish in seconds on production.
+ * Supports both historical browser-assigned v1 pilots and cookieless
+ * server-side experiments (low-credit-pack-nudge-v1, guest-credit-wall-v1).
  * Backward compatible with exposures recorded before `custom_event` was added:
  * rows with NULL or 'exposure' count as exposures; 'cta_click' rows count clicks.
  */
@@ -23,11 +25,19 @@ import type { EndpointLogger } from "next-vibe/logger/types";
 import type { QueryResultRow } from "pg";
 
 import { CreditTransactionType } from "@/credits/enum";
-import { PaymentStatus } from "@/payment/enum";
+import {
+  paidStatusSql,
+  paymentKindSql,
+  REPORTABLE_PAYMENT_SQL,
+  usdSql,
+} from "@/payment/analytics/money-sql";
+import { PaymentStatus, RefundStatus } from "@/payment/enum";
 
 import {
   DEFAULT_EXPERIMENTS_STARTED_AT,
   GROWTH_EXPERIMENT_IDS,
+  GUEST_CREDIT_WALL_EXPERIMENT,
+  LOW_CREDIT_PACK_NUDGE_EXPERIMENT,
   type GrowthExperimentId,
 } from "./constants";
 import type {
@@ -37,6 +47,7 @@ import type {
 import { ExperimentFilter } from "./enum";
 import type { ExperimentsReportT } from "./i18n";
 import {
+  type ArmRevenueMoments,
   emptyArmMetrics,
   evaluateExperimentComparison,
   type ExperimentArmMetrics,
@@ -57,11 +68,15 @@ const INTERNAL_EMAIL_PATTERN =
 const UUID_PATTERN = "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$";
 
 function isExperimentId(value: string): value is GrowthExperimentId {
-  return (GROWTH_EXPERIMENT_IDS as readonly string[]).includes(value);
+  return GROWTH_EXPERIMENT_IDS.some((id) => id === value);
 }
 
 function isVariant(value: string): value is "control" | "treatment" {
   return value === "control" || value === "treatment";
+}
+
+function roundUsd(value: number): number {
+  return Math.round(value * 100) / 100;
 }
 
 function resolveRequestedExperiments(
@@ -73,6 +88,12 @@ function resolveRequestedExperiments(
   if (filter === ExperimentFilter.PRICING_GUEST_SIGNUP_V1) {
     return ["pricing-guest-signup-v1"];
   }
+  if (filter === ExperimentFilter.LOW_CREDIT_PACK_NUDGE_V1) {
+    return [LOW_CREDIT_PACK_NUDGE_EXPERIMENT];
+  }
+  if (filter === ExperimentFilter.GUEST_CREDIT_WALL_V1) {
+    return [GUEST_CREDIT_WALL_EXPERIMENT];
+  }
   return [...GROWTH_EXPERIMENT_IDS];
 }
 
@@ -81,6 +102,11 @@ function outcomesCte(
   nowIso: string,
   filterId: string,
 ): SQL {
+  const experimentIdsSql = sql.join(
+    GROWTH_EXPERIMENT_IDS.map((id) => sql`${id}`),
+    sql`, `,
+  );
+
   return sql`
     WITH raw_events AS MATERIALIZED (
       SELECT e.id, e.lead_id, e.timestamp AS event_at,
@@ -98,7 +124,7 @@ function outcomesCte(
       LEFT JOIN growth_journeys j ON j.lead_id = l.id
       WHERE e.engagement_type = ${EngagementTypes.LEAD_ATTRIBUTION}
         AND e.timestamp >= ${startedIso}::timestamptz AT TIME ZONE 'UTC'
-        AND e.metadata->>'custom_experiment' IN ('model-starter-v1', 'pricing-guest-signup-v1')
+        AND e.metadata->>'custom_experiment' IN (${experimentIdsSql})
         AND (${filterId} = 'all' OR e.metadata->>'custom_experiment' = ${filterId})
         AND e.metadata->>'abTestVariant' IN ('control', 'treatment')
     ),
@@ -142,26 +168,54 @@ function outcomesCte(
       FROM first_exposure x
     ),
     exposed_users AS MATERIALIZED (
-      SELECT DISTINCT coalesce(ull.user_id, c.journey_user, c.converted_user_id) AS user_id, c.lead_id
+      SELECT DISTINCT coalesce(ull.user_id, c.journey_user, c.converted_user_id) AS user_id,
+        c.lead_id,
+        CASE WHEN ull.link_reason = 'signup' THEN 0 ELSE 1 END AS link_priority
       FROM clean c
-      LEFT JOIN user_lead_links ull ON ull.lead_id = c.lead_id AND ull.link_reason = 'signup'
+      LEFT JOIN user_lead_links ull ON ull.lead_id = c.lead_id
       WHERE coalesce(ull.user_id, c.journey_user, c.converted_user_id) IS NOT NULL
     ),
     eligible_accounts AS MATERIALIZED (
-      SELECT eu.lead_id, u.id AS user_id, u.created_at
+      SELECT eu.lead_id, u.id AS user_id, u.created_at, min(eu.link_priority) AS link_priority
       FROM exposed_users eu
       JOIN users u ON u.id = eu.user_id
       WHERE NOT u.is_banned
         AND u.email !~* ${INTERNAL_EMAIL_PATTERN}
         AND NOT EXISTS (SELECT 1 FROM user_roles r WHERE r.user_id = u.id AND r.role = ${UserRole.ADMIN})
+      GROUP BY eu.lead_id, u.id, u.created_at
     ),
     pay AS MATERIALIZED (
       SELECT user_id, min(updated_at) AS first_paid_at
-      FROM payment_transactions
-      WHERE status = ${PaymentStatus.SUCCEEDED} AND amount > 0
-        AND coalesce(provider_session_id, '') NOT LIKE 'cs_test_%'
-        AND user_id IN (SELECT user_id FROM eligible_accounts)
+      FROM payment_transactions pt
+      WHERE pt.status = ${PaymentStatus.SUCCEEDED} AND pt.amount > 0
+        AND ${REPORTABLE_PAYMENT_SQL}
+        AND pt.user_id IN (SELECT user_id FROM eligible_accounts)
       GROUP BY user_id
+    ),
+    pack_tx AS MATERIALIZED (
+      SELECT pt.id,
+        pt.user_id,
+        pt.updated_at AS paid_at,
+        ${usdSql("pt.amount", "pt.currency")}::double precision AS gross_usd,
+        CASE
+          WHEN coalesce(ref.refunded_usd, 0) > 0 THEN ref.refunded_usd
+          WHEN pt.status = ${PaymentStatus.REFUNDED} THEN ${usdSql("pt.amount", "pt.currency")}::double precision
+          ELSE 0::double precision
+        END AS refunded_usd,
+        (coalesce(ref.refunded_usd, 0) > 0 OR pt.status = ${PaymentStatus.REFUNDED}) AS is_refunded
+      FROM payment_transactions pt
+      LEFT JOIN LATERAL (
+        SELECT sum(${usdSql("pr.amount", "pr.currency")})::double precision AS refunded_usd
+        FROM payment_refunds pr
+        WHERE pr.transaction_id = pt.id
+          AND pr.status = ${RefundStatus.SUCCEEDED}
+      ) ref ON true
+      WHERE ${paidStatusSql("pt")}
+        AND pt.amount > 0
+        AND ${paymentKindSql("pt")} = 'pack'
+        AND ${REPORTABLE_PAYMENT_SQL}
+        AND pt.user_id IN (SELECT user_id FROM eligible_accounts)
+        AND pt.updated_at >= ${startedIso}::timestamptz AT TIME ZONE 'UTC'
     ),
     usage_events AS MATERIALIZED (
       SELECT w.user_id,
@@ -207,14 +261,35 @@ function outcomesCte(
         (c.first_chat_at >= c.event_at AND c.first_chat_at < c.event_at + interval '24 hours') AS stamped_chat_24h,
         (acct.created_at >= c.event_at AND acct.created_at < c.event_at + interval '24 hours') AS signed_up_24h,
         (acct.created_at >= c.event_at AND acct.created_at < c.event_at + interval '7 days') AS signed_up_7d,
-        (p.first_paid_at >= c.event_at AND p.first_paid_at < c.event_at + interval '30 days') AS paid_30d
+        (p.first_paid_at >= c.event_at AND p.first_paid_at < c.event_at + interval '30 days') AS paid_30d,
+        (coalesce(pk_agg.pack_orders_7d, 0) > 0) AS pack_bought_7d,
+        (coalesce(pk_agg.pack_orders_obs, 0) > 0) AS pack_bought_obs,
+        coalesce(pk_agg.pack_refunded_obs, false) AS pack_refunded_obs,
+        coalesce(pk_agg.pack_gross_usd, 0)::double precision AS pack_gross_usd,
+        coalesce(pk_agg.pack_refunded_usd, 0)::double precision AS pack_refunded_usd,
+        coalesce(pk_agg.pack_net_usd, 0)::double precision AS pack_net_usd,
+        coalesce(pk_agg.pack_net_7d_usd, 0)::double precision AS pack_net_7d_usd
       FROM clean c
       LEFT JOIN LATERAL (
         SELECT a.* FROM eligible_accounts a
         WHERE a.lead_id = c.lead_id
-        ORDER BY a.created_at, a.user_id LIMIT 1
+        ORDER BY a.link_priority, a.created_at, a.user_id LIMIT 1
       ) acct ON true
       LEFT JOIN pay p ON p.user_id = acct.user_id
+      LEFT JOIN LATERAL (
+        SELECT
+          count(*) FILTER (WHERE pk.paid_at < c.event_at + interval '7 days')::int AS pack_orders_7d,
+          count(*)::int AS pack_orders_obs,
+          bool_or(pk.is_refunded) AS pack_refunded_obs,
+          coalesce(sum(pk.gross_usd), 0)::double precision AS pack_gross_usd,
+          coalesce(sum(pk.refunded_usd), 0)::double precision AS pack_refunded_usd,
+          coalesce(sum(pk.gross_usd - pk.refunded_usd), 0)::double precision AS pack_net_usd,
+          coalesce(sum(pk.gross_usd - pk.refunded_usd) FILTER (WHERE pk.paid_at < c.event_at + interval '7 days'), 0)::double precision AS pack_net_7d_usd
+        FROM pack_tx pk
+        WHERE pk.user_id = acct.user_id
+          AND pk.paid_at >= c.event_at
+          AND pk.paid_at < c.event_at + interval '30 days'
+      ) pk_agg ON true
     )
   `;
 }
@@ -240,6 +315,14 @@ interface ArmDbRow extends QueryResultRow {
   human_mature_30d: number;
   first_paid_30d: number;
   paid_obs: number;
+  pack_buyers_7d: number;
+  pack_buyers_obs: number;
+  pack_refunded_obs: number;
+  pack_gross_usd: number;
+  pack_refunded_usd: number;
+  pack_net_usd: number;
+  pack_net_7d_usd: number;
+  pack_net_7d_sum_sq: number;
 }
 
 interface DailyDbRow extends QueryResultRow {
@@ -252,28 +335,45 @@ interface DailyDbRow extends QueryResultRow {
   used_model_24h: number;
   stamped_chat_24h: number;
   signed_up: number;
+  pack_buyers: number;
+  pack_net_usd: number;
 }
 
-function toArmMetrics(row: ArmDbRow): ExperimentArmMetrics {
+function toArmMetrics(row: ArmDbRow): {
+  metrics: ExperimentArmMetrics;
+  moments: ArmRevenueMoments;
+} {
   return {
-    rawExposed: Number(row.raw_exposed),
-    humanExposed: Number(row.human_exposed),
-    humanCrossovers: Number(row.human_crossovers),
-    preExistingAccounts: Number(row.pre_existing_accounts),
-    clickedCta24h: Number(row.clicked_cta_24h),
-    clickedCtaObs: Number(row.clicked_cta_obs),
-    humanMature24h: Number(row.human_mature_24h),
-    usedModel24h: Number(row.used_model_24h),
-    usedAnyModel24h: Number(row.used_any_model_24h),
-    stampedChat24h: Number(row.stamped_chat_24h),
-    usedModelObs: Number(row.used_model_obs),
-    signedUp24hObs: Number(row.signed_up_24h_obs),
-    signedUpObs: Number(row.signed_up_obs),
-    humanMature7d: Number(row.human_mature_7d),
-    signedUp7d: Number(row.signed_up_7d),
-    humanMature30d: Number(row.human_mature_30d),
-    firstPaid30d: Number(row.first_paid_30d),
-    paidObs: Number(row.paid_obs),
+    metrics: {
+      rawExposed: Number(row.raw_exposed),
+      humanExposed: Number(row.human_exposed),
+      humanCrossovers: Number(row.human_crossovers),
+      preExistingAccounts: Number(row.pre_existing_accounts),
+      clickedCta24h: Number(row.clicked_cta_24h),
+      clickedCtaObs: Number(row.clicked_cta_obs),
+      humanMature24h: Number(row.human_mature_24h),
+      usedModel24h: Number(row.used_model_24h),
+      usedAnyModel24h: Number(row.used_any_model_24h),
+      stampedChat24h: Number(row.stamped_chat_24h),
+      usedModelObs: Number(row.used_model_obs),
+      signedUp24hObs: Number(row.signed_up_24h_obs),
+      signedUpObs: Number(row.signed_up_obs),
+      humanMature7d: Number(row.human_mature_7d),
+      signedUp7d: Number(row.signed_up_7d),
+      humanMature30d: Number(row.human_mature_30d),
+      firstPaid30d: Number(row.first_paid_30d),
+      paidObs: Number(row.paid_obs),
+      packBuyers7d: Number(row.pack_buyers_7d),
+      packBuyersObs: Number(row.pack_buyers_obs),
+      packRefundedObs: Number(row.pack_refunded_obs),
+      packGrossRevenueUsd: roundUsd(Number(row.pack_gross_usd)),
+      packRefundedUsd: roundUsd(Number(row.pack_refunded_usd)),
+      packNetRevenueUsd: roundUsd(Number(row.pack_net_usd)),
+      packNetRevenue7dUsd: roundUsd(Number(row.pack_net_7d_usd)),
+    },
+    moments: {
+      net7dSumSq: Number(row.pack_net_7d_sum_sq),
+    },
   };
 }
 
@@ -320,7 +420,15 @@ export class ExperimentsReportRepository {
             count(*) FILTER (WHERE human AND mature_7d AND signed_up_7d)::int AS signed_up_7d,
             count(*) FILTER (WHERE human AND mature_30d)::int AS human_mature_30d,
             count(*) FILTER (WHERE human AND mature_30d AND paid_30d)::int AS first_paid_30d,
-            count(*) FILTER (WHERE human AND paid_30d)::int AS paid_obs
+            count(*) FILTER (WHERE human AND paid_30d)::int AS paid_obs,
+            count(*) FILTER (WHERE human AND mature_7d AND pack_bought_7d)::int AS pack_buyers_7d,
+            count(*) FILTER (WHERE human AND pack_bought_obs)::int AS pack_buyers_obs,
+            count(*) FILTER (WHERE human AND pack_refunded_obs)::int AS pack_refunded_obs,
+            coalesce(sum(pack_gross_usd) FILTER (WHERE human), 0)::double precision AS pack_gross_usd,
+            coalesce(sum(pack_refunded_usd) FILTER (WHERE human), 0)::double precision AS pack_refunded_usd,
+            coalesce(sum(pack_net_usd) FILTER (WHERE human), 0)::double precision AS pack_net_usd,
+            coalesce(sum(pack_net_7d_usd) FILTER (WHERE human AND mature_7d), 0)::double precision AS pack_net_7d_usd,
+            coalesce(sum(pack_net_7d_usd * pack_net_7d_usd) FILTER (WHERE human AND mature_7d), 0)::double precision AS pack_net_7d_sum_sq
           FROM outcomes
           GROUP BY experiment, variant
           ORDER BY experiment, variant
@@ -334,7 +442,9 @@ export class ExperimentsReportRepository {
             count(*) FILTER (WHERE human AND clicked_cta_obs)::int AS cta_clicks,
             count(*) FILTER (WHERE human AND used_model_24h)::int AS used_model_24h,
             count(*) FILTER (WHERE human AND stamped_chat_24h)::int AS stamped_chat_24h,
-            count(*) FILTER (WHERE human AND signed_up_7d)::int AS signed_up
+            count(*) FILTER (WHERE human AND signed_up_7d)::int AS signed_up,
+            count(*) FILTER (WHERE human AND pack_bought_obs)::int AS pack_buyers,
+            coalesce(sum(pack_net_usd) FILTER (WHERE human), 0)::double precision AS pack_net_usd
           FROM outcomes
           GROUP BY 1, 2, 3
           ORDER BY 2, 1, 3
@@ -343,12 +453,20 @@ export class ExperimentsReportRepository {
 
       const byExp = new Map<
         GrowthExperimentId,
-        { control: ExperimentArmMetrics; treatment: ExperimentArmMetrics }
+        {
+          control: ExperimentArmMetrics;
+          treatment: ExperimentArmMetrics;
+          moments: { control: ArmRevenueMoments; treatment: ArmRevenueMoments };
+        }
       >();
       for (const expId of requested) {
         byExp.set(expId, {
           control: emptyArmMetrics(),
           treatment: emptyArmMetrics(),
+          moments: {
+            control: { net7dSumSq: 0 },
+            treatment: { net7dSumSq: 0 },
+          },
         });
       }
       for (const row of armResult.rows) {
@@ -357,7 +475,9 @@ export class ExperimentsReportRepository {
         }
         const pair = byExp.get(row.experiment);
         if (pair) {
-          pair[row.variant] = toArmMetrics(row);
+          const parsed = toArmMetrics(row);
+          pair[row.variant] = parsed.metrics;
+          pair.moments[row.variant] = parsed.moments;
         }
       }
 
@@ -365,6 +485,10 @@ export class ExperimentsReportRepository {
         const pair = byExp.get(experiment) ?? {
           control: emptyArmMetrics(),
           treatment: emptyArmMetrics(),
+          moments: {
+            control: { net7dSumSq: 0 },
+            treatment: { net7dSumSq: 0 },
+          },
         };
         return {
           experiment,
@@ -374,6 +498,7 @@ export class ExperimentsReportRepository {
             experiment,
             pair.control,
             pair.treatment,
+            pair.moments,
           ),
         };
       });
@@ -393,6 +518,8 @@ export class ExperimentsReportRepository {
             usedModel24h: Number(row.used_model_24h),
             stampedChat24h: Number(row.stamped_chat_24h),
             signedUp: Number(row.signed_up),
+            packBuyers: Number(row.pack_buyers),
+            packNetRevenueUsd: roundUsd(Number(row.pack_net_usd)),
           },
         ];
       });

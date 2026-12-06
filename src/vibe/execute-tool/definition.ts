@@ -221,13 +221,16 @@ const { POST } = createEndpoint({
       clientDelivery: false as const,
       responseFields: ["hint", "result", "status", "taskId"] as const,
     },
-    // Mid-execution control for a single in-flight tool call (cross-PROCESS,
-    // same-instance — NOT cross-instance). A running WAIT execution subscribes to
-    // this event on the pub/sub bus keyed by its callId; the call-control tools
-    // (cancel / detach / resume-when-done) emit it. The action mirrors a callback
-    // mode — the running call converts itself (cancel → interrupt+error result,
-    // detach → DETACH, wakeUp → WAKE_UP). Server-only signal, never client-delivered.
+    // Mid-execution control for a single in-flight tool call. A running WAIT
+    // execution subscribes to this event on the pub/sub bus keyed by its callId;
+    // the call-control tools (cancel / detach / resume-when-done) emit it. The
+    // action mirrors a callback mode — the running call converts itself (cancel →
+    // interrupt+error result, detach → DETACH, wakeUp → WAKE_UP). Cross-instance:
+    // a requester whose caller stopped sends `cancel` to the peer running the
+    // call (remote.ts); the peer's onRemoteEvent re-publishes it on its own bus.
+    // Server-only signal, never client-delivered.
     "tool-control": {
+      remoteEvent: true as const,
       clientDelivery: false as const,
       payloadType: z.object({
         callId: z.string(),

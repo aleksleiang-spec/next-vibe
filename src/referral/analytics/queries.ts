@@ -19,7 +19,7 @@ import type { AnalyticsBucket } from "next-vibe/unified-ui/analytics/enum";
 import { bucketSql } from "next-vibe/unified-ui/analytics/window-sql";
 import type { QueryResultRow } from "pg";
 
-import { CreditPackType } from "@/credits/enum";
+import { CreditPackType, CreditTransactionType } from "@/credits/enum";
 import { FINANCE_CONFIG } from "@/finance/config";
 import { PaymentStatus } from "@/payment/enum";
 
@@ -583,6 +583,7 @@ export async function queryPartnerBalances(
       paid: number;
       earned_wallet: number;
       open: number;
+      reserved: number;
       referred: number;
       codes: number;
     }
@@ -599,6 +600,11 @@ export async function queryPartnerBalances(
         WHERE w.user_id = u.id AND p.type = ${CreditPackType.EARNED}) AS earned_wallet,
       (SELECT coalesce(sum(amount_cents), 0)::float8 FROM payout_requests r
         WHERE r.user_id = u.id AND r.status IN (${PayoutStatus.PENDING}, ${PayoutStatus.APPROVED}, ${PayoutStatus.PROCESSING})) AS open,
+      (SELECT coalesce(sum(amount_cents), 0)::float8 FROM payout_requests r
+        WHERE r.user_id = u.id AND r.status IN (${PayoutStatus.PENDING}, ${PayoutStatus.APPROVED}, ${PayoutStatus.PROCESSING})
+          AND NOT EXISTS (SELECT 1 FROM credit_transactions ct
+            WHERE ct.type = ${CreditTransactionType.REFERRAL_PAYOUT}
+              AND ct.metadata->>'payoutRequestId' = r.id::text)) AS reserved,
       (SELECT count(*)::int FROM user_referrals ur WHERE ur.referrer_user_id = u.id) AS referred,
       (SELECT count(*)::int FROM referral_codes c WHERE c.owner_user_id = u.id) AS codes
     FROM users u WHERE u.id IN (${ids})
@@ -614,7 +620,8 @@ export async function queryPartnerBalances(
       paidOutCents: paid,
       openPayoutCents: open,
       availableCents: Math.max(0, earnedWallet),
-      freeCents: earnedWallet - open,
+      // Approved payouts already took their credits off the EARNED packs.
+      freeCents: earnedWallet - Number(row.reserved),
       referredUsers: Number(row.referred),
       codes: Number(row.codes),
     });

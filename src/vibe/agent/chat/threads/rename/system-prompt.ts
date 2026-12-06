@@ -118,6 +118,9 @@ export const threadRenameFragment: SystemPromptFragment = {
       return `[MANDATORY THIS TURN, ALONGSIDE YOUR ANSWER] This thread still has a placeholder title. Give it a title even if the conversation is just starting. ${timing} ${fields}`;
     }
 
-    return `[RENAME IF STALE] Current title "${row.title}"${desc}. Rename only if the topic has shifted or the summary no longer fits. ${timing} ${fields}`;
+    // title is required on every rename. Prod 2026-12-06 17:00
+    // (jY786d1UPiZs032D): glm sent only a new description when just the
+    // summary had gone stale, and the call failed validation.
+    return `[RENAME IF STALE] Current title "${row.title}"${desc}. Rename only if the topic has shifted or the summary no longer fits. ${timing} ${fields} Always send both title and description; if only the summary changed, repeat the current title unchanged.`;
   },
 };

@@ -9,7 +9,10 @@ import "server-only";
 
 import { coreEnv } from "next-vibe/core/env";
 import { Environment } from "next-vibe/env/env-util";
-import { CRON_SCHEDULES, TASK_TIMEOUTS } from "next-vibe/tasks/constants";
+import {
+  CRON_SCHEDULE_HELPERS,
+  TASK_TIMEOUTS,
+} from "next-vibe/tasks/constants";
 import { CronTaskPriority, TaskCategory } from "next-vibe/tasks/enum";
 import {
   createCronTask,
@@ -23,7 +26,7 @@ const signupReminderTask = createCronTask(definitions.POST, tools.POST, {
   id: "signup-reminder",
   name: "task.name",
   description: "task.description",
-  schedule: CRON_SCHEDULES.EVERY_30_MINUTES,
+  schedule: CRON_SCHEDULE_HELPERS.everyMinutesFrom(30, 18),
   category: TaskCategory.MAINTENANCE,
   enabled:
     coreEnv.NODE_ENV === Environment.PRODUCTION && !coreEnv.IS_PREVIEW_MODE,

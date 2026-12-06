@@ -64,6 +64,25 @@ export const translations: typeof enTranslations = {
         description: "Rastreo interno de plomo ID (auto-filled)",
         placeholder: "lead_123",
       },
+      threadId: {
+        label: "Conversación",
+        description:
+          "Conversación del chat que se adjunta a esta solicitud (opcional)",
+      },
+      threadRootFolderId: {
+        label: "Carpeta de la conversación",
+        description: "Carpeta raíz de la conversación adjunta",
+      },
+      threadExport: {
+        label: "Exportación de la conversación",
+        description:
+          "Exportación de una conversación de incógnito, subida desde el navegador que la guarda",
+      },
+      shareThread: {
+        label: "Compartir esta conversación con soporte",
+        description:
+          "Adjunta el chat completo para que veamos exactamente lo que viste.",
+      },
     },
     submitButton: {
       label: "Enviar mensaje",
@@ -274,6 +293,75 @@ export const translations: typeof enTranslations = {
     },
   },
 
+  threadAttachment: {
+    privacy:
+      "Solo Thea, nuestra asistente de soporte, lee la conversación compartida, y solo para encontrar el fallo. Se borra cuando cerramos tu caso, como máximo a los 30 días.",
+    errors: {
+      invalidUpload: "No se pudo leer la conversación adjunta.",
+      tooLarge: "La conversación es demasiado grande para adjuntarla.",
+      saveFailed: "No se pudo adjuntar la conversación.",
+      notFound:
+        "Esta solicitud no tiene ninguna conversación adjunta, o ya se borró.",
+      corrupt: "La conversación adjunta está dañada y no se puede abrir.",
+      readFailed: "No se pudo cargar la conversación adjunta.",
+      cleanupFailed:
+        "No se pudieron borrar las conversaciones de soporte caducadas.",
+    },
+    get: {
+      title: "Conversación de soporte",
+      titleShort: "Conversación de soporte",
+      description:
+        "Abre la conversación que un usuario adjuntó a una solicitud de contacto: resumen, exportación JSON y transcripción legible.",
+      contactId: {
+        label: "ID de la solicitud",
+        description:
+          "ID de la solicitud de contacto (aparece en el correo de soporte)",
+      },
+      response: {
+        attachmentId: "ID del adjunto",
+        threadId: "ID de la conversación",
+        rootFolderId: "Carpeta",
+        title: "Título",
+        messageCount: "Mensajes",
+        createdAt: "Adjuntada",
+        expiresAt: "Se borra el",
+        json: "Exportación JSON",
+        jsonFilename: "Nombre del archivo JSON",
+        markdown: "Transcripción",
+        markdownFilename: "Nombre del archivo Markdown",
+      },
+      success: {
+        title: "Conversación cargada",
+        description: "La conversación adjunta está lista para leer",
+      },
+    },
+    cleanup: {
+      title: "Borrar conversaciones de soporte caducadas",
+      titleShort: "Limpieza de conversaciones de soporte",
+      description:
+        "Borra las conversaciones adjuntas a solicitudes de contacto a los 30 días o en cuanto la solicitud se resuelve o se cierra.",
+      dryRun: {
+        label: "Simulación",
+        description: "Solo contar lo que se borraría",
+      },
+      deleted: "Borradas",
+      due: "Pendientes de borrar",
+      success: {
+        title: "Limpieza hecha",
+        description: "Las conversaciones de soporte caducadas se han borrado",
+      },
+      taskName: "Limpieza de conversaciones de soporte",
+      taskDescription:
+        "Borra las conversaciones adjuntas a solicitudes de soporte al cerrar el caso o a los 30 días",
+    },
+    widget: {
+      summary: "{{count}} mensajes · se borra el {{expires}}",
+      downloadJson: "Descargar JSON",
+      downloadMarkdown: "Descargar Markdown",
+      open: "Abrir conversación",
+    },
+  },
+
   noEmail: {
     warning: {
       title: "Falta una dirección de respuesta",
@@ -369,6 +457,17 @@ export const translations: typeof enTranslations = {
       viewInAdmin: "Abrir el panel de administración",
       replyToContact: "Responder al remitente",
       footer: "Notificación automática de {{appName}}",
+      thread: {
+        title: "Conversación adjunta",
+        summary: "«{{title}}» con {{count}} mensajes",
+        threadId: "ID de la conversación",
+        attachmentId: "ID del adjunto",
+        open: "Ábrela con:",
+        retention:
+          "Se borra automáticamente el {{date}} o al cerrar este caso.",
+        failed:
+          "El usuario compartió una conversación, pero no se pudo adjuntar: {{error}}",
+      },
     },
   },
 

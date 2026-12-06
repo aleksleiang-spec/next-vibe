@@ -216,6 +216,13 @@ export const translations: typeof enTranslations = {
           "Dobi si kredity a za pár sekúnd môžeš pokračovať. Platnosť kreditov z balíka sa nekončí.",
         offersHintPlans: "Vyber si plán a za pár sekúnd môžeš pokračovať.",
       },
+      packNudge: {
+        title: "Nízky zostatok: zostáva {{count}} kreditov",
+        description:
+          "Dokúp si jednorazový balík {{packCredits}} trvalých kreditov za {{packPrice}}. Nikdy neexspirujú, bez automatického nákupu.",
+        buyTabDescription:
+          "Dokúp si jednorazový balík nižšie: {{packCredits}} trvalých kreditov za {{packPrice}}. Nikdy neexspirujú, bez automatického nákupu.",
+      },
       freePlan: "Máš bezplatný plán",
       guestPlan: "Zostatok bez účtu",
       signUp: "Zaregistrovať sa zadarmo",

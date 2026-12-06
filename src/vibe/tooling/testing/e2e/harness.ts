@@ -197,8 +197,13 @@ export function useE2E(
     browser = await launchBrowser();
     const probeContext = await browser.newContext();
     const probePage = await probeContext.newPage();
-    // Evaluated in the browser — the real Chromium UA, suffixed per test below
-    userAgent = await probePage.evaluate<string>("navigator.userAgent");
+    // Evaluated in the browser — the real Chromium UA, suffixed per test below.
+    // Headless Chromium names itself "HeadlessChrome", which the middleware
+    // serves as declared automation without a visitor record. The suites
+    // test what a visitor's browser gets, so present the headed product name.
+    userAgent = (
+      await probePage.evaluate<string>("navigator.userAgent")
+    ).replace("HeadlessChrome/", "Chrome/");
     await probeContext.close();
   }, E2E_TEST_TIMEOUT_MS);
 

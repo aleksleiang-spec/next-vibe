@@ -1,7 +1,7 @@
 import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
-  title: "AI senza censura: modelli che rispondono, nel tuo browser",
+  title: "IA senza censura: modelli che rispondono davvero, nel browser",
   metaTitle: "Chat IA senza censura online: gratis | {{appName}}",
   description:
     "Chat IA senza censura nel browser senza registrazione e con crediti gratis. Scegli modelli abliterati o UncensoredLM, confronta i costi e inizia subito.",
@@ -12,7 +12,7 @@ export const translations: typeof enTranslations = {
   tryModel: "Prova {{model}}",
   chooseModel: "Confronta i modelli",
   choose:
-    "Per una domanda breve, parti dai modelli più economici in cima alla lista. Per documenti o conversazioni lunghi, scegli una finestra di contesto più ampia così il modello può elaborare più testo per volta.",
+    "Per una domanda breve, parti dai modelli più economici in cima alla lista. Per documenti o conversazioni lunghe, scegli una finestra di contesto più ampia: il modello potrà lavorare su più testo alla volta.",
   start:
     "Apri la chat del modello che hai scelto. Quando ti viene chiesto, conferma di avere almeno 18 anni e accetta le condizioni. Poi sostituisci la domanda di esempio con la tua.",
   models: "Modelli di IA senza censura",
@@ -21,13 +21,35 @@ export const translations: typeof enTranslations = {
   empty:
     "Al momento su questa istanza non sono disponibili modelli di chat senza censura.",
   context: "Finestra di contesto: {{tokens}} token",
-  price: "Crediti stimati per scambio: {{credits}}",
+  price: "Crediti stimati a messaggio: {{credits}}",
   chat: "Chatta con {{model}}",
   questions: "AI senza censura: le domande più frequenti",
   faq: {
+    cost: {
+      q: "Quanto costa la chat IA senza censura?",
+      a: "Prima vengono i crediti gratuiti, ogni mese. Poi i piani costano {{planList}} al mese, a partire da {{subCredits}} crediti. I pacchetti di crediti ({{packPrice}} per {{packCredits}} crediti) ricaricano un piano attivo e non scadono mai.",
+      cheapest:
+        "Il modello senza censura più economico, {{model}}, costa circa {{credits}} crediti a messaggio: con il piano da {{subPrice}} hai circa {{messages}} messaggi.",
+    },
+    models: {
+      q: "Quali modelli IA senza censura posso usare?",
+      a: "Modelli di chat senza censura attivi adesso ({{count}}), dal più economico: {{models}}. La pagina di ogni modello riporta il prezzo a messaggio, la finestra di contesto e che tipo di modello senza censura è.",
+    },
+    ownFilter: {
+      q: "{{appName}} filtra i modelli senza censura?",
+      a: "No. Sui modelli senza censura non aggiungiamo nessun livello di rifiuto e nessun filtro sui contenuti. I modelli mainstream come GPT e Claude mantengono i filtri del produttore, e solo il produttore può toglierli.",
+    },
+    consent: {
+      q: "Come funziona la conferma 18+?",
+      a: "La prima volta che scegli un modello senza censura, {{appName}} ti chiede una sola cosa: hai almeno 18 anni e accetti che questi modelli possano scrivere contenuti offensivi o falsi? La risposta resta salvata nel tuo account, oppure nella sessione ospite finché non ti registri. Vale per chat, generazione di immagini e API. I modelli mainstream e aperti non la richiedono. Puoi revocarla quando vuoi.",
+    },
     access: {
       q: "Posso usare un’AI senza censura gratis?",
       a: "Come ospite puoi ricevere fino a {{credits}} crediti gratuiti al mese. Il numero di messaggi dipende dal modello e dalla lunghezza della conversazione.",
+    },
+    noSignUp: {
+      q: "Posso usare un’AI senza censura senza registrazione?",
+      a: "Sì. Da ospite ricevi fino a {{credits}} crediti gratuiti al mese senza account, senza email e senza carta. Conferma una sola volta di avere almeno 18 anni, scegli un modello senza censura e chatta subito dal browser.",
     },
     outOfCredits: {
       q: "Cosa succede quando esaurisco i crediti da ospite?",

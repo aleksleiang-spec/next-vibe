@@ -3,7 +3,7 @@
  *
  * For each model, reads the static primary provider entry (cheapest public
  * non-UNBOTTLED route, see compareStaticPrimaryRoutes),
- * applies 30% markup to all cost fields, and emits a typed ProviderEntryOperation.
+ * applies provider fees and the standard markup to all cost fields, and emits a typed ProviderEntryOperation.
  * All non-cost fields (supportedResolutions, minDurationSeconds, etc.) are copied verbatim.
  *
  * "add"    → model has no UNBOTTLED entry yet, insert a new entry
@@ -52,7 +52,11 @@ import {
   VideoGenModelId,
 } from "../../../video-generation/models";
 import type { ModelDefinition, ModelProviderConfig } from "../../models";
-import { ApiProvider } from "../../models";
+import {
+  ApiProvider,
+  getProviderFundingFactor,
+  getProviderSettlementFactor,
+} from "../../models";
 import { tokenTariffs } from "../../token-tariffs";
 import { parseNumberMap } from "../source-patch";
 import type {
@@ -94,17 +98,22 @@ function findEnumKey(
   return null;
 }
 
-function markup(value: number): number {
-  const raw = value * (1 + STANDARD_MARKUP_PERCENTAGE);
+function markup(value: number, apiProvider: ApiProvider): number {
+  const raw =
+    value *
+    getProviderSettlementFactor(apiProvider) *
+    getProviderFundingFactor(apiProvider) *
+    (1 + STANDARD_MARKUP_PERCENTAGE);
   return roundUpPrice(raw, 4);
 }
 
 function markupRecord(
   record: Partial<Record<string, number>>,
+  apiProvider: ApiProvider,
 ): Partial<Record<string, number>> {
   const result: Partial<Record<string, number>> = {};
   for (const [key, val] of Object.entries(record)) {
-    result[key] = val !== undefined ? markup(val) : undefined;
+    result[key] = val !== undefined ? markup(val, apiProvider) : undefined;
   }
   return result;
 }
@@ -127,30 +136,39 @@ function buildOp(
     source: "unbottled.ai",
   };
 
-  // Cost fields - apply 30% markup
+  // Cost fields - apply funding, settlement and markup
   if ("inputTokenCost" in primary && primary.inputTokenCost !== undefined) {
-    op.inputTokenCost = markup(primary.inputTokenCost);
+    op.inputTokenCost = markup(primary.inputTokenCost, primary.apiProvider);
   }
   if ("outputTokenCost" in primary && primary.outputTokenCost !== undefined) {
-    op.outputTokenCost = markup(primary.outputTokenCost);
+    op.outputTokenCost = markup(primary.outputTokenCost, primary.apiProvider);
   }
   if (
     "cacheReadTokenCost" in primary &&
     primary.cacheReadTokenCost !== undefined
   ) {
-    op.cacheReadTokenCost = markup(primary.cacheReadTokenCost);
+    op.cacheReadTokenCost = markup(
+      primary.cacheReadTokenCost,
+      primary.apiProvider,
+    );
   }
   if (
     "cacheWriteTokenCost" in primary &&
     primary.cacheWriteTokenCost !== undefined
   ) {
-    op.cacheWriteTokenCost = markup(primary.cacheWriteTokenCost);
+    op.cacheWriteTokenCost = markup(
+      primary.cacheWriteTokenCost,
+      primary.apiProvider,
+    );
   }
   if (
     "cacheWrite1hTokenCost" in primary &&
     primary.cacheWrite1hTokenCost !== undefined
   ) {
-    op.cacheWrite1hTokenCost = markup(primary.cacheWrite1hTokenCost);
+    op.cacheWrite1hTokenCost = markup(
+      primary.cacheWrite1hTokenCost,
+      primary.apiProvider,
+    );
   }
   if (typeof primary.inputTokenCost === "number") {
     op.pricingTiers = tokenTariffs(primary).map((tier) => ({
@@ -158,57 +176,72 @@ function buildOp(
       inputTokenCost:
         tier.inputTokenCost === undefined
           ? undefined
-          : markup(tier.inputTokenCost),
+          : markup(tier.inputTokenCost, primary.apiProvider),
       outputTokenCost:
         tier.outputTokenCost === undefined
           ? undefined
-          : markup(tier.outputTokenCost),
+          : markup(tier.outputTokenCost, primary.apiProvider),
       cacheReadTokenCost:
         tier.cacheReadTokenCost === undefined
           ? undefined
-          : markup(tier.cacheReadTokenCost),
+          : markup(tier.cacheReadTokenCost, primary.apiProvider),
       cacheWriteTokenCost:
         tier.cacheWriteTokenCost === undefined
           ? undefined
-          : markup(tier.cacheWriteTokenCost),
+          : markup(tier.cacheWriteTokenCost, primary.apiProvider),
       cacheWrite1hTokenCost:
         tier.cacheWrite1hTokenCost === undefined
           ? undefined
-          : markup(tier.cacheWrite1hTokenCost),
+          : markup(tier.cacheWrite1hTokenCost, primary.apiProvider),
     }));
   }
   if (
     "imageOutputTokenCost" in primary &&
     primary.imageOutputTokenCost !== undefined
   ) {
-    op.imageOutputTokenCost = markup(primary.imageOutputTokenCost);
+    op.imageOutputTokenCost = markup(
+      primary.imageOutputTokenCost,
+      primary.apiProvider,
+    );
   }
   if (typeof primary.creditCost === "number") {
-    op.creditCost = markup(primary.creditCost);
+    op.creditCost = markup(primary.creditCost, primary.apiProvider);
   }
   if (
     "creditCostPerImage" in primary &&
     primary.creditCostPerImage !== undefined
   ) {
-    op.creditCostPerImage = markup(primary.creditCostPerImage);
+    op.creditCostPerImage = markup(
+      primary.creditCostPerImage,
+      primary.apiProvider,
+    );
   }
   if (
     "creditCostPerSecond" in primary &&
     primary.creditCostPerSecond !== undefined
   ) {
-    op.creditCostPerSecond = markup(primary.creditCostPerSecond);
+    op.creditCostPerSecond = markup(
+      primary.creditCostPerSecond,
+      primary.apiProvider,
+    );
   }
   if (
     "creditCostPerClip" in primary &&
     primary.creditCostPerClip !== undefined
   ) {
-    op.creditCostPerClip = markup(primary.creditCostPerClip);
+    op.creditCostPerClip = markup(
+      primary.creditCostPerClip,
+      primary.apiProvider,
+    );
   }
   if (
     "creditCostPerCharacter" in primary &&
     primary.creditCostPerCharacter !== undefined
   ) {
-    op.creditCostPerCharacter = markup(primary.creditCostPerCharacter);
+    op.creditCostPerCharacter = markup(
+      primary.creditCostPerCharacter,
+      primary.apiProvider,
+    );
   }
 
   // Non-cost fields - copied verbatim
@@ -263,13 +296,19 @@ function buildOp(
     "pricingByResolution" in primary &&
     primary.pricingByResolution !== undefined
   ) {
-    op.pricingByResolution = markupRecord(primary.pricingByResolution);
+    op.pricingByResolution = markupRecord(
+      primary.pricingByResolution,
+      primary.apiProvider,
+    );
   }
   if ("pricingBySize" in primary && primary.pricingBySize !== undefined) {
-    op.pricingBySize = markupRecord(primary.pricingBySize);
+    op.pricingBySize = markupRecord(primary.pricingBySize, primary.apiProvider);
   }
   if ("pricingByQuality" in primary && primary.pricingByQuality !== undefined) {
-    op.pricingByQuality = markupRecord(primary.pricingByQuality);
+    op.pricingByQuality = markupRecord(
+      primary.pricingByQuality,
+      primary.apiProvider,
+    );
   }
 
   return op;
@@ -332,7 +371,7 @@ export function overlayFreshPrimaryPrices(
       if (update.field === "creditCost" && next.creditCost === undefined) {
         continue;
       }
-      next[update.field] = markup(update.value);
+      next[update.field] = markup(update.value, primary.apiProvider);
     }
     for (const update of result.settingsUpdates ?? []) {
       if (
@@ -345,7 +384,7 @@ export function overlayFreshPrimaryPrices(
       }
       const map = parseNumberMap(update.tsLiteral);
       if (map) {
-        next[update.field] = markupRecord(map);
+        next[update.field] = markupRecord(map, primary.apiProvider);
       }
     }
   }

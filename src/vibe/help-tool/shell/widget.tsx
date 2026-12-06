@@ -28,7 +28,6 @@ import { scopedTranslation } from "./i18n";
 interface ToolsShellProps {
   locale: CountryLanguage;
   location: "today" | "library" | "tool";
-  displayTitle?: string;
   hydrated: boolean;
   accountOnly: boolean;
   company?: WorkspaceCompany;
@@ -66,7 +65,6 @@ function ToolsMenu({
 export function ToolsShell({
   locale,
   location,
-  displayTitle,
   hydrated,
   accountOnly,
   company,
@@ -81,11 +79,7 @@ export function ToolsShell({
   overlay,
 }: ToolsShellProps): JSX.Element {
   const { t } = scopedTranslation.scopedT(locale);
-  const title =
-    displayTitle ??
-    (location === "library"
-      ? t("library")
-      : t(accountOnly ? "account" : "today"));
+  const toolOpen = location === "tool";
   const places = {
     today: { label: t("today"), icon: Inbox, open: onToday },
     library: { label: t("library"), icon: Library, open: onLibrary },
@@ -96,6 +90,7 @@ export function ToolsShell({
   ): JSX.Element => {
     const { label, icon: Icon, open } = places[place];
     const current = location === place;
+    const inLibrary = place === "library" && toolOpen;
     return (
       <Button
         type="button"
@@ -108,7 +103,7 @@ export function ToolsShell({
           compact
             ? "h-auto min-h-13 min-w-0 flex-col gap-1 whitespace-normal rounded-none px-1 py-1 text-center text-xs"
             : "min-h-9 gap-2 whitespace-nowrap px-3",
-          current
+          current || inLibrary
             ? "text-primary md:bg-accent md:text-accent-foreground"
             : "text-muted-foreground",
         )}
@@ -143,17 +138,9 @@ export function ToolsShell({
         data-admin-ready={hydrated ? "true" : undefined}
         className="relative z-10 flex min-w-0 shrink-0 items-center gap-2 border-b bg-background px-4 py-1.5 md:min-h-14 md:gap-4 md:px-6"
       >
-        <Logo
-          locale={locale}
-          size="h-7"
-          disabled
-          linkClassName="[&>span]:hidden md:[&>span]:inline"
-        />
-        <Span className="min-w-0 flex-1 truncate text-sm font-semibold md:hidden">
-          {title}
-        </Span>
+        <Logo locale={locale} size="h-7" disabled />
         {companyChip && (
-          <Span className="inline-flex min-w-0 max-w-[48%] items-center gap-1.5 rounded-md border px-2 py-1 text-xs md:hidden">
+          <Span className="ml-auto inline-flex min-w-0 max-w-[48%] items-center gap-1.5 rounded-md border px-2 py-1 text-xs md:hidden">
             {companyChip}
           </Span>
         )}
@@ -228,22 +215,6 @@ export function ToolsShell({
                   aria-hidden="true"
                 />
                 {t("you")}
-              </Button>
-            }
-          />
-        </Div>
-        <Div className="md:hidden">
-          <ToolsMenu
-            menu={youMenu}
-            trigger={
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                disabled={!hydrated}
-                aria-label={t("account")}
-              >
-                <CircleUserRound className="size-5" aria-hidden="true" />
               </Button>
             }
           />

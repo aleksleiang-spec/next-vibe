@@ -2,11 +2,11 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   taskHome: {
-    startView: "Úvodné zobrazenie",
+    startView: "Oblasti úloh",
     all: "Všetky úlohy",
     accountant: "Účtovníctvo",
-    ceo: "Vedenie firmy",
-    support: "Pokladňa a podpora",
+    ceo: "Výsledky firmy",
+    support: "Predaj a podpora",
     nextTasks: "Začať úlohu",
     moreTasks: "Ďalšie úlohy",
     noTasks: "V tomto zobrazení nie sú dostupné žiadne úlohy.",
@@ -137,7 +137,8 @@ export const translations: typeof enTranslations = {
       takePayment: {
         title: "Začať predaj a prijať platbu",
         terms: "POS, platba kartou, hotovosť, predaj",
-        description: "Otvorte pokladňu a začnite predaj alebo si pozrite zmenu.",
+        description:
+          "Otvorte pokladňu a začnite predaj alebo si pozrite zmenu.",
       },
       topCustomers: {
         title: "Zoradiť zákazníkov podľa celkových platieb (USD)",

@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { coreEnv } from "next-vibe/core/env";
 import { Environment } from "next-vibe/env/env-util";
 import { enableDebugLogger } from "next-vibe/logger/debug";
-import { deriveDefaultSelfInstanceId } from "next-vibe/remote-connection/instance-identity";
+import { deriveInstanceRole } from "next-vibe/remote-connection/instance-identity";
 
 declare global {
   var __vibeDebugRequestLoggingWarningShown: boolean | undefined;
@@ -18,10 +18,8 @@ declare global {
 
 const DEBUG_DIR = join(process.cwd(), ".tmp", "ai-debug-runs");
 const isProductionInstance =
-  deriveDefaultSelfInstanceId(
-    coreEnv.NEXT_PUBLIC_APP_URL,
-    coreEnv.IS_PREVIEW_MODE,
-  ) === "thea";
+  deriveInstanceRole(coreEnv.NEXT_PUBLIC_APP_URL, coreEnv.IS_PREVIEW_MODE) ===
+  "thea";
 const isProduction =
   process.env["NODE_ENV"] === Environment.PRODUCTION ||
   coreEnv.NODE_ENV === Environment.PRODUCTION ||

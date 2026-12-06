@@ -1,10 +1,10 @@
 export const translations = {
   breadcrumbs: { home: "Home" },
   meta: {
-    defaultTitle: "unbottled.ai: Uncensored AI Chat",
+    defaultTitle: "Uncensored AI Chat | unbottled.ai",
     category: "AI Chat Platform",
     description:
-      "Chat with {{modelCount}} mainstream, open and uncensored AI models on unbottled.ai. You pick the filter level per chat. Free credits to start.",
+      "Uncensored AI chat with {{modelCount}} mainstream, open and abliterated models on unbottled.ai. You pick the filter level per chat. Free credits to start.",
     imageAlt: "unbottled.ai: Uncensored AI Chat Platform",
     keywords:
       "uncensored AI, AI chat, GPT-4, Claude, Gemini, AI models, no filters, honest AI, AI conversations",
@@ -15,7 +15,7 @@ export const translations = {
         "AI chat with {{modelCount}} models from {{providerCount}} labs: mainstream, open and uncensored. You pick the filter level per chat. Pay per use with credits. Open source and self-hostable.",
       freeOffer:
         "{{guest}} free credits a month without an account, {{signedIn}} with a free account, {{max}} with a free account and the newsletter. No card needed.",
-      yearlyName: "Yearly subscription",
+      yearlyName: "{{plan}}, billed yearly",
       yearlyDescription: "{{subCredits}} credits per month, billed yearly",
       features: {
         models:

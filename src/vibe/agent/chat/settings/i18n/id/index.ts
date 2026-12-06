@@ -18,6 +18,13 @@ export const translations: typeof enTranslations = {
       flat: "Daftar datar",
       debug: "Debug",
     },
+    detailsDisplay: {
+      auto: "Otomatis (terbuka selama AI bekerja)",
+      compact: "Ringkas (Beta)",
+      expanded: "Selalu terbuka",
+      collapsed: "Selalu tertutup",
+      hidden: "Disembunyikan (hanya tanya jawab)",
+    },
     provider: {
       AUTO: "Otomatis",
       BRAVE: "Brave",
@@ -127,11 +134,25 @@ export const translations: typeof enTranslations = {
       tools: "Alat",
       toolsInherited: "diwarisi",
     },
+    detailsDisplay: {
+      label: "Penalaran dan alat",
+      description:
+        "Atur tampilan langkah penalaran dan pemanggilan alat di chat. Mode “Ringkas” merangkum semua langkah dalam satu baris di atas jawaban.",
+      compactName: "Ringkas",
+      beta: "Beta",
+    },
     turnStepLimit: {
       save: "Simpan",
       label: "Langkah per giliran",
       description:
         "Jumlah putaran pemanggilan alat sebelum AI berhenti sementara. Pilih antara 5 dan 500.",
+    },
+    turnCreditLimit: {
+      label: "Kredit per giliran",
+      description:
+        "Jumlah kredit yang boleh dipakai satu jawaban, termasuk pemanggilan alat, sebelum AI berhenti sementara. 0 berarti tanpa batas.",
+      save: "Simpan",
+      noLimit: "Tanpa batas",
     },
     searchProvider: {
       label: "Penyedia pencarian",

@@ -148,6 +148,8 @@ export const {
   DISPUTE_SPIKE: "enums.alertType.disputeSpike",
   CANCELLATION_SPIKE: "enums.alertType.cancellationSpike",
   BILLING_GAP: "enums.alertType.billingGap",
+  /** Checkouts open but none get paid (payment/checkout-health cron). */
+  CHECKOUT_STALL: "enums.alertType.checkoutStall",
 });
 
 export const FinanceAlertTypeDB = [
@@ -160,6 +162,7 @@ export const FinanceAlertTypeDB = [
   FinanceAlertType.DISPUTE_SPIKE,
   FinanceAlertType.CANCELLATION_SPIKE,
   FinanceAlertType.BILLING_GAP,
+  FinanceAlertType.CHECKOUT_STALL,
 ] as const;
 
 export const {
@@ -207,7 +210,9 @@ export const {
     "enums.threshold.nanoGptAutoTopUpGraceHours",
   VENICE_AUTO_TOP_UP_FLOOR_USD: "enums.threshold.veniceAutoTopUpFloorUsd",
   VENICE_AUTO_TOP_UP_GRACE_HOURS: "enums.threshold.veniceAutoTopUpGraceHours",
-  MODELSLAB_LOW_BALANCE_USD: "enums.threshold.modelsLabLowBalanceUsd",
+  MODELSLAB_AUTO_TOP_UP_FLOOR_USD: "enums.threshold.modelsLabAutoTopUpFloorUsd",
+  MODELSLAB_AUTO_TOP_UP_GRACE_HOURS:
+    "enums.threshold.modelsLabAutoTopUpGraceHours",
   EDEN_AI_LOW_BALANCE_USD: "enums.threshold.edenAiLowBalanceUsd",
   MOJEEK_LOW_BALANCE_USD: "enums.threshold.mojeekLowBalanceUsd",
   YEP_LOW_BALANCE_USD: "enums.threshold.yepLowBalanceUsd",
@@ -239,7 +244,8 @@ export const ThresholdKeyDB = [
   ThresholdKey.NANO_GPT_AUTO_TOP_UP_GRACE_HOURS,
   ThresholdKey.VENICE_AUTO_TOP_UP_FLOOR_USD,
   ThresholdKey.VENICE_AUTO_TOP_UP_GRACE_HOURS,
-  ThresholdKey.MODELSLAB_LOW_BALANCE_USD,
+  ThresholdKey.MODELSLAB_AUTO_TOP_UP_FLOOR_USD,
+  ThresholdKey.MODELSLAB_AUTO_TOP_UP_GRACE_HOURS,
   ThresholdKey.EDEN_AI_LOW_BALANCE_USD,
   ThresholdKey.MOJEEK_LOW_BALANCE_USD,
   ThresholdKey.YEP_LOW_BALANCE_USD,

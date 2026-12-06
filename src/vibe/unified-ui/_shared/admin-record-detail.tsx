@@ -38,7 +38,7 @@ import { cn } from "./cn";
 import { useOptionalWidgetLocale } from "./use-widget-context";
 
 /** Skeleton shape shown while the record loads: match the content. */
-export type AdminRecordSkeleton = "record" | "table" | "form";
+export type AdminRecordSkeleton = "record" | "table" | "form" | "dashboard";
 
 export type AdminRecordDetailState =
   | { kind: "ready" }
@@ -135,6 +135,13 @@ function RecordSkeleton({ shape }: { shape: AdminRecordSkeleton }): JSX.Element 
   }
   return (
     <>
+      {shape === "dashboard" && (
+        <Div className="grid grid-cols-2 gap-3 @lg:grid-cols-4" aria-hidden="true">
+          {[0, 1, 2, 3].map((metric) => (
+            <Skeleton key={metric} className="h-16 rounded-lg" />
+          ))}
+        </Div>
+      )}
       <Div className="grid gap-x-6 gap-y-4 rounded-lg border bg-card p-4 @sm:grid-cols-2 @lg:grid-cols-3">
         {[0, 1, 2, 3, 4, 5].map((fact) => (
           <Div key={fact} className="flex flex-col gap-1.5">

@@ -1,0 +1,15 @@
+{
+  "url": "https://openrouter.ai/api/v1/embeddings",
+  "method": "POST",
+  "headers": {
+    "Authorization": "[redacted]",
+    "Content-Type": "application/json",
+    "HTTP-Referer": "https://unbottled.ai",
+    "X-Title": "Unbottled AI"
+  },
+  "body": {
+    "model": "baai/bge-m3",
+    "input": "[MQ2-stream1] You are a strict test assistant. You MUST call the tool-help tool exactly once with no arguments. After you receive the tool result, you MUST reply with ONLY the word: TOOL_ECHO_DONE. Do NOT add any other text. Do NOT call any other tools. If you deviate from these instructions the test FAILS immediately.",
+    "encoding_format": "float"
+  }
+}

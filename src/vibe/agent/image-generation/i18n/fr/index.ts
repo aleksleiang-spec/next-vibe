@@ -46,7 +46,7 @@ export const translations: typeof enTranslations = {
     aspectRatio: {
       label: "Format",
       description:
-        "Format de sortie : 16:9 ou 21:9 paysage, 9:16 portrait, 4:3, 3:4, 3:2, 2:3, 1:1. Laissez vide pour un carré. Chaque modèle reçoit le format le plus proche qu'il prend en charge ; le résultat indique la largeur, la hauteur et le format réels, décrivez donc l'image d'après ces valeurs, jamais d'après ce que vous avez demandé.",
+        "Format de sortie : 16:9 ou 21:9 paysage, 9:16 portrait, 4:3, 3:4, 3:2, 2:3, 1:1. Laissez vide pour un carré. Chaque modèle reçoit le format le plus proche qu'il prend en charge ; le résultat indique la largeur, la hauteur et le format réels, décrivez donc l'image d'après ces valeurs, jamais d'après ce que vous avez demandé. Qwen Edit l'ignore quand il retouche une image de référence et garde le format de celle-ci : laissez-le vide dans ce cas.",
     },
     inputMediaUrl: {
       label: "URL de l'image de référence",
@@ -140,12 +140,16 @@ export const translations: typeof enTranslations = {
       generationFailedWithReason: "Échec de la génération d'image : {{error}}",
       contentRejected:
         "Refusé par le filtre de contenu du fournisseur d'images : {{error}}. C'est un refus, pas une panne. Reformulez le prompt ou choisissez un modèle non censuré. Rien ne vous a été facturé.",
+      providerPromptRejected:
+        "Le fournisseur d’images a refusé la demande. Reformulez-la ou choisissez un autre modèle. Aucun crédit n’a été débité.",
       providerOutage:
         "Le fournisseur d'images est en panne ou surchargé en ce moment : {{error}}. C'est une panne, pas un refus. Réessayez dans une minute ou choisissez un autre modèle. Rien ne vous a été facturé.",
       providerError: "Erreur du fournisseur d'images : {{error}}",
       noImageUrl: "Le fournisseur n'a renvoyé aucune URL d'image",
       noImageGenerated:
         "Le modèle n'a renvoyé aucune image. En général, le prompt a été refusé (par exemple armes, personnes réelles ou personnages protégés par le droit d'auteur) ou la requête n'est pas prise en charge par ce modèle. Reformulez le prompt ou choisissez un autre modèle d'image. Remarque : les modèles texte vers image comme celui-ci n'utilisent pas les images de référence. Cette tentative ne vous a pas été facturée.",
+      blankImage:
+        "Le modèle a renvoyé une image entièrement noire, elle a été écartée. Rien ne vous a été facturé. Réessayez ou choisissez un autre modèle d'image.",
       creditsFailed:
         "Impossible de déduire les crédits de la génération d'image",
       apiKeyNotConfigured: "Clé API non configurée",

@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 
 import { z } from "zod";
 
-import { pathSegmentsToToolName } from "../../../core/core-utils/path";
+import { PATH_SEPARATOR } from "../../../core/core-utils/path";
 import { isEmptySchema } from "../../../core/core-utils/validation";
 import type { CreateApiEndpointAny } from "../../../core/definition/endpoint-base";
 import {
@@ -65,14 +65,22 @@ export class CliInputParser {
     }
 
     if (!input.includes("/")) {
-      // A bare route path such as "referral" can name a tool only when
-      // exactly one registered method exists. "payment" needs a method.
+      // Resolve a bare or hyphen-joined path only if it identifies one tool.
+      // A hyphen can also be part of a segment, so check the registered paths.
       if (!/^[a-z0-9-]+$/.test(input)) {
         return null;
       }
-      const matches = ALL_METHODS.map((method) =>
-        pathSegmentsToToolName([input], method),
-      ).filter((canonical) => Object.hasOwn(aliases, canonical));
+      const matches = Object.keys(aliases).filter((canonical) => {
+        const methodIndex = canonical.lastIndexOf(PATH_SEPARATOR);
+        return (
+          methodIndex > 0 &&
+          canonical.slice(0, methodIndex).replaceAll(PATH_SEPARATOR, "-") ===
+            input &&
+          ALL_METHODS.some(
+            (method) => canonical.slice(methodIndex + 1) === method,
+          )
+        );
+      });
       const [canonical] = matches;
       if (matches.length !== 1 || canonical === undefined) {
         return null;

@@ -270,12 +270,27 @@ export function wrapErrorResponse(
   const errorCode = error.errorType.errorCode;
   const requestMeta = request ? describeRequestForLog(request) : undefined;
   const refusalClass = `http-${errorCode}:${error.errorType.errorKey}`;
+  const source = httpFailureSource(error);
+  // A typed handler decision (the handler accepted the caller, then named the
+  // branch that refused) is one row per endpoint + decision, whatever caller
+  // or IP hit it: grouping it per caller split one wrong-password or private
+  // attachment branch into a new row for every visitor. The caller stays in
+  // the stored sample. Untyped, authentication and admission refusals keep
+  // per-caller groups so sweeping probes stay attributable.
+  const typedHandlerRefusalShape =
+    source?.stage === "handler-result" && source.denialCode && endpoint
+      ? [endpoint.path.join("/"), endpoint.method, source.denialCode]
+      : undefined;
   const refusalMeta =
     request && errorCode >= 400 && errorCode < 500
-      ? (httpRefusalForLogger(logger, refusalClass) ??
-        httpRefusalMetadata(refusalClass, describeHttpCaller(request)))
+      ? (httpRefusalForLogger(logger, refusalClass, typedHandlerRefusalShape) ??
+        httpRefusalMetadata(
+          refusalClass,
+          describeHttpCaller(request),
+          undefined,
+          typedHandlerRefusalShape,
+        ))
       : undefined;
-  const source = httpFailureSource(error);
   const classMeta = {
     endpoint:
       endpoint?.aliases?.[0] ?? endpoint?.path.join("/") ?? requestMeta?.path,
@@ -287,6 +302,7 @@ export function wrapErrorResponse(
     httpFailureDetail: {
       stage: source?.stage ?? null,
       denialCode: source?.denialCode ?? null,
+      ...(source?.evidence ? { evidence: source.evidence } : {}),
     },
   };
   const toolRefusal = getToolRefusalEvidence(error);
@@ -295,6 +311,7 @@ export function wrapErrorResponse(
     chain: logChain.join("\n"),
     ...requestMeta,
     ...(toolRefusal ? { toolRefusal: { ...toolRefusal } } : {}),
+    ...(error.allowance ? { allowance: { ...error.allowance } } : {}),
   };
   const logMeta = {
     ...classMeta,
@@ -321,11 +338,14 @@ export function wrapErrorResponse(
     // the locale, which split one class into one row per sentence and
     // language (16 rows for "exceeds your free limit"); it moves under
     // refusalDetail so the class is one row per endpoint + error key.
-    // The chat stream answers it with the verified OutOfCreditsCard (signup,
-    // top-up, lighter model, in-flight hold), so there it is an info business
-    // event. Every other endpoint (media studio, TTS, /v1) stays at warn
-    // until its out-of-credits UX is verified the same way.
-    (classMeta.endpointPath === AI_STREAM_ENDPOINT_PATH
+    // Chat shows its OutOfCreditsCard. Same-origin speech clients show the
+    // declined quote in Read Aloud or the top-up card in Speech Studio.
+    const speechAllowanceRefusal =
+      classMeta.endpointPath === "vibe/agent/text-to-speech" &&
+      source?.stage === "handler-result" &&
+      source.denialCode === "speech-wallet-below-text-estimate" &&
+      requestMeta?.fetchSite === "same-origin";
+    (classMeta.endpointPath === AI_STREAM_ENDPOINT_PATH || speechAllowanceRefusal
       ? logger.info
       : logger.warn
     ).bind(logger)(

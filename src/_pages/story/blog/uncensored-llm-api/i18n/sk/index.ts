@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "AI API bez cenzúry: OpenAI a Anthropic | {{appName}}",
+    title: "API LLM bez cenzúry: OpenAI a Anthropic | {{appName}}",
     description:
-      "AI API bez cenzúry s endpointmi OpenAI a Anthropic. Odomkne ho akýkoľvek nákup. Aktuálne ID abliterovaných modelov, ceny, UncensoredLM a funkčný kód SDK.",
+      "API pre AI bez cenzúry s endpointmi OpenAI a Anthropic: aktuálne ID abliterovaných modelov, UncensoredLM, jasné ceny za tokeny a hotový SDK kód.",
     category: "Pre vývojárov",
     imageAlt:
       "AI API bez cenzúry s koncovými bodmi kompatibilnými s OpenAI a Anthropic",
@@ -116,7 +116,7 @@ export const translations: typeof enTranslations = {
     intro:
       "Tie isté abliterované váhy sú u viacerých hostiteľov. Tu je, koľko každý účtuje za token, prečítané dnes z ich verejných zoznamov modelov.",
     honest:
-      "Úprimné zhodnotenie: v cene vyhrávajú smerovače. OpenUncensored a Refuseless predávajú GLM 5.3 Flash a DeepSeek V4.1 Flash abliterated za $0.12 za vstup. Naša cena v zozname zahŕňa maržu {{markup}}%. Platíš ju za jeden kľúč k modelom bez cenzúry, otvoreným aj bežným, za médiá, formát Anthropic a čet, ktorý môže používať tvoj tím.",
+      "Úprimné zhodnotenie: v cene vyhrávajú smerovače. OpenUncensored a Refuseless predávajú abliterované verzie GLM 5.3 Flash a DeepSeek V4.1 Flash za $0.12 za vstup. Naša cena v zozname zahŕňa maržu {{markup}}%. Platíš ju za jeden kľúč k modelom bez cenzúry, otvoreným aj bežným, za médiá, formát Anthropic a čet, ktorý môže používať tvoj tím.",
   },
   noFilter: {
     title: "Cloudové LLM API s vypnutými filtrami: čo naozaj znamená vypnuté",
@@ -183,7 +183,7 @@ export const translations: typeof enTranslations = {
       a: "Áno, ak máš grafické karty a prísne pravidlá pre údaje. Lokálny nástroj sprístupní API kompatibilné s OpenAI priamo na tvojom počítači. Ak chceš veľké modely bez prenájmu hardvéru, s hostovaným API začneš lacnejšie.",
     },
     docsLink: "Prečítať si úplnú dokumentáciu API",
-    directoryLink: "Vyskúšať abliterated modely online v prehliadači",
+    directoryLink: "Vyskúšať abliterované modely online v prehliadači",
     noSignUpLink: "AI čet bez cenzúry a bez registrácie: kredity hostí",
     imageLink: "Generátor obrázkov AI bez cenzúry: modely a ceny",
     faqLink: "FAQ o AI bez cenzúry: priame odpovede",

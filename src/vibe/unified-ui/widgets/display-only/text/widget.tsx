@@ -1,10 +1,11 @@
 "use client";
 import { Div } from "next-vibe/ui/components/div";
-import { Label } from "next-vibe/ui/components/label";
 import { Span } from "next-vibe/ui/components/span";
 import type { JSX } from "react";
+import type { z } from "zod";
 
 import type { CreateApiEndpointAny } from "../../../../core/definition/endpoint-base";
+import { type WidgetData, WidgetDataSchema } from "../../../../core/utils/json";
 import { cn } from "../../../_shared/cn";
 import type {
   ReactRequestResponseWidgetProps,
@@ -16,6 +17,7 @@ import {
   useWidgetContext,
   useWidgetForm,
   useWidgetLocale,
+  useWidgetResponseOnly,
   useWidgetTranslation,
 } from "../../../_shared/use-widget-context";
 import {
@@ -30,6 +32,21 @@ import type {
   TextWidgetConfig,
   TextWidgetSchema,
 } from "./types";
+
+function isTextSchemaValue(
+  value: WidgetData,
+): value is z.output<TextWidgetSchema> {
+  if (value === null || typeof value !== "object") {
+    return true;
+  }
+  return (
+    !Array.isArray(value) &&
+    !(value instanceof Date) &&
+    typeof value.text === "string" &&
+    (value.truncate === undefined || typeof value.truncate === "number") &&
+    (value.format === undefined || typeof value.format === "string")
+  );
+}
 
 /**
  * Get CSS class for text variant styling
@@ -96,7 +113,7 @@ function getTextEmphasisClassName(emphasis: TextEmphasis): string {
  * - number/boolean: Converted to string
  * - { text: string, truncate?: number, format?: TextFormat }: Full text object
  * - Date: Locale-aware formatting
- * - null/undefined: Shows "—" placeholder
+ * - null/undefined: Shows a placeholder
  *
  * @param value - Text value to display (properly typed from schema)
  * @param field - Field definition with UI config
@@ -132,6 +149,7 @@ export function TextWidget<
   const t = useWidgetTranslation<TEndpoint>();
   const { t: tField } = useWidgetContext();
   const form = useWidgetForm();
+  const responseOnly = useWidgetResponseOnly();
 
   const tContext = (
     key: string,
@@ -160,16 +178,22 @@ export function TextWidget<
   const isDisplayWidget =
     "schemaType" in field && field.schemaType === "widget";
 
+  if (responseOnly && usage?.request && !usage.response && !isDisplayWidget) {
+    return <></>;
+  }
+
   // Get value from form for request fields, otherwise from value
-  let value;
-  if (usage?.request && fieldName && form) {
-    value = form.watch(fieldName);
-    if (!value && "value" in field) {
-      value = field.value;
+  let rawValue;
+  if (!responseOnly && usage?.request && fieldName && form) {
+    rawValue = form.watch(fieldName);
+    if (rawValue === undefined && !usage.response && "value" in field) {
+      rawValue = field.value;
     }
   } else if ("value" in field) {
-    value = field.value;
+    rawValue = field.value;
   }
+  const parsedValue = WidgetDataSchema.safeParse(rawValue);
+  const value = parsedValue.success ? parsedValue.data : undefined;
 
   // Text alignment classes
   const alignmentClass =
@@ -191,7 +215,10 @@ export function TextWidget<
 
   // Apply dynamic className callback if present
   const dynamicClassName = field.getClassName
-    ? field.getClassName(value, field.parentValue)
+    ? field.getClassName(
+        isTextSchemaValue(value) ? value : undefined,
+        field.parentValue,
+      )
     : "";
 
   // Merge all className sources: field className, dynamic className, and external className
@@ -208,18 +235,25 @@ export function TextWidget<
   if (dateFormatted) {
     const displayText = formatText(dateFormatted, maxLength);
     return (
-      <Div className={alignmentClass}>
-        {label && <Label className=" font-medium">{label}</Label>}
-        <Span className={cn("whitespace-nowrap tabular-nums", styleClasses)}>
-          {displayText}
-        </Span>
+      <Div
+        className={cn(
+          "flex min-w-0 flex-col",
+          gapClass || "gap-1.5",
+          alignmentClass,
+        )}
+      >
+        {label && (
+          <Span className="text-sm font-medium text-muted-foreground">
+            {label}
+          </Span>
+        )}
+        <Span className={cn("tabular-nums", styleClasses)}>{displayText}</Span>
       </Div>
     );
   }
 
   // Extract data using shared logic with translation context
-  // value is properly typed from schema - no assertions needed
-  const data = extractTextData(value, tContext);
+  const data = extractTextData(value, tContext, locale);
 
   // No data - show empty placeholder
   if (!data) {
@@ -245,7 +279,9 @@ export function TextWidget<
               alignmentClass,
             )}
           >
-            <Label className=" font-medium">{label}</Label>
+            <Span className="text-sm font-medium text-muted-foreground">
+              {label}
+            </Span>
             {textElement}
           </Div>
         );
@@ -256,7 +292,7 @@ export function TextWidget<
 
     // Display-only widget with a label and no content/value: the label IS the
     // display text. Render it as text rather than a field caption above an
-    // empty "—" placeholder.
+    // placeholder.
     if (label && isDisplayWidget) {
       const displayText = formatText(label, maxLength);
       const textElement = multiline ? (
@@ -270,14 +306,16 @@ export function TextWidget<
       return <Div className={cn("flex", alignmentClass)}>{textElement}</Div>;
     }
 
-    const emptyElement = <Span className="text-muted-foreground">—</Span>;
+    const emptyElement = <Span className="text-muted-foreground">-</Span>;
 
     if (label) {
       return (
         <Div
           className={cn("flex flex-col", gapClass || "gap-1.5", alignmentClass)}
         >
-          <Label className=" font-medium">{label}</Label>
+          <Span className="text-sm font-medium text-muted-foreground">
+            {label}
+          </Span>
           {emptyElement}
         </Div>
       );
@@ -292,23 +330,13 @@ export function TextWidget<
     dataFormat === "plain" || dataFormat === "link" ? "normal" : dataFormat;
   const formatClassName = getTextFormatClassName(normalizedFormat);
 
-  const textElement = multiline ? (
+  const textElement = (
     <Span
       className={cn(
-        "flex",
+        "min-w-0 wrap-anywhere",
         formatClassName,
-        styleClasses,
-        "whitespace-pre-wrap",
-      )}
-    >
-      {displayText}
-    </Span>
-  ) : (
-    <Span
-      className={cn(
-        "flex",
-
-        formatClassName,
+        (multiline || dataFormat === "pre") && "whitespace-pre-wrap",
+        typeof value === "number" && "tabular-nums",
         styleClasses,
       )}
     >
@@ -321,7 +349,9 @@ export function TextWidget<
       <Div
         className={cn("flex flex-col", gapClass || "gap-1.5", alignmentClass)}
       >
-        <Label className=" font-medium">{label}</Label>
+        <Span className="text-sm font-medium text-muted-foreground">
+          {label}
+        </Span>
         {textElement}
       </Div>
     );

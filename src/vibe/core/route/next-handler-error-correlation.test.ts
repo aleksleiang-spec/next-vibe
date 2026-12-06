@@ -104,6 +104,78 @@ it.each([
   }
 });
 
+it.each([true, false])(
+  "traces transport aborts only while the handler is active (%s)",
+  async (abortDuringHandler) => {
+    const locale = "en-US";
+    const leadId = "00000000-0000-4000-8000-000000000001";
+    const requestId = "fixture-edge-abort";
+    const controller = new AbortController();
+    const { t } = scopedTranslation.scopedT(locale);
+    const logger = serverLogger.createEndpointLogger(false, locale);
+    const info = mock<typeof logger.info>();
+    const loggerMock = spyOn(serverLogger, "createEndpointLogger").mockReturnValue(
+      { ...logger, info, error: mock() },
+    );
+    const authMock = spyOn(AuthRepository, "getAuthMinimalUser").mockResolvedValue(
+      { isPublic: true, leadId, roles: [UserPermissionRole.PUBLIC] },
+    );
+    const route = createNextHandler<CreateApiEndpointAny>({
+      endpoint: trackingDefinitions.POST,
+      handler: () => {
+        if (abortDuringHandler) {
+          controller.abort(new Error("fixture-private-abort"));
+        }
+        return Promise.resolve(
+          fail({
+            message: t("errorTypes.internal_error"),
+            errorType: ErrorResponseTypes.INTERNAL_ERROR,
+          }),
+        );
+      },
+    });
+    const before = inFlightRequestCount();
+    try {
+      const response = await route(
+        new NextRequest("https://example.test/api/en-US/leads/tracking", {
+          method: "POST",
+          signal: controller.signal,
+          headers: {
+            cookie: `${CSRF_TOKEN_COOKIE_NAME}=fixture-csrf; ${LEAD_ID_COOKIE_NAME}=${leadId}`,
+            [CSRF_TOKEN_HEADER_NAME]: "fixture-csrf",
+            [REQUEST_ID_HEADER_NAME]: requestId,
+            "content-type": "application/json",
+            "sec-fetch-site": "same-origin",
+          },
+          body: JSON.stringify({ engagementType: EngagementTypes.WEBSITE_VISIT }),
+        }),
+        { params: Promise.resolve({ locale }) },
+      );
+      if (!abortDuringHandler) {
+        controller.abort();
+      }
+      expect(response.status).toBe(500);
+      expect(inFlightRequestCount()).toBe(before);
+      const aborts = info.mock.calls.filter(([message]) =>
+        message === "API transport aborted while handler was active",
+      );
+      expect(aborts).toHaveLength(abortDuringHandler ? 1 : 0);
+      if (abortDuringHandler) {
+        expect(aborts[0]?.[1]).toMatchObject({
+          requestId,
+          handlerStage: "endpoint",
+          elapsedMs: expect.any(Number),
+        });
+        expect(JSON.stringify(aborts)).not.toContain("fixture-private-abort");
+      }
+    } finally {
+      authMock.mockRestore();
+      loggerMock.mockRestore();
+    }
+  },
+);
+
+
 it("releases the drain counter when a HEAD request gets an OpenAI error response", async () => {
   const locale = "en-US";
   const leadId = "00000000-0000-4000-8000-000000000001";

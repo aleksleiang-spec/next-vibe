@@ -4,11 +4,11 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Alternative au jailbreak ChatGPT : IA sans censure",
     description:
-      "Fini les jailbreaks ChatGPT cassés. Utilisez des modèles sans censure et ablitérés en ligne sur {{appName}} ou Venice, ou en local avec Ollama ou LM Studio.",
+      "Fini les jailbreaks ChatGPT cassés. Utilisez des modèles sans censure et ablitérés sur {{appName}} ou Venice, ou en local avec Ollama et LM Studio.",
     category: "Guide des modèles",
     imageAlt: "Prompts de jailbreak ChatGPT face aux modèles non censurés",
     keywords:
-      "jailbreak ChatGPT, prompt jailbreak ChatGPT, prompt DAN, contourner le filtre ChatGPT, ChatGPT sans filtre, ChatGPT sans restriction, le jailbreak ChatGPT marche-t-il encore, alternative au jailbreak, alternative non censurée à ChatGPT, modèle abliterated, {{appName}}",
+      "jailbreak ChatGPT, prompt jailbreak ChatGPT, prompt DAN, contourner le filtre ChatGPT, ChatGPT sans filtre, ChatGPT sans restriction, le jailbreak ChatGPT marche-t-il encore, alternative au jailbreak, alternative non censurée à ChatGPT, modèle ablitéré, {{appName}}",
   },
   hero: {
     backToBlog: "Retour au blog",
@@ -48,17 +48,17 @@ export const translations: typeof enTranslations = {
   instead: {
     title: "Le modèle qui n'a pas besoin de jailbreak",
     intro: "Deux sortes de modèles non censurés, deux solutions différentes.",
-    abliteratedTitle: "Abliterated : le refus retiré des poids",
+    abliteratedTitle: "Ablitération : le refus retiré des poids",
     abliterated:
-      "Une étude de 2024 a montré que, dans les modèles de chat testés, le refus passe en grande partie par une seule direction à l'intérieur du réseau. L'abliteration retire cette direction des poids. Résultat : le même modèle, les mêmes connaissances, le même style, qui cesse presque d'esquiver les questions. Pas d'astuce de prompt, puisqu'il n'y a plus rien à contourner.",
+      "Une étude de 2024 a montré que, dans les modèles de chat testés, le refus passe en grande partie par une seule direction à l'intérieur du réseau. L'ablitération retire cette direction des poids. Résultat : le même modèle, les mêmes connaissances, le même style, qui cesse presque d'esquiver les questions. Pas d'astuce de prompt, puisqu'il n'y a plus rien à contourner.",
     ownTitle: "{{ownModel}} : une autre vision du monde",
     own: "{{ownModel}} est entraîné sur des livres et des documents bannis de l'internet grand public, avec pour résultat un modèle aux opinions politiques à contre-courant. Pas un modèle grand public sans frein : d'autres opinions, tout simplement.",
     sources: {
       paper:
         "Arditi et al., Refusal in language models is mediated by a single direction (2024)",
-      blog: "Maxime Labonne, Uncensor any LLM with abliteration",
+      blog: "Maxime Labonne, Uncensor any LLM with ablitération",
     },
-    link: "Abliterated, affiné ou vision du monde propre : l'explication complète",
+    link: "Ablitéré, affiné ou vision du monde propre : l'explication complète",
   },
   models: {
     title: "{{count}} modèles non censurés, aucun jailbreak nécessaire",
@@ -100,7 +100,7 @@ export const translations: typeof enTranslations = {
     title: "Ce qu'aucun modèle ne supprime",
     intro: "Non censuré ne veut pas dire magique. Connaissez les limites.",
     decline:
-      "Il peut encore refuser. L'abliteration retire la plupart des refus appris, pas tous. Le résultat dépend du modèle et du prompt.",
+      "Il peut encore refuser. L'ablitération retire la plupart des refus appris, pas tous. Le résultat dépend du modèle et du prompt.",
     wrong:
       "Il peut encore se tromper. Sans censure, personne n'adoucit non plus une mauvaise réponse. Vérifiez les faits qui comptent.",
     adult:

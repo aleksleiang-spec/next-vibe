@@ -28,6 +28,8 @@ import "../remote-event-bridge/repository";
 import type { ServerWebSocket } from "bun";
 import { z } from "zod";
 
+import { REQUEST_ID_HEADER_NAME } from "@/env/constants";
+
 import { coreEnv } from "../../core/env";
 import type { CountryLanguage } from "../../core/i18n/core/config";
 import { CountryLanguageValues } from "../../core/i18n/core/config";
@@ -35,6 +37,8 @@ import { parseError } from "../../core/utils/parse-error";
 import type { JwtPayloadType } from "../../identity/auth/types";
 import { verifyCrawler } from "../../identity/middleware/lead-id/verified-crawler";
 import { UserPermissionRole } from "../../identity/roles/enum";
+import { OperationalOutcome } from "../../logger/operational-outcomes";
+import { readPageBuildId } from "../../logger/page-build-header";
 import {
   logSecurityRejection,
   securityClientIp,
@@ -45,6 +49,7 @@ import {
   clearLocalBroadcast,
   registerLocalBroadcast,
 } from "../core/local-broadcast";
+import { readEdgeRequestId } from "../core/proxy-timing";
 import type { AnyEndpointEventEnvelope } from "../core/structured-events";
 import type {
   WsBatchEvent,
@@ -56,6 +61,7 @@ import {
   parseWsClientMessage,
   WS_BROWSER_HEARTBEAT_FRAME,
   WS_BROWSER_HEARTBEAT_PARAM,
+  WS_DOCUMENT_BUILD_PARAM,
   WS_SELF_HUB_PARAM,
 } from "../core/types";
 import {
@@ -82,13 +88,20 @@ import {
 import { closeSockets, terminateStragglers } from "./ws-drain-sweep";
 import {
   diagnoseWsClose,
+  isAbandonedBrowserHandshake,
+  isCleanIdleBrowserSleep,
+  isOpenProbePong,
   recordWsBrowserHeartbeatWrite,
   recordWsPingWrite,
   shouldCloseIdleWs,
+  shouldSendPeriodicWsPing,
   WS_HEARTBEAT_TIMEOUT_CODE,
   WS_HEARTBEAT_TIMEOUT_REASON,
+  WS_OPEN_PING_PAYLOAD,
+  WS_PERIODIC_PING_PAYLOAD,
   WS_PING_INTERVAL_MS,
 } from "./ws-keepalive";
+import { writeSubscriptionReplay } from "./ws-replay-write";
 
 // ============================================================================
 // CHANNEL REGISTRY (singleton)
@@ -315,6 +328,8 @@ export function isChannelLive(channel: string): boolean {
   return getChannelSize(channel) > 0 || getPubSubAdapter().mustPublish(channel);
 }
 
+const MAX_RECONNECT_REPLAY_WRITE_REPORTS = 16;
+
 /**
  * Answer a replay-aware subscribe: replay what the socket missed after
  * `since` (or hand out the cursor on a first subscribe), then send the
@@ -324,7 +339,7 @@ export function isChannelLive(channel: string): boolean {
  * this only ever replays a channel the socket was just admitted to.
  */
 async function syncSubscription(
-  ws: ServerWebSocket<WsConnectionData>,
+  ws: ServerWebSocket<WsConnectionDataWithProxy>,
   channel: string,
   since: number | undefined,
   logger: EndpointLogger,
@@ -338,12 +353,14 @@ async function syncSubscription(
 
   const adapter = getPubSubAdapter();
   let result: ReplayPrepareResult;
+  let replayReadFailed = false;
   try {
     // The relay subscription must be live before the buffer is read, or an
     // event published in between is in neither.
     await adapter.whenSubscribed(channel);
     result = await adapter.prepareReplay(channel, since);
   } catch (err) {
+    replayReadFailed = true;
     logger.warn("[WS] Replay read failed - client will refetch", {
       channel,
       since,
@@ -376,21 +393,32 @@ async function syncSubscription(
       last = Math.max(last, message.seq);
     }
   }
-  try {
-    if (out.length > 0) {
-      ws.send(JSON.stringify({ type: "batch", events: out }));
-    }
-    // "type" first: the client recognizes the ack by its prefix.
-    ws.send(
-      JSON.stringify({
-        type: "subscribed",
-        channel,
-        cursor: Math.max(result.cursor, last),
-        complete: result.complete,
-      }),
-    );
-  } catch {
-    // Socket closing - the next reconnect replays again
+  // "type" first: the client recognizes the ack by its prefix.
+  const writes = writeSubscriptionReplay((frame) => ws.send(frame), out, {
+    type: "subscribed",
+    channel,
+    cursor: Math.max(result.cursor, last),
+    complete: result.complete,
+  });
+  const replayWriteReports = ws.data.replayWriteReports ?? 0;
+  if (
+    ws.data.browserHandshake &&
+    ws.data.upgradeEvidence?.clientRetried &&
+    ws.data.requestId &&
+    replayWriteReports < MAX_RECONNECT_REPLAY_WRITE_REPORTS
+  ) {
+    ws.data.replayWriteReports = replayWriteReports + 1;
+    // The recovery row names this upgrade. Record the bounded write outcome
+    // without channel names or event contents.
+    logger.info("[WS] Reconnect subscription replay write", {
+      requestId: ws.data.requestId,
+      firstDropRequestId: ws.data.upgradeEvidence.previousSocketRequestId,
+      resumeCursorProvided: since !== undefined,
+      replayBufferComplete: result.complete,
+      replayReadFailed,
+      eventCount: out.length,
+      ...writes,
+    });
   }
   if (since !== undefined) {
     logger.debug("[WS] Resubscribe replay", {
@@ -398,7 +426,7 @@ async function syncSubscription(
       since,
       replayed: result.events.length,
       queued: queue.length,
-      complete: result.complete,
+      complete: writes.acknowledgementComplete,
     });
   }
 }
@@ -476,6 +504,16 @@ interface WsConnectionDataWithProxy extends WsConnectionData {
   securityIp?: string | null;
   browserHandshake?: boolean;
   transportPeerPort?: number;
+  upgradeEvidence?: {
+    documentBuildId: string | null;
+    ingressRequestId: string | null;
+    previousSocketRequestId: string | null;
+    initialChannelRequested: boolean;
+    clientRetried: boolean;
+    originRelation: string;
+  };
+  deniedSubscriptions?: number;
+  replayWriteReports?: number;
   proxyWs?: WebSocket;
 }
 
@@ -673,6 +711,12 @@ export function startWebSocketServer(
             : undefined;
 
         const browserHandshake = req.headers.has("origin");
+        const documentBuildId = browserHandshake
+          ? readPageBuildId(url.searchParams.get(WS_DOCUMENT_BUILD_PARAM))
+          : null;
+        const ingressRequestId = readEdgeRequestId(
+          req.headers.get(REQUEST_ID_HEADER_NAME) ?? undefined,
+        );
         const transportPeer = bunServer.requestIP(req);
         const securityIp = securityClientIp(
           req.headers,
@@ -699,6 +743,8 @@ export function startWebSocketServer(
           logger.info("[WS] Reconnect handshake reached server", {
             requestId,
             firstDropRequestId,
+            documentBuildId,
+            ingressRequestId,
             clientReportedDropCause,
           });
         }
@@ -735,6 +781,8 @@ export function startWebSocketServer(
             status: 401,
             requestId,
             firstDropRequestId,
+            documentBuildId,
+            ingressRequestId,
             requestedChannel: channel !== null,
             browserHandshake: req.headers.has("origin"),
             authElapsedMs,
@@ -823,6 +871,8 @@ export function startWebSocketServer(
           logger.info("[WS] Upgrade returned to ingress during deploy drain", {
             requestId,
             firstDropRequestId,
+            documentBuildId,
+            ingressRequestId,
           });
           return new Response("Server draining", {
             status: 503,
@@ -850,6 +900,18 @@ export function startWebSocketServer(
               browserHandshake &&
               url.searchParams.get(WS_BROWSER_HEARTBEAT_PARAM) === "1",
             browserHandshake,
+            upgradeEvidence: {
+              documentBuildId,
+              ingressRequestId,
+              previousSocketRequestId: firstDropRequestId ?? null,
+              initialChannelRequested: channel !== null,
+              clientRetried: clientRetry,
+              originRelation: describeWsUpgradeOrigin(
+                req.headers,
+                url,
+                coreEnv.NEXT_PUBLIC_APP_URL,
+              ).originRelation,
+            },
             transportPeerPort: browserHandshake
               ? transportPeer?.port
               : undefined,
@@ -858,10 +920,34 @@ export function startWebSocketServer(
           } satisfies WsConnectionDataWithProxy,
         });
 
+        if (!upgraded && req.signal.aborted) {
+          // The browser closed the handshake while auth ran (navigation, tab
+          // close, a newer socket from the same tab): there is no socket left
+          // to upgrade and nobody waits for the 426. Prod 2026-12-06 17:15:
+          // clientAborted during-auth after 323 ms, browser-session auth OK.
+          logger.info(OperationalOutcome.WS_UPGRADE_CLIENT_ABORTED, {
+            requestId,
+            firstDropRequestId,
+            documentBuildId,
+            abortStage: abortedBeforeAuth
+              ? "before-auth"
+              : abortedAfterAuth
+                ? "during-auth"
+                : abortedBeforeUpgrade
+                  ? "after-auth"
+                  : "during-upgrade",
+            authElapsedMs,
+            clientRetry,
+            socketAuthSource,
+          });
+          return new Response("WebSocket upgrade failed", { status: 426 });
+        }
         if (!upgraded) {
           logger.warn("[WS] Authenticated upgrade failed", {
             requestId,
             firstDropRequestId,
+            documentBuildId,
+            ingressRequestId,
             status: 426,
             clientAborted: req.signal.aborted,
             abortStage: abortedBeforeAuth
@@ -889,6 +975,8 @@ export function startWebSocketServer(
           logger.info("[WS] Reconnect handshake upgraded", {
             requestId,
             firstDropRequestId,
+            documentBuildId,
+            ingressRequestId,
             elapsedMs: Date.now() - retryStartedAt,
             clientReportedDropCause,
           });
@@ -916,12 +1004,12 @@ export function startWebSocketServer(
       idleTimeout: 255,
       sendPings: false,
 
-      pong(ws): void {
+      pong(ws, data): void {
         ws.data.lastInboundAt = Date.now();
         ws.data.lastPongAt = ws.data.lastInboundAt;
         ws.data.lastInboundFrame = "pong";
         ws.data.pongCount++;
-        if (ws.data.browserHeartbeat) {
+        if (ws.data.browserHeartbeat && !isOpenProbePong(data)) {
           recordWsBrowserHeartbeatWrite(
             ws.data,
             ws.send(WS_BROWSER_HEARTBEAT_FRAME),
@@ -967,12 +1055,19 @@ export function startWebSocketServer(
         }
         // Acknowledge support before the first protocol ping so the browser
         // can detect a tunnel that never carries any pong back to this hub.
+        const openedAt = Date.now();
         if (ws.data.browserHeartbeat) {
           recordWsBrowserHeartbeatWrite(
             ws.data,
             ws.send(WS_BROWSER_HEARTBEAT_FRAME),
-            Date.now(),
+            openedAt,
           );
+        }
+        // Probe protocol ping/pong immediately on the empty initial pipe so a
+        // high-latency or streaming browser establishes pongCount >= 1 before
+        // traffic congestion or a mid-session stall can mask the first 20 s tick.
+        if (ws.data.browserHandshake && ws.data.selfHub !== true) {
+          recordWsPingWrite(ws.data, ws.ping(WS_OPEN_PING_PAYLOAD), openedAt);
         }
         const initialChannels = [...ws.data.channels];
         // Clear first since subscribeToChannel() re-adds them
@@ -1007,20 +1102,24 @@ export function startWebSocketServer(
           const rawStr =
             typeof raw === "string" ? raw : new TextDecoder().decode(raw);
           let invalidKeys: readonly string[] = [];
-          const msg = parseWsClientMessage(rawStr, (keys) => {
+          let frameValidation: "json" | "schema" | undefined;
+          const msg = parseWsClientMessage(rawStr, (keys, stage) => {
             invalidKeys = keys;
+            frameValidation = stage;
           });
           ws.data.lastInboundFrame = msg?.type ?? "malformed";
           if (!msg) {
             if (ws.data.browserHandshake) {
               logger.warn("[WS] Ignored malformed client message", {
                 invalidKeys,
+                frameValidation,
                 requestId: ws.data.requestId,
               });
             } else {
               logSecurityRejection(logger, {
                 endpoint: "/ws",
                 reason: "invalid-frame",
+                frameValidation,
                 keys: invalidKeys,
                 ip: ws.data.securityIp ?? null,
                 requestId: ws.data.requestId,
@@ -1040,6 +1139,8 @@ export function startWebSocketServer(
               ws.data.requestId,
             );
             if (!access.allowed) {
+              ws.data.deniedSubscriptions =
+                (ws.data.deniedSubscriptions ?? 0) + 1;
               const malformed =
                 access.reason === "channel-format" ||
                 access.reason === "descriptor-missing" ||
@@ -1065,10 +1166,19 @@ export function startWebSocketServer(
                 msg.channel,
                 await isRequestedUidLinkedLead(ws.data.user, msg.channel),
               );
+              const staleRenderedGuestLead = msg.refreshGuestIdentity === true;
+              // A tab rendered while signed in does not set the guest hint.
+              // An ordinary subscription from that tab still needs to reload
+              // its identity when its new socket has only a guest cookie.
+              const renderedBrowserListener =
+                msg.browserSubscribeSource === "listener" &&
+                msg.replay === true &&
+                ws.data.upgradeEvidence?.originRelation === "public-app" &&
+                ws.data.upgradeEvidence.documentBuildId !== null;
               const shouldRefreshGuestIdentity =
-                msg.refreshGuestIdentity === true &&
                 ws.data.socketAuthSource === "guest" &&
-                identity.identityMismatch === "socket-guest-other-uid";
+                identity.identityMismatch === "socket-guest-other-uid" &&
+                (staleRenderedGuestLead || renderedBrowserListener);
               let guestIdentityRefreshNotice = shouldRefreshGuestIdentity
                 ? "already-sent"
                 : "not-applicable";
@@ -1114,8 +1224,21 @@ export function startWebSocketServer(
                   ...identity,
                   guestIdentityRefreshRequested:
                     msg.refreshGuestIdentity === true,
-                  staleRenderedGuestLead: shouldRefreshGuestIdentity,
+                  staleRenderedGuestLead:
+                    shouldRefreshGuestIdentity && staleRenderedGuestLead,
                   guestIdentityRefreshNotice,
+                  socketSubscribeEvidence: {
+                    ...ws.data.upgradeEvidence,
+                    activeSubscriptions: ws.data.channels.size,
+                    deniedSubscriptions: ws.data.deniedSubscriptions,
+                    pongCount: ws.data.pongCount,
+                    replayRequested: msg.replay === true,
+                    resumeCursorProvided: msg.since !== undefined,
+                    resumeProbe: msg.resumeProbe === true,
+                    browserSubscribeSource: msg.browserSubscribeSource,
+                    alreadySubscribed: ws.data.channels.has(msg.channel),
+                    method: msg.descriptor?.method,
+                  },
                   ...leadFacts,
                 },
               );
@@ -1126,12 +1249,7 @@ export function startWebSocketServer(
               msg.channel,
             );
             if (msg.replay) {
-              await syncSubscription(
-                ws as ServerWebSocket<WsConnectionData>,
-                msg.channel,
-                msg.since,
-                logger,
-              );
+              await syncSubscription(ws, msg.channel, msg.since, logger);
             }
           } else if (msg.type === "unsubscribe") {
             unsubscribeFromChannel(
@@ -1174,22 +1292,28 @@ export function startWebSocketServer(
           : diagnoseWsClose(ws.data, code, reason, Date.now(), heartbeatLagMs);
         unsubscribeFromAll(ws as ServerWebSocket<WsConnectionData>);
         if (diagnosis?.kind === "idle-timeout") {
-          // A healthy browser socket that previously answered pings and then
-          // stopped answering (device slept / lost signal without TCP FIN) is
-          // normal keepalive reaping, same as a reasonless drop. Keep
-          // never-answered pings, backpressured writes, server lag, silent
-          // windows, and remote connectors at warn.
-          const cleanClientSleep =
-            diagnosis.meta.idleEvidence === "heartbeat-timeout" &&
-            diagnosis.meta.heartbeatDelivery === "previously-answered" &&
-            diagnosis.meta.lastPingBackpressured === false &&
-            (diagnosis.meta.heartbeatLagMs ?? 0) < 1000 &&
-            !diagnosis.meta.connector;
-          const logFn = cleanClientSleep ? logger.info : logger.warn;
+          const cleanClientSleep = isCleanIdleBrowserSleep(
+            diagnosis,
+            ws.data.browserHandshake === true,
+          );
+          const abandonedHandshake =
+            !cleanClientSleep &&
+            isAbandonedBrowserHandshake(diagnosis, {
+              browserHandshake: ws.data.browserHandshake === true,
+              originRelation: ws.data.upgradeEvidence?.originRelation,
+              selfHub: ws.data.selfHub === true,
+              deniedSubscriptions: ws.data.deniedSubscriptions ?? 0,
+            });
+          const logFn =
+            cleanClientSleep || abandonedHandshake ? logger.info : logger.warn;
           logFn(
-            diagnosis.meta.idleEvidence === "silent-window"
-              ? "[WS] Socket closed after inactivity without a close reason"
-              : "[WS] Closed idle socket - client stopped answering pings",
+            cleanClientSleep
+              ? OperationalOutcome.WS_IDLE_REAPED
+              : abandonedHandshake
+                ? OperationalOutcome.WS_ABANDONED_HANDSHAKE_REAPED
+                : diagnosis.meta.idleEvidence === "silent-window"
+                  ? "[WS] Socket closed after inactivity without a close reason"
+                  : "[WS] Closed idle socket - client stopped answering pings",
             {
               ...diagnosis.meta,
               transportPeerPort: ws.data.transportPeerPort ?? null,
@@ -1199,6 +1323,8 @@ export function startWebSocketServer(
                 restartFrameSupported: ws.data.restartFrame === true,
                 selfHub: ws.data.selfHub === true,
                 hadSubscriptions: diagnosis.meta.channelCount > 0,
+                deniedSubscriptions: ws.data.deniedSubscriptions ?? 0,
+                ...ws.data.upgradeEvidence,
               },
             },
           );
@@ -1262,7 +1388,10 @@ export function startWebSocketServer(
         ws.close(WS_HEARTBEAT_TIMEOUT_CODE, WS_HEARTBEAT_TIMEOUT_REASON);
         continue;
       }
-      recordWsPingWrite(ws.data, ws.ping("vibe"), now);
+      if (!shouldSendPeriodicWsPing(ws.data, now)) {
+        continue;
+      }
+      recordWsPingWrite(ws.data, ws.ping(WS_PERIODIC_PING_PAYLOAD), now);
     }
   }, WS_PING_INTERVAL_MS);
 

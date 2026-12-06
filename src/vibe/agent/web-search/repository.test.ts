@@ -19,7 +19,11 @@ import { FEATURE_COSTS } from "@/products/repository-client";
 import definitions from "./definition";
 import { SearchProvider, type SearchProviderValue } from "./enum";
 import { scopedTranslation } from "./i18n";
-import { SEARCH_PROVIDER_REGISTRY, type WebSearchResponse } from "./provider";
+import {
+  SEARCH_PROVIDER_REGISTRY,
+  type SearchSupplierEvidence,
+  type WebSearchResponse,
+} from "./provider";
 import { WebSearchRepository } from "./repository";
 
 const logger = createEndpointLogger(false, defaultLocale);
@@ -46,6 +50,7 @@ afterEach(() => {
 function stubEngine(
   id: SearchProviderValue,
   results: ReturnType<typeof hit>[] | ResponseType<WebSearchResponse>,
+  evidence?: SearchSupplierEvidence,
 ): void {
   const config = SEARCH_PROVIDER_REGISTRY[id];
   expect(config).toBeDefined();
@@ -53,9 +58,12 @@ function stubEngine(
     return;
   }
   const available = spyOn(config, "isAvailable").mockReturnValue(true);
-  const search = spyOn(config, "search").mockResolvedValue(
-    Array.isArray(results) ? success({ usedProvider: id, results }) : results,
-  );
+  const search = spyOn(config, "search").mockImplementation(async (_query, options) => {
+    if (evidence) {
+      options.observeSupplier?.(evidence);
+    }
+    return Array.isArray(results) ? success({ usedProvider: id, results }) : results;
+  });
   restores.push(
     () => available.mockRestore(),
     () => search.mockRestore(),
@@ -143,7 +151,8 @@ describe("web search settlement", () => {
   });
 
   it("logs one terminal error and preserves an empty response when every engine is empty", async () => {
-    stubEngine(SearchProvider.BRAVE, []);
+    const supplier = { status: 200, resultSectionPresent: false, suppliedCount: 0, acceptedCount: 0 };
+    stubEngine(SearchProvider.BRAVE, [], supplier);
     stubEngine(SearchProvider.MOJEEK, []);
     disableEngine(SearchProvider.YEP);
     disableEngine(SearchProvider.KAGI);
@@ -166,7 +175,7 @@ describe("web search settlement", () => {
           provider: SearchProvider.MOJEEK,
           phases: expect.objectContaining({
             attempts: [
-              { provider: SearchProvider.BRAVE, outcome: "empty" },
+              { provider: SearchProvider.BRAVE, outcome: "empty", supplier },
               { provider: SearchProvider.MOJEEK, outcome: "empty" },
             ],
             providerCount: 2,

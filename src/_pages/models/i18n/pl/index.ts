@@ -22,12 +22,10 @@ export const translations: typeof enTranslations = {
       titleMin: "{{model}}: czat online",
       titleUncensored: "{{model}} bez cenzury: czat online | {{appName}}",
       titleUncensoredShort: "{{model}} bez cenzury: czat online",
-      titleLegacyLab:
-        "{{lab}} {{model}} (zastąpił go {{successor}}): czat online",
-      titleLegacy:
-        "{{model}} (zastąpił go {{successor}}): czat online | {{appName}}",
-      titleLegacyShort: "{{model}} (zastąpił go {{successor}}): czat online",
-      titleLegacyMin: "{{model}}, teraz {{successor}}: czat online",
+      titleLegacyLab: "{{lab}} {{model}} (teraz {{successor}}): czat online",
+      titleLegacy: "{{model}} (teraz {{successor}}): czat online | {{appName}}",
+      titleLegacyShort: "{{model}} (teraz {{successor}}): czat online",
+      titleLegacyMin: "{{model}}, teraz {{successor}}: czat",
       titleLegacyNoSuccessor:
         "{{model}}: cena, kontekst i alternatywy | {{appName}}",
       titleLegacyNoSuccessorShort: "{{model}}: cena, kontekst i alternatywy",
@@ -40,7 +38,7 @@ export const translations: typeof enTranslations = {
       descriptionUncensoredFlat:
         "Czat AI bez cenzury z {{model}} online, bez instalacji, albo przez API: ~{{credits}} kredytów ({{money}}) za wiadomość, kontekst {{context}}. {{hook}}",
       descriptionLegacy:
-        "{{model}} od {{lab}} to starsza wersja, zastąpiona przez {{successor}}. Kontekst {{context}}, ~{{credits}} kredytów za wiadomość. Dane, cena i następca.",
+        "Użyj {{successor}} (następca {{lab}} {{model}}) online w {{appName}}: kontekst {{context}}, ~{{credits}} kredytów/wiadomość oraz modele AI bez cenzury.",
       descriptionLegacyNoSuccessor:
         "{{model}} od {{lab}} to starsza wersja. Kontekst {{context}}, ~{{credits}} kredytów za wiadomość. Dane, cena i aktualne alternatywy.",
       titleUncensoredNamed:
@@ -61,7 +59,7 @@ export const translations: typeof enTranslations = {
       descriptionUncensoredNamedShort:
         "Rozmawiaj z {{model}} online albo przez API: ~{{credits}} kredytów za wiadomość, kontekst {{context}}. {{hook}}",
       descriptionLegacyShort:
-        "{{model}} od {{lab}} to starsza wersja, następca: {{successor}}. Kontekst {{context}}, ~{{credits}} kredytów za wiadomość.",
+        "Użyj {{successor}} zamiast {{model}} w {{appName}}: kontekst {{context}}, ~{{credits}} kredytów/wiadomość i modele AI bez cenzury.",
       descriptionLegacyNoSuccessorShort:
         "{{model}} od {{lab}} to starsza wersja. Kontekst {{context}}, ~{{credits}} kredytów za wiadomość. Zobacz aktualne alternatywy.",
       imageAlt: "{{model}} na {{appName}}",
@@ -385,6 +383,8 @@ export const translations: typeof enTranslations = {
       yes: "Tak.",
       consent:
         "Modele czatu bez cenzury wymagają jednorazowego potwierdzenia pełnoletności.",
+      ownFilter:
+        "{{appName}} nie dokłada własnej warstwy odmów ani filtra treści.",
     },
     api: {
       q: "Czy mogę używać {{model}} przez API?",
@@ -698,6 +698,36 @@ export const translations: typeof enTranslations = {
       science: "Nauka",
       fiction: "Fikcja",
       satire: "Satyra",
+    },
+  },
+  uncensoredList: {
+    heading: "Lista modeli AI bez cenzury",
+    intro:
+      "{{chatCount}} działających modeli czatu bez cenzury i {{imageCount}} modeli graficznych bez cenzury uruchomisz w przeglądarce po jednorazowym potwierdzeniu pełnoletności, bez dodatkowej warstwy blokad.",
+    kinds:
+      "Dostępne są dwa rodzaje: modele abliterowane lub dostrojone (wagi mainstreamowe i otwarte pozbawione odmów, ten sam trening i światopogląd) oraz UncensoredLM (trenowany na książkach i dokumentach zakazanych w mainstreamowym internecie, z przeciwnymi poglądami politycznymi).",
+    colModel: "Model",
+    colType: "Typ",
+    colContext: "Kontekst",
+    colCredits: "Kredyty / wiad.",
+    colApiId: "ID API",
+    colTry: "Wypróbuj",
+    creditsValue: "~{{credits}} ({{money}})",
+    tryLink: "Wypróbuj {{model}}",
+    faqHeading: "Modele bez cenzury: krótkie odpowiedzi",
+    faq: {
+      available: {
+        q: "Jakie modele AI bez cenzury są dostępne?",
+        a: "Na {{appName}} działa obecnie {{chatCount}} modeli czatu bez cenzury i {{imageCount}} modeli graficznych bez cenzury, w tym {{sample}}. Obejmują zarówno wersje abliterowane i dostrojone, jak i UncensoredLM.",
+      },
+      cost: {
+        q: "Ile kosztują modele bez cenzury za wiadomość?",
+        a: "Działające modele czatu bez cenzury kosztują od {{minCredits}} ({{minMoney}}) do {{maxCredits}} ({{maxMoney}}) kredytów za przykładową wiadomość. Goście bez konta dostają {{guestCredits}} darmowych kredytów miesięcznie.",
+      },
+      api: {
+        q: "Czy te modele są dostępne przez API?",
+        a: "Tak. {{apiCount}} modeli czatu bez cenzury wywołasz przez endpointy zgodne z OpenAI i Anthropic na {{appName}}. Klucze API odblokowuje dowolny płatny plan, od {{apiSubPrice}} miesięcznie. Darmowe kredyty nie odblokowują API.",
+      },
     },
   },
 };

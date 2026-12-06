@@ -9,7 +9,7 @@ export const translations: typeof enTranslations = {
     imageAlt:
       "GLM 5.3 Flash Uncensored et GLM 5.3 Uncensored comparés : vitesse, coût, contexte",
     keywords:
-      "GLM 5.3 non censuré, GLM 5.3 uncensored, GLM 5.3 Flash uncensored, GLM 5.3 abliteré, glm-5.3-uncensored, glm-5.3-flash-uncensored, GLM sans censure, API GLM 5.3 non censuré, ID modèle GLM 5.3, Z.ai GLM 5.3, {{appName}}",
+      "GLM 5.3 non censuré, GLM 5.3 uncensored, GLM 5.3 Flash uncensored, GLM 5.3 ablitéré, glm-5.3-uncensored, glm-5.3-flash-uncensored, GLM sans censure, API GLM 5.3 non censuré, ID modèle GLM 5.3, Z.ai GLM 5.3, {{appName}}",
   },
   hero: {
     backToBlog: "Retour au blog",
@@ -119,7 +119,7 @@ export const translations: typeof enTranslations = {
     none: "Indisponible",
     base: "Les ID de Z.ai et les dépôts Hugging Face sont les modèles d'origine, refus compris. La page Flash de Z.ai liste aussi glm-5.3-flashx et glm-5.3-flashx-legal ; ce sont aussi des modèles d'origine. Hugging Face publie les poids de Flash sous licence MIT.",
     local:
-      "Le faire tourner soi-même : la communauté publie sur Hugging Face des versions GGUF abliterées des deux, par exemple huihui-ai. Flash seul demande environ {{flashQ4}} Go de poids en 4 bits, bien au-delà d'un PC de jeu.",
+      "Le faire tourner soi-même : la communauté publie sur Hugging Face des versions GGUF ablitérées des deux, par exemple huihui-ai. Flash seul demande environ {{flashQ4}} Go de poids en 4 bits, bien au-delà d'un PC de jeu.",
     noGpuLink: "Un LLM non censuré en ligne, sans GPU",
   },
   builds: {
@@ -127,12 +127,12 @@ export const translations: typeof enTranslations = {
     intro:
       "« GLM 5.3 Uncensored » n'est pas un fichier unique. Chaque hébergeur sert sa propre version.",
     venice:
-      "Venice décrit son GLM 5.3 Flash Uncensored comme une variante abliterée de GLM-5.3 Flash qui lit images et texte.",
+      "Venice décrit son GLM 5.3 Flash Uncensored comme une variante ablitérée de GLM-5.3 Flash qui lit images et texte.",
     nano: "NanoGPT décrit son offre Flash comme un fine-tune non censuré et qualifie son GLM 5.3 Uncensored complet d'expérimental, avec un comportement parfois inhabituel ou une qualité inégale.",
-    ours: "{{appName}} peut servir un même ID de modèle via plusieurs hébergeurs. Notre catalogue classe les deux ID comme abliterés.",
+    ours: "{{appName}} peut servir un même ID de modèle via plusieurs hébergeurs. Notre catalogue classe les deux ID comme ablitérés.",
     callout:
       "La longueur maximale des réponses dépend de l'hébergeur qui traite la requête. La fenêtre de contexte reste à 1M de tokens.",
-    explainerLink: "Modèles abliterés ou non censurés : l'explication",
+    explainerLink: "Modèles ablitérés ou non censurés : l'explication",
   },
   compare: {
     title: "Face à face",
@@ -147,7 +147,7 @@ export const translations: typeof enTranslations = {
     thinking:
       "Impossible de couper la réflexion. Même une question courte passe d'abord par une pause de raisonnement.",
     worldview:
-      "La vision du monde reste. L'abliteration retire les refus, pas les penchants des données d'entraînement. Pour un autre regard : {{ownModel}} est entraîné sur des livres et des documents bannis de l'internet grand public, ce qui en fait un modèle aux opinions politiques à contre-courant.",
+      "La vision du monde reste. L'ablitération retire les refus, pas les penchants des données d'entraînement. Pour un autre regard : {{ownModel}} est entraîné sur des livres et des documents bannis de l'internet grand public, ce qui en fait un modèle aux opinions politiques à contre-courant.",
     facts:
       "Il peut se tromper. Retirer les refus n'ajoute aucune connaissance. Vérifiez ce qui compte.",
     callout:
@@ -164,12 +164,12 @@ export const translations: typeof enTranslations = {
       a: "Sur {{appName}} : {{flashId}} et {{fullId}}, dans le chat comme par API. Les ID de Z.ai, glm-5.3-flash et glm-5.3, sont les modèles d'origine avec refus.",
     },
     abliterated: {
-      q: "GLM 5.3 Uncensored est-il abliteré ?",
-      a: "Notre catalogue classe les deux versions comme abliterées. Les hébergeurs décrivent les leurs différemment : Venice dit sa version Flash abliterée, NanoGPT présente son offre Flash comme un fine-tune.",
+      q: "GLM 5.3 Uncensored est-il ablitéré ?",
+      a: "Notre catalogue classe les deux versions comme ablitérées. Les hébergeurs décrivent les leurs différemment : Venice dit sa version Flash ablitérée, NanoGPT présente son offre Flash comme un fine-tune.",
     },
     local: {
       q: "Puis-je faire tourner GLM 5.3 non censuré en local ?",
-      a: "La communauté publie des versions GGUF abliterées sur Hugging Face, mais Flash seul demande environ {{flashQ4}} Go de poids en 4 bits. Les versions hébergées vous évitent le matériel.",
+      a: "La communauté publie des versions GGUF ablitérées sur Hugging Face, mais Flash seul demande environ {{flashQ4}} Go de poids en 4 bits. Les versions hébergées vous évitent le matériel.",
     },
     api: {
       q: "Existe-t-il une API GLM 5.3 non censuré ?",
@@ -179,7 +179,7 @@ export const translations: typeof enTranslations = {
       q: "Puis-je l'essayer gratuitement ?",
       a: "Oui. {{guestCredits}} crédits gratuits par mois sans compte, {{freeCredits}} avec un compte gratuit, {{maxCredits}} avec la newsletter.",
     },
-    directoryLink: "Tous les modèles abliterés, avec contexte et prix",
+    directoryLink: "Tous les modèles ablitérés, avec contexte et prix",
     apiLink: "API LLM non censurée : modèles, clés, code",
     deepseekLink: "DeepSeek non censuré : les versions comparées",
   },
@@ -194,7 +194,7 @@ export const translations: typeof enTranslations = {
     veniceFlash: "Venice.ai : page du modèle GLM 5.3 Flash Uncensored",
     nanoFull: "NanoGPT : fiche GLM 5.3 Uncensored",
     nanoFlash: "NanoGPT : fiche GLM 5.3 Flash Uncensored",
-    hfSearch: "Hugging Face : versions abliterées de GLM 5.3 par la communauté",
+    hfSearch: "Hugging Face : versions ablitérées de GLM 5.3 par la communauté",
   },
   cta: {
     title: "GLM 5.3. Sans les refus.",

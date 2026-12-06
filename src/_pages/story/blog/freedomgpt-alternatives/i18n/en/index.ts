@@ -1,8 +1,8 @@
 export const translations = {
   meta: {
-    title: "FreedomGPT Alternatives (2026): Uncensored AI Compared",
+    title: "Uncensored FreedomGPT Alternatives (2026): Tested & Priced",
     description:
-      "Better FreedomGPT alternatives compared: {{appName}}, Venice, NanoGPT and offline apps like Ollama and LM Studio. Real prices, abliterated models and privacy.",
+      "Uncensored FreedomGPT alternatives tested: {{appName}}, Venice, NanoGPT, LM Studio and Ollama. Hosted vs local GPUs, real prices, privacy and free tiers.",
     category: "Comparison",
     imageAlt: "FreedomGPT alternatives, compared side by side",
     keywords:
@@ -121,6 +121,10 @@ export const translations = {
   },
   faq: {
     title: "FAQ",
+    what: {
+      q: "What is FreedomGPT?",
+      a: "A chat service that sells one subscription for what it says are 400+ models, uncensored options included, on the web, iPhone and Android, plus an API whose default model is Liberty. It is free to try without a card or account. Pro costs {{proPrice}} a month for {{proCredits}} credits. Its privacy policy says users have no expectation of privacy.",
+    },
     best: {
       q: "What is the best FreedomGPT alternative?",
       a: "Depends on what you miss. Chat history on your device and a big catalog: Venice. Pay per use with no subscription: NanoGPT. One blunt model with its own worldview: uncensored.ai. Fully offline: LM Studio or Ollama. Uncensored, open and mainstream models with a public price per message, in one chat: {{appName}}.",

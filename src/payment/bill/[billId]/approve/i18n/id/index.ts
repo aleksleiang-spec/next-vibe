@@ -13,6 +13,13 @@ export const translations: typeof enTranslations = {
       "Ada draf bank atau dokumen pemasok dengan rincian yang cocok. Tautkan dokumennya atau konfirmasi bahwa ini biaya terpisah.",
   },
   reverseCharge: {
+    automatic:
+      "Pemasok ini diatur untuk pungut sendiri PPN Jerman 19%. Periksa tanggal pajak dan dasar dalam EUR jika diperlukan.",
+    eurBase: "Dasar pengenaan pajak dalam EUR sesuai kurs § 16 ayat 6 UStG",
+    taxDate:
+      "Tanggal pelaporan PPN menurut § 13b jika berbeda dari tanggal tagihan",
+    review:
+      "Periksa negara pemasok. Jika faktur mencantumkan pajak, masukkan dasar pengenaan dan tarif yang sudah diperiksa.",
     title: "Reverse charge (opsional)",
     base: "Dasar pengenaan pajak dalam mata uang tagihan",
     rate: "Tarif PPN (%)",

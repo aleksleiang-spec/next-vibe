@@ -800,7 +800,7 @@ export const translations = {
       credit: {
         question: "What is a credit worth?",
         answer:
-          "One credit is {{unitPrice}}. Light models cost less than a credit per message, top models a few. The examples above use the real model prices.",
+          "One credit is {{unitPrice}}. Light models cost less than a credit per message, frontier models more. The examples above use the real model prices.",
       },
       unused: {
         question: "What happens to unused credits?",

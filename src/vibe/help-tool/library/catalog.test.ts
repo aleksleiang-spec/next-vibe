@@ -21,6 +21,7 @@ import { filterMetaForUser } from "../repository/meta-filter";
 import { scopedTranslation } from "./i18n";
 import {
   isLibraryEntry,
+  libraryPageHref,
   type LibraryCatalog,
   libraryCatalogSchema,
 } from "./schema";
@@ -96,6 +97,34 @@ test("Library entry and job counts share the same authorized customer projection
   });
   expect(guest.entries).toEqual([]);
   expect(guest.jobs).toEqual([]);
+});
+
+test("customer task words reach their own pages without exposing directory tools", () => {
+  const visibleTools = scopeToolsPageCatalog(
+    filterMetaForUser(endpointsMeta, Platform.NEXT_PAGE, customer),
+    customer,
+  );
+  const catalog = buildLibraryCatalog({
+    visibleTools,
+    categories: CATEGORY_REGISTRY,
+    user: customer,
+    locale: "en-US",
+  });
+  const search = (query: string) =>
+    rankTools(catalog.entries, parseSearch(query), translations.terms, new Map());
+  const taskPages: readonly (readonly [string, string])[] = [
+    ["image", "/en-US/create/image"],
+    ["speech", "/en-US/create/speech"],
+    ["password", "/en-US/user/settings?view=user%2Fprivate%2Fme%2Fpassword%2FPOST"],
+    ["referral", "/en-US/user/referral"],
+  ];
+  for (const [query, href] of taskPages) {
+    expect(search(query).some((entry) => libraryPageHref(entry, "en-US") === href))
+      .toBe(true);
+  }
+  const users = search("users");
+  expect(users.some(({ route }) => route === "user-me")).toBe(true);
+  expect(users.some(({ route }) => route === paletteRoutes.customerSearch)).toBe(false);
 });
 
 test("the authorized index connects Search with company records and eligible actions", () => {

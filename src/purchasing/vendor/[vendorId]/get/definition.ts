@@ -167,6 +167,11 @@ const { GET } = createEndpoint({
             label: "vendorGet.get.response.defaultPaymentTermsDays" as const,
             schema: z.number().nullable(),
           }),
+          reverseChargeServices: responseField(scopedTranslation, {
+            type: WidgetType.TEXT,
+            label: "reverseChargeServices",
+            schema: z.boolean().optional(),
+          }),
           isActive: responseField(scopedTranslation, {
             type: WidgetType.TEXT,
             label: "vendorGet.get.response.isActive" as const,

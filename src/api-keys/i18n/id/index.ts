@@ -134,6 +134,7 @@ export const translations: typeof enTranslations = {
       isPaid: "Paket berbayar",
       keys: "Kunci",
       spendResetsAt: "Jadwal pengaturan ulang batas",
+      apiUnlock: "Status pembukaan API",
     },
     success: {
       title: "Kunci API dimuat",

@@ -159,7 +159,7 @@ export const translations: typeof enTranslations = {
     title: "Os limites, sem rodeios",
     intro: "Conheça as bordas antes de gastar.",
     filter:
-      "Nível Aberto: nenhum filtro nosso, mas a moderação do provedor vale. Conteúdo explícito pode ser recusado antes de chegar ao modelo.",
+      "Nível Aberto: não aplicamos censura própria, mas a moderação do provedor vale. Conteúdo explícito pode ser recusado antes de chegar ao modelo.",
     chat: "No chat, duração, resolução e proporção ficam no padrão. Use a página do gerador de vídeo para ter controle total.",
     time: "Um clipe leva de um minuto a vários minutos.",
     references:

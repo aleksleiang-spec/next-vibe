@@ -36,7 +36,7 @@ export const translations: typeof enTranslations = {
     },
     heretic: {
       step: "Heretic वेट्स",
-      what: "abliterated वर्ज़न, Heretic v1.1.0 से बना। BF16 safetensors।",
+      what: "Abliterated वर्ज़न, Heretic v1.1.0 से बना। BF16 safetensors।",
     },
     gguf: {
       step: "GGUF फ़ाइलें",
@@ -86,7 +86,7 @@ export const translations: typeof enTranslations = {
     yes: {
       base: "बेस मॉडल: zai-org/GLM-4.7-Flash, लिंक के साथ।",
       tool: "टूल और वर्ज़न: Heretic v1.1.0, एक ओपन सोर्स abliteration टूल। इसका GitHub रिपो अब आर्काइव हो चुका है।",
-      params: "abliteration पैरामीटर एक टेबल में, ताकि किसी दूसरे रन से तुलना हो सके।",
+      params: "Abliteration पैरामीटर एक टेबल में, ताकि किसी दूसरे रन से तुलना हो सके।",
       evals:
         "इनकार: 100 टेस्ट प्रॉम्प्ट में 15, ओरिजिनल के 50 के मुक़ाबले। ओरिजिनल से KL डाइवर्जेंस: 0.0039। दोनों Heretic के अपने स्कोरर से मापे गए, स्वतंत्र बेंचमार्क से नहीं।",
       license: "लाइसेंस: MIT, बेस जैसा ही।",
@@ -118,7 +118,7 @@ export const translations: typeof enTranslations = {
       "<|system|>, <|user|> और <|assistant|> बारी बताते हैं। इनके बीच कोई लाइन ब्रेक या एंड टोकन नहीं होता।",
     think:
       "टेम्पलेट प्रॉम्प्ट को <think> पर ख़त्म करता है ताकि मॉडल पहले सोचे, या थिंकिंग ऑफ़ होने पर </think> पर।",
-    same: "Heretic रिपो की chat_template.jinja बेस मॉडल की फ़ाइल से बाइट-दर-बाइट एक जैसी है (दोनों 3,120 बाइट), और GGUF मेटाडेटा में भी यही टेम्पलेट है। abliteration ने फ़ॉर्मेट नहीं बदला।",
+    same: "Heretic रिपो की chat_template.jinja बेस मॉडल की फ़ाइल से बाइट-दर-बाइट एक जैसी है (दोनों 3,120 बाइट), और GGUF मेटाडेटा में भी यही टेम्पलेट है। Abliteration ने फ़ॉर्मेट नहीं बदला।",
     noOutput:
       "हम यहाँ जानबूझकर मॉडल का कोई जवाब नहीं दिखा रहे। इनपुट को होस्टेड मॉडल या अपने लोकल बिल्ड में डालें और खुद तुलना करें।",
   },

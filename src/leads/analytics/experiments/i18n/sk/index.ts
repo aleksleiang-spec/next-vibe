@@ -11,6 +11,8 @@ export const translations: typeof enTranslations = {
       all: "Všetky experimenty",
       modelStarterV1: "Štartovacie prompty modelov (v1)",
       pricingGuestSignupV1: "Karta hosťa na cenníku (v1)",
+      lowCreditPackNudgeV1: "Upozornenie na balík pri nízkom zostatku (v1)",
+      guestCreditWallV1: "Pomoc pri limite kreditov hosťa (v1)",
     },
     gateStatus: {
       underpowered: "Malá vzorka",
@@ -103,6 +105,9 @@ export const translations: typeof enTranslations = {
     colMature7d: "Zrelé 7d",
     colSignups7d: "Registrácie (7d / poz.)",
     colPaidObs: "Platby (poz.)",
+    colPackBuyers: "Kupujúci balíkov (7d / poz.)",
+    colPackNetUsd: "Balíky netto USD",
+    colPackRefunds: "Vrátenia balíkov",
     srmLabel: "SRM p={{p}}",
     liftLabel: "Rozdiel {{lift}} (95 % IS {{low}} až {{high}})",
     noLiftYet: "Zatiaľ bez zrelých dát",

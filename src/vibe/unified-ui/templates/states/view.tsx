@@ -1,19 +1,22 @@
 "use client";
 
 import { Alert } from "next-vibe/ui/components/alert";
+import { Button } from "next-vibe/ui/components/button";
 import { Div } from "next-vibe/ui/components/div";
 import {
   EmptyBlock,
   type EmptyBlockAction,
 } from "next-vibe/ui/components/empty-block";
 import { CheckCircle2 } from "next-vibe/ui/components/icons/CheckCircle2";
-import { Skeleton } from "next-vibe/ui/components/skeleton";
 import { P } from "next-vibe/ui/components/typography";
 import type { JSX, ReactNode } from "react";
 
 import type { UiKind } from "../../../core/definition/ui-metadata";
 import type { CountryLanguage } from "../../../core/i18n/core/config";
-import { AdminRecordDetail } from "../../_shared/admin-record-detail";
+import {
+  AdminRecordDetail,
+  type AdminRecordSkeleton,
+} from "../../_shared/admin-record-detail";
 import { ToolUnavailableState } from "../../_shared/tool-unavailable-state";
 import { scopedTranslation } from "./i18n";
 import type { ToolPageState } from "./model";
@@ -32,8 +35,8 @@ const skeletonShape = {
   record: "record",
   action: "form",
   report: "table",
-  dashboard: "record",
-} satisfies Record<UiKind, "table" | "record" | "form">;
+  dashboard: "dashboard",
+} satisfies Record<UiKind, AdminRecordSkeleton>;
 
 export function ToolPageStateView({
   state,
@@ -72,27 +75,39 @@ export function ToolPageStateView({
       );
     case "loading":
       return (
-        <Div>
-          {kind === "dashboard" && (
-            <Div className="mx-4 mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <Skeleton className="h-16 rounded-lg" />
-              <Skeleton className="h-16 rounded-lg" />
-              <Skeleton className="h-16 rounded-lg" />
-              <Skeleton className="h-16 rounded-lg" />
-            </Div>
-          )}
-          <AdminRecordDetail
-            title={title}
-            locale={locale}
-            state={{
-              kind: "loading",
-              label: t("loading"),
-              skeleton: skeletonShape[kind],
-            }}
-          />
-        </Div>
+        <AdminRecordDetail
+          title={title}
+          locale={locale}
+          state={{
+            kind: "loading",
+            label: t("loading"),
+            skeleton: skeletonShape[kind],
+          }}
+        />
       );
     case "failed":
+      if (state.hasCachedData) {
+        return (
+          <Alert
+            variant="warning"
+            className="mx-4 mt-4 flex flex-wrap items-center justify-between gap-3 sm:mx-8"
+          >
+            <Div className="min-w-0">
+              <P className="font-medium">{t("failed")}</P>
+              <P className="text-sm text-muted-foreground">
+                {state.cachedAt === undefined
+                  ? t("cached")
+                  : t("cachedAt", { time: formatTime(state.cachedAt) })}
+              </P>
+            </Div>
+            {actions.retry && (
+              <Button type="button" size="sm" variant="outline" onClick={actions.retry}>
+                {t("retry")}
+              </Button>
+            )}
+          </Alert>
+        );
+      }
       return (
         <Alert variant="destructive" className="border-0 bg-transparent p-0">
           <AdminRecordDetail
@@ -101,15 +116,7 @@ export function ToolPageStateView({
             state={{
               kind: "error",
               title: t("failed"),
-              message:
-                state.cachedAt !== undefined
-                  ? t("cachedAt", { time: formatTime(state.cachedAt) })
-                  : state.hasCachedData
-                    ? t("cached")
-                    : undefined,
-              action: actions.retry
-                ? { label: t("retry"), onClick: actions.retry }
-                : actions.back,
+              action: actions.retry ? { label: t("retry"), onClick: actions.retry } : actions.back,
               secondaryAction: actions.retry ? actions.back : undefined,
             }}
           />

@@ -109,7 +109,13 @@ describe("deductAndEmitCredits — fail closed", () => {
     vi.spyOn(CreditRepository, "deductCreditsForModelUsage")
       .mockResolvedValueOnce(success({ deducted: 8 }))
       .mockResolvedValueOnce(success({ deducted: 10 }))
-      .mockResolvedValueOnce(success({ deducted: 2, partialDeduction: true }));
+      .mockResolvedValueOnce(
+        success({
+          deducted: 2,
+          partialDeduction: true,
+          messageId: "fixture-ledger-message",
+        }),
+      );
     vi.spyOn(CreditRepository, "deductCreditsForFeature").mockResolvedValue(success());
     const writer = makeWriter(true);
     const warn = vi.spyOn(writer.deps.logger, "warn");
@@ -144,6 +150,10 @@ describe("deductAndEmitCredits — fail closed", () => {
       type: "model",
       model,
       settlesTurnHolds: true,
+      providerJob: {
+        providerJobId: "fixture-request",
+        providerJobIds: ["fixture-request", "unsafe/request?auth=value"],
+      },
       tokenUsage: { cachedInputTokens: 7, cacheWriteTokens: 3 },
       turnBudget: {
         startingCredits: 30,
@@ -175,6 +185,9 @@ describe("deductAndEmitCredits — fail closed", () => {
           settlesTurnHolds: true,
           submittedHoldCount: 2,
           retriedDeduction: false,
+          firstDeductionError: null,
+          billingLedgerMessageId: "fixture-ledger-message",
+          providerRequestIds: ["fixture-request"],
           ledgerReportedPartial: true,
           cachedInputTokens: 7,
           cacheWriteTokens: 3,
@@ -238,6 +251,13 @@ describe("deductAndEmitCredits — fail closed", () => {
     // A provider that served output but reported no charge: listed estimate.
     expect(await settleInferenceRelay({ ...request, deliveredOutput: true })).toBe(5);
     expect(ledger.mock.calls[0]?.[1]).toBe(5);
+    expect(ledger.mock.calls[0]?.[6]).toMatchObject({
+      upstreamCostUsd: 0,
+      upstreamProvider: "fixture-peer",
+      billingBasis: "token_price",
+    });
+    expect(ledger.mock.calls[0]?.[6]?.fallbackCostUsd).toBeGreaterThan(0);
+    expect(ledger.mock.calls[0]?.[7]).toBe(ApiProvider.UNBOTTLED);
   });
 
   it("zero-cost usage never touches billing", async () => {

@@ -188,6 +188,8 @@ export const translations: typeof enTranslations = {
         "O servidor recusou o envio por causa do tamanho. Remova alguns arquivos ou reduza o tamanho e tente de novo.",
       netFreeBlocked:
         "O NetFree bloqueou esta solicitação. Fale com o administrador da sua rede.",
+      networkPortalBlocked:
+        "Sua rede ou uma página de login do Wi-Fi interceptou esta solicitação. Faça login na rede ou troque de conexão e tente novamente.",
       // Bare labels - kept placeholder-free for generic rendering.
       http_error: "Erro HTTP",
       validation_error: "Erro de validação",

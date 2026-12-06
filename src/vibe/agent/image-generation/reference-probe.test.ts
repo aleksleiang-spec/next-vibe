@@ -31,6 +31,7 @@ describe("probeReferenceUrl", () => {
       host: "93.184.215.14",
       status: 200,
       contentType: "text/html",
+      probeStage: "content-type",
     });
   });
 

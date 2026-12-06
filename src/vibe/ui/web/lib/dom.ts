@@ -34,6 +34,11 @@ export function getDocumentBody(): HTMLElement {
   return document.body;
 }
 
+export function getCurrentScript(): HTMLScriptElement | null {
+  const script = globalThis.document?.currentScript;
+  return script && "src" in script ? script : null;
+}
+
 export function getElementById(id: string): HTMLElement | null {
   return document.getElementById(id);
 }

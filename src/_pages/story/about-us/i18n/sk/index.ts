@@ -2,18 +2,18 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "O {{appName}}: AI chat bez cenzúry a open source",
+    title: "AI bez cenzúry a open source: o {{appName}}",
     category: "O nás",
     description:
-      "Spoznaj tím za {{appName}}. Open-source platforma pre necenzurovaný čet s AI s bežnými aj abliterovanými modelmi. Úroveň filtra si volíš sám.",
+      "AI bez cenzúry s otvoreným kódom: spoznaj tím za {{appName}}, ako fungujú filtre pod tvojou kontrolou, verejný kód na GitHube aj našu ochranu súkromia.",
     imageAlt: "O službe {{appName}}",
     keywords: "o {{appName}}, AI bez cenzúry, poslanie AI, hodnoty AI",
-    ogTitle: "O službe {{appName}} | Platforma AI bez cenzúry",
+    ogTitle: "AI bez cenzúry a open source: o {{appName}}",
     ogDescription:
-      "Spoznaj tím za {{appName}}: open-source platforma pre AI bez cenzúry so súkromím na prvom mieste.",
-    twitterTitle: "O službe {{appName}}",
+      "Spoznaj tím za {{appName}}: open-source AI chat bez cenzúry, kde si filter nastavuješ sám.",
+    twitterTitle: "AI bez cenzúry a open source: o {{appName}}",
     twitterDescription:
-      "Spoznaj tím za {{appName}}: open-source čet s AI, kde si model aj úroveň filtrovania vyberáš sám.",
+      "Open-source AI chat bez cenzúry s filtrom pod tvojou kontrolou. Spoznaj {{appName}}.",
   },
   hero: {
     eyebrow: "O službe {{appName}}",

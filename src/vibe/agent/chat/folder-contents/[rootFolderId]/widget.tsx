@@ -106,6 +106,10 @@ import {
   type ChatT,
   scopedTranslation as chatScopedTranslation,
 } from "../../i18n";
+import {
+  SendThreadToSupportDialog,
+  ThreadExportMenuItems,
+} from "../../threads/[threadId]/export/widget";
 import { ThreadShareDialog } from "../../threads/[threadId]/share-links/widget";
 import { handleThreadDeleteError } from "../../threads/[threadId]/stale-delete";
 import { scopedTranslation as threadsScopedTranslation } from "../../threads/i18n";
@@ -208,6 +212,7 @@ function ThreadRow({
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isTouched, setIsTouched] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [supportDialogOpen, setSupportDialogOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useState(item.title ?? "");
   const activeThreadId = useChatNavigationStore((s) => s.activeThreadId);
@@ -393,6 +398,11 @@ function ThreadRow({
           { threadId: item.id },
           locale,
           {
+            onSuccess: async () => {
+              const { getAudioQueue } =
+                await import("../../../ai-stream/stream/hooks/audio-queue");
+              getAudioQueue(logger).discardThread(item.id);
+            },
             onError: ({ error }) =>
               handleThreadDeleteError(error, deletedRow, logger, () =>
                 apiClient.refetchEndpoint(definitions.GET, logger, {
@@ -410,10 +420,8 @@ function ThreadRow({
     setDeleteDialogOpen(false);
   };
 
-  const hasMenuItems =
-    Boolean(item.canEdit) ||
-    Boolean(item.canManagePermissions) ||
-    Boolean(item.canDelete);
+  // Export and "Send to support" work for every thread the viewer can see,
+  // so the menu is always available.
 
   return (
     <>
@@ -459,205 +467,213 @@ function ThreadRow({
           </Div>
         )}
 
-        {!isEditing &&
-          (isHovered || isTouched || isActive || isTouch) &&
-          hasMenuItems && (
-            <Div onClick={(e) => e.stopPropagation()}>
-              {/* Taps on the menu must never reach the row (it navigates) */}
-              <DropdownMenu
-                open={dropdownOpen}
-                onOpenChange={(open) => {
-                  setDropdownOpen(open);
-                  if (!open) {
-                    setIsHovered(false);
-                    setIsTouched(false);
-                  }
-                }}
-              >
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    aria-label={t("widget.actions.menu")}
-                    title={t("widget.actions.menu")}
-                    variant="ghost"
-                    size="icon"
-                    className="h-5 w-6"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setDropdownOpen(true);
-                    }}
-                  >
-                    <MoreVertical className="h-3.5 w-3.5" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="end"
-                  onCloseAutoFocus={(e) => e?.preventDefault()}
-                  onClick={(e) => e.stopPropagation()}
+        {!isEditing && (isHovered || isTouched || isActive || isTouch) && (
+          <Div onClick={(e) => e.stopPropagation()}>
+            {/* Taps on the menu must never reach the row (it navigates) */}
+            <DropdownMenu
+              open={dropdownOpen}
+              onOpenChange={(open) => {
+                setDropdownOpen(open);
+                if (!open) {
+                  setIsHovered(false);
+                  setIsTouched(false);
+                }
+              }}
+            >
+              <DropdownMenuTrigger asChild>
+                <Button
+                  aria-label={t("widget.actions.menu")}
+                  title={t("widget.actions.menu")}
+                  variant="ghost"
+                  size="icon"
+                  className="h-5 w-6"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setDropdownOpen(true);
+                  }}
                 >
-                  {item.canEdit && (
-                    <DropdownMenuItem
-                      onSelect={() => {
-                        setDropdownOpen(false);
-                        void mutateThread({ pinned: !item.pinned });
-                      }}
-                      className="cursor-pointer"
-                    >
-                      {item.pinned ? (
-                        <PinOff className="h-4 w-4 mr-2" />
-                      ) : (
-                        <Pin className="h-4 w-4 mr-2" />
-                      )}
-                      {item.pinned
-                        ? tFolders("widget.folderList.unpin")
-                        : tFolders("widget.folderList.pin")}
-                    </DropdownMenuItem>
-                  )}
-                  {item.canEdit && (
-                    <DropdownMenuItem
-                      onSelect={() => {
-                        setDropdownOpen(false);
-                        setIsEditing(true);
-                      }}
-                      className="cursor-pointer"
-                    >
-                      <Edit className="h-4 w-4 mr-2" />
-                      {tFolders("widget.actions.rename")}
-                    </DropdownMenuItem>
-                  )}
-                  {item.canEdit && (
-                    <DropdownMenuItem
-                      onSelect={() => {
-                        setDropdownOpen(false);
-                        void mutateThread({ archived: !item.archived });
-                      }}
-                      className="cursor-pointer"
-                    >
-                      {item.archived ? (
-                        <ArchiveRestore className="h-4 w-4 mr-2" />
-                      ) : (
-                        <Archive className="h-4 w-4 mr-2" />
-                      )}
-                      {item.archived
-                        ? t("widget.actions.unarchive")
-                        : t("widget.actions.archive")}
-                    </DropdownMenuItem>
-                  )}
-                  {item.canEdit &&
-                    item.rootFolderId === DefaultFolderId.PRIVATE && (
-                      <>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem
-                          onSelect={() => {
-                            setDropdownOpen(false);
-                            void (async (): Promise<void> => {
-                              // Remove from private folder cache
-                              apiClient.updateEndpointData(
-                                definitions.GET,
-                                logger,
-                                (old) => {
-                                  if (!old?.success) {
-                                    return old;
-                                  }
-                                  return success({
-                                    ...old.data,
-                                    items: old.data.items.filter(
-                                      (i) => i.id !== item.id,
-                                    ),
-                                  });
-                                },
-                                {
-                                  urlPathParams: {
-                                    rootFolderId: item.rootFolderId,
-                                  },
-                                  requestData: {
-                                    subFolderId: item.folderId ?? null,
-                                    threadIds: null,
-                                  },
-                                },
-                              );
-                              const threadDef =
-                                await import("../../threads/[threadId]/definition");
-                              await apiClient.mutate(
-                                threadDef.default.PATCH,
-                                logger,
-                                user,
-                                {
-                                  rootFolderId: DefaultFolderId.SHARED,
-                                  folderId: null,
-                                },
-                                { threadId: item.id },
-                                locale,
-                              );
-                            })();
-                          }}
-                          className="cursor-pointer"
-                        >
-                          <Share2 className="h-4 w-4 mr-2" />
-                          {tFolders("widget.sharedThread.moveToShared")}
-                        </DropdownMenuItem>
-                      </>
+                  <MoreVertical className="h-3.5 w-3.5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="end"
+                onCloseAutoFocus={(e) => e?.preventDefault()}
+                onClick={(e) => e.stopPropagation()}
+              >
+                {item.canEdit && (
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      setDropdownOpen(false);
+                      void mutateThread({ pinned: !item.pinned });
+                    }}
+                    className="cursor-pointer"
+                  >
+                    {item.pinned ? (
+                      <PinOff className="h-4 w-4 mr-2" />
+                    ) : (
+                      <Pin className="h-4 w-4 mr-2" />
                     )}
-                  {item.canEdit && allFolders.length > 0 && (
-                    <>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuSub>
-                        <DropdownMenuSubTrigger className="cursor-pointer">
-                          <FolderInput className="h-4 w-4 mr-2" />
-                          {t("widget.actions.moveToFolder")}
-                        </DropdownMenuSubTrigger>
-                        <DropdownMenuSubContent>
-                          {item.folderId !== null && (
-                            <DropdownMenuItem
-                              onSelect={() => {
-                                setDropdownOpen(false);
-                                void mutateThread({ folderId: null });
-                              }}
-                              className="cursor-pointer"
-                            >
-                              <Icon icon="folder" className="h-4 w-4 mr-2" />
-                              {getFolderName(item.rootFolderId, tChat)}
-                            </DropdownMenuItem>
-                          )}
-                          {allFolders.map((folder) => (
-                            <DropdownMenuItem
-                              key={folder.id}
-                              onSelect={() => {
-                                setDropdownOpen(false);
-                                void mutateThread({ folderId: folder.id });
-                              }}
-                              disabled={item.folderId === folder.id}
-                              className="cursor-pointer"
-                            >
-                              <Icon
-                                icon={folder.icon ?? "folder"}
-                                className="h-4 w-4 mr-2"
-                              />
-                              {folder.name}
-                            </DropdownMenuItem>
-                          ))}
-                        </DropdownMenuSubContent>
-                      </DropdownMenuSub>
-                    </>
-                  )}
-                  {item.canDelete && (
+                    {item.pinned
+                      ? tFolders("widget.folderList.unpin")
+                      : tFolders("widget.folderList.pin")}
+                  </DropdownMenuItem>
+                )}
+                {item.canEdit && (
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      setDropdownOpen(false);
+                      setIsEditing(true);
+                    }}
+                    className="cursor-pointer"
+                  >
+                    <Edit className="h-4 w-4 mr-2" />
+                    {tFolders("widget.actions.rename")}
+                  </DropdownMenuItem>
+                )}
+                {item.canEdit && (
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      setDropdownOpen(false);
+                      void mutateThread({ archived: !item.archived });
+                    }}
+                    className="cursor-pointer"
+                  >
+                    {item.archived ? (
+                      <ArchiveRestore className="h-4 w-4 mr-2" />
+                    ) : (
+                      <Archive className="h-4 w-4 mr-2" />
+                    )}
+                    {item.archived
+                      ? t("widget.actions.unarchive")
+                      : t("widget.actions.archive")}
+                  </DropdownMenuItem>
+                )}
+                {item.canEdit &&
+                  item.rootFolderId === DefaultFolderId.PRIVATE && (
                     <>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
                         onSelect={() => {
                           setDropdownOpen(false);
-                          setDeleteDialogOpen(true);
+                          void (async (): Promise<void> => {
+                            // Remove from private folder cache
+                            apiClient.updateEndpointData(
+                              definitions.GET,
+                              logger,
+                              (old) => {
+                                if (!old?.success) {
+                                  return old;
+                                }
+                                return success({
+                                  ...old.data,
+                                  items: old.data.items.filter(
+                                    (i) => i.id !== item.id,
+                                  ),
+                                });
+                              },
+                              {
+                                urlPathParams: {
+                                  rootFolderId: item.rootFolderId,
+                                },
+                                requestData: {
+                                  subFolderId: item.folderId ?? null,
+                                  threadIds: null,
+                                },
+                              },
+                            );
+                            const threadDef =
+                              await import("../../threads/[threadId]/definition");
+                            await apiClient.mutate(
+                              threadDef.default.PATCH,
+                              logger,
+                              user,
+                              {
+                                rootFolderId: DefaultFolderId.SHARED,
+                                folderId: null,
+                              },
+                              { threadId: item.id },
+                              locale,
+                            );
+                          })();
                         }}
-                        className="text-destructive cursor-pointer"
+                        className="cursor-pointer"
                       >
-                        <Trash2 className="h-4 w-4 mr-2" />
-                        {tFolders("widget.common.delete")}
+                        <Share2 className="h-4 w-4 mr-2" />
+                        {tFolders("widget.sharedThread.moveToShared")}
                       </DropdownMenuItem>
                     </>
                   )}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </Div>
-          )}
+                {item.canEdit && allFolders.length > 0 && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuSub>
+                      <DropdownMenuSubTrigger className="cursor-pointer">
+                        <FolderInput className="h-4 w-4 mr-2" />
+                        {t("widget.actions.moveToFolder")}
+                      </DropdownMenuSubTrigger>
+                      <DropdownMenuSubContent>
+                        {item.folderId !== null && (
+                          <DropdownMenuItem
+                            onSelect={() => {
+                              setDropdownOpen(false);
+                              void mutateThread({ folderId: null });
+                            }}
+                            className="cursor-pointer"
+                          >
+                            <Icon icon="folder" className="h-4 w-4 mr-2" />
+                            {getFolderName(item.rootFolderId, tChat)}
+                          </DropdownMenuItem>
+                        )}
+                        {allFolders.map((folder) => (
+                          <DropdownMenuItem
+                            key={folder.id}
+                            onSelect={() => {
+                              setDropdownOpen(false);
+                              void mutateThread({ folderId: folder.id });
+                            }}
+                            disabled={item.folderId === folder.id}
+                            className="cursor-pointer"
+                          >
+                            <Icon
+                              icon={folder.icon ?? "folder"}
+                              className="h-4 w-4 mr-2"
+                            />
+                            {folder.name}
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuSubContent>
+                    </DropdownMenuSub>
+                  </>
+                )}
+                <DropdownMenuSeparator />
+                <ThreadExportMenuItems
+                  threadId={item.id}
+                  rootFolderId={item.rootFolderId}
+                  locale={locale}
+                  logger={logger}
+                  user={user}
+                  onClose={() => setDropdownOpen(false)}
+                  onSendToSupport={() => setSupportDialogOpen(true)}
+                />
+                {item.canDelete && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onSelect={() => {
+                        setDropdownOpen(false);
+                        setDeleteDialogOpen(true);
+                      }}
+                      className="text-destructive cursor-pointer"
+                    >
+                      <Trash2 className="h-4 w-4 mr-2" />
+                      {tFolders("widget.common.delete")}
+                    </DropdownMenuItem>
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </Div>
+        )}
 
         {isThreadStreaming && (
           /* eslint-disable i18next/no-literal-string */
@@ -673,6 +689,19 @@ function ThreadRow({
           <Div className="absolute top-1 right-1 w-1.5 h-1.5 bg-primary rounded-full" />
         )}
       </Div>
+
+      {supportDialogOpen && (
+        <SendThreadToSupportDialog
+          open={supportDialogOpen}
+          onOpenChange={setSupportDialogOpen}
+          threadId={item.id}
+          rootFolderId={item.rootFolderId}
+          threadTitle={item.title ?? ""}
+          locale={locale}
+          logger={logger}
+          user={user}
+        />
+      )}
 
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
@@ -746,6 +775,7 @@ function ThreadRowShared({
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useState(item.title ?? "");
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [supportDialogOpen, setSupportDialogOpen] = useState(false);
   const activeThreadId = useChatNavigationStore((s) => s.activeThreadId);
   const setNavigation = useChatNavigationStore((s) => s.setNavigation);
   const { pushState } = useSilentHistory();
@@ -884,6 +914,11 @@ function ThreadRowShared({
         { threadId: item.id },
         locale,
         {
+          onSuccess: async () => {
+            const { getAudioQueue } =
+              await import("../../../ai-stream/stream/hooks/audio-queue");
+            getAudioQueue(logger).discardThread(item.id);
+          },
           onError: ({ error }) =>
             handleThreadDeleteError(error, deletedRow, logger, () =>
               apiClient.refetchEndpoint(definitions.GET, logger, {
@@ -899,11 +934,6 @@ function ThreadRowShared({
     })();
     setDeleteDialogOpen(false);
   };
-
-  const hasMenuItems =
-    Boolean(item.canEdit) ||
-    Boolean(item.canManagePermissions) ||
-    Boolean(item.canDelete);
 
   /* eslint-disable i18next/no-literal-string */
   const shareStatusLine =
@@ -985,7 +1015,7 @@ function ThreadRowShared({
 
           {!isEditing && (isHovered || isTouched || isActive || isTouch) && (
             <Div className="flex items-center gap-1 shrink-0">
-              {hasMenuItems && (
+              {
                 <Div onClick={(e) => e.stopPropagation()}>
                   {/* Taps on the menu must never reach the row (it navigates) */}
                   <DropdownMenu
@@ -1078,6 +1108,16 @@ function ThreadRowShared({
                           {tFolders("widget.sharedThread.shareAction")}
                         </DropdownMenuItem>
                       )}
+                      <DropdownMenuSeparator />
+                      <ThreadExportMenuItems
+                        threadId={item.id}
+                        rootFolderId={item.rootFolderId}
+                        locale={locale}
+                        logger={logger}
+                        user={user}
+                        onClose={() => setDropdownOpen(false)}
+                        onSendToSupport={() => setSupportDialogOpen(true)}
+                      />
                       {item.canDelete && (
                         <>
                           <DropdownMenuSeparator />
@@ -1096,7 +1136,7 @@ function ThreadRowShared({
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </Div>
-              )}
+              }
             </Div>
           )}
 
@@ -1116,6 +1156,19 @@ function ThreadRowShared({
         {/* Line 2: share status - always visible */}
         {!isEditing && shareStatusLine}
       </Div>
+
+      {supportDialogOpen && (
+        <SendThreadToSupportDialog
+          open={supportDialogOpen}
+          onOpenChange={setSupportDialogOpen}
+          threadId={item.id}
+          rootFolderId={item.rootFolderId}
+          threadTitle={item.title ?? ""}
+          locale={locale}
+          logger={logger}
+          user={user}
+        />
+      )}
 
       {/* Share dialog */}
       {shareDialogOpen && (

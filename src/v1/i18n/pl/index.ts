@@ -41,6 +41,14 @@ export const translations: typeof enTranslations = {
       "Zbyt wiele zapytań w krótkim czasie dla tego klucza. Spróbuj za {{seconds}} s.",
     tooManyStreams:
       "Zbyt wiele jednoczesnych streamów dla tego klucza (limit {{limit}}). Zamknij aktywny stream lub spróbuj za {{seconds}} s.",
+    apiUnlockRequired:
+      "Kredyty opłacone kartą odblokowują nieograniczone korzystanie z API {{days}} dni po pierwszej płatności kartą ({{unlocksAt}} UTC) albo od razu po weryfikacji dokumentu. Do tego czasu API pobiera najwyżej {{cap}} kredytów dziennie, a dzisiejszy limit jest wyczerpany (odnowi się {{resetsAt}} UTC). Czat w aplikacji nie ma ograniczeń. Odblokuj teraz: {{url}}.",
+    apiUnlockRequiredNoId:
+      "Kredyty opłacone kartą odblokowują nieograniczone użycie API {{days}} dni po pierwszej płatności kartą ({{unlocksAt}} UTC). Do tego czasu API pobiera do {{cap}} kredytów dziennie, a dzisiejsze są już wykorzystane (reset {{resetsAt}} UTC). Czat w aplikacji nie ma limitu. Szczegóły: {{url}}.",
+    apiUnlockRejected:
+      "Użycie API na tym koncie jest ograniczone do {{cap}} kredytów dziennie, bo weryfikacja dokumentu została odrzucona. Dzisiejsze są już wykorzystane (reset {{resetsAt}} UTC). Czat w aplikacji nie ma limitu. O ponowne sprawdzenie poprosisz tutaj: {{url}}.",
+    apiUnlockAfterRefund:
+      "Płatność kartą na tym koncie została zwrócona albo zakwestionowana, więc API pobiera do {{cap}} kredytów dziennie aż do {{days}} dni po następnej płatności kartą. Dzisiejsze są już wykorzystane (reset {{resetsAt}} UTC). Czat w aplikacji nie ma limitu. Szczegóły: {{url}}.",
     keySpendLimitReached:
       "Ten klucz osiągnął miesięczny limit wydatków {{limit}} kredytów (wydano {{spent}}). Zadziała znowu {{resetsAt}}. Możesz też podnieść limit tutaj: {{url}}.",
     upstreamRateLimited:

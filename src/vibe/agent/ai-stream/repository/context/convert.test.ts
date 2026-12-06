@@ -8,7 +8,7 @@ import { createEndpointLogger } from "next-vibe/logger/server";
 
 import type { ChatMessage, ToolCall } from "../../../chat/db";
 import { ChatMessageRole } from "../../../chat/enum";
-import { toAiSdkMessages } from "./convert";
+import { toAiSdkMessage, toAiSdkMessages } from "./convert";
 
 const threadId = "00000000-0000-4000-8000-000000000001";
 let seq = 0;
@@ -179,5 +179,103 @@ describe("toAiSdkMessages resolved wakeUp dispatch", () => {
         expect(serialized).toContain("deferred-call-wu");
       }
     }
+  });
+});
+
+describe("toAiSdkMessage untrusted attachment URLs", () => {
+  const logger = createEndpointLogger(false, defaultLocale);
+
+  function userMessageWithAttachment(url: string): ChatMessage {
+    seq++;
+    return {
+      ...toolMessage(call(`att-${String(seq)}`, {})),
+      role: ChatMessageRole.USER,
+      content: "summarize the file",
+      isAI: false,
+      metadata: {
+        attachments: [
+          {
+            id: "00000000-0000-4000-8000-0000000000aa",
+            url,
+            filename: "notes.txt",
+            mimeType: "text/plain",
+            size: 5,
+          },
+        ],
+      },
+    };
+  }
+
+  function recordingFetch(respond: (url: string) => Response): {
+    fetchImpl: typeof globalThis.fetch;
+    calls: string[];
+    inits: RequestInit[];
+  } {
+    const calls: string[] = [];
+    const inits: RequestInit[] = [];
+    const fetchImpl = Object.assign(
+      (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+        const url =
+          typeof input === "string"
+            ? input
+            : input instanceof URL
+              ? input.toString()
+              : input.url;
+        calls.push(url);
+        inits.push(init ?? {});
+        return Promise.resolve(respond(url));
+      },
+      { preconnect: (): void => undefined },
+    );
+    return { fetchImpl, calls, inits };
+  }
+
+  it("never fetches a file:// attachment URL from client-supplied history", async () => {
+    const { fetchImpl, calls } = recordingFetch(() => new Response("SECRET=1"));
+    const result = await toAiSdkMessage(
+      userMessageWithAttachment("file:///proc/self/environ"),
+      logger,
+      undefined,
+      undefined,
+      undefined,
+      fetchImpl,
+    );
+    expect(calls).toEqual([]);
+    expect(JSON.stringify(result)).not.toContain("SECRET=1");
+  });
+
+  it("refuses a public URL that redirects to a non-http scheme", async () => {
+    const { fetchImpl, calls } = recordingFetch((url) =>
+      url === "https://files.example.com/notes.txt"
+        ? new Response(null, {
+            status: 302,
+            headers: { location: "file:///etc/passwd" },
+          })
+        : new Response("root:x:0:0"),
+    );
+    const result = await toAiSdkMessage(
+      userMessageWithAttachment("https://files.example.com/notes.txt"),
+      logger,
+      undefined,
+      undefined,
+      undefined,
+      fetchImpl,
+    );
+    expect(calls).toEqual(["https://files.example.com/notes.txt"]);
+    expect(JSON.stringify(result)).not.toContain("root:x:0:0");
+  });
+
+  it("fetches a public URL without auto-following redirects", async () => {
+    const { fetchImpl, inits } = recordingFetch(() => new Response("hello"));
+    const result = await toAiSdkMessage(
+      userMessageWithAttachment("https://files.example.com/notes.txt"),
+      logger,
+      undefined,
+      undefined,
+      undefined,
+      fetchImpl,
+    );
+    expect(inits[0]?.redirect).toBe("manual");
+    expect(JSON.stringify(result)).toContain("hello");
   });
 });

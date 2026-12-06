@@ -148,7 +148,7 @@ export const translations: typeof enTranslations = {
     weak: "Gdzie wygrywają inni: biblioteka kart Chub i publiczny katalog Character.AI są dużo większe od naszego, a Character.AI ma bardziej dopracowaną aplikację mobilną.",
     skillsLink: "Przeglądaj postacie i skille",
     buildLink: "Zbuduj albo zaimportuj postać",
-    modelLink: "Poradnik: roleplay z AI bez filtra",
+    modelLink: "Poradnik: roleplay z AI bez cenzury",
     versusLink: "{{appName}} vs Character.AI: pełne porównanie",
   },
   faq: {

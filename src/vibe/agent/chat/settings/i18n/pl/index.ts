@@ -18,6 +18,13 @@ export const translations: typeof enTranslations = {
       flat: "Płaski",
       debug: "Debug",
     },
+    detailsDisplay: {
+      auto: "Automatycznie (rozwinięte, gdy AI pracuje)",
+      compact: "Kompaktowo (beta)",
+      expanded: "Zawsze rozwinięte",
+      collapsed: "Zawsze zwinięte",
+      hidden: "Ukryte (tylko pytania i odpowiedzi)",
+    },
     provider: {
       AUTO: "Automatyczny",
       BRAVE: "Brave",
@@ -127,11 +134,25 @@ export const translations: typeof enTranslations = {
       tools: "Narzędzia",
       toolsInherited: "odziedziczone",
     },
+    detailsDisplay: {
+      label: "Rozumowanie i narzędzia",
+      description:
+        "Jak w czacie pokazują się kroki rozumowania i wywołania narzędzi. Opcja „Kompaktowo” zbiera wszystkie kroki w jednej linijce nad odpowiedzią.",
+      compactName: "Kompaktowo",
+      beta: "Beta",
+    },
     turnStepLimit: {
       save: "Zapisz",
       label: "Kroki na odpowiedź",
       description:
         "Wybierz, po ilu rundach wywołań narzędzi AI ma się zatrzymać. Zakres: od 5 do 500.",
+    },
+    turnCreditLimit: {
+      label: "Kredyty na odpowiedź",
+      description:
+        "Ile kredytów może zużyć jedna odpowiedź razem z wywołaniami narzędzi, zanim AI zrobi przerwę. 0 oznacza brak limitu.",
+      save: "Zapisz",
+      noLimit: "Bez limitu",
     },
     searchProvider: {
       label: "Dostawca wyszukiwania",

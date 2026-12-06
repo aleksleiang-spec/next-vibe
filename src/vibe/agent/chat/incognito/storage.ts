@@ -263,10 +263,46 @@ export async function deleteMessage(
   logger: EndpointLogger,
   threadId?: string,
 ): Promise<ChatMessage | null> {
-  return await writeMessages(logger, (messages) => {
+  const { message } = await deleteMessageWithLookupEvidence(
+    messageId,
+    logger,
+    threadId,
+  );
+  return message;
+}
+
+type IncognitoMessageDeletion =
+  | { message: ChatMessage }
+  | {
+      message: null;
+      lookup: "not-in-snapshot" | "different-thread";
+      storedMessageCount: number;
+      hasStoredChildren: boolean;
+    };
+
+/** Capture the missing message evidence from the same queued storage read. */
+export async function deleteMessageWithLookupEvidence(
+  messageId: string,
+  logger: EndpointLogger,
+  threadId?: string,
+): Promise<IncognitoMessageDeletion> {
+  return await writeMessages<IncognitoMessageDeletion>(logger, (messages) => {
     const message = messages[messageId];
     if (!message || (threadId && message.threadId !== threadId)) {
-      return { changed: false, result: null };
+      const threadMessages = Object.values(messages).filter(
+        (row) => row.threadId === threadId,
+      );
+      return {
+        changed: false,
+        result: {
+          message: null,
+          lookup: message ? "different-thread" : "not-in-snapshot",
+          storedMessageCount: threadMessages.length,
+          hasStoredChildren: threadMessages.some(
+            (row) => row.parentId === messageId,
+          ),
+        },
+      };
     }
     delete messages[messageId];
     // Match removeMessage in the UI cache so reload preserves the branch.
@@ -275,7 +311,7 @@ export async function deleteMessage(
         child.parentId = message.parentId;
       }
     }
-    return { changed: true, result: parseMessage(message) };
+    return { changed: true, result: { message: parseMessage(message) } };
   });
 }
 

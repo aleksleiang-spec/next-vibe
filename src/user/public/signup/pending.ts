@@ -9,7 +9,7 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 
-import { and, desc, eq, gt, lt, sql } from "drizzle-orm";
+import { and, desc, eq, gt, isNotNull, lt, or, sql } from "drizzle-orm";
 import { chatFolders, chatThreads } from "next-vibe/agent/chat/db";
 import { getLanguageAndCountryFromLocale } from "next-vibe/core/i18n/core/language-utils";
 import type {
@@ -28,6 +28,11 @@ import { LeadSource, LeadStatus } from "next-vibe/identity/lead/enum";
 import { ipPoolKey } from "next-vibe/identity/lead/ip-key";
 import { UserRole } from "next-vibe/identity/roles/enum";
 import { userRoles, users } from "next-vibe/identity/user/db";
+import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
+import {
+  markHttpRefusalReported,
+  withHttpFailureSource,
+} from "next-vibe/logger/security-event";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
 import { growthJourneys } from "@/leads/growth/db";
@@ -52,8 +57,6 @@ const HOUR = 60 * MINUTE;
 export const CONFIRMATION_TTL = 30 * MINUTE;
 /** A reminder link stays valid longer: it is read later, from the inbox. */
 export const REMINDER_CONFIRMATION_TTL = 24 * HOUR;
-/** One email per address per minute (also the UI's resend countdown). */
-export const RESEND_COOLDOWN_MS = MINUTE;
 const MAX_SENDS = 5;
 const MAX_GUESSES = 5;
 type PendingInput = Omit<
@@ -90,6 +93,47 @@ export function pendingStatus(
   };
 }
 
+/** A repeat registration can continue with the same lead's live code. Until
+ * the first delivery settles, only coalesce attempts inside the send cooldown. */
+export async function resumeSignupChallenge(
+  input: PendingInput,
+): Promise<PendingSignup | undefined> {
+  const now = new Date();
+  const [pending] = await db
+    .update(pendingSignups)
+    .set({
+      passwordHash: input.passwordHash,
+      privateName: input.privateName,
+      publicName: input.publicName,
+      subscribeToNewsletter: input.subscribeToNewsletter,
+      referralCode: input.referralCode ?? null,
+      supportedSkillId: input.supportedSkillId ?? null,
+      localFavorites: input.localFavorites ?? null,
+      locale: input.locale,
+      callbackUrl: input.callbackUrl ?? null,
+    })
+    .where(
+      and(
+        eq(pendingSignups.leadId, input.leadId),
+        eq(pendingSignups.email, input.email),
+        gt(pendingSignups.expiresAt, now),
+        lt(pendingSignups.attempts, MAX_GUESSES),
+        eq(pendingSignups.bounced, false),
+        eq(pendingSignups.deliveryFailed, false),
+        or(
+          gt(pendingSignups.sentAt, new Date(now.getTime() - MINUTE)),
+          isNotNull(pendingSignups.messageId),
+        ),
+      ),
+    )
+    .returning();
+  return pending;
+}
+
+type SignupChallengeResponse =
+  | ResponseType<PendingSignup>
+  | (ErrorResponseType & { reminderRetryAt: Date });
+
 /** A rotation uses the observed hash as a version. A stale resend or correction
  * cannot resurrect a consumed row or replace a newer address. */
 export async function issueSignupChallenge(
@@ -100,7 +144,8 @@ export async function issueSignupChallenge(
   t: SignupT,
   deliver = sendSignupChallenge,
   ttlMs = CONFIRMATION_TTL,
-): Promise<ResponseType<PendingSignup>> {
+  retryReminderBefore?: Date,
+): Promise<SignupChallengeResponse> {
   const addressKey = `email:${normalizeEmailForUniqueness(input.email)}`;
   const network = ipPoolKey(ip);
   const keys = [
@@ -116,14 +161,9 @@ export async function issueSignupChallenge(
       .padStart(6, "0");
   }
   const tokenHash = digest(token);
-  const limited = (): ErrorResponseType =>
-    fail({
-      message: t("confirmation.cooldown"),
-      errorType: ErrorResponseTypes.VALIDATION_ERROR,
-    });
   const issue = async (
     tx: Pick<typeof db, "delete" | "$with" | "with" | "update" | "execute">,
-  ): Promise<ResponseType<PendingSignup>> => {
+  ): Promise<SignupChallengeResponse> => {
     for (const key of isPglite ? [] : keys) {
       await tx.execute(
         sql`SELECT pg_advisory_xact_lock(hashtextextended(${`signup:${key}`}, 0))`,
@@ -145,35 +185,76 @@ export async function issueSignupChallenge(
       keys.map((key) => sql`${key}::text`),
       sql`, `,
     );
+    // The fifth newest send sets the hourly boundary even when a scope
+    // already has more than five sends.
     const reservation = await tx.execute<{
       reserved: boolean;
       limits: string[];
+      retry_after_ms: number | null;
     }>(sql`
       WITH scopes(scope) AS (SELECT unnest(ARRAY[${scopes}])),
-      limited AS (
-        SELECT CASE
-          WHEN count(*) >= ${MAX_SENDS} THEN split_part(scope, ':', 1) || '-hourly'
-          ELSE 'email-cooldown'
-        END AS reason FROM ${signupMailAttempts} JOIN scopes USING (scope)
+      attempts_by_scope AS (
+        SELECT scope, max(sent_at) AS latest_send,
+          (array_agg(sent_at ORDER BY sent_at DESC))[${MAX_SENDS}] AS hourly_threshold_send
+        FROM ${signupMailAttempts} JOIN scopes USING (scope)
         WHERE sent_at >= ${cutoff.toISOString()}::timestamp
         GROUP BY scope
-        HAVING count(*) >= ${MAX_SENDS}
-          OR (scope = ${addressKey} AND max(sent_at) >= ${new Date(now.getTime() - MINUTE).toISOString()}::timestamp)
+      ), limited AS (
+        SELECT CASE
+          WHEN hourly_threshold_send IS NOT NULL THEN split_part(scope, ':', 1) || '-hourly'
+          ELSE 'email-cooldown'
+        END AS reason,
+        greatest(
+          hourly_threshold_send + ${HOUR} * interval '1 millisecond',
+          CASE WHEN scope = ${addressKey} THEN latest_send + ${MINUTE} * interval '1 millisecond' END
+        ) AS retry_at
+        FROM attempts_by_scope
+        WHERE hourly_threshold_send IS NOT NULL
+          OR (scope = ${addressKey} AND latest_send >= ${new Date(now.getTime() - MINUTE).toISOString()}::timestamp)
       ), reserved AS (
         INSERT INTO ${signupMailAttempts} (scope, sent_at)
         SELECT scope, ${now.toISOString()}::timestamp FROM scopes
         WHERE NOT EXISTS (SELECT 1 FROM limited) RETURNING id
       )
       SELECT EXISTS(SELECT 1 FROM reserved) AS reserved,
-        ARRAY(SELECT reason FROM limited ORDER BY reason) AS limits`);
+        ARRAY(SELECT reason FROM limited ORDER BY reason) AS limits,
+        (SELECT ceil(extract(epoch FROM max(retry_at) - ${now.toISOString()}::timestamp) * 1000)::integer FROM limited)
+          AS retry_after_ms`);
     const decision = reservation.rows[0];
     if (!decision?.reserved) {
-      logger.warn("Signup confirmation send rate limited", {
-        limits: decision?.limits,
-        ...(previous ? { pendingId: previous.id } : {}),
+      const rateLimitEvidence = {
+        limits: decision?.limits ?? [],
+        retryAfterMs: decision?.retry_after_ms ?? null,
         replacingChallenge: previous !== null,
+      };
+      const rejected = fail({
+        message: t("confirmation.cooldown"),
+        errorType: ErrorResponseTypes.VALIDATION_ERROR,
       });
-      return limited();
+      if (
+        retryReminderBefore &&
+        rateLimitEvidence.retryAfterMs !== null &&
+        rateLimitEvidence.retryAfterMs >= 0
+      ) {
+        // The reservation queries include attempts exactly at the boundary.
+        const reminderRetryAt = new Date(
+          now.getTime() + rateLimitEvidence.retryAfterMs + 1,
+        );
+        if (reminderRetryAt < retryReminderBefore) {
+          return { ...rejected, reminderRetryAt };
+        }
+      }
+      logger.warn("Signup confirmation send rate limited", {
+        ...rateLimitEvidence,
+        ...(previous ? { pendingId: previous.id } : {}),
+      });
+      return withHttpFailureSource(
+        logger,
+        rejected,
+        "handler-result",
+        "signup-challenge-cooldown",
+        rateLimitEvidence,
+      );
     }
     const fields = {
       email: input.email,
@@ -288,11 +369,15 @@ export type SignupChallengeRejectReasonValue =
  * What this browser's lead has when an email link matches no pending signup:
  * - confirmed: the lead already finished a signup (link clicked after the
  *   code was entered, or in a second tab)
+ * - link-confirmed: this exact link's signup was confirmed, possibly from
+ *   another browser or device (the mail app's browser, then the phone's
+ *   default browser: prod 2026-12-06, link replayed 23 s after the confirm)
  * - newer-pending: a resend replaced the link with a newer one
  * - none: nothing to recover; the person starts again
  */
 export const SignupLinkState = {
   CONFIRMED: "confirmed",
+  LINK_CONFIRMED: "link-confirmed",
   NEWER_PENDING: "newer-pending",
   NONE: "none",
   LOOKUP_FAILED: "lookup-failed",
@@ -306,11 +391,29 @@ interface SignupLinkEvidence {
   latestEvent?: Pick<typeof signupEvents.$inferSelect, "type" | "occurredAt">;
 }
 
+/**
+ * Dedupe key of a confirmation. Keyed by the challenge's token hash so a
+ * replayed email link from any browser can tell "already confirmed" apart
+ * from an unknown or expired link after the pending row is consumed.
+ */
+export function confirmedDedupeKey(tokenHash: string): string {
+  return `confirmed-link:${tokenHash}`;
+}
+
 async function readSignupLinkEvidence(
   tx: Pick<typeof db, "select">,
   leadId: string,
+  tokenHash: string,
 ): Promise<SignupLinkEvidence> {
   try {
+    const [linkConfirmed] = await tx
+      .select({ id: signupEvents.id })
+      .from(signupEvents)
+      .where(eq(signupEvents.dedupeKey, confirmedDedupeKey(tokenHash)))
+      .limit(1);
+    if (linkConfirmed) {
+      return { state: SignupLinkState.LINK_CONFIRMED };
+    }
     const [confirmed] = await tx
       .select({ id: signupEvents.id })
       .from(signupEvents)
@@ -378,8 +481,7 @@ export async function consumeSignupChallenge(
     const rejectedAt = Date.now();
     const linkState = linkEvidence?.state ?? null;
     const latestEvent = linkEvidence?.latestEvent;
-    logger.warn("Signup confirmation challenge rejected", {
-      reason,
+    const challengeEvidence = {
       challengeType: proof.token ? "link" : "code",
       hasPendingId: Boolean(proof.pendingId),
       hasMatchingPendingRow: row !== undefined,
@@ -417,26 +519,56 @@ export async function consumeSignupChallenge(
           ? Math.max(0, rejectedAt - latestEvent.occurredAt.getTime())
           : null,
       }),
-    });
+    };
     // Say what to do next. A resend replaces every earlier code and link,
     // and prod 2026-11-27 showed people typing the first email's code right
     // after a resend, or clicking a link after confirming in another tab.
-    if (linkState === SignupLinkState.CONFIRMED) {
-      return fail({
-        message: t("confirmation.alreadyConfirmed"),
-        errorType: ErrorResponseTypes.CONFLICT,
+    if (
+      linkState === SignupLinkState.CONFIRMED ||
+      linkState === SignupLinkState.LINK_CONFIRMED
+    ) {
+      // The account exists and the confirm page answers a 409 with the
+      // localized "already confirmed" line plus a log-in link: a handled
+      // outcome, not a failure.
+      logger.info(OperationalOutcome.SIGNUP_LINK_ALREADY_CONFIRMED, {
+        reason,
+        ...challengeEvidence,
       });
+      const confirmed = withHttpFailureSource(
+        logger,
+        fail({
+          message: t("confirmation.alreadyConfirmed"),
+          errorType: ErrorResponseTypes.CONFLICT,
+        }),
+        "handler-result",
+        "signup-challenge-already-confirmed",
+        challengeEvidence,
+      );
+      markHttpRefusalReported(confirmed);
+      return confirmed;
     }
-    const guessesLeft = row ? MAX_GUESSES - (row.attempts + 1) : 0;
-    return fail({
-      message:
-        linkState === SignupLinkState.NEWER_PENDING
-          ? t("confirmation.staleLink")
-          : reason === SignupChallengeRejectReason.MISMATCH && guessesLeft > 0
-            ? t("confirmation.wrongCode")
-            : t("confirmation.invalid"),
-      errorType: ErrorResponseTypes.INVALID_TOKEN_ERROR,
+    logger.warn("Signup confirmation challenge rejected", {
+      reason,
+      ...challengeEvidence,
     });
+    const guessesLeft = row ? MAX_GUESSES - (row.attempts + 1) : 0;
+    return withHttpFailureSource(
+      logger,
+      fail({
+        message:
+          linkState === SignupLinkState.NEWER_PENDING
+            ? t("confirmation.staleLink")
+            : reason === SignupChallengeRejectReason.MISMATCH && guessesLeft > 0
+              ? t("confirmation.wrongCode")
+              : t("confirmation.invalid"),
+        errorType: ErrorResponseTypes.INVALID_TOKEN_ERROR,
+      }),
+      "handler-result",
+      linkState === SignupLinkState.NEWER_PENDING
+        ? "signup-challenge-stale-link"
+        : `signup-challenge-${reason}`,
+      challengeEvidence,
+    );
   };
   const match = proof.token
     ? eq(pendingSignups.tokenHash, digest(proof.token))
@@ -468,7 +600,9 @@ export async function consumeSignupChallenge(
       return invalid(
         SignupChallengeRejectReason.MISSING,
         undefined,
-        proof.token ? await readSignupLinkEvidence(tx, leadId) : undefined,
+        proof.token
+          ? await readSignupLinkEvidence(tx, leadId, digest(proof.token))
+          : undefined,
       );
     }
     if (row.expiresAt.getTime() <= Date.now()) {
@@ -562,7 +696,7 @@ export async function consumeSignupChallenge(
         WHERE lead_id = visitor_lead.id AND user_id IS NULL
       ), confirmed AS (
         INSERT INTO ${signupEvents} (lead_id,pending_id,type,occurred_at,dedupe_key)
-        SELECT ${row.leadId}::uuid,${row.id}::uuid,${SignupEventType.CONFIRMED}::text,${new Date().toISOString()}::timestamp,${`confirmed:${row.id}`}::text
+        SELECT ${row.leadId}::uuid,${row.id}::uuid,${SignupEventType.CONFIRMED}::text,${new Date().toISOString()}::timestamp,${confirmedDedupeKey(row.tokenHash)}::text
         FROM account ON CONFLICT (dedupe_key) DO NOTHING
       ) SELECT lead_id FROM link`);
     const [link] = claimed.rows;

@@ -39,18 +39,18 @@ export const RELATED_MODEL_SPECS: Partial<
 > = {
   "character-ai-alternatives": [
     { model: ChatModelId.VENICE_UNCENSORED_ROLEPLAY },
-    { model: ChatModelId.DRUMMER_ARTEMIS_31B },
+    { model: ChatModelId.VENICE_UNCENSORED },
     { pair: [ULM, ChatModelId.VENICE_UNCENSORED_ROLEPLAY] },
   ],
   "janitor-ai-alternatives": [
     { model: ChatModelId.VENICE_UNCENSORED_ROLEPLAY },
-    { pair: [ULM, ChatModelId.DRUMMER_ARTEMIS_31B] },
+    { pair: [ULM, ChatModelId.VENICE_UNCENSORED] },
     { pair: [ULM, ChatModelId.VENICE_UNCENSORED_ROLEPLAY] },
   ],
   "chub-ai-alternatives": [
-    { model: ChatModelId.DRUMMER_ARTEMIS_31B },
+    { model: ChatModelId.VENICE_UNCENSORED_ROLEPLAY },
     { pair: [ULM, ChatModelId.VENICE_UNCENSORED_ROLEPLAY] },
-    { pair: [ULM, ChatModelId.DRUMMER_ARTEMIS_31B] },
+    { pair: [ULM, ChatModelId.VENICE_UNCENSORED] },
   ],
   "crushon-ai-alternatives": [
     { model: ChatModelId.VENICE_UNCENSORED_ROLEPLAY },
@@ -58,9 +58,9 @@ export const RELATED_MODEL_SPECS: Partial<
     { pair: [ULM, ChatModelId.VENICE_DEEPSEEK_V4_1_FLASH_UNCENSORED] },
   ],
   "sillytavern-alternatives": [
-    { model: ChatModelId.DRUMMER_ARTEMIS_31B },
+    { model: ChatModelId.VENICE_UNCENSORED_ROLEPLAY },
     { model: ChatModelId.GLM_5_3_FLASH_UNCENSORED },
-    { pair: [ULM, ChatModelId.DRUMMER_ARTEMIS_31B] },
+    { pair: [ULM, ChatModelId.GLM_5_3_FLASH_UNCENSORED] },
   ],
   "claude-alternatives": [
     { model: ChatModelId.KIMI_K3_1_PRO_UNCENSORED },
@@ -127,6 +127,38 @@ export const RELATED_MODEL_SPECS: Partial<
   "model-refresh-uncensored-providers": [
     { model: ChatModelId.QWEN_3_6_PLUS_UNCENSORED },
     { pair: [ChatModelId.GLM_5_3, ChatModelId.GLM_5_3_UNCENSORED] },
+    {
+      pair: [
+        ChatModelId.DEEPSEEK_V4_1_FLASH,
+        ChatModelId.VENICE_DEEPSEEK_V4_1_FLASH_UNCENSORED,
+      ],
+    },
+  ],
+  "uncensored-models-in-ollama": [
+    { model: ChatModelId.GEMMA_4_UNCENSORED },
+    { model: ChatModelId.QWEN_3_8_27B_UNCENSORED },
+    {
+      pair: [ChatModelId.GLM_5_3_FLASH, ChatModelId.GLM_5_3_FLASH_UNCENSORED],
+    },
+  ],
+  "abliterated-model-gguf-guide": [
+    { model: ChatModelId.MIMO_V2_6_FLASH_ABLITERATED },
+    { model: ChatModelId.DEEPSEEK_V4_1_FLASH_CSF },
+    { pair: [ChatModelId.GLM_5_3, ChatModelId.GLM_5_3_UNCENSORED] },
+  ],
+  "ai-fanfiction-writing-workflow": [
+    { model: ChatModelId.VENICE_UNCENSORED_ROLEPLAY },
+    { model: ChatModelId.KIMI_K3_1_PRO_UNCENSORED },
+    { pair: [ULM, ChatModelId.VENICE_UNCENSORED_ROLEPLAY] },
+  ],
+  "chub-ai-vs-character-ai": [
+    { model: ChatModelId.VENICE_UNCENSORED_ROLEPLAY },
+    { model: ChatModelId.GLM_5_3_UNCENSORED },
+    { pair: [ULM, ChatModelId.VENICE_UNCENSORED_ROLEPLAY] },
+  ],
+  "deepseek-uncensored-api-quickstart": [
+    { model: ChatModelId.VENICE_DEEPSEEK_V4_1_FLASH_UNCENSORED },
+    { model: ChatModelId.DEEPSEEK_V4_1_FLASH_CSF },
     {
       pair: [
         ChatModelId.DEEPSEEK_V4_1_FLASH,

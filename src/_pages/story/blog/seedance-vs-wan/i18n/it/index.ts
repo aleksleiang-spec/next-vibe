@@ -122,7 +122,7 @@ export const translations: typeof enTranslations = {
     title: "«Seedance uncensored», «Wan 3 uncensored»: le regole dei provider",
     intro:
       "Filtra il servizio che esegue il lavoro. Verificato il 3 dicembre 2026:",
-    ours: "Su {{appName}}: tutti e {{count}} i modelli sono nel nostro livello aperto. Nessun filtro da parte nostra, vale la moderazione del provider e un lavoro rifiutato non costa nulla.",
+    ours: "Su {{appName}}: tutti e {{count}} i modelli sono nel nostro livello aperto. Non aggiungiamo censura da parte nostra, vale la moderazione del provider e un lavoro rifiutato non costa nulla.",
     openrouter:
       "OpenRouter (Seedance 2.5 tramite ByteDance Seed, Wan 3.0 tramite Alibaba): i suoi termini chiedono di rispettare le condizioni del modello e del provider, e gli consentono di controllare gli input.",
     venice:

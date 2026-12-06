@@ -166,6 +166,9 @@ export async function deductAndEmitCredits(
   // One retry absorbs transient DB failures (pool hiccup, lock timeout).
   let deductResult = await deduct();
   const retriedDeduction = !deductResult.success;
+  const firstDeductionError = deductResult.success
+    ? null
+    : deductResult.errorType.errorKey;
   if (retriedDeduction) {
     await new Promise<void>((resolve) => {
       setTimeout(resolve, BILLING_RETRY_DELAY_MS);
@@ -195,6 +198,8 @@ export async function deductAndEmitCredits(
             settlesTurnHolds: params.settlesTurnHolds ?? false,
             submittedHoldCount: holdIds.length,
             retriedDeduction,
+            firstDeductionError,
+            billingLedgerMessageId: deductResult.data?.messageId ?? null,
             ledgerReportedPartial: deductResult.data?.partialDeduction ?? null,
             billingBasis: params.upstreamCost?.billingBasis ?? "listed-price",
             upstreamCostUsd: params.upstreamCost?.upstreamCostUsd ?? null,
@@ -204,6 +209,14 @@ export async function deductAndEmitCredits(
             providerRequestCount:
               params.providerJob?.providerJobIds?.length ??
               (params.providerJob?.providerJobId ? 1 : 0),
+            providerRequestIds: (
+              params.providerJob?.providerJobIds ??
+              (params.providerJob?.providerJobId
+                ? [params.providerJob.providerJobId]
+                : [])
+            )
+              .filter((id) => /^[\w.:-]{1,128}$/.test(id))
+              .slice(-4),
           },
           ...(turnBudget
             ? {
@@ -253,6 +266,7 @@ export async function deductAndEmitCredits(
       threadId: w.lastThreadId,
       messageId: w.lastAssistantMessageId,
       totalCreditsDeductedSoFar: w.totalCreditsDeducted,
+      firstDeductionError,
       error: deductResult.message,
       errorType: deductResult.errorType?.errorKey ?? null,
     },

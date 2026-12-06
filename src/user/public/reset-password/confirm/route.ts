@@ -22,7 +22,7 @@ export const { POST, tools } = endpointsHandler({
         ignoreErrors: true,
       },
     ],
-    handler: async ({ data, logger, locale, t }) =>
+    handler: async ({ data, logger, locale, t, platform, request }) =>
       PasswordRepository.confirmPasswordReset(
         data.token,
         data.email,
@@ -31,6 +31,8 @@ export const { POST, tools } = endpointsHandler({
         locale,
         logger,
         t,
+        platform,
+        request,
       ),
   },
 });

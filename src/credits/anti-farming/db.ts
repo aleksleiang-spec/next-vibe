@@ -42,6 +42,8 @@ export const shadowEventKinds = [
   /** same name + UA, 3+ signups in 24 h across 2+ subnets (signup-signals.ts) */
   "shadow_signup_cluster",
   "related_pool_link",
+  /** a crawler user agent (crawler.ts) joined a hosting pool; never alerts */
+  "crawler_pool_link",
 ] as const;
 
 /** Enforced limits: each one is a free pool or signup that was refused */

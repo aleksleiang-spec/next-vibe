@@ -1,7 +1,13 @@
 "use client";
 
+import type { UiActionResult } from "next-vibe/core/definition/ui-action-result";
 import { toIntlLocale } from "next-vibe/core/i18n/core/language-utils";
 import { formatDate } from "next-vibe/core/i18n/core/localization-utils";
+import {
+  ErrorResponseTypes,
+  fail,
+  success,
+} from "next-vibe/core/route/response.schema";
 import { Alert } from "next-vibe/ui/components/alert";
 import { Button } from "next-vibe/ui/components/button";
 import { DetailField, DetailGrid } from "next-vibe/ui/components/detail-grid";
@@ -9,10 +15,14 @@ import { Div } from "next-vibe/ui/components/div";
 import { EmptyBlock } from "next-vibe/ui/components/empty-block";
 import { Input } from "next-vibe/ui/components/input";
 import { Label } from "next-vibe/ui/components/label";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "next-vibe/ui/components/select";
 import { LoadingBlock } from "next-vibe/ui/components/loading-block";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "next-vibe/ui/components/select";
 import { Span } from "next-vibe/ui/components/span";
 import { StatusPill } from "next-vibe/ui/components/status-pill";
 import { WidgetHeader } from "next-vibe/ui/components/widget-header";
@@ -35,23 +45,24 @@ import { useEndpoint } from "next-vibe/unified-ui/hooks/use-endpoint";
 import { scopedTranslation as actionTranslation } from "next-vibe/unified-ui/templates/action/i18n";
 import { formatActionAmount } from "next-vibe/unified-ui/templates/action/model";
 import { useReviewedAction } from "next-vibe/unified-ui/templates/action/use-reviewed-action";
-import { ActionFieldSource, ActionPanel } from "next-vibe/unified-ui/widgets/containers/admin-form/action-panel";
+import {
+  ActionFieldSource,
+  ActionPanel,
+} from "next-vibe/unified-ui/widgets/containers/admin-form/action-panel";
 import { EntityPickerFieldWidget } from "next-vibe/unified-ui/widgets/form-fields/entity-picker-field/widget";
 import { TextFieldWidget } from "next-vibe/unified-ui/widgets/form-fields/text-field/widget";
 import { FormAlertWidget } from "next-vibe/unified-ui/widgets/interactive/form-alert/widget";
 import { NavigateButtonWidget } from "next-vibe/unified-ui/widgets/interactive/navigate-button/widget";
 import { SubmitButtonWidget } from "next-vibe/unified-ui/widgets/interactive/submit-button/widget";
 import { type JSX, useId, useMemo, useState } from "react";
-import { ErrorResponseTypes, fail, success } from "next-vibe/core/route/response.schema";
-import type { UiActionResult } from "next-vibe/core/definition/ui-action-result";
 import { z } from "zod";
 
 import { scopedTranslation as subscriptionTranslation } from "@/subscription/i18n";
 
 import { CreditGrantReason } from "../enum";
+import { scopedTranslation } from "../i18n";
 import { grantAction, grantRecords, grantReviewInputSchema } from "./action";
 import definitions from "./definition";
-import { scopedTranslation } from "../i18n";
 
 export function GrantRecipientContainer({
   field: { children },
@@ -292,7 +303,8 @@ function BoundCreditGrantAction({
   const amountId = useId();
   const reasonId = useId();
   const [draftAmount, setAmount] = useState<string>();
-  const [draftReason, setReason] = useState<z.infer<typeof grantReasonSchema>>();
+  const [draftReason, setReason] =
+    useState<z.infer<typeof grantReasonSchema>>();
   const action = useReviewedAction({
     logger,
     storageKey: `reviewed-action:grant:${viewerId}:${recipient.id}`,
@@ -305,7 +317,14 @@ function BoundCreditGrantAction({
         definitions.GET,
         logger,
         user,
-        { targetUserId: recipient.id, review: { ...review, amount: Number(input.amount), reason: input.reason } },
+        {
+          targetUserId: recipient.id,
+          review: {
+            ...review,
+            amount: Number(input.amount),
+            reason: input.reason,
+          },
+        },
         undefined,
         locale,
       );
@@ -313,8 +332,15 @@ function BoundCreditGrantAction({
         return response;
       }
       const evaluation = response.data.evaluation;
-      if (!evaluation || response.data.id !== recipient.id || response.data.email !== recipient.email) {
-        return fail({ message: actionT("invalidSelection"), errorType: ErrorResponseTypes.CONFLICT });
+      if (
+        !evaluation ||
+        response.data.id !== recipient.id ||
+        response.data.email !== recipient.email
+      ) {
+        return fail({
+          message: actionT("invalidSelection"),
+          errorType: ErrorResponseTypes.CONFLICT,
+        });
       }
       return success(evaluation);
     },
@@ -323,16 +349,27 @@ function BoundCreditGrantAction({
         definitions.POST,
         logger,
         user,
-        { targetUserId: recipient.id, amount: Number(input.amount), reason: input.reason, review },
+        {
+          targetUserId: recipient.id,
+          amount: Number(input.amount),
+          reason: input.reason,
+          review,
+        },
         undefined,
         locale,
       );
-      return response.success ? success({ result: response.data.actionResult }) : response;
+      return response.success
+        ? success({ result: response.data.actionResult })
+        : response;
     },
     onResult: () => {
-      void apiClient.refetchEndpoint(definitions.GET, logger, { requestData: { targetUserId: recipient.id } });
+      void apiClient.refetchEndpoint(definitions.GET, logger, {
+        requestData: { targetUserId: recipient.id },
+      });
       void import("@/users/view/definition").then(({ GET }) =>
-        apiClient.refetchEndpoint(GET, logger, { requestData: { userId: recipient.id } }),
+        apiClient.refetchEndpoint(GET, logger, {
+          requestData: { userId: recipient.id },
+        }),
       );
       onGranted?.();
     },
@@ -354,35 +391,64 @@ function BoundCreditGrantAction({
       locale={locale}
       state={state}
       reviewLabel={actionT("grantReview")}
+      reviewTitle={t("adminAdd.post.title")}
       editValid={parsed.success && !disabled}
-      onReview={() => { if (parsed.success && !disabled) { action.check(parsed.data); } }}
+      onReview={() => {
+        if (parsed.success && !disabled) {
+          action.check(parsed.data);
+        }
+      }}
       onConfirm={action.confirm}
       confirmDisabled={disabled}
       onRecover={action.recover}
       onEdit={action.edit}
-      errorLabel={(key) => actionT(key === "invalidSelection" || key === "grantIneligible" ? key : "unavailable")}
-      confirmLabel={state.kind === "review" ? actionT("grantConfirm", {
-        amount: formatGrantCredits(state.review.effects, state.input.amount, locale),
-        target: recipient.email,
-      }) : undefined}
-      reviewDetails={state.kind === "review" && (
-        <DetailGrid columns={2}>
-          <DetailField label={t("adminAdd.recipient.email")} value={recipient.email} />
-          <DetailField label={t("adminAdd.post.reason.label")} value={t(state.input.reason)} />
-        </DetailGrid>
-      )}
-      resultContent={state.kind === "result" && (
-        <GrantReceiptFields
-          result={state.result}
-          amount={state.input.amount}
-          recipient={recipient}
-          onNew={() => {
-            setAmount("");
-            setReason(undefined);
-            action.edit();
-          }}
-        />
-      )}
+      errorLabel={(key) =>
+        actionT(
+          key === "invalidSelection" || key === "grantIneligible"
+            ? key
+            : "unavailable",
+        )
+      }
+      confirmLabel={
+        state.kind === "review"
+          ? actionT("grantConfirm", {
+              amount: formatGrantCredits(
+                state.review.effects,
+                state.input.amount,
+                locale,
+              ),
+              target: recipient.email,
+            })
+          : undefined
+      }
+      reviewDetails={
+        state.kind === "review" && (
+          <DetailGrid columns={2}>
+            <DetailField
+              label={t("adminAdd.recipient.email")}
+              value={recipient.email}
+            />
+            <DetailField
+              label={t("adminAdd.post.reason.label")}
+              value={t(state.input.reason)}
+            />
+          </DetailGrid>
+        )
+      }
+      resultContent={
+        state.kind === "result" && (
+          <GrantReceiptFields
+            result={state.result}
+            amount={state.input.amount}
+            recipient={recipient}
+            onNew={() => {
+              setAmount("");
+              setReason(undefined);
+              action.edit();
+            }}
+          />
+        )
+      }
       editFields={
         <>
           <Div className="flex flex-col gap-1">
@@ -395,23 +461,37 @@ function BoundCreditGrantAction({
               value={amount}
               onChange={(event) => setAmount(event.target.value)}
               placeholder={t("adminAdd.post.amount.placeholder")}
-              aria-invalid={amount !== "" && !grantReviewInputSchema.safeParse({ amount, reason: CreditGrantReason.FEEDBACK }).success}
+              aria-invalid={
+                amount !== "" &&
+                !grantReviewInputSchema.safeParse({
+                  amount,
+                  reason: CreditGrantReason.FEEDBACK,
+                }).success
+              }
               disabled={disabled}
             />
-            <Span className="text-sm text-muted-foreground">{actionT("grantRange")}</Span>
+            <Span className="text-sm text-muted-foreground">
+              {actionT("grantRange")}
+            </Span>
           </Div>
           <Div className="flex flex-col gap-1">
             <Label htmlFor={reasonId}>{t("adminAdd.post.reason.label")}</Label>
-            <Select value={reason ?? ""} onValueChange={(value) => {
-              const selected = grantReasonSchema.safeParse(value);
-              setReason(selected.data);
-            }} disabled={disabled}>
+            <Select
+              value={reason ?? ""}
+              onValueChange={(value) => {
+                const selected = grantReasonSchema.safeParse(value);
+                setReason(selected.data);
+              }}
+              disabled={disabled}
+            >
               <SelectTrigger id={reasonId}>
                 <SelectValue placeholder={t("adminAdd.post.reason.label")} />
               </SelectTrigger>
               <SelectContent>
                 {Object.values(CreditGrantReason).map((value) => (
-                  <SelectItem key={value} value={value}>{t(value)}</SelectItem>
+                  <SelectItem key={value} value={value}>
+                    {t(value)}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -424,10 +504,17 @@ function BoundCreditGrantAction({
                 variant="outline"
                 size="sm"
                 disabled={disabled}
-                onClick={() => { setAmount(preset.amount); setReason(preset.reason); }}
+                onClick={() => {
+                  setAmount(preset.amount);
+                  setReason(preset.reason);
+                }}
               >
                 <Span className="me-1">{t(preset.reason)}</Span>
-                <Span>{new Intl.NumberFormat(toIntlLocale(locale)).format(Number(preset.amount))}</Span>
+                <Span>
+                  {new Intl.NumberFormat(toIntlLocale(locale)).format(
+                    Number(preset.amount),
+                  )}
+                </Span>
               </Button>
             ))}
           </Div>
@@ -443,7 +530,9 @@ function formatGrantCredits(
   locale: ReturnType<typeof useWidgetLocale>,
 ): string {
   const effect = effects.find(({ account }) => account === "credits");
-  return effect ? formatActionAmount(effect.delta, effect.unit, locale) : fallback;
+  return effect
+    ? formatActionAmount(effect.delta, effect.unit, locale)
+    : fallback;
 }
 
 function GrantReceiptFields({
@@ -461,14 +550,18 @@ function GrantReceiptFields({
   const navigate = useRelatedEntityNavigation();
   const { t } = scopedTranslation.scopedT(locale);
   const { t: actionT } = actionTranslation.scopedT(locale);
-  const pack = result.references.find(({ recordOf }) => recordOf === "creditPack");
+  const pack = result.references.find(
+    ({ recordOf }) => recordOf === "creditPack",
+  );
   const effect = result.effects.find(({ account }) => account === "credits");
   return (
     <>
-      <Alert variant="success">{actionT("grantDone", {
-        target: recipient.email,
-        amount: formatGrantCredits(result.effects, amount, locale),
-      })}</Alert>
+      <Alert variant="success">
+        {actionT("grantDone", {
+          target: recipient.email,
+          amount: formatGrantCredits(result.effects, amount, locale),
+        })}
+      </Alert>
       {effect?.balanceAfter && (
         <DetailField
           label={t("adminAdd.recipient.balance")}
@@ -476,10 +569,24 @@ function GrantReceiptFields({
         />
       )}
       <Div className="flex flex-wrap gap-2">
-        <Button type="button" onClick={() => navigate(
-          () => import("../history/definition").then((module) => module.default.GET),
-          { data: { targetUserId: recipient.id, packId: pack?.id, paginationInfo: { page: 1, limit: 20 } } },
-        )}>
+        <Button
+          type="button"
+          onClick={() =>
+            navigate(
+              () =>
+                import("../history/definition").then(
+                  (module) => module.default.GET,
+                ),
+              {
+                data: {
+                  targetUserId: recipient.id,
+                  packId: pack?.id,
+                  paginationInfo: { page: 1, limit: 20 },
+                },
+              },
+            )
+          }
+        >
           {t("adminAdd.recipient.openLedger")}
         </Button>
         <Button type="button" variant="outline" onClick={onNew}>
@@ -504,14 +611,23 @@ export function AdminAddCreditsContainer({
   const value = useWidgetValue<typeof definitions.POST>();
   const targetUserId = form?.watch("targetUserId");
   const readDefinitions = useMemo(() => ({ GET: definitions.GET }), []);
-  const options = useMemo(() => ({
-    read: {
-      initialState: { targetUserId: targetUserId ?? "" },
-      queryOptions: { enabled: Boolean(targetUserId) && !responseOnly, refetchOnWindowFocus: false },
-    },
-  }), [targetUserId, responseOnly]);
+  const options = useMemo(
+    () => ({
+      read: {
+        initialState: { targetUserId: targetUserId ?? "" },
+        queryOptions: {
+          enabled: Boolean(targetUserId) && !responseOnly,
+          refetchOnWindowFocus: false,
+        },
+      },
+    }),
+    [targetUserId, responseOnly],
+  );
   const { read } = useEndpoint(readDefinitions, options, logger, user);
-  const recipient = read.response?.success && read.data?.id === targetUserId ? read.data : undefined;
+  const recipient =
+    read.response?.success && read.data?.id === targetUserId
+      ? read.data
+      : undefined;
   const locale = useWidgetLocale();
 
   return (
@@ -519,34 +635,63 @@ export function AdminAddCreditsContainer({
       <WidgetHeader
         title={t("adminAdd.post.container.title")}
         size="page"
-        backButton={!responseOnly && <NavigateButtonWidget field={children.backButton} />}
+        backButton={
+          !responseOnly && <NavigateButtonWidget field={children.backButton} />
+        }
       />
-      {responseOnly ? (value?.message && <Alert variant="success">{value.message}</Alert>) : (
+      {responseOnly ? (
+        value?.message && <Alert variant="success">{value.message}</Alert>
+      ) : (
         <>
           {!targetUserId && (
             <>
-              <Span className="text-sm text-muted-foreground">{t("adminAdd.post.container.description")}</Span>
-              <EntityPickerFieldWidget field={children.targetUserId} fieldName="targetUserId" />
+              <Span className="text-sm text-muted-foreground">
+                {t("adminAdd.post.container.description")}
+              </Span>
+              <EntityPickerFieldWidget
+                field={children.targetUserId}
+                fieldName="targetUserId"
+              />
             </>
           )}
-          {targetUserId && !recipient && (read.response?.success === false && !read.isFetching ? (
-            <EmptyBlock
-              title={t("adminAdd.recipient.loadFailed")}
-              action={!disabled ? { label: t("adminAdd.recipient.retry"), onClick: () => void read.refetch() } : undefined}
-            />
-          ) : <LoadingBlock message={t("adminAdd.recipient.loading")} />)}
+          {targetUserId &&
+            !recipient &&
+            (read.response?.success === false && !read.isFetching ? (
+              <EmptyBlock
+                title={t("adminAdd.recipient.loadFailed")}
+                action={
+                  !disabled
+                    ? {
+                        label: t("adminAdd.recipient.retry"),
+                        onClick: () => void read.refetch(),
+                      }
+                    : undefined
+                }
+              />
+            ) : (
+              <LoadingBlock message={t("adminAdd.recipient.loading")} />
+            ))}
           {recipient && (
             <>
               <Div className="flex flex-col items-start gap-1">
                 <ActionFieldSource locale={locale} source="fromRecord" />
                 <Span className="break-all font-medium">{recipient.email}</Span>
-                <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={() =>
-                  form.setValue("targetUserId", "", { shouldDirty: true })
-                }>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={disabled}
+                  onClick={() =>
+                    form.setValue("targetUserId", "", { shouldDirty: true })
+                  }
+                >
                   {t("adminAdd.recipient.change")}
                 </Button>
               </Div>
-              <CreditGrantAction recipient={recipient} onGranted={() => void read.refetch()} />
+              <CreditGrantAction
+                recipient={recipient}
+                onGranted={() => void read.refetch()}
+              />
             </>
           )}
         </>

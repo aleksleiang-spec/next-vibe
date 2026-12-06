@@ -79,8 +79,8 @@ export const ESTIMATE_SPEND_FACTOR = 1.5;
 /** A running run with no heartbeat for this long is considered crashed. */
 export const STALE_RUN_MS = 10 * 60 * 1000;
 
-/** Cron: weekly Sunday 03:00, DEFAULT DISABLED until an admin enables it. */
-export const REFUSAL_INDEX_CRON_SCHEDULE = "0 3 * * 0";
+/** Cron: weekly Sunday 03:23 UTC (off minute 0), DEFAULT DISABLED until an admin enables it. */
+export const REFUSAL_INDEX_CRON_SCHEDULE = "23 3 * * 0";
 export const REFUSAL_INDEX_CRON_ID = "refusal-index-weekly" as const;
 
 /** Public cache TTL (ms) for leaderboard / model stats. */

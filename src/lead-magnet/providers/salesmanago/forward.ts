@@ -4,6 +4,7 @@ import {
   success,
 } from "next-vibe/core/route/response.schema";
 
+import { fetchProviderUrl } from "../provider-host";
 import type { ForwardLeadFn } from "../types";
 
 const apiContactsUrl = "https://{salesManagoDomain}/api/contact/upsert";
@@ -18,8 +19,7 @@ export const forwardLead: ForwardLeadFn = async (credentials, lead, t) => {
   } = credentials;
   const { firstName, email } = lead;
 
-  // oxlint-disable-next-line restricted/no-raw-fetch
-  const response = await fetch(
+  const response = await fetchProviderUrl(
     apiContactsUrl.replace("{salesManagoDomain}", salesManagoDomain),
     {
       method: "post",
@@ -41,6 +41,13 @@ export const forwardLead: ForwardLeadFn = async (credentials, lead, t) => {
       }),
     },
   );
+
+  if (!response) {
+    return fail({
+      message: t("errors.providerError"),
+      errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
+    });
+  }
 
   await response.json();
 

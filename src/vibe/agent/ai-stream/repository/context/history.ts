@@ -257,10 +257,9 @@ export async function buildMessageContext(
         messageHistoryLength: params.messageHistory.length,
       },
     );
-    // eslint-disable-next-line restricted/restricted-syntax -- Security violation should throw immediately
-    throw new Error(
-      "messageHistory is only allowed for incognito mode. Server-side threads fetch history from database.",
-    );
+    // Setup refuses this request first (stream-history-for-server-thread).
+    // Should another caller get here, the supplied history is ignored: the
+    // database history below is the only source for a server thread.
   }
 
   // Get message history - source depends on mode (incognito: passed, server: DB)

@@ -19,6 +19,7 @@ import {
 } from "next-vibe/core/route/response.schema";
 import { parseError } from "next-vibe/core/utils/parse-error";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
+import { withHttpFailureSource } from "next-vibe/logger/security-event";
 import type { EndpointLogger } from "next-vibe/logger/types";
 import { z } from "zod";
 
@@ -155,7 +156,12 @@ interface SttChunkResult {
  * Speech-to-Text Repository
  */
 type SttChunkResponse = ResponseType<SttChunkResult> & {
-  availabilityFailure?: boolean;
+  availabilityFailure?:
+    | { kind: "retryable-network" }
+    | {
+        kind: "upstream-status" | "upstream-availability" | "language";
+        status: number;
+      };
 };
 
 export class SpeechToTextRepository {
@@ -208,15 +214,24 @@ export class SpeechToTextRepository {
   /**
    * Transcribe one chunk using the resolved provider
    */
-  private static availabilityFailure(status: number, detail: string): boolean {
-    return (
-      isRetryableTtsStatus(status) ||
-      status === 451 ||
-      isTtsAvailabilityRejection(detail) ||
+  private static availabilityFailure(
+    status: number,
+    detail: string,
+  ): SttChunkResponse["availabilityFailure"] {
+    if (isRetryableTtsStatus(status) || status === 451) {
+      return { kind: "upstream-status", status };
+    }
+    if (isTtsAvailabilityRejection(detail)) {
+      return { kind: "upstream-availability", status };
+    }
+    if (
       /unsupported[_ ]language|language.{0,30}(?:not supported|not available|invalid)/i.test(
         detail,
       )
-    );
+    ) {
+      return { kind: "language", status };
+    }
+    return undefined;
   }
 
   private static async transcribeChunk(
@@ -530,13 +545,25 @@ export class SpeechToTextRepository {
           sttModelId: modelOption.id,
           apiProvider: modelOption.apiProvider,
         });
-        return fail({
-          message: t("post.errors.insufficientCredits", {
-            balance: formatCreditAmount(balanceResult.data.total, locale),
-            minimum: formatCreditAmount(minimumCredits, locale),
+        return withHttpFailureSource(
+          logger,
+          fail({
+            message: t("post.errors.insufficientCredits", {
+              balance: formatCreditAmount(balanceResult.data.total, locale),
+              minimum: formatCreditAmount(minimumCredits, locale),
+            }),
+            errorType: ErrorResponseTypes.PAYMENT_REQUIRED,
           }),
-          errorType: ErrorResponseTypes.PAYMENT_REQUIRED,
-        });
+          "handler-result",
+          "speech-wallet-below-minimum",
+          {
+            model: modelOption.id,
+            balanceCredits: balanceResult.data.total,
+            eligibleCredits: eligible.data,
+            requiredCredits: minimumCredits,
+            minimumClipSeconds: SpeechToTextRepository.MINIMUM_BALANCE_SECONDS,
+          },
+        );
       }
 
       return undefined;
@@ -598,7 +625,9 @@ export class SpeechToTextRepository {
                 }),
                 errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
               }),
-              availabilityFailure: isRetryableTtsNetworkError(error),
+              availabilityFailure: isRetryableTtsNetworkError(error)
+                ? { kind: "retryable-network" }
+                : undefined,
             };
           });
           results[i] = result;
@@ -641,6 +670,13 @@ export class SpeechToTextRepository {
           alternateModel: alternate.id,
           language,
           node: hostname(),
+          refusalDetail: {
+            chunkCount: files.length,
+            failedChunkCount: results.length,
+            sampleFailures: results
+              .slice(0, 3)
+              .map((result) => result.availabilityFailure),
+          },
         });
         modelOption = alternate;
         results = await transcribeFiles(modelOption);

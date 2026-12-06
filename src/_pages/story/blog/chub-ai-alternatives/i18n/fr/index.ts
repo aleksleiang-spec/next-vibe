@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Alternatives sans censure à Chub AI : cartes et prix",
     description:
-      "Chub AI n'accepte plus que la crypto et limite le chat gratuit. Comparez des alternatives sans censure : {{appName}}, Janitor AI, SillyTavern et SpicyChat.",
+      "Chub AI ne prend plus que la crypto et bride le chat gratuit. Alternatives sans censure : {{appName}}, Janitor AI, SillyTavern et SpicyChat.",
     category: "Comparatif",
     imageAlt:
       "Les alternatives à Chub AI pour le jeu de rôle avec des personnages, comparées",

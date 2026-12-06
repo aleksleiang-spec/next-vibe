@@ -1,0 +1,1 @@
+ALTER TABLE "growth_journeys" ADD COLUMN IF NOT EXISTS "first_model" text;

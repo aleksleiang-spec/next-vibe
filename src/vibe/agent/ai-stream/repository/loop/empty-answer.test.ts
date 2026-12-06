@@ -34,10 +34,8 @@ describe("endLoopNeedsAnswerStep", () => {
 
 describe("creditsWithoutPlatformMarkup", () => {
   it("bills the provider's share only, rounded up to 0.01", () => {
-    // 0.26 credits incl. 30% markup -> 0.20 provider cost
-    expect(creditsWithoutPlatformMarkup(0.26)).toBe(0.2);
-    // 6.5 fixed-price turn -> 5.0
-    expect(creditsWithoutPlatformMarkup(6.5)).toBe(5);
+    expect(creditsWithoutPlatformMarkup(0.32)).toBe(0.2);
+    expect(creditsWithoutPlatformMarkup(8.01)).toBe(5);
     expect(creditsWithoutPlatformMarkup(0.01)).toBe(0.01);
     expect(creditsWithoutPlatformMarkup(0)).toBe(0);
   });

@@ -24,6 +24,11 @@ export const translations: typeof enTranslations = {
     requiresConfirmation: "perlu konfirmasi",
     loadingTools: "Memuat alat...",
   },
+  guest: {
+    description: "Kelola akun, cek saldo kredit, dan buat konten dengan AI.",
+    signIn: "Masuk untuk melihat alat Anda",
+    publicTools: "Bisa diakses tanpa masuk",
+  },
   loadError: {
     title: "Halaman admin gagal dimuat",
     message:

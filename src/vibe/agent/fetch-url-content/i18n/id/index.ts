@@ -72,6 +72,8 @@ export const translations: typeof enTranslations = {
       scraperUnavailable:
         "Layanan gagal mengambil halaman ini. Coba lagi nanti atau gunakan sumber lain.",
       target: {
+        noContent:
+          "Alamat ini tidak mengembalikan konten (HTTP 204). Gunakan tautan langsung ke halaman yang ingin dibaca.",
         httpStatus:
           "Situs mengembalikan HTTP {{status}}. Coba sumber lain atau ulangi nanti.",
         network: {

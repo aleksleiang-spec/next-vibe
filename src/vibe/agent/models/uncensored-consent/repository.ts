@@ -24,6 +24,8 @@ import { leads } from "next-vibe/identity/lead/db";
 import { users } from "next-vibe/identity/user/db";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
+import { recordServerConsentEvent } from "@/leads/tracking/wall-events";
+
 import type { ContentLevelValue } from "../../skills/enum";
 import {
   isConsentCurrent,
@@ -116,6 +118,25 @@ export class UncensoredConsentRepository {
     return false;
   }
 
+  /**
+   * Funnel step on the caller's lead (accounts keep theirs too), so drop-off
+   * reads per lead: blocked -> shown -> accepted / declined. No lead = no row.
+   */
+  private static async recordFunnelEvent(
+    kind: "accepted" | "underage" | "blocked",
+    user: JwtPayloadType,
+    model: string | null,
+    logger: EndpointLogger,
+  ): Promise<void> {
+    if (!user.leadId) {
+      return;
+    }
+    await recordServerConsentEvent(
+      { kind, leadId: user.leadId, isPublic: user.isPublic, model },
+      logger,
+    );
+  }
+
   /** GET: consent status of the caller (account or guest). */
   static async getStatus(
     user: JwtPayloadType,
@@ -165,6 +186,12 @@ export class UncensoredConsentRepository {
         id: owner.id,
         version: UNCENSORED_CONSENT_VERSION,
       });
+      await UncensoredConsentRepository.recordFunnelEvent(
+        "accepted",
+        user,
+        null,
+        logger,
+      );
       return success(toStatus(value));
     } catch (error) {
       logger.error("Failed to save uncensored consent", parseError(error));
@@ -249,6 +276,15 @@ export class UncensoredConsentRepository {
       isPublic: user.isPublic,
       storedVersion: stored?.uncensoredConsentVersion ?? null,
     });
+    // /v1 key callers are not in the chat funnel (no dialog to show).
+    if (surface !== "api") {
+      await UncensoredConsentRepository.recordFunnelEvent(
+        "blocked",
+        user,
+        modelName,
+        logger,
+      );
+    }
     return fail({
       message: t(surface === "api" ? "gate.apiRequired" : "gate.required", {
         model: modelName,

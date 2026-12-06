@@ -2,6 +2,12 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   category: "Agent",
+  media: {
+    remoteImageMissing:
+      "L’immagine non è disponibile a questo indirizzo. Caricala o inserisci un link diretto al file.",
+    pdfInImageTool:
+      "Questo strumento analizza immagini. Allega il PDF alla chat per leggerne il testo oppure carica una pagina come immagine per esaminarla.",
+  },
   tags: {
     streaming: "Streaming",
     chat: "Chat",
@@ -1432,45 +1438,45 @@ export const translations: typeof enTranslations = {
         gabAiArya:
           "L’assistente senza censura di Gab. I suoi autori gli hanno dato un orientamento politico di destra e una risposta diretta anche sui temi spinosi. Intelligente, con 131K di contesto. Legge immagini e video e usa strumenti. Sceglilo se cerchi quella prospettiva: UncensoredLM è l’altro modello con una visione propria. Meno adatto al codice. Gab tiene riservato il modello di base.",
         gemini31ProPreviewCustomTools:
-          "L'anteprima degli strumenti personalizzati di Gemini 3.1 Pro, sintonizzato per chiamare gli strumenti che definisci invece di cadere indietro a bash. Costruito per agenti di codifica e flussi di lavoro multi-tool, con contesto 1M e testo, immagine, video e ingresso audio. Una costruzione di anteprima. Gemini 4 Argon è il nuovo modello di classe Pro ad un prezzo simile.",
+          "L’anteprima di Gemini 3.1 Pro pensata per gli strumenti personalizzati: chiama quelli che definisci tu invece di ripiegare su bash. Fatta per agenti di programmazione e flussi con più strumenti, con contesto da 1M e input di testo, immagini, video e audio. È una build di anteprima. Gemini 4 Argon è il Pro più recente a un prezzo simile.",
         gemini31FlashImagePreview:
-          "Google 's Gemini 3.1 Flash Image, ancora in anteprima. Genera e modifica le immagini direttamente nella chat, testo e immagini nella stessa risposta. Il modello di immagine più economico del catalogo. Filtri a monte principale, nessuna chiamata degli strumenti, 64K contesto. Per i suggerimenti complessi e il testo più pulito all'interno delle immagini, Nano Banana Pro costa di più e offre di più. Legacy: Nano Banana 2.1 lo sostituisce a circa la metà del prezzo dell'immagine.",
+          "Gemini 3.1 Flash Image di Google, ancora in anteprima. Crea e modifica immagini direttamente in chat, con testo e immagini nella stessa risposta. Il modello di immagini più economico del catalogo. Filtri mainstream, niente strumenti, contesto da 64K. Per prompt complessi e testo più pulito nelle immagini, Nano Banana Pro costa di più ma rende di più. Superato: Nano Banana 2.1 lo sostituisce a circa metà prezzo per immagine.",
         gemini31FlashLitePreview:
-          "Il modello di budget high-volume di Google, ancora in anteprima: traduzione, classifica, estrazione e chat rapida sul contesto 1M, con testo, immagine, video e ingresso audio. Economico e veloce, non costruito per ragionamento duro. Costa ancora meno del suo successore, Gemini 3.5 Flash Lite.",
+          "Il modello economico di Google per grandi volumi, ancora in anteprima: traduzioni, ranking, estrazione dati e chat veloci su 1M di contesto, con input di testo, immagini, video e audio. Costa poco ed è rapido, ma non è fatto per il ragionamento complesso. Costa ancora meno del suo successore, Gemini 3.5 Flash Lite.",
         gemini3Pro:
-          "Google Gemini 3 Pro - Modello avanzato multimodale AI con grande finestra di contesto e potenti capacità di ragionamento",
+          "Google Gemini 3 Pro: modello multimodale avanzato con una finestra di contesto ampia e un ragionamento solido",
         gemini35Flash:
-          "Il modello Flash di Google è stato lanciato a codifica e ragionamento quasi Pro, con livelli di pensiero regolabili, contesto 1M e testo, immagine, ingresso video e audio. Solido, ma Gemini 3.8 Flash è più nuovo e circa la metà del prezzo, quindi passare.",
+          "Il Flash di Google che punta a codice e ragionamento quasi da Pro, con livelli di ragionamento regolabili, contesto da 1M e input di testo, immagini, video e audio. Valido, ma Gemini 3.8 Flash è più recente e costa circa la metà: conviene passare.",
         gemini3Flash:
-          "Google è il primo flash Gemini 3: veloce e capace a codificare e ragionare ogni giorno, con contesto 1M e testo, immagine, video e ingresso audio. Ancora buon valore e più economico del suo successore. Gemini 3.8 Flash è l'opzione più recente se si desidera l'ultima.",
+          "Il primo Gemini 3 Flash di Google: veloce e capace nel codice e nel ragionamento quotidiano, con contesto da 1M e input di testo, immagini, video e audio. Ha ancora un buon rapporto qualità-prezzo e costa meno del successore. Se vuoi l’ultima versione, c’è Gemini 3.8 Flash.",
         deepseekV32:
-          "DeepSeek 's tardo-2025 modello open-weight con scarsa attenzione che rende il lavoro a lungo-contesto più economico. Un mix-of-expert 671B, buono a codifica e analisi per pochissimi soldi, solo testo. DeepSeek V4.1 Flash è più recente e costa ancora meno.",
+          "Il modello a pesi aperti di DeepSeek di fine 2025, con attenzione sparsa che rende più economico il lavoro su contesti lunghi. Un mixture-of-experts da 671B, bravo nel codice e nell’analisi per pochissimo, solo testo. DeepSeek V4.1 Flash è più recente e costa ancora meno.",
         deepseekV4Pro:
-          "DeepSeek 's a punta aperta: un mix-of-expert da 1,6T con 49B attivo, MIT concesso in licenza. Profondo ragionamento, codice serio, analisi intercodice e lavoro agente multi-step, contesto 1M, strumenti di chiamata. Solo un messaggio. Una frazione del prezzo di Claude Opus 5.5. Per il lavoro quotidiano a buon mercato, DeepSeek V4.1 Flash è il fratello.",
+          "L’ammiraglia a pesi aperti di DeepSeek: mixture-of-experts da 1,6T parametri con 49B attivi, licenza MIT. Ragionamento profondo, codice serio, analisi di intere codebase e lavoro da agente in più passaggi, contesto da 1M, usa strumenti. Solo testo. Costa una frazione di Claude Opus 5.5. Per il lavoro quotidiano veloce ed economico c’è il fratello DeepSeek V4.1 Flash.",
         deepseekV4Flash:
-          "DeepSeek 284B miscela-of-experts Modello flash: 1M contesto, veloce, forte a codifica, vicino-zero costo per messaggio. Solo un messaggio. Il suo successore DeepSeek V4.1 Flash costa lo stesso, quindi spostatevi a meno che non avete bisogno di questa versione esatta.",
+          "Il Flash di DeepSeek, un mixture-of-experts da 284B: contesto da 1M, veloce, forte nel codice, costo per messaggio quasi nullo. Solo testo. Il successore DeepSeek V4.1 Flash costa uguale: passa a quello, a meno che non ti serva proprio questa versione.",
         gpt55:
-          "L'ex modello generale di OpenAI: forte ragionamento, codifica e analisi sul contesto 1M, con ingresso testo e immagine. Ancora in grado, ma premium-prezzo, e GPT-6.1 Sol ora fa gli stessi lavori per molto meno. Punto debole: gioco di ruolo.",
+          "Il vecchio modello generalista di punta di OpenAI: ragionamento, codice e analisi solidi su 1M di contesto, con input di testo e immagini. Ancora capace, ma costa caro, e oggi GPT-6.1 Sol fa lo stesso lavoro per molto meno. Punto debole: il gioco di ruolo.",
         gpt55Pro:
-          "Il tier Pro a lungo termine di GPT-5.5, costruito per spendere molto più compute su problemi duri e di alto livello. Uno dei modelli più costosi del catalogo, vale la pena solo quando una risposta sbagliata costa più del messaggio. GPT-6 Astra è la scelta più recente a circa un terzo del prezzo.",
+          "La versione Pro di GPT-5.5 a ragionamento esteso, pensata per investire molta più potenza di calcolo su problemi difficili e ad alto rischio. Tra i modelli più cari del catalogo: vale la spesa solo quando una risposta sbagliata costa più del messaggio. GPT-6 Astra è più recente e costa circa un terzo.",
         gpt54Pro:
-          "La variante Pro massima di GPT-5.4 per ragionamenti duri, ricerche e analisi ad alto livello sul contesto 1M. Lenta, e tra i modelli priciest qui. GPT-6 Astra copre lo stesso terreno per circa un terzo del prezzo.",
+          "La variante Pro di GPT-5.4 a massima potenza di calcolo, per ragionamenti difficili, ricerca e analisi critiche su 1M di contesto. Lenta e tra i modelli più cari qui. GPT-6 Astra fa lo stesso a circa un terzo del prezzo.",
         gpt54:
-          "Il modello OpenAI che ha piegato la codifica Codex-grade nella linea principale GPT, con contesto 1M e ingresso immagine. Solido per documenti lunghi, codice e analisi. GPT-6.1 Sol è più recente, valutato un livello più alto e più economico per messaggio, quindi c'è poca ragione di rimanere.",
+          "Il modello OpenAI che ha portato il codice di livello Codex nella linea GPT principale, con contesto da 1M e input di immagini. Affidabile per documenti lunghi, codice e analisi. GPT-6.1 Sol è più recente, sta una fascia sopra e costa meno a messaggio: pochi motivi per restare.",
         gpt53Codex:
-          "Specialista di codifica agentec di OpenAI: sessioni di sviluppo lunghe e pesanti, refattori e debug, con contesto 400K. Forte al codice, debole alla scrittura creativa e gioco di ruolo. GPT-6.1 Sol ora gestisce la codifica ad un prezzo simile e fa di più oltre.",
+          "Lo specialista di OpenAI per il coding agentico: lunghe sessioni di sviluppo piene di strumenti, refactoring e debug, con contesto da 400K. Forte nel codice, debole nella scrittura creativa e nel gioco di ruolo. Oggi GPT-6.1 Sol programma a un prezzo simile e sa fare molto di più.",
         gpt53Chat:
-          "GPT-5.3 Chat - Aggiornato modello di conversazione ChatGPT che fornisce risposte più accurate e contestuali con rifiuti e grotte non necessari significativamente ridotti",
+          "GPT-5.3 Chat: il modello conversazionale di ChatGPT aggiornato, con risposte più precise e pertinenti e molti meno rifiuti e avvertenze superflui",
         gpt52Pro:
-          "GPT-5.2 con ragionamento esteso per i problemi più difficili: ricerca profonda, matematica difficile, recensione codice accurata. Piano e molto costoso. GPT-6 Astra è l'attuale scelta della classe Pro e costa ben meno della metà.",
+          "GPT-5.2 con ragionamento esteso per i problemi più duri: ricerca approfondita, matematica complicata, revisione del codice accurata. Lento e molto caro. GPT-6 Astra è l’attuale scelta di classe Pro e costa ben meno della metà.",
         gpt52:
-          "Cavallo da lavoro a fine 2025 di OpenAI per compiti professionali: codifica, documenti lunghi e analisi strutturata, con contesto 400K e ingresso immagine. Affidabile, ma non più il valore scelto. GPT-6.1 Sol costa circa lo stesso ed è più recente.",
+          "Il cavallo da lavoro di OpenAI di fine 2025 per compiti professionali: codice, documenti lunghi e analisi strutturate, con contesto da 400K e input di immagini. Affidabile, ma non è più la scelta più conveniente. GPT-6.1 Sol costa più o meno uguale ed è più recente.",
         gpt52_chat:
-          "La variante rapida, ChatGPT -style di GPT-5.2: risposte conversazionali senza pensiero lungo, contesto 128K. Buon per la chat di tutti i giorni e la redazione. Meno contesto dei suoi fratelli, e GPT-6.1 Terra ora fa questo lavoro per circa la metà del prezzo.",
+          "La variante veloce di GPT-5.2 in stile ChatGPT: risposte colloquiali senza lunghi ragionamenti, contesto da 128K. Va bene per la chat quotidiana e le bozze. Ha meno contesto dei fratelli, e oggi GPT-6.1 Terra fa lo stesso a circa metà prezzo.",
         dolphin3_0_r1_mistral_24b:
-          "Dolphin 3.0 R1 Mistral 24B - Modello linguistico non censurato basato su Mistral",
+          "Dolphin 3.0 R1 Mistral 24B: modello linguistico senza censura basato su Mistral",
         dolphinLlama3_70B:
-          "Dolphin Llama 3 70B - Modello in lingua grande non censurato basato su Llama 3",
+          "Dolphin Llama 3 70B: modello linguistico senza censura basato su Llama 3",
         veniceUncensored:
           "Il modello senza censura di Venice, basato su Dolphin Mistral 24B. Ha uno dei tassi di rifiuto più bassi ed è adatto alla narrativa e alla chat senza censura. Legge immagini, ha 128K di contesto e costa poco. Elimina i rifiuti, preservando la prospettiva di Mistral sulla politica e sulle scene più cupe. Per una prospettiva diversa scegli UncensoredLM. Per codice e analisi approfondite, prova Qwen 3.6 Plus Uncensored.",
         veniceUncensoredRoleplay:
@@ -1480,302 +1486,301 @@ export const translations: typeof enTranslations = {
         qwen36PlusUncensored:
           "Il modello di ragionamento Qwen 3.6 Plus di Alibaba, con i rifiuti rimossi, su Venice. Tra i modelli senza censura più forti per codice e analisi. Legge immagini, usa strumenti e ha 256K di contesto. Risponde liberamente e conserva l’addestramento e la prospettiva di Qwen. Per una lettura politica diversa scegli UncensoredLM. Costa più dei modelli Flash. L’altra opzione potente è GLM 5.3 Uncensored, con 1M di contesto e solo testo.",
         glm47FlashHeretic:
-          "GLM 4.7 Flash con il comportamento di rifiuto rimosso tramite abliteration. Risponde direttamente, usa strumenti e costa pochi spiccioli a messaggio. Rapido per la chat senza censura e la scrittura creativa. Conserva l’addestramento e la visione del GLM di base. Debole nell’analisi approfondita. GLM 5.3 Flash Uncensored ragiona meglio e costa poco di più.",
+          "GLM 4.7 Flash con il comportamento di rifiuto rimosso tramite abliterazione. Risponde direttamente, usa strumenti e costa pochi spiccioli a messaggio. Rapido per la chat senza censura e la scrittura creativa. Conserva l’addestramento e la visione del GLM di base. Debole nell’analisi approfondita. GLM 5.3 Flash Uncensored ragiona meglio e costa poco di più.",
         glm53Abliterated:
-          "GLM 5.3 completo con i rifiuti tagliati fuori dai pesi da Abliteration.ai. ragionamento anteriore, strumenti, contesto 1M. Il colpo pesante. Nessun rifiuto, ma la formazione e l'inquadratura di base GLM rimangono.",
+          "GLM 5.3 completo, con i rifiuti eliminati dai pesi da Abliteration.ai. Ragionamento da modello di frontiera, strumenti, contesto da 1M. Il pezzo da novanta. Niente rifiuti, ma addestramento e impostazione del GLM di base restano.",
         deepseekV41FlashAbliterated:
-          "Abliteration.ai senza rifiuto DeepSeek V4.1 Flash. 552B MoE, motivi duri, legge immagini, strumenti di chiamata. 1M contesto. Si smette di dire no; il proprio inquadratura di DeepSeek rimane.",
+          "DeepSeek V4.1 Flash senza rifiuti, firmato Abliteration.ai. MoE da 552B, ragiona a fondo, legge immagini, usa strumenti. Contesto da 1M. Smette di dire no; l’impostazione di DeepSeek resta.",
         mimoV26FlashAbliterated:
-          "MiMo V2.6 Flash di Xiaomi con la tendenza al rifiuto rimossa tramite abliteration. Veloce, legge immagini, usa strumenti e ha 1M di contesto. Adatto a grandi volumi di lavoro senza censura. Privilegia la velocità rispetto alla profondità e conserva la prospettiva del modello di base. Costa più del doppio di GLM 5.3 Flash Uncensored, con capacità simili.",
+          "MiMo V2.6 Flash di Xiaomi con la tendenza al rifiuto rimossa tramite abliterazione. Veloce, legge immagini, usa strumenti e ha 1M di contesto. Adatto a grandi volumi di lavoro senza censura. Privilegia la velocità rispetto alla profondità e conserva la prospettiva del modello di base. Costa più del doppio di GLM 5.3 Flash Uncensored, con capacità simili.",
         glm53Uncensored:
           "Il modello di ragionamento GLM 5.3 completo di Z.AI, con i rifiuti rimossi. Una delle opzioni più potenti senza censura per codice, scrittura lunga e analisi. Usa strumenti e ha 1M di contesto. Conserva l’addestramento e la visione politica del GLM originale. Per posizioni politiche controcorrente scegli UncensoredLM. Solo testo, più lento dei modelli Flash e ancora sperimentale. Per tutti i giorni, GLM 5.3 Flash Uncensored è più veloce ed economico.",
         glm53FlashUncensored:
           "GLM 5.3 Flash di Z.AI con i rifiuti rimossi. Usa una combinazione di esperti da 320B, legge immagini, chiama strumenti e ha 1M di contesto. Rapido ed economico per lavorare ogni giorno senza censura. Risponde anche sui temi spinosi e conserva l’addestramento e la visione politica del GLM originale. UncensoredLM offre una prospettiva diversa. Per il ragionamento più difficile scegli GLM 5.3 Uncensored.",
         veniceLustifyV8:
-          "Un checkpoint SDXL sintonizzato per immagini fotoreali per adulti, servito da Venice.ai. Senza censura: niente sfocatura, nessun rifiuto. Tra i modelli di immagine più economici che offriamo. Costruito per i corpi e la pelle, non per il testo in immagini, scene complesse o stili d'arte; Chroma ha più gamma artistica.",
+          "Un checkpoint SDXL addestrato per immagini fotorealistiche per adulti, offerto da Venice.ai. Senza censura: niente sfocature, niente rifiuti. Tra i modelli di immagini più economici che offriamo. Fatto per corpi e pelle, non per testo nelle immagini, scene complesse o stili artistici; Chroma ha più varietà artistica.",
         veniceChroma:
-          "Un modello open-weight basato su FLUX.1 schnell e riaddestrato senza censura, servito da Venice.ai. Gestisce prompt lunghi e un'ampia gamma di stili artistici, contenuti espliciti inclusi. Economico per immagine. Meno specializzato nella nudità fotorealistica di Lustify v8 e accetta solo testo, quindi usa Qwen Edit Uncensored per modificare un'immagine esistente.",
+          "Un modello a pesi aperti basato su FLUX.1 schnell e riaddestrato senza censura, offerto da Venice.ai. Regge prompt lunghi e un’ampia gamma di stili artistici, contenuti espliciti inclusi. Costa poco per immagine. Meno specializzato nel nudo fotorealistico di Lustify v8 e accetta solo testo: per rielaborare un’immagine esistente usa Qwen Edit Uncensored.",
         veniceQwenEdit:
-          "Montaggio di immagini non censurato costruito sul modello Qwen di Alibaba, servito da Venice.ai. Dagli un'immagine di riferimento e un'istruzione: scambiare elementi, ridisegnare, cambiare outfit, rielaborare la scena. Niente sfogo, niente rifiuti. Costi più di Chroma o Lustify v8, che generano solo dal testo.",
+          "Modifica di immagini senza censura basata sul modello Qwen image-edit di Alibaba, offerta da Venice.ai. Dagli un’immagine di riferimento e un’istruzione: sostituisci elementi, cambia stile o vestiti, rielabora la scena. Niente sfocature, niente rifiuti. Costa più di Chroma o Lustify v8, che generano solo da testo.",
         veniceFireredImageEdit:
-          "Un editor di immagini a comando rapido servito da Venice.ai. Descrivi il cambiamento, modifica esattamente questo e lascia il resto dell'immagine da solo. Uncensored tier senza rifiuti, anche se non etichettato per l'output esplicito il modo in cui Qwen Edit Uncensored è. Stesso prezzo di Qwen Edit; su modifiche dure, provare entrambi.",
+          "Un editor di immagini guidato dal prompt, offerto da Venice.ai. Descrivi la modifica: cambia esattamente quello e non tocca il resto. Fascia senza censura e senza rifiuti, ma non è segnalato per contenuti espliciti come Qwen Edit Uncensored. Stesso prezzo di Qwen Edit; sulle modifiche difficili, provali entrambi.",
         claudeOpus45:
-          "Anthropic 's Novembre 2025 Opus, un top coding e modello agente in suo giorno e il primo Opus a un prezzo molto più basso. Eccellente a scrittura accurata e codice complesso, contesto 200K. Cauzioso su argomenti controversi. Claude Opus 5.5 è più recente e più economico.",
+          "L’Opus di Anthropic di novembre 2025, ai suoi tempi tra i migliori per codice e agenti e il primo Opus a un prezzo molto più basso. Eccellente nella scrittura curata e nel codice complesso, contesto da 200K. Prudente sui temi controversi. Claude Opus 5.5 è più recente e costa meno.",
         claudeOpus46:
-          "Anthropic 's febbraio 2026 Opus, il primo Opus con una finestra di contesto 1M. Forte a lunga codifica agentica, analisi profonda e scrittura attenta. Prezzo premium, filtri tradizionali, prudente su argomenti controversi. Claude Opus 5.5 è più recente e più economico.",
+          "L’Opus di Anthropic di febbraio 2026, il primo Opus con finestra di contesto da 1M. Forte nel coding agentico lungo, nell’analisi approfondita e nella scrittura curata. Prezzo premium, filtri mainstream, prudente sui temi controversi. Claude Opus 5.5 è più recente e costa meno.",
         claudeOpus47:
-          "Una versione Opus 2026 seduta tra 4.6 e 4.8: ragionamento profondo, codifica complessa e scrittura a forma lunga su 1M contesto. Premium-prezzo e prudente su argomenti controversi. Claude Opus 5.5 lo sostituisce e costa meno per messaggio.",
+          "Una release Opus del 2026 tra la 4.6 e la 4.8: ragionamento profondo, codice complesso e testi lunghi su 1M di contesto. Prezzo premium e prudente sui temi controversi. Claude Opus 5.5 lo sostituisce e costa meno a messaggio.",
         claudeOpus48:
-          "L'ultima versione Opus 4, realizzata per lunghi lavori agentici, codifica complessa e uscite molto lunghe oltre il contesto 1M, con ingresso immagine. Premium, filtrato dal mainstream, prudente su argomenti controversi. Claude Opus 5.5 è più recente e più economico.",
+          "L’ultimo Opus 4, pensato per lunghi lavori da agente, codice complesso e output molto lunghi su 1M di contesto, con input di immagini. Premium, filtri mainstream, prudente sui temi controversi. Claude Opus 5.5 è più recente e costa meno.",
         claudeSonnet46:
-          "Anthropic è all'inizio del 2026 Sonnet, un aggiornamento superiore a 4,5 in codifica, agenti e lavoro in stile ufficio, con contesto 1M. Filtri a valle, prudente su argomenti controversi. Claude Sonnet 5.5 lo sostituisce e costa meno per messaggio.",
+          "Il Sonnet di Anthropic di inizio 2026, un passo avanti rispetto al 4.5 in codice, agenti e lavoro d’ufficio, con contesto da 1M. Filtri mainstream, prudente sui temi controversi. Claude Sonnet 5.5 lo sostituisce e costa meno a messaggio.",
         claudeHaiku45:
-          "Modello piccolo di Anthropic 2025 ottobre: veloce, buono in immagini di codifica e lettura di tutti i giorni, contesto 200K. Filtri a valle, prudente su argomenti controversi. Claude Haiku 5.5 ora costa circa un decimo tanto, quindi l'interruttore è facile.",
+          "Il modello piccolo di Anthropic di ottobre 2025: veloce, bravo nel codice di tutti i giorni e nella lettura di immagini, contesto da 200K. Filtri mainstream, prudente sui temi controversi. Claude Haiku 5.5 oggi costa circa un decimo: il passaggio è scontato.",
         glm5_1:
-          "Z. AI modello di codifica costruito per il lavoro a lungo raggio, lanciato come in grado di macinare su un compito per ore. Forte nella pianificazione, codifica e multi-step agente funziona, contesto 200K, solo testo, livello di contenuto aperto. GLM-5.3 è più recente e una frazione del prezzo, ma siede un livello inferiore; Kimi K3 è la più forte corrente open pick.",
-        glm5: "Z. AI è il primo 2026 fiore all'aperto, costruito per la progettazione di sistemi e flussi di lavoro di agente lungo. Forte ragionamento e codifica, livello di contenuto aperto, contesto 200K, solo testo. GLM-5.3 è più recente e molto più economico, ma siede un livello inferiore sull'intelligenza; Kimi K3 è l'alternativa aperta più forte.",
+          "Il modello di Z.AI per il codice su compiti lunghi, presentato come capace di lavorare per ore sullo stesso task. Forte in pianificazione, codice e agenti in più passaggi, contesto da 200K, solo testo, livello di contenuti aperto. GLM-5.3 è più recente e costa una frazione, ma sta una fascia sotto; Kimi K3 è oggi la scelta open più forte.",
+        glm5: "L’ammiraglia a pesi aperti di Z.AI di inizio 2026, pensata per la progettazione di sistemi e lunghi flussi da agente. Ragionamento e codice solidi, livello di contenuti aperto, contesto da 200K, solo testo. GLM-5.3 è più recente e costa molto meno, ma sta una fascia sotto per intelligenza; Kimi K3 è l’alternativa open più forte.",
         glm5Turbo:
-          "Un GLM-5 più veloce sintonizzato per gli anelli dell'agente: inferenza rapida, guasto delle attività pulita e corsa duratura stabile. Buon per l'automazione degli strumenti con contesto 200K, solo testo, livello di contenuti aperto. GLM-5.3 fa un lavoro simile oggi per una frazione del prezzo.",
+          "Un GLM-5 più veloce, ottimizzato per i cicli da agente: inferenza rapida, scomposizione pulita dei task e sessioni lunghe stabili. Adatto all’automazione con molti strumenti, contesto da 200K, solo testo, livello di contenuti aperto. Oggi GLM-5.3 fa un lavoro simile per una frazione del prezzo.",
         glm46:
-          "La versione di Z. AI del settembre 2025 che ha sollevato il contesto a 200K e migliorato l'uso di codifica e agente. Ancora un discreto bilingue tutto-rounder, livello di contenuto aperto, solo testo. GLM-5.3 è più recente e più economico.",
+          "La release di Z.AI di settembre 2025 che ha portato il contesto a 200K e migliorato codice e uso da agente. Ancora un discreto tuttofare bilingue, livello di contenuti aperto, solo testo. GLM-5.3 è più recente e costa meno.",
         glm47:
-          "Z. AI 's dicembre 2025 rilascio, un solido cinese-inglese bilingue tuttofare con codifica migliore e ragionamento di 4.6. Va bene per chat, analisi e attività di agente, contesto 200K, solo testo, livello di contenuto aperto. GLM-5.3 è più recente a circa un quarto del prezzo.",
+          "La release di Z.AI di dicembre 2025, un solido tuttofare bilingue cinese-inglese con codice e ragionamento migliori della 4.6. Va bene per chat, analisi e task da agente, contesto da 200K, solo testo, livello di contenuti aperto. GLM-5.3 è più recente e costa circa un quarto.",
         glm47Flash:
-          "Il piccolo, veloce GLM 4.7 e uno dei modelli più economici qui. Buon per chat veloce, semplici chiamate degli strumenti e lavori di testo in massa con contesto 200K. Luce sul ragionamento profondo. GLM-5.3 Flash è più recente, ma costa circa il doppio.",
+          "Il GLM 4.7 piccolo e veloce, tra i modelli più economici qui. Va bene per chat rapide, chiamate a strumenti semplici e lavori di testo in blocco, con contesto da 200K. Poco adatto al ragionamento profondo. GLM-5.3 Flash è più recente ma costa circa il doppio.",
         kimiK2:
-          "Moonshot AI del modello open-weight di luglio 2025, un mix-of-expert da 1T-parameter che ha fatto il suo nome sull'uso e la codifica degli strumenti agentici. Livello di contenuto rapido, aperto, contesto 262K, solo testo. Non c'e' modo di pensare. Kimi K3 è la nave ammiraglia più recente a circa il doppio del prezzo.",
+          "Il modello a pesi aperti di Moonshot AI di luglio 2025, un mixture-of-experts da 1T parametri che si è fatto un nome con l’uso agentico degli strumenti e il codice. Veloce, livello di contenuti aperto, contesto da 262K, solo testo. Niente modalità di ragionamento. Kimi K3 è l’ammiraglia più recente a circa il doppio del prezzo.",
         kimiK2_5:
-          "Moonshot's gennaio 2026 Kimi, nativamente multimodale con ingresso immagine. Forte nella codifica a lungo contenuto, trasformando gli screenshot in codice e scrittura creativa, con filtri di contenuti aperti e contesto 262K. Kimi K3 è più recente, ma costa circa il doppio.",
+          "Il Kimi di Moonshot di gennaio 2026, multimodale nativo con input di immagini. Forte nel codice su contesti lunghi, nel trasformare screenshot in codice e nella scrittura creativa, con filtri aperti e contesto da 262K. Kimi K3 è più recente ma costa circa il doppio.",
         kimiK2_6:
-          "Kimi K2.6, di Moonshot, si è concentrato sulla codifica a lungo raggio, costruendo gli UI da suggerimenti o screenshot, e in esecuzione molti sotto-agenti in parallelo. Rapido e intelligente, ingresso immagine, contesto 262K, livello di contenuto aperto. Kimi K3 è più recente ad un prezzo più alto.",
+          "Kimi K2.6 di Moonshot, pensato per il codice su compiti lunghi, per creare interfacce da prompt o screenshot e per far girare molti sub-agenti in parallelo. Veloce e intelligente, input di immagini, contesto da 262K, livello di contenuti aperto. Kimi K3 è più recente e costa di più.",
         claudeSonnet45:
-          "Anthropic 's settembre 2025 Sonnet, noto per le sessioni di codifica forte e di agente autonomo lungo. Ancora un raffinato codificatore e scrittore, con contesto 1M qui. Preoccupati di argomenti controversi, deboli in gioco di ruolo. Claude Sonnet 5.5 è più recente e più economico per messaggio.",
+          "Il Sonnet di Anthropic di settembre 2025, noto per il codice solido e le lunghe sessioni da agente autonomo. Ancora un ottimo programmatore e scrittore, qui con contesto da 1M. Prudente sui temi controversi, debole nel gioco di ruolo. Claude Sonnet 5.5 è più recente e costa meno a messaggio.",
         claudeAgentSonnet:
-          "Claude Agent Sonnet - Autonomo agente AI alimentato da Claude Sonnet tramite l'agente Anthropic SDK. Esegue strumenti indipendentemente con ragionamento incorporato.",
+          "Claude Agent Sonnet: agente AI autonomo basato su Claude Sonnet tramite l’Agent SDK di Anthropic. Usa gli strumenti in autonomia, con ragionamento integrato.",
         claudeAgentHaiku:
-          "Claude Agent Haiku - Veloce agente autonomo AI alimentato da Claude Haiku tramite l'agente Anthropic SDK. Ottimizzato per la velocità con l'esecuzione degli strumenti.",
+          "Claude Agent Haiku: agente AI autonomo e veloce basato su Claude Haiku tramite l’Agent SDK di Anthropic. Ottimizzato per eseguire strumenti alla massima velocità.",
         claudeAgentOpus:
-          "Claude Agent Opus - Il più potente agente AI autonomo alimentato da Claude Opus tramite l'agente Anthropic SDK. Massima intelligenza con l'esecuzione degli strumenti.",
+          "Claude Agent Opus: l’agente AI autonomo più capace, basato su Claude Opus tramite l’Agent SDK di Anthropic. Massima intelligenza nell’uso degli strumenti.",
         grok4:
-          "xAI's luglio 2025 flagship, un modello di ragionamento che pensa sempre prima di rispondere. Forte a matematica, scienza e analisi, con filtri di contenuti più leggeri rispetto alla maggior parte dei modelli mainstream. Più lento che semplici modelli di chat. Grok 4.7 è l'attuale Grok, ad un prezzo più alto.",
+          "L’ammiraglia di xAI di luglio 2025, un modello di ragionamento che pensa sempre prima di rispondere. Forte in matematica, scienze e analisi, con filtri più leggeri della maggior parte dei modelli mainstream. Più lento dei normali modelli di chat. Grok 4.7 è il Grok attuale, a un prezzo più alto.",
         grok4Fast:
-          "xAI vecchio sintonizzato Grok. xAI ha ritirato il poco costoso Fast Tier, quindi questo nome ora funziona Grok 4.3. Grok 4.3 prezzi. Legge immagini, strumenti di chiamata, contesto 1M, politica dei contenuti aperta. Grok 4.7 lo sostituisce e le ragioni molto più profonde per circa il doppio del prezzo di uscita. Per chat veloce a buon mercato, MiniMax M3.1 Flash o DeepSeek V4.1 Flash costa una frazione.",
+          "Il vecchio Grok ottimizzato per la velocità. xAI ha ritirato la fascia Fast economica, quindi questo nome oggi gira su Grok 4.3, ai prezzi di Grok 4.3. Legge immagini, usa strumenti, contesto da 1M, policy sui contenuti aperta. Grok 4.7 lo sostituisce e ragiona molto più a fondo per circa il doppio del prezzo in output. Per chat veloci ed economiche, MiniMax M3.1 Flash o DeepSeek V4.1 Flash costano una frazione.",
         grok43:
-          "Un successivo rilascio Grok 4 con ragionamento sempre attivo e contesto 1M, rivolto ai flussi di lavoro dell'agente e alla ricerca profonda. Livello di contenuto aperto, chiama strumenti, legge le immagini. Stesso prezzo di Grok 4 e più economico di Grok 4.7, il più recente scegliere quando si desidera l'ultima.",
+          "Una release successiva di Grok 4 con ragionamento sempre attivo e contesto da 1M, pensata per flussi da agente e ricerca approfondita. Livello di contenuti aperto, usa strumenti, legge immagini. Stesso prezzo di Grok 4 e meno caro di Grok 4.7, la scelta più recente se vuoi l’ultima versione.",
         grok420Beta:
-          "L'ex ammiraglia di xAI con una finestra di contesto 2M, la chiamata degli strumenti agentici e l'ingresso dell'immagine. Buon per documenti enormi e agente lungo funziona sotto filtri di contenuti aperti. Grok 4.7 è più recente, ma costa di più.",
+          "L’ex ammiraglia di xAI con finestra di contesto da 2M, chiamate agentiche agli strumenti e input di immagini. Adatta a documenti enormi e lunghe sessioni da agente, con filtri aperti. Grok 4.7 è più recente ma costa di più.",
         gpt5Pro:
-          "GPT-5 con ragionamento esteso, risposta 2025 di OpenAI per le domande più difficili. Abbastanza, ma lenta e molto costosa per quello che ora è una generazione più vecchia. GPT-6 Astra è la moderna scelta Pro-tier e costa meno.",
+          "GPT-5 con ragionamento esteso, la risposta di OpenAI del 2025 alle domande più difficili. Accurato, ma lento e molto caro per una generazione ormai superata. GPT-6 Astra è la scelta Pro di oggi e costa meno.",
         gpt5Codex:
-          "GPT-5 Codex - modello di codifica specializzato OpenAI con eccezionali capacità di programmazione e tecnica",
+          "GPT-5 Codex: il modello di OpenAI specializzato nel codice, con capacità di programmazione e tecniche eccezionali",
         gpt51Codex:
-          "GPT-5.1 ha sintonizzato per la codifica degli agentic nel Codex di OpenAI: lunghi loop di editing, run e fix in repository reali, con il contesto 400K. Valore equo per il codice al suo prezzo. Meno adatto per chat o scrittura aperta, e il nuovo GPT-6.1 Sol si è spostato oltre.",
+          "GPT-5.1 ottimizzato per il coding agentico in Codex di OpenAI: lunghi cicli di modifica, esecuzione e correzione su repository reali, con contesto da 400K. Prezzo giusto per il codice. Meno adatto alla chat libera o alla scrittura, e il più recente GPT-6.1 Sol lo ha superato.",
         gpt51:
-          "Aggiornamento di OpenAI del novembre 2025 a GPT-5, con ragionamento adattativo che pensa più a lungo solo su domande difficili e un tono conversazione più caldo. Ancora un modello generale sensibile con il contesto 400K e l'ingresso immagine. GPT-6.1 Sol è più nuovo e più affilato per un po 'più per messaggio.",
-        gpt5: "OpenAI 's agosto 2025 flagship che ha unito risposte rapide e ragionamento profondo in un unico modello. Ancora un tuttofare capace per chat, scrittura e codice, con il contesto 400K e l'ingresso immagine. GPT-6.1 Sol è l'attuale scelta OpenAI: più recente e più forte per un po 'di più per messaggio.",
+          "L’aggiornamento di GPT-5 di novembre 2025, con ragionamento adattivo che pensa più a lungo solo sulle domande difficili e un tono più cordiale. Ancora un generalista sensato con contesto da 400K e input di immagini. GPT-6.1 Sol è più recente e più acuto, per poco di più a messaggio.",
+        gpt5: "L’ammiraglia di OpenAI di agosto 2025 che ha unito risposte rapide e ragionamento profondo in un solo modello. Ancora un tuttofare capace per chat, scrittura e codice, con contesto da 400K e input di immagini. GPT-6.1 Sol è la scelta OpenAI attuale: più recente e più forte per poco di più a messaggio.",
         gpt54Mini:
-          "Il più piccolo GPT-5.4: buon ragionamento, codifica e uso degli strumenti ad un prezzo più basso, con contesto 400K e ingresso immagine. Va bene per chat di alto volume e lavoro sub-agente. GPT-6 Luna è più recente e molto più economico per messaggio, anche se sintonizzato più per velocità che profondità.",
+          "Il GPT-5.4 più piccolo: buon ragionamento, codice e uso degli strumenti a un prezzo più basso, con contesto da 400K e input di immagini. Va bene per chat ad alto volume e lavoro da sub-agente. GPT-6 Luna è più recente e costa molto meno a messaggio, anche se punta più sulla velocità che sulla profondità.",
         gpt54Nano:
-          "OpenAI è il più piccolo GPT-5.4, fatto per la classificazione, l'estrazione dei dati e le chiamate sub-agenti veloci. Economico, rapido, chiama strumenti, legge le immagini. Troppo superficiale per un'analisi reale. GPT-6 Luna è la più recente scelta di budget e costa ancora meno.",
+          "Il GPT-5.4 più piccolo di OpenAI, fatto per classificazione, estrazione di dati e chiamate rapide da sub-agente. Economico, veloce, usa strumenti, legge immagini. Troppo superficiale per un’analisi vera. GPT-6 Luna è la scelta economica più recente e costa ancora meno.",
         gpt5Mini:
-          "Il compatto GPT-5 per le attività quotidiane veloci: risposte brevi, riassunti, semplici chiamate degli strumenti, contesto 400K. Economico e veloce, ma sottile su analisi profonde. GPT-6 Luna è più recente e costa circa un terzo tanto.",
+          "Il GPT-5 compatto per i compiti rapidi di ogni giorno: risposte brevi, riassunti, chiamate semplici agli strumenti, contesto da 400K. Economico e veloce, ma debole nell’analisi approfondita. GPT-6 Luna è più recente e costa circa un terzo.",
         gpt5Nano:
-          "OpenAI è il più piccolo GPT-5 e ancora uno dei modelli più economici qui. Bene per la classificazione, il tagging e le risposte brevi a volume. Non per la codifica o l'analisi reale. GPT-6 Luna è il nuovo modello di bilancio, a un prezzo leggermente più alto.",
+          "Il GPT-5 più piccolo di OpenAI e ancora uno dei modelli più economici qui. Va bene per classificazione, tagging e risposte brevi in grandi volumi. Non per il codice o l’analisi vera. GPT-6 Luna è il modello economico più recente, a un prezzo appena più alto.",
         gptOss120b:
           "Modello a pesi aperti di OpenAI, con 117B di parametri totali, architettura a miscela di esperti e licenza Apache 2.0. Buono nel ragionamento e nel codice a un costo minimo. Usa strumenti, ha 131K di contesto e riceve solo testo. Filtri più leggeri della linea GPT-6 di OpenAI, ma ancora presenti. GLM-5.3 ha un prezzo simile e offre 1M di contesto.",
         kimiK2Thinking:
-          "La versione di ragionamento del novembre 2025 di Kimi K2, costruita per continuare a pensare attraverso centinaia di chiamate degli strumenti incatenate senza perdere il filo. Buon per la ricerca e multi-step agente lavoro a basso prezzo, livello di contenuto aperto. Testo solo e più lento della semplice K2. Kimi K3 è la scelta più recente.",
+          "La versione di ragionamento di Kimi K2 di novembre 2025, fatta per continuare a ragionare lungo centinaia di chiamate a strumenti concatenate senza perdere il filo. Adatta a ricerca e lavoro da agente in più passaggi a basso prezzo, livello di contenuti aperto. Solo testo e più lenta del K2 base. Kimi K3 è la scelta più recente.",
         minimaxM27:
-          "Modello orientato all'agente di MiniMax per il lavoro pratico: debugging, modellazione finanziaria, generazione di documenti e corse multi-agent. Contesto intelligente ed economico 196K, solo testo, livello di contenuto aperto. MiniMax M3.1 Flash lo sostituisce: più forte, multimodale, contesto 1M e più economico.",
+          "Il modello di MiniMax orientato agli agenti per il lavoro concreto: debug, modelli finanziari, generazione di documenti e sessioni multi-agente. Intelligente ed economico, contesto da 196K, solo testo, livello di contenuti aperto. MiniMax M3.1 Flash lo sostituisce: più forte, multimodale, contesto da 1M e più economico.",
         mimoV2Pro:
-          "Il fiore all'occhiello della linea MiMo V2 di Xiaomi, costruito per l'orchestrazione dell'agente e i lunghi flussi di lavoro di ingegneria con contesto 1M. Forte ragionamento e codifica ad un prezzo basso, solo testo, livello di contenuto aperto. MiMo V2.6 Pro è più recente e leggermente più economico.",
+          "L’ammiraglia della linea MiMo V2 di Xiaomi, pensata per orchestrare agenti e per lunghi flussi di ingegneria con contesto da 1M. Ragionamento e codice solidi a basso prezzo, solo testo, livello di contenuti aperto. MiMo V2.6 Pro è più recente e costa un po’ meno.",
         glm45Air:
-          "Il leggero GLM 4.5, un mix-of-expert 106B con solo 12B attivo, quindi le risposte vengono veloci e convenienti. Va bene per chat informale e semplici compiti, contesto 128K, solo testo. E' stato per il ragionamento. GLM-5.3 Flash è più recente e più economico.",
+          "Il GLM 4.5 leggero, un mixture-of-experts da 106B con solo 12B attivi: risposte rapide ed economiche. Va bene per chat informali e compiti semplici, contesto da 128K, solo testo. Il ragionamento è datato. GLM-5.3 Flash è più recente e costa meno.",
         glm45v:
-          "Z. AI modello di visione costruito su GLM-4.5 -Air, un mix-of-expert 106B. Legge screenshot, grafici e foto, chat e strumenti di chiamata. Solo contesto 64K e ragionamento datato. GLM-5.3 Flash è il nuovo, più economico Z. AI pick.",
+          "Il modello di visione di Z.AI basato su GLM-4.5-Air, un mixture-of-experts da 106B. Legge screenshot, grafici e foto, chatta e usa strumenti. Solo 64K di contesto e ragionamento datato. GLM-5.3 Flash è la scelta Z.AI più recente ed economica.",
         geminiFlash25Lite:
-          "Google è più economico 2025 Gemini: penny per messaggio, contesto 1M, testo, immagine, video e ingresso audio. Ottimo per il tagging di massa, la traduzione e le risposte brevi, poco profonde sul ragionamento. Gemini 3.5 Flash Lite è più recente, ma costa quasi quattro volte di più, quindi questo guadagna ancora il suo posto.",
+          "Il Gemini più economico del 2025: pochi centesimi a messaggio, contesto da 1M, input di testo, immagini, video e audio. Ottimo per tagging in blocco, traduzioni e risposte brevi, debole nel ragionamento. Gemini 3.5 Flash Lite è più recente ma costa quasi quattro volte tanto, quindi questo si merita ancora il suo posto.",
         geminiFlash25Flash:
-          "Google 2025 ibrido ragionamento Flash con un budget di pensiero controllabile, contesto 1M e testo, immagine, video e ingresso audio. Ancora un'opzione economica e veloce per i riassunti e la chat di tutti i giorni. Gemini 3.8 Flash è più recente e più intelligente, ma costa circa il doppio.",
+          "Il Flash ibrido di Google del 2025, con budget di ragionamento regolabile, contesto da 1M e input di testo, immagini, video e audio. Ancora un’opzione veloce ed economica per riassunti e chat quotidiane. Gemini 3.8 Flash è più recente e più intelligente ma costa circa il doppio.",
         geminiFlash25Pro:
-          "Modello di pensiero 2025 di Google con contesto 1M, forte a analisi e codice a lungo documento per il suo tempo. Ora chiaramente una generazione dietro. Gemini 4 Argon è l'attuale scelta della classe Pro, ad un prezzo piuttosto più alto.",
+          "Il modello di ragionamento di Google del 2025 con contesto da 1M, forte ai suoi tempi nell’analisi di documenti lunghi e nel codice. Oggi è chiaramente una generazione indietro. Gemini 4 Argon è l’attuale scelta di classe Pro, a un prezzo un po’ più alto.",
         deepseekV31:
-          "DeepSeek 's agosto 2025 ibrido che passa tra risposte rapide e passo-passo pensare in un unico modello. Un coder a buon mercato capace costruito su un mix-of-experts di 671B, solo testo. DeepSeek V4.1 Flash è più recente a circa un terzo del prezzo.",
+          "L’ibrido di DeepSeek di agosto 2025 che alterna risposte rapide e ragionamento passo passo nello stesso modello. Un programmatore capace ed economico, basato su un mixture-of-experts a pesi aperti da 671B, solo testo. DeepSeek V4.1 Flash è più recente e costa circa un terzo.",
         deepseekR1:
-          "Il modello di ragionamento a peso aperto del gennaio 2025 che ha dimostrato la catena visibile del pensiero potrebbe essere economico. Ancora solida per matematica e logica, ma lenta, verbosa e reticente sulla politica la Cina considera sensibile. DeepSeek V4.1 Flash è più recente e una frazione del prezzo.",
+          "Il modello di ragionamento a pesi aperti di gennaio 2025 che ha dimostrato che una catena di ragionamento visibile può costare poco. Ancora valido per matematica e logica, ma lento, prolisso e reticente sui temi politici che la Cina considera sensibili. DeepSeek V4.1 Flash è più recente e costa una frazione.",
         qwen3235bFree:
-          "Qwen3 235B, un modello misto di esperti con parametri attivi 22B. Codice solido e ragionamento su un bilancio, chiama strumenti, 131K contesto. Solo testo e una generazione dietro: Qwen 3.8 Flash è più recente, legge immagini e costi circa lo stesso.",
+          "Qwen3 235B di Alibaba, a pesi aperti: un mixture-of-experts con 22B parametri attivi. Codice e ragionamento solidi con poca spesa, usa strumenti, contesto da 131K. Solo testo e una generazione indietro: Qwen 3.8 Flash è più recente, legge immagini e costa più o meno uguale.",
         deepseekR1Distill:
-          "Un piccolo Qwen -distillato basato di DeepSeek R1 per il ragionamento poco costoso passo-passo, solo testo, breve contesto 32K. Nessun fornitore lo serve più. DeepSeek V4.1 Flash lo sostituisce: più intelligente, visionabile, contesto 1M, e ancora costa quasi nulla.",
+          "Una piccola distillazione di DeepSeek R1 su base Qwen, per un ragionamento passo passo economico, solo testo, contesto breve da 32K. Nessun provider la offre più. DeepSeek V4.1 Flash la sostituisce: più intelligente, legge immagini, contesto da 1M e costa ancora quasi nulla.",
         qwen257b:
-          "Il piccolo modello 7B di Alibaba a peso aperto dal 2024. Economico e veloce per chat semplice, riscritture brevi e traduzione di base, contesto 32K. Debole a codifica e analisi secondo gli standard di oggi. Qwen 3.8 Flash è il nuovo Alibaba pick, più intelligente per un po 'di più.",
+          "Il piccolo modello a pesi aperti da 7B di Alibaba, del 2024. Economico e veloce per chat semplici, brevi riscritture e traduzioni di base, contesto da 32K. Debole nel codice e nell’analisi per gli standard di oggi. Qwen 3.8 Flash è la scelta Alibaba più recente, più intelligente per poco di più.",
         dallE3:
-          "DALL -E 3 - Modello di generazione di immagini OpenAI con immagini dettagliate e di alta qualità da richieste di testo",
+          "DALL-E 3: il modello di OpenAI che genera immagini dettagliate e di alta qualità da prompt testuali",
         gptImage1:
-          "GPT -Image-1 - OpenAI modello di generazione rapida e conveniente dell'immagine",
+          "GPT-Image-1: il modello di OpenAI per generare immagini in modo veloce ed economico",
         fluxSchnell:
-          "Flux Schnell - Modello di generazione rapida delle immagini Black Forest Labs ottimizzato per la velocità",
+          "Flux Schnell: il modello di Black Forest Labs per generare immagini, ottimizzato per la velocità",
         fluxPro:
-          "Cavallo di lavoro testuale-image di Black Forest Labs dalla generazione FLUX.1. Composizione pulita, rapida e veloce. Testo in solo, nessuna modifica da un'immagine di riferimento. FLUX.2 Pro costa circa la metà e prende le immagini di riferimento, quindi questo si adatta principalmente alle richieste già sintonizzate per esso.",
+          "Il collaudato modello text-to-image di Black Forest Labs della generazione FLUX.1. Composizione pulita, segue bene il prompt, risultati rapidi. Accetta solo testo, niente modifiche da immagine di riferimento. FLUX.2 Pro costa circa la metà e accetta immagini di riferimento, quindi questo serve soprattutto per prompt già calibrati su di lui.",
         flux2Max:
-          "Il livello superiore della famiglia FLUX.2 dei Black Forest Labs. Genera da testo o modifiche da immagini di riferimento, con il maggior dettaglio e la coerenza nella riga. Prezzo premium, più volte il costo di FLUX.2 Pro. Salvalo per colpi di eroe e complicate modifiche multi-riferimento; per il lavoro quotidiano FLUX.2 Pro ti ottiene la maggior parte del modo per meno. Legacy: FLUX.3 lo sostituisce, più affilato e più economico per immagine.",
+          "La fascia più alta della famiglia FLUX.2 di Black Forest Labs. Genera da testo o modifica partendo da immagini di riferimento, con il massimo di dettaglio e coerenza della linea. Prezzo premium, diverse volte quello di FLUX.2 Pro. Tienilo per le immagini di punta e le modifiche difficili con più riferimenti; per il lavoro quotidiano FLUX.2 Pro ti porta quasi allo stesso punto spendendo meno. Superato: FLUX.3 lo sostituisce, più nitido e meno caro per immagine.",
         flux2Klein4b:
-          "FLUX.2 Klein 4B - Black Forest Labs modello di immagine più veloce e conveniente, ottimizzato per casi di utilizzo ad alta produttività. Legacy: FLUX.3 Klein lo sostituisce.",
+          "FLUX.2 Klein 4B: il modello di immagini più veloce ed economico di Black Forest Labs, ottimizzato per grandi volumi. Superato: FLUX.3 Klein lo sostituisce.",
         riverflowV2Pro:
-          "Riverflow V2 Pro - Il modello di generazione delle immagini più potente di Sourceful con controllo superiore e rendering perfetto del testo",
+          "Riverflow V2 Pro: il modello di immagini più capace di Sourceful, con controllo di alto livello e testo reso alla perfezione",
         riverflowV2Fast:
-          "Riverflow V2 Fast - Il modello di generazione delle immagini più veloce di Sourceful, ottimizzato per le implementazioni di produzione e i flussi di lavoro critici di latenza",
+          "Riverflow V2 Fast: il modello di immagini più veloce di Sourceful, ottimizzato per la produzione e i flussi dove conta la latenza",
         riverflowV2MaxPreview:
-          "Riverflow V2 Max Anteprima - La variante di anteprima più potente di Sourceful, il modello unificato di testo per immagine e immagine per immagine. Legacy: l'anteprima è stata ritirata a monte; utilizzare Riverflow V2 Pro.",
+          "Riverflow V2 Max Preview: la variante di anteprima più capace di Sourceful, un unico modello da testo a immagine e da immagine a immagine. Superato: l’anteprima è stata ritirata dal fornitore; usa Riverflow V2 Pro.",
         riverflowV2StandardPreview:
-          "Riverflow V2 Standard Anteprima - La variante di anteprima standard di Sourceful, il modello unificato di testo per immagine e immagine per immagine superiore alla famiglia Riverflow 1. Legacy: l'anteprima è stata ritirata a monte; utilizzare Riverflow V2 Pro.",
+          "Riverflow V2 Standard Preview: la variante di anteprima standard di Sourceful, un unico modello da testo a immagine e da immagine a immagine che supera la famiglia Riverflow 1. Superato: l’anteprima è stata ritirata dal fornitore; usa Riverflow V2 Pro.",
         riverflowV2FastPreview:
-          "Riverflow V2 Fast Preview - La variante di anteprima più veloce di Sourceful, il modello unificato di testo-immagine e immagine-immagine al punto di prezzo più basso. Legacy: l'anteprima è stata ritirata a monte; utilizzare Riverflow V2 Fast.",
+          "Riverflow V2 Fast Preview: la variante di anteprima più veloce di Sourceful, un unico modello da testo a immagine e da immagine a immagine al prezzo più basso. Superato: l’anteprima è stata ritirata dal fornitore; usa Riverflow V2 Fast.",
         flux2Flex:
-          "FLUX.2 Flex - Il modello di immagine dei Black Forest Labs si escellerà in un'architettura unificata con il rendering di testo complesso, la tipografia e la modifica multi-referenza",
+          "FLUX.2 Flex: il modello di immagini di Black Forest Labs che eccelle in testo complesso, tipografia e modifiche con più riferimenti, in un’unica architettura",
         flux2Pro:
-          "Cavallo da lavoro FLUX.2 di Black Forest Labs per la generazione e la modifica. Prende testo più immagini di riferimento, mantiene caratteri e prodotti coerenti tra i colpi, gestisce bene i tempi lunghi. Prezzo medio. Aprire il livello: filtri più leggeri di Imagen 4, ma non espliciti; Chroma o Lustify v8 coprono quello. Salire fino a FLUX.2 Max solo quando il dettaglio realmente conta.",
+          "Il modello FLUX.2 di Black Forest Labs per generare e modificare immagini. Accetta testo e immagini di riferimento, mantiene coerenti personaggi e prodotti tra uno scatto e l’altro, regge bene i prompt lunghi. Prezzo nella media. Fascia aperta: filtri più leggeri di Imagen 4, ma niente contenuti espliciti; per quelli ci sono Chroma o Lustify v8. Passa a FLUX.2 Max solo quando il dettaglio conta davvero.",
         gemini3ProImagePreview:
-          "Google Gemini 3 Pro Image, in anteprima. Il più forte Nano Banana: segue i suggerimenti complessi più da vicino, rende il testo leggibile all'interno delle immagini e modifica le immagini caricate. Filtri a monte principale, nessuna chiamata degli strumenti, 64K contesto. Diverse volte il prezzo di Nano Banana, in modo da salvarlo per lavoro dove la qualità dell'immagine conta.",
+          "Gemini 3 Pro Image di Google, in anteprima. Il Nano Banana più forte: segue meglio i prompt complessi, scrive testo leggibile nelle immagini e modifica le foto che carichi. Filtri mainstream, niente strumenti, contesto da 64K. Costa diverse volte Nano Banana: tienilo per i lavori in cui la qualità dell’immagine conta.",
         gpt5ImageMini:
-          "OpenAI 's GPT-5 Image Mini: GPT-5 Mini competenze linguistiche più la generazione di immagini e la modifica nella stessa chat. Legge immagini, contesto 400K. Filtri a valle, senza chiamate. Pricier di Nano Banana e vicino a Nano Banana Pro, quindi confrontare sia sul proprio prompt. Legacy: OpenRouter lo ritira il 1o dicembre 2026. Utilizzare Nano Banana 2.1 in chat, o GPT Image 2.6 Flare per la qualità OpenAI.",
+          "GPT-5 Image Mini di OpenAI: le capacità linguistiche di GPT-5 Mini più generazione e modifica di immagini nella stessa chat. Legge immagini, contesto da 400K. Filtri mainstream, niente strumenti. Costa più di Nano Banana e quasi quanto Nano Banana Pro: confrontali sul tuo prompt. Superato: OpenRouter lo ritira il 1° dicembre 2026. In chat usa Nano Banana 2.1, oppure GPT Image 2.6 Flare per la qualità OpenAI.",
         gpt5Image:
-          "GPT-5 abbinato al generatore di immagini OpenAI: chat, quindi creare o modificare le immagini nella stessa conversazione, con l'ingresso dell'immagine. Buon per iterating su visuals in parole semplici. Nessuna chiamata degli strumenti, e costoso per messaggio. GPT-5 Image Mini è l'opzione più economica; Nano Banana Pro vale la pena confrontare.",
+          "GPT-5 abbinato al generatore di immagini di OpenAI: chatti, poi crei o modifichi immagini nella stessa conversazione, con input di immagini. Comodo per affinare un’immagine a parole. Niente strumenti, e caro a messaggio. GPT-5 Image Mini è l’opzione più economica; vale la pena confrontarlo con Nano Banana Pro.",
         gpt54Image2:
-          "Il ragionamento GPT-5.4 combinato con la generazione GPT Image 2, in modo da una chat può passare dall'analisi o dal codice alle immagini finite. Legge anche le immagini. Niente chiamate e costoso. GPT-5 Image Mini costa molto meno; Nano Banana e Nano Banana Pro sono le altre scelte di immagine attuali.",
+          "Il ragionamento di GPT-5.4 unito alla generazione di GPT Image 2: nella stessa chat passi dall’analisi o dal codice alle immagini finite. Legge anche immagini. Niente strumenti, e costa caro. GPT-5 Image Mini costa molto meno; Nano Banana e Nano Banana Pro sono le altre scelte attuali per le immagini.",
         seedream45:
-          "Il modello di immagine di ByteDance per la generazione e la modifica in uno. Forte nei ritratti, mantenendo un soggetto coerente e combinando diverse immagini di input in una scena. Prezzo medio, vicino a FLUX.2 Pro. Aprire il livello: filtri più leggeri del mainstream, non espliciti. Una buona seconda opinione quando FLUX.2 Pro manca il look che si desidera. Legacy: Seedream 5.5 lo sostituisce a metà prezzo.",
-        sdxl: "Stable Diffusion XL - modello di generazione di immagini aperte di alta qualità di AI",
+          "Il modello di ByteDance che genera e modifica immagini in un colpo solo. Forte nei ritratti, mantiene coerente il soggetto e fonde più immagini in una sola scena. Prezzo nella media, vicino a FLUX.2 Pro. Fascia aperta: filtri più leggeri del mainstream, niente contenuti espliciti. Un buon secondo parere quando FLUX.2 Pro non centra lo stile che cerchi. Superato: Seedream 5.5 lo sostituisce a metà prezzo.",
+        sdxl: "Stable Diffusion XL: il modello aperto di Stability AI per generare immagini di alta qualità",
         cassetteMusic:
-          "CassetteAI Music - generazione veloce di testo-musica su Fal.ai con lunghezze di clip fino a tre minuti",
+          "CassetteAI Music: musica da testo in tempi rapidi su Fal.ai, con brani fino a tre minuti",
         musicgenStereo:
-          "MusicGen open source di Meta nella sua versione stereo. Musica strumentale da un prompt di testo: genere, umore, strumenti. Niente voci o testi. A buon mercato. Buon per i letti di sottofondo e loop; per le canzoni con la voce utilizzare ElevenLabs Music o Sonauto Song.",
+          "MusicGen di Meta, open source, in versione stereo. Musica strumentale da un prompt testuale: genere, atmosfera, strumenti. Niente voce né testi. Costa poco. Ideale per basi di sottofondo e loop; per canzoni con voce usa ElevenLabs Music o Sonauto Song.",
         stableAudio:
-          "Stable Audio - Stability AI modello di musica e generazione audio per clip di alta qualità",
+          "Stable Audio: il modello di Stability AI per generare musica e audio di alta qualità",
         udioV2:
-          "Udio v2 - Generazione musicale AI di alta qualità con voce e qualità di produzione completa",
+          "Udio v2: musica AI di alta qualità con voce e produzione completa",
         modelsLabMusicGen:
-          "Modelli modello di testo-musica di Lab, con uscita MP3, WAV o FLAC. Prompt-driven tracce per musica di sottofondo e jingles. Costi più volte di Lyria 3 o MusicGen Stereo, e il suo modello sottostante non è documentato. Prova Lyria 3 prima per qualità ad un prezzo più basso.",
+          "Il modello text-to-music di ModelsLab, con output MP3, WAV o FLAC. Brani guidati dal prompt per musiche di sottofondo e jingle. Costa diverse volte più di Lyria 3 o MusicGen Stereo, e il modello alla base non è documentato. Per la qualità a prezzo più basso, prova prima Lyria 3.",
         modelsLabElevenlabsMusic:
-          "ElevenLabs ' modello musicale. Piene tracce con voce e testi in diverse lingue, o strumentali, guidati dal vostro prompt. Si applicano i filtri dei contenuti di Mainstream. Gamma di prezzo superiore per la musica. Forte per le canzoni lucide e pronte alla radio; per i brani completi più economici con la voce prova Sonauto Song.",
+          "Il modello musicale di ElevenLabs. Brani completi con voce e testi in diverse lingue, oppure strumentali, guidati dal tuo prompt. Si applicano i filtri mainstream. Fascia di prezzo alta per la musica. Ottimo per canzoni rifinite, pronte per la radio; per brani completi con voce a meno prova Sonauto Song.",
         modelsLabSonautoSong:
-          "Il generatore di canzoni di Sonauto. Canzoni pieni di voci e testi in molti generi, a basso prezzo per tracce complete. Aprire il livello, con filtri più leggeri di ElevenLabs. La polish di produzione varia; per le miscele più pulite pagano per ElevenLabs Music o Lyria 3 Pro Preview.",
+          "Il generatore di canzoni di Sonauto. Canzoni complete con voce e testi in tantissimi generi, a basso prezzo per brani interi. Fascia aperta, con filtri più leggeri di ElevenLabs. La resa della produzione varia; per mix più puliti spendi di più per ElevenLabs Music o Lyria 3 Pro Preview.",
         modelsLabLyria3:
-          "GoogleLa Lyria 3. Tracce originali di circa 30 secondi da un prompt dei testi, con alta qualità di produzione. Molto economico per quello che offre. Principalstream: Si applicano i filtri di Google. Troppo breve per le canzoni piene; Lyria 3 Pro Preview gestisce la lunghezza totale.",
+          "Lyria 3 di Google. Brani originali di circa 30 secondi da un prompt testuale, con un’ottima qualità di produzione. Costa pochissimo per quello che dà. Mainstream: valgono i filtri di Google. Troppo corto per canzoni intere; per la durata completa c’è Lyria 3 Pro Preview.",
         modelsLabCogVideoX:
-          "CogVideoX - ModelliIl modello text-to-video di Lab per la generazione di clip video brevi",
-        modelsLabWanx:
-          "Wanx - Modelli modello di generazione testo-video di Lab",
+          "CogVideoX: il modello text-to-video di ModelsLab per brevi clip video",
+        modelsLabWanx: "Wanx: il modello text-to-video di ModelsLab",
         modelsLabWan22:
-          "Wan 2.2 Ultra - Modelli modello di generazione test-video di alta qualità",
+          "Wan 2.2 Ultra: il modello text-to-video di alta qualità di ModelsLab",
         modelsLabWan21:
-          "Wan 2.1 Ultra - ModelliIl modello di generazione testo-video di Lab con una qualità migliorata",
+          "Wan 2.1 Ultra: il modello text-to-video di ModelsLab, con qualità migliorata",
         modelsLabWan25T2V:
-          "Wan 2.5 T2V - ModelliLab's Wan 2.5 modello di generazione testo-video",
+          "Wan 2.5 T2V: il modello Wan 2.5 da testo a video su ModelsLab",
         modelsLabWan25I2V:
-          "Wan 2.5 I2V - ModelliLab's Wan 2.5 immagine-video modello di generazione",
+          "Wan 2.5 I2V: il modello Wan 2.5 da immagine a video su ModelsLab",
         modelsLabWan27T2V:
-          "Modello video Wan 2.7 di Alibaba. Clips fino a 10 secondi (15 via ModelsLab) fino a 1080p, molti rapporti di aspetto, audio nativo e frame opzionali prima e ultimo per guidare il colpo. Prezzo medio al secondo. Un tuttofare flessibile; per i test più economici utilizzare Seedance 1.5 Pro, per il realismo top-end Veo 3.1. Legacy: Wan 3.0 lo sostituisce, stesso prezzo 720p con clip fino a 30 secondi.",
+          "Il modello video Wan 2.7 di Alibaba. Clip fino a 10 secondi (15 tramite ModelsLab) fino a 1080p, tanti formati, audio nativo e fotogrammi iniziale e finale opzionali per guidare l’inquadratura. Prezzo al secondo nella media. Un tuttofare flessibile; per test più economici usa Seedance 1.5 Pro, per il massimo realismo Veo 3.1. Superato: Wan 3.0 lo sostituisce, stesso prezzo a 720p con clip fino a 30 secondi.",
         modelsLabWan26T2V:
-          "Wan 2.6 T2V - ModelliLab's Wan 2.6 modello di generazione testo-video",
+          "Wan 2.6 T2V: il modello Wan 2.6 da testo a video su ModelsLab",
         modelsLabWan26I2V:
-          "Modello di immagine-video di Alibaba Wan 2.6: portalo a una cornice iniziale e anima la scena, con audio nativo. 5 o 10 secondi clip a 720p o 1080p, paesaggio o ritratto. Circa lo stesso prezzo al secondo di Wan 2.7. Scegliere Wan 2.7 T2V quando si desidera anche una cornice di fine obiettivo o più rapporti di aspetto.",
+          "Il modello image-to-video Wan 2.6 di Alibaba: gli dai un fotogramma iniziale e anima la scena, con audio nativo. Clip da 5 o 10 secondi a 720p o 1080p, orizzontali o verticali. Costa al secondo più o meno quanto Wan 2.7. Scegli Wan 2.7 T2V se vuoi anche un fotogramma finale o più formati.",
         modelsLabWan26I2VFlash:
-          "La variante di velocità di Wan 2.6 immagine-video. Trasforma un ancora in un 5 o 10 secondo clip a 720p o 1080p con le aspette più brevi. Stesso prezzo al secondo come standard Wan 2.6 I2V, quindi sceglilo quando si tratta di turnaround. L'audio nativo non è elencato per questa variante; il modello standard lo ha.",
+          "La variante veloce di Wan 2.6 image-to-video. Trasforma un’immagine fissa in una clip da 5 o 10 secondi a 720p o 1080p, con attese più brevi. Stesso prezzo al secondo del Wan 2.6 I2V standard: sceglilo quando conta la rapidità. Per questa variante l’audio nativo non è indicato; il modello standard ce l’ha.",
         modelsLabSeedanceT2V:
-          "Seedance T2V - Il modello di generazione testo-video di BytePlus",
+          "Seedance T2V: il modello text-to-video di BytePlus",
         modelsLabSeedanceI2V:
-          "Seedance I2V - BytePlus modello di generazione immagine-video",
+          "Seedance I2V: il modello image-to-video di BytePlus",
         modelsLabOmnihuman:
-          "Omnihuman - Il modello di generazione video umana di BytePlus",
+          "Omnihuman: il modello di BytePlus per video con persone",
         modelsLabSeedance1ProI2V:
-          "Seedance 1.0 Pro I2V - BytePlus modello professionale di immagine-video",
+          "Seedance 1.0 Pro I2V: il modello image-to-video professionale di BytePlus",
         modelsLabSeedance1ProFastI2V:
-          "Seedance 1.0 Pro Fast I2V - BytePlus veloce modello professionale di immagine-video",
+          "Seedance 1.0 Pro Fast I2V: il modello image-to-video professionale e veloce di BytePlus",
         modelsLabSeedance1ProFastT2V:
-          "Seedance 1.0 Pro Fast T2V - BytePlus veloce modello professionale di testo-video",
+          "Seedance 1.0 Pro Fast T2V: il modello text-to-video professionale e veloce di BytePlus",
         modelsLabOmnihuman15:
-          "OmniHuman 1.5 di ByteDance anima una persona da una singola foto, guidata da un brano audio: teste di conversazione, canto, gesti. Uno specialista per avatar e doppiaggio, non un modello di testo-video generale. Pricier al secondo rispetto alla maggior parte dei modelli video di fascia media. Per le scene senza una persona parlante, scegli Kling 3.0 o Wan 2.7.",
+          "OmniHuman 1.5 di ByteDance anima una persona partendo da una sola foto, guidata da una traccia audio: volti che parlano, canto, gesti. Uno specialista per avatar e doppiaggio, non un modello text-to-video generico. Costa al secondo più della maggior parte dei modelli video di fascia media. Per scene senza una persona che parla, scegli Kling 3.0 o Wan 2.7.",
         modelsLabSeedance15Pro:
-          "ByteDance's Seedance 1.5 Pro, venduto attraverso il suo cloud BytePlus. Testo a video con audio nativo, 480p a 1080p, paesaggio o ritratto. Uno dei modelli video più economici qui per clip, e 480p costa la metà del tasso 720p. Ottimo per testare idee e volumi; Seedance 2.0 è il passo avanti per il controllo del telaio, la consistenza e 4K.",
+          "Seedance 1.5 Pro di ByteDance, venduto tramite il suo cloud BytePlus. Da testo a video con audio nativo, da 480p a 1080p, orizzontale o verticale. Tra i modelli video più economici qui per clip, e a 480p costa la metà che a 720p. Ottimo per provare idee e produrre in quantità; Seedance 2.0 è il passo successivo per controllo dei fotogrammi, coerenza e 4K.",
         modelsLabVeo2:
-          "Veo 2 - Google modello di generazione video di alta qualità tramite ModelsLab",
+          "Veo 2: il modello video di alta qualità di Google, tramite ModelsLab",
         modelsLabVeo3:
-          "Veo 3 - L'ultimo modello di video generazione Google tramite ModelsLab",
+          "Veo 3: l’ultimo modello video di Google, tramite ModelsLab",
         modelsLabVeo3Fast:
-          "Veo 3 Fast - Il modello di generazione video veloce di Google tramite ModelsLab",
+          "Veo 3 Fast: il modello video veloce di Google, tramite ModelsLab",
         modelsLabVeo3FastPreview:
-          "Veo 3 Fast Preview - modello di anteprima rapida generazione video di Google tramite ModelsLab",
+          "Veo 3 Fast Preview: l’anteprima del modello video veloce di Google, tramite ModelsLab",
         modelsLabVeo31:
-          "Il modello video di punta di Google. Realismo cinematografico, audio nativo con effetti dialoghi e sonori, 4-8 secondi clip fino a 4K, primo e ultimo controllo frame. Il modello video più costoso del catalogo. Vale la pena per gli scatti finali; abbozzo su Veo 3.1 Fast ad una frazione del prezzo.",
+          "Il modello video di punta di Google. Realismo cinematografico, audio nativo con dialoghi ed effetti sonori, clip da 4 a 8 secondi fino a 4K, controllo di primo e ultimo fotogramma. Il modello video più caro del catalogo. Vale la spesa per le riprese finali; fai le bozze con Veo 3.1 Fast a una frazione del prezzo.",
         modelsLabVeo31Fast:
-          "Il livello più veloce ed economico del Veo 3.1 di Google. Stesso 4-8 secondi clip, audio nativo, fino a 4K e controllo frame, per circa un terzo a metà del prezzo pieno Veo 3.1. Abbandona un po' di fedeltà a colpi esigenti. Il posto dolce per la maggior parte del lavoro di Veo; Veo 3.1 Lite è ancora più economico.",
+          "La versione veloce e più economica di Veo 3.1 di Google. Stesse clip da 4 a 8 secondi, audio nativo, fino a 4K e controllo dei fotogrammi, da circa un terzo a metà del prezzo di Veo 3.1 completo. Perde un po’ di fedeltà sulle riprese impegnative. Il giusto compromesso per quasi tutto il lavoro con Veo; Veo 3.1 Lite costa ancora meno.",
         modelsLabKlingV21I2V:
-          "Kling V2.1 I2V - Versione immagine-video di Kling AI 2.1",
+          "Kling V2.1 I2V: il modello image-to-video di Kling AI, versione 2.1",
         modelsLabKlingV25TurboI2V:
-          "Kling 2.5 Turbo per immagine-video: animare un ancora in un corto clip. A buon mercato per clip e veloce, con il movimento vivace di Kling. Nessun audio nativo elencato. Kling 3.0 aggiunge suono e colpi fino a 15 secondi per più soldi.",
+          "Kling 2.5 Turbo da immagine a video: anima un’immagine fissa in una clip breve. Economico per clip e rapido, con il movimento vivace tipico di Kling. Audio nativo non indicato. Kling 3.0 aggiunge il sonoro e inquadrature fino a 15 secondi, spendendo di più.",
         modelsLabKlingV25TurboT2V:
-          "Kling 2.5 Turbo dal testo. 5 o 10 secondi clip in 16:9, 9:16 o 1:1, tra i più economici per clip nel catalogo. Forte movimento per il prezzo, nessun audio nativo. Aggiornamento a Kling 3.0 T2V per suono e clip fino a 15 secondi.",
+          "Kling 2.5 Turbo da testo. Clip da 5 o 10 secondi in 16:9, 9:16 o 1:1, tra le più economiche per clip del catalogo. Movimento convincente per il prezzo, niente audio nativo. Passa a Kling 3.0 T2V per il sonoro e clip fino a 15 secondi.",
         modelsLabKlingV2MasterT2V:
-          "Kling V2 Master T2V - Kling AI modello di qualità master text-to-video",
+          "Kling V2 Master T2V: il modello text-to-video di Kling AI in qualità Master",
         modelsLabKlingV2MasterI2V:
-          "Kling V2 Master I2V - Kling AI modello di immagine-video di qualità superiore",
+          "Kling V2 Master I2V: il modello image-to-video di Kling AI in qualità Master",
         modelsLabKlingV21MasterT2V:
-          "Kling 2.1 Master, il livello premium della generazione 2.1 di Kling. 5 o 10 secondi clip dal testo con alta fedeltà visiva. Prezzo vicino alla parte superiore del catalogo, circa tre volte Kling 3.0 T2V, che è più recente e aggiunge audio nativo. Per lo più vale la pena per le richieste che già funzionano bene qui.",
+          "Kling 2.1 Master, la fascia premium della generazione 2.1 di Kling. Clip da 5 o 10 secondi da testo con alta fedeltà visiva. Prezzo tra i più alti del catalogo, circa il triplo di Kling 3.0 T2V, che è più recente e aggiunge l’audio nativo. Conviene soprattutto per prompt che qui funzionano già bene.",
         modelsLabKlingV21MasterI2V:
-          "Kling 2.1 Master per immagine-video: anima un clip ancora in 5 o 10 secondi con alta fedeltà visiva. Prezzo vicino alla parte superiore del catalogo, circa tre volte il più recente Kling 3.0, che porta anche audio nativo. Sceglilo solo se il suo look è esattamente quello di cui hai bisogno; Kling V2.5 Turbo I2V è l'alternativa economica.",
+          "Kling 2.1 Master da immagine a video: anima un’immagine fissa in una clip da 5 o 10 secondi con alta fedeltà visiva. Prezzo tra i più alti del catalogo, circa il triplo del più recente Kling 3.0, che porta anche l’audio nativo. Sceglilo solo se il suo stile è proprio quello che ti serve; Kling V2.5 Turbo I2V è l’alternativa economica.",
         modelsLabKlingV16MultiI2V:
-          "Kling V1.6 Multi I2V - Kling AI versione multi-immagine-video 1.6",
+          "Kling V1.6 Multi I2V: il modello di Kling AI da più immagini a video, versione 1.6",
         modelsLabKling30T2V:
-          "Kling 3.0 Pro di Kuaishou. Audio nativo, 3-15 secondi clip a 720p, primo e ultimo controllo frame, 16:9, 9:16 o 1:1. 720p è il soffitto; per 1080p e sopra guardare Veo 3.1 Fast o Hailuo 3. Kling 3.0 Std costa meno quando si inizia da un'immagine.",
+          "Kling 3.0 Pro di Kuaishou. Audio nativo, clip da 3 a 15 secondi a 720p, controllo di primo e ultimo fotogramma, 16:9, 9:16 o 1:1. Movimento vivace e credibile a un prezzo nella media. 720p è il massimo; per 1080p e oltre guarda Veo 3.1 Fast o Hailuo 3. Kling 3.0 Std costa meno se parti da un’immagine.",
         modelsLabLtx2ProT2V:
-          "LTX-2 Pro di Lightricks. Testo a video a 2K o 4K, in clip di circa 6-10 secondi. Un prezzo medio-arancio per questa risoluzione, che lo rende il percorso di bilancio a 4K accanto al Veo 3.1. Nessun audio nativo elencato qui; per il suono con 4K utilizzare Veo 3.1 Fast.",
+          "LTX-2 Pro di Lightricks. Da testo a video in 2K o 4K, in clip da circa 6 a 10 secondi. Un prezzo medio per quella risoluzione, che ne fa la via economica al 4K accanto a Veo 3.1. Audio nativo non indicato qui; per il sonoro in 4K usa Veo 3.1 Fast.",
         modelsLabLtx2ProI2V:
-          "LTX 2 PRO I2V - modello professionale di generazione di immagini-video di LTX",
+          "LTX 2 PRO I2V: il modello image-to-video professionale di LTX",
         modelsLabLtx23ProI2V:
-          "Lightricks' LTX 2.3 Pro per immagine-video: anima un ancora a 2K o 4K in 6-10 secondi clip. Più recente di LTX 2 Pro e costato un po 'più in alto. La scelta quando un'immagine ad alta risoluzione deve rimanere nitida in movimento. Nessun audio nativo elencato.",
+          "LTX 2.3 Pro di Lightricks da immagine a video: anima un’immagine fissa in 2K o 4K in clip da 6 a 10 secondi. Più recente di LTX 2 Pro e un po’ più caro. La scelta giusta quando un’immagine ad alta risoluzione deve restare nitida anche in movimento. Audio nativo non indicato.",
         modelsLabHailuo23T2V:
-          "MiniMax's Hailuo 2.3 dal testo o da un'immagine di partenza, nota per il movimento fisico e vivace come danza e azione. 6 o 10 secondi clip fino a 1080p in 16:9. Niente audio nativo. Prezzo medio. Hailuo 3 aggiunge suono, 2K e controllo frame per circa il doppio del costo.",
+          "Hailuo 2.3 di MiniMax, da testo o da un’immagine di partenza, noto per il movimento fisico e vivace come danza e azione. Clip da 6 o 10 secondi fino a 1080p in 16:9. Niente audio nativo. Prezzo nella media. Hailuo 3 aggiunge sonoro, 2K e controllo dei fotogrammi a circa il doppio.",
         modelsLabHailuo02T2V:
-          "Hailuo 02 T2V - Modello di generazione testo-video di MiniMax 02",
+          "Hailuo 02 T2V: il modello text-to-video 02 di MiniMax",
         modelsLabHailuo23I2V:
-          "MiniMax Hailuo 2.3 per immagine-video. Anima un ancora in un 6 o 10 secondi clip con movimento espressivo, fisico. Niente audio nativo. Hailuo 2.3 Fast I2V fa lo stesso lavoro per circa la metà del prezzo con meno lucida.",
+          "Hailuo 2.3 di MiniMax da immagine a video. Anima un’immagine fissa in una clip da 6 o 10 secondi con movimento espressivo e fisico. Niente audio nativo. Hailuo 2.3 Fast I2V fa lo stesso a circa metà prezzo, con una resa meno curata.",
         modelsLabHailuo23FastI2V:
-          "Il livello veloce, economico di Hailuo 2.3 immagine-video. 6 o 10 secondi clip da un ancora a circa la metà del costo della standard Hailuo 2.3 I2V. Ottimo per bozze e volumi, con meno dettagli. Niente audio nativo.",
+          "La versione veloce ed economica di Hailuo 2.3 image-to-video. Clip da 6 o 10 secondi da un’immagine fissa a circa metà del costo di Hailuo 2.3 I2V standard. Ottima per bozze e grandi volumi, con meno dettaglio. Niente audio nativo.",
         modelsLabHailuo02I2V:
-          "Hailuo 02 I2V - MiniMax modello di generazione immagine-video 02",
+          "Hailuo 02 I2V: il modello image-to-video 02 di MiniMax",
         modelsLabHailuo02StartEnd:
-          "Hailuo 02 Start/End - Modella di generazione video per frame start-end di MiniMax",
+          "Hailuo 02 Start/End: il modello video di MiniMax guidato da fotogramma iniziale e finale",
         modelsLabSora2:
-          "OpenAIE' Sora 2. Fisica credibile, audio sincronizzato e dialogo, 4, 8 o 12 secondi clip a 720p. 16:9 solo su questo percorso. Prezzo medio-alto. Sora 2 Pro rende le stesse lunghezze in dettaglio più fine per circa tre volte il costo.",
+          "Sora 2 di OpenAI. Fisica credibile, audio e dialoghi sincronizzati, clip da 4, 8 o 12 secondi a 720p. Solo 16:9 su questa via. Prezzo medio-alto. Sora 2 Pro rende le stesse durate con più dettaglio a circa il triplo.",
         modelsLabSora2Pro:
-          "Il livello premium della Sora 2 di OpenAI. Sincronizzazione audio e maggiore fedeltà, 4, 8 o 12 secondi clip a 720p, 16:9 solo su questo percorso. Uno dei modelli video più costosi qui. Vale la pena per i colpi finali lucidati; Sora 2 copre bozze per circa un terzo del prezzo.",
+          "La fascia premium di Sora 2 di OpenAI. Audio sincronizzato e fedeltà più alta, clip da 4, 8 o 12 secondi a 720p, solo 16:9 su questa via. Tra i modelli video più cari qui. Vale la spesa per le riprese finali rifinite; per le bozze basta Sora 2, a circa un terzo del prezzo.",
         modelsLabGen4Aleph:
-          "La Runway's Aleph è un editor video più di un generatore: dà il filmato esistente e aggiunge o rimuove oggetti, ridisegna, rilegge o cambia l'angolo della fotocamera. Molti rapporti di aspetto, tra cui ampi formati cinematografici. Pricier della maggior parte dei generatori. Per clip fresche da un prompt, utilizzare Veo 3.1 Fast o Kling 3.0.",
+          "Aleph di Runway è più un editor video che un generatore: gli dai un filmato esistente e aggiunge o toglie oggetti, cambia stile o luci, sposta l’angolo di ripresa. Tanti formati, compresi i panoramici da cinema. Costa più della maggior parte dei generatori. Per clip nuove da un prompt usa Veo 3.1 Fast o Kling 3.0.",
         modelsLabLipsync2:
-          "Il lipsync-2 di Sync corrisponde al movimento della bocca in un video esistente a una nuova traccia audio. Costruito per il doppiaggio, tradotto voiceover e il dialogo di fissaggio. Modifica il filmato, non inventa scene. Per una persona parlante da una singola foto, utilizzare Omnihuman 1.5.",
+          "lipsync-2 di Sync adatta il labiale di un video esistente a una nuova traccia audio. Pensato per doppiaggi, voiceover tradotti e correzioni dei dialoghi. Modifica il girato, non inventa scene. Per far parlare una persona partendo da una sola foto, usa Omnihuman 1.5.",
         modelsLabGrokT2V:
-          "xAI Grok Immagini video dal testo. 1 a 15 secondi clip a 480p o 720p, con un primo frame opzionale. Prezzo medio, veloce e sciolto. Aprire il livello, quindi filtri più leggeri di Veo o Sora, anche se non espliciti. Grok Imagine Video 1.5 aggiunge 1080p. Legacy: Grok Imagine Video 1.5 Lite lo sostituisce a meno della metà del prezzo.",
+          "Grok Imagine di xAI, video da testo. Clip da 1 a 15 secondi a 480p o 720p, con un primo fotogramma opzionale. Prezzo nella media, veloce e senza troppe pretese. Fascia aperta: filtri più leggeri di Veo o Sora, ma niente contenuti espliciti. Grok Imagine Video 1.5 aggiunge il 1080p. Superato: Grok Imagine Video 1.5 Lite lo sostituisce a meno della metà del prezzo.",
         modelsLabGrokI2V:
-          "xAI Grok Immagina per immagine-video. Anima una clip ancora in un clip fino a 15 secondi in HD. Un po 'più economico di Grok T2V. Fine per i fermi animati veloci; per una risoluzione più alta, passo fino a Grok Immagina video 1.5. Legacy: Grok Imagine Video 1.5 Lite anima ancora per meno.",
+          "Grok Imagine di xAI da immagine a video. Anima un’immagine fissa in una clip fino a 15 secondi in HD. Costa un po’ meno di Grok T2V. Va bene per animare al volo una foto; per una risoluzione più alta passa a Grok Imagine Video 1.5. Superato: Grok Imagine Video 1.5 Lite anima le immagini spendendo meno.",
         klingV30Std:
-          "Il livello standard del Kling 3.0 di Kuaishou. Gli stessi 3-15 secondi clip con controllo audio e frame nativo di Kling 3.0 T2V, il livello Pro, a 720p. Il più economico Kling 3 scegliere quando si inizia da un'immagine; per il testo semplice richiede Kling 3.0 T2V spesso costa meno.",
+          "La fascia standard di Kling 3.0 di Kuaishou. Le stesse clip da 3 a 15 secondi con audio nativo e controllo dei fotogrammi di Kling 3.0 T2V, la fascia Pro, a 720p. Il Kling 3 più economico se parti da un’immagine; con un semplice prompt testuale spesso costa meno Kling 3.0 T2V.",
         klingVideoO1:
-          "Il modello video multimodale unificato di Kling, progettato per generare clip e modificarli da riferimenti all'interno di un unico modello. Audio nativo, 5 o 10 secondi a 720p, primo e ultimo controllo della cornice. Prezzo medio. Scegliere per il lavoro di riferimento-driven; per testo-to-video semplice, Kling 3.0 T2V è più conveniente.",
+          "Il modello video multimodale unificato di Kling, pensato per generare clip e modificarle da riferimenti in un solo modello. Audio nativo, 5 o 10 secondi a 720p, controllo di primo e ultimo fotogramma. Prezzo nella media. Sceglilo per il lavoro basato su riferimenti; per un semplice text-to-video, Kling 3.0 T2V costa meno.",
         veo31Lite:
-          "Il bilancio di Google Veo 3.1 tier. Audio nativo, 4-8 secondi clip a 720p o 1080p, primo e ultimo controllo della cornice. La via più economica per Veo, ma non 4K. Buon per clip sociali ad alto volume; passo fino a Veo 3.1 Fast quando la qualità conta.",
+          "La fascia economica di Veo 3.1 di Google. Audio nativo, clip da 4 a 8 secondi a 720p o 1080p, controllo di primo e ultimo fotogramma. Il modo più economico per usare Veo, ma niente 4K. Ottimo per clip social in quantità; passa a Veo 3.1 Fast quando conta la qualità.",
         seedance2:
-          "ByteDance's Seedance 2.0. Audio nativo, 4-15 secondi clip da 480p fino a 4K, primo e ultimo frame, e input di riferimento per mantenere i caratteri coerenti. Gamma di prezzo superiore. Una scelta forte per i colpi di storia con personaggi ricorrenti; Seedance 2.0 Fast è più conveniente per le bozze fino a 720p.",
+          "Seedance 2.0 di ByteDance. Audio nativo, clip da 4 a 15 secondi da 480p fino a 4K, primo e ultimo fotogramma e input di riferimento per mantenere coerenti i personaggi. Fascia di prezzo alta. Ottima scelta per scene narrative con personaggi ricorrenti; per le bozze fino a 720p Seedance 2.0 Fast costa meno.",
         seedance2Fast:
-          "Il livello più veloce ed economico di ByteDance's Seedance 2.0. Audio nativo, clip fino a 15 secondi e controllo della cornice, ma incappucciato a 720p. Circa il 60 per cento del prezzo del modello completo. Buono per bozze e clip sociali; utilizzare la piena Seedance 2.0 quando hai bisogno di 1080p o 4K.",
+          "La versione più veloce ed economica di Seedance 2.0 di ByteDance. Audio nativo, clip fino a 15 secondi e controllo dei fotogrammi, ma si ferma a 720p. Costa circa il 60 percento del modello completo. Adatta a bozze e clip social; usa Seedance 2.0 completo quando ti servono 1080p o 4K.",
         happyhorse11:
-          "La seconda versione del modello video HappyHorse di Alibaba. Text-to-video, immagini-to-video e immagini di riferimento, da 3 a 15 secondi a 720p o 1080p. Nessun audio nativo su questo percorso. Stesso 720p prezzo di HappyHorse 1.0 e più economico a 1080p, con migliore movimento e coerenza per Alibaba, quindi è il pick predefinito dei due. Costo medio.",
+          "La seconda release del modello video HappyHorse di Alibaba. Da testo a video, da immagine a video e immagini di riferimento, da 3 a 15 secondi a 720p o 1080p. Niente audio nativo su questa via. Stesso prezzo di HappyHorse 1.0 a 720p e meno caro a 1080p, con movimento e coerenza migliori secondo Alibaba: tra i due è la scelta predefinita. Costo nella media.",
         happyhorse10:
-          "La prima versione del video di Alibaba HappyHorse. Text-to-video, immagini-to-video e immagini di riferimento, da 3 a 15 secondi a 720p o 1080p. Nessun audio nativo su questo percorso. Stesso 720p prezzo di HappyHorse 1.1 ma pricier a 1080p, quindi la versione più recente è di solito il meglio scegliere. Vale la pena mantenere per i suggerimenti sintonizzati su 1.0.",
+          "La prima release del modello video HappyHorse di Alibaba. Da testo a video, da immagine a video e immagini di riferimento, da 3 a 15 secondi a 720p o 1080p. Niente audio nativo su questa via. Stesso prezzo di HappyHorse 1.1 a 720p ma più caro a 1080p, quindi di solito conviene la versione nuova. Utile per i prompt già calibrati sulla 1.0.",
         modelsLabGen4T2ITurbo:
-          "La variante più veloce ed economica del modello di immagine Gen-4 di Runway. Testo in, immagine fuori, a meno di un terzo del prezzo di Gen4 Image. Buon per le bozze rapide e l'iterazione sul look cinematografico di Runway. Nessuna modifica dell'immagine di riferimento qui; per le modifiche utilizzare FLUX.2 Pro o Seedream 4.5.",
+          "La variante più veloce ed economica del modello di immagini Gen-4 di Runway. Testo in ingresso, immagine in uscita, a meno di un terzo del prezzo di Gen4 Image. Ottima per bozze rapide e per affinare il look cinematografico di Runway. Niente modifiche da immagine di riferimento; per quelle usa FLUX.2 Pro o Seedream 4.5.",
         modelsLabGen4Image:
-          "Modello di immagine Gen-4 di Runway, noto per un look cinematografico e cinematografico. Testo in, immagine fuori. Una delle opzioni di immagine pricier nel catalogo, in modo da guadagna il suo posto quando si desidera che Runway estetica specificamente. Per l'iterazione a buon mercato avviare con Gen4 T2I Turbo; per le modifiche da un'immagine di riferimento selezionare FLUX.2 Pro.",
+          "Il modello di immagini Gen-4 di Runway, noto per il suo look da fotogramma cinematografico. Testo in ingresso, immagine in uscita. Tra le opzioni più care del catalogo, quindi ha senso quando vuoi proprio l’estetica Runway. Per provare spendendo poco parti da Gen4 T2I Turbo; per modifiche da un’immagine di riferimento scegli FLUX.2 Pro.",
         modelsLabWan27T2I:
-          "Il modello di immagine Wan 2.7 di Alibaba, dalla stessa famiglia dei modelli video Wan. Testo in, immagine fuori, ad un basso prezzo medio-arancio. Una scelta solida per le illustrazioni e le scene. Nessun input di riferimento-immagine qui; per le modifiche utilizzare Qwen Image 3 o Seedream 4.5.",
+          "Il modello di immagini Wan 2.7 di Alibaba, della stessa famiglia dei modelli video Wan. Testo in ingresso, immagine in uscita, a un prezzo medio-basso. Una scelta solida e versatile per illustrazioni e scene. Niente input di immagini di riferimento; per le modifiche usa Qwen Image 3 o Seedream 4.5.",
         modelsLabGrokT2I:
-          "xAI Grok Immagina generatore di immagini. Testo in, immagine fuori, economico da eseguire. Apri il livello, quindi i filtri sono più leggeri di Imagen 4, anche se non espliciti. Bene per immagini rapide e punzonate; per le modifiche di immagine di riferimento e la nuova generazione, Grok Imagine Image 2.0 costa un po 'di più.",
+          "Il generatore di immagini Grok Imagine di xAI. Testo in ingresso, immagine in uscita, costa poco. Fascia aperta: filtri più leggeri di Imagen 4, ma niente contenuti espliciti. Va bene per immagini rapide e d’impatto; per modifiche da immagine di riferimento e la generazione più recente, Grok Imagine Image 2.0 costa poco di più.",
         modelsLabZImageBase:
-          "La fondazione completa e non distillata di Z-Image, il modello di immagine a peso aperto del laboratorio Tongyi di Alibaba. Tra le immagini più economiche del catalogo. Più varietà di Z Image Turbo, più lento per immagine. Buon per il volume e la sperimentazione a buon mercato; per l'arte finale lucida passo fino a FLUX.2 Pro.",
+          "La base completa, non distillata, di Z-Image, il modello di immagini a pesi aperti del laboratorio Tongyi di Alibaba. Tra le immagini più economiche del catalogo. Più varietà di Z Image Turbo, ma più lento per immagine. Ideale per volumi a basso costo e per sperimentare; per una resa finale curata passa a FLUX.2 Pro.",
         modelsLabZImageTurbo:
-          "La versione distillata e ottimizzata per la velocità di Z-Image, il modello open-weight del laboratorio Tongyi di Alibaba. Immagini in pochi passi, a prezzi inferiori al catalogo. Buoni risultati fotografici e testo leggibile per il costo. Meno varietà di Z Image Base, e cade dietro FLUX.2 Pro su sode sollecitazioni.",
+          "La versione distillata e ottimizzata per la velocità di Z-Image, il modello a pesi aperti del laboratorio Tongyi di Alibaba. Immagini in pochi passaggi, tra le più economiche del catalogo. Buon fotorealismo e testo leggibile per quello che costa. Meno varietà di Z Image Base, e con i prompt difficili resta indietro rispetto a FLUX.2 Pro.",
         modelsLabFlux2MaxT2I:
-          "Flux 2 Max T2I - Black Forest Labs' Flux 2 Max text-to-image tramite ModelsLab",
+          "Flux 2 Max T2I: Flux 2 Max di Black Forest Labs da testo a immagine, tramite ModelsLab",
         modelsLabFluxPro11Ultra:
-          "La modalità ad alta risoluzione di Flux Pro 1.1, costruita per immagini di circa 4 megapixel. Solo un messaggio. Tra i modelli di immagine pricier qui. Sceglilo per i grandi, stampa-pronto fermi; per la modifica o il lavoro multi-referenza FLUX.2 Pro è più economico e flessibile.",
+          "La modalità ad alta risoluzione di Flux Pro 1.1, pensata per immagini da circa 4 megapixel. Accetta solo testo. Tra i modelli di immagini più cari qui. Sceglilo per immagini grandi, pronte per la stampa; per modifiche o lavori con più riferimenti FLUX.2 Pro costa meno ed è più flessibile.",
         modelsLabFluxPro11:
-          "Flux Pro 1.1 - Black Forest Labs' Flux Pro 1.1 text-to-image via ModelsLab",
+          "Flux Pro 1.1: Flux Pro 1.1 di Black Forest Labs da testo a immagine, tramite ModelsLab",
         modelsLabFlux2ProT2I:
-          "Flux 2 Pro T2I - Black Forest Labs' Flux 2 Pro text-to-image tramite ModelsLab",
+          "Flux 2 Pro T2I: Flux 2 Pro di Black Forest Labs da testo a immagine, tramite ModelsLab",
         modelsLabFlux2DevT2I:
-          "Flux 2 Dev T2I - Black Forest Labs' Flux 2 Dev text-to-image via ModelsLab",
+          "Flux 2 Dev T2I: Flux 2 Dev di Black Forest Labs da testo a immagine, tramite ModelsLab",
         modelsLabFluxT2I:
-          "Flux T2I - Black Forest Labs' Flux text-to-image via ModelsLab",
+          "Flux T2I: Flux di Black Forest Labs da testo a immagine, tramite ModelsLab",
         modelsLabSeedream45T2I:
           "Seedream 4.5 T2I: genera immagini da testo con Seedream 4.5 di ByteDance, tramite ModelsLab.",
         modelsLabSeedream40T2I:
@@ -1783,103 +1788,103 @@ export const translations: typeof enTranslations = {
         modelsLabSeedreamT2I:
           "Seedream T2I: genera immagini da testo con Seedream di ByteDance, tramite ModelsLab.",
         modelsLabImagen4Ultra:
-          "Il livello superiore di Google 's Imagen 4. Il prompt più preciso che segue in famiglia e testo pulito e leggibile all'interno delle immagini. Mainstream: I filtri di Google si applicano in pieno. Circa tre volte il prezzo di Imagen 4 Fast, in modo da salvarlo per renders finali. Per meno restrizioni utilizzare FLUX.2 Pro; per contenuti espliciti, Chroma.",
+          "La fascia più alta di Imagen 4 di Google. Il modello della famiglia che segue il prompt con più precisione, con testo pulito e leggibile nelle immagini. Mainstream: i filtri di Google valgono per intero. Costa circa il triplo di Imagen 4 Fast, quindi tienilo per i render finali. Per meno restrizioni usa FLUX.2 Pro; per contenuti espliciti, Chroma.",
         modelsLabImagen4:
-          "Google standard Imagen 4. Dettaglio fotoreale, buona tipografia e richiesta affidabile a seguito di un prezzo medio-arancio. Mainstream: Si applicano i filtri di Google, quindi aspettatevi dei rifiuti sui prompt edgy. Imagen 4 Fast è circa la metà del prezzo per le bozze; Imagen 4 Ultra gestisce l'ultimo miglio.",
+          "Imagen 4 standard di Google. Dettaglio fotorealistico, buona tipografia e prompt seguiti con affidabilità, a un prezzo nella media. Mainstream: valgono i filtri di Google, quindi aspettati rifiuti sui prompt più audaci. Imagen 4 Fast costa circa la metà per le bozze; Imagen 4 Ultra pensa alle rifiniture finali.",
         modelsLabImagen4Fast:
-          "Il livello di velocità di Imagen 4 di Google. Il più economico Imagen, risultati rapidi, buono per bozze e lotti di rinfuse. Fornisce alcuni dettagli e precisione rapida rispetto a Imagen 4 e Ultra. Si applicano i filtri a valle. Per un volume ancora più economico con filtri più leggeri, prova Z Image Turbo.",
+          "La versione veloce di Imagen 4 di Google. L’Imagen più economico, risultati rapidi, ideale per bozze e lotti numerosi. Rinuncia a un po’ di dettaglio e di precisione sul prompt rispetto a Imagen 4 e Ultra. Valgono i filtri mainstream. Per volumi ancora più economici con filtri più leggeri, prova Z Image Turbo.",
         modelsLabImagen3:
           "Imagen 3: genera immagini da testo con Imagen 3 di Google, tramite ModelsLab.",
         modelsLabNanoBananaPro:
-          "Nano Banana Pro - Generazione di immagini di alta qualità tramite ModelsLab",
+          "Nano Banana Pro: generazione di immagini di alta qualità tramite ModelsLab",
         modelsLabNanoBanana:
-          "Nano Banana - Generazione immagine tramite ModelsLab",
+          "Nano Banana: generazione di immagini tramite ModelsLab",
         modelsLabQwenT2I:
-          "Il modello Qwen di Alibaba. La linea di immagini Qwen si distingue per il rendering del testo all'interno di immagini, caratteri cinesi inclusi, che si adattano a poster, segni e mockup. Prezzo in basso. Testo in solo; per la modifica di scegliere Qwen Image 3.",
+          "Il modello text-to-image Qwen di Alibaba. La linea Qwen si distingue per il testo nelle immagini, caratteri cinesi compresi: perfetta per poster, insegne e mockup. Tra i prezzi più bassi del catalogo. Accetta solo testo; per modificare immagini scegli Qwen Image 3.",
         modelsLabRealtimeT2I:
-          "Il punto finale in tempo reale di ModelsLab, sintonizzato per la velocità sulla lucidatura. Immagini veloci al prezzo più basso nel catalogo. Usalo per un'ideazione rapida, miniature e prompt dei test prima di spendere su FLUX.2 Pro o Imagen 4. Non la scelta per l'arte finale o scene complesse.",
+          "L’endpoint in tempo reale di ModelsLab, che punta sulla velocità più che sulla rifinitura. Immagini rapide nella fascia di prezzo più bassa del catalogo. Usalo per idee al volo, miniature e per testare i prompt prima di spendere su FLUX.2 Pro o Imagen 4. Non è la scelta per la resa finale o le scene complesse.",
         claudeSonnet5:
-          "Il primo Sonnet 5 di Anthropic: codifica bilanciata, agente e analisi funzionano sul contesto 1M, con ingresso immagine. Filtri a valle, prudenti su argomenti controversi, deboli in gioco di ruolo. Claude Sonnet 5.5 costa lo stesso ed è più recente, quindi non c'è motivo di rimanere.",
+          "Il primo Sonnet 5 di Anthropic: equilibrato tra codice, agenti e analisi su 1M di contesto, con input di immagini. Filtri mainstream, prudente sui temi controversi, debole nel gioco di ruolo. Claude Sonnet 5.5 costa uguale ed è più recente: nessun motivo per restare.",
         claudeOpus5:
-          "Il primo Opus 5 di Anthropic, rivolto ai più duri compiti agentici e analitici, con contesto 1M e ingresso immagine. Prezzo premium, filtri tradizionali, prudente su argomenti controversi. Claude Opus 5.5 è più recente e più economico.",
+          "Il primo Opus 5 di Anthropic, pensato per i compiti agentici e analitici più difficili, con contesto da 1M e input di immagini. Prezzo premium, filtri mainstream, prudente sui temi controversi. Claude Opus 5.5 è più recente e costa meno.",
         claudeOpus5Fast:
-          "Claude Opus 5 Fast - variante ad alta produttività di Claude Opus 5 ottimizzata per applicazioni sensibili alla latenza.",
+          "Claude Opus 5 Fast: variante di Claude Opus 5 ad alta velocità, ottimizzata per le applicazioni in cui conta la latenza. Contesto da 1M token.",
         claudeFable5:
-          "La prima Fable di Anthropic, un ragionatore di frontiera per la sintesi profonda, la profondità creativa e la pianificazione a lungo raggio, con il contesto 1M e l'ingresso dell'immagine. Tra i modelli priciest qui e filtrato mainstream. Claude Fable 5.2 è più recente e più economico; per il codice, scegliere Claude Opus 5.5.",
+          "Il primo Fable di Anthropic, un modello di ragionamento di frontiera per sintesi profonde, scrittura creativa di spessore e pianificazione a lungo termine, con contesto da 1M e input di immagini. Tra i modelli più cari qui, con filtri mainstream. Claude Fable 5.2 è più recente e costa meno; per il codice scegli Claude Opus 5.5.",
         grok45:
-          "Il modello di ragionamento Grok 4.5 di xAI: forte all'analisi e alla codifica, legge immagini, contesto 500K, con la politica aperta dei contenuti di Grok. Grok 4.7 è più recente allo stesso prezzo, quindi passare a meno che non hai bisogno di questa versione esatta.",
+          "Il modello di ragionamento Grok 4.5 di xAI: forte nell’analisi e nel codice, legge immagini, contesto da 500K, con la policy aperta sui contenuti di Grok. Grok 4.7 è più recente allo stesso prezzo: passa a quello, a meno che non ti serva proprio questa versione.",
         grok46:
-          "Grok 4.6 affilato ragionamento e codifica oltre 4,5, con ingresso immagine, contesto 500K e filtri contenuti più leggeri di xAI. E' ancora un modello a filtro aperto capace. Grok 4.7 costa lo stesso e lo sostituisce.",
+          "Grok 4.6 ha affinato ragionamento e codice rispetto al 4.5, con input di immagini, contesto da 500K e i filtri più leggeri di xAI. Ancora un modello valido con filtri aperti. Grok 4.7 costa uguale e lo sostituisce.",
         gpt56Luna:
-          "Il livello rapido ed economico della linea OpenAI GPT-5.6, per la chat quotidiana e le attività brevi, con il contesto 1M e l'ingresso dell'immagine. Non costruito per analisi approfondite. GPT-6 Luna è più recente e costa circa la metà.",
+          "La fascia veloce ed economica della linea GPT-5.6 di OpenAI, per la chat quotidiana e i compiti brevi, con contesto da 1M e input di immagini. Non è fatta per l’analisi approfondita. GPT-6 Luna è più recente e costa circa la metà.",
         gpt56LunaPro:
-          "Luna con migliore codifica e istruzioni seguendo, allo stesso prezzo basso della pianura Luna. Buon per l'aiuto di codice a buon mercato e le attività strutturate in 1M contesto. GPT-6 Luna è più recente e circa la metà del prezzo.",
+          "Luna con più capacità nel codice e nel seguire le istruzioni, allo stesso prezzo basso della Luna base. Utile per aiuto sul codice a basso costo e compiti strutturati su 1M di contesto. GPT-6 Luna è più recente e costa circa la metà.",
         gpt56Terra:
-          "Il livello medio della linea OpenAI GPT-5.6: codifica solida, analisi e chat su 1M contesto, con ingresso immagine. Debole in gioco di ruolo. GPT-6.1 Terra è più recente e circa la metà del prezzo.",
+          "La fascia media della linea GPT-5.6 di OpenAI: codice, analisi e chat solidi su 1M di contesto, con input di immagini. Debole nel gioco di ruolo. GPT-6.1 Terra è più recente e costa circa la metà.",
         gpt56TerraPro:
-          "Terra con un ragionamento più profondo per l'analisi-pesante lavoro, allo stesso prezzo della Terra normale, oltre 1M contesto. Debole in gioco di ruolo. GPT-6.1 Terra è più recente e circa la metà del prezzo; salire fino a GPT-6.1 Sol per una maggiore profondità.",
+          "Terra con un ragionamento più profondo per i lavori di analisi, allo stesso prezzo della Terra base, su 1M di contesto. Debole nel gioco di ruolo. GPT-6.1 Terra è più recente e costa circa la metà; per più profondità passa a GPT-6.1 Sol.",
         gpt56Sol:
-          "Il livello superiore della linea GPT-5.6 di OpenAI: ragionamento complesso, codifica, scrittura e analisi sul contesto 1M, con ingresso immagine. Prezzo premium, filtri tradizionali. GPT-6.1 Sol è più recente e costa circa la metà.",
+          "La fascia più alta della linea GPT-5.6 di OpenAI: ragionamento complesso, codice, scrittura e analisi su 1M di contesto, con input di immagini. Prezzo premium, filtri mainstream. GPT-6.1 Sol è più recente e costa circa la metà.",
         gpt56SolPro:
-          "Sol con ulteriore sforzo di ragionamento per i problemi più difficili, ha valutato lo stesso come semplice Sol, oltre 1M contesto. Debole in gioco di ruolo, filtri tradizionali. GPT-6.1 Sol è più nuovo a metà prezzo; GPT-6 Astra se avete bisogno di profondità massima.",
+          "Sol con più sforzo di ragionamento per i problemi più difficili, allo stesso prezzo del Sol base, su 1M di contesto. Debole nel gioco di ruolo, filtri mainstream. GPT-6.1 Sol è più recente e costa la metà; GPT-6 Astra se ti serve la massima profondità.",
         gemini36Flash:
-          "Google Gemini 3.6 Flash: veloce e buono nella codifica, con contesto 1M e testo, immagine, video e ingresso audio. Valore ancora ragionevole per il lavoro quotidiano. Gemini 3.8 Flash è più recente per solo un po 'di più.",
+          "Gemini 3.6 Flash di Google: veloce e bravo nel codice, con contesto da 1M e input di testo, immagini, video e audio. Ancora un buon rapporto qualità-prezzo per il lavoro quotidiano. Gemini 3.8 Flash è più recente e costa solo poco di più.",
         gemini35FlashLite:
-          "Google è il più leggero Gemini. Prende testo, immagini, video e audio, strumenti di chiamata, contesto 1M. Va bene per semplici lavori ad alto volume come riassunti, tagging e risposte rapide. Filtri a valle, e non un ragionatore. Pricier di quanto ci si aspetterebbe per un modello lite: GPT-6 Luna e Claude Haiku 5.5 costano meno.",
+          "Il Gemini più leggero di Google. Accetta testo, immagini, video e audio, usa strumenti, contesto da 1M. Va bene per lavori semplici in grandi volumi come riassunti, tagging e risposte rapide. Filtri mainstream, e non è un modello di ragionamento. Più caro di quanto ti aspetti da un modello lite: GPT-6 Luna e Claude Haiku 5.5 costano meno.",
         gemini37Flash:
-          "Gemini 3.7 Flash ha portato un migliore ragionamento e analisi alla linea Flash, con contesto 1M e testo, immagine, video e ingresso audio. Un buon modello di tutti i giorni ad un prezzo equo. Gemini 3.8 Flash lo sostituisce solo leggermente di più.",
+          "Gemini 3.7 Flash ha portato più ragionamento e capacità di analisi nella linea Flash, con contesto da 1M e input di testo, immagini, video e audio. Un buon modello per tutti i giorni a un prezzo onesto. Gemini 3.8 Flash lo sostituisce per poco di più.",
         kimiK3:
-          "Moonshot AI Kimi K3, un modello di frontiera. Forte in codice, analisi, scrittura creativa e lungo funzionamento agente, legge immagini e video, strumenti di chiamata, contesto 1M. Filtri più leggeri dei laboratori US. Kimi K3.1 Pro è la versione più recente e più forte a quasi il doppio del prezzo.",
+          "Kimi K3 di Moonshot AI, un modello di livello frontiera. Forte nel codice, nell’analisi, nella scrittura creativa e nelle lunghe sessioni da agente, legge immagini e video, usa strumenti, contesto da 1M. Filtri più leggeri dei laboratori americani. Kimi K3.1 Pro è la versione più recente e più forte, a quasi il doppio del prezzo.",
         glm52:
-          "Z. AI GLM-5.2: ragionamento forte con inferenza veloce e contesto 1M. Buono per la codifica e l'analisi su ingressi lunghi, solo testo, livello di contenuto aperto. GLM-5.3 è più recente a circa un terzo del prezzo.",
+          "GLM-5.2 di Z.AI: ragionamento solido con inferenza veloce e contesto da 1M. Adatto al codice e all’analisi su input lunghi, solo testo, livello di contenuti aperto. GLM-5.3 è più recente e costa circa un terzo.",
         minimaxM3:
-          "L'ex ammiraglia di MiniMax. Buono a codice, ragionamento e analisi, legge immagini e video, chiama strumenti, contesto 1M, filtri più leggeri dei laboratori tradizionali. MiniMax M3.1 Flash lo sostituisce: chiaramente più forte agli agenti e al codice per metà del prezzo o meno.",
+          "L’ex ammiraglia di MiniMax. Brava in codice, ragionamento e analisi, legge immagini e video, usa strumenti, contesto da 1M, filtri più leggeri dei grandi laboratori mainstream. MiniMax M3.1 Flash la sostituisce: nettamente più forte con agenti e codice, a metà prezzo o meno.",
         qwen37Flash:
-          "Il modello Flash ultra-cheap di Alibaba e una delle opzioni più economiche del catalogo: contesto 1M, testo, immagine e ingresso video, chiamate degli strumenti. Ottimo per lavori di rinfusa e chat veloce, poco profondo su ragionamento duro. Qwen 3.8 Flash è più recente e più intelligente, ma costa più volte.",
+          "Il Flash ultraeconomico di Alibaba, tra le opzioni meno care del catalogo: contesto da 1M, input di testo, immagini e video, usa strumenti. Ottimo per lavori in blocco e chat veloci, debole nel ragionamento complesso. Qwen 3.8 Flash è più recente e più intelligente ma costa diverse volte tanto.",
         qwen38Max:
-          "La top Qwen di Alibaba. Il ragionamento anteriore-tier, il codice e l'analisi, legge immagini e video, chiama strumenti, contesto 1M. Filtri più leggeri dei laboratori US. Premium per un modello aperto: DeepSeek V4 Pro raggiunge lo stesso livello per ben meno della metà del prezzo, se l'ingresso di testo è sufficiente.",
+          "Il Qwen di punta di Alibaba. Ragionamento, codice e analisi di livello frontiera, legge immagini e video, usa strumenti, contesto da 1M. Filtri più leggeri dei laboratori americani. Caro per un modello aperto: DeepSeek V4 Pro arriva allo stesso livello per ben meno della metà, se ti basta l’input solo testo.",
         mimoV25:
-          "MiMo V2.5 efficiente di Xiaomi: veloce e buono a codificare, con contesto 1M e testo, immagine, video e ingresso audio. Livello di contenuto aperto. MiMo V2.6 Flash è più recente e costa meno di un terzo tanto.",
+          "L’efficiente MiMo V2.5 di Xiaomi: veloce e bravo nel codice, con contesto da 1M e input di testo, immagini, video e audio. Livello di contenuti aperto. MiMo V2.6 Flash è più recente e costa meno di un terzo.",
         mimoV25Pro:
-          "MiMo V2.5 Pro di Xiaomi, un modello di ragionamento e codifica profondo con contesto 1M a basso prezzo. Solo testo, livello di contenuto aperto. Ancora più economico del suo successore MiMo V2.6 Pro, che è la scelta più recente.",
+          "MiMo V2.5 Pro di Xiaomi, un modello per ragionamento profondo e codice con contesto da 1M a basso prezzo. Solo testo, livello di contenuti aperto. Costa ancora meno del successore MiMo V2.6 Pro, che è la scelta più recente.",
         metaMuseSpark12:
-          "Meta's Muse Spark 1.2, un modello di ragionamento multimodale che legge testo, immagini e video in 1M contesto. Buono a analisi cross-modal, livello di contenuto aperto. Non e' stato etichettato per la codifica. Meta Muse Spark 1.3 costa lo stesso ed è più recente.",
+          "Muse Spark 1.2 di Meta, un modello di ragionamento multimodale che legge testo, immagini e video su 1M di contesto. Bravo nell’analisi che incrocia formati diversi, livello di contenuti aperto. Non indicato per il codice. Meta Muse Spark 1.3 costa uguale ed è più recente.",
         mistralMedium35:
-          "La media 3.5 di Mistral AI del laboratorio francese: codifica, analisi e input immagine con contesto 262K. Filtri a valle. Mistral Large 4 è più recente e costa meno della metà.",
+          "Medium 3.5, il modello di fascia media del laboratorio francese Mistral AI: codice, analisi e input di immagini con contesto da 262K. Filtri mainstream. Mistral Large 4 è più recente e costa meno della metà.",
         claudeOpus55:
-          "Anthropic è il primo Claude per il lavoro pesante quotidiano. La scelta per la codifica più difficile, lunghi compiti agentici e analisi attenta, con scrittura forte in cima. Legge immagini, strumenti di chiamata, contesto 1M. Prezzi premium e filtri mainstream: declina richieste taglienti e rende un partner di gioco di ruolo povero. Claude Sonnet 5.5 copre la maggior parte del lavoro quotidiano a metà prezzo.",
+          "Il Claude di punta di Anthropic per il lavoro pesante di ogni giorno. La scelta per il codice più difficile, i lunghi compiti da agente e l’analisi accurata, e in più scrive molto bene. Legge immagini, usa strumenti, contesto da 1M. Prezzo premium e filtri mainstream: rifiuta le richieste più audaci ed è un pessimo compagno di gioco di ruolo. Claude Sonnet 5.5 copre quasi tutto il lavoro quotidiano a metà prezzo.",
         claudeSonnet55:
-          "Anthropic 's workhorse Claude. Codifica forte, lavoro agente, analisi e scrittura per metà del prezzo di Opus 5.5. Legge immagini, strumenti di chiamata, contesto 1M. Filtri a monte principale, quindi non per i giochi di ruolo o argomenti controversi. Livello a prezzo con GPT-6.1 Sol e Gemini 4 Argon, l'ovvia testa a testa.",
+          "Il Claude da lavoro di Anthropic. Codice, lavoro da agente, analisi e scrittura solidi a metà prezzo rispetto a Opus 5.5. Legge immagini, usa strumenti, contesto da 1M. Filtri mainstream, quindi non fa per il gioco di ruolo o i temi controversi. Costa quanto GPT-6.1 Sol e Gemini 4 Argon, i suoi rivali diretti.",
         claudeHaiku55:
-          "Anthropic è il più veloce, più economico Claude. Chat veloce, codifica leggera, visione e strumenti, contesto 1M, penny per messaggio. Filtri a valle, deboli per i giochi di ruolo e argomenti di attualità. Stesso prezzo di GPT-6 Luna. Salire fino a Claude Sonnet 5.5 quando il compito ha bisogno di profondità reale.",
+          "Il Claude più veloce ed economico di Anthropic. Chat rapide, codice leggero, visione e strumenti, contesto da 1M, pochi centesimi a messaggio. Filtri mainstream, debole nel gioco di ruolo e sui temi audaci. Stesso prezzo di GPT-6 Luna. Passa a Claude Sonnet 5.5 quando il compito richiede vera profondità.",
         claudeFable51:
-          "Anthropic 's Fable 5.1, un ragionatore di frontiera per la sintesi profonda, la pianificazione a lungo raggio e la scrittura attenta su 1M contesto. Premium-Prezzo, mainstream-filtered, prudente su argomenti controversi e debole in gioco di ruolo. Claude Fable 5.2 lo sostituisce e costa meno; per il codice, Claude Opus 5.5 è la soluzione migliore.",
+          "Fable 5.1 di Anthropic, un modello di ragionamento di frontiera per sintesi profonde, pianificazione a lungo termine e scrittura curata su 1M di contesto. Prezzo premium, filtri mainstream, prudente sui temi controversi e debole nel gioco di ruolo. Claude Fable 5.2 lo sostituisce e costa meno; per il codice è più adatto Claude Opus 5.5.",
         claudeFable52:
-          "Il ragionatore di frontiera di Anthropic e il priciest Claude. Costruito per la sintesi profonda, la ricerca e la pianificazione di lungo-orizzontale, con scrittura forte. Legge immagini, strumenti di chiamata, contesto 1M. Circa raddoppiare il prezzo di Opus 5.5, con i filtri tradizionali. Per il codice, Claude Opus 5.5 è il valore migliore.",
+          "Il modello di ragionamento di frontiera di Anthropic, e il Claude più caro. Pensato per sintesi profonde, ricerca e pianificazione a lungo termine, con un’ottima scrittura. Legge immagini, usa strumenti, contesto da 1M. Costa circa il doppio di Opus 5.5, con filtri mainstream. Per il codice, Claude Opus 5.5 conviene di più.",
         gpt6Astra:
           "Il precedente modello di punta Astra accetta testo e immagini e usa strumenti. Il suo successore è GPT-6.2 Astra.",
         gpt6AstraPro:
-          "GPT-6 Astra Pro - GPT-6 Astra con un lungo sforzo di ragionamento. Più lento, più approfondito. 1.05M-token contesto.",
+          "GPT-6 Astra Pro: GPT-6 Astra con ragionamento esteso. Più lento, più accurato. Contesto da 1,05M token.",
         gpt61Sol:
           "La precedente versione di Sol accetta testo e immagini e usa strumenti. Il suo successore è GPT-6.2 Sol.",
         gpt61SolPro:
-          "GPT-6.1 Sol Pro - GPT-6.1 Sol con un ampio sforzo di ragionamento per l'analisi e il codice complessi.",
+          "GPT-6.1 Sol Pro: GPT-6.1 Sol con ragionamento esteso per analisi e codice complessi. Contesto da 1,05M token.",
         gpt61Terra:
-          "OpenAI e' bilanciato da un livello medio. Buona codifica, analisi e chat di tutti i giorni, legge immagini, strumenti di chiamata, contesto 1M. Metà del prezzo di GPT-6.1 Sol. Filtri a valle, deboli in gioco di ruolo. Se i filtri più leggeri si adattano, DeepSeek V4 Pro raggiunge un livello superiore per meno.",
+          "La fascia media di OpenAI, bilanciata. Buona nel codice, nell’analisi e nella chat di tutti i giorni, legge immagini, usa strumenti, contesto da 1M. Costa la metà di GPT-6.1 Sol. Filtri mainstream, debole nel gioco di ruolo. Se ti vanno bene filtri più leggeri, DeepSeek V4 Pro arriva a un livello superiore spendendo meno.",
         gpt61TerraPro:
-          "GPT-6.1 Terra Pro - GPT-6.1 Terra con un ragionamento più profondo per l'analisi-pesante.",
+          "GPT-6.1 Terra Pro: GPT-6.1 Terra con ragionamento più profondo per i lavori di analisi. Contesto da 1,05M token.",
         gpt6Luna:
-          "OpenAI leggero GPT-6. risposte rapide per penny, legge immagini, strumenti di chiamata, contesto 1M. Buon per domande rapide e semplici faccende, non ragionamento profondo o gioco di ruolo. Stesso prezzo di Claude Haiku 5.5. DeepSeek V4.1 Flash è ancora più economico, con filtri più leggeri.",
+          "Il GPT-6 leggero di OpenAI. Risposte rapide per pochi centesimi, legge immagini, usa strumenti, contesto da 1M. Adatto a domande veloci e compiti semplici, non al ragionamento profondo o al gioco di ruolo. Stesso prezzo di Claude Haiku 5.5. DeepSeek V4.1 Flash costa ancora meno, con filtri più leggeri.",
         gpt6LunaPro:
-          "GPT-6 Luna Pro - GPT-6 Luna con ragionamento extra. Migliore codice e istruzione-seguente, stesso prezzo basso. 1.05M-token contesto.",
+          "GPT-6 Luna Pro: GPT-6 Luna con ragionamento extra. Codice migliore e istruzioni seguite meglio, stesso prezzo basso. Contesto da 1,05M token.",
         gemini4Argon:
-          "Google 's flagship Gemini. Prende testo, immagini, video e audio, quindi motivi, codici e analizza al livello superiore. Chiama strumenti, contesto 1M. Una scelta forte quando l'ingresso è una registrazione, un video o un mucchio di screenshot. Filtri a valle. Livello di prezzo con Claude Sonnet 5.5 e GPT-6.1 Sol. Gemini 4 Carbon va più a fondo sui compiti più difficili; Gemini 4 Hydrogen è più veloce e un quarto più economico.",
+          "Il Gemini di punta di Google. Accetta testo, immagini, video e audio, poi ragiona, programma e analizza ai massimi livelli. Usa strumenti, contesto da 1M. Un’ottima scelta quando l’input è una registrazione, un video o una pila di screenshot. Filtri mainstream. Costa quanto Claude Sonnet 5.5 e GPT-6.1 Sol. Gemini 4 Carbon va più a fondo sui compiti più difficili; Gemini 4 Hydrogen è più veloce e costa un quarto in meno.",
         gemini38Flash:
           "L’attuale Flash di Google. È veloce e adatto a codice e analisi. Riceve testo, immagini, video e audio, usa strumenti e ha 1M di contesto. Applica filtri convenzionali. Costa meno della metà di Gemini 4 Argon, ma più dei modelli aperti veloci come Qwen 3.8 Flash. Gemini 4 Hydrogen è molto più intelligente e veloce e costa quasi il doppio.",
         grok47:
           "Il Grok più recente di xAI. Ragionamento preciso e buon codice. Legge immagini, usa strumenti e ha 500K di contesto, circa la metà degli altri modelli di punta. Applica filtri più leggeri dei grandi laboratori e risponde a più domande. Costa quanto Qwen 3.8 Max. xAI ha ritirato la variante Fast economica. Per chat rapide con filtri leggeri, prova MiniMax M3.1 Flash o Meta Muse Ember.",
         kimiK31Pro:
-          "Moonshot AI è il più forte Kimi. Il ragionamento superiore, il codice, la scrittura creativa e l'agente lungo corre, legge immagini e video, chiama strumenti, contesto 1M. Filtri più leggeri dei laboratori US. Livello di prezzo con Claude Sonnet 5.5. Kimi K3 si avvicina per un po 'più della metà del prezzo.",
+          "Il Kimi più forte di Moonshot AI. Ragionamento, codice, scrittura creativa e lunghe sessioni da agente ai massimi livelli, legge immagini e video, usa strumenti, contesto da 1M. Filtri più leggeri dei laboratori americani. Costa quanto Claude Sonnet 5.5. Kimi K3 ci va vicino a poco più della metà del prezzo.",
         gpt62Sol: "Sol legge testi e immagini, scrive codice e usa strumenti.",
         gpt62Astra:
           "Astra usa testi, immagini e strumenti per affrontare problemi complessi di ingegneria e analisi.",
@@ -1892,9 +1897,9 @@ export const translations: typeof enTranslations = {
         maiImage27Flash:
           "La variante più veloce di MAI Image 2.7 crea immagini in 1K a partire dal testo.",
         qwen4Max:
-          "La nuova ammiraglia di Alibaba e la prima Qwen 4. Il ragionamento anteriore-tier, il codice e l'analisi, legge immagini e video, chiama strumenti, contesto 1M. Filtri più leggeri dei laboratori US. Pensa prima di ogni risposta, quindi le risposte ci vogliono un momento. Un quarto più economico di Qwen 3.8 Max, che sostituisce.",
+          "La nuova ammiraglia di Alibaba e il primo Qwen 4. Ragionamento, codice e analisi di livello frontiera, legge immagini e video, usa strumenti, contesto da 1M. Filtri più leggeri dei laboratori americani. Ragiona prima di ogni risposta, quindi serve un attimo per rispondere. Costa un quarto in meno di Qwen 3.8 Max, che sostituisce.",
         kimiK31ProUncensored:
-          "Il Kimi più potente di Moonshot AI, con i rifiuti rimossi tramite abliteration. Di punta tra i modelli senza censura per ragionamento, codice e testi lunghi. Usa strumenti e ha 1M di contesto. Conserva la prospettiva politica del Kimi originale. Per posizioni politiche controcorrente scegli UncensoredLM. Solo testo. Costa diverse volte GLM 5.3 Uncensored, l’alternativa potente a prezzo più basso.",
+          "Il Kimi più potente di Moonshot AI, con i rifiuti rimossi tramite abliterazione. Di punta tra i modelli senza censura per ragionamento, codice e testi lunghi. Usa strumenti e ha 1M di contesto. Conserva la prospettiva politica del Kimi originale. Per posizioni politiche controcorrente scegli UncensoredLM. Solo testo. Costa diverse volte GLM 5.3 Uncensored, l’alternativa potente a prezzo più basso.",
         hy4: "Hy4, il modello di punta di Tencent. Ragiona di default, programma, legge immagini, usa strumenti, contesto da 1M. Filtri mainstream a un prezzo basso per la sua fascia. È un nome nuovo: provalo con i tuoi prompt. Hy4 Flash è il fratello economico e veloce.",
         hy4Flash:
           "L'Hy4 piccolo di Tencent. Legge testo e immagini, programma, usa strumenti, contesto da 1M. Uno dei modelli più economici del catalogo, pensato per i grandi volumi. Velocità al posto della profondità: i problemi difficili li prende Hy4.",
@@ -1904,28 +1909,38 @@ export const translations: typeof enTranslations = {
           "Il modello di scrittura di Hemmingway AI, addestrato a scrivere come una persona e non come un chatbot. Email, articoli, dialoghi e narrativa. Ragiona prima di rispondere e usa strumenti. Solo testo, contesto da 262K. Filtri tradizionali: per narrativa senza rifiuti, scegli un modello senza censura.",
         qwen3827bUncensored:
           "Qwen 3.8 27B con i rifiuti rimossi tramite addestramento. Taglia media e veloce: chat, scrittura creativa e codice, legge immagini, usa strumenti, contesto da 1M. Niente rifiuti, visione del mondo intatta. Per posizioni politiche controcorrente, scegli UncensoredLM.",
+        glm54:
+          "GLM-5.4 di Z.AI, il primo modello di punta della casa che vede: legge immagini e video insieme al testo. Pensato per lunghe sessioni di codice e da agente, ragiona, usa strumenti, contesto da 1M. Filtri più leggeri dei laboratori americani. In uscita costa circa tre volte GLM-5.3: per lavoro solo testuale a prezzo minimo, GLM-5.3 resta la scelta migliore.",
+        minimaxM4:
+          "M4, il modello di punta a pesi aperti di MiniMax: un mixture-of-experts da 2,74T con 66B attivi. Ragiona prima di ogni risposta, affronta codice difficile e lunghi compiti da agente, legge immagini e video, usa strumenti, contesto da 1M. Filtri più leggeri dei laboratori americani. Per chat veloci ed economiche, MiniMax M3.1 Flash costa un quinto o meno.",
+        amazonErgo1:
+          "Ergo 1.0, il modello a pesi aperti di Amazon: un mixture-of-experts da 1,1T con 55B attivi, pensato per il codice e le lunghe sessioni da agente. Ragiona sempre, usa strumenti, contesto da 1M. Solo testo. Filtri tradizionali. È un nome nuovo, quindi provalo con i tuoi prompt.",
+        qwen435b:
+          "Il Qwen 4 piccolo di Alibaba: 35B in totale, 3B attivi, con la stessa architettura di Qwen 4 Max. Legge testo, immagini e video, programma, usa strumenti, contesto da 1M. Uno dei modelli più economici del catalogo, con filtri più leggeri. Punta sulla velocità più che sulla profondità: i problemi difficili li prende Qwen 4 Max.",
+        qwen435bUncensored:
+          "Il piccolo Qwen 4 senza rifiuti (abliterato): il modello da 35B di Alibaba, ritoccato quanto basta perché non si tiri indietro. Veloce ed economico per chat, scrittura creativa e codice, usa strumenti. Solo testo, contesto da 262K. Conserva la prospettiva politica del modello originale. Per posizioni politiche controcorrente scegli UncensoredLM.",
         deepseekV41Flash:
           "Il modello veloce di DeepSeek ora legge le immagini. Offre buoni risultati in codice e analisi ed è il più economico del catalogo. Usa strumenti, ha 1M di contesto e filtri più leggeri. Per problemi che richiedono più ragionamento, scegli DeepSeek V4 Pro. Per risposte senza rifiuti, scegli DeepSeek V4.1 Flash Uncensored.",
         qwen38Flash:
-          "Qwen veloce di Alibaba. Testo, immagini e video in, risposte rapide, codifica decente, strumenti di chiamata, contesto 1M. Prezzo di bilancio, filtri più leggeri. Un autista quotidiano, non un profondo pensatore. Qwen 4 Max prende i problemi duri.",
+          "Il Qwen veloce di Alibaba. Testo, immagini e video in ingresso, risposte rapide in uscita, codice discreto, usa strumenti, contesto da 1M. Prezzo economico, filtri più leggeri. Un modello per tutti i giorni, non un pensatore profondo. I problemi difficili li prende Qwen 4 Max.",
         glm53:
-          "Z. AI modello di fondazione GLM-5.3. Forte ragionamento e codice per penny, strumenti di chiamata, contesto 1M. Solo testo, filtri leggeri. Tra i modelli intelligenti più economici del catalogo. Vuoi zero rifiuti? GLM 5.3 Uncensored è la variante senza censura.",
+          "Il modello base GLM-5.3 di Z.AI. Ragionamento e codice solidi per pochi centesimi, usa strumenti, contesto da 1M. Solo testo, filtri più leggeri. Tra i modelli intelligenti più economici del catalogo. Vuoi zero rifiuti? GLM 5.3 Uncensored è la variante senza censura.",
         glm53Flash:
-          "Z. AI è veloce GLM. Legge testo, immagini e video, codici, strumenti di chiamata, contesto 1M. Costruito per un lavoro ad alto volume a un prezzo di bilancio, con filtri più leggeri. Più leggero sul ragionamento di GLM-5.3, che costa lo stesso, quindi scegliere Flash per l'ingresso e la velocità dei media.",
+          "Il GLM veloce di Z.AI. Legge testo, immagini e video, programma, usa strumenti, contesto da 1M. Pensato per grandi volumi a prezzo economico, con filtri più leggeri. Ragiona meno di GLM-5.3, che costa uguale: scegli Flash per l’input multimediale e la velocità.",
         mimoV26Pro:
-          "La migliore MiMo di Xiaomi. ragionamento, codice e analisi di livello superiore, prendendo testo, immagini, video e audio. Chiama strumenti, contesto 1M, filtri più leggeri. Il modello più economico nel livello di intelligenza più alto qui, una frazione di Gemini 4 Argon per un intervallo di input simile. Un nome più nuovo, quindi provalo sui tuoi suggerimenti.",
+          "Il MiMo di punta di Xiaomi. Ragionamento, codice e analisi ai massimi livelli, con input di testo, immagini, video e audio. Usa strumenti, contesto da 1M, filtri più leggeri. Il modello più economico della fascia di intelligenza più alta qui, una frazione di Gemini 4 Argon con input simili. È un nome nuovo, quindi provalo con i tuoi prompt.",
         mimoV26Flash:
-          "Xiaomi e' il veloce MiMo. Prende testo, immagini, video e audio, codici bene per il suo prezzo, strumenti di chiamata, contesto 1M. Filtri molto economici e leggeri. Scambi profondità per la velocità. MiMo V2.6 Pro è il passo in su, e MiMo V2.6 Flash Abliterated scende i rifiuti.",
+          "Il MiMo veloce di Xiaomi. Accetta testo, immagini, video e audio, programma bene per quello che costa, usa strumenti, contesto da 1M. Costa pochissimo, filtri più leggeri. Punta sulla velocità più che sulla profondità. MiMo V2.6 Pro è il passo successivo, e MiMo V2.6 Flash Abliterated elimina i rifiuti.",
         metaMuseSpark13:
-          "Meta e' a meta' livello Muse. Motivi e analisi attraverso testo, immagini e video, strumenti di chiamata, contesto 1M, filtri più leggeri. Non costruito per la codifica. A questo prezzo Kimi K3 raggiunge un livello più alto, e Meta Muse Wonder è il fiore all'occhiello di Meta.",
+          "Il Muse di fascia media di Meta. Ragiona e analizza testo, immagini e video, usa strumenti, contesto da 1M, filtri più leggeri. Non è fatto per il codice. A questo prezzo Kimi K3 arriva a una fascia superiore, e Meta Muse Wonder è l’ammiraglia di Meta.",
         metaMuseWonder:
-          "La nave ammiraglia di Meta Muse. Razionalizzazione, codice, analisi e lavoro creativo, prendendo testo, immagini, video e audio. Chiama strumenti, contesto 1M, filtri più leggeri dei laboratori tradizionali. Premium, prezzo come Claude Opus 5.5. Kimi K3.1 Pro e Gemini 4 Argon siedono nello stesso livello a metà prezzo.",
+          "Il Muse di punta di Meta. Ragionamento, codice, analisi e lavoro creativo ai massimi livelli, con input di testo, immagini, video e audio. Usa strumenti, contesto da 1M, filtri più leggeri dei grandi laboratori mainstream. Premium, costa quanto Claude Opus 5.5. Kimi K3.1 Pro e Gemini 4 Argon stanno nella stessa fascia a metà prezzo.",
         mistralLarge4:
-          "Il fiore all'occhiello di Mistral AI, da un laboratorio europeo. Buono a codice e analisi, legge immagini, strumenti di chiamata, contesto 1M, ad un prezzo moderato. Filtri a valle. Non superiore: DeepSeek V4 Pro costa un po 'più e le ragioni più profonde.",
+          "L’ammiraglia di Mistral AI, da un laboratorio europeo. Brava nel codice e nell’analisi, legge immagini, usa strumenti, contesto da 1M, a un prezzo moderato. Filtri mainstream. Non è al vertice: DeepSeek V4 Pro costa poco di più e ragiona più a fondo.",
         gemini4Hydrogen:
-          "Google è veloce Gemini 4. Costruito per gli anelli di agente, codifica e analisi rapida, e atterra al livello superiore sui benchmark durante la corsa circa 2,5 volte più veloce di Gemini 3.8 Flash. Prende testo, immagini, video e audio, strumenti di chiamata, contesto 1M. Filtri a valle. Lasciare lunghe, profonde catene di ragionamento a Gemini 4 Carbon o Argon. Un quarto più economico di Argon, quasi doppio Gemini 3.8 Flash.",
+          "Il Gemini 4 veloce di Google. Pensato per cicli da agente, codice e analisi rapide, nei benchmark arriva ai vertici pur girando circa 2,5 volte più veloce di Gemini 3.8 Flash. Accetta testo, immagini, video e audio, usa strumenti, contesto da 1M. Filtri mainstream. Le lunghe catene di ragionamento lasciale a Gemini 4 Carbon o Argon. Costa un quarto in meno di Argon e quasi il doppio di Gemini 3.8 Flash.",
         gemini4Carbon:
-          "Google è il più forte Gemini e uno dei migliori modelli in qualsiasi momento. Realizzato per il codice più duro, lungo funzionamento agente e ragionamento complesso, con testo, immagini, video e audio in. Chiama strumenti, contesto 1M. Filtri a valle. Brucia più gettoni di Argon per compito, quindi costa più in pratica. Il prezzo di lancio corrisponde a Argon, Claude Sonnet 5.5 e GPT-6.1 Sol fino al 30 novembre, quindi raddoppia a livello Claude Opus 5.5.",
+          "Il Gemini più forte di Google e oggi uno dei migliori modelli in assoluto. Fatto per il codice più difficile, le lunghe sessioni da agente e il ragionamento complesso, con input di testo, immagini, video e audio. Usa strumenti, contesto da 1M. Filtri mainstream. Consuma più token di Argon per ogni compito, quindi in pratica costa di più. Il prezzo di lancio è pari ad Argon, Claude Sonnet 5.5 e GPT-6.1 Sol fino al 30 novembre, poi raddoppia al livello di Claude Opus 5.5.",
         minimaxM31Flash:
           "Il modello veloce di MiniMax, molto più capace di M3 per agenti, codice e sicurezza. Legge immagini e video, usa strumenti e ha 1M di contesto. Filtri più leggeri di quelli dei grandi laboratori. Ragiona sempre prima di rispondere e tende a dilungarsi, quindi le risposte arrivano più lentamente rispetto ad altri modelli Flash. Costa la metà di M3 o meno, nella fascia di DeepSeek V4.1 Flash e Qwen 3.8 Flash.",
         metaMuseEmber:
@@ -1933,59 +1948,67 @@ export const translations: typeof enTranslations = {
         veniceDeepseekV41FlashUncensored:
           "DeepSeek V4.1 Flash con i rifiuti rimossi, su Venice. Buono per codice, analisi, narrativa e giochi di ruolo. Legge immagini, usa strumenti e ha 1M di contesto. Conserva l’addestramento e la visione di DeepSeek, che influenzano le risposte politiche e possono smorzare le scene più cupe. Per una prospettiva diversa c’è UncensoredLM. Costa circa quattro volte DeepSeek V4.1 Flash. GLM 5.3 Flash Uncensored è l’alternativa senza censura più economica.",
         drummerArtemis31b:
-          "Gemma 4 31B di TheDrummer per il gioco di ruolo e la finzione. Contiene un personaggio, scrive scene grimdark e per adulti esplicite senza rifiutare, e mantiene la prosa vivida invece di sanitizzata. Legge immagini, strumenti di chiamata, contesto 262K. Debole a codifica e analisi dura: un storyteller, non un ragionatore. Una comunità di multune su un singolo host NanoGPT, in modo che possa cadere brevemente. Circa un quinto del prezzo di Venice Role Play Uncensored. Quando la storia ha bisogno di una vera logica, DeepSeek V4.1 Flash Uncensored è il più intelligente scegliere.",
+          "Il finetune di Gemma 4 31B firmato TheDrummer per gioco di ruolo e narrativa. Resta nel personaggio, scrive scene grimdark e per adulti esplicite senza rifiutarsi, e mantiene la prosa viva invece di ripulirla. Legge immagini, usa strumenti, contesto da 262K. Debole nel codice e nell’analisi complessa: un narratore, non un ragionatore. È un finetune della community su un solo host NanoGPT, quindi può sparire per brevi periodi. Costa circa un quinto di Venice Role Play Uncensored. Quando la storia richiede vera logica, DeepSeek V4.1 Flash Uncensored è la scelta più intelligente.",
         hermes4405b:
           "Hermes 4 di Nous Research, costruito su Llama 3.1 405B di Meta. Pesi aperti con un allineamento leggero: segue il tuo prompt di sistema, resta nel personaggio e rifiuta molto meno dei grandi laboratori. Non è abliterato, quindi alcune richieste può ancora rifiutarle. Il ragionamento ibrido procede passo per passo quando il compito lo richiede. Contesto 131K, solo testo, niente chiamate agli strumenti su questa route. Pensato per narrativa lunga, roleplay e conversazioni schiette; nel codice resta dietro ai modelli di punta. Per zero rifiuti scegli GLM 5.3 Uncensored o DeepSeek V4.1 Flash Uncensored.",
         grokImagineImage2:
-          "xAI di seconda generazione Grok Immagina modello di immagine. Prende testo o un'immagine di riferimento, quindi gestisce le modifiche e le immagini fresche. Prezzo medio. Aprire il livello: filtri più leggeri del mainstream, non espliciti. L'aggiornamento sopra Grok Immagina T2I quando hai bisogno di modifiche o aderenza più stretta del prompt.",
+          "Il modello di immagini Grok Imagine di seconda generazione di xAI. Accetta testo o un’immagine di riferimento, quindi modifica oltre a creare da zero. Prezzo nella media. Fascia aperta: filtri più leggeri del mainstream, niente contenuti espliciti. Il passo avanti rispetto a Grok Imagine T2I quando ti servono modifiche o un prompt seguito più fedelmente.",
         recraftV41:
-          "Recraft V4.1. Costruito per il lavoro di progettazione: loghi, manifesti, imballaggi, annunci e qualsiasi cosa con le parole in esso. La tipografia pulita, la composizione forte, prende un'immagine di riferimento. Circa 3,5 crediti per immagine a circa 1K. Si applicano i filtri a valle. Go Pro per l'output di qualità della stampa 2K, Flash per bozze a buon mercato.",
+          "Recraft V4.1. Pensato per il design: loghi, poster, packaging, pubblicità e tutto ciò che contiene testo. Tipografia pulita, composizione solida, accetta un'immagine di riferimento. Genera a circa 1K, con un prezzo per immagine nella media. Filtri tradizionali. Pro per il 2K da stampa, Flash per bozze economiche.",
         recraftV41Pro:
-          "Il premio Recraft V4.1. Stesso senso di progettazione e tipografia affilata, a circa 2K con dettaglio più fine. Realizzato per stampa, colpi di prodotto e beni di marca che spediscono come sono. Circa 21 crediti per immagine, quindi abbozzo con V4.1 o Flash prima. Si applicano i filtri a valle.",
+          "Il Recraft V4.1 premium. Stesso gusto per il design e tipografia nitida, a circa 2K con dettagli più fini. Per stampa, foto di prodotto e materiali di brand pronti all'uso. Costa circa sei volte V4.1, quindi fai prima le bozze con V4.1 o Flash. Filtri tradizionali.",
         recraftV41Flash:
-          "Il livello di velocità di Recraft. Circa 1,5 secondi per immagine, sotto 1 credito ciascuno, il testo richiede solo. Buon per tavole d'umore, miniature e idee di prova in massa. Meno dettagli di Recraft V4.1. Si applicano i filtri a valle.",
+          "La versione veloce di Recraft. Circa 1,5 secondi per immagine a un quinto del prezzo di V4.1, solo prompt di testo. Ottima per moodboard, miniature e per provare tante idee in serie. Meno dettaglio di Recraft V4.1. Filtri tradizionali.",
         qwenImage3:
           "La variante rapida ed economica di Alibaba Qwen Image 3. Genera immagini da testo e le modifica partendo da un’immagine di riferimento. Utile per ritocchi veloci, grafiche ricche di testo e più tentativi. Qwen Image 3 Pro offre più dettaglio a un costo leggermente superiore. Per modifiche senza censura usa Qwen Edit Uncensored.",
         qwenImage3Pro:
           "La variante di Alibaba Qwen Image 3 che punta alla qualità. Parte da testo o da un’immagine di riferimento. Più dettaglio e finitura del modello base, a un costo leggermente superiore. Ottima per i ritocchi e il testo nelle immagini. Fascia aperta con limite sui contenuti espliciti. Per questi usa Qwen Edit Uncensored.",
         hailuo3:
-          "MiniMax's Hailuo 3. Audio nativo, uscita 2K, clip fino a 15 secondi, primo e ultimo controllo della cornice. Un chiaro passo avanti da Hailuo 2.3 su carta, a circa il doppio del prezzo. Gamma di prezzo superiore; per più economico 1080p senza suono, utilizzare Hailuo 2.3 T2V.",
+          "Hailuo 3 di MiniMax. Audio nativo, output in 2K, clip fino a 15 secondi, controllo di primo e ultimo fotogramma. Sulla carta un netto passo avanti rispetto a Hailuo 2.3, a circa il doppio del prezzo. Fascia di prezzo alta; per un 1080p più economico senza audio usa Hailuo 2.3 T2V.",
         seedance25:
-          "ByteDance's Seedance 2.5. L'intestazione è lunghezza: clip fino a 30 secondi con controllo audio e frame nativo, a 480p o 720p. Il priciest Seedance per clip. Sceglilo per lunghi scatti continui; per clip brevi più nitide Seedance 2.0 raggiunge 4K.",
+          "Seedance 2.5 di ByteDance. Il punto forte è la durata: clip fino a 30 secondi con audio nativo e controllo dei fotogrammi, a 480p o 720p. Il Seedance più caro per clip. Sceglilo per lunghe riprese continue; per clip brevi più nitide Seedance 2.0 arriva al 4K.",
         flux3Video:
-          "Flux 3 Video - Black Forest Labs modello di generazione video di punta con qualità eccezionale e rapida adesione.",
+          "Flux 3 Video: il modello video di punta di Black Forest Labs, con qualità eccezionale e grande fedeltà al prompt.",
         grokImagineVideo15:
           "Grok Imagine Video 1.5 di xAI. Clip fino a 15 secondi a 480p, 720p o 1080p, con un primo fotogramma facoltativo. Risoluzione più alta di Grok T2V, a circa il doppio del prezzo. Fascia aperta: filtri più leggeri di Veo o Sora, con limite sui contenuti espliciti.",
         lyria3ProPreview:
-          "Google's premium Lyria 3 tier, ancora in anteprima. Costruito per canzoni full-length con alta qualità di produzione. Principalstream: Si applicano i filtri di Google. Circa una e mezza volta il prezzo di Lyria 3. Lo stato dell'anteprima significa comportamento e disponibilità possono ancora cambiare.",
+          "La fascia premium di Lyria 3 di Google, ancora in anteprima. Pensata per canzoni complete con un’ottima qualità di produzione. Mainstream: valgono i filtri di Google. Costa circa una volta e mezza Lyria 3. Essendo in anteprima, comportamento e disponibilità possono ancora cambiare.",
         lyria3ClipPreview:
           "Lyria 3 Clip di Google, in anteprima. Genera clip musicali rapide ed economiche per sigle, stacchi e post sui social. Si applicano i filtri convenzionali. Per brani più lunghi usa Lyria 3 o Lyria 3 Pro Preview.",
         geminiNanoBanana21:
-          "Google Nano Banana 2.1. Genera e modifica le immagini direttamente nella chat, testo e immagini in una sola risposta. Circa 3 a 4 crediti per immagine, metà del prezzo dell'immagine dell'originale Nano Banana, che sostituisce. Forte a modifiche precise e testo leggibile in immagini. Filtri a valle, senza chiamate. Nano Banana Pro vince ancora su scene complesse, a circa quattro volte il prezzo.",
+          "Nano Banana 2.1 di Google. Crea e modifica immagini direttamente in chat, testo e immagini nella stessa risposta. Ogni immagine costa la metà rispetto al Nano Banana originale, che sostituisce. Forte nelle modifiche precise e nel testo leggibile dentro l'immagine. Filtri tradizionali, niente chiamate a strumenti. Sulle scene complesse Nano Banana Pro resta davanti, a circa quattro volte il prezzo.",
         seedream55:
-          "ByteDance e' Seedream 5.5. Genera da testo o modifiche da fino a dieci immagini di riferimento. Forte a ritratti, personaggi coerenti e scene multi-immagine. 2 crediti per immagine, metà del prezzo di Seedream 4.5, che sostituisce. Aprire il livello: filtri più leggeri del mainstream, non espliciti.",
+          "Seedream 5.5 di ByteDance. Genera da testo o modifica partendo da un massimo di dieci immagini di riferimento. Forte su ritratti, personaggi coerenti e scene con più immagini. Costa la metà di Seedream 4.5, che sostituisce. Fascia aperta: filtri più leggeri dei modelli tradizionali, niente contenuti espliciti.",
         flux3Image:
-          "FLUX dei laboratori forestali neri.3. Dettagli più nitidi, testo più pulito e aderenza più stretta del prompt FLUX.2, da immagini di testo o di riferimento. Circa 5 crediti per immagine, più economico di FLUX.2 Max, che sostituisce. Aprire il livello, non esplicito. FLUX.2 Pro rimane più economico per il lavoro quotidiano; FLUX.3 Klein gestisce il volume.",
+          "FLUX.3 di Black Forest Labs. Dettagli più nitidi, testo più pulito e maggiore aderenza al prompt rispetto a FLUX.2, da testo o immagini di riferimento. Costa meno di FLUX.2 Max, che sostituisce. Fascia aperta, niente contenuti espliciti. Per l'uso quotidiano FLUX.2 Pro resta più economico; per i grandi volumi c'è FLUX.3 Klein.",
         flux3Klein:
-          "Il piccolo, veloce FLUX.3. Sotto 1 credito per immagine, tra i più economici del catalogo, e ci vogliono ancora immagini di riferimento per le modifiche. Costruito per bozze, miniature e rinfuse. Meno dettagli del completo FLUX.3. Aprire il livello, non esplicito.",
+          "Il FLUX.3 piccolo e veloce. Tra i modelli di immagine più economici del catalogo, eppure accetta immagini di riferimento per le modifiche. Fatto per bozze, miniature e lavori in serie. Meno dettaglio del FLUX.3 completo. Fascia aperta, niente contenuti espliciti.",
+        flux31Image:
+          "FLUX.3.1 di Black Forest Labs. Genera da testo o modifica partendo da un massimo di dieci immagini di riferimento, con dettagli più nitidi e testo più pulito. Costa circa un terzo di FLUX.3, che sostituisce. Livello aperto, niente contenuti espliciti. Per bozze in serie FLUX.3 Klein resta più economico.",
         gptImage26Flare:
-          "OpenAI GPT Image 2.6, variante di velocità. Testo o immagine di riferimento in, risultati puliti veloce, buono con testo e layout. Circa 4 crediti per immagine. Mainstream: si applicano i filtri rigorosi di OpenAI. Per composizioni dense e modifiche dettagliate-pesanti, utilizzare la sua sibling Sunburst.",
+          "GPT Image 2.6 di OpenAI nella variante veloce. Testo o immagine di riferimento in ingresso, risultati puliti in poco tempo, bravo con testo e impaginazione. Costa circa due terzi di Sunburst. Tradizionale: valgono i filtri rigidi di OpenAI. Per composizioni dense e modifiche ricche di dettagli, usa il fratello Sunburst.",
         gptImage26Sunburst:
-          "OpenAI 's GPT Image 2.6, sintonizzato per i dettagli. Compostimenti densi, manifesti di testo-pesanti e modifiche che conservano i dettagli intatti intorno al giro. Circa 6 crediti per immagine. Mainstream: si applicano i filtri rigorosi di OpenAI. Flare è più veloce e più economico quando i dettagli sottili sono meno importanti.",
+          "GPT Image 2.6 di OpenAI, tarato sul dettaglio. Composizioni dense, poster pieni di testo e modifiche che mantengono i dettagli giro dopo giro. Tradizionale: valgono i filtri rigidi di OpenAI. Flare è più veloce ed economico quando il dettaglio fine conta meno.",
         geminiOmni12Flash:
-          "Gemini Omni 1.2 Flash, il modello video di Google. Clip da 3 a 15 secondi con audio nativo, da 360p a 4K e controllo sul primo e sull’ultimo fotogramma. Circa 7 crediti al secondo a 720p e 10 a 1080p, meno di Veo 3.1 Fast alla stessa risoluzione. Si applicano i filtri di Google.",
+          "Gemini Omni 1.2 Flash, il modello video di Google. Clip da 3 a 15 secondi con audio nativo, da 360p fino a 4K, con controllo del primo e dell'ultimo fotogramma. Costa meno di Veo 3.1 Fast a parità di risoluzione. Valgono i filtri di Google.",
         grokImagineVideo15Lite:
-          "Il taglio veloce ed economico di Grok di xAI Immagina video 1.5. Clip da 1 a 15 secondi a 480p, 720p o 1080p, primo frame opzionale. 3 crediti al secondo a 720p, meno della metà del video originale Grok Imagine, che sostituisce. Trades una certa qualità per la velocità; pieno Grok Imagine Video 1.5 sembra meglio. Aprire il livello, non esplicito.",
+          "La versione veloce ed economica di Grok Imagine Video 1.5 di xAI. Clip da 1 a 15 secondi a 480p, 720p o 1080p, con primo fotogramma opzionale. A 720p costa meno della metà del video Grok Imagine originale, che sostituisce. Cede un po' di qualità in cambio di velocità; il Grok Imagine Video 1.5 completo rende meglio. Fascia aperta, niente contenuti espliciti.",
         wan30:
-          "Alibaba's Wan 3.0. Clips da 2 a 30 secondi con audio nativo, 480p a 1080p, primo e ultimo controllo frame. 10 crediti al secondo a 720p, stesso di Wan 2.7, che sostituisce, più un 480p tier a metà quello. Ci vuole molto tempo per un budget. Aprire il livello, non esplicito.",
+          "Wan 3.0 di Alibaba. Clip da 2 a 30 secondi con audio nativo, da 480p a 1080p, con controllo del primo e dell'ultimo fotogramma. Sostituisce Wan 2.7. A 480p costa la metà che a 720p. Riprese lunghe con un budget ridotto. Fascia aperta, niente contenuti espliciti.",
         seedance2Mini:
-          "Il budget Seedance 2.0. Testo o immagine a video, da 4 a 15 secondi, audio nativo, primo e ultimo controllo frame, a 480p o 720p. Circa 7.6 crediti al secondo a 720p, sotto Seedance 2.0 Fast. Buono per bozze e clip sociali; Seedance 2.0 raggiunge 4K quando ne hai bisogno. Aprire il livello, non esplicito.",
+          "Il Seedance 2.0 economico. Video da testo o immagine, da 4 a 15 secondi, audio nativo, controllo del primo e dell'ultimo fotogramma, a 480p o 720p. Al secondo costa meno di Seedance 2.0 Fast. Buono per bozze e clip social; quando serve il 4K c'è Seedance 2.0. Fascia aperta, niente contenuti espliciti.",
         seedance25Flash:
-          "ByteDance's Seedance 2.5 Flash, la rapida Seedance 2.5. Testo o immagine a video, 4 a 30 secondi, audio nativo, a 480p o 720p. 8.4 crediti al secondo a 480p, 18.9 a 720p, sotto la completa Seedance 2.5. Ci vuole molto meno. Corre su Venice.ai, anonimizzata. Aprire il livello, non esplicito.",
+          "Seedance 2.5 Flash di ByteDance, la versione veloce di Seedance 2.5. Video da testo o immagine, da 4 a 30 secondi, audio nativo, a 480p o 720p. Costa circa la metà del Seedance 2.5 completo in entrambe le risoluzioni. Riprese lunghe spendendo meno. Gira su Venice.ai, in forma anonima. Fascia aperta, niente contenuti espliciti.",
+        seedance25Uncensored:
+          "Seedance 2.5 di ByteDance senza il filtro abituale, offerto da AI/ML API. Video da testo, da 4 a 30 secondi, a 480p o 720p, senza audio. Mostra nudità e scene sensuali che il Seedance 2.5 normale rifiuta. Il sesso esplicito esce attenuato, e il controllo in uscita di ByteDance blocca ancora alcune clip; una clip bloccata non si paga. Fascia senza censura, solo per maggiorenni.",
+        seedance25FlashUncensored:
+          "Il veloce Seedance 2.5 Flash senza il filtro abituale, offerto da AI/ML API. Video da testo, da 4 a 30 secondi a 480p, senza audio. La stessa nudità e le stesse scene sensuali di Seedance 2.5 Uncensored, con movimento e anatomia un po' meno curati, a circa un quarto in meno. Il sesso esplicito esce attenuato. Fascia senza censura, solo per maggiorenni.",
+        seedream55Uncensored:
+          "Il modello di immagini Seedream 5.5 di ByteDance senza il filtro abituale, offerto da AI/ML API. Entra testo, esce un'immagine da 2 megapixel. Crea scene esplicite per adulti che il Seedream 5.5 normale rifiuta. Ogni immagine porta un marchio visibile «AI generated» che il fornitore non può disattivare. Fascia senza censura, solo per maggiorenni.",
         hailuo3Max:
-          "MiniMax Hailuo 3 Max, un allenamento più veloce di Hailuo 3. Clip da 5 a 15 secondi a 768p o 480p con primo e ultimo controllo frame, senza suono. 8 crediti al secondo, ben sotto Hailuo 3. Sceglilo per veloci iterations; Hailuo 3 aggiunge 2K e audio nativo. Aprire il livello, non esplicito.",
+          "Hailuo 3 Max di MiniMax, una versione di Hailuo 3 addestrata per essere più veloce. Clip da 5 a 15 secondi a 768p o 480p con controllo del primo e dell'ultimo fotogramma, senza audio. Costa molto meno di Hailuo 3. Ideale per iterare in fretta; Hailuo 3 aggiunge il 2K e l'audio nativo. Fascia aperta, niente contenuti espliciti.",
         runwayGen45:
-          "La pista e' Gen-4.5. Movimento cinematografico e forte aderenza del prompt, testo o un primo frame in, 2-10 secondi clip a 720p, nessun suono. 12 crediti al secondo, mid-range superiore. Una scelta forte per riprese in stile cinematografico; per il suono nella clip, utilizzare Veo 3.1 Fast o Wan 3.0. Aprire il livello, non esplicito.",
+          "Gen-4.5 di Runway. Movimento cinematografico e grande aderenza al prompt, con testo o primo fotogramma in ingresso, clip da 2 a 10 secondi a 720p, senza audio. Prezzo al secondo nella fascia medio-alta. Ottima scelta per inquadrature da film; se ti serve l'audio nella clip, usa Veo 3.1 Fast o Wan 3.0. Fascia aperta, niente contenuti espliciti.",
       },
     },
     modelUtilities: {
@@ -2512,17 +2535,17 @@ export const translations: typeof enTranslations = {
     models: {
       descriptions: {
         openaiWhisper:
-          "Riconoscimento di Whisper di OpenAI, formato in 99 lingue. Trascrive interviste, note vocali e riunioni e si occupa bene di accenti e rumore di fondo. A buon mercato per uso. Nessun altoparlante etichette, e su lunghi silenzi può inventare il testo. Per un'opzione OpenAI più recente, prova GPT -4o Mini Transcribe.",
+          "Il riconoscimento vocale Whisper di OpenAI, addestrato su 99 lingue. Trascrive interviste, note vocali e riunioni e se la cava bene con accenti e rumore di fondo. Costa poco. Non distingue chi parla, e sui silenzi lunghi può inventare testo. Per un’opzione OpenAI più recente, prova GPT-4o Mini Transcribe.",
         deepgramNova3:
           "Deepgram tramite Eden AI riconosce le varianti regionali del portoghese.",
         deepgramNova2:
-          "Deepgram Nova-2 - Veloce e preciso discorso-to-text con robustezza del rumore",
+          "Deepgram Nova-2: trascrizione veloce e precisa, che regge bene il rumore",
         whisperLargeV3:
-          "Whisper Large V3 - Modello OpenAI a peso aperto, 99 lingue, molto più economico di quello ospitato sussurro-1.",
+          "Whisper Large V3: modello OpenAI a pesi aperti, 99 lingue, molto più economico di whisper-1 in hosting.",
         voxtralSmall:
           "Voxtral Small di Mistral trascrive il parlato registrato.",
         voxtralMini:
-          "Voxtral Mini Transcribe - Trascrizione Mistral con diarizzazione e timestamp segmenti, fino a 10 minuti.",
+          "Voxtral Mini Transcribe: trascrizione di Mistral con riconoscimento dei parlanti e timestamp per segmento, fino a 10 minuti.",
         qwen3Asr:
           "Trascrivi il parlato in 30 lingue e 22 dialetti cinesi con Qwen3 ASR.",
         parakeetV3:
@@ -2530,9 +2553,9 @@ export const translations: typeof enTranslations = {
         nemotron35Transcribe:
           "Trascrivi fino a un’ora di audio in 40 lingue con NVIDIA Nemotron.",
         nemotronAsr:
-          "Nemotron ASR - NVIDIA riconoscimento vocale multilingue aperto, 40 locali, bassa latenza.",
+          "Nemotron ASR: il riconoscimento vocale multilingue aperto di NVIDIA, 40 varianti linguistiche, bassa latenza.",
         gpt4oMiniTranscribe:
-          "GPT -4o Mini Transcribe - Tasso di errore di parola inferiore a Whisper, migliore rilevamento della lingua.",
+          "GPT-4o Mini Transcribe: meno errori di parola rispetto a Whisper e riconoscimento della lingua migliore.",
       },
     },
   },
@@ -2644,65 +2667,66 @@ export const translations: typeof enTranslations = {
     models: {
       descriptions: {
         openaiAlloy:
-          "La voce della lega di OpenAI. Equilibrato e neutro, né chiaramente maschio né femmina, con un ritmo costante. Si adatta alla narrazione, agli spiegatori e al contenuto professionale in cui la voce dovrebbe rimanere fuori strada. Costa una piccola frazione di centesimo. Meno calore di Nova, meno peso di Onyx.",
+          "La voce Alloy di OpenAI. Equilibrata e neutra, né chiaramente maschile né femminile, con un ritmo regolare. Adatta a narrazioni, video esplicativi e contenuti professionali in cui la voce deve restare in secondo piano. Costa una frazione delle voci ElevenLabs. Meno calda di Nova, meno profonda di Onyx.",
         openaiNova:
-          "La voce Nova di OpenAI. Luminoso, caldo e amichevole, con un tono femminile. Si adatta agli assistenti, alle app di conversazione e alle letture imbattibili. Molto a buon mercato. Meno adatto a materiale grave o formale; Onyx lo trasporta meglio.",
+          "La voce Nova di OpenAI. Luminosa, calda e cordiale, dal timbro femminile. Perfetta per assistenti, app conversazionali e letture solari. Costa pochissimo. Meno adatta a testi gravi o formali; lì rende meglio Onyx.",
         openaiOnyx:
-          "La voce Onyx di OpenAI. Voce maschile profonda e calma con autorità. Si adatta a documentari, narrazioni formali e annunci. Molto a buon mercato. Può sembrare pesante per chat casual; Nova è il più leggero, più amichevole pick.",
-        openaiEcho: "OpenAI Echo - Chiaro, voce articolata con ritmo naturale",
+          "La voce Onyx di OpenAI. Maschile, profonda e calma, con autorevolezza. Adatta a documentari, narrazioni formali e annunci. Costa pochissimo. Per una chat informale può risultare pesante; Nova è la scelta più leggera e cordiale.",
+        openaiEcho:
+          "OpenAI Echo: voce chiara e ben scandita, dal ritmo naturale",
         openaiShimmer:
-          "OpenAI Shimmer - Voce espressiva e dinamica per coinvolgere contenuti",
-        openaiFable: "OpenAI Fable - voce espressiva, narrante",
+          "OpenAI Shimmer: voce espressiva e dinamica per contenuti che coinvolgono",
+        openaiFable: "OpenAI Fable: voce espressiva, da narratore",
         elevenlabsRachel:
-          "ElevenLabs Rachel - Voce femminile naturale con gamma emotiva",
+          "ElevenLabs Rachel: voce femminile naturale, ricca di sfumature emotive",
         elevenlabsJosh:
-          "ElevenLabs Josh - Voce maschile naturale con il tono conversazione",
+          "ElevenLabs Josh: voce maschile naturale dal tono colloquiale",
         elevenlabsBella:
-          "ElevenLabs Bella - Voce femminile caldo con consegna morbida",
+          "ElevenLabs Bella: voce femminile calda, dall’eloquio morbido",
         elevenlabsAdam:
-          "ElevenLabs Adam - Voce maschio professionale per la creazione di contenuti",
+          "ElevenLabs Adam: voce maschile professionale per la creazione di contenuti",
         elevenlabsRachelTurbo:
-          "ElevenLabs Rachel Turbo - Stessa voce su v4 Turbo. Metà del prezzo, risposte quasi istantanea.",
+          "ElevenLabs Rachel Turbo: stessa voce su v4 Turbo. Metà prezzo, risposte quasi istantanee.",
         elevenlabsJoshTurbo:
-          "ElevenLabs Josh Turbo - Stessa voce su v4 Turbo. Metà del prezzo, risposte quasi istantanea.",
+          "ElevenLabs Josh Turbo: stessa voce su v4 Turbo. Metà prezzo, risposte quasi istantanee.",
         elevenlabsBellaTurbo:
-          "ElevenLabs Bella Turbo - Stessa voce su v4 Turbo. Metà del prezzo, risposte quasi istantanea.",
+          "ElevenLabs Bella Turbo: stessa voce su v4 Turbo. Metà prezzo, risposte quasi istantanee.",
         elevenlabsAdamTurbo:
-          "ElevenLabs Adam Turbo - Stessa voce su v4 Turbo. Metà del prezzo, risposte quasi istantanea.",
+          "ElevenLabs Adam Turbo: stessa voce su v4 Turbo. Metà prezzo, risposte quasi istantanee.",
         kokoroBella:
-          "Kokoro Bella - Modello 82M in peso aperto, voce femminile americana calda. Senza censura.",
+          "Kokoro Bella: modello a pesi aperti da 82M, voce femminile americana calda. Senza censura.",
         qwen3Ryan:
           "Ryan legge ad alta voce in 10 lingue, tra cui il tedesco, con il modello vocale aperto Qwen3.",
         orpheusTara:
           "Tara legge in inglese con un ritmo espressivo ed effetti vocali.",
         kokoroSarah:
-          "Kokoro Sarah - Modello a peso aperto 82M, voce femminile americana chiara. Senza censura.",
+          "Kokoro Sarah: modello a pesi aperti da 82M, voce femminile americana nitida. Senza censura.",
         kokoroNicole:
-          "Kokoro Nicole - Modello a peso aperto 82M, voce femminile soft low-key. Senza censura.",
+          "Kokoro Nicole: modello a pesi aperti da 82M, voce femminile morbida e pacata. Senza censura.",
         kokoroAdam:
-          "Kokoro Adam - Modello a peso aperto 82M, voce maschile americana costante. Senza censura.",
+          "Kokoro Adam: modello a pesi aperti da 82M, voce maschile americana pacata. Senza censura.",
         kokoroMichael:
-          "Kokoro Michael - Modello di 82M a peso aperto, voce maschile americana sicura. Senza censura.",
+          "Kokoro Michael: modello a pesi aperti da 82M, voce maschile americana sicura. Senza censura.",
         kokoroEmma:
-          "Kokoro Emma - Modello 82M a peso aperto, voce femminile britannica. Senza censura.",
+          "Kokoro Emma: modello a pesi aperti da 82M, voce femminile britannica. Senza censura.",
         kokoroGeorge:
-          "Kokoro George - Modello di 82M a peso aperto, voce maschile britannica. Senza censura.",
+          "Kokoro George: modello a pesi aperti da 82M, voce maschile britannica. Senza censura.",
         voxtralPaul:
           "Voxtral Mini legge testi inglesi con la voce neutra di Paul.",
         inworldAshley:
-          "Inworld Ashley - Veloce, a basso costo voce femminile con consegna vivace.",
+          "Inworld Ashley: voce femminile veloce ed economica, dal tono vivace.",
         pollyInes: "Voce naturale di Amazon Polly in portoghese europeo.",
         pollyCamila: "Voce naturale di Amazon Polly in portoghese brasiliano.",
         inworldMaite:
           "Una voce in portoghese brasiliano per narrazioni e testi di tutti i giorni.",
         inworldCraig:
-          "Inworld Craig - Veloce, a basso costo voce maschile inglese.",
+          "Inworld Craig: voce maschile britannica veloce ed economica.",
         xaiEve:
-          "xAI Eve - Voce femminile espressiva con controlli di emozione in linea.",
+          "xAI Eve: voce femminile espressiva, con controllo delle emozioni direttamente nel testo.",
         geminiZephyr:
-          "Gemini Zephyr - Voce femminile brillante, 100+ lingue, istruzioni di consegna.",
+          "Gemini Zephyr: voce femminile brillante, oltre 100 lingue, istruzioni sul tono di lettura.",
         geminiPuck:
-          "Gemini Puck - Voce maschile, 100+ lingue, istruzioni di consegna.",
+          "Gemini Puck: voce maschile energica, oltre 100 lingue, istruzioni sul tono di lettura.",
       },
     },
   },

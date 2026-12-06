@@ -21,6 +21,12 @@ import type { FormQueryParams } from "./store";
  */
 type Normalize<T> = { [K in keyof T]: T[K] };
 
+type OptionalCacheKeyFields<Fields> = {
+  [K in keyof Fields as undefined extends Fields[K] ? never : K]: Fields[K];
+} & {
+  [K in keyof Fields as undefined extends Fields[K] ? K : never]?: Fields[K];
+};
+
 /**
  * Extract the exact type of only the request fields that have includeInCacheKey: true.
  *
@@ -42,7 +48,7 @@ export type CacheKeyRequestData<TEndpoint extends CreateApiEndpointAny> =
       } extends infer R
       ? [keyof R] extends [never]
         ? undefined
-        : R
+        : OptionalCacheKeyFields<R>
       : undefined
     : undefined;
 

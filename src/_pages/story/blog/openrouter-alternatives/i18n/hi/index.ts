@@ -2,25 +2,44 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "OpenRouter के अनसेंसर्ड विकल्प, तुलना | {{appName}}",
+    title: "OpenRouter अनसेंसर्ड मॉडल और विकल्प | {{appName}}",
     description:
-      "OpenRouter पर कोई abliterated मॉडल नहीं है। OpenUncensored, Refuseless, NEAR AI Cloud, NanoGPT, Venice और {{appName}} की तुलना: फ़ीस, प्राइवेसी और API।",
+      "OpenRouter पर कौन-से मॉडल अनसेंसर्ड हैं? 17 रोलप्ले ट्यून, 0 abliterated। OpenRouter की तुलना abliterated APIs, NanoGPT, Venice और {{appName}} से करें।",
     category: "डेवलपर गाइड",
-    imageAlt: "डेवलपर्स के लिए OpenRouter के अनसेंसर्ड विकल्पों की तुलना",
+    imageAlt: "OpenRouter अनसेंसर्ड मॉडल और abliterated API विकल्प",
     keywords:
-      "अनसेंसर्ड OpenRouter विकल्प, OpenRouter विकल्प, OpenRouter जैसी साइट, abliterated मॉडल API, अनसेंसर्ड LLM API, OpenAI-संगत API, Anthropic-संगत API, uncensored OpenRouter alternative, OpenRouter alternative, OpenUncensored, Refuseless, NEAR AI Cloud, UncensoredLLM.ai, abliteration.ai, Featherless, OpenRouter vs NanoGPT, LLM API gateway, {{appName}}",
+      "OpenRouter अनसेंसर्ड मॉडल, अनसेंसर्ड OpenRouter विकल्प, OpenRouter विकल्प, OpenRouter जैसी साइट, abliterated मॉडल API, अनसेंसर्ड LLM API, OpenAI-संगत API, Anthropic-संगत API, uncensored OpenRouter alternative, OpenRouter alternative, OpenUncensored, Refuseless, NEAR AI Cloud, UncensoredLLM.ai, abliteration.ai, Featherless, OpenRouter vs NanoGPT, LLM API gateway, {{appName}}",
   },
   hero: {
     backToBlog: "ब्लॉग पर वापस",
     category: "डेवलपर गाइड",
     readTime: "11 मिनट में पढ़ें",
-    title: "OpenRouter के अनसेंसर्ड विकल्प",
+    title:
+      "OpenRouter के अनसेंसर्ड मॉडल: OpenRouter पर क्या मिलता है और abliterated मॉडल कहाँ मिलेंगे",
     subtitle:
-      "{{count}} विकल्प और {{appName}}, अनसेंसर्ड कवरेज, API फ़ॉर्मेट और फ़ीस पर तुलना। {{date}} को जाँचा गया।",
+      "OpenRouter पर 17 रोलप्ले ट्यून और 0 abliterated मॉडल हैं। {{count}} अनसेंसर्ड APIs और {{appName}} की तुलना कवरेज, फ़ॉर्मेट और फ़ीस पर। {{date}} को जाँचा गया।",
   },
   intro: {
-    lead: "OpenRouter एक key के पीछे 477 मॉडल रखता है। अनसेंसर्ड काम के लिए शेल्फ़ पतली है: 17 रोलप्ले या अनसेंसर्ड ट्यून, और एक भी abliterated मॉडल नहीं।",
-    p2: "इसलिए हमने अनसेंसर्ड API होस्ट, फ़्लैट-रेट रोलप्ले होस्ट, गेटवे और ऐप्स को उनके अपने डॉक्स, प्राइसिंग और मॉडल लिस्ट से जाँचा। हम ख़ुद भी OpenRouter से मॉडल एक्सेस खरीदते हैं: हमारे {{openRouterModels}} मॉडल उसी से गुज़रते हैं।",
+    lead: "OpenRouter के 477 मॉडल में 17 रोलप्ले या अनसेंसर्ड फ़ाइन-ट्यून हैं (जैसे Venice Uncensored, Hermes 4 405B और Magnum v4 72B), और एक भी abliterated मॉडल नहीं। अगर API पर {{abliteratedSample}} जैसे abliterated वेट या अलग दृष्टिकोण वाला मॉडल चाहिए, तो दूसरा प्रोवाइडर लेना होगा।",
+    p2: "हमने OpenRouter के लाइव कैटलॉग को अनसेंसर्ड API होस्ट, फ़्लैट-रेट रोलप्ले होस्ट, गेटवे और ऐप्स के साथ उनके अपने डॉक्स और प्राइसिंग से जाँचा। हम ख़ुद भी अपने {{openRouterModels}} मॉडल OpenRouter से रूट करते हैं।",
+  },
+  summaryTable: {
+    colOpenRouter: "OpenRouter (17 ट्यून, 0 abliterated)",
+    colUs: "{{appName}} (लाइव abliterated व अनसेंसर्ड)",
+    row1Left:
+      "477 में से 17 रोलप्ले या अनसेंसर्ड फ़ाइन-ट्यून: Venice Uncensored, Hermes 4 405B, Cydonia, Skyfall, Magnum v4 72B, Euryale, MythoMax।",
+    row1Right:
+      "API पर {{abliteratedCount}} लाइव abliterated मॉडल, जिनमें {{abliteratedSample}} शामिल हैं।",
+    row2Left:
+      "0 abliterated मॉडल। सामान्य फ़्लैगशिप मॉडल अपने प्रोवाइडर के सेफ़्टी फ़िल्टर रखते हैं।",
+    row2RightOwn:
+      "{{ownModel}}: मुख्यधारा के इंटरनेट से प्रतिबंधित किताबों और दस्तावेज़ों पर ट्रेन किया गया है, जिससे राजनीतिक राय मुख्यधारा से उलटी होती है।",
+    row2RightAlt:
+      "API पर कुल {{apiUncensored}} लाइव अनसेंसर्ड मॉडल, ऊपर से कोई अतिरिक्त रोक नहीं।",
+    row3Left:
+      "सिर्फ़ API (क्रेडिट खरीद पर 5.5% शुल्क, टोकन पर कोई मार्कअप नहीं)। OpenAI फ़ॉर्मेट।",
+    row3Right:
+      "एक ही बैलेंस पर OpenAI, Responses और Anthropic Messages API के साथ ब्राउज़र चैट। {{apiSubPrice}}/माह से किसी भी प्लान पर API खुलती है।",
   },
   shelf: {
     title: "अनसेंसर्ड काम के लिए OpenRouter क्या रखता है",
@@ -32,7 +51,7 @@ export const translations: typeof enTranslations = {
     rules:
       "नियम: 18+, ऑटोमेटेड CSAM स्क्रीनिंग, बाकी हर मॉडल के अपने टर्म्स। स्टॉक मॉडल वही मना करते रहते हैं जो उनके वेंडर मना करते हैं।",
     callout:
-      "abliterated weights चाहिए? OpenRouter गलत राउटर है। रोलप्ले fine-tune चाहिए? उसकी शेल्फ़ ठीक-ठाक है।",
+      "Abliterated weights चाहिए? OpenRouter गलत राउटर है। रोलप्ले fine-tune चाहिए? उसकी शेल्फ़ ठीक-ठाक है।",
   },
   apis: {
     title: "अनसेंसर्ड API विकल्प, एक-एक करके",

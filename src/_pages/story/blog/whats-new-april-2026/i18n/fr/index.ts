@@ -2,20 +2,20 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "123 modèles. Yeux, oreilles, mains. Un seul compagnon.",
+    title: "Discutez et créez dans la même conversation",
     description:
-      "unbottled a reconstruit tout ce qui était bancal. 123 modèles qui voient, entendent, parlent et génèrent images, vidéos et musique, avec des compagnons francs.",
+      "Nouveautés d'avril sur unbottled.ai : modèles multimodaux image et audio, compagnons IA avec de la répartie et création d'images, vidéos et musique.",
     category: "Mise à jour produit",
     imageAlt: "unbottled.ai : mise à jour produit d'avril 2026",
     keywords:
-      "unbottled ai, IA multimodale, 123 modèles, compagnons IA, économie des compétences, génération d'images, IA liberté d'expression, Thea, Hermes",
+      "unbottled ai, IA multimodale, catalogue de modèles IA, compagnons IA, économie des compétences, génération d'images, IA liberté d'expression, Thea, Hermes",
   },
 
   hero: {
     backToBlog: "Retour au blog",
     category: "Mise à jour produit",
     readTime: "7 min de lecture",
-    title: "123 modèles. Des yeux, des oreilles, des mains. Un compagnon.",
+    title: "Discutez et créez dans la même conversation",
     subtitle:
       "Nous avons reconstruit ce qui était cassé et livré ce vers quoi nous avancions discrètement. Voici ce qui change vraiment.",
     quote:
@@ -30,7 +30,7 @@ export const translations: typeof enTranslations = {
 
   whatsNew: {
     label: "Ce qui a changé",
-    item1: "123 modèles : grand public, ouverts, non censurés",
+    item1: "Des modèles grand public, ouverts et sans censure",
     item2:
       "Chaque modèle peut désormais voir, entendre, regarder des vidéos et créer",
     item3: "Génération d'images, de vidéos et de musique (bêta)",
@@ -132,7 +132,7 @@ export const translations: typeof enTranslations = {
 
   selfHost: {
     title: "Lancez votre propre plateforme d'IA. Dès le premier jour.",
-    p1: "{{appName}} est open source et auto-hébergeable. Tout ce que vous voyez ici (123 modèles, compagnons, compétences, génération d'images, de vidéos et de musique, surveillance des erreurs, économie des compétences), vous pouvez le faire tourner sur votre propre serveur.",
+    p1: "Le code de {{appName}} est ouvert. Sur votre propre serveur, vous pouvez utiliser le catalogue de modèles, les compagnons IA, les compétences, la création de médias, le suivi des erreurs et le marché des compétences.",
     p2: "Si vous construisez un produit ou une startup à base d'IA, inutile de partir de zéro. Auto-hébergez next-vibe et vous êtes au niveau d'unbottled dès le premier jour. Votre marque, vos modèles, vos règles.",
     note: "La version auto-hébergée est activement maintenue. Documentation, guides de déploiement et support communautaire inclus.",
   },
@@ -172,7 +172,7 @@ export const translations: typeof enTranslations = {
   },
 
   cta: {
-    title: "123 modèles. Un seul chat. Essayez de le casser.",
+    title: "Choisissez un modèle et lancez la conversation",
     subtitle:
       "Choisissez un compagnon, envoyez-lui n'importe quel fichier, et dites-nous ce qui accroche encore.",
   },

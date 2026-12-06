@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Chub AI vs Character.AI: ¿quién deja ir a tus personajes?",
     description:
-      "Chub usa campos de tarjeta Tavern abiertos y permite NSFW. Character.AI prohíbe el porno y no exporta tarjetas. Formatos, publicación, privacidad y mudanza.",
+      "Chub usa tarjetas Tavern abiertas y permite NSFW. Character.AI veta el porno y no exporta fichas. Formatos, publicación, privacidad y cómo mudarte.",
     category: "Comparativa",
     imageAlt:
       "Chub AI vs Character.AI: portabilidad de personajes, publicación y privacidad",
@@ -148,7 +148,7 @@ export const translations: typeof enTranslations = {
     weak: "Donde ganan los otros: la biblioteca de tarjetas de Chub y el catálogo público de Character.AI son mucho mayores que el nuestro, y Character.AI tiene una app móvil más pulida.",
     skillsLink: "Ver personajes y skills",
     buildLink: "Crea o importa un personaje",
-    modelLink: "Guía: rol con IA sin filtro",
+    modelLink: "Guía: rol con IA sin censura",
     versusLink: "{{appName}} vs Character.AI: comparativa completa",
   },
   faq: {

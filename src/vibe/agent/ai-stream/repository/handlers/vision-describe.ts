@@ -17,13 +17,27 @@ import type {
   ResponseType,
 } from "next-vibe/core/route/response.schema";
 import { parseError } from "next-vibe/core/utils/parse-error";
+import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
-import type { ModelOptionTokenBased } from "../../../models/models";
+import { ApiProvider, type ModelOptionTokenBased } from "../../../models/models";
 import type { FixtureDownloadEvidence } from "../../../shared/fixture-download";
+import { AbortReason, isStreamAbort } from "../core/constants";
 import { detectVisionRefusal, isModerationError } from "./vision-refusal";
 
 type VisionGenerateResult = Awaited<ReturnType<typeof generateText>>;
+
+type VisionFailureAttempt = {
+  apiProvider: string;
+  providerModel: string;
+  isFallback: boolean;
+  outcome: "unusable-output" | "moderation" | "deadline" | "provider-error";
+  finishReason?: VisionGenerateResult["finishReason"];
+  outputEmpty?: boolean;
+  upstreamStatus?: number;
+  upstreamRetryable?: boolean;
+  errorName?: string;
+};
 
 export type VisionDescribeOutcome<TOption extends ModelOptionTokenBased> =
   | {
@@ -32,7 +46,7 @@ export type VisionDescribeOutcome<TOption extends ModelOptionTokenBased> =
       result: VisionGenerateResult;
       text: string;
     }
-  | { ok: false; reason: string; creditRefusal?: ErrorResponseType };
+  | { ok: false; reason: string; creditRefusal?: ErrorResponseType; cancelledByUser?: true };
 
 export async function describeWithVisionFallback<
   TOption extends ModelOptionTokenBased,
@@ -70,6 +84,7 @@ export async function describeWithVisionFallback<
   } = params;
   const reasons: string[] = [];
   const attemptedModels: string[] = [];
+  const failedAttempts: VisionFailureAttempt[] = [];
   let current: TOption | null = model;
   let isFallback = false;
 
@@ -84,6 +99,11 @@ export async function describeWithVisionFallback<
     let reason: string;
     const startedAt = Date.now();
     attemptedModels.push(current.id);
+    const attemptRoute = {
+      apiProvider: current.apiProvider,
+      providerModel: current.providerModel,
+      isFallback,
+    };
     const deadline = attemptBudget
       ? AbortSignal.timeout(attemptBudget.timeoutMs)
       : undefined;
@@ -105,6 +125,12 @@ export async function describeWithVisionFallback<
         return { ok: true, model: current, result, text };
       }
       reason = refusal;
+      failedAttempts.push({
+        ...attemptRoute,
+        outcome: "unusable-output",
+        finishReason: result.finishReason,
+        outputEmpty: text.length === 0,
+      });
       logger.warn(`${logTag} Vision model refused`, {
         modelId: current.id,
         mediaSource,
@@ -112,10 +138,9 @@ export async function describeWithVisionFallback<
         reason,
         ...mediaContext,
         visionAttempt: {
-          apiProvider: current.apiProvider,
-          providerModel: current.providerModel,
-          isFallback,
+          ...attemptRoute,
           elapsedMs: Date.now() - startedAt,
+          outputEmpty: text.length === 0,
           mediaDownload: readMediaDownload?.(),
         },
       });
@@ -131,16 +156,50 @@ export async function describeWithVisionFallback<
           ? "Vision model attempt timed out"
           : parseError(error).message;
       const upstreamError = APICallError.isInstance(error) ? error : undefined;
+      const moderation = isModerationError(reason);
+      const failedAttempt = {
+        ...attemptRoute,
+        upstreamStatus: upstreamError?.statusCode,
+        upstreamRetryable: upstreamError?.isRetryable,
+        errorName:
+          error instanceof Error &&
+          /^[A-Za-z][A-Za-z0-9_]{0,59}$/.test(error.name)
+            ? error.name
+            : undefined,
+      };
+      const abort = callerSignal?.reason;
+      // This route only charges after a successful description. Preserve
+      // diagnostics for provider errors, deadlines and attempts with earlier work.
+      if (
+        cancelled &&
+        !isFallback &&
+        current.apiProvider === ApiProvider.NANO_GPT &&
+        abort instanceof Error &&
+        isStreamAbort(abort) &&
+        abort.reason === AbortReason.USER_CANCELLED &&
+        abort.cancelSource === "cancel-request" &&
+        error instanceof Error &&
+        error.name === "AbortError"
+      ) {
+        logger.info(OperationalOutcome.VISION_DESCRIPTION_USER_CANCELLED, {
+          modelId: current.id,
+          mediaSource,
+          visionAttempt: {
+            ...failedAttempt,
+            elapsedMs: Date.now() - startedAt,
+            endReason: "caller-cancelled",
+          },
+        });
+        return { ok: false, reason, cancelledByUser: true };
+      }
       logger.warn(
-        isModerationError(reason)
+        moderation
           ? `${logTag} Vision model refused by provider moderation`
           : `${logTag} Vision model failed`,
         {
           modelId: current.id,
           visionAttempt: {
-            apiProvider: current.apiProvider,
-            providerModel: current.providerModel,
-            isFallback,
+            ...failedAttempt,
             elapsedMs: Date.now() - startedAt,
             deadlineMs: attemptBudget?.timeoutMs,
             endReason: cancelled
@@ -148,8 +207,6 @@ export async function describeWithVisionFallback<
               : timedOut
                 ? "deadline"
                 : undefined,
-            upstreamStatus: upstreamError?.statusCode,
-            upstreamRetryable: upstreamError?.isRetryable,
             mediaDownload: readMediaDownload?.(),
           },
           mediaSource,
@@ -160,6 +217,14 @@ export async function describeWithVisionFallback<
       if (cancelled) {
         return { ok: false, reason };
       }
+      failedAttempts.push({
+        ...failedAttempt,
+        outcome: timedOut
+          ? "deadline"
+          : moderation
+            ? "moderation"
+            : "provider-error",
+      });
     }
     reasons.push(`${current.id}: ${reason}`);
     if (isFallback) {
@@ -176,6 +241,7 @@ export async function describeWithVisionFallback<
         visionAttempt: {
           failedProvider: model.apiProvider,
           fallbackProvider: current.apiProvider,
+          failedAttempt: failedAttempts.at(-1),
           elapsedMs: Date.now() - startedAt,
         },
       });
@@ -186,7 +252,7 @@ export async function describeWithVisionFallback<
   logger.error(`${logTag} No vision model produced a description`, {
     reason,
     mediaSource,
-    visionAttempt: { attemptedModels },
+    visionAttempt: { attemptedModels, failedAttempts },
     ...mediaContext,
   });
   return { ok: false, reason };

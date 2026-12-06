@@ -174,7 +174,7 @@ export const translations: typeof enTranslations = {
     weak: "Naše poznámky k modelu ho hodnotia ako slabý pri texte v obrázku, zložitých scénach a umeleckých štýloch.",
     commercial:
       "Komerčné použitie: náš katalóg ho označuje ako obmedzené komunitnou licenciou a stránka na Civitai uvádza licenčné podmienky autora. Prečítajte si oboje, kým niečo z neho predáte.",
-    law: "Žiadny filter z našej strany znamená, že za dodržanie zákona zodpovedáte vy. Sexuálne zobrazenia maloletých sú nezákonné všade. V mnohých krajinách aj sexuálne obrázky skutočnej osoby bez jej súhlasu.",
+    law: "Bez cenzúry znamená, že za dodržanie zákona zodpovedáte vy. Sexuálne zobrazenia maloletých sú nezákonné všade. V mnohých krajinách aj sexuálne obrázky skutočnej osoby bez jej súhlasu.",
     callout:
       "Necenzurovaný znamená, že nepridávame filter. Neznamená, že model zvládne všetko. Používajte ho tam, kde je silný.",
   },

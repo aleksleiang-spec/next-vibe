@@ -66,7 +66,7 @@ export const translations: typeof enTranslations = {
     checkBase:
       "Pole základného modelu: karta odvodeného modelu na Hugging Face zvyčajne uvádza checkpoint Gemma 4, z ktorého vychádza. Bez základného modelu žiadna dôvera.",
     checkMethod:
-      "Metóda v názve alebo karte: abliterated, heretic alebo názov fine-tunu. Samotné „uncensored“ o spôsobe nič nehovorí.",
+      "Metóda v názve alebo karte: „abliterated“, „heretic“ alebo názov fine-tunu. Samotné „uncensored“ o spôsobe nič nehovorí.",
     checkHost:
       "Hostované modely: stránka modelu u poskytovateľa by mala odkazovať na otvorené váhy. Bez odkazu build neoveríš.",
     explainerLink: "Abliterované a necenzurované modely: rozdiel",

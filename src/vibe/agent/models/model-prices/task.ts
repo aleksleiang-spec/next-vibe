@@ -8,7 +8,7 @@ import "server-only";
 import { coreEnv } from "next-vibe/core/env";
 import { Environment } from "next-vibe/env/env-util";
 import {
-  CRON_SCHEDULES,
+  CRON_SCHEDULE_HELPERS,
   HISTORY_INTERVALS,
   TASK_TIMEOUTS,
 } from "next-vibe/tasks/constants";
@@ -25,7 +25,7 @@ const modelPricesTask = createCronTask(definitions.GET, tools.GET, {
   id: "update-all-model-prices",
   name: "updateAllModelPrices.name" as const,
   description: "updateAllModelPrices.description" as const,
-  schedule: CRON_SCHEDULES.WEEKLY_MONDAY_6AM,
+  schedule: CRON_SCHEDULE_HELPERS.weeklyAt(1, 6, 36),
   category: TaskCategory.MAINTENANCE,
   enabled: coreEnv.NODE_ENV === Environment.DEVELOPMENT,
   priority: CronTaskPriority.LOW,

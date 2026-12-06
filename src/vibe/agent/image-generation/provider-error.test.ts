@@ -15,6 +15,10 @@ describe("classifyImageProviderError", () => {
       "Request flagged by moderation",
       "Green net check rejected text (input)",
       "Request failed because the input text 'content[0]' may contain sensitive information.",
+      "The request failed because the input image 'content[1]' may contain sensitive information.",
+      "The request failed because the input image 'content[1]' may contain real person.",
+      // AI/ML API Seedance 2.5 Uncensored, paid trial 2026-12-06 (not charged)
+      "Video provider error: The request failed because the output video may be related to copyright restrictions. Request id: 02179656512588700000000000000000000ffffc0a89bba1c35df",
     ]) {
       expect(classifyImageProviderError(message)).toBe(
         ImageProviderFailureKind.CONTENT_POLICY,

@@ -20,7 +20,7 @@ export const translations: typeof enTranslations = {
     improvements:
       "Od zrušenia tvojho predplatného sme spravili viacero zmien, ktoré môžu riešiť to, čo ti predtým nefungovalo.",
     specificChange:
-      "Odpovede sú teraz trikrát rýchlejšie. Pridali sme 12 modelov a podľa pripomienok predplatiteľov sme prepracovali rozhranie.",
+      "Na odpoveď teraz čakáš tretinu času. Pridali sme modely a rozhranie sme prerobili podľa pripomienok predplatiteľov.",
     openDoor:
       "Ak ťa zmeny zaujali, ako bývalý predplatiteľ máš k dispozícii 14-dňovú bezplatnú skúšku bez záväzkov.",
     signature: "Tím unbottled.ai",

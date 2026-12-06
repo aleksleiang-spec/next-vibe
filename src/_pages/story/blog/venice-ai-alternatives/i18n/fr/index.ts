@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Alternatives à Venice AI (2026) : IA privée sans censure",
+    title: "Alternatives Venice AI sans censure (2026) : prix et API",
     description:
-      "Comparez les alternatives à Venice AI : {{appName}}, NanoGPT, OpenUncensored, NEAR AI Cloud, Proton Lumo et apps locales. Modèles sans censure, API et prix.",
+      "Alternatives sans censure à Venice AI : {{appName}}, NanoGPT, OpenUncensored, NEAR AI Cloud, Proton Lumo et outils locaux. Prix réels, API et vie privée.",
     category: "Comparatif",
     imageAlt: "Les alternatives à Venice AI comparées côte à côte",
     keywords:
@@ -52,7 +52,7 @@ export const translations: typeof enTranslations = {
       "Prix : {{guestCredits}} crédits gratuits par mois sans compte, {{freeCredits}} avec un compte, {{maxCredits}} avec la newsletter. Abonnements à partir de {{subPrice}} par mois. Les packs de crédits complètent un abonnement actif et n'expirent jamais.",
     api: "API : les mêmes modèles via des endpoints compatibles OpenAI et Anthropic. N'importe quel abonnement à partir de {{apiSubPrice}} par mois la débloque.",
     weak: "Là où nous sommes plus faibles : le catalogue de Venice est plus grand, et sur ses propres modèles Venice est moins cher au token, car nous ajoutons {{markup}} % à ce que nous payons. Pas de x402 à la requête, pas de couche de tokens comme VVV ou DIEM : notre API demande un compte et un achat.",
-    directoryLink: "Tous les modèles abliterated, avec contexte et prix",
+    directoryLink: "Tous les modèles ablitérés, avec contexte et prix",
     ownLink: "Voir {{ownModel}}",
   },
   veniceApi: {
@@ -63,7 +63,7 @@ export const translations: typeof enTranslations = {
     payment:
       "Paiement : une clé d’API exige un compte, ou x402 vous laisse payer chaque requête depuis un portefeuille USDC, sans aucun compte.",
     models:
-      "Modèles maison : Venice Uncensored 1.2 et Venice Role Play Uncensored, ses propres fine-tunes, à côté de versions abliterated de GLM, DeepSeek, Gemma et Qwen.",
+      "Modèles maison : Venice Uncensored 1.2 et Venice Role Play Uncensored, ses propres fine-tunes, à côté de versions ablitérées de GLM, DeepSeek, Gemma et Qwen.",
     terms:
       "Conditions : revente de l’accès interdite et usage de l’API interdit pour les cas à haut risque.",
     us: "Chez {{appName}}, une seule clé parle OpenAI chat completions, Responses et Anthropic Messages. Claude Code s’y connecte directement, modèles de Venice compris.",
@@ -118,7 +118,7 @@ export const translations: typeof enTranslations = {
     },
     api: {
       q: "Quelle alternative propose une API non censurée ?",
-      a: "NanoGPT, uncensored.ai, Gab AI, OpenRouter et {{appName}} proposent tous des API compatibles OpenAI. Pour des poids abliterated par API uniquement, OpenUncensored et NEAR AI Cloud les vendent au prix du fournisseur. La couverture varie beaucoup : OpenRouter n’a aucun modèle abliterated, NanoGPT en a des dizaines. Chez {{appName}}, tout forfait à partir de {{apiSubPrice}} par mois débloque l’API.",
+      a: "NanoGPT, uncensored.ai, Gab AI, OpenRouter et {{appName}} proposent tous des API compatibles OpenAI. Pour des poids ablitérés par API uniquement, OpenUncensored et NEAR AI Cloud les vendent au prix du fournisseur. La couverture varie beaucoup : OpenRouter n’a aucun modèle ablitéré, NanoGPT en a des dizaines. Chez {{appName}}, tout forfait à partir de {{apiSubPrice}} par mois débloque l’API.",
     },
     same: {
       q: "Puis-je utiliser les modèles de Venice ailleurs ?",

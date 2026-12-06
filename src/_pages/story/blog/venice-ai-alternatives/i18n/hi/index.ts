@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Venice AI विकल्प (2026): प्राइवेट और अनसेंसर्ड AI",
+    title: "अनसेंसर्ड Venice AI विकल्प (2026): प्राइवेसी और कीमतें",
     description:
-      "Venice AI के विकल्पों की तुलना: {{appName}}, NanoGPT, OpenUncensored, NEAR AI Cloud, Proton Lumo और लोकल ऐप। अनसेंसर्ड मॉडल, प्राइवेसी, API और कीमतें।",
+      "Venice AI के अनसेंसर्ड विकल्पों की तुलना: {{appName}}, NanoGPT, OpenUncensored, NEAR AI Cloud, Proton Lumo और लोकल ऐप्स। असली कीमतें, API और प्राइवेसी।",
     category: "तुलना",
     imageAlt: "Venice AI के विकल्प, आमने-सामने तुलना",
     keywords:

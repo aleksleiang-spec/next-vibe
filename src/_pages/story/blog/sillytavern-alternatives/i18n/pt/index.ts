@@ -110,7 +110,7 @@ export const translations: typeof enTranslations = {
     },
     filter: {
       q: "Quais alternativas permitem roleplay sem censura?",
-      a: "Frontends herdam as regras do modelo, então escolha um modelo sem censura. Localmente, KoboldCpp ou LM Studio rodam modelos abliterated. Entre os hospedados, o {{appName}} oferece {{uncensored}} modelos sem censura após uma confirmação 18+ feita uma única vez. Janitor AI e Chub permitem roleplay adulto nos próprios termos.",
+      a: "Frontends herdam as regras do modelo, então escolha um modelo sem censura. Localmente, KoboldCpp ou LM Studio rodam modelos abliterados. Entre os hospedados, o {{appName}} oferece {{uncensored}} modelos sem censura após uma confirmação 18+ feita uma única vez. Janitor AI e Chub permitem roleplay adulto nos próprios termos.",
     },
     privacy: {
       q: "Uma alternativa hospedada é tão privada quanto o SillyTavern?",

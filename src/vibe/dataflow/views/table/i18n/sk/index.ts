@@ -27,4 +27,8 @@ export const translations: typeof enTranslations = {
   yes: "Áno",
   no: "Nie",
   missing: "Bez hodnoty",
+  clearSearch: "Vymazať vyhľadávanie",
+  peek: "Náhľad",
+  loading: "Načítavajú sa výsledky…",
+  exportMatchingCsv: "Exportovať výsledky do CSV",
 };

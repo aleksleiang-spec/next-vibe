@@ -91,7 +91,7 @@ export const publicCapEvents = pgTable(
   "public_cap_events",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    // "global-cap" | "lead-cap" | "ip-cap" | "single-request" | "fail-closed" | "threshold-80"
+    // "global-cap" | "lead-cap" | "ip-cap" | "single-request" | "taper" | "newcomer-only" | "fail-closed" | "threshold-80"
     kind: text("kind").notNull(),
     leadId: text("lead_id"),
     ipHash: text("ip_hash"),

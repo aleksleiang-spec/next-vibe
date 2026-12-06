@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Chat IA senza censura e senza registrazione | {{appName}}",
     description:
-      "Chat IA senza censura e senza registrazione su {{appName}}: crediti ospite gratis ogni mese, modelli abliterati e UncensoredLM, cronologia solo nel browser.",
+      "Chat IA senza censura senza account su {{appName}}: crediti ospite gratis ogni mese, modelli abliterati, UncensoredLM e cronologia nel browser.",
     category: "Guida",
     imageAlt: "Una chat IA senza censura che parte senza registrazione",
     keywords:

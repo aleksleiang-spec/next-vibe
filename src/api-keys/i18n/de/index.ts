@@ -134,6 +134,7 @@ export const translations: typeof enTranslations = {
       isPaid: "Bezahlter Tarif",
       keys: "Schlüssel",
       spendResetsAt: "Ausgabenlimits starten neu",
+      apiUnlock: "Status der API-Freischaltung",
     },
     success: {
       title: "API-Schlüssel geladen",

@@ -26,6 +26,11 @@ export type ReferenceProbeResult =
       host: string;
       status: number | null;
       contentType: string | null;
+      probeStage:
+        | "fetch-error"
+        | "public-url-guard"
+        | "http-status"
+        | "content-type";
     };
 
 const PROBE_TIMEOUT_MS = 8000;
@@ -60,6 +65,7 @@ export async function probeReferenceUrl(params: {
       host,
       status: null,
       contentType: null,
+      probeStage: "fetch-error",
     };
   }
   if (!response) {
@@ -69,12 +75,13 @@ export async function probeReferenceUrl(params: {
       host,
       status: null,
       contentType: null,
+      probeStage: "public-url-guard",
     };
   }
   const contentType =
     response.headers.get("content-type")?.split(";")[0]?.trim() ?? null;
-  // Headers are all we need: release the body without reading it.
-  await response.body?.cancel().catch(() => undefined);
+  // Headers are all we need: release the body without blocking on a teed clone.
+  void response.body?.cancel().catch(() => undefined);
   if (!response.ok) {
     return {
       usable: false,
@@ -82,6 +89,7 @@ export async function probeReferenceUrl(params: {
       host,
       status: response.status,
       contentType,
+      probeStage: "http-status",
     };
   }
   if (contentType === "text/html" || contentType === "application/xhtml+xml") {
@@ -91,6 +99,7 @@ export async function probeReferenceUrl(params: {
       host,
       status: response.status,
       contentType,
+      probeStage: "content-type",
     };
   }
   return { usable: true };
@@ -113,7 +122,7 @@ export async function findUnusableReference(params: {
   const { urls, fetchImpl, logger, logTag, model, provider, providerError } =
     params;
   const publicUrls = urls.filter((url) => /^https?:\/\//i.test(url));
-  for (const url of publicUrls.slice(0, 4)) {
+  for (const [index, url] of publicUrls.slice(0, 4).entries()) {
     const result = await probeReferenceUrl({ url, fetchImpl });
     if (!result.usable) {
       logger.warn(`[${logTag}] Provider failed on an unusable reference link`, {
@@ -123,6 +132,8 @@ export async function findUnusableReference(params: {
         host: result.host,
         status: result.status,
         contentType: result.contentType,
+        probeStage: result.probeStage,
+        referenceNumber: index + 1,
         referenceCount: publicUrls.length,
         providerError: providerError.slice(0, 300),
       });

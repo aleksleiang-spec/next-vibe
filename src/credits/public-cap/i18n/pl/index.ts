@@ -13,6 +13,8 @@ export const translations: typeof enTranslations = {
     leadCap: "Limit odwiedzającego osiągnięty",
     ipCap: "Limit IP osiągnięty",
     singleRequest: "Zapytanie za drogie",
+    taper: "Ograniczenie: zaproponowano lżejszy model",
+    newcomerOnly: "Zarezerwowane dla nowych",
     failClosed: "Zablokowane, sprawdzenie limitu nie powiodło się",
     poolReserved: "Kredyty zarezerwowane",
     threshold80: "Zużyto 80% limitu",
@@ -177,6 +179,8 @@ export const translations: typeof enTranslations = {
       "Na to zapytanie nie wystarczy już darmowych kredytów z dzisiejszej puli. Spróbuj jutro lub skorzystaj z płatnych kredytów.",
     leadCapExceeded:
       "Dzienny darmowy limit na tym urządzeniu lub w tej sieci jest wyczerpany. Twoje darmowe kredyty zostają na koncie i znowu zadziałają jutro. Płatne kredyty działają od razu.",
+    newcomersOnly:
+      "Darmowe kredyty na dziś prawie się skończyły, więc reszta trafia do osób, które są u nas pierwszy raz. Twoje darmowe kredyty wrócą po dziennym resecie. Płatne działają od razu.",
     reservedByRunningReply:
       "Twoje darmowe kredyty pokrywają jeszcze trwającą odpowiedź. Poczekaj, aż się skończy, i wyślij ponownie.",
     heldByRunningReply:

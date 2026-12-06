@@ -47,7 +47,15 @@ export const translations: typeof enTranslations = {
       week: "Semana",
       month: "Mês",
     },
+    answer: {
+      current: "O total de {{label}} no período foi {{count}}.",
+      steady: "O total de {{label}} se manteve em {{count}}.",
+      up: "O total de {{label}} subiu {{change}}, chegando a {{count}}.",
+      down: "O total de {{label}} caiu {{change}}, chegando a {{count}}.",
+    },
     chart: {
+      viewData: "Ver dados do gráfico",
+      dataUnavailable: "Indisponível",
       points: "{{value}} pp",
       vsValue: "em relação a {{value}}",
       comparedTo: "em relação a {{period}}",
@@ -72,6 +80,7 @@ export const translations: typeof enTranslations = {
       value: "Valor",
       apply: "Aplicar",
       clearFilters: "Limpar filtros",
+      restoreRange: "Voltar ao período anterior",
       filters: "Filtros",
       refresh: "Atualizar",
       byGranularity: "por {{granularity}}",

@@ -1,6 +1,9 @@
 import "server-only";
 
-import { CRON_SCHEDULES, TASK_TIMEOUTS } from "next-vibe/tasks/constants";
+import {
+  CRON_SCHEDULE_HELPERS,
+  TASK_TIMEOUTS,
+} from "next-vibe/tasks/constants";
 import { CronTaskPriority, TaskCategory } from "next-vibe/tasks/enum";
 import {
   createCronTask,
@@ -14,7 +17,7 @@ const reminder = createCronTask(definitions.POST, tools.POST, {
   id: "subscription-switch-renewal-reminder",
   name: "post.fields.reminder.label",
   description: "post.fields.reminder.description",
-  schedule: CRON_SCHEDULES.EVERY_HOUR,
+  schedule: CRON_SCHEDULE_HELPERS.hourlyAt(47),
   category: TaskCategory.MAINTENANCE,
   enabled: false,
   hidden: true,

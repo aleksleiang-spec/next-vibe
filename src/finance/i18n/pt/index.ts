@@ -159,16 +159,21 @@ export const translations: typeof enTranslations = {
   openUncensoredReconciliation: {
     window: "OpenUncensored em {{day}} (UTC). {{outcome}}",
     balanceGap: "Falta uma leitura do saldo à meia-noite UTC.",
-    invalidBalance: "Não foi possível validar uma leitura do saldo à meia-noite UTC.",
+    invalidBalance:
+      "Não foi possível validar uma leitura do saldo à meia-noite UTC.",
     credentialChanged: "A chave da API mudou entre as duas leituras do saldo.",
     fundingUnresolved:
       "As recargas e os ajustes do saldo ainda não foram confirmados para esse período.",
-    missingAttempts: "Os dados sobre o custo das tentativas estão ausentes ou incompletos.",
+    missingAttempts:
+      "Os dados sobre o custo das tentativas estão ausentes ou incompletos.",
+    partialComparison:
+      "Foram debitados {{actual}} do saldo. As tentativas registradas custaram {{recorded}} ({{drift}}). Faltam custos para verificar o limite de 5%.",
     withinLimit:
       "Foram debitados {{actual}} do saldo. As tentativas registradas custaram {{recorded}}. O desvio de {{drift}} está dentro da margem de 5%.",
     drift:
       "Foram debitados {{actual}} do saldo. As tentativas registradas custaram {{recorded}}. O desvio de {{drift}} ultrapassa 5% em valor absoluto.",
-    zeroSpend: "O saldo não teve débitos. O custo registrado das tentativas foi de {{recorded}}.",
+    zeroSpend:
+      "O saldo não teve débitos. O custo registrado das tentativas foi de {{recorded}}.",
     readFailed: "Não foi possível consultar os dados para a conciliação.",
   },
   spendAlert: {
@@ -274,6 +279,7 @@ export const translations: typeof enTranslations = {
       disputeSpike: "Pico de contestações",
       cancellationSpike: "Pico de cancelamentos",
       billingGap: "Divergência de cobrança",
+      checkoutStall: "Pagamentos não concluídos",
     },
     severity: {
       warning: "Alerta",
@@ -294,7 +300,10 @@ export const translations: typeof enTranslations = {
         "Prazo de tolerância para recarga automática da NanoGPT (horas)",
       veniceAutoTopUpFloorUsd:
         "Limite de alerta para recarga automática da Venice (USD)",
-      modelsLabLowBalanceUsd: "Saldo mínimo da ModelsLab (USD)",
+      modelsLabAutoTopUpFloorUsd:
+        "Limite de alerta para recarga automática da ModelsLab (USD)",
+      modelsLabAutoTopUpGraceHours:
+        "Prazo de tolerância para recarga automática da ModelsLab (horas)",
       edenAiLowBalanceUsd: "Saldo mínimo da Eden AI (USD)",
       mojeekLowBalanceUsd: "Saldo mínimo da Mojeek (USD)",
       yepLowBalanceUsd: "Saldo mínimo da Yep (USD)",
@@ -352,6 +361,34 @@ export const translations: typeof enTranslations = {
       paidMarginUsd: "Margem do uso pago ($)",
       paidMarginPct: "Margem do uso pago (%)",
       alerts: "Alertas emitidos",
+    },
+  },
+  marginGuard: {
+    title: "Guarda de margem por fornecedor",
+    titleShort: "Guarda de margem",
+    description:
+      "Verificação diária das últimas 24 horas: gasto da carteira de cada fornecedor contra o nosso registo, e custo registado de cada modelo de mídia contra os créditos cobrados. Avisa hi@ e thea@ quando algo fica abaixo de 30% de margem líquida.",
+    taskName: "Guarda de margem por fornecedor",
+    taskDescription:
+      "Diariamente: aponta cada fornecedor e modelo de mídia abaixo de 30% de margem líquida nas últimas 24 horas.",
+    fields: {
+      dryRun: {
+        label: "Simulação",
+        description: "Calcular e mostrar, sem enviar e-mail",
+      },
+    },
+    response: {
+      windowFrom: "Início do período (UTC)",
+      windowTo: "Fim do período (UTC)",
+      providersChecked: "Fornecedores verificados",
+      modelsChecked: "Modelos de mídia verificados",
+      belowTarget: "Abaixo de 30% líquido",
+      alertsSent: "Alertas enviados",
+    },
+    success: {
+      title: "Verificação de margem concluída",
+      description:
+        "Fornecedores e modelos de mídia verificados contra a meta de 30% líquido",
     },
   },
   ingest: {

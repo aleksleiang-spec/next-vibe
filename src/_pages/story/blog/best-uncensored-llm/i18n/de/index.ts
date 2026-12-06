@@ -2,25 +2,38 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Bestes unzensiertes LLM 2026: abliteriert & NSFW",
+    title: "Bestes unzensiertes LLM 2026: Sieger je Aufgabe, Live-Preise",
     description:
-      "Die besten unzensierten LLMs online für Analyse, Code, NSFW-Fiktion und kontroverse Fragen: GLM 5.3, DeepSeek V4.1 Flash und UncensoredLM. Gratis testen.",
+      "Unzensierte LLMs im Praxistest: GLM 5.3, DeepSeek V4.1 Flash und UncensoredLM für Code, Logik, NSFW-Texte und offene Debatten. Echte Preise, gratis testen.",
     category: "Modell-Guide",
     imageAlt: "Die besten unzensierten LLMs, sortiert nach Aufgabe",
     keywords:
-      "bestes unzensiertes LLM, bestes unzensiertes KI-Modell, beste unzensierte KI, bestes abliteriertes Modell, unzensiertes LLM 2026, GLM uncensored vs DeepSeek uncensored, GLM 5.3 uncensored, DeepSeek V4.1 Flash uncensored, bestes unzensiertes Modell für Rollenspiel, bestes unzensiertes Modell zum Programmieren, unzensierte LLM Rangliste, {{appName}}",
+      "bestes unzensiertes LLM, bestes unzensiertes LLM 2026, bestes unzensiertes Modell, beste abliterierte Modelle, bestes abliteriertes Modell, bestes unzensiertes KI-Modell, beste unzensierte KI, unzensiertes LLM 2026, GLM uncensored vs DeepSeek uncensored, GLM 5.3 uncensored, DeepSeek V4.1 Flash uncensored, bestes unzensiertes Modell für Rollenspiel, bestes unzensiertes Modell zum Programmieren, unzensierte LLM Rangliste, {{appName}}",
   },
   hero: {
     backToBlog: "Zurück zum Blog",
     category: "Modell-Guide",
     readTime: "8 Min. Lesezeit",
-    title: "Das beste unzensierte LLM. Nach Aufgabe gewählt, nicht nach Hype.",
+    title: "Das beste unzensierte LLM 2026: ein Sieger pro Aufgabe",
     subtitle:
       "Ein Sieger pro Aufgabe aus {{count}} unzensierten Live-Modellen, dazu das direkte Duell GLM gegen DeepSeek. Kontext und Preis live aus unserem Modellregister.",
   },
   intro: {
-    lead: "Jede Liste der „besten unzensierten LLMs“ krönt ein einziges Modell. Dann testen Sie es an Ihrer Arbeit, und es ist das falsche. Ein Modell, das düstere Fiktion gut schreibt, ist nicht das, was Sie für Code wollen. Das günstigste ist nicht das, was Sie für ein hartes Argument wollen.",
-    p2: "Deshalb nennt diese Liste einen Sieger pro Aufgabe. Jede Empfehlung läuft auf {{appName}} im Browser-Tab, jede Zahl kommt aus unserem Register, und Sie wechseln im selben Chat zwischen allen.",
+    lead: "Das beste unzensierte LLM 2026 heißt {{reasoningModel}} für logisches Denken und {{everydayModel}} für den schnellen Alltagschat. Für alles andere wählen Sie nach Aufgabe: {{codingModel}} zum Programmieren, {{fictionModel}} für Rollenspiel und düstere Fiktion, {{viewpointModel}} für politische Gegenpositionen und {{visionModel}} für Bilder. Alle {{count}} unzensierten Live-Modelle laufen in einem Browser-Chat auf {{appName}} mit {{guestCredits}} Gratis-Credits im Monat für Gäste.",
+    p2: "Jede Zahl unten kommt live aus unserem Modellregister, und Sie wechseln mitten im Chat zwischen den Modellen.",
+  },
+  quickPick: {
+    title: "Bestes unzensiertes LLM nach Aufgabe",
+    colJob: "Aufgabe",
+    colPick: "Platz 1",
+    jobs: {
+      reasoning: "Denken & Analyse",
+      everyday: "Alltagschat",
+      coding: "Programmieren",
+      fiction: "Rollenspiel & Fiktion",
+      viewpoint: "Gegenpositionen",
+      vision: "Bilder & Vision",
+    },
   },
   method: {
     title: "Wie wir ausgewählt haben",
@@ -78,6 +91,15 @@ export const translations: typeof enTranslations = {
     verdict:
       "Kurz gesagt: Denkarbeit an GLM, Masse und Rollenspiel an DeepSeek. Beide antworten. Wechseln Sie mitten im Chat und vergleichen Sie an Ihrer eigenen Frage.",
     compareLink: "Vollständiger Vergleich: {{a}} vs. {{b}}",
+  },
+  abliterated: {
+    title: "Die besten abliterierten Modelle",
+    intro:
+      "{{abliteratedCount}} der unzensierten Live-Modelle sind abliteriert: ein Mainstream- oder offenes Modell, dessen Verweigerungsrichtung aus den Gewichten entfernt wurde. Gleiches Wissen wie das Original, kein Ausweichen.",
+    footnote:
+      "Das günstigste abliterierte Modell im Moment: {{abliteratedCheapest}} für {{abliteratedCheapestPrice}} pro Nachricht. Nehmen Sie ein abliteriertes Modell, wenn Sie das Können des Originals ohne dessen Verweigerungen wollen. Nehmen Sie {{ownModel}}, wenn Sie ein anderes Weltbild suchen.",
+    ggufLink: "Abliterierte GGUF-Downloads: welches Sie lokal betreiben",
+    bestAiLink: "Beste unzensierte KI für Bilder, Video und Chat",
   },
   all: {
     title: "Alle {{count}} unzensierten Modelle, das günstigste zuerst",

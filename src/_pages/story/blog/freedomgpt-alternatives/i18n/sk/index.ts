@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Alternatívy k FreedomGPT (2026): AI bez cenzúry",
+    title: "Alternatívy FreedomGPT bez cenzúry (2026): ceny a testy",
     description:
-      "Lepšie alternatívy k FreedomGPT: {{appName}}, Venice, NanoGPT aj offline appky Ollama a LM Studio. Skutočné ceny, abliterované modely, API a súkromie.",
+      "Alternatívy k FreedomGPT bez cenzúry: {{appName}}, Venice, NanoGPT, LM Studio a Ollama. Cloud verzus lokálny chod, reálne ceny, súkromie a bezplatné limity.",
     category: "Porovnanie",
     imageAlt: "Porovnanie alternatív k FreedomGPT",
     keywords:
@@ -125,6 +125,10 @@ export const translations: typeof enTranslations = {
   },
   faq: {
     title: "Časté otázky",
+    what: {
+      q: "Čo je FreedomGPT?",
+      a: "Četovacia služba, ktorá predáva jedno predplatné na podľa vlastných slov viac ako 400 modelov vrátane možností bez cenzúry, na webe, iPhone aj Androide, plus API s predvoleným modelom Liberty. Vyskúšať sa dá zadarmo, bez karty aj bez účtu. Pro stojí {{proPrice}} mesačne za {{proCredits}} kreditov. Podľa jej zásad ochrany súkromia používatelia nemôžu očakávať žiadne súkromie.",
+    },
     best: {
       q: "Ktorá alternatíva k FreedomGPT je najlepšia?",
       a: "Záleží na tom, čo ti chýba. Venice má veľký katalóg a históriu na tvojom zariadení. NanoGPT účtuje podľa spotreby bez predplatného. uncensored.ai ponúka jeden priamy model s vlastným svetonázorom. Úplne offline fungujú LM Studio a Ollama. Modely bez cenzúry, otvorené aj bežné modely so zverejnenou cenou za správu nájdeš v jednom čete na {{appName}}.",

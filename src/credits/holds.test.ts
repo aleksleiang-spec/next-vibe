@@ -34,7 +34,7 @@ import {
 } from "./db";
 import { CreditTransactionType } from "./enum";
 import { scopedTranslation as creditsScopedTranslation } from "./i18n";
-import { CreditRepository } from "./repository";
+import { type CreditHoldGrant, CreditRepository } from "./repository";
 
 const logger = createEndpointLogger(false, defaultLocale);
 const creditsT = creditsScopedTranslation.scopedT(defaultLocale).t;
@@ -54,7 +54,7 @@ describe("per-request credit holds", () => {
   async function reserve(
     desired: number,
     minimum: number,
-  ): Promise<{ holdId: string | null; granted: number; available: number }> {
+  ): Promise<CreditHoldGrant> {
     const result = await CreditRepository.reserveModelRequest(
       { user: spender.user, model, desired, minimum },
       logger,
@@ -180,6 +180,25 @@ describe("per-request credit holds", () => {
       await db.delete(creditHolds).where(inArray(creditHolds.id, createdHolds));
     }
     await deleteTestUser(spender.user.id);
+  });
+
+  it("reports all active holds when the refusal sample is capped", async () => {
+    const total = await unheld();
+    const amount = Math.floor((total / 6) * 1_000_000) / 1_000_000;
+    const grants = await Promise.all(
+      Array.from({ length: 6 }, () => reserve(amount, amount)),
+    );
+    const ids = grants.flatMap(({ holdId }) => (holdId ? [holdId] : []));
+    try {
+      expect(ids).toHaveLength(6);
+      const refusal = await reserve(total, total);
+      expect(refusal.holdId).toBeNull();
+      expect(refusal.reserved).toBeCloseTo(amount * 6, 6);
+      expect(refusal.activeHolderCount).toBe(6);
+      expect(refusal.holders).toHaveLength(5);
+    } finally {
+      await CreditRepository.releaseCreditHolds(ids, logger);
+    }
   });
 
   it("concurrent requests against a small balance never go negative and settle exactly", async () => {

@@ -813,7 +813,7 @@ export const translations: typeof enTranslations = {
       credit: {
         question: "Quanto vale un credito?",
         answer:
-          "Un credito vale {{unitPrice}}. I modelli leggeri costano meno di un credito a messaggio, i migliori qualche credito. Gli esempi qui sopra usano i prezzi reali dei modelli.",
+          "Un credito vale {{unitPrice}}. I modelli leggeri costano meno di un credito a messaggio, quelli di punta di più. Gli esempi qui sopra usano i prezzi reali dei modelli.",
       },
       unused: {
         question: "Che fine fanno i crediti non usati?",

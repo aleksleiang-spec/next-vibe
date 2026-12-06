@@ -31,26 +31,6 @@ function isRealBranch(siblings: ChatMessage[]): boolean {
 }
 
 /**
- * Get direct replies for a specific message
- */
-export function getDirectReplies(
-  messages: ChatMessage[],
-  messageId: string,
-): ChatMessage[] {
-  return messages.filter((msg) => msg.parentId === messageId);
-}
-
-/**
- * Get root messages (messages with no parent or parent is root)
- */
-export function getRootMessages(
-  messages: ChatMessage[],
-  rootMessageId: string | null,
-): ChatMessage[] {
-  return messages.filter((msg) => msg.parentId === rootMessageId);
-}
-
-/**
  * Build a linear path through the message tree
  * Follows parent-child relationships, selecting branches based on branchIndices
  * Returns the path and information about available branches at each level

@@ -139,6 +139,16 @@ export function describeHostCpuSteal(
   return evidence.length > 0 ? evidence.join(", ") : undefined;
 }
 
+/** Host contention alone does not explain stalls dominated by application CPU. */
+export function isHostCpuStealLag(
+  hostCpuStealEvidence: string | undefined,
+  schedulerEvidence: string,
+): boolean {
+  return (
+    hostCpuStealEvidence !== undefined && schedulerEvidence !== "main-thread-cpu"
+  );
+}
+
 interface ThreadSchedulerSample {
   cpuNs: number;
   runQueueNs: number;

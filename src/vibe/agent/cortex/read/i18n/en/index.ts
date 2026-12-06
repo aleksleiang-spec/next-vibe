@@ -18,14 +18,25 @@ export const translations = {
         description:
           "Which file. Use your locale's root (e.g. /erinnerungen/ for DE, /wspomnienia/ for PL). Example: /documents/notes/ideas.md",
       },
+      startLine: {
+        label: "Start line",
+        description: "Start reading here. The first line is 1.",
+      },
       maxLines: {
         label: "Max Lines",
         description: "Only show this many lines",
+      },
+      download: {
+        label: "Download",
+        description: "Return the file itself instead of showing it",
       },
     },
     submitButton: {
       label: "Read",
       loadingText: "Reading...",
+    },
+    download: {
+      label: "Download the file",
     },
     emptyFile: "This file is empty.",
     response: {
@@ -36,6 +47,7 @@ export const translations = {
       readonly: { text: "Read-Only" },
       nodeType: { text: "Type" },
       updatedAt: { content: "Updated" },
+      downloadUrl: { content: "Download link" },
     },
     errors: {
       validation: { title: "Bad Input", description: "Check the path" },

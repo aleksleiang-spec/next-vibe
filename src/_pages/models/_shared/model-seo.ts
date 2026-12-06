@@ -951,7 +951,11 @@ export function uncensoredAnswer(
   const { t } = scopedTranslation.scopedT(locale);
   const kind = uncensoredKind(facts);
   if (kind !== null) {
-    return `${t("faq.uncensored.yes")} ${t(`uncensoredKind.${kind}.line`)} ${t("faq.uncensored.consent")}`;
+    const { t: configT } = configScopedTranslation.scopedT(locale);
+    const ownFilter = t("faq.uncensored.ownFilter", {
+      appName: configT("appName"),
+    });
+    return `${t("faq.uncensored.yes")} ${t(`uncensoredKind.${kind}.line`)} ${ownFilter} ${t("faq.uncensored.consent")}`;
   }
   return facts.content === ContentLevel.OPEN
     ? t("faq.uncensored.open", { model: facts.name })
@@ -1209,7 +1213,12 @@ export function mediaModelFaq(
 
 // ─── Blog links ──────────────────────────────────────────────────────────────
 
-const MAX_BLOG_LINKS = 3;
+/**
+ * Read-more cards on a model page: room for a landing page, the model's own
+ * guide, its follow-up guide (API quickstart, sibling comparison) and one
+ * general guide.
+ */
+const MAX_BLOG_LINKS = 4;
 
 function hasStrength(
   facts: ModelFacts,
@@ -1236,28 +1245,46 @@ export function chatModelLanding(facts: ModelFacts): ModelLandingKey | null {
  * chatModelLanding) takes one of the MAX_BLOG_LINKS slots.
  */
 /**
- * The post written about this model's own family or platform, if any:
- * DeepSeek, Claude, Grok, GPT, Gab, FreedomGPT and Venice each have one.
+ * Posts written about this model's own family or platform, most specific
+ * first: the model guide (GLM, Gemma, Heretic, Venice Uncensored), then the
+ * family or platform post (DeepSeek, Claude, Grok, GPT, Gab, FreedomGPT,
+ * Venice). An uncensored DeepSeek with API access also gets the API
+ * quickstart, the page that answers "deepseek uncensored api".
  */
-function familyPost(facts: ModelFacts): BlogPostSlug | null {
-  if (facts.slug.includes("deepseek")) {
-    return "deepseek-uncensored";
+function familyPosts(facts: ModelFacts): BlogPostSlug[] {
+  const slug = facts.slug;
+  if (slug.includes("deepseek")) {
+    return facts.content === ContentLevel.UNCENSORED && isApiCallable(facts)
+      ? ["deepseek-uncensored", "deepseek-uncensored-api-quickstart"]
+      : ["deepseek-uncensored"];
+  }
+  if (slug.includes("glm") && slug.includes("heretic")) {
+    return ["glm-flash-heretic-guide", "glm-uncensored-model-guide"];
+  }
+  if (slug.startsWith("glm-")) {
+    return ["glm-uncensored-model-guide"];
+  }
+  if (slug.startsWith("gemma-")) {
+    return ["gemma-uncensored-model-guide"];
+  }
+  if (slug.startsWith("venice-uncensored")) {
+    return ["venice-uncensored-1-2-guide", "venice-ai-alternatives"];
   }
   switch (facts.labName) {
     case "Anthropic":
-      return "claude-without-filters";
+      return ["claude-without-filters"];
     case "xAI":
-      return "grok-alternative";
+      return ["grok-alternative"];
     case "OpenAI":
-      return "chatgpt-alternative-without-filters";
+      return ["chatgpt-alternative-without-filters"];
     case "Gab AI":
-      return "gab-ai-alternatives";
+      return ["gab-ai-alternatives"];
     case "FreedomGPT":
-      return "freedomgpt-alternatives";
+      return ["freedomgpt-alternatives"];
     case "Venice.ai":
-      return "venice-ai-alternatives";
+      return ["venice-ai-alternatives"];
     default:
-      return null;
+      return [];
   }
 }
 
@@ -1268,20 +1295,20 @@ export function chatModelBlogSlugs(facts: ModelFacts): BlogPostSlug[] {
     ModelUtility.ROLEPLAY,
     ModelUtility.ROLEPLAY_DARK,
   );
-  const family = familyPost(facts);
+  const [family, ...followUps] = familyPosts(facts);
   const candidates: BlogPostSlug[] = [];
   if (kind !== null) {
     // The family post takes the explainer's slot; the best-uncensored guide
     // stays on every uncensored page.
-    candidates.push(
-      family ??
-        (kind === "abliterated"
-          ? "abliterated-vs-uncensored-models"
-          : "uncensored-models-what-each-is-good-at"),
-      "best-uncensored-llm",
+    const explainer: BlogPostSlug =
       kind === "abliterated"
         ? "abliterated-vs-uncensored-models"
-        : "uncensored-models-what-each-is-good-at",
+        : "uncensored-models-what-each-is-good-at";
+    candidates.push(
+      family ?? explainer,
+      "best-uncensored-llm",
+      ...followUps,
+      explainer,
     );
     if (roleplay) {
       candidates.push("ai-roleplay-without-filter");
@@ -1294,8 +1321,8 @@ export function chatModelBlogSlugs(facts: ModelFacts): BlogPostSlug[] {
       "chatgpt-alternative-without-filters",
     );
   } else {
-    if (family !== null) {
-      candidates.push(family);
+    if (family !== undefined) {
+      candidates.push(family, ...followUps);
     }
     if (hasStrength(facts, ModelUtility.CODING) && facts.supportsTools) {
       candidates.push("unbottled-api-in-coding-tools");
@@ -1313,16 +1340,36 @@ export function chatModelBlogSlugs(facts: ModelFacts): BlogPostSlug[] {
   return [...new Set(candidates)].slice(0, slots);
 }
 
-/** Posts that cover this media type. */
+/**
+ * Posts that cover this media model, most specific first: its own guide
+ * (Seedream, Lustify, Wan, Seedance), then the guide for its media type.
+ */
 export function mediaModelBlogSlugs(facts: MediaModelFacts): BlogPostSlug[] {
+  const slug = facts.slug;
   switch (facts.type) {
     case "video":
-      return ["ai-video-generators-compared"];
+      if (slug.startsWith("wan-")) {
+        return [
+          "wan-video-model-guide",
+          "seedance-vs-wan",
+          "ai-video-generators-compared",
+        ];
+      }
+      if (slug.startsWith("seedance-")) {
+        return ["seedance-vs-wan", "ai-video-generators-compared"];
+      }
+      return ["ai-video-generators-compared", "grok-video-alternatives"];
     case "audio":
     case "tts":
     case "stt":
       return ["ai-music-and-voice-generators"];
     case "image":
+      if (slug.startsWith("seedream-")) {
+        return ["seedream-uncensored-guide", "uncensored-ai-image-generator"];
+      }
+      if (slug.startsWith("lustify-")) {
+        return ["lustify-v8-image-guide", "uncensored-ai-image-generator"];
+      }
       return ["uncensored-ai-image-generator"];
   }
 }

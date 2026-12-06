@@ -59,6 +59,7 @@ export function validateData<TSchema extends z.ZodType>(
   logEvidence?: (
     phase: "rejected" | "exception",
   ) => Record<string, LoggerMetadata>,
+  excludeInputFromLog = false,
 ): ResponseType<z.infer<TSchema>> {
   if (isEmptyObjectSchema(schema)) {
     return { success: true, data: {} as z.infer<TSchema> };
@@ -96,7 +97,6 @@ export function validateData<TSchema extends z.ZodType>(
 
     if (!result.success) {
       const issues = result.error.issues ?? [];
-      const formattedErrors = formatZodErrors(result.error);
       const errorCount = issues.length;
       const loggedIssues = issues.slice(0, MAX_LOGGED_ISSUES);
       const unionAlternatives = loggedIssues.flatMap(describeUnionAlternatives);
@@ -129,9 +129,23 @@ export function validateData<TSchema extends z.ZodType>(
         platform,
         locale,
         errorCount,
-        errors: loggedIssues.map(summarizeIssueForLog),
+        inputKind:
+          data === null ? "null" : Array.isArray(data) ? "array" : typeof data,
+        // HTTP request input can contain credentials and arbitrary strings.
+        // Retain schema evidence in the error monitor and return localized
+        // field messages to the caller.
+        ...(excludeInputFromLog
+          ? {}
+          : {
+              errors: loggedIssues.map(summarizeIssueForLog),
+              formattedErrors: formatZodErrors(result.error),
+            }),
         validationIssueShapes: loggedIssues.map(describeIssueShape),
-        formattedErrors,
+        refusalDetail: {
+          schemaKind: schema.def.type,
+          loggedIssueCount: loggedIssues.length,
+          usedEndpointErrorMap: endpoint?.requestErrorMap !== undefined,
+        },
         ...(unionAlternatives.length > 0 && { unionAlternatives }),
         ...logEvidence?.("rejected"),
       });
@@ -224,6 +238,11 @@ function describeIssueShape(issue: ZodIssue): {
   code: string;
   inputType: string;
   expectedType: string | null;
+  allowedValueCount?: number;
+  receivedStringShape?: "dotted" | "plain";
+  format?: string;
+  bound?: number;
+  inclusive?: boolean;
 } {
   return {
     path: issue.path.slice(0, 8).map((part) => {
@@ -242,6 +261,22 @@ function describeIssueShape(issue: ZodIssue): {
           ? "array"
           : typeof issue.input,
     expectedType: issue.code === "invalid_type" ? issue.expected : null,
+    ...(issue.code === "invalid_value" && {
+      allowedValueCount: issue.values.length,
+      ...(typeof issue.input === "string" && {
+        receivedStringShape: TRANSLATION_KEY_PATTERN.test(issue.input)
+          ? "dotted"
+          : "plain",
+      }),
+    }),
+    ...(issue.code === "invalid_format" &&
+      /^[a-z][a-z0-9_-]{0,31}$/.test(issue.format) && {
+        format: issue.format,
+      }),
+    ...((issue.code === "too_small" || issue.code === "too_big") && {
+      bound: Number(issue.code === "too_small" ? issue.minimum : issue.maximum),
+      inclusive: issue.inclusive ?? false,
+    }),
   };
 }
 

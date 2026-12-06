@@ -132,7 +132,7 @@ export const translations: typeof enTranslations = {
       differTitle: "Apa bedanya {{appName}}",
       differ: {
         models:
-          "Model mainstream, abliterated, dan benar-benar tanpa sensor dalam satu akun: {{modelCount}} model chat ({{mainstream}} mainstream, {{open}} open, {{uncensored}} tanpa sensor), bisa diganti di setiap pesan.",
+          "Model mainstream, abliterated, dan benar-benar tanpa sensor dalam satu akun: {{modelCount}} model chat ({{currentCount}} terkini: {{mainstream}} mainstream, {{open}} open, {{uncensored}} tanpa sensor), bisa diganti di setiap pesan.",
         filter:
           "Anda yang menentukan tingkat filter, bukan kami. Model tanpa sensor terbuka setelah konfirmasi 18+ satu kali, tanpa lapisan penolakan tambahan dari kami.",
         api: "Model yang sama lewat API yang kompatibel dengan OpenAI dan Anthropic, terbuka dengan paket apa pun mulai {{apiSubPrice}} per bulan.",
@@ -155,7 +155,7 @@ export const translations: typeof enTranslations = {
     price:
       "Paket: {{planList}} per bulan. Paket kredit ({{packCredits}} kredit seharga {{packPrice}}) menambah saldo paket aktif dan tidak pernah kedaluwarsa. Pembayaran: {{payment}}.",
     models:
-      "{{modelCount}} model chat dari {{labCount}} lab ({{mainstream}} mainstream, {{open}} open, {{uncensored}} tanpa sensor). {{refusalsRemoved}} model tanpa sensor adalah model mainstream atau open yang penolakannya dibuang. {{ownModel}} punya pandangan dunia sendiri: dilatih dengan buku dan dokumen yang dilarang di internet mainstream.",
+      "{{modelCount}} model chat dari {{labCount}} lab ({{currentCount}} terkini: {{mainstream}} mainstream, {{open}} open, {{uncensored}} tanpa sensor). {{refusalsRemoved}} model tanpa sensor adalah model mainstream atau open yang penolakannya dibuang. {{ownModel}} punya pandangan dunia sendiri: dilatih dengan buku dan dokumen yang dilarang di internet mainstream.",
     filter:
       "Tiga tingkat: mainstream, open, tanpa sensor. Anda memilih model di setiap pesan. Model tanpa sensor terbuka setelah konfirmasi 18+ satu kali. Tidak ada lapisan penolakan tambahan. Model mainstream tetap memakai filter bawaan vendornya.",
     privacy:
@@ -476,10 +476,10 @@ export const translations: typeof enTranslations = {
   },
   hub: {
     meta: {
-      title: "AI Tanpa Sensor Terbaik 2026: {{count}} Platform & API",
+      title: "AI Tanpa Sensor: {{appName}} vs NanoGPT (2026)",
       category: "Perbandingan",
       description:
-        "{{count}} platform AI tanpa sensor dibandingkan: Venice, NanoGPT, Janitor AI, FreedomGPT, Kindroid, model lokal. Harga, filter, privasi, API, dengan sumber.",
+        "AI tanpa sensor dibandingkan: {{appName}} vs NanoGPT soal bayar per pakai vs paket, model abliterated, privasi, API, dan media. Keunggulan kedua sisi.",
       imageAlt: "Platform AI tanpa sensor dibandingkan berdampingan",
       keywords:
         "AI tanpa sensor terbaik, platform AI tanpa sensor, chat AI tanpa sensor, best uncensored AI, uncensored AI chat, alternatif Venice AI, ulasan Venice.ai, NanoGPT, alternatif Janitor AI, alternatif Character AI, FreedomGPT, Gab AI, uncensored.ai, Kindroid, Nomi, CrushOn AI, SillyTavern, Ollama uncensored, LM Studio uncensored, model abliterated, chat AI NSFW, {{appName}}",
@@ -581,7 +581,7 @@ export const translations: typeof enTranslations = {
       intro:
         "Kami bukan lab model. Kami chat yang menyatukan semua jenis model di satu tempat dan membiarkan Anda memilih filternya.",
       models:
-        "{{modelCount}} model chat dari {{labCount}} lab: {{mainstream}} mainstream, {{open}} open, {{uncensored}} tanpa sensor. Anda memilih model di setiap pesan, jadi satu thread bisa mencampur Claude dan model abliterated.",
+        "{{modelCount}} model chat dari {{labCount}} lab, {{currentCount}} di antaranya terkini: {{mainstream}} mainstream, {{open}} open, {{uncensored}} tanpa sensor. Anda memilih model di setiap pesan, jadi satu thread bisa mencampur Claude dan model abliterated.",
       upstream:
         "Model tanpa sensor kami berasal dari penyedia di halaman ini. Venice menyajikan {{veniceModels}} model kami, NanoGPT {{nanoGptModels}}, uncensored.ai {{uncensoredAiModels}}, FreedomGPT {{freedomGptModels}}, Gab AI {{gabAiModels}}. Kami mengumpulkan, kami tidak melatih.",
       consent:

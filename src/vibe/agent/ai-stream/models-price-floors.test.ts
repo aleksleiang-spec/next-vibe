@@ -74,8 +74,10 @@ const FLOORS: Floor[] = [
     modelId: ChatModelId.KIMI_K3_1_PRO,
     apiProvider: ApiProvider.OPENROUTER,
     providerModel: "moonshotai/kimi-k3.1-pro",
+    // 2026-12-06: Wafer cut output to 8.1 (input 0.253); Relace lists
+    // 0.2403 / 8.1523. The listed row keeps the higher rate of each.
     input: 0.253,
-    output: 8.8,
+    output: 8.1523,
   },
   {
     modelId: ChatModelId.HY_4_FLASH,

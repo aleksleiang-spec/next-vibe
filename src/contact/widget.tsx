@@ -10,6 +10,7 @@ import { Button } from "next-vibe/ui/components/button";
 import { Div, type DivMouseEvent } from "next-vibe/ui/components/div";
 import { AlertTriangle } from "next-vibe/ui/components/icons/AlertTriangle";
 import { CheckCircle } from "next-vibe/ui/components/icons/CheckCircle";
+import { Lock } from "next-vibe/ui/components/icons/Lock";
 import { Mail } from "next-vibe/ui/components/icons/Mail";
 import { Send } from "next-vibe/ui/components/icons/Send";
 import { Span } from "next-vibe/ui/components/span";
@@ -21,13 +22,14 @@ import {
   useWidgetUser,
   useWidgetValue,
 } from "next-vibe/unified-ui/_shared/use-widget-context";
+import { BooleanFieldWidget } from "next-vibe/unified-ui/widgets/form-fields/boolean-field/widget";
 import { EmailFieldWidget } from "next-vibe/unified-ui/widgets/form-fields/email-field/widget";
 import { SelectFieldWidget } from "next-vibe/unified-ui/widgets/form-fields/select-field/widget";
 import { TextFieldWidget } from "next-vibe/unified-ui/widgets/form-fields/text-field/widget";
 import { TextareaFieldWidget } from "next-vibe/unified-ui/widgets/form-fields/textarea-field/widget";
 import { FormAlertWidget } from "next-vibe/unified-ui/widgets/interactive/form-alert/widget";
 import { SubmitButtonWidget } from "next-vibe/unified-ui/widgets/interactive/submit-button/widget";
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 
 import type definition from "./definition";
 
@@ -54,6 +56,27 @@ export function ContactFormWidget({
 
   const email = form?.watch("email");
   const needsReplyAddress = isGuest && !email?.trim();
+
+  // A thread rides along ("Send to support", error reports): offer the
+  // share checkbox. Unchecking it also drops an incognito thread's upload,
+  // so nothing of the thread leaves the browser.
+  const threadId = form?.watch("threadId");
+  const shareThread = form?.watch("shareThread");
+  const threadExport = form?.watch("threadExport");
+  const uploadRef = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (threadExport) {
+      uploadRef.current = threadExport;
+    }
+  }, [threadExport]);
+  useEffect(() => {
+    if (!form || !uploadRef.current) {
+      return;
+    }
+    form.setValue("threadExport", shareThread ? uploadRef.current : undefined, {
+      shouldDirty: true,
+    });
+  }, [form, shareThread]);
 
   const handleSubmitClick = useCallback(
     (e: DivMouseEvent) => {
@@ -116,6 +139,17 @@ export function ContactFormWidget({
         <SelectFieldWidget fieldName="subject" field={children.subject} />
         <SelectFieldWidget fieldName="priority" field={children.priority} />
         <TextareaFieldWidget fieldName="message" field={children.message} />
+        {threadId && (
+          <>
+            <BooleanFieldWidget
+              fieldName="shareThread"
+              field={children.shareThread}
+            />
+            <Span className="text-muted-foreground">
+              {t("threadAttachment.privacy")}
+            </Span>
+          </>
+        )}
         <SubmitButtonWidget<typeof definition.POST>
           field={{
             text: "form.submitButton.label",
@@ -160,6 +194,19 @@ export function ContactFormWidget({
       <SelectFieldWidget fieldName="subject" field={children.subject} />
       <SelectFieldWidget fieldName="priority" field={children.priority} />
       <TextareaFieldWidget fieldName="message" field={children.message} />
+
+      {threadId && (
+        <Div className="rounded-lg border bg-muted/30 p-3 flex flex-col gap-2">
+          <BooleanFieldWidget
+            fieldName="shareThread"
+            field={children.shareThread}
+          />
+          <Div className="flex items-start gap-2 text-xs text-muted-foreground">
+            <Lock className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+            <Span>{t("threadAttachment.privacy")}</Span>
+          </Div>
+        </Div>
+      )}
 
       {needsReplyAddress && showNoEmailWarning ? (
         <Div className="rounded-lg border border-warning/40 bg-warning/10 p-4 flex flex-col gap-3">

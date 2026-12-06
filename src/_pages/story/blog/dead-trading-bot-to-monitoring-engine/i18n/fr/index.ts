@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "D'un bot de trading au moteur de monitoring | next-vibe",
     description:
-      "J'avais abandonné un bot de trading. Son architecture (DataSource, Indicator, Evaluator, Action) vaut pour toute activité. Je l'ai reconstruit dans next-vibe.",
+      "Un bot de trading abandonné dont l'architecture (DataSource, Indicator, Evaluator, Action) sert à toute activité, reconstruit dans next-vibe.",
     category: "Vibe Sense",
     imageAlt: "Pipeline de monitoring Vibe Sense, next-vibe",
     keywords:
@@ -12,8 +12,7 @@ export const translations: typeof enTranslations = {
     ogTitle: "Mon bot de trading abandonné, devenu moteur de monitoring",
     ogDescription:
       "Le bot de trading avait la bonne architecture. C'est l'endroit où je l'avais construit qui n'allait pas.",
-    twitterTitle:
-      "Bot de trading abandonné → moteur de monitoring en production",
+    twitterTitle: "Bot de trading abandonné → moteur de monitoring",
     twitterDescription:
       "Chaque nœud est un endpoint. Le pipeline, ce sont juste des endpoints qui appellent des endpoints.",
   },

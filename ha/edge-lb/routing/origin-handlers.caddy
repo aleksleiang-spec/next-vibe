@@ -39,8 +39,40 @@ handle /_ha/admit {
 			status 503
 			header X-HA-Readiness v1-renderer-cpu-steal
 		}
+		# A host stall only steers fresh requests to a peer that admits them.
+		# While the peer is drained or not ready this origin is the only one
+		# left: admit (a slow answer beats a 503). The peer answers this check
+		# without asking back, so two stalled hosts never loop.
 		handle_response @renderer_cpu_steal {
-			copy_response
+			route {
+				@steal_check header X-HA-Steal-Check 1
+				handle @steal_check {
+					copy_response
+				}
+				handle {
+					reverse_proxy 127.0.0.1:19382 {
+						method GET
+						rewrite /_ha/admit?
+						header_up -*
+						header_up X-HA-Steal-Check 1
+						transport http {
+							dial_timeout 500ms
+							response_header_timeout 1s
+						}
+						@peer_admits status 200
+						handle_response @peer_admits {
+							header X-HA-Readiness v1-renderer-cpu-steal
+							header Retry-After 1
+							header Cache-Control no-store
+							respond "unavailable" 503
+						}
+						handle_response {
+							header X-HA-Readiness v1-renderer-cpu-steal-peer-closed
+							respond "admit" 200
+						}
+					}
+				}
+			}
 		}
 		@ready status 200
 		handle_response @ready {

@@ -2,6 +2,7 @@
 
 import { isStorageUrl } from "next-vibe/agent/chat/storage/storage-url";
 import { scopedTranslation as mediaHistoryTranslation } from "next-vibe/agent/media-studio/history/i18n";
+import { recordMarkdownImageFallback } from "next-vibe/logger/client-context";
 import { Brain } from "next-vibe/ui/components/icons/Brain";
 import { Check } from "next-vibe/ui/components/icons/Check";
 import { ChevronDown } from "next-vibe/ui/components/icons/ChevronDown";
@@ -10,7 +11,7 @@ import { ExternalLink } from "next-vibe/ui/components/icons/ExternalLink";
 import { ExternalLink as ExternalLinkComponent } from "next-vibe/ui/components/link";
 import { Video } from "next-vibe/ui/components/video";
 import type { JSX } from "react";
-import React, { memo, useEffect, useMemo, useState } from "react";
+import React, { memo, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { nightOwl as atomDark } from "react-syntax-highlighter/dist/esm/styles/prism";
@@ -757,6 +758,9 @@ const MarkdownImage = memo(function MarkdownImage({
   const { t } = scopedTranslation.scopedT(locale);
   const [isOpen, setIsOpen] = useState(false);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const pendingFallback = useRef<{ src: string; failures: Event[] } | null>(
+    null,
+  );
 
   if (!src) {
     return <></>;
@@ -764,12 +768,28 @@ const MarkdownImage = memo(function MarkdownImage({
 
   const trimmedSrc = src.trim();
   if (!isRenderableMarkdownMediaSrc(trimmedSrc) || failedSrc === trimmedSrc) {
+    const confirmFallback = (placeholder: HTMLSpanElement | null): void => {
+      if (
+        !placeholder ||
+        failedSrc !== trimmedSrc ||
+        pendingFallback.current?.src !== trimmedSrc
+      ) {
+        return;
+      }
+      for (const failure of pendingFallback.current.failures) {
+        recordMarkdownImageFallback(failure, placeholder);
+      }
+      pendingFallback.current = null;
+    };
     const label =
       failedSrc === trimmedSrc && isStorageUrl(trimmedSrc)
         ? mediaHistoryTranslation.scopedT(locale).t("delete.unavailable")
         : alt?.trim() || trimmedSrc;
     return label ? (
-      <span className="my-2 inline-block rounded-lg border border-border bg-muted/50 px-3 py-1.5 text-sm text-muted-foreground">
+      <span
+        ref={confirmFallback}
+        className="my-2 inline-block rounded-lg border border-border bg-muted/50 px-3 py-1.5 text-sm text-muted-foreground"
+      >
         {label}
       </span>
     ) : (
@@ -803,7 +823,15 @@ const MarkdownImage = memo(function MarkdownImage({
     setIsOpen(true);
   };
 
-  const handleImageError = (): void => {
+  const handleImageError = (
+    event: React.SyntheticEvent<HTMLImageElement>,
+  ): void => {
+    if (!isStorageUrl(trimmedSrc)) {
+      if (pendingFallback.current?.src !== trimmedSrc) {
+        pendingFallback.current = { src: trimmedSrc, failures: [] };
+      }
+      pendingFallback.current.failures.push(event.nativeEvent);
+    }
     setFailedSrc(trimmedSrc);
     setIsOpen(false);
   };

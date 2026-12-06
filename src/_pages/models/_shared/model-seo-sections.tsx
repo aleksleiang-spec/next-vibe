@@ -405,7 +405,9 @@ function BlogSection({
 }): JSX.Element {
   return (
     <PageSection title={t("readMore.heading")} tone="muted">
-      <Ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 md:grid-cols-3">
+      <Ul
+        className={`m-0 grid list-none grid-cols-1 gap-3 p-0 ${blog.length === 4 ? "md:grid-cols-2" : "md:grid-cols-3"}`}
+      >
         {blog.map((post) => (
           <Li key={post.path} className="flex">
             <Link

@@ -92,7 +92,7 @@ export const translations: typeof enTranslations = {
     },
     spelling: {
       q: "Abliterated oder obliterated: was stimmt?",
-      a: "Abliterated. Das Wort verbindet Ablation, also das Entfernen eines Teils im neuronalen Netz, mit obliterate (auslöschen). Viele suchen nach obliterated AI Chat. Gemeint ist dieselbe Technik, gemeint sind dieselben Modelle wie hier.",
+      a: "Abliterated, auf Deutsch abliteriert. Das Wort verbindet Ablation, also das Entfernen eines Teils im neuronalen Netz, mit obliterate (auslöschen). Viele suchen nach obliterated AI Chat. Gemeint ist dieselbe Technik, gemeint sind dieselben Modelle wie hier.",
     },
     firstPick: {
       q: "Welches abliterierte Modell zuerst testen?",

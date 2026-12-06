@@ -11,6 +11,8 @@ import type { JSX } from "react";
 import { buildPricingStructuredData } from "@/_pages/_components/structured-data";
 import type { CreditsGetResponseOutput } from "@/credits/definition";
 import { scopedTranslation as creditsScopedTranslation } from "@/credits/i18n";
+import { resolveBillingLowCreditPackNudge } from "@/credits/low-credit-pack-nudge";
+import type { LowCreditPackNudgeData } from "@/credits/low-credit-pack-nudge-threshold";
 import { CreditRepository } from "@/credits/repository";
 
 import { generateSubscriptionMetadata } from "../metadata";
@@ -33,6 +35,7 @@ export interface OverviewPageData {
   locale: CountryLanguage;
   user: Awaited<ReturnType<typeof subscriptionLoader>>["user"];
   initialCredits: CreditsGetResponseOutput | null;
+  packNudge: LowCreditPackNudgeData | null;
   /** Service and Offer JSON-LD for the public pricing page. */
   structuredData: JsonLdNode;
 }
@@ -48,15 +51,25 @@ export async function tanstackLoader({
     getEnvAvailability(),
   ]);
   const { t } = creditsScopedTranslation.scopedT(locale);
+  const logger = createEndpointLogger(false, locale);
   const balance = await CreditRepository.getCreditBalanceForUser(
     data.user,
     locale,
-    createEndpointLogger(false, locale),
+    logger,
     t,
   );
+  const initialCredits = balance.success ? balance.data : null;
+  const packNudge = await resolveBillingLowCreditPackNudge({
+    user: data.user,
+    locale,
+    surface: "billing_overview",
+    balanceTotal: initialCredits?.total,
+    logger,
+  });
   return {
     ...data,
-    initialCredits: balance.success ? balance.data : null,
+    initialCredits,
+    packNudge,
     structuredData: buildPricingStructuredData({
       locale,
       modelCount: getAvailableChatModelCount(false, availability),
@@ -68,6 +81,7 @@ export function TanstackPage({
   locale,
   user,
   initialCredits,
+  packNudge,
   structuredData,
 }: OverviewPageData): JSX.Element {
   return (
@@ -77,6 +91,7 @@ export function TanstackPage({
         locale={locale}
         user={user}
         initialCredits={initialCredits}
+        packNudge={packNudge}
       />
     </>
   );

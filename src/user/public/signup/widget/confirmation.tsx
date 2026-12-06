@@ -292,8 +292,18 @@ export function SignupConfirmationStep({
       </CardHeader>
       <CardContent className="flex flex-col gap-4 p-6 pt-4 sm:p-8 sm:pt-4">
         {error && (
-          <Div role="alert" className="text-sm text-destructive">
-            {error}
+          <Div className="flex flex-col gap-1.5">
+            <Div role="alert" className="text-sm text-destructive">
+              {error}
+            </Div>
+            {editing && (
+              <Link
+                href={`/${locale}/user/login`}
+                className="text-sm text-primary underline-offset-4 hover:underline"
+              >
+                {t("confirmation.login")}
+              </Link>
+            )}
           </Div>
         )}
         {unavailable ? (

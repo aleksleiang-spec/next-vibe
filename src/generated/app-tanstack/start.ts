@@ -275,10 +275,13 @@ const proxyMiddleware = createMiddleware().server(async ({ next, request }) => {
     setResponseHeader("Set-Cookie", setCookies);
   }
 
-  // CORS headers the proxy stamped on API passthroughs (Next.js merges these
-  // onto the final response; TanStack needs them forwarded explicitly).
+  // Next.js merges middleware response headers onto the final response.
+  // TanStack needs the API CORS and document timing headers forwarded.
   proxyResponse.headers.forEach((value, key) => {
-    if (key.toLowerCase().startsWith("access-control-")) {
+    if (
+      key.toLowerCase().startsWith("access-control-") ||
+      key === "server-timing"
+    ) {
       setResponseHeader(key, value);
     }
   });

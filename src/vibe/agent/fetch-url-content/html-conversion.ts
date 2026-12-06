@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { runFetchWorker } from "./fetch-worker";
+import { type FetchWorkerEvidence, runFetchWorker } from "./fetch-worker";
 
 const conversionResult = z.discriminatedUnion("ok", [
   z.object({ ok: z.literal(true), data: z.string() }),
@@ -12,6 +12,7 @@ type ConversionResult =
       ok: false;
       error: string;
       conversionStatus: "parser-failed" | "worker-failed" | "deadline";
+      workerEvidence?: FetchWorkerEvidence;
     };
 
 // Scrappey can spend 75 seconds on its attempts. Keep conversion within the
@@ -23,7 +24,7 @@ export async function convertHtmlInWorker(
   sourceUrl: string,
 ): Promise<ConversionResult> {
   const deadline = AbortSignal.timeout(CONVERSION_BUDGET_MS);
-  const result = await runFetchWorker(
+  const { value: result, evidence } = await runFetchWorker(
     "html-conversion.worker.ts",
     [html, sourceUrl],
     conversionResult,
@@ -44,5 +45,6 @@ export async function convertHtmlInWorker(
       : deadline.aborted
         ? "deadline"
         : "worker-failed",
+    workerEvidence: evidence,
   };
 }

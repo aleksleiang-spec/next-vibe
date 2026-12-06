@@ -62,10 +62,15 @@ export const translations: typeof enTranslations = {
         description:
           "Ativado por padrão nos dois nós de alta disponibilidade. Cada nó sai da rotação primeiro. O Caddy envia novas solicitações ao outro nó e o DNS deixa de apontar para ele. O nó termina as respostas de IA em streaming e as tarefas em andamento, transfere os clientes WebSocket e só então recebe a nova imagem. O servidor 1 atualiza primeiro e volta a receber tráfego enquanto o servidor 2 drena as conexões. Se você desativar, os contêineres são recriados sem esperar, como antes.",
       },
-      drainTimeout: {
-        title: "Tempo limite de drenagem (segundos)",
+      drainStall: {
+        title: "Limite de inatividade da drenagem (segundos)",
         description:
-          "Tempo máximo que o nó espera pelo trabalho de IA em andamento antes de reiniciar. O trabalho que ainda estiver em execução entra na drenagem de desligamento (STREAM_DRAIN_TIMEOUT_MS) e é interrompido depois de salvar o conteúdo parcial.",
+          "O nó espera enquanto o trabalho em andamento progride (tokens de IA, etapas, respostas em streaming). Trabalho parado por esse tempo é considerado travado: o deploy desse nó falha na hora, mostra os IDs travados e mantém o app atual no ar.",
+      },
+      drainMaxWait: {
+        title: "Teto da drenagem (segundos)",
+        description:
+          "Rede de segurança: o tempo máximo que um nó espera por trabalho que ainda progride. Ao atingir o teto, o deploy desse nó falha e o app atual continua no ar.",
       },
       cleanup: {
         title: "Fazer limpeza local",
@@ -202,12 +207,18 @@ export const translations: typeof enTranslations = {
         secondaryFailed:
           "O servidor 1 ({{target}}) está no ar com a nova imagem, mas a atualização do servidor 2 ({{secondary}}) falhou: {{error}}. O servidor 2 manteve ou restaurou a imagem anterior.",
         drainStart:
-          "🚰 Drenando conexões em {{node}}. O outro nó recebe as novas solicitações e o trabalho de IA em andamento tem até {{timeout}}s para terminar",
+          "🚰 Drenando conexões em {{node}}. O outro nó recebe as novas solicitações e o trabalho de IA em andamento termina enquanto progredir (travado após {{stall}}s sem progresso, teto de {{maxWait}}s)",
         drainSwap:
-          "🔀 {{from}} está no ar com a nova imagem e voltou a receber tráfego. Drenando conexões em {{to}} (até {{timeout}}s)",
+          "🔀 {{from}} está no ar com a nova imagem e voltou a receber tráfego. Drenando conexões em {{to}} (travado após {{stall}}s sem progresso, teto de {{maxWait}}s)",
         drainUndrained: "{{node}} voltou à rotação com a imagem anterior",
         drainLeftDrained:
           "{{node}} continua FORA DA ROTAÇÃO. O outro nó recebe todo o tráfego: {{error}}. Corrija a falha e execute nos dois servidores: bash scripts/ha-node-drain.sh edge-off {{node}}",
+        deployScriptFailed:
+          "O script de deploy em {{target}} falhou: {{error}}",
+        secondaryOnlyMixedBuild:
+          "O Servidor 2 mantém o estado de rotação atual: o Servidor 1 serve o build {{primary}} e o Servidor 2 agora roda {{secondary}}. Faça o deploy deste commit no Servidor 1 ou execute nos dois servidores: bash scripts/ha-node-drain.sh edge-off s2",
+        secondaryOnlyPrimaryUnreachable:
+          "Servidor 1 ({{target}}) inacessível: o Servidor 2 voltou à rotação só no próprio servidor. Quando o Servidor 1 voltar, execute nele: bash scripts/ha-node-drain.sh edge-off s2",
         drainPreflightFailed:
           "A verificação antes da drenagem em {{target}} bloqueou a implantação. Nenhuma alteração foi feita: {{error}}",
         drainScriptMissing:

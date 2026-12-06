@@ -1,12 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 
 import { fingerprintFromEvidence } from "../../../logger/fingerprint-evidence";
+import {
+  isClientOperationalOutcome,
+  OperationalOutcome,
+} from "../../../logger/operational-outcomes";
 import type { EndpointLogger, LoggerMetadata } from "../../../logger/types";
 import {
   classifyWebStorageEnvironment,
   createIndexedDbBackend,
   createLargeStorage,
   getLocalItem,
+  isIndexedDbServerLostError,
   type LargeStoreBackend,
   type LargeStoreResult,
   removeLocalItem,
@@ -370,6 +375,90 @@ describe("largeStorage (IndexedDB with localStorage migration)", () => {
     },
   );
 
+  it("backs off open retries when Safari loses its IndexedDB server connection", async () => {
+    installLocalStorage(new FakeLocalStorage());
+    expect(
+      isIndexedDbServerLostError(
+        new DOMException(
+          "Connection to Indexed Database server lost. Refresh the page to try again",
+          "UnknownError",
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      isIndexedDbServerLostError(
+        new DOMException("Internal error.", "UnknownError"),
+      ),
+    ).toBe(false);
+    expect(
+      isIndexedDbServerLostError(
+        new DOMException(
+          "Connection to Indexed Database server lost.",
+          "QuotaExceededError",
+        ),
+      ),
+    ).toBe(false);
+
+    let openCalls = 0;
+    const database = Object.assign(new EventTarget(), {
+      objectStoreNames: { contains: () => true },
+      version: 1,
+      close: () => undefined,
+      transaction: () => ({
+        objectStore: (): { get: () => EventTarget } => ({
+          get: (): EventTarget => {
+            const request = Object.assign(new EventTarget(), {
+              result: "[recovered-folders]",
+            });
+            queueMicrotask(() => request.dispatchEvent(new Event("success")));
+            return request;
+          },
+        }),
+      }),
+    });
+    const original = Object.getOwnPropertyDescriptor(globalThis, "indexedDB");
+    Object.defineProperty(globalThis, "indexedDB", {
+      configurable: true,
+      value: {
+        open: () => {
+          openCalls += 1;
+          const failed = openCalls < 3;
+          const request = Object.assign(new EventTarget(), {
+            error: failed
+              ? new DOMException(
+                  "Connection to Indexed Database server lost. Refresh the page to try again",
+                  "UnknownError",
+                )
+              : null,
+            result: database,
+          });
+          queueMicrotask(() =>
+            request.dispatchEvent(new Event(failed ? "error" : "success")),
+          );
+          return request;
+        },
+      },
+    });
+    try {
+      const backend = createIndexedDbBackend({
+        serverLostRetryDelaysMs: [10, 15],
+      });
+      const store = createLargeStorage(() => backend);
+      const startedAt = Date.now();
+      const value = await store.getItem("incognito_folders", logger);
+      expect(Date.now() - startedAt).toBeGreaterThanOrEqual(20);
+      expect(openCalls).toBe(3);
+      expect(value).toBe("[recovered-folders]");
+      expect(calls).toEqual([]);
+    } finally {
+      if (original) {
+        Object.defineProperty(globalThis, "indexedDB", original);
+      } else {
+        Reflect.deleteProperty(globalThis, "indexedDB");
+      }
+    }
+  });
+
   it("reports an IndexedDB open failure on reads and keeps legacy data readable", async () => {
     const local = new FakeLocalStorage();
     local.items.set("incognito_messages", "[legacy]");
@@ -433,6 +522,62 @@ describe("largeStorage (IndexedDB with localStorage migration)", () => {
 
     expect(data.has("k")).toBe(false);
     expect(local.items.has("k")).toBe(false);
+  });
+
+  it("verifies an interrupted draft deletion without erasing a newer attachment", async () => {
+    const key = "chat-draft:fixture-attachments";
+    const local = new FakeLocalStorage();
+    installLocalStorage(local);
+    const { backend, data } = createMemoryBackend();
+    const outcomes: string[] = [];
+    logger.info = (message) => {
+      outcomes.push(message);
+    };
+    const store = createLargeStorage(() => backend);
+    let removes = 0;
+    backend.delete = async () => {
+      removes++;
+      return {
+        ok: false,
+        stage: "write-request",
+        error: new DOMException(
+          "Attempt to delete a record without an in-progress transaction",
+          "UnknownError",
+        ),
+      };
+    };
+
+    await store.removeItem(key, logger);
+    expect(outcomes).toEqual([OperationalOutcome.INDEXED_DB_REMOVE_VERIFIED]);
+    expect(isClientOperationalOutcome(outcomes[0] ?? "")).toBe(true);
+    expect(calls).toEqual([]);
+
+    data.set(key, "[new attachments]");
+    await store.removeItem(key, logger);
+    expect(data.get(key)).toBe("[new attachments]");
+    expect(removes).toBe(2);
+    expect(outcomes).toHaveLength(1);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({
+      level: "warn",
+      message: "[storage] indexedDB.remove failed",
+      context: {
+        indexedDbStage: "write-request",
+        indexedDbRemoveVerification: "present",
+      },
+    });
+
+    backend.get = async () => ({
+      ok: false,
+      stage: "read-request",
+      error: new DOMException("Database closed", "InvalidStateError"),
+    });
+    await store.removeItem(key, logger);
+    expect(outcomes).toHaveLength(1);
+    expect(calls[1]?.context).toMatchObject({
+      indexedDbRemoveVerification: "unavailable",
+      errorName: "UnknownError",
+    });
   });
 
   it("falls back to localStorage where IndexedDB is unavailable", async () => {

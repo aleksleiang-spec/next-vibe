@@ -18,16 +18,22 @@ export type EmptyFacts =
   | { kind: "collection"; total: number; filtered: boolean }
   | { kind: "queue"; count: number };
 
+export type ToolPageEmptyState = {
+  kind: "first-run" | "filtered-empty" | "queue-zero";
+};
+
 export type ToolPageState =
   | { kind: "ready" }
   | { kind: "loading" }
   | { kind: "unavailable" }
   | { kind: "missing-argument" }
-  | { kind: "first-run" }
-  | { kind: "filtered-empty" }
-  | { kind: "queue-zero" }
+  | ToolPageEmptyState
   | { kind: "failed"; hasCachedData: boolean; cachedAt?: number }
-  | { kind: "stale"; sources: readonly SourceFreshness[] };
+  | {
+      kind: "stale";
+      sources: readonly SourceFreshness[];
+      empty?: ToolPageEmptyState;
+    };
 
 export function resolveToolPageState({
   response,
@@ -79,16 +85,20 @@ export function resolveToolPageState({
   if (response?.success !== true) {
     return { kind: "ready" };
   }
+  const emptyState: ToolPageEmptyState | undefined =
+    empty?.kind === "queue" && empty.count === 0
+      ? { kind: "queue-zero" }
+      : empty?.kind === "collection" && empty.total === 0
+        ? { kind: empty.filtered ? "filtered-empty" : "first-run" }
+        : undefined;
   if (sources.length > 0) {
-    return { kind: "stale", sources };
+    return {
+      kind: "stale",
+      sources,
+      ...(emptyState && { empty: emptyState }),
+    };
   }
-  if (empty?.kind === "queue" && empty.count === 0) {
-    return { kind: "queue-zero" };
-  }
-  if (empty?.kind === "collection" && empty.total === 0) {
-    return { kind: empty.filtered ? "filtered-empty" : "first-run" };
-  }
-  return { kind: "ready" };
+  return emptyState ?? { kind: "ready" };
 }
 
 const emptyCollectionSchema = z.object({

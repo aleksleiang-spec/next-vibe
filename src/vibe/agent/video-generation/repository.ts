@@ -17,8 +17,13 @@ import {
   success,
 } from "next-vibe/core/route/response.schema";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
+import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
+import {
+  markHttpRefusalReported,
+  withHttpFailureSource,
+} from "next-vibe/logger/security-event";
 import type { EndpointLogger } from "next-vibe/logger/types";
-import type { Platform } from "next-vibe/platforms/platforms";
+import { Platform } from "next-vibe/platforms/platforms";
 
 import { createFixtureFetch } from "../ai-stream/testing/fetch-cache";
 import { getStorageAdapter } from "../chat/storage/index";
@@ -56,14 +61,17 @@ import type { VideoGenerationT } from "./i18n";
 import {
   filterVideoGenModels,
   getVideoGenModelById,
+  isRetiredVideoModel,
   resolveVideoClipSeconds,
   resolveVideoGenRouteForImageInput,
   videoClipCredits,
-  videoGenModelOptions,
+  videoFailedJobCostFactor,
+  videoGenModelDefinitions,
   videoGenModelRequiresImage,
   type VideoGenModelSelection,
 } from "./models";
 import { billableVideoSeconds, readMp4DurationSeconds } from "./mp4-duration";
+import { generateVideoWithAimlapi } from "./providers/aimlapi";
 import { generateVideoWithModelsLab } from "./providers/modelslab";
 import {
   detectMediaKind,
@@ -110,16 +118,28 @@ type GeneratedVideo = {
 function providerFailure(
   message: string,
   t: VideoGenerationT,
+  logger: EndpointLogger,
+  evidence: {
+    model: string;
+    apiProvider: ApiProvider;
+    referenceCount: number;
+  },
 ): ResponseType<never> {
   const kind = classifyImageProviderError(message);
   // The templates add their own sentence break after {{error}}; a provider
   // reason ending in "." rendered as "moderation.. This is a refusal".
   const reason = message.replace(/[.\s]+$/u, "");
   if (kind === ImageProviderFailureKind.CONTENT_POLICY) {
-    return fail({
-      message: t("post.errors.contentRejected", { error: reason }),
-      errorType: ErrorResponseTypes.BAD_REQUEST,
-    });
+    return withHttpFailureSource(
+      logger,
+      fail({
+        message: t("post.errors.contentRejected", { error: reason }),
+        errorType: ErrorResponseTypes.BAD_REQUEST,
+      }),
+      "handler-result",
+      "video-provider-content-rejected",
+      evidence,
+    );
   }
   if (kind === ImageProviderFailureKind.OUTAGE) {
     return fail({
@@ -224,7 +244,11 @@ export class VideoGenerationRepository {
 
     if (!videoModel) {
       return fail({
-        message: t("post.errors.not_found.title"),
+        message: isRetiredVideoModel(data.model)
+          ? t("post.errors.modelDiscontinued", {
+              model: videoGenModelDefinitions[data.model].name,
+            })
+          : t("post.errors.not_found.title"),
         errorType: ErrorResponseTypes.NOT_FOUND,
       });
     }
@@ -404,388 +428,524 @@ export class VideoGenerationRepository {
       locale,
       logger,
       videoModel.id,
+      { reserve: true },
     );
     if (!balanceCheck.success) {
       return balanceCheck;
     }
-    const { tCredits } = balanceCheck.data;
+    const { tCredits, holdId, releaseHold } = balanceCheck.data;
+    let holdSettled = false;
 
-    // One fixture-aware fetch per generation - carries the repeat counter for
-    // poll loops, so it must not be recreated per call.
-    const fetchImpl = createFixtureFetch(toolExecutionContext, logger);
+    try {
+      // One fixture-aware fetch per generation - carries the repeat counter for
+      // poll loops, so it must not be recreated per call.
+      const fetchImpl = createFixtureFetch(toolExecutionContext, logger);
 
-    // Own storage URLs sit behind the auth-gated files route: read them here
-    // with the caller's permissions and hand providers a data URI (they have
-    // no session, so a private-thread URL 404s for them). See
-    // resolveMediaReference.
-    let resolvedFrameReferences: typeof data.frameReferences;
-    if (data.frameReferences) {
-      resolvedFrameReferences = [];
-      for (const frame of data.frameReferences) {
+      // Own storage URLs sit behind the auth-gated files route: read them here
+      // with the caller's permissions and hand providers a data URI (they have
+      // no session, so a private-thread URL 404s for them). See
+      // resolveMediaReference.
+      let resolvedFrameReferences: typeof data.frameReferences;
+      if (data.frameReferences) {
+        resolvedFrameReferences = [];
+        for (const frame of data.frameReferences) {
+          const url = await resolveMediaReference(
+            frame.url,
+            user,
+            logger,
+            locale,
+          );
+          if (!url) {
+            return withHttpFailureSource(
+              logger,
+              fail({
+                message: t("post.errors.referenceUnavailable"),
+                errorType: ErrorResponseTypes.NOT_FOUND,
+              }),
+              "handler-result",
+              "video-reference-unavailable",
+            );
+          }
+          const resolvedFrame = { ...frame, url };
+          if (url !== frame.url && invalidBookend(resolvedFrame)) {
+            return fail({
+              message: t("post.errors.inputMediaRequired"),
+              errorType: ErrorResponseTypes.BAD_REQUEST,
+            });
+          }
+          resolvedFrameReferences.push(resolvedFrame);
+        }
+      }
+      let resolvedSeedImageUrl: string | undefined;
+      if (seedImageUrl) {
         const url = await resolveMediaReference(
-          frame.url,
+          seedImageUrl,
           user,
           logger,
           locale,
         );
         if (!url) {
-          return fail({
-            message: t("post.errors.referenceUnavailable"),
-            errorType: ErrorResponseTypes.NOT_FOUND,
-          });
+          return withHttpFailureSource(
+            logger,
+            fail({
+              message: t("post.errors.referenceUnavailable"),
+              errorType: ErrorResponseTypes.NOT_FOUND,
+            }),
+            "handler-result",
+            "video-reference-unavailable",
+          );
         }
-        const resolvedFrame = { ...frame, url };
-        if (url !== frame.url && invalidBookend(resolvedFrame)) {
+        resolvedSeedImageUrl = url;
+      }
+
+      let generationResult: ResponseType<GeneratedVideo>;
+      await onProgress?.("running");
+      switch (videoModel.apiProvider) {
+        case ApiProvider.MODELSLAB: {
+          const result = await generateVideoWithModelsLab({
+            providerModel: videoModel.providerModel,
+            prompt: data.prompt,
+            durationSeconds,
+            aspectRatio: aspectRatio,
+            resolution: data.resolution,
+            inputImageUrl: resolvedSeedImageUrl,
+            signal: toolExecutionContext.abortSignal,
+            onProviderJobId,
+            logger,
+            locale,
+            fetchImpl,
+          });
+          if (!result.success) {
+            generationResult = result;
+            break;
+          }
+          const { data: providerResult } = result;
+          if (!("policyRefused" in providerResult)) {
+            generationResult = success(providerResult);
+            break;
+          }
+          const evidence = {
+            model: videoModel.id,
+            providerModel: videoModel.providerModel,
+            stage: providerResult.stage,
+            providerJobId: providerResult.providerJobId,
+            httpStatus: providerResult.httpStatus,
+          };
+          const refusal = withHttpFailureSource(
+            logger,
+            fail({
+              message: t(
+                platform === Platform.AI ||
+                  toolExecutionContext.currentToolMessageId
+                  ? "post.errors.providerPolicyRefusedTool"
+                  : "post.errors.providerPolicyRefused",
+              ),
+              errorType: ErrorResponseTypes.BAD_REQUEST,
+            }),
+            "handler-result",
+            "video-provider-content-rejected",
+            evidence,
+          );
+          logger.info(
+            OperationalOutcome.MODELSLAB_VIDEO_POLICY_REFUSED,
+            evidence,
+          );
+          markHttpRefusalReported(refusal);
+          return refusal;
+        }
+
+        case ApiProvider.UNBOTTLED:
+          generationResult = await generateVideoWithUnbottled({
+            // The remote instance cannot read our storage: send the resolved
+            // references (data URIs for own files), never our portable paths.
+            input: resolvedFrameReferences
+              ? { ...data, frameReferences: resolvedFrameReferences }
+              : data,
+            user,
+            locale,
+            logger,
+            toolExecutionContext,
+            platform,
+          });
+          break;
+
+        case ApiProvider.OPENROUTER: {
+          const result = await generateVideoWithOpenRouter({
+            providerModel: videoModel.providerModel,
+            prompt: data.prompt,
+            durationSeconds: durationSeconds,
+            aspectRatio: aspectRatio,
+            resolution: data.resolution,
+            frameReferences: resolvedFrameReferences,
+            negativePrompt: data.negativePrompt,
+
+            generateAudio: videoModel.generateAudio ?? false,
+            supportedFrameImages: videoModel.supportedFrameImages,
+            allowedPassthroughParameters:
+              videoModel.allowedPassthroughParameters,
+            onProviderJobId,
+            logger,
+            locale,
+            fetchImpl,
+          });
+          if (!result.success) {
+            generationResult = result;
+            break;
+          }
+          const { data: providerResult } = result;
+          if (!("policyRefused" in providerResult)) {
+            generationResult = success(providerResult);
+            break;
+          }
+          const evidence = {
+            model: videoModel.id,
+            providerModel: videoModel.providerModel,
+            stage: providerResult.stage,
+            providerJobId: providerResult.providerJobId,
+            providerRequestId: providerResult.providerRequestId,
+            httpStatus: providerResult.httpStatus,
+            policySubject: providerResult.policySubject ?? null,
+          };
+          const refusal = withHttpFailureSource(
+            logger,
+            fail({
+              message: t(
+                platform === Platform.AI ||
+                  toolExecutionContext.currentToolMessageId
+                  ? "post.errors.providerPolicyRefusedTool"
+                  : "post.errors.providerPolicyRefused",
+              ),
+              errorType: ErrorResponseTypes.BAD_REQUEST,
+            }),
+            "handler-result",
+            "video-provider-content-rejected",
+            evidence,
+          );
+          // One provider decision, one count. The caller still receives the refusal.
+          logger.info(
+            OperationalOutcome.OPENROUTER_VIDEO_POLICY_REFUSED,
+            evidence,
+          );
+          markHttpRefusalReported(refusal);
+          return refusal;
+        }
+
+        case ApiProvider.AIMLAPI:
+          generationResult = await generateVideoWithAimlapi({
+            providerModel: videoModel.providerModel,
+            prompt: data.prompt,
+            durationSeconds,
+            // Unset, AI/ML API renders 720p; the route's first resolution is
+            // the one creditCostPerSecond prices.
+            resolution: data.resolution ?? videoModel.supportedResolutions?.[0],
+            generateAudio: videoModel.generateAudio ?? false,
+            onProviderJobId,
+            logger,
+            locale,
+            fetchImpl,
+          });
+          break;
+
+        case ApiProvider.VENICE_AI:
+          generationResult = await generateVideoWithVenice({
+            providerModel: videoModel.providerModel,
+            prompt: data.prompt,
+            durationSeconds,
+            aspectRatio,
+            resolution: data.resolution,
+            negativePrompt: data.negativePrompt,
+            generateAudio: videoModel.generateAudio ?? true,
+            inputImageUrl: resolvedSeedImageUrl,
+            onProviderJobId,
+            logger,
+            locale,
+            fetchImpl,
+          });
+          break;
+
+        default:
           return fail({
-            message: t("post.errors.inputMediaRequired"),
+            message: t("post.errors.providerUnsupported", {
+              label: videoModel.apiProvider,
+            }),
             errorType: ErrorResponseTypes.BAD_REQUEST,
           });
-        }
-        resolvedFrameReferences.push(resolvedFrame);
       }
-    }
-    let resolvedSeedImageUrl: string | undefined;
-    if (seedImageUrl) {
-      const url = await resolveMediaReference(
-        seedImageUrl,
-        user,
-        logger,
-        locale,
-      );
-      if (!url) {
-        return fail({
-          message: t("post.errors.referenceUnavailable"),
-          errorType: ErrorResponseTypes.NOT_FOUND,
-        });
-      }
-      resolvedSeedImageUrl = url;
-    }
 
-    let generationResult: ResponseType<GeneratedVideo>;
-    await onProgress?.("running");
-    switch (videoModel.apiProvider) {
-      case ApiProvider.MODELSLAB:
-        generationResult = await generateVideoWithModelsLab({
-          providerModel: videoModel.providerModel,
-          prompt: data.prompt,
-          durationSeconds,
-          aspectRatio: aspectRatio,
-          resolution: data.resolution,
-          inputImageUrl: resolvedSeedImageUrl,
-          onProviderJobId,
-          logger,
-          locale,
-          fetchImpl,
-        });
-        break;
-
-      case ApiProvider.UNBOTTLED:
-        generationResult = await generateVideoWithUnbottled({
-          // The remote instance cannot read our storage: send the resolved
-          // references (data URIs for own files), never our portable paths.
-          input: resolvedFrameReferences
-            ? { ...data, frameReferences: resolvedFrameReferences }
-            : data,
-          user,
-          locale,
-          logger,
-          toolExecutionContext,
-          platform,
-        });
-        break;
-
-      case ApiProvider.OPENROUTER:
-        generationResult = await generateVideoWithOpenRouter({
-          providerModel: videoModel.providerModel,
-          prompt: data.prompt,
-          durationSeconds: durationSeconds,
-          aspectRatio: aspectRatio,
-          resolution: data.resolution,
-          frameReferences: resolvedFrameReferences,
-          negativePrompt: data.negativePrompt,
-
-          generateAudio: videoModel.generateAudio ?? false,
-          supportedFrameImages: videoModel.supportedFrameImages,
-          allowedPassthroughParameters: videoModel.allowedPassthroughParameters,
-          onProviderJobId,
-          logger,
-          locale,
-          fetchImpl,
-        });
-        break;
-
-      case ApiProvider.VENICE_AI:
-        generationResult = await generateVideoWithVenice({
-          providerModel: videoModel.providerModel,
-          prompt: data.prompt,
-          durationSeconds,
-          aspectRatio,
-          resolution: data.resolution,
-          negativePrompt: data.negativePrompt,
-          generateAudio: videoModel.generateAudio ?? true,
-          inputImageUrl: resolvedSeedImageUrl,
-          onProviderJobId,
-          logger,
-          locale,
-          fetchImpl,
-        });
-        break;
-
-      default:
-        return fail({
-          message: t("post.errors.providerUnsupported", {
-            label: videoModel.apiProvider,
-          }),
-          errorType: ErrorResponseTypes.BAD_REQUEST,
-        });
-    }
-
-    if (!generationResult.success) {
-      if (
-        videoModel.apiProvider === ApiProvider.OPENROUTER &&
-        (generationResult.errorType?.errorKey ===
-          ErrorResponseTypes.NOT_FOUND.errorKey ||
-          generationResult.errorType?.errorKey ===
-            ErrorResponseTypes.VALIDATION_ERROR.errorKey)
-      ) {
-        return generationResult;
-      }
-      // A third-party reference link the provider could not use (a web page,
-      // a 404 like the made-up example.com frame of prod 2026-11-27): name
-      // the link problem, not the provider's wording.
-      const referenceUrls = [
-        ...(resolvedFrameReferences ?? []).map((frame) => frame.url),
-        ...(resolvedSeedImageUrl ? [resolvedSeedImageUrl] : []),
-      ];
-      const unusable =
-        videoModel.apiProvider === ApiProvider.UNBOTTLED
-          ? null
-          : await findUnusableReference({
-              urls: [...new Set(referenceUrls)],
-              fetchImpl,
-              logger,
-              logTag: "VideoGen",
-              model: videoModel.id,
-              provider: videoModel.apiProvider,
-              providerError: generationResult.message,
-            });
-      if (unusable) {
-        return fail({
-          message:
-            unusable.reason === "notMedia"
-              ? t("post.errors.referenceNotImage", { host: unusable.host })
-              : t("post.errors.referenceUnreachable", {
-                  host: unusable.host,
-                  status: String(unusable.status ?? "-"),
-                }),
-          errorType: ErrorResponseTypes.BAD_REQUEST,
-        });
-      }
-      return providerFailure(generationResult.message, t);
-    }
-
-    await onProgress?.("saving");
-    const generated = generationResult.data;
-    let finalDurationSeconds = generated.durationSeconds ?? durationSeconds;
-    // Remote instance: what it charged (never marked up twice). Otherwise the
-    // provider's real cost x markup when reported (OpenRouter usage.cost),
-    // else the priced estimate.
-    let finalCreditCost =
-      generated.creditCost ??
-      chargeMediaGeneration({
-        upstreamCostUsd: generated.upstreamCostUsd,
-        listedCredits: creditCost,
-        reportsUpstreamCost: videoModel.apiProvider === ApiProvider.OPENROUTER,
-        model: videoModel.id,
-        logTag: "VideoGen",
-        logger,
-      });
-
-    // Upload to our storage so the URL is persistent and access-controlled.
-    // Incognito threads have no server-side thread row — the file is owned by
-    // the caller's leadId and served only to that lead (browser).
-    // Standalone calls (tool page, no thread) MUST be re-hosted too: provider
-    // URLs like OpenRouter's are authed, so a raw one is unplayable in the
-    // browser. They get a fresh thread-less namespace: owned by the account
-    // when logged in (never swept as guest media), by the leadId for guests.
-    const scThreadId = toolExecutionContext.threadId ?? crypto.randomUUID();
-    const isLeadOwned = toolExecutionContext.threadId
-      ? toolExecutionContext.rootFolderId === DefaultFolderId.INCOGNITO
-      : user.isPublic;
-    // Provider URL fallback for a failed upload; byte results have none.
-    let videoUrl: string | undefined = generated.videoUrl;
-    // Measured clip length (mp4 mvhd) of what was actually delivered.
-    let measuredSeconds: number | undefined;
-    let undelivered: Extract<MediaDownload, { delivered: false }> | null = null;
-    try {
-      const storage = getStorageAdapter();
-      let videoBuffer: Buffer | null = null;
-      let ext = "mp4";
-      if (generated.videoBuffer) {
-        videoBuffer = generated.videoBuffer;
-        ext = generated.videoUrl.includes("webm") ? "webm" : "mp4";
-      } else if (generated.videoBytes) {
-        if (generated.videoBytes.byteLength === 0) {
-          undelivered = { delivered: false, reason: "empty", status: 200 };
-        } else {
-          videoBuffer = Buffer.from(generated.videoBytes);
-          ext = generated.mimeType.includes("webm") ? "webm" : "mp4";
-        }
-      } else {
-        // Some providers (OpenRouter) serve the finished video from an authed
-        // endpoint — download WITH the provider's headers, else it 401s and we
-        // store a tiny error JSON as a broken .mp4.
-        const download = await readDeliveredMedia(
-          await fetchImpl(generated.videoUrl, {
-            headers: generated.downloadHeaders,
-          }),
-        );
-        if (download.delivered) {
-          videoBuffer = download.buffer;
-          ext = generated.videoUrl.includes("webm") ? "webm" : "mp4";
-        } else if (
-          // A remote instance's own file URL is not readable from here (its
-          // repository already verified delivery): keep its URL as before.
-          download.reason === "empty" ||
-          videoModel.apiProvider !== ApiProvider.UNBOTTLED
+      if (!generationResult.success) {
+        if (
+          videoModel.apiProvider === ApiProvider.OPENROUTER &&
+          (generationResult.errorType?.errorKey ===
+            ErrorResponseTypes.NOT_FOUND.errorKey ||
+            generationResult.errorType?.errorKey ===
+              ErrorResponseTypes.VALIDATION_ERROR.errorKey)
         ) {
-          undelivered = download;
+          return generationResult;
         }
-      }
-      if (videoBuffer) {
-        measuredSeconds =
-          ext === "mp4" ? readMp4DurationSeconds(videoBuffer) : undefined;
-        const uploadResult = await storage.uploadFile(videoBuffer, {
-          filename: `generated-video-${Date.now()}.${ext}`,
-          mimeType: `video/${ext}`,
-          threadId: scThreadId,
-          userId: isLeadOwned ? undefined : user.id,
-          leadId: isLeadOwned ? user.leadId : undefined,
+        // A third-party reference link the provider could not use (a web page,
+        // a 404 like the made-up example.com frame of prod 2026-11-27): name
+        // the link problem, not the provider's wording.
+        const referenceUrls = [
+          ...(resolvedFrameReferences ?? []).map((frame) => frame.url),
+          ...(resolvedSeedImageUrl ? [resolvedSeedImageUrl] : []),
+        ];
+        const unusable =
+          videoModel.apiProvider === ApiProvider.UNBOTTLED
+            ? null
+            : await findUnusableReference({
+                urls: [...new Set(referenceUrls)],
+                fetchImpl,
+                logger,
+                logTag: "VideoGen",
+                model: videoModel.id,
+                provider: videoModel.apiProvider,
+                providerError: generationResult.message,
+              });
+        if (unusable) {
+          return withHttpFailureSource(
+            logger,
+            fail({
+              message:
+                unusable.reason === "notMedia"
+                  ? t("post.errors.referenceNotImage", { host: unusable.host })
+                  : t("post.errors.referenceUnreachable", {
+                      host: unusable.host,
+                      status: String(unusable.status ?? "-"),
+                    }),
+              errorType: ErrorResponseTypes.BAD_REQUEST,
+            }),
+            "handler-result",
+            unusable.reason === "notMedia"
+              ? "video-reference-not-media"
+              : "video-reference-unreachable",
+          );
+        }
+        return providerFailure(generationResult.message, t, logger, {
+          model: videoModel.id,
+          apiProvider: videoModel.apiProvider,
+          referenceCount: referenceUrls.length,
         });
-        videoUrl = uploadResult.url;
-      } else if (!undelivered) {
-        // eslint-disable-next-line restricted/restricted-syntax -- intentional throw to fall through to catch
-        throw new Error("Remote video not readable from this instance");
       }
-    } catch (uploadErr) {
-      logger.error(
-        "[VideoGen] Failed to upload to storage, using provider URL",
-        {
-          error:
-            uploadErr instanceof Error ? uploadErr.message : String(uploadErr),
-          hasProviderUrl: generated.videoUrl !== undefined,
-        },
-      );
-    }
-    // A 4xx/5xx or zero-byte video is no video: never bill for it.
-    if (undelivered) {
-      logger.error("[VideoGen] Provider returned no video - not billed", {
-        model: videoModel.id,
-        provider: videoModel.apiProvider,
-        reason: undelivered.reason,
-        status: undelivered.status,
-      });
-      return fail({
-        message: t("post.errors.generationFailedUnknown"),
-        errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
-      });
-    }
-    // Byte results (Venice) have no URL to fall back to: never bill for a
-    // video the user cannot open, never inline the bytes as a data: URI.
-    if (!videoUrl) {
-      return fail({
-        message: t("post.errors.storageFailed"),
-        errorType: ErrorResponseTypes.INTERNAL_ERROR,
-      });
-    }
 
-    // Never bill seconds that were not delivered: a clip measurably shorter
-    // than requested is billed at its real length (logged as an error so a
-    // provider param regression surfaces in the error log).
-    const billableSeconds = billableVideoSeconds(
-      finalDurationSeconds,
-      measuredSeconds,
-    );
-    if (billableSeconds < finalDurationSeconds) {
-      logger.error("[VideoGen] Delivered clip shorter than requested", {
-        model: videoModel.id,
-        provider: videoModel.apiProvider,
-        providerModel: videoModel.providerModel,
-        requestedSeconds: finalDurationSeconds,
-        measuredSeconds,
-        listedCredits: finalCreditCost,
-      });
-      if (videoModel.apiProvider !== ApiProvider.UNBOTTLED) {
-        finalCreditCost = Math.min(
-          finalCreditCost,
-          videoClipCredits(videoModel, billableSeconds, data.resolution),
+      await onProgress?.("saving");
+      const generated = generationResult.data;
+      let finalDurationSeconds = generated.durationSeconds ?? durationSeconds;
+      // Remote instance: what it charged (never marked up twice). Otherwise the
+      // provider's real cost x markup when reported (OpenRouter usage.cost),
+      // else the priced estimate. A route whose rejected jobs the provider
+      // still bills carries that cost on its delivered clips (failed-job factor).
+      // The ledger keeps the reported cost as is.
+      let finalCreditCost =
+        generated.creditCost ??
+        chargeMediaGeneration({
+          apiProvider: videoModel.apiProvider,
+          upstreamCostUsd:
+            generated.upstreamCostUsd === undefined
+              ? undefined
+              : generated.upstreamCostUsd *
+                videoFailedJobCostFactor(videoModel),
+          listedCredits: creditCost,
+          reportsUpstreamCost:
+            videoModel.apiProvider === ApiProvider.OPENROUTER ||
+            videoModel.apiProvider === ApiProvider.AIMLAPI,
+          model: videoModel.id,
+          logTag: "VideoGen",
+          logger,
+        });
+
+      // Upload to our storage so the URL is persistent and access-controlled.
+      // Incognito threads have no server-side thread row — the file is owned by
+      // the caller's leadId and served only to that lead (browser).
+      // Standalone calls (tool page, no thread) MUST be re-hosted too: provider
+      // URLs like OpenRouter's are authed, so a raw one is unplayable in the
+      // browser. They get a fresh thread-less namespace: owned by the account
+      // when logged in (never swept as guest media), by the leadId for guests.
+      const scThreadId = toolExecutionContext.threadId ?? crypto.randomUUID();
+      const isLeadOwned = toolExecutionContext.threadId
+        ? toolExecutionContext.rootFolderId === DefaultFolderId.INCOGNITO
+        : user.isPublic;
+      // Provider URL fallback for a failed upload; byte results have none.
+      let videoUrl: string | undefined = generated.videoUrl;
+      // Measured clip length (mp4 mvhd) of what was actually delivered.
+      let measuredSeconds: number | undefined;
+      let undelivered: Extract<MediaDownload, { delivered: false }> | null =
+        null;
+      try {
+        const storage = getStorageAdapter();
+        let videoBuffer: Buffer | null = null;
+        let ext = "mp4";
+        if (generated.videoBuffer) {
+          videoBuffer = generated.videoBuffer;
+          ext = generated.videoUrl.includes("webm") ? "webm" : "mp4";
+        } else if (generated.videoBytes) {
+          if (generated.videoBytes.byteLength === 0) {
+            undelivered = { delivered: false, reason: "empty", status: 200 };
+          } else {
+            videoBuffer = Buffer.from(generated.videoBytes);
+            ext = generated.mimeType.includes("webm") ? "webm" : "mp4";
+          }
+        } else {
+          // Some providers (OpenRouter) serve the finished video from an authed
+          // endpoint — download WITH the provider's headers, else it 401s and we
+          // store a tiny error JSON as a broken .mp4.
+          const download = await readDeliveredMedia(
+            await fetchImpl(generated.videoUrl, {
+              headers: generated.downloadHeaders,
+            }),
+          );
+          if (download.delivered) {
+            videoBuffer = download.buffer;
+            ext = generated.videoUrl.includes("webm") ? "webm" : "mp4";
+          } else if (
+            // A remote instance's own file URL is not readable from here (its
+            // repository already verified delivery): keep its URL as before.
+            download.reason === "empty" ||
+            videoModel.apiProvider !== ApiProvider.UNBOTTLED
+          ) {
+            undelivered = download;
+          }
+        }
+        if (videoBuffer) {
+          measuredSeconds =
+            ext === "mp4" ? readMp4DurationSeconds(videoBuffer) : undefined;
+          const uploadResult = await storage.uploadFile(videoBuffer, {
+            filename: `generated-video-${Date.now()}.${ext}`,
+            mimeType: `video/${ext}`,
+            threadId: scThreadId,
+            userId: isLeadOwned ? undefined : user.id,
+            leadId: isLeadOwned ? user.leadId : undefined,
+          });
+          videoUrl = uploadResult.url;
+        } else if (!undelivered) {
+          // eslint-disable-next-line restricted/restricted-syntax -- intentional throw to fall through to catch
+          throw new Error("Remote video not readable from this instance");
+        }
+      } catch (uploadErr) {
+        logger.error(
+          "[VideoGen] Failed to upload to storage, using provider URL",
+          {
+            error:
+              uploadErr instanceof Error
+                ? uploadErr.message
+                : String(uploadErr),
+            hasProviderUrl: generated.videoUrl !== undefined,
+          },
         );
       }
-      finalDurationSeconds = billableSeconds;
+      // A 4xx/5xx or zero-byte video is no video: never bill for it.
+      if (undelivered) {
+        logger.error("[VideoGen] Provider returned no video - not billed", {
+          model: videoModel.id,
+          provider: videoModel.apiProvider,
+          reason: undelivered.reason,
+          status: undelivered.status,
+        });
+        return fail({
+          message: t("post.errors.generationFailedUnknown"),
+          errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
+        });
+      }
+      // Byte results (Venice) have no URL to fall back to: never bill for a
+      // video the user cannot open, never inline the bytes as a data: URI.
+      if (!videoUrl) {
+        return fail({
+          message: t("post.errors.storageFailed"),
+          errorType: ErrorResponseTypes.INTERNAL_ERROR,
+        });
+      }
+
+      // Never bill seconds that were not delivered: a clip measurably shorter
+      // than requested is billed at its real length (logged as an error so a
+      // provider param regression surfaces in the error log).
+      const billableSeconds = billableVideoSeconds(
+        finalDurationSeconds,
+        measuredSeconds,
+      );
+      if (billableSeconds < finalDurationSeconds) {
+        logger.error("[VideoGen] Delivered clip shorter than requested", {
+          model: videoModel.id,
+          provider: videoModel.apiProvider,
+          providerModel: videoModel.providerModel,
+          requestedSeconds: finalDurationSeconds,
+          measuredSeconds,
+          listedCredits: finalCreditCost,
+        });
+        if (videoModel.apiProvider !== ApiProvider.UNBOTTLED) {
+          finalCreditCost = Math.min(
+            finalCreditCost,
+            videoClipCredits(videoModel, billableSeconds, data.resolution),
+          );
+        }
+        finalDurationSeconds = billableSeconds;
+      }
+
+      // Billed only here, after the clip is stored: a remote (UNBOTTLED)
+      // result is billed at the remote's charge, never before these checks.
+      const deductResult = await deductMediaCredits(
+        user,
+        finalCreditCost,
+        VIDEO_GEN_ALIAS, // ledger id, translated when shown
+        locale,
+        logger,
+        tCredits,
+        {
+          modelId: videoModel.id,
+          apiProvider: videoModel.apiProvider,
+          providerJobId: generated.providerJobId,
+        },
+        generated.upstreamCostUsd,
+        holdId ? [holdId] : undefined,
+      );
+      if (!deductResult.success) {
+        return deductResult;
+      }
+      holdSettled = true;
+
+      logger.debug("[VideoGen] Video generated successfully", {
+        model: data.model,
+        creditCost: finalCreditCost,
+        durationSeconds: finalDurationSeconds,
+      });
+
+      const toolMessageId = toolExecutionContext.currentToolMessageId;
+      if (toolMessageId && !user.isPublic) {
+        const month = new Date().toISOString().slice(0, 7);
+        const slug = `${data.prompt
+          .toLowerCase()
+          .replaceAll(/[^a-z0-9]+/g, "-")
+          .replaceAll(/^-|-$/g, "")
+          .slice(0, 60)}-${toolMessageId}`;
+        void Promise.all([
+          import("../cortex/mounts/gens"),
+          import("../cortex/embeddings/sync-virtual"),
+        ])
+          .then(([{ readGenPath }, { syncVirtualNodeToEmbedding }]) => {
+            const path = `/gens/video/${month}/${slug}.md`;
+            return readGenPath(user.id, path)
+              .then(
+                (result) =>
+                  result &&
+                  syncVirtualNodeToEmbedding(
+                    user.id,
+                    path,
+                    result.content,
+                    toolExecutionContext,
+                    logger,
+                  ),
+              )
+              .catch(() => undefined);
+          })
+          .catch(() => undefined);
+      }
+
+      return success({
+        videoUrl,
+        creditCost: finalCreditCost,
+        durationSeconds: finalDurationSeconds,
+      });
+    } finally {
+      await releaseHold?.(holdSettled);
     }
-
-    // Billed only here, after the clip is stored: a remote (UNBOTTLED)
-    // result is billed at the remote's charge, never before these checks.
-    const deductResult = await deductMediaCredits(
-      user,
-      finalCreditCost,
-      VIDEO_GEN_ALIAS, // ledger id, translated when shown
-      locale,
-      logger,
-      tCredits,
-      {
-        modelId: videoModel.id,
-        apiProvider: videoModel.apiProvider,
-        providerJobId: generated.providerJobId,
-      },
-      generated.upstreamCostUsd,
-    );
-    if (!deductResult.success) {
-      return deductResult;
-    }
-
-    logger.debug("[VideoGen] Video generated successfully", {
-      model: data.model,
-      creditCost: finalCreditCost,
-      durationSeconds: finalDurationSeconds,
-    });
-
-    const toolMessageId = toolExecutionContext.currentToolMessageId;
-    if (toolMessageId && !user.isPublic) {
-      const month = new Date().toISOString().slice(0, 7);
-      const slug = `${data.prompt
-        .toLowerCase()
-        .replaceAll(/[^a-z0-9]+/g, "-")
-        .replaceAll(/^-|-$/g, "")
-        .slice(0, 60)}-${toolMessageId}`;
-      void Promise.all([
-        import("../cortex/mounts/gens"),
-        import("../cortex/embeddings/sync-virtual"),
-      ])
-        .then(([{ readGenPath }, { syncVirtualNodeToEmbedding }]) => {
-          const path = `/gens/video/${month}/${slug}.md`;
-          return readGenPath(user.id, path)
-            .then(
-              (result) =>
-                result &&
-                syncVirtualNodeToEmbedding(
-                  user.id,
-                  path,
-                  result.content,
-                  toolExecutionContext,
-                  logger,
-                ),
-            )
-            .catch(() => undefined);
-        })
-        .catch(() => undefined);
-    }
-
-    return success({
-      videoUrl,
-      creditCost: finalCreditCost,
-      durationSeconds: finalDurationSeconds,
-    });
   }
 
   /**
@@ -802,7 +962,7 @@ export class VideoGenerationRepository {
   ): Promise<Partial<VideoGenerationPostRequestInput>> {
     if (
       keepsExplicitMediaModel(ctx.platform, requestedModel, (model) =>
-        videoGenModelOptions.some((option) => option.id === model),
+        Object.hasOwn(videoGenModelDefinitions, model),
       )
     ) {
       return {};

@@ -17,6 +17,7 @@ import {
   allWhopVariantSpecs,
   ensureWhopVariant,
   resetWhopCatalogCache,
+  whopProductCopy,
   whopVariantKey,
   whopVariantSpec,
 } from "./catalog";
@@ -582,12 +583,22 @@ describe("Whop helpers", () => {
           data: [ProductIds.CREDIT_PACK, ProductIds.SUBSCRIPTION].map((id) => ({
             id: `prod_${id}`,
             title: id,
+            // The pack already carries the current copy; Starter is stale.
+            ...(id === ProductIds.CREDIT_PACK ? whopProductCopy(id) : {}),
             metadata: { ubProductId: id },
           })),
         });
       }
       if (method === "GET") {
         return Response.json({ data: [packVariant] });
+      }
+      if (method === "PATCH" && pathname.startsWith("/api/v1/products/")) {
+        return Response.json({
+          id: `prod_${ProductIds.SUBSCRIPTION}`,
+          title: ProductIds.SUBSCRIPTION,
+          ...whopProductCopy(ProductIds.SUBSCRIPTION),
+          metadata: { ubProductId: ProductIds.SUBSCRIPTION },
+        });
       }
       if (method === "PATCH") {
         return Response.json({ ...packVariant, adaptive_pricing_enabled: false });
@@ -604,6 +615,7 @@ describe("Whop helpers", () => {
       expect(await ensureWhopVariant(pack, logger)).toMatchObject({ ok: true });
       expect(await ensureWhopVariant(pack, logger)).toMatchObject({ ok: true });
       expect(await ensureWhopVariant(starter, logger)).toMatchObject({ ok: true });
+      expect(await ensureWhopVariant(starter, logger)).toMatchObject({ ok: true });
       expect(writes).toEqual([
         {
           method: "PATCH",
@@ -611,11 +623,17 @@ describe("Whop helpers", () => {
           body: '{"adaptive_pricing_enabled":false}',
         },
         {
+          method: "PATCH",
+          path: `/api/v1/products/prod_${ProductIds.SUBSCRIPTION}`,
+          body: JSON.stringify(whopProductCopy(ProductIds.SUBSCRIPTION)),
+        },
+        {
           method: "POST",
           path: "/api/v1/variants",
           body: expect.stringContaining('"initial_price":0,"renewal_price":8,"currency":"eur","adaptive_pricing_enabled":false'),
         },
       ]);
+      expect(whopProductCopy(ProductIds.SUBSCRIPTION).description).toContain("https://unbottled.ai");
     } finally {
       resetWhopCatalogCache();
       mockedFetch.mockRestore();

@@ -60,7 +60,7 @@ function Test-WantStep([string]$Id) {
   return ($script:WantedSteps -contains "all") -or ($script:WantedSteps -contains $Id)
 }
 
-$script:Steps = [ordered]@{
+$script:StepStatus = [ordered]@{
   git          = "pending"
   bun          = "pending"
   clone        = "pending"
@@ -82,9 +82,9 @@ if (Test-Path $StateFile) {
     if ($prev.installDir -eq $InstallDir) {
       if ($prev.startedAt) { $script:StartedAt = $prev.startedAt }
       if ($prev.checkoutMode) { $script:CheckoutMode = $prev.checkoutMode }
-      foreach ($key in @($script:Steps.Keys)) {
+      foreach ($key in @($script:StepStatus.Keys)) {
         $val = $prev.steps.$key
-        if ($val) { $script:Steps[$key] = $val }
+        if ($val) { $script:StepStatus[$key] = $val }
       }
       if ($prev.versions.git) { $script:Versions.git = $prev.versions.git }
       if ($prev.versions.bun) { $script:Versions.bun = $prev.versions.bun }
@@ -110,10 +110,10 @@ function Write-StateAtomic([string]$TargetPath) {
     checkoutMode = $script:CheckoutMode
     port         = $script:ActualPort
     url          = $script:AppUrl
-    steps        = $script:Steps
+    steps        = $script:StepStatus
     versions     = $script:Versions
     github       = [ordered]@{
-      status  = $script:Steps.github
+      status  = $script:StepStatus.github
       repoUrl = ""
       skipped = $false
     }
@@ -154,14 +154,13 @@ function Fail-WithRecovery([string]$Message, [string]$Hint) {
 
 function Add-ToSessionPath([string]$Dir) {
   if (-not (Test-Path $Dir)) { return }
-  $parts = ($env:Path -split ";") | Where-Object { $_ -ne "" }
-  $exists = $false
-  foreach ($p in $parts) {
-    if ($p.TrimEnd("\") -ieq $Dir.TrimEnd("\")) { $exists = $true; break }
-  }
-  if (-not $exists) {
-    $env:Path = "$Dir;$env:Path"
-  }
+  # Always move $Dir to the front: an entry already present further down
+  # (e.g. appended by Bun's own installer) would otherwise lose to an older
+  # binary earlier on PATH, such as a global ~/.bun/bin.
+  $parts = @(($env:Path -split ";") | Where-Object {
+    $_ -ne "" -and $_.TrimEnd("\") -ine $Dir.TrimEnd("\")
+  })
+  $env:Path = (@($Dir) + $parts) -join ";"
 }
 
 function Add-ToUserPath([string]$Dir) {
@@ -200,7 +199,7 @@ Save-State
 
 if (Test-WantStep "git") {
 Write-Step "1/6" "Checking git"
-$script:Steps.git = "in_progress"
+$script:StepStatus.git = "in_progress"
 Save-State
 
 function Test-WorkingGit {
@@ -255,12 +254,12 @@ if (-not (Test-WorkingGit)) {
 }
 
 if (-not (Test-WorkingGit)) {
-  $script:Steps.git = "error"
+  $script:StepStatus.git = "error"
   Fail-WithRecovery "git is required to clone next-vibe." "Install Git from https://git-scm.com/download/win, open a new PowerShell window, and re-run."
 }
 
 $script:Versions.git = (& git --version 2>$null | Select-Object -First 1)
-$script:Steps.git = "done"
+$script:StepStatus.git = "done"
 Save-State
 Write-Ok $script:Versions.git
 
@@ -272,7 +271,7 @@ Write-Ok $script:Versions.git
 
 if (Test-WantStep "bun") {
 Write-Step "2/6" "Checking Bun"
-$script:Steps.bun = "in_progress"
+$script:StepStatus.bun = "in_progress"
 Save-State
 
 function Test-WorkingBun {
@@ -302,18 +301,18 @@ if (-not (Test-CompatibleBun)) {
     Invoke-Expression "& {$bunInstallScript} -Version $($script:RequiredBun)"
     Add-ToSessionPath (Join-Path $bunTarget "bin")
   } catch {
-    $script:Steps.bun = "error"
+    $script:StepStatus.bun = "error"
     Fail-WithRecovery "Bun installation failed: $($_.Exception.Message)" "Install Bun from https://bun.sh and re-run this installer."
   }
 }
 
 if (-not (Test-CompatibleBun)) {
-  $script:Steps.bun = "error"
+  $script:StepStatus.bun = "error"
   Fail-WithRecovery "Bun could not be verified after installation." "Open a new PowerShell window or install Bun from https://bun.sh, then re-run."
 }
 
 $script:Versions.bun = (& bun --version 2>$null | Select-Object -First 1)
-$script:Steps.bun = "done"
+$script:StepStatus.bun = "done"
 Save-State
 Write-Ok "bun $($script:Versions.bun)"
 }
@@ -338,12 +337,12 @@ function Test-NextVibeCheckout([string]$Dir) {
 
 if (Test-WantStep "clone") {
 Write-Step "3/6" "Preparing next-vibe checkout"
-$script:Steps.clone = "in_progress"
+$script:StepStatus.clone = "in_progress"
 Save-State
 
 if (Test-Path $InstallDir) {
   if (-not (Test-Path $InstallDir -PathType Container)) {
-    $script:Steps.clone = "error"
+    $script:StepStatus.clone = "error"
     Fail-WithRecovery "Path '$InstallDir' exists as a file. Refusing to overwrite it." "Choose another folder with -InstallDir `"$HOME\next-vibe-app`"."
   }
   if (Test-NextVibeCheckout $InstallDir) {
@@ -357,13 +356,13 @@ if (Test-Path $InstallDir) {
       & git clone --progress $RepoUrl $InstallDir
     }
     if ($LASTEXITCODE -ne 0) {
-      $script:Steps.clone = "error"
+      $script:StepStatus.clone = "error"
       Fail-WithRecovery "git clone failed." "Check network access to $RepoUrl and re-run."
     }
     $script:CheckoutMode = "cloned"
     Write-Ok "Cloned into $InstallDir"
   } else {
-    $script:Steps.clone = "error"
+    $script:StepStatus.clone = "error"
     Fail-WithRecovery "Directory '$InstallDir' already exists and is not a next-vibe checkout. Refusing to overwrite it." "Choose another folder with -InstallDir `"$HOME\next-vibe-app`"."
   }
 } else {
@@ -378,7 +377,7 @@ if (Test-Path $InstallDir) {
     & git clone --progress $RepoUrl $InstallDir
   }
   if ($LASTEXITCODE -ne 0) {
-    $script:Steps.clone = "error"
+    $script:StepStatus.clone = "error"
     Fail-WithRecovery "git clone failed." "Check network access to $RepoUrl and re-run."
   }
   $script:CheckoutMode = "cloned"
@@ -395,7 +394,7 @@ if ((Test-Path $InstallDir -PathType Container) -and (Test-NextVibeCheckout $Ins
   $script:RepoReady = $true
 }
 if (Test-WantStep "clone") {
-  $script:Steps.clone = "done"
+  $script:StepStatus.clone = "done"
   Save-State
 }
 
@@ -405,14 +404,14 @@ if (Test-WantStep "clone") {
 
 if (Test-WantStep "dependencies") {
 Write-Step "4/6" "Installing dependencies with Bun"
-$script:Steps.dependencies = "in_progress"
+$script:StepStatus.dependencies = "in_progress"
 Save-State
 
 Push-Location $InstallDir
 try {
   & bun install
   if ($LASTEXITCODE -ne 0) {
-    $script:Steps.dependencies = "error"
+    $script:StepStatus.dependencies = "error"
     Fail-WithRecovery "bun install failed in $InstallDir." "cd `"$InstallDir`"; bun install"
   }
 } finally {
@@ -420,11 +419,11 @@ try {
 }
 
 if (-not (Test-Path (Join-Path $InstallDir "node_modules"))) {
-  $script:Steps.dependencies = "error"
+  $script:StepStatus.dependencies = "error"
   Fail-WithRecovery "node_modules is missing after bun install." "cd `"$InstallDir`"; bun install"
 }
 
-$script:Steps.dependencies = "done"
+$script:StepStatus.dependencies = "done"
 Save-State
 Write-Ok "Dependencies and vibe CLI ready"
 }
@@ -438,7 +437,7 @@ if (-not (Test-WantStep "server")) {
 # ---------------------------------------------------------------------------
 
 Write-Step "5/6" "Starting local next-vibe server"
-$script:Steps.server = "in_progress"
+$script:StepStatus.server = "in_progress"
 Save-State
 
 function Test-PortFree([int]$CheckPort) {
@@ -545,7 +544,7 @@ if (Test-ExistingServerForDir -CheckPort $Port -ExpectedDir $InstallDir) {
     }
   }
   if ($picked -eq 0) {
-    $script:Steps.server = "error"
+    $script:StepStatus.server = "error"
     Fail-WithRecovery "Could not find a free localhost port starting from $Port." "Free a port or pass -Port <number>."
   }
   $script:ActualPort = $picked
@@ -560,7 +559,7 @@ if (Test-ExistingServerForDir -CheckPort $Port -ExpectedDir $InstallDir) {
 
   $runtimeEntry = Join-Path $InstallDir "src\vibe\platforms\cli\vibe-runtime.ts"
   if (-not (Test-Path $runtimeEntry)) {
-    $script:Steps.server = "error"
+    $script:StepStatus.server = "error"
     Fail-WithRecovery "CLI runtime not found at $runtimeEntry." "Verify the checkout in $InstallDir is complete."
   }
 
@@ -581,7 +580,7 @@ if (Test-ExistingServerForDir -CheckPort $Port -ExpectedDir $InstallDir) {
   $tcpReady = $false
   for ($i = 0; $i -lt 90; $i++) {
     if ($serverProcess.HasExited) {
-      $script:Steps.server = "error"
+      $script:StepStatus.server = "error"
       Fail-WithRecovery "Local server exited unexpectedly. Check $devOutLog and $devErrLog." "cd `"$InstallDir`"; bun `"$runtimeEntry`" dev --port=$($script:ActualPort)"
     }
     try {
@@ -618,13 +617,13 @@ if (Test-ExistingServerForDir -CheckPort $Port -ExpectedDir $InstallDir) {
   }
 
   if (-not $ready) {
-    $script:Steps.server = "error"
+    $script:StepStatus.server = "error"
     Fail-WithRecovery "Timed out waiting for http://localhost:$($script:ActualPort)/$Locale/$StartPage." "Check $devOutLog and re-run."
   }
 }
 
 $script:AppUrl = "http://localhost:$($script:ActualPort)/$Locale/$StartPage"
-$script:Steps.server = "done"
+$script:StepStatus.server = "done"
 $script:LastError = ""
 Save-State
 Write-Ok "Server ready at $($script:AppUrl)"

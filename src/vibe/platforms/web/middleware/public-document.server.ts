@@ -21,7 +21,7 @@ export async function isDegradedPublicDocument(): Promise<boolean> {
   }
 }
 
-/** True only when middleware verified the caller as a known crawler for this page request. */
+/** True when middleware selected the leadless crawler path for this document. */
 export async function isVerifiedCrawlerDocument(): Promise<boolean> {
   try {
     const requestHeaders = await headers();

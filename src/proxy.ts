@@ -7,8 +7,10 @@
 import type { NextRequest, NextResponse } from "next-vibe/ui/lib/request";
 import { NextResponse as NextResponseClass } from "next-vibe/ui/lib/request";
 
+import { LEAD_ID_COOKIE_NAME } from "./env/constants";
 import { languageConfig, type languageDefaults } from "./vibe/core/i18n";
 import type { CountryLanguage } from "./vibe/core/i18n/core/config";
+import { DOCUMENT_LEAD_TIMING_METRIC } from "./vibe/logger/document-lead-timing";
 // we have to use relative paths as vercel cant resolve import aliases from here
 import { middleware } from "./vibe/platforms/web/middleware";
 import {
@@ -80,6 +82,26 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     }
     if (verifiedCrawler) {
       markVerifiedCrawlerDocument(withPathname);
+    }
+    if (
+      !verifiedCrawler &&
+      request.method === "GET" &&
+      request.headers.get("sec-fetch-mode") === "navigate" &&
+      !/^\/api(?:\/|$)/.test(request.nextUrl.pathname)
+    ) {
+      // Report what the document received and attempted to send. Only a
+      // later request can tell us whether the browser returned the cookie.
+      const state = degraded
+        ? "degraded"
+        : withPathname.cookies.get(LEAD_ID_COOKIE_NAME)
+          ? "cookie-set"
+          : request.cookies.has(LEAD_ID_COOKIE_NAME)
+            ? "cookie-present"
+            : "no-cookie";
+      withPathname.headers.append(
+        "Server-Timing",
+        `${DOCUMENT_LEAD_TIMING_METRIC};desc="${state}"`,
+      );
     }
     return withPathname;
   }

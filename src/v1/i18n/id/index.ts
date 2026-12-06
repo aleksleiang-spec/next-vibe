@@ -40,6 +40,14 @@ export const translations: typeof enTranslations = {
       "Kunci ini mengirim terlalu banyak permintaan dalam waktu singkat. Coba lagi dalam {{seconds}} detik.",
     tooManyStreams:
       "Terlalu banyak stream aktif pada kunci ini (batas {{limit}}). Tutup salah satunya atau coba lagi dalam {{seconds}} detik.",
+    apiUnlockRequired:
+      "Kredit yang dibayar dengan kartu bisa dipakai di API tanpa batas {{days}} hari setelah pembayaran kartu pertama (pada {{unlocksAt}} UTC), atau langsung setelah verifikasi identitas. Sampai saat itu, API menagih paling banyak {{cap}} kredit per hari, dan jatah hari ini sudah habis (diatur ulang {{resetsAt}} UTC). Chat di aplikasi tidak dibatasi. Buka aksesnya sekarang di {{url}}.",
+    apiUnlockRequiredNoId:
+      "Kredit yang dibayar dengan kartu membuka pemakaian API tanpa batas {{days}} hari setelah pembayaran kartu pertama (pada {{unlocksAt}} UTC). Sampai saat itu API menagih maksimal {{cap}} kredit per hari, dan jatah hari ini sudah habis (reset {{resetsAt}} UTC). Chat di aplikasi tidak dibatasi. Detail di {{url}}.",
+    apiUnlockRejected:
+      "Pemakaian API di akun ini dibatasi {{cap}} kredit per hari karena verifikasi identitasnya ditolak. Jatah hari ini sudah habis (reset {{resetsAt}} UTC). Chat di aplikasi tidak dibatasi. Minta peninjauan di {{url}}.",
+    apiUnlockAfterRefund:
+      "Ada pembayaran kartu di akun ini yang di-refund atau disengketakan, jadi API menagih maksimal {{cap}} kredit per hari sampai {{days}} hari setelah pembayaran kartu berikutnya. Jatah hari ini sudah habis (reset {{resetsAt}} UTC). Chat di aplikasi tidak dibatasi. Detail di {{url}}.",
     keySpendLimitReached:
       "Kunci ini sudah mencapai batas bulanan {{limit}} kredit (terpakai {{spent}}). Kunci bisa dipakai lagi pada {{resetsAt}}. Batas juga bisa dinaikkan di {{url}}.",
     upstreamRateLimited:

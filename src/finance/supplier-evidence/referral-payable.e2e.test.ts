@@ -190,6 +190,12 @@ describe("Documented referral payable", () => {
         );
         await page
           .getByRole("button", {
+            name: tp("admin.payouts.widget.moreFor", { email }),
+            exact: true,
+          })
+          .click();
+        await page
+          .getByRole("menuitem", {
             name: tp("admin.payouts.widget.prepareBill"),
             exact: true,
           })

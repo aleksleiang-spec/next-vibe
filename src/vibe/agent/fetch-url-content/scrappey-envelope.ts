@@ -7,13 +7,19 @@ const targetNetworkFailureSchema = z.enum(["timeout", "dns", "tls", "reset"]);
 export type TargetNetworkFailure = z.infer<typeof targetNetworkFailureSchema>;
 
 /** Use explicit target attribution. Supplier connection failures have their own codes. */
-export function targetNetworkFailure(error: string | undefined): TargetNetworkFailure | undefined {
+export function targetNetworkFailure(
+  error: string | undefined,
+): TargetNetworkFailure | undefined {
   if (!error || /\bCODE-(?!0031\b)\d{4}\b|\b(?:proxy|tunnel)\b/i.test(error)) {
     return undefined;
   }
   if (!/\btarget (?:site|host|server|url|connection)\b/i.test(error)) {
     return undefined;
   }
+  return networkFailureHint(error);
+}
+
+function networkFailureHint(error: string): TargetNetworkFailure | undefined {
   if (/ERR_NAME_NOT_RESOLVED|ENOTFOUND|EAI_AGAIN|\bDNS\b/i.test(error)) {
     return "dns";
   }
@@ -23,10 +29,30 @@ export function targetNetworkFailure(error: string | undefined): TargetNetworkFa
   if (/ERR_CONNECTION_RESET|ECONNRESET|connection reset/i.test(error)) {
     return "reset";
   }
-  if (/ERR_(?:CONNECTION_)?TIMED_OUT|ETIMEDOUT|timed? out|timeout/i.test(error)) {
+  if (
+    /ERR_(?:CONNECTION_)?TIMED_OUT|ETIMEDOUT|timed? out|timeout/i.test(error)
+  ) {
     return "timeout";
   }
   return undefined;
+}
+
+/** Retain network clues from a supplier error without recording its text. */
+export function describeSupplierError(error: string): {
+  form: "code-only" | "text";
+  networkHint: TargetNetworkFailure | null;
+  mentionsProxy: boolean;
+  reportsInvalidCommand: boolean;
+} {
+  return {
+    form: /^\s*CODE-\d{4}\s*$/i.test(error) ? "code-only" : "text",
+    networkHint: networkFailureHint(error) ?? null,
+    mentionsProxy: /\b(?:proxy|tunnel)\b/i.test(error),
+    reportsInvalidCommand:
+      /\b(?:invalid|unsupported|unknown|missing) (?:cmd|command)\b/i.test(
+        error,
+      ),
+  };
 }
 
 // Extract status evidence even when the HTTP status and body disagree.
@@ -72,7 +98,9 @@ export const scrappeyEnvelopeSchema = z.object({
 
 export type ScrappeyEnvelope = z.infer<typeof scrappeyEnvelopeSchema>;
 
-function statusShape(issue: z.core.$ZodIssue): ScrappeyEnvelope["invalidTargetStatusShape"] {
+function statusShape(
+  issue: z.core.$ZodIssue,
+): ScrappeyEnvelope["invalidTargetStatusShape"] {
   const { input } = issue;
   switch (typeof input) {
     case "undefined":
@@ -87,7 +115,10 @@ function statusShape(issue: z.core.$ZodIssue): ScrappeyEnvelope["invalidTargetSt
 }
 
 /** Project the supplier response before any part of it can reach diagnostics. */
-export function parseScrappeyBody(raw: string, upstreamOk: boolean): ScrappeyEnvelope {
+export function parseScrappeyBody(
+  raw: string,
+  upstreamOk: boolean,
+): ScrappeyEnvelope {
   try {
     const body = JSON.parse(raw);
     const status = proxyStatusSchema.safeParse(body).data;

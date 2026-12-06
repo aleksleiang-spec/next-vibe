@@ -24,6 +24,14 @@ import { Scale } from "next-vibe/ui/components/icons/Scale";
 import { JsonLd } from "next-vibe/ui/components/json-ld";
 import { ExternalLink } from "next-vibe/ui/components/link";
 import { Span } from "next-vibe/ui/components/span";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "next-vibe/ui/components/table";
 import type { JSX } from "react";
 
 import { buildFaqStructuredData } from "@/_pages/_components/faq-structured-data";
@@ -42,6 +50,7 @@ import {
   ArticleLead,
   ArticleList,
   ArticleP,
+  ArticleScroll,
   ArticleSection,
 } from "../../_shared/article";
 import { ArticleCode } from "../../_shared/article-code";
@@ -206,6 +215,14 @@ export function TanstackPage({
   const marketDate = formatCompareDate(marketRange.to, locale);
   const orDate = formatCompareDate(platformCheckedDate("openRouter"), locale);
   const example = rows[0];
+  const abliteratedRows = rows.filter((row) => row.kind === "abliterated");
+  const abliteratedSample = (
+    abliteratedRows.length > 0 ? abliteratedRows : rows
+  )
+    .slice(0, 5)
+    .map((row) => row.name)
+    .join(", ");
+  const hasOwnModel = rows.some((row) => row.kind === "ownWorldview");
   const stats = {
     ...us,
     date: checked,
@@ -213,6 +230,8 @@ export function TanstackPage({
     marketDate,
     count: ALTERNATIVES.length,
     apiUncensored: rows.length,
+    abliteratedCount: abliteratedRows.length,
+    abliteratedSample,
     example: example?.id ?? "",
   };
   const faq = [
@@ -244,8 +263,52 @@ export function TanstackPage({
 
       <ArticleBody>
         <Div className="flex flex-col gap-5">
-          <ArticleLead>{t("intro.lead")}</ArticleLead>
+          <ArticleLead>{t("intro.lead", stats)}</ArticleLead>
           <ArticleP>{t("intro.p2", stats)}</ArticleP>
+          <ArticleScroll>
+            <Div className="overflow-hidden rounded-xl border border-border bg-card">
+              <Table className="min-w-[34rem]">
+                <TableHeader>
+                  <TableRow className="bg-muted/50 hover:bg-muted/50">
+                    <TableHead className="w-1/2 text-xs font-semibold uppercase tracking-wide">
+                      {t("summaryTable.colOpenRouter")}
+                    </TableHead>
+                    <TableHead className="w-1/2 text-xs font-semibold uppercase tracking-wide">
+                      {t("summaryTable.colUs", stats)}
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  <TableRow>
+                    <TableCell className="align-top text-sm text-muted-foreground">
+                      {t("summaryTable.row1Left")}
+                    </TableCell>
+                    <TableCell className="align-top text-sm text-foreground">
+                      {t("summaryTable.row1Right", stats)}
+                    </TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="align-top text-sm text-muted-foreground">
+                      {t("summaryTable.row2Left")}
+                    </TableCell>
+                    <TableCell className="align-top text-sm text-foreground">
+                      {hasOwnModel
+                        ? t("summaryTable.row2RightOwn", stats)
+                        : t("summaryTable.row2RightAlt", stats)}
+                    </TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="align-top text-sm text-muted-foreground">
+                      {t("summaryTable.row3Left")}
+                    </TableCell>
+                    <TableCell className="align-top text-sm text-foreground">
+                      {t("summaryTable.row3Right", stats)}
+                    </TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
+            </Div>
+          </ArticleScroll>
         </Div>
 
         <ArticleSection

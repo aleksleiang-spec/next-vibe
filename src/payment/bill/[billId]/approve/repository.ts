@@ -48,6 +48,7 @@ import { reverseChargeDecision } from "@/tax/regime/reverse-charge";
 
 import { paymentBillLines, paymentBills } from "../../../db";
 import { BillStatus } from "../../../enum";
+import { getBillReverseChargeSupplier } from "../../reverse-charge";
 import type {
   BillApprovalTaxInputs,
   BillApproveResponseOutput,
@@ -145,13 +146,15 @@ export class BillApproveRepository {
           bill.status === BillStatus.DRAFT
             ? BillStatus.RECEIVED
             : BillStatus.APPROVED;
-        const reverseCharge = reverseChargeDecision(
+        let reverseCharge = reverseChargeDecision(
           taxInputs.reverseChargeBase,
           taxInputs.reverseChargeRatePercent,
           bill.total,
         );
         if (
           reverseCharge === false ||
+          (taxInputs.reverseChargeTaxDate &&
+            !Number.isFinite(taxInputs.reverseChargeTaxDate.getTime())) ||
           (reverseCharge && status !== BillStatus.APPROVED)
         ) {
           return fail({
@@ -205,6 +208,12 @@ export class BillApproveRepository {
           }
         }
         let deductible = !missingDocument;
+        let reverseChargeFiling: {
+          eurBase: number;
+          eurAmount: number;
+          scope: "eu" | "thirdCountry";
+          taxDate: string;
+        } | null = null;
         let journalEntryId: string | null = null;
         if (status === BillStatus.APPROVED) {
           const [existingPosting] = await tx
@@ -236,10 +245,68 @@ export class BillApproveRepository {
             bill.billDate,
           );
           deductible = !regime.exempt && !missingDocument;
-          if (
-            reverseCharge &&
-            regime.code !== CompanyTaxRegime.DE_SMALL_BUSINESS
-          ) {
+          if (regime.code === CompanyTaxRegime.DE_SMALL_BUSINESS) {
+            const supplier = await getBillReverseChargeSupplier(tx, bill);
+            if (supplier.automatic && !reverseCharge && bill.taxAmount === 0) {
+              reverseCharge = reverseChargeDecision(
+                Math.round(bill.subtotal * 100) / 100,
+                19,
+                Math.round(bill.total * 100) / 100,
+              );
+            }
+            if (
+              (supplier.automatic &&
+                (!supplier.scope || missingDocument || !reverseCharge)) ||
+              reverseCharge === false
+            ) {
+              return fail({
+                message: t("reverseCharge.review"),
+                errorType: ErrorResponseTypes.VALIDATION_ERROR,
+              });
+            }
+            if (reverseCharge) {
+              if (
+                !supplier.scope ||
+                (bill.currency === "EUR" &&
+                  taxInputs.reverseChargeEurBase !== undefined &&
+                  taxInputs.reverseChargeEurBase !== reverseCharge.base)
+              ) {
+                return fail({
+                  message: t("reverseCharge.review"),
+                  errorType: ErrorResponseTypes.VALIDATION_ERROR,
+                });
+              }
+              const eurBase =
+                bill.currency === "EUR"
+                  ? reverseCharge.base
+                  : taxInputs.reverseChargeEurBase;
+              if (eurBase === undefined) {
+                return fail({
+                  message: t("reverseCharge.eurBase"),
+                  errorType: ErrorResponseTypes.VALIDATION_ERROR,
+                });
+              }
+              const eur = reverseChargeDecision(
+                eurBase,
+                reverseCharge.ratePercent,
+                eurBase,
+              );
+              if (!eur) {
+                return fail({
+                  message: t("reverseCharge.invalid"),
+                  errorType: ErrorResponseTypes.VALIDATION_ERROR,
+                });
+              }
+              reverseChargeFiling = {
+                eurBase: eur.base,
+                eurAmount: eur.amount,
+                scope: supplier.scope,
+                taxDate: (taxInputs.reverseChargeTaxDate ?? bill.billDate)
+                  .toISOString()
+                  .slice(0, 10),
+              };
+            }
+          } else if (reverseCharge) {
             return fail({
               message: t("reverseCharge.invalid"),
               errorType: ErrorResponseTypes.VALIDATION_ERROR,
@@ -270,8 +337,9 @@ export class BillApproveRepository {
               errorType: ErrorResponseTypes.CONFLICT,
             });
           }
-          const explicitAccountIds = billLines.flatMap(({ expenseAccountId }) =>
-            expenseAccountId ? [expenseAccountId] : [],
+          const explicitAccountIds = billLines.flatMap(
+            ({ expenseAccountId }) =>
+              expenseAccountId ? [expenseAccountId] : [],
           );
           const expenseAccounts = explicitAccountIds.length
             ? await tx
@@ -349,20 +417,20 @@ export class BillApproveRepository {
               description: "VAT receivable",
             });
           }
-          if (reverseCharge) {
+          if (reverseChargeFiling) {
             lines.push(
               {
                 subtype: AccountSubtype.OPEX,
                 type: LineType.DEBIT,
-                amount: reverseCharge.amount,
-                currency: bill.currency,
+                amount: reverseChargeFiling.eurAmount,
+                currency: "EUR",
                 description: t("reverseCharge.cost"),
               },
               {
                 subtype: AccountSubtype.VAT_PAYABLE,
                 type: LineType.CREDIT,
-                amount: reverseCharge.amount,
-                currency: bill.currency,
+                amount: reverseChargeFiling.eurAmount,
+                currency: "EUR",
                 description: t("reverseCharge.title"),
               },
             );
@@ -407,7 +475,9 @@ export class BillApproveRepository {
                   metadata: sql`coalesce(${paymentBills.metadata}, '{}'::jsonb) || ${JSON.stringify(
                     {
                       inputVatDeductible: deductible,
-                      reverseCharge: reverseCharge ?? null,
+                      reverseCharge: reverseCharge
+                        ? { ...reverseCharge, ...reverseChargeFiling }
+                        : null,
                       ...(taxInputs.confirmSeparateBankBill
                         ? {
                             separateBankChargeConfirmedAt:

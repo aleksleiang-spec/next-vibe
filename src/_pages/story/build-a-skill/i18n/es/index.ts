@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Crea una habilidad y personaliza tu IA",
     description:
-      "Convierte cualquier flujo en una habilidad de IA con su propio prompt, modelo y herramientas. Créala en {{appName}} o pídesela a Thea en el chat. Sin código.",
+      "Convierte cualquier flujo en una skill de IA con su prompt, modelo y herramientas. Créala en {{appName}} o pídesela a Thea en el chat. Sin código.",
     category: "Habilidades",
     imageAlt: "Crea una habilidad de IA personalizada en {{appName}}",
     keywords:
@@ -60,8 +60,7 @@ export const translations: typeof enTranslations = {
     dos: "Lo que funciona",
     donts: "Lo que lo estropea",
     do0Title: "Empieza por la identidad",
-    do0Body:
-      '"Eres [Nombre], un [rol] que [hace X]." Primera línea, siempre.',
+    do0Body: '"Eres [Nombre], un [rol] que [hace X]." Primera línea, siempre.',
     do1Title: "3–5 rasgos concretos",
     do1Body: '"Directo y socrático" gana a "útil e informativo". Siempre.',
     do2Title: "Delimita su especialidad",
@@ -69,7 +68,8 @@ export const translations: typeof enTranslations = {
     do3Title: "Define el estilo de comunicación",
     do3Body: '"Responde siempre en un párrafo" es una instrucción válida.',
     do4Title: "Menos de 500 palabras",
-    do4Body: "El modelo lee el prompt entero en cada turno. Cuanto más corto, mejor.",
+    do4Body:
+      "El modelo lee el prompt entero en cada turno. Cuanto más corto, mejor.",
     dont0Title: "Listas de reglas estilo condiciones de uso",
     dont0Body:
       '"Sé siempre útil, nunca seas grosero" (todas las IA ya lo traen. Puro ruido.)',
@@ -79,7 +79,8 @@ export const translations: typeof enTranslations = {
     dont2Body:
       '"Sé creativo, pero no te salgas nunca del tema" (el modelo se queda a medias para siempre. Elige una.)',
     dont3Title: "Listas largas de capacidades",
-    dont3Body: "El modelo sabe lo que puede hacer. No repitas la documentación.",
+    dont3Body:
+      "El modelo sabe lo que puede hacer. No repitas la documentación.",
   },
   examples: {
     title: "Habilidades que la gente crea de verdad",
@@ -115,8 +116,7 @@ export const translations: typeof enTranslations = {
   },
   cta: {
     title: "Crea la tuya.",
-    subtitle:
-      "Describe lo que quieres. Skill Creator se encarga del resto.",
+    subtitle: "Describe lo que quieres. Skill Creator se encarga del resto.",
     primary: "Crear una habilidad",
     secondary: "Pregunta a Thea o a Hermes",
   },

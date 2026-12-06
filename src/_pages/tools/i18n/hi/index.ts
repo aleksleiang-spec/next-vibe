@@ -24,6 +24,11 @@ export const translations: typeof enTranslations = {
     requiresConfirmation: "पुष्टि चाहिए",
     loadingTools: "टूल्स लोड हो रहे हैं...",
   },
+  guest: {
+    description: "अपना खाता संभालें, क्रेडिट का बैलेंस देखें और AI से कुछ नया बनाएँ।",
+    signIn: "अपने टूल देखने के लिए साइन इन करें",
+    publicTools: "बिना साइन इन किए देखें",
+  },
   loadError: {
     title: "एडमिन लोड नहीं हो सका",
     message:

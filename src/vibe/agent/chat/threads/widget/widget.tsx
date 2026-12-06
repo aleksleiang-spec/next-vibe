@@ -75,6 +75,10 @@ import {
   type ChatT,
   scopedTranslation as chatScopedTranslation,
 } from "../../i18n";
+import {
+  SendThreadToSupportDialog,
+  ThreadExportMenuItems,
+} from "../[threadId]/export/widget";
 import { ThreadPermissionsDialog } from "../[threadId]/permissions/widget";
 import { ThreadShareDialog } from "../[threadId]/share-links/widget";
 import { handleThreadDeleteError } from "../[threadId]/stale-delete";
@@ -126,6 +130,7 @@ function ThreadRow({
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [permissionsDialogOpen, setPermissionsDialogOpen] = useState(false);
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [supportDialogOpen, setSupportDialogOpen] = useState(false);
 
   const { pushState } = useSilentHistory();
   const setNavigation = useChatNavigationStore((s) => s.setNavigation);
@@ -318,6 +323,11 @@ function ThreadRow({
           { threadId: thread.id },
           locale,
           {
+            onSuccess: async () => {
+              const { getAudioQueue } =
+                await import("../../../ai-stream/stream/hooks/audio-queue");
+              getAudioQueue(logger).discardThread(thread.id);
+            },
             onError: ({ error }) =>
               handleThreadDeleteError(error, deletedRow, logger, () =>
                 apiClient.refetchEndpoint(
@@ -337,9 +347,6 @@ function ThreadRow({
     })();
     setDeleteDialogOpen(false);
   };
-
-  const hasMenuItems =
-    thread.canEdit || thread.canManagePermissions || thread.canDelete;
 
   return (
     <Div
@@ -410,8 +417,7 @@ function ThreadRow({
 
       {!isEditing &&
         !onPick &&
-        (isHovered || isTouched || isActive || isTouch) &&
-        hasMenuItems && (
+        (isHovered || isTouched || isActive || isTouch) && (
           <Div className="flex items-center gap-1">
             <DropdownMenu
               open={dropdownOpen}
@@ -557,6 +563,18 @@ function ThreadRow({
                   </>
                 )}
 
+                {/* Export + send to support: every visible thread */}
+                <DropdownMenuSeparator />
+                <ThreadExportMenuItems
+                  threadId={thread.id}
+                  rootFolderId={thread.rootFolderId}
+                  locale={locale}
+                  logger={logger}
+                  user={user}
+                  onClose={() => setDropdownOpen(false)}
+                  onSendToSupport={() => setSupportDialogOpen(true)}
+                />
+
                 {/* Delete */}
                 {thread.canDelete && (
                   <>
@@ -640,6 +658,19 @@ function ThreadRow({
         locale={locale}
         logger={logger}
       />
+
+      {supportDialogOpen && (
+        <SendThreadToSupportDialog
+          open={supportDialogOpen}
+          onOpenChange={setSupportDialogOpen}
+          threadId={thread.id}
+          rootFolderId={thread.rootFolderId}
+          threadTitle={thread.title}
+          locale={locale}
+          logger={logger}
+          user={user}
+        />
+      )}
     </Div>
   );
 }

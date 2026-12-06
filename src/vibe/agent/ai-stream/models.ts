@@ -7,7 +7,9 @@ import { ModelUtility } from "../models/enum";
 import {
   ApiProvider,
   filterRoleModels,
+  getProviderFundingFactor,
   getProviderPrice,
+  getProviderSettlementFactor,
   isModelProviderAvailable,
   type ModelDefinition,
   type ModelOptionBase,
@@ -25,9 +27,12 @@ import {
   ChatModelId,
   chatModelSuccessors,
 } from "./models-definitions";
-import { OPENUNCENSORED_SETTLEMENT_MULTIPLIER } from "./providers/openuncensored-pricing";
 
 export { chatModelDefinitions, ChatModelId, chatModelSuccessors };
+export {
+  getProviderSettlementFactor,
+  PROVIDER_SETTLEMENT_FACTORS,
+} from "../models/models";
 
 /**
  * Featured models by category for use in marketing content, emails, etc.
@@ -77,26 +82,15 @@ const ROUTE_ONLY_PROVIDERS: ReadonlySet<ApiProvider> = new Set([
 ]);
 
 /**
- * Per-provider settlement multipliers applied to listed tariff prices at
- * runtime before platform markup. Providers omitted here settle at 1x.
- */
-export const PROVIDER_SETTLEMENT_FACTORS: Readonly<
-  Partial<Record<ApiProvider, number>>
-> = {
-  [ApiProvider.OPENUNCENSORED]: OPENUNCENSORED_SETTLEMENT_MULTIPLIER,
-};
-
-/** Runtime settlement multiplier for a provider (1 when none applies). */
-export function getProviderSettlementFactor(apiProvider: ApiProvider): number {
-  return PROVIDER_SETTLEMENT_FACTORS[apiProvider] ?? 1;
-}
-
-/**
  * Effective representative cost for route ranking: listed reference price
- * multiplied by the provider's runtime settlement factor.
+ * multiplied by settlement and funding factors.
  */
 export function getEffectiveRoutePrice(p: ChatProviderConfig): number {
-  return getProviderPrice(p) * getProviderSettlementFactor(p.apiProvider);
+  return (
+    getProviderPrice(p) *
+    getProviderSettlementFactor(p.apiProvider) *
+    getProviderFundingFactor(p.apiProvider)
+  );
 }
 
 /** Absorbs IEEE-754 noise from multiplying tariffs by fractional settlement factors. */
@@ -126,8 +120,7 @@ export function compareStaticPrimaryRoutes(
 }
 
 /**
- * Routing order: cheapest first by effective price (listed price * provider
- * settlement factor), ties keep the definition order (put the preferred route
+ * Routing order: cheapest first by effective provider cost, ties keep the definition order (put the preferred route
  * first, e.g. native tool calling).
  */
 export function compareRoutesByPrice(
@@ -300,21 +293,31 @@ export function getChatModelById(
  * Code are skipped for non-admins) whose API provider is configured here.
  * Falls back to the static primary option when none qualifies, so the
  * missing-key and admin-only guards still report against the model itself.
+ *
+ * `isRouteSkipped` (turn setup: routes with an evidenced upstream stall, see
+ * providers/route-stall-breaker.ts) passes over a route while a later one
+ * still qualifies; when every route is skipped the first one serves anyway.
  */
 export function getChatModelForUser(
   modelId: ChatModelId,
   user: JwtPayloadType,
   availability: AgentEnvAvailability,
+  isRouteSkipped?: (option: ChatModelOption) => boolean,
 ): ChatModelOption {
   const isAdmin =
     !user.isPublic && user.roles.includes(UserPermissionRole.ADMIN);
+  const usable = chatModelOptionsPool.filter(
+    (option) =>
+      option.id === modelId &&
+      (option.adminOnly !== true || isAdmin) &&
+      isModelProviderAvailable(option, availability),
+  );
   return (
-    chatModelOptionsPool.find(
-      (option) =>
-        option.id === modelId &&
-        (option.adminOnly !== true || isAdmin) &&
-        isModelProviderAvailable(option, availability),
-    ) ?? getChatModelById(modelId)
+    (isRouteSkipped
+      ? usable.find((option) => !isRouteSkipped(option))
+      : undefined) ??
+    usable[0] ??
+    getChatModelById(modelId)
   );
 }
 

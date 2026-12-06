@@ -207,6 +207,12 @@ const { PATCH } = createEndpoint({
         schema: z.string().optional(),
       }),
 
+      reverseChargeServices: requestField(scopedTranslation, {
+        type: WidgetType.FORM_FIELD,
+        fieldType: FieldDataType.BOOLEAN,
+        label: "reverseChargeServices",
+        schema: z.boolean().optional(),
+      }),
       isActive: requestField(scopedTranslation, {
         type: WidgetType.FORM_FIELD,
         fieldType: FieldDataType.BOOLEAN,

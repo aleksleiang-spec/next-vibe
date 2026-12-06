@@ -41,6 +41,12 @@ Everything else happens in the browser:
 3. Set your admin email and password. Security keys are already generated.
 4. Choose your AI: sign in with your [unbottled.ai](https://unbottled.ai) account (every model, no keys), or use Claude Code (`claude login`, detected on its own) or an [OpenRouter key](https://openrouter.ai/keys). Finish, start chatting.
 
+### Use next-vibe with an MCP client
+
+The MCP server runs from your local clone. Finish the steps above first: `vibe dev` running, admin setup done. Then open the clone in your MCP client (Claude Code, Cursor, VS Code, OpenCode, Codex CLI) and enable its project server. `bun i` generates those project configs. For a manual setup, set the command to `vibe`, the argument to `mcp`, and the working directory to the clone.
+
+The client starts `vibe mcp` over stdio. It uses the clone's CLI identity, database and provider settings. Call `tool-help` to find endpoints and `execute-tool` to run them on your instance. To use your unbottled.ai account for inference, pick it in step 4 of the setup. Without a running, set-up instance the server only covers tool discovery and `check`. See the [MCP server docs](src/vibe/platforms/mcp/README.md).
+
 Production:
 
 ```bash
@@ -228,7 +234,7 @@ The generated `.md` skill file is machine-readable - Claude Code, Cursor, or any
 
 **Hermes** is the local worker. `vibe remote-connect` links your machine. The pulse syncs memories, capabilities, and tasks every 60 seconds. Thea discovers local tools via `help(instanceId="hermes")`, executes remotely, routes coding tasks to the right machine.
 
-**Capabilities:** <!-- model-count -->125+<!-- /model-count --> AI chat models · skill delegation · persistent memories · tool calling (any endpoint) · task scheduling · MCP · any-to-any modality (text · image · audio · video · music)
+**Capabilities:** <!-- model-count -->130+<!-- /model-count --> AI chat models · skill delegation · persistent memories · tool calling (any endpoint) · task scheduling · MCP · any-to-any modality (text · image · audio · video · music)
 
 ---
 
@@ -269,7 +275,7 @@ Graph builder canvas is live in admin. Backtest replays any strategy over histor
 
 NextVibe is the engine. **[Unbottled.ai](https://unbottled.ai)** is the product. Like WordPress.org vs WordPress.com - fork and deploy your own, or use ours.
 
-Free speech AI. <!-- model-count -->125+<!-- /model-count --> chat models. Users choose their own content filtering level.
+Free speech AI. <!-- model-count -->130+<!-- /model-count --> chat models. Users choose their own content filtering level.
 
 - **AI Chat** - Multi-model, branching message trees, skills, memories, favorites
 - **Payments** - Stripe + NowPayments (crypto), credits, referral program

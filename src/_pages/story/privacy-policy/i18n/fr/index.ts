@@ -20,7 +20,7 @@ export const translations: typeof enTranslations = {
   onThisPage: "Sur cette page",
   printButton: "Imprimer",
   title: "Politique de confidentialité",
-  lastUpdated: "Dernière mise à jour : 3 décembre 2026",
+  lastUpdated: "Dernière mise à jour : 5 décembre 2026",
   bindingVersionNotice:
     "Cette traduction est fournie à titre informatif. Seule la version allemande de ce document fait foi.",
   introduction:
@@ -42,6 +42,8 @@ export const translations: typeof enTranslations = {
         company: "Nom de l'entreprise (facultatif)",
         billing: "Informations de facturation et de paiement",
         payment: "Moyen de paiement et détails des transactions",
+        idDocument:
+          "Photo d’une pièce d’identité et selfie avec ce document (uniquement si vous choisissez la vérification d’identité pour l’API ; supprimés juste après la décision)",
       },
     },
     socialMediaData: {
@@ -67,6 +69,8 @@ export const translations: typeof enTranslations = {
           "Surveiller et analyser les usages afin d'améliorer notre plateforme",
         personalize:
           "Personnaliser votre expérience et vous proposer des contenus pertinents",
+        fraud:
+          "Pour prévenir la fraude au paiement et les rétrofacturations, y compris la limite de l’API pour les nouveaux paiements par carte et la vérification d’identité facultative examinée par notre assistante IA",
       },
     },
     hosting: {
@@ -123,12 +127,12 @@ export const translations: typeof enTranslations = {
         hosttech: {
           purpose:
             "Nous loue le serveur virtuel sur lequel nous exploitons notre propre serveur de messagerie (mailcow). Celui-ci envoie les codes d'inscription, reçus et newsletters, et reçoit les e-mails que vous nous écrivez.",
-          data: "Adresse e-mail, nom, contenu des e-mails.",
+          data: "Adresse e-mail, nom, contenu des e-mails. Pour la vérification d’identité pour l’API, également la photo de votre document et votre selfie jusqu’à la décision.",
           location: "Suisse (décision d'adéquation de l'UE)",
         },
         whop: {
           purpose:
-            "Paiements par carte des abonnements et des packs de crédits, et factures correspondantes.",
+            "Paiements par carte des abonnements et des packs de crédits, et factures correspondantes. Pour la vérification d’identité pour l’API, nous récupérons le nom du titulaire et les données de carte que Whop a enregistrés pour vos paiements.",
           data: "Nom, adresse e-mail, adresse de facturation, données de paiement, montants, l'identifiant de votre compte. Nous ne voyons jamais votre numéro de carte complet.",
           location: "États-Unis",
         },
@@ -149,6 +153,14 @@ export const translations: typeof enTranslations = {
           purpose: "Paiements en cryptomonnaies.",
           data: "L'identifiant de votre compte dans le numéro de commande, produit et montant, données de portefeuille et de transaction. Pour les paiements crypto récurrents, aussi votre adresse e-mail.",
           location: "Saint-Vincent-et-les-Grenadines",
+        },
+        anthropic: {
+          purpose:
+            "Notre assistante IA Thea fonctionne avec les modèles Claude d’Anthropic. Thea effectue les vérifications d’identité pour l’API et statue sur elles.",
+          data: "Lors d’une vérification : photo du document, selfie, données du compte et des paiements par carte, comme décrit dans la section Vérification d’identité pour l’API.",
+          location: "États-Unis",
+          training:
+            "Anthropic déclare ne pas entraîner de modèles d’IA sur les données de son API commerciale et les supprimer après une durée de conservation limitée.",
         },
         openrouter: {
           purpose:
@@ -180,7 +192,7 @@ export const translations: typeof enTranslations = {
             "uncensored.ai indique que vos données ne sont pas utilisées pour entraîner des modèles d'IA. Elle transmet les requêtes à son fournisseur de calcul Parasail AI, qui peut conserver des données temporairement.",
         },
         openuncensored: {
-          purpose: "Modèles de chat abliterated et non censurés.",
+          purpose: "Modèles de chat ablitérés et non censurés.",
           data: "Contenu de la requête IA.",
           location: "États-Unis",
           training:
@@ -278,6 +290,8 @@ export const translations: typeof enTranslations = {
         logs: "Journaux d'erreurs, qui peuvent contenir l'identifiant de votre compte : 180 jours. Quand vous supprimez votre compte, votre identifiant y est remplacé par un pseudonyme aléatoire.",
         billing:
           "Factures et données de paiement : conservées par nos prestataires de paiement et dans notre comptabilité pendant la durée imposée par le droit fiscal et commercial. Nous les conservons 8 ans, après la suppression du compte sans aucun lien avec celui-ci.",
+        idCheck:
+          "Vérification d’identité pour l’API : l’e-mail contenant les images de votre document est supprimé de la boîte de vérification juste après la décision. La décision, ses dates, la preuve de votre consentement et le hachage du fichier sont conservés tant que votre compte existe.",
       },
     },
     legal: {
@@ -293,6 +307,8 @@ export const translations: typeof enTranslations = {
           "Obligation légale (art. 6.1.c RGPD) : la conservation des factures et justificatifs de paiement exigée par le droit fiscal et commercial, et les communications aux autorités lorsque la loi l'exige.",
         legitimateInterests:
           "Intérêts légitimes (art. 6, par. 1, point f du RGPD) : sécurité de la plateforme, prévention des abus et de la fraude, journaux d’erreurs, amélioration du service à partir de données d’utilisation agrégées et gestion des parrainages si vous indiquez un code lors de l’inscription.",
+        idCheck:
+          "Consentement explicite (art. 6.1.a, art. 9, par. 2, point a) et art. 22, par. 2, point c) du RGPD) : la vérification d’identité pour l’API, y compris l’examen automatisé par notre assistante IA et la comparaison faciale. Intérêts légitimes (art. 6.1.f RGPD) : la limite de l’API pour les nouveaux paiements par carte et la conservation du résultat, de la preuve du consentement et du hachage du fichier d’une vérification.",
       },
     },
     security: {
@@ -319,7 +335,8 @@ export const translations: typeof enTranslations = {
           "Droit d'introduire une réclamation auprès d'une autorité de contrôle. L'autorité compétente à notre égard est l'Office bavarois de contrôle de la protection des données (BayLDA), à Ansbach.",
       },
       objectionTitle: "Droit d’opposition",
-      objection: "Vous pouvez à tout moment vous opposer, pour des raisons tenant à votre situation particulière, à un traitement fondé sur nos intérêts légitimes (art. 21, par. 1 du RGPD). Vous pouvez à tout moment vous opposer sans motif au traitement à des fins de prospection directe (art. 21, par. 2 du RGPD).",
+      objection:
+        "Vous pouvez à tout moment vous opposer, pour des raisons tenant à votre situation particulière, à un traitement fondé sur nos intérêts légitimes (art. 21, par. 1 du RGPD). Vous pouvez à tout moment vous opposer sans motif au traitement à des fins de prospection directe (art. 21, par. 2 du RGPD).",
       request:
         "Utilisez les paramètres pour exporter vos données ou supprimer votre compte. Pour toute autre demande, ou si vous préférez l'e-mail, écrivez-nous. Nous répondons dans un délai d'un mois.",
     },
@@ -346,6 +363,25 @@ export const translations: typeof enTranslations = {
       saved: "La mesure des visites est désactivée pour ce navigateur.",
       error:
         "Votre opposition n’a pas pu être enregistrée. Rechargez la page et réessayez.",
+    },
+    apiIdCheck: {
+      title: "Vérification d’identité pour l’API",
+      details:
+        "Pour prévenir la fraude à la carte et les rétrofacturations, les crédits payés par carte sur un nouveau compte ne peuvent être utilisés via l’API (/v1) que jusqu’à une limite quotidienne pendant les 7 premiers jours suivant le premier paiement par carte. Le chat n’est pas concerné, et les crédits payés en cryptomonnaie ou offerts par nous ne sont pas limités. Après un remboursement ou une rétrofacturation, les 7 jours recommencent à votre prochain paiement par carte. Si vous ne souhaitez pas attendre, vous pouvez débloquer l’API plus tôt grâce à une vérification d’identité sur la page des clés API. La vérification est facultative.",
+      review:
+        "Pour la vérification, vous envoyez une photo de votre passeport, de votre carte d’identité ou de votre permis de conduire, ainsi qu’un selfie sur lequel vous tenez le document à côté d’un code à usage unique que nous affichons à l’écran et que vous recopiez à la main. Le selfie montre que vous tenez vous-même le document à cet instant et que la photo a été prise pour cette vérification. Vous pouvez masquer le numéro du document et toutes les autres mentions, sauf votre nom et votre photo. Nous envoyons les images par e-mail à notre propre boîte de vérification sur notre serveur de messagerie en Suisse, avec votre adresse e-mail, le nom, la date de création et l’identifiant de votre compte, le code affiché, l’indication que le même fichier a déjà été envoyé ou non depuis un autre compte, et les données que notre prestataire de paiement Whop a enregistrées pour vos paiements par carte : date, montant, statut, nom du titulaire, réseau de la carte, quatre derniers chiffres, pays d’émission et de facturation, résultat 3-D Secure et alertes de litige.",
+      aiReview:
+        "La vérification est effectuée par notre assistante IA Thea, et non par une personne. Thea lit le nom sur le document et le compare au nom du titulaire de vos paiements par carte. Elle vérifie que le fichier montre un passeport, une carte d’identité ou un permis de conduire lisible et en cours de validité, compare le visage du selfie à la photo du document, contrôle le code manuscrit et tient compte des données de paiement citées plus haut. Thea valide ou refuse ensuite la vérification de manière autonome. Un refus indique l’un de ces motifs : le nom ne correspond pas, la photo est illisible, le fichier n’est pas une pièce d’identité, le document a expiré, ou la vérification n’a pas pu être confirmée. Une validation débloque immédiatement l’API complète ; après un refus, la limite quotidienne reste en place. Il s’agit d’une décision fondée exclusivement sur un traitement automatisé au sens de l’article 22 du RGPD. Nous ne faisons appel à aucun service externe de vérification d’identité.",
+      provider:
+        "Thea fonctionne avec les modèles Claude de notre fournisseur de modèles d’IA, Anthropic, PBC (États-Unis). Pour la vérification, l’e-mail contenant vos images et les données ci-dessus est transmis à Anthropic, directement ou via OpenRouter, Inc. (États-Unis). Anthropic traite ce contenu uniquement pour effectuer la vérification et, selon ses conditions commerciales, ne l’utilise pas pour entraîner des modèles d’IA. Les conditions commerciales d’Anthropic comprennent un accord de traitement des données intégrant les clauses contractuelles types de la Commission européenne (art. 46, par. 2, point c) du RGPD) ; pour OpenRouter, voir la liste des prestataires. Les autorités américaines peuvent accéder aux données en vertu du droit local. Nous ne stockons les images ni dans notre base de données ni dans notre stockage de fichiers.",
+      purpose:
+        "La base juridique de l’envoi, du transfert à notre fournisseur de modèles d’IA et de l’examen de votre document et de vos données de paiement est votre consentement explicite (art. 6.1.a RGPD). La comparaison du visage du selfie avec la photo du document peut constituer un traitement de données biométriques (art. 9, par. 1 du RGPD) ; nous vous demandons pour cela un consentement explicite distinct (art. 9, par. 2, point a) du RGPD). La décision automatisée est autorisée parce que vous y consentez explicitement (art. 22, par. 2, point c) et par. 4 du RGPD). Vous donnez ces deux consentements en cochant deux cases distinctes, non cochées par défaut ; sans les deux, nous n’acceptons aucun envoi. Nous enregistrons la version du texte de consentement que vous avez acceptée et la date. Si vous ne consentez pas, la seule conséquence est que vous attendez la fin des 7 jours.",
+      rights:
+        "Vous avez le droit d’obtenir une intervention humaine, d’exprimer votre point de vue et de contester la décision (art. 22, par. 3 du RGPD). Si Thea refuse votre vérification, nous vous en indiquons le motif par e-mail. Vous pouvez alors demander un réexamen sur la page des clés API et nous expliquer pourquoi la décision est erronée : une personne, l’exploitant du service, réexamine la décision lui-même et vous communique le résultat par e-mail. Vous pouvez aussi demander un examen humain par e-mail. Vos autres droits figurent dans la section « Vos droits en matière de protection des données ».",
+      withdrawal:
+        "Vous pouvez retirer vos consentements à tout moment pour l’avenir, par e-mail ou en supprimant votre compte. Si aucune décision n’a encore été prise, nous supprimons alors l’e-mail contenant vos images sans l’examiner. Si la vérification a déjà débloqué votre API, le déblocage prend fin et les règles normales s’appliquent de nouveau : l’API se débloque 7 jours après votre premier paiement par carte. Le retrait ne remet pas en cause la licéité du traitement effectué auparavant.",
+      retention:
+        "Juste après la décision, favorable ou non, nous supprimons l’e-mail contenant vos images de tous les dossiers de la boîte de vérification. Anthropic supprime la demande de vérification à l’issue de la durée de conservation prévue par ses conditions commerciales. Nous ne conservons que la décision, son motif en cas de refus, le type de document, la présence ou non d’un selfie, les dates d’envoi, de décision et de suppression, la version et l’heure de vos consentements, ainsi qu’un hachage SHA-256 du fichier du document. Le hachage ne permet pas de reconstituer l’image ; nous l’utilisons uniquement pour repérer le même fichier de document sur plusieurs comptes. Nous conservons ces données tant que votre compte existe et les supprimons avec lui. La base juridique de cette conservation, de la limite quotidienne et de la preuve de votre consentement (art. 7, par. 1 du RGPD) est notre intérêt légitime à prévenir la fraude au paiement et les rétrofacturations (art. 6.1.f RGPD). Vous pouvez vous y opposer en vertu de l’article 21 du RGPD.",
     },
     guestMedia: {
       title: "Médias créés sans compte",

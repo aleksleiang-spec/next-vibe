@@ -179,6 +179,13 @@ export interface EndpointEventDeclaration<
       TPayloadSchema extends z.ZodTypeAny ? z.infer<TPayloadSchema> : never
     >,
   ): void | Promise<void>;
+  /**
+   * The replay gap was too old, so the subscriber refetched instead of
+   * receiving the missed events. Return true when the fresh data shows this
+   * event happened meanwhile: its onEvent then runs once with that data, so
+   * side effects outside the cache (stores, spinners) catch up too.
+   */
+  replayOnResync?(data: TResponseOutput): boolean;
 }
 
 // ============================================================================
@@ -225,6 +232,7 @@ export interface EndpointEventsMapBase {
       // oxlint-disable-next-line no-explicit-any
       ctx: EndpointEventHandlerContext<never, never, never, any>,
     ): void | Promise<void>;
+    replayOnResync?(data: never): boolean;
   };
 }
 
@@ -274,6 +282,7 @@ export type EndpointEventsMap<
           : never
       >,
     ): void | Promise<void>;
+    replayOnResync?(data: TResponseOutput): boolean;
   };
 };
 

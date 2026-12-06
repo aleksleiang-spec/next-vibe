@@ -1,5 +1,7 @@
 import "server-only";
 
+import type { WidgetData } from "next-vibe/core/utils/json";
+
 /**
  * Active-loop registry — process-local set of in-flight {@link StreamLoop}s,
  * used by the graceful-shutdown drain (G1).
@@ -23,10 +25,74 @@ import "server-only";
  * to run.
  */
 
-/** A live loop the drain can wait on and, on timeout, abort. */
-export interface DrainableLoop {
-  /** Aborts the loop's stream (used only if the drain times out). */
+export type ActiveLoopPhase =
+  | "preparing"
+  | "streaming"
+  | "tool-persistence"
+  | "step-finalization"
+  | "speech"
+  | "terminal"
+  | "settling";
+export type ActiveRunPhase =
+  | "executing"
+  | "finalizing"
+  | "reviving"
+  | "queued-message"
+  | "syncing";
+
+interface ActiveWork<Phase> {
+  id: string;
+  startedAt: number;
+  phase: Phase;
+  /**
+   * performance.now() of the last real progress: registration and every
+   * setPhase call. The loop calls setPhase("streaming") after EVERY provider
+   * stream part (tokens, reasoning, tool input), so for a streaming loop this
+   * is the time of its last part. The deploy drain keeps waiting while it is
+   * recent and treats work silent for longer than its stall limit as a leak.
+   */
+  lastProgressAt: number;
+}
+
+interface ActiveLoop extends ActiveWork<ActiveLoopPhase> {
   abort: (reason: string) => void;
+  creditHoldIds?: () => readonly string[];
+  /**
+   * Names of the tool calls this loop has dispatched and still awaits. A loop
+   * blocked in a long tool (inline WAIT on a session) emits no stream parts,
+   * so the drain reports the tool instead of calling the loop a leak.
+   */
+  pendingTools?: () => readonly string[];
+}
+
+interface ActiveRun extends ActiveWork<ActiveRunPhase> {
+  kind: "headless" | "interactive" | "media";
+}
+
+export interface ActiveAiWork {
+  loops: Array<{
+    id: string;
+    phase: ActiveLoopPhase;
+    ageMs: number;
+    /** Milliseconds since the loop's last progress (see lastProgressAt). */
+    idleMs: number;
+    creditHoldIds?: readonly string[];
+    pendingTools?: readonly string[];
+  }>;
+  runs: Array<{
+    id: string;
+    kind: ActiveRun["kind"];
+    phase: ActiveRunPhase;
+    ageMs: number;
+    /** Milliseconds since the run's own last phase change. */
+    idleMs: number;
+  }>;
+}
+
+interface ActiveState {
+  loops: Set<ActiveLoop>;
+  runs: Set<ActiveRun>;
+  draining: boolean;
 }
 
 declare global {
@@ -38,20 +104,10 @@ declare global {
    * runs while route handlers were streaming (every 11-17 deploy drained with
    * busy=0 and cut live streams). globalThis is the one thing they share.
    */
-  var __vibeActiveLoops:
-    | {
-        loops: Set<DrainableLoop>;
-        runs: Set<Promise<void>>;
-        draining: boolean;
-      }
-    | undefined;
+  var __vibeActiveLoops: ActiveState | undefined;
 }
 
-function loopState(): {
-  loops: Set<DrainableLoop>;
-  runs: Set<Promise<void>>;
-  draining: boolean;
-} {
+function loopState(): ActiveState {
   globalThis.__vibeActiveLoops ??= {
     loops: new Set(),
     runs: new Set(),
@@ -71,14 +127,27 @@ export function isDraining(): boolean {
   return loopState().draining;
 }
 
-/** Register a loop as active. Call once, at the very start of `run()`. */
-export function registerActiveLoop(loop: DrainableLoop): void {
-  activeLoops.add(loop);
-}
-
-/** Deregister a loop. Call in `run()`'s `finally` so it always fires. */
-export function deregisterActiveLoop(loop: DrainableLoop): void {
-  activeLoops.delete(loop);
+/** Track the full loop, including preparation and credit settlement. */
+export async function trackActiveLoop<Result>(
+  loop: Pick<ActiveLoop, "id" | "abort" | "creditHoldIds" | "pendingTools">,
+  execute: (setPhase: (phase: ActiveLoopPhase) => void) => Promise<Result>,
+): Promise<Result> {
+  const startedAt = performance.now();
+  const entry: ActiveLoop = {
+    ...loop,
+    phase: "preparing",
+    startedAt,
+    lastProgressAt: startedAt,
+  };
+  activeLoops.add(entry);
+  try {
+    return await execute((phase) => {
+      entry.phase = phase;
+      entry.lastProgressAt = performance.now();
+    });
+  } finally {
+    activeLoops.delete(entry);
+  }
 }
 
 /** Current count of in-flight loops (diagnostics / health). */
@@ -95,21 +164,71 @@ export function activeLoopCount(): number {
  */
 const activeRuns = loopState().runs;
 
-/** Track a detached or awaited AI run until it settles (resolve or reject). */
-export function trackActiveRun(run: Promise<void>): void {
-  activeRuns.add(run);
-  // The run's own error handling lives with its creator; this chain only
-  // observes settlement (and must not surface a second unhandled rejection).
-  run
-    .finally(() => {
-      activeRuns.delete(run);
-    })
-    .catch(() => undefined);
+/** Run detached or awaited AI work with identical accounting on every exit. */
+export async function trackActiveRun(
+  run: Pick<ActiveRun, "id" | "kind">,
+  execute: (setPhase: (phase: ActiveRunPhase) => void) => Promise<void>,
+): Promise<void> {
+  const startedAt = performance.now();
+  const entry: ActiveRun = {
+    ...run,
+    phase: "executing",
+    startedAt,
+    lastProgressAt: startedAt,
+  };
+  activeRuns.add(entry);
+  try {
+    await execute((phase) => {
+      entry.phase = phase;
+      entry.lastProgressAt = performance.now();
+    });
+  } finally {
+    activeRuns.delete(entry);
+  }
 }
 
 /** Current count of AI runs that have not settled yet. */
 export function activeRunCount(): number {
   return activeRuns.size;
+}
+
+/** IDs and current phases of the work this process is waiting for. */
+export function activeAiWork(): ActiveAiWork {
+  const now = performance.now();
+  return {
+    loops: Array.from(
+      activeLoops,
+      ({
+        id,
+        phase,
+        startedAt,
+        lastProgressAt,
+        creditHoldIds,
+        pendingTools,
+      }) => {
+        const holds = creditHoldIds?.();
+        const tools = pendingTools?.();
+        return {
+          id,
+          phase,
+          ageMs: Math.round(now - startedAt),
+          idleMs: Math.round(now - lastProgressAt),
+          ...(holds?.length ? { creditHoldIds: [...holds] } : {}),
+          ...(tools?.length ? { pendingTools: [...tools] } : {}),
+        };
+      },
+    ),
+    runs: Array.from(
+      activeRuns,
+      ({ id, kind, phase, startedAt, lastProgressAt }) => ({
+        id,
+        kind,
+        phase,
+        ageMs: Math.round(now - startedAt),
+        idleMs: Math.round(now - lastProgressAt),
+      }),
+    ),
+  };
 }
 
 /** How long aborted stragglers get to persist partial content and settle. */
@@ -171,4 +290,29 @@ export async function drainActiveLoops(
     }
   }
   return remaining;
+}
+
+/**
+ * Format a pending tool call for drain diagnostics. Unwraps `execute-tool` to
+ * include the dispatched target (`execute-tool:<toolName>`) so operators can
+ * immediately see which tool is holding the loop open during a deploy drain.
+ */
+export function formatPendingToolLabel(
+  toolName: string,
+  args: WidgetData,
+): string {
+  if (
+    toolName === "execute-tool" &&
+    args !== null &&
+    typeof args === "object" &&
+    !Array.isArray(args) &&
+    !(args instanceof Date) &&
+    Object.hasOwn(args, "toolName")
+  ) {
+    const target = args.toolName;
+    if (typeof target === "string" && target.length > 0) {
+      return `${toolName}:${target}`;
+    }
+  }
+  return toolName;
 }

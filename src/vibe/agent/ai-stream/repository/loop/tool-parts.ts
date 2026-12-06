@@ -19,7 +19,9 @@ import {
   CallbackMode,
   EXECUTE_TOOL_ALIAS,
 } from "next-vibe/execute-tool/constants";
+import { httpFailureSource } from "next-vibe/logger/security-event";
 import {
+  EXECUTE_TOOL_ENVELOPE_HINT,
   loggedToolName,
   safeToolIssues,
   toolArgsForLog,
@@ -29,6 +31,9 @@ import { Platform } from "next-vibe/platforms/platforms";
 import { getEndpoint } from "@/generated/endpoints/endpoint";
 
 import type { ToolCall } from "../../../chat/db";
+import { isStorageUrl, mediaUrlSchema } from "../../../chat/storage/storage-url";
+import { DESCRIBE_IMAGE_ALIAS } from "../../../describe-image/constants";
+import { IMAGE_GEN_ALIAS } from "../../../image-generation/constants";
 import { takeToolCallWireEvidence } from "../../providers/shared/tool-call-delta-buffer";
 import type { PendingToolData } from "../core/stream";
 import { modelFamily } from "../handlers/vision-fallback";
@@ -171,11 +176,14 @@ function validationIssueKind(toolName: string, raw: WidgetData): string {
     : "target-input-rejected";
 }
 
-function mediaReferenceFormat(input: WidgetData): string | undefined {
-  if (!isPlainRecord(input) || !Object.hasOwn(input, "inputMediaUrl")) {
+function mediaReferenceFormat(
+  input: WidgetData,
+  field: "fileUrl" | "inputMediaUrl",
+): string | undefined {
+  if (!isPlainRecord(input) || !Object.hasOwn(input, field)) {
     return undefined;
   }
-  const value = input["inputMediaUrl"];
+  const value = input[field];
   if (typeof value !== "string") {
     return describeToolArgShape(value);
   }
@@ -189,8 +197,22 @@ function mediaReferenceFormat(input: WidgetData): string | undefined {
   if (/^[`"'(<]/.test(trimmed)) {
     return "wrapped-text";
   }
+  if (isStorageUrl(value)) {
+    return "storage-file";
+  }
+  if (isStorageUrl(trimmed)) {
+    return "storage-file-with-surrounding-whitespace";
+  }
   if (trimmed.startsWith("/uploads/")) {
-    return "cortex-upload-path";
+    if (!mediaUrlSchema.safeParse(trimmed).success) {
+      return "unrecognized-upload-path";
+    }
+    return value === trimmed
+      ? "cortex-upload-path"
+      : "cortex-upload-path-with-surrounding-whitespace";
+  }
+  if (trimmed.startsWith("data:")) {
+    return "inline-data-url";
   }
   if (trimmed.startsWith("/")) {
     return "relative-path";
@@ -198,11 +220,73 @@ function mediaReferenceFormat(input: WidgetData): string | undefined {
   return URL.canParse(trimmed) ? "absolute-url" : "other-text";
 }
 
+/** Issue kinds where the target's own fields were rejected. */
+const FIELD_LEVEL_ISSUE_KINDS: ReadonlySet<string> = new Set([
+  "target-input-rejected",
+  "arguments-rejected",
+]);
+
+/**
+ * The top-level field of `• fieldPath: message` (route validator) or
+ * `input.fieldPath: message` lines. Nested segments can be record keys the
+ * model chose, so they stay out of the class.
+ */
+const ISSUE_FIELD_PATH =
+  /^\s*(?:•\s*|input\.)([A-Za-z_$][\w$]*)(?:\.[\w$]+|\[\d*\])*:\s/gm;
+const MAX_CAUSE_FIELDS = 3;
+
+/**
+ * The rejected field class of a target-level failure: unknown fields, the
+ * missing required fields, the fields with rejected values, or a handler
+ * refusal. Built from schema field names only, never from values or the
+ * localized message text, so one schema mismatch is one error_logs row across
+ * models, languages and argument values (2026-12-04: 30 open rows, 21 opened
+ * in one day, keyed by tool x model family). Envelope-level kinds return
+ * undefined: the same envelope mistake on any target is one cause.
+ */
+export function toolValidationCause(
+  issueKind: string,
+  targetFields:
+    | {
+        missingRequiredFields: readonly string[];
+        unrecognizedFieldCount: number;
+      }
+    | undefined,
+  issues: string,
+): string | undefined {
+  if (!FIELD_LEVEL_ISSUE_KINDS.has(issueKind)) {
+    return undefined;
+  }
+  if (
+    /\bUnknown keys? '/.test(issues) ||
+    (targetFields?.unrecognizedFieldCount ?? 0) > 0
+  ) {
+    return "unknown-field";
+  }
+  if (targetFields && targetFields.missingRequiredFields.length > 0) {
+    return `missing:${targetFields.missingRequiredFields
+      .toSorted()
+      .slice(0, MAX_CAUSE_FIELDS)
+      .join(",")}`;
+  }
+  const paths = new Set<string>();
+  for (const match of issues.matchAll(ISSUE_FIELD_PATH)) {
+    const field = match[1];
+    if (field && field !== "input" && field !== "arguments") {
+      paths.add(field);
+    }
+  }
+  return paths.size > 0
+    ? `invalid:${[...paths].toSorted().slice(0, MAX_CAUSE_FIELDS).join(",")}`
+    : "refused";
+}
+
 async function logValidationFailure(
   state: StreamLoopState,
   call: ToolCall,
   issues: string,
   evidence: {
+    toolMessageId: string;
     source:
       | "recorded-input"
       | "provider-input"
@@ -230,6 +314,11 @@ async function logValidationFailure(
       : undefined;
   const targetInput = isExecuteWrapper ? normalized?.["input"] : raw;
   const schemaTarget = isExecuteWrapper ? target : call.toolName;
+  const localSelfTarget =
+    isExecuteWrapper &&
+    target === EXECUTE_TOOL_ALIAS &&
+    !normalized?.["instanceId"] &&
+    detail.includes(EXECUTE_TOOL_ENVELOPE_HINT);
   const schemaInput =
     !isExecuteWrapper && isPlainRecord(targetInput)
       ? Object.fromEntries(
@@ -238,6 +327,7 @@ async function logValidationFailure(
       : targetInput;
   const targetFields =
     !invalidJson &&
+    !localSelfTarget &&
     schemaTarget &&
     !schemaTarget.includes("__") &&
     !normalized?.["instanceId"]
@@ -251,27 +341,46 @@ async function logValidationFailure(
     isPlainRecord(input) && typeof input["toolName"] === "string"
       ? input["input"]
       : input;
+  const issueKind = invalidJson
+    ? "arguments-invalid-json"
+    : localSelfTarget
+      ? "wrapper-target-self"
+      : validationIssueKind(call.toolName, raw);
   state.p.logger.warn("[AI Stream] Invalid model tool arguments", {
     model: state.p.model,
     modelFamily: modelFamily(state.p.model),
     toolName: loggedToolName(call.toolName),
     targetToolName: target ? loggedToolName(target) : undefined,
-    issueKind: invalidJson
-      ? "arguments-invalid-json"
-      : validationIssueKind(call.toolName, raw),
+    issueKind,
+    validationCause: toolValidationCause(issueKind, targetFields, detail),
     args: toolArgsForLog(raw),
     toolValidationTurnEvidence: {
       turnTag: createHash("sha256")
         .update(state.p.ctx.sequenceId)
         .digest("base64url")
         .slice(0, 12),
+      // Join this rejection to its persisted call before assessing later calls.
+      toolMessageTag: createHash("sha256")
+        .update(evidence.toolMessageId)
+        .digest("base64url")
+        .slice(0, 12),
+      historyExpected: !state.p.isIncognito,
       source: evidence.source,
       responseErrorKey: evidence.response?.errorType.errorKey,
       causeErrorKey: evidence.response?.cause?.errorType.errorKey,
+      offeredTool: Object.hasOwn(state.p.tools ?? {}, call.toolName),
+      wrappedTargetOffered: target
+        ? Object.hasOwn(state.p.tools ?? {}, target)
+        : null,
+      wrappedTargetRemote: Boolean(normalized?.["instanceId"]),
+      inspectedTargetSchema: targetFields !== undefined,
       issues: invalidJson ? detail : safeToolIssues(detail, raw),
       mediaReferenceFormat: invalidJson
         ? undefined
-        : mediaReferenceFormat(targetInput),
+        : mediaReferenceFormat(
+            targetInput,
+            schemaTarget === DESCRIBE_IMAGE_ALIAS ? "fileUrl" : "inputMediaUrl",
+          ),
       targetFields,
       wrapperInputEncoding: isExecuteWrapper
         ? describeExecuteToolInputEncoding(input)
@@ -283,6 +392,10 @@ async function logValidationFailure(
       ...(isExecuteWrapper && Array.isArray(arrayInput)
         ? {
             wrapperInputArrayLength: arrayInput.length,
+            wrapperInputArrayElements: arrayInput.slice(0, 4).map((value) => ({
+              shape: describeToolArgShape(value),
+              encoding: describeExecuteToolInputEncoding(value),
+            })),
             wrapperInputSingletonShape:
               arrayInput.length === 1
                 ? describeToolArgShape(arrayInput[0])
@@ -299,6 +412,12 @@ async function logValidationFailure(
       normalizedWrapperInputShape: normalized
         ? describeToolArgShape(normalized["input"])
         : undefined,
+      wrapperFieldsMovedIntoInput:
+        normalized && isPlainRecord(raw) && isPlainRecord(targetInput)
+          ? Object.keys(raw).filter(
+              (key) => !Object.hasOwn(normalized, key) && Object.hasOwn(targetInput, key),
+            ).length
+          : undefined,
       apiProvider: state.p.modelConfig.apiProvider,
       providerModel: state.p.modelConfig.providerModel,
       offeredToolCount: Object.keys(state.p.tools ?? {}).length,
@@ -384,9 +503,16 @@ export async function onToolCall(
   // All tool metadata comes from toolsConfig built during setup
   const toolConfig = toolsConfig.get(part.toolName);
   const creditCost = toolConfig?.credits ?? 0;
+  // execute-tool validates its target tool's input during execute() before
+  // parking an APPROVE call; onToolResult promotes the waiting placeholder to
+  // waitingForConfirmation=true and sets stepHasToolsAwaitingConfirmation.
+  const deferredExecuteToolApprove =
+    part.toolName === EXECUTE_TOOL_ALIAS &&
+    callbackModeArg === CallbackMode.APPROVE;
   // requiresConfirmation from toolsConfig takes precedence; callbackMode can also request it
   const requiresConfirmation =
     !part.validationIssues &&
+    !deferredExecuteToolApprove &&
     ((toolConfig?.requiresConfirmation ?? false) ||
       callbackModeArg === CallbackMode.APPROVE);
 
@@ -565,6 +691,7 @@ export async function onToolResult(
       toolCallData.toolCall,
       toolError.message,
       {
+        toolMessageId,
         source: "tool-result",
         response: toolError,
       },
@@ -729,7 +856,9 @@ export async function onToolResult(
           waitingForConfirmation: true,
           isConfirmed: false,
         }
-      : {}),
+      : effectiveIsError
+        ? { waitingForConfirmation: false }
+        : {}),
     result: effectiveIsError ? undefined : validatedOutput,
     error: toolError,
     isPartial: false,
@@ -883,6 +1012,7 @@ export async function onToolError(
         {
           ...part,
           error: await logValidationFailure(state, recoveredToolCall, issues, {
+            toolMessageId,
             source: "provider-input",
           }),
         },
@@ -901,7 +1031,7 @@ export async function onToolError(
       state,
       toolCallData.toolCall,
       pendingToolMessage.validationIssues,
-      { source: "recorded-input" },
+      { toolMessageId, source: "recorded-input" },
     );
     return emitOriginalToolError(
       state,
@@ -975,16 +1105,33 @@ export async function onToolError(
 
   const args = toolCallData.toolCall.rawArgs ?? toolCallData.toolCall.args;
   let invalidConfirmation: ErrorResponseType | null = null;
+  let repairedConfirmationArgs: Record<string, WidgetData> | undefined;
   if (requiresConfirmation) {
     const { validateBeforeConfirmation } =
       await import("next-vibe/execute-tool/repository/confirm-validate");
     const { user, locale } = state.p;
-    const input = isPlainRecord(args)
-      ? Object.fromEntries(
-          Object.entries(args).filter(([key]) => key !== "callbackMode"),
-        )
-      : null;
-    invalidConfirmation = input
+    let input: Record<string, WidgetData> | null = null;
+    if (isPlainRecord(args)) {
+      const { callbackMode, ...directInput } = args;
+      input = directInput;
+      const repaired = normalizeDiscoveredImageInput(
+        part.toolName,
+        directInput,
+      );
+      if (repaired !== directInput) {
+        invalidConfirmation = await discoveredToolInputError(
+          state,
+          part.toolName,
+          repaired,
+          callbackMode !== undefined &&
+            !modelDispatchControls(part.toolName, args).callbackMode,
+        );
+        // Confirmation dispatches the stored direct args to the endpoint.
+        repairedConfirmationArgs = repaired;
+        input = repaired;
+      }
+    }
+    invalidConfirmation ??= input
       ? await validateBeforeConfirmation({
           ctx: {
             toolName: part.toolName,
@@ -1017,6 +1164,10 @@ export async function onToolError(
     // Update the tool call data with confirmation info
     const toolCallWithConfirmation: ToolCall = {
       ...toolCallData.toolCall,
+      ...(repairedConfirmationArgs && {
+        args: repairedConfirmationArgs,
+        rawArgs: args,
+      }),
       requiresConfirmation: true,
       waitingForConfirmation: true,
       isConfirmed: false,
@@ -1113,6 +1264,7 @@ export async function onToolError(
         toolCallData.toolCall,
         errorResponse.message,
         {
+          toolMessageId,
           source: "fallback-result",
           response: errorResponse,
         },
@@ -1147,6 +1299,58 @@ export async function onToolError(
 
   // Unknown failure - emit original SDK error
   return emitOriginalToolError(state, part, toolMessageId, toolCallData);
+}
+
+/** A discovered image tool takes its fields directly, even outside execute-tool. */
+function normalizeDiscoveredImageInput(
+  toolName: string,
+  args: Record<string, WidgetData>,
+): Record<string, WidgetData> {
+  if (toolName !== IMAGE_GEN_ALIAS) {
+    return args;
+  }
+  const { input, ...direct } = args;
+  if (
+    !isPlainRecord(input) ||
+    Object.hasOwn(input, "callbackMode")
+  ) {
+    return args;
+  }
+  // A direct prompt can arrive alongside the repeated envelope. Keep both
+  // sources when their fields agree and leave conflicting inputs for validation.
+  if (
+    typeof (direct["prompt"] ?? input["prompt"]) !== "string" ||
+    Object.entries(input).some(
+      ([key, value]) => Object.hasOwn(direct, key) && direct[key] !== value,
+    )
+  ) {
+    return args;
+  }
+  return { ...input, ...direct };
+}
+
+async function discoveredToolInputError(
+  state: StreamLoopState,
+  toolName: string,
+  input: Record<string, WidgetData>,
+  invalidCallbackMode: boolean,
+): Promise<ErrorResponseType | null> {
+  const { modelTargetIssues } =
+    await import("next-vibe/platforms/ai/tools-loader");
+  const issues = await modelTargetIssues(toolName, input, state.p.user);
+  if (invalidCallbackMode) {
+    issues.push(
+      `callbackMode: expected ${Object.values(CallbackMode).join("|")}`,
+    );
+  }
+  return issues.length > 0
+    ? fail({
+        message: state.p.t("errors.toolExecutionErrorDetail", {
+          error: issues.join(". "),
+        }),
+        errorType: ErrorResponseTypes.VALIDATION_ERROR,
+      })
+    : null;
 }
 
 /**
@@ -1184,31 +1388,25 @@ async function executeFallbackTool(
     const controls = modelDispatchControls(toolName, rawArgs);
     const { callbackMode: requestedMode, ...targetArgs } = rawArgs;
     const wrapper = toolName === EXECUTE_TOOL_ALIAS;
-    const inputArgs = wrapper ? normalizeExecuteToolArgs(rawArgs) : targetArgs;
-    const { modelTargetIssues } =
-      await import("next-vibe/platforms/ai/tools-loader");
-    const issues = await modelTargetIssues(toolName, inputArgs, user);
-    if (!wrapper && requestedMode !== undefined && !controls.callbackMode) {
-      issues.push(
-        `callbackMode: expected ${Object.values(CallbackMode).join("|")}`,
-      );
+    const inputArgs = wrapper
+      ? normalizeExecuteToolArgs(rawArgs)
+      : normalizeDiscoveredImageInput(toolName, targetArgs);
+    const inputError = await discoveredToolInputError(
+      state,
+      toolName,
+      inputArgs,
+      !wrapper && requestedMode !== undefined && !controls.callbackMode,
+    );
+    if (inputError) {
+      return { error: inputError };
     }
-    if (issues.length) {
-      return {
-        error: fail({
-          message: state.p.t("errors.toolExecutionErrorDetail", {
-            error: issues.join(". "),
-          }),
-          errorType: ErrorResponseTypes.VALIDATION_ERROR,
-        }),
-      };
-    }
+    const callbackMode = wrapper
+      ? CallbackMode.WAIT
+      : (controls.callbackMode ?? CallbackMode.WAIT);
     const result = await runEndpointByName({
       toolName,
       input: inputArgs,
-      callbackMode: wrapper
-        ? CallbackMode.WAIT
-        : (controls.callbackMode ?? CallbackMode.WAIT),
+      callbackMode,
       user,
       locale,
       logger,
@@ -1222,6 +1420,7 @@ async function executeFallbackTool(
       // nested execute-tool args) surfaced here too - keep warn; errorKey splits them.
       const isServerFailure = result.errorType.errorCode >= 500;
       const catalogToolName = loggedToolName(toolName);
+      const failureSource = httpFailureSource(result);
       (isServerFailure ? logger.error : logger.warn).bind(logger)(
         "[AI Stream] Fallback tool execution failed",
         {
@@ -1239,6 +1438,13 @@ async function executeFallbackTool(
           errorKey: result.errorType.errorKey,
           errorCode: result.errorType.errorCode,
           causeKey: result.cause?.errorType.errorKey ?? null,
+          fallbackToolRefusal: {
+            stage: failureSource?.stage ?? null,
+            denialCode: failureSource?.denialCode ?? null,
+            allowanceScope: result.allowance?.scope ?? null,
+            publicRoleDenial: result.publicRoleDenial ?? false,
+            callbackMode,
+          },
           fallbackToolOffer: {
             included: Object.hasOwn(state.p.tools ?? {}, toolName),
             localCatalogMatch: catalogToolName !== "[unrecognized]",

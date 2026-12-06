@@ -175,7 +175,7 @@ export const translations: typeof enTranslations = {
     weak: "Catatan model kami menilainya lemah untuk teks di gambar, adegan kompleks, dan gaya seni.",
     commercial:
       "Penggunaan komersial: katalog kami menandainya terbatas karena lisensi komunitas, dan halaman Civitai memuat syarat lisensi dari pembuatnya sendiri. Baca keduanya sebelum menjual apa pun yang dibuat dengannya.",
-    law: "Kami tidak memasang filter, jadi tanggung jawab hukum ada pada Anda. Gambar seksual anak di bawah umur ilegal di mana pun. Di banyak negara, gambar seksual orang sungguhan yang dibuat tanpa persetujuan juga ilegal.",
+    law: "Tanpa sensor berarti tanggung jawab hukum ada pada Anda. Gambar seksual anak di bawah umur ilegal di mana pun. Di banyak negara, gambar seksual orang sungguhan yang dibuat tanpa persetujuan juga ilegal.",
     callout:
       "Tanpa sensor berarti kami tidak menambahkan filter. Bukan berarti modelnya jago dalam segala hal. Pakai untuk hal yang paling dikuasainya.",
   },

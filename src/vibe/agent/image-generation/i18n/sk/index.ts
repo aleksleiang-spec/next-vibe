@@ -45,7 +45,7 @@ export const translations: typeof enTranslations = {
     aspectRatio: {
       label: "Pomer strán",
       description:
-        "Pomer strán môže byť 16:9 alebo 21:9 na šírku, 9:16 na výšku, prípadne 4:3, 3:4, 3:2, 2:3 či 1:1. Ak pole necháš prázdne, vytvorí sa štvorcový obrázok. Model použije najbližší podporovaný pomer. Pri opise výsledku sa riaď skutočnou šírkou, výškou a pomerom strán vo výstupe.",
+        "Pomer strán môže byť 16:9 alebo 21:9 na šírku, 9:16 na výšku, prípadne 4:3, 3:4, 3:2, 2:3 či 1:1. Ak pole necháš prázdne, vytvorí sa štvorcový obrázok. Model použije najbližší podporovaný pomer. Pri opise výsledku sa riaď skutočnou šírkou, výškou a pomerom strán vo výstupe. Qwen Edit pri úprave predlohy vždy zachová jej formát a túto hodnotu ignoruje, preto ju vtedy nechaj prázdnu.",
     },
     inputMediaUrl: {
       label: "URL referenčného obrázka",
@@ -137,12 +137,16 @@ export const translations: typeof enTranslations = {
       generationFailedWithReason: "Obrázok sa nepodarilo vytvoriť: {{error}}",
       contentRejected:
         "Filter poskytovateľa odmietol zadanie: {{error}}. Skús ho preformulovať alebo vyber model bez cenzúry. Kredity sa ti neodpočítali.",
+      providerPromptRejected:
+        "Poskytovateľ obrázkov túto požiadavku odmietol. Upravte zadanie alebo vyberte iný model. Žiadne kredity sme neodpočítali.",
       providerOutage:
         "Poskytovateľ obrázkov má výpadok alebo je preťažený: {{error}}. Skús to znova o minútu alebo vyber iný model. Kredity sa ti neodpočítali.",
       providerError: "Chyba služby na tvorbu obrázkov: {{error}}",
       noImageUrl: "Poskytovateľ nevrátil adresu obrázka.",
       noImageGenerated:
         "Model nevrátil obrázok. Mohol odmietnuť zadanie, napríklad pre zbrane, skutočné osoby alebo postavy chránené autorským právom, alebo daný typ požiadavky nepodporuje. Skús zadanie preformulovať alebo vyber iný model. Tento model tvorí obrázky len z textu a obrázkové predlohy nevyužíva. Kredity sa ti neodpočítali.",
+      blankImage:
+        "Model vrátil úplne čierny obrázok, preto sme ho zahodili. Nič sme ti neúčtovali. Skús to znova alebo vyber iný model.",
       creditsFailed: "Kredity za vytvorenie obrázka sa nepodarilo odpočítať.",
       apiKeyNotConfigured: "Nie je nastavený kľúč API.",
       externalServiceError: "Chyba externej služby: {{message}}",

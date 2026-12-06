@@ -4,11 +4,11 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "LLM non censuré en ligne, sans GPU | {{appName}}",
     description:
-      "LLM non censuré en ligne, sans carte graphique. La VRAM qu'exigent les modèles locaux, les modèles abliterated dans le navigateur et le prix par message.",
+      "LLM non censuré en ligne, sans carte graphique. La VRAM qu'exigent les modèles locaux, les modèles ablitérés dans le navigateur et le prix par message.",
     category: "Guide des modèles",
     imageAlt: "Un LLM non censuré en ligne, sans GPU",
     keywords:
-      "LLM non censuré en ligne, LLM non censuré sans GPU, alternative en ligne au LLM local, IA sans censure sans carte graphique, modèle abliterated en ligne, modèle non censuré dans le navigateur, VRAM pour LLM local, alternative à Ollama en ligne, alternative à LM Studio, {{appName}}",
+      "LLM non censuré en ligne, LLM non censuré sans GPU, alternative en ligne au LLM local, IA sans censure sans carte graphique, modèle ablitéré en ligne, modèle non censuré dans le navigateur, VRAM pour LLM local, alternative à Ollama en ligne, alternative à LM Studio, {{appName}}",
   },
   hero: {
     backToBlog: "Retour au blog",
@@ -65,7 +65,7 @@ export const translations: typeof enTranslations = {
     chatLink: "Discuter avec {{model}}",
     footnote:
       "Par message signifie un échange de référence sur la route la moins chère. Les longues conversations et les longues réponses coûtent plus. Tout tourne sur des serveurs, votre portable n'a besoin que d'un navigateur.",
-    directoryLink: "Tous les modèles abliterated, avec contexte et prix",
+    directoryLink: "Tous les modèles ablitérés, avec contexte et prix",
   },
   steps: {
     title: "De zéro à une réponse en une minute",
@@ -91,9 +91,9 @@ export const translations: typeof enTranslations = {
     title: "Deux sortes de non censuré, toutes deux en ligne",
     intro: "Tous les modèles non censurés ne le sont pas de la même manière.",
     abliterated:
-      "Les versions abliterated et affinées : des modèles grand public ou ouverts, légèrement modifiés pour ne plus esquiver les questions. Même entraînement, même vision du monde. Ils répondent, c'est tout.",
+      "Les versions ablitérées et affinées : des modèles grand public ou ouverts, légèrement modifiés pour ne plus esquiver les questions. Même entraînement, même vision du monde. Ils répondent, c'est tout.",
     own: "{{ownModel}} : entraîné sur des livres et des documents bannis de l'internet grand public. Résultat : un modèle aux opinions politiques à contre-courant. Il est servi en hébergé, via uncensored.ai.",
-    link: "Abliterated, affiné ou vision du monde propre : les différences",
+    link: "Ablitéré, affiné ou vision du monde propre : les différences",
   },
   privacy: {
     title: "Ce que voit un modèle hébergé",
@@ -147,7 +147,7 @@ export const translations: typeof enTranslations = {
       a: "Pas un modèle hébergé. Hors ligne signifie local : téléchargez un modèle qui tient dans votre mémoire et lancez-le avec un outil comme Ollama ou LM Studio.",
     },
     truly: {
-      q: "Les modèles abliterated sont-ils vraiment non censurés ?",
+      q: "Les modèles ablitérés sont-ils vraiment non censurés ?",
       a: "Ils cessent de refuser, mais gardent l'entraînement et la vision du monde de leur modèle de base. {{ownModel}} est différent : entraîné sur des livres et des documents bannis de l'internet grand public, avec pour résultat un modèle aux opinions politiques à contre-courant.",
     },
     chatLink:

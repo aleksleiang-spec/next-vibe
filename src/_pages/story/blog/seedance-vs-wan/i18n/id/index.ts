@@ -121,7 +121,7 @@ export const translations: typeof enTranslations = {
     title: "“Seedance uncensored”, “Wan 3 uncensored”: aturan penyedia",
     intro:
       "Filter ditentukan oleh layanan yang menjalankan job. Dicek pada 3 Desember 2026:",
-    ours: "Di {{appName}}: semua {{count}} model ada di tingkat Terbuka kami. Tidak ada filter dari kami, moderasi penyedia berlaku, dan job yang ditolak tidak dikenai biaya.",
+    ours: "Di {{appName}}: semua {{count}} model ada di tingkat Terbuka kami. Kami tidak menambah sensor sendiri, moderasi penyedia berlaku, dan job yang ditolak tidak dikenai biaya.",
     openrouter:
       "OpenRouter (Seedance 2.5 lewat ByteDance Seed, Wan 3.0 lewat Alibaba): syaratnya mewajibkan Anda mengikuti syarat model dan penyedia, dan mengizinkan OpenRouter menyaring input.",
     venice:

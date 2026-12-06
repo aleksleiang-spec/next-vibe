@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Unzensierte KI-API, MCP & Self-Host-Framework | next-vibe",
+    title: "Unzensiertes KI-Framework: API, MCP & Self-Host | next-vibe",
     description:
-      "Entwickle mit einer OpenAI-/Anthropic-kompatiblen unzensierten KI-API, MCP-Server und Self-Host-TypeScript-Stack: ein Endpunkt für Web, CLI und KI.",
+      "Unzensierter KI-Stack zum Selbsthosten: OpenAI- und Anthropic-kompatible API, nativer MCP-Server und ein TypeScript-Endpunkt für Web, CLI, Mobilgeräte und KI.",
     category: "Entwickler",
     imageAlt: "unbottled.ai für Entwickler: API, MCP und Self-Hosting",
     keywords:

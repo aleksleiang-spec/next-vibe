@@ -24,6 +24,7 @@ import type { LeadMagnetCaptureStatusValue } from "../enum";
 import { LeadMagnetCaptureStatus } from "../enum";
 import { scopedTranslation as parentScopedTranslation } from "../i18n";
 import { getProvider } from "../providers/forwarding";
+import { findUnsafeProviderHost } from "../providers/provider-host";
 import type {
   CapturePostRequestOutput,
   CapturePostResponseOutput,
@@ -96,17 +97,25 @@ export const LeadMagnetCaptureRepository = {
     let errorMessage: string | null = null;
 
     try {
-      const forwardLead = await getProvider(config.provider);
-      const result = await forwardLead(
-        config.credentials as Record<string, string>,
-        { firstName, email, listId: config.listId ?? undefined },
-        parentT,
-        locale,
-      );
-
-      if (!result.success) {
+      // Host credentials go straight into the request URL: refuse anything
+      // that is not a bare public hostname before dialing it.
+      const unsafeHostKey = await findUnsafeProviderHost(config.credentials);
+      if (unsafeHostKey) {
         captureStatus = LeadMagnetCaptureStatus.FAILED;
-        errorMessage = result.message ?? "Provider error";
+        errorMessage = `Provider host refused: ${unsafeHostKey} must be a public hostname`;
+      } else {
+        const forwardLead = await getProvider(config.provider);
+        const result = await forwardLead(
+          config.credentials,
+          { firstName, email, listId: config.listId ?? undefined },
+          parentT,
+          locale,
+        );
+
+        if (!result.success) {
+          captureStatus = LeadMagnetCaptureStatus.FAILED;
+          errorMessage = result.message ?? "Provider error";
+        }
       }
     } catch (error) {
       captureStatus = LeadMagnetCaptureStatus.FAILED;

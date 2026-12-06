@@ -338,6 +338,20 @@ describe("processStreamingResponseWithToolCalls", () => {
 
     expect(parseToolCalls(markup, { ...logger, error }).toolCalls).toBeNull();
     expect(error).toHaveBeenCalledTimes(1);
+    expect(error).toHaveBeenCalledWith(
+      "Failed to parse tool calls JSON",
+      expect.objectContaining({
+        parserRepairEvidence: expect.objectContaining({
+          openContainers: 0,
+          unmatchedClosingDelimiters: 0,
+          unclosedString: false,
+          danglingEscape: false,
+          adjacentArraySeparator: true,
+          expectedDelimiter: null,
+          unrecognizedToken: false,
+        }),
+      }),
+    );
   });
 
   it("reports the shape of rejected markup without its arguments", async () => {

@@ -21,6 +21,7 @@ import {
   basename,
   DOCUMENTS_PREFIX,
   getMountPrefix,
+  getRemovedTemplatePaths,
   isValidPath,
   isVirtualWritable,
   isWritablePath,
@@ -153,11 +154,15 @@ export class CortexListRepository {
         getDefaultDocumentDirs,
       } = await import("../seeds/templates");
       const existingPaths = new Set(entries.map((e) => e.entryPath));
+      // Templates the user deleted or moved away leave tombstones: skip them.
+      const removed = await getRemovedTemplatePaths(userId);
+      const notRemoved = <T extends { path: string }>(item: T): boolean =>
+        !removed.has(item.path);
       const now = new Date();
       const normalizedDir = path.endsWith("/") ? path.slice(0, -1) : path;
 
       if (path.startsWith(MEMORIES_PREFIX)) {
-        const templates = getMemoryTemplates(locale);
+        const templates = getMemoryTemplates(locale).filter(notRemoved);
         for (const item of templates) {
           if (!item.path.startsWith(`${normalizedDir}/`)) {
             continue;
@@ -191,7 +196,7 @@ export class CortexListRepository {
           });
         }
       } else if (path.startsWith(DOCUMENTS_PREFIX)) {
-        const docTemplates = getDocumentTemplates(locale);
+        const docTemplates = getDocumentTemplates(locale).filter(notRemoved);
         // Document templates live at /documents/templates/*
         const templatesSubdir = "/documents/templates";
         if (path === templatesSubdir) {
@@ -210,7 +215,8 @@ export class CortexListRepository {
           }
         } else if (path === DOCUMENTS_PREFIX) {
           // Inject virtual subdirs for /documents/ root
-          const templateDirs = getDefaultDocumentDirs(locale);
+          const templateDirs =
+            getDefaultDocumentDirs(locale).filter(notRemoved);
           for (const dir of templateDirs) {
             if (!existingPaths.has(dir.path)) {
               existingPaths.add(dir.path);

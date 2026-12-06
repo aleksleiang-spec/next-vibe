@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Lo nuevo: seis meses en una página ({{appName}})",
     description:
-      "Parar es parar. La voz funciona en iPhone. Tu IA corre en todas tus máquinas. Autoalojamiento sin Docker. Un robot de pruebas cerró ocho fallos de seguridad.",
+      "Parar es parar. Voz en iPhone. Tu IA corre en todas tus máquinas. Autoalojamiento sin Docker y un bot de pruebas cerró ocho fallos de seguridad.",
     category: "Novedades del producto",
     imageAlt: "{{appName}}: novedades de noviembre de 2026",
     keywords:
@@ -25,8 +25,7 @@ export const translations: typeof enTranslations = {
   },
   chat: {
     title: "Un chat que obedece",
-    intro:
-      "Los pequeños detalles que hacían el chat lento o testarudo.",
+    intro: "Los pequeños detalles que hacían el chat lento o testarudo.",
     stop: {
       title: "Parar significa parar",
       body: "Pulsas parar y los tokens dejan de salir al instante, sin esperar a que el servidor cierre. Parar ahora también funciona en los chats de incógnito y sin sesión, donde antes no hacía nada.",

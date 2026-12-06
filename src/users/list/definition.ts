@@ -122,17 +122,27 @@ const { GET } = createEndpoint({
       {
         id: "humans",
         title: UsersAudience.HUMANS,
-        filters: [{ column: "audience", operator: "equals", value: UsersAudience.HUMANS }],
+        filters: [
+          {
+            column: "audience",
+            operator: "equals",
+            value: UsersAudience.HUMANS,
+          },
+        ],
       },
       {
         id: "all",
         title: UsersAudience.ALL,
-        filters: [{ column: "audience", operator: "equals", value: UsersAudience.ALL }],
+        filters: [
+          { column: "audience", operator: "equals", value: UsersAudience.ALL },
+        ],
       },
       {
         id: "paid",
         title: PayerFilter.PAID,
-        filters: [{ column: "payer", operator: "equals", value: PayerFilter.PAID }],
+        filters: [
+          { column: "payer", operator: "equals", value: PayerFilter.PAID },
+        ],
         sort: { column: "paid", direction: "desc" },
       },
     ],
@@ -215,6 +225,7 @@ const { GET } = createEndpoint({
         fieldType: FieldDataType.JSON,
         label: "get.response.users",
         hidden: true,
+        includeInCacheKey: true,
         schema: collectionQuerySchema,
       }),
 

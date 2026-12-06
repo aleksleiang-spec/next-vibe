@@ -3,11 +3,15 @@ export const dynamic = "force-dynamic";
 import { coreEnv } from "next-vibe/core/env";
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
 import { NOINDEX_FOLLOW_ROBOTS } from "next-vibe/core/i18n/core/metadata";
+import { permissionsRegistry } from "next-vibe/core/permissions/registry";
 import { parseError } from "next-vibe/core/utils/parse-error";
 import type { HelpGetResponseOutput } from "next-vibe/help-tool/definition";
 import type { HelpGetRequestInput } from "next-vibe/help-tool/definition";
 import { isSelfCatalogActor } from "next-vibe/help-tool/jobs";
-import type { JwtPayloadType } from "next-vibe/identity/auth/types";
+import type {
+  JwtPayloadType,
+  JWTPublicPayloadType,
+} from "next-vibe/identity/auth/types";
 import { UserPermissionRole, UserRole } from "next-vibe/identity/roles/enum";
 import { createEndpointLogger } from "next-vibe/logger/server";
 import { Platform } from "next-vibe/platforms/platforms";
@@ -25,7 +29,47 @@ import { DEMO_COMPANY_NAME } from "@/companies/demo-company";
 
 import { parseToolsInitialState } from "./initial-state";
 import { ToolsLoadError } from "./load-error";
-import { ToolsPageClient, ToolsSignedOut } from "./page-client";
+import {
+  ToolsPageClient,
+  type ToolsPublicEntry,
+  ToolsSignedOut,
+} from "./page-client";
+
+// Feature the public pages people can use directly from the tools landing.
+const PUBLIC_ENTRIES: readonly {
+  alias: string;
+  path: ToolsPublicEntry["path"];
+}[] = [
+  { alias: "models", path: "models" },
+  { alias: "forum-threads", path: "threads/public" },
+  { alias: "refusal-index-leaderboard", path: "story/refusal-index" },
+];
+
+async function loadPublicEntries(
+  locale: CountryLanguage,
+  user: JWTPublicPayloadType,
+): Promise<ToolsPublicEntry[]> {
+  const { getEndpoint } = await import("@/generated/endpoints/endpoint");
+  const entries = await Promise.all(
+    PUBLIC_ENTRIES.map(async ({ alias, path }) => {
+      const endpoint = await getEndpoint(alias);
+      if (
+        !endpoint ||
+        !permissionsRegistry.validateEndpointAccess(
+          endpoint,
+          user,
+          Platform.NEXT_PAGE,
+        ).allowed
+      ) {
+        return null;
+      }
+
+      const { t } = endpoint.scopedTranslation.scopedT(locale);
+      return { path, title: t(endpoint.titleShort ?? endpoint.title) };
+    }),
+  );
+  return entries.filter((entry) => entry !== null);
+}
 
 export function generateMetadata(): { robots: typeof NOINDEX_FOLLOW_ROBOTS } {
   return { robots: NOINDEX_FOLLOW_ROBOTS };
@@ -44,6 +88,7 @@ export interface ToolsPageData {
   workspaceCompanies: WorkspaceCompany[] | null;
   workspaceCompanyId?: string;
   toolPath?: string;
+  publicEntries?: ToolsPublicEntry[];
   initialState: Partial<HelpGetRequestInput>;
   /** The session could not be resolved: render a recovery page, never raw JSON. */
   loadFailed?: boolean;
@@ -90,11 +135,23 @@ export async function tanstackLoader({
   const canPreview =
     !user.isPublic && user.roles.includes(UserPermissionRole.ADMIN);
   const initialState = parseToolsInitialState(search, canPreview);
+  const resolvedToolPath = toolPath?.join("/");
   if (user.isPublic) {
+    const publicEntries =
+      auth.failed || resolvedToolPath
+        ? undefined
+        : await loadPublicEntries(locale, user).catch((error: Error) => {
+            logger.warn("Unable to load public tools", {
+              error: parseError(error).message,
+            });
+            return undefined;
+          });
     return {
       locale,
       user,
       workspaceCompanies: null,
+      toolPath: resolvedToolPath,
+      publicEntries,
       platform: Platform.NEXT_PAGE,
       initialHelpData: null,
       initialState,
@@ -165,7 +222,7 @@ export async function tanstackLoader({
     user,
     workspaceCompanies,
     workspaceCompanyId,
-    toolPath: toolPath?.join("/"),
+    toolPath: resolvedToolPath,
     platform: Platform.NEXT_PAGE,
     initialHelpData,
     initialState,
@@ -180,6 +237,7 @@ export function TanstackPage({
   workspaceCompanies,
   workspaceCompanyId,
   toolPath,
+  publicEntries,
   initialState,
   loadFailed,
 }: ToolsPageData): JSX.Element {
@@ -187,7 +245,13 @@ export function TanstackPage({
     return <ToolsLoadError locale={locale} />;
   }
   if (user.isPublic) {
-    return <ToolsSignedOut locale={locale} />;
+    return (
+      <ToolsSignedOut
+        locale={locale}
+        toolPath={toolPath}
+        publicEntries={publicEntries}
+      />
+    );
   }
   return (
     <ToolsPageClient

@@ -132,7 +132,7 @@ export const translations: typeof enTranslations = {
       differTitle: "{{appName}} अलग कैसे है",
       differ: {
         models:
-          "एक ही अकाउंट में मेनस्ट्रीम, abliterated और सच में अनसेंसर्ड मॉडल: {{modelCount}} चैट मॉडल ({{mainstream}} मेनस्ट्रीम, {{open}} ओपन, {{uncensored}} अनसेंसर्ड), हर मैसेज पर बदल सकते हैं।",
+          "एक ही अकाउंट में मेनस्ट्रीम, abliterated और सच में अनसेंसर्ड मॉडल: {{modelCount}} चैट मॉडल ({{currentCount}} मौजूदा: {{mainstream}} मेनस्ट्रीम, {{open}} ओपन, {{uncensored}} अनसेंसर्ड), हर मैसेज पर बदल सकते हैं।",
         filter:
           "फ़िल्टर लेवल आप तय करते हैं, हम नहीं। अनसेंसर्ड मॉडल एक बार 18+ कन्फ़र्म करने के बाद अनलॉक होते हैं, ऊपर से हमारी कोई इनकार वाली लेयर नहीं।",
         api: "वही मॉडल OpenAI और Anthropic कम्पैटिबल API पर, {{apiSubPrice}} प्रति माह से किसी भी प्लान से अनलॉक।",
@@ -153,7 +153,7 @@ export const translations: typeof enTranslations = {
     price:
       "प्लान: {{planList}} प्रति महीना। क्रेडिट पैक ({{packPrice}} में {{packCredits}} क्रेडिट) एक्टिव प्लान को टॉप अप करते हैं और कभी एक्सपायर नहीं होते। पेमेंट: {{payment}}।",
     models:
-      "{{labCount}} लैब्स के {{modelCount}} चैट मॉडल ({{mainstream}} मेनस्ट्रीम, {{open}} ओपन, {{uncensored}} अनसेंसर्ड)। इनमें से {{refusalsRemoved}} अनसेंसर्ड मॉडल ऐसे मेनस्ट्रीम या ओपन मॉडल हैं जिनसे इनकार हटा दिया गया है। {{ownModel}} का अपना नज़रिया है: यह उन किताबों और दस्तावेज़ों पर ट्रेन किया गया है जिन्हें मुख्यधारा इंटरनेट से हटा दिया गया।",
+      "{{labCount}} लैब्स के {{modelCount}} चैट मॉडल ({{currentCount}} मौजूदा: {{mainstream}} मेनस्ट्रीम, {{open}} ओपन, {{uncensored}} अनसेंसर्ड)। इनमें से {{refusalsRemoved}} अनसेंसर्ड मॉडल ऐसे मेनस्ट्रीम या ओपन मॉडल हैं जिनसे इनकार हटा दिया गया है। {{ownModel}} का अपना नज़रिया है: यह उन किताबों और दस्तावेज़ों पर ट्रेन किया गया है जिन्हें मुख्यधारा इंटरनेट से हटा दिया गया।",
     filter:
       "तीन लेवल: मेनस्ट्रीम, ओपन, अनसेंसर्ड। हर मैसेज पर मॉडल आप चुनते हैं। अनसेंसर्ड मॉडल एक बार 18+ कन्फ़र्म करने के बाद खुलते हैं। ऊपर से कोई इनकार वाली लेयर नहीं। मेनस्ट्रीम मॉडल में उनकी कंपनी के अपने फ़िल्टर रहते हैं।",
     privacy:
@@ -428,7 +428,7 @@ export const translations: typeof enTranslations = {
         "इसकी लाइब्रेरी का कोई भी ओपन मॉडल, Dolphin 3 और Qwen 3.8 abliterated जैसे कम्युनिटी abliterated अपलोड समेत। कम्युनिटी अपलोड Ollama जाँचता नहीं।",
       filterShort: "जो मॉडल आप लोड करें",
       filter:
-        "लोकल इन्फ़रेंस वही मॉडल इस्तेमाल करता है जो आप लोड करते हैं। abliteration वाले कम्युनिटी बिल्ड इनकार कम करने के लिए बने हैं। क्लाउड सर्विस की अपनी शर्तें हैं।",
+        "लोकल इन्फ़रेंस वही मॉडल इस्तेमाल करता है जो आप लोड करते हैं। Abliteration वाले कम्युनिटी बिल्ड इनकार कम करने के लिए बने हैं। क्लाउड सर्विस की अपनी शर्तें हैं।",
       privacyShort: "पूरी तरह लोकल, प्रॉम्प्ट आपकी मशीन से बाहर नहीं जाते",
       privacy:
         "Ollama कहता है कि लोकल चलाने पर वह प्रॉम्प्ट या जवाब नहीं देखता, और आप क्लाउड फ़ीचर बंद कर सकते हैं। इसकी प्राइवेसी पॉलिसी कहती है कि क्लाउड प्रॉम्प्ट और जवाब अस्थायी रूप से प्रोसेस होते हैं और कभी ट्रेनिंग में नहीं लगते। यह सीमित मेटाडेटा इकट्ठा करता है।",
@@ -464,10 +464,10 @@ export const translations: typeof enTranslations = {
   },
   hub: {
     meta: {
-      title: "बेस्ट अनसेंसर्ड AI 2026: {{count}} प्लेटफ़ॉर्म और API की तुलना",
+      title: "अनसेंसर्ड AI: {{appName}} बनाम NanoGPT तुलना (2026)",
       category: "तुलना",
       description:
-        "{{count}} अनसेंसर्ड AI प्लेटफ़ॉर्म की तुलना: Venice, NanoGPT, Janitor AI, FreedomGPT, Kindroid, लोकल मॉडल और भी। कीमत, फ़िल्टर, प्राइवेसी, API। हर दावे का सोर्स।",
+        "अनसेंसर्ड AI की सीधी तुलना: {{appName}} बनाम NanoGPT में पे-एज़-यू-गो बनाम प्लान, abliterated मॉडल, प्राइवेसी, API और मीडिया। साफ बताया है कौन कहाँ बेहतर है।",
       imageAlt: "अनसेंसर्ड AI प्लेटफ़ॉर्म की आमने-सामने तुलना",
       keywords:
         "सबसे अच्छा अनसेंसर्ड AI, अनसेंसर्ड AI प्लेटफ़ॉर्म, अनसेंसर्ड AI चैट, बिना फ़िल्टर AI, best uncensored AI, uncensored AI chat, Venice AI alternative, Venice.ai review, NanoGPT, Janitor AI alternative, Character AI alternative, FreedomGPT, Gab AI, uncensored.ai, Kindroid, Nomi, CrushOn AI, SillyTavern, Ollama uncensored, LM Studio uncensored, abliterated मॉडल, NSFW AI चैट, {{appName}}",
@@ -514,7 +514,7 @@ export const translations: typeof enTranslations = {
       },
       local: {
         title: "पूरी प्राइवेसी, हर मैसेज पर ज़ीरो खर्च: Ollama या LM Studio",
-        body: "abliterated मॉडल अपनी मशीन पर चलाएँ। कुछ भी बाहर नहीं जाता। क्वालिटी की सीमा आपका हार्डवेयर तय करता है।",
+        body: "Abliterated मॉडल अपनी मशीन पर चलाएँ। कुछ भी बाहर नहीं जाता। क्वालिटी की सीमा आपका हार्डवेयर तय करता है।",
       },
       filtered: {
         title: "आपको फ़िल्टर चाहिए: Character.AI",
@@ -567,7 +567,7 @@ export const translations: typeof enTranslations = {
       intro:
         "हम मॉडल लैब नहीं हैं। हम वो चैट हैं जो हर तरह के मॉडल को एक जगह लाती है और फ़िल्टर आपके हाथ में देती है।",
       models:
-        "{{labCount}} लैब्स के {{modelCount}} चैट मॉडल: {{mainstream}} मेनस्ट्रीम, {{open}} ओपन, {{uncensored}} अनसेंसर्ड। हर मैसेज पर मॉडल आप चुनते हैं, तो एक ही थ्रेड में Claude और abliterated मॉडल दोनों चल सकते हैं।",
+        "{{labCount}} लैब्स के {{modelCount}} चैट मॉडल, जिनमें {{currentCount}} मौजूदा: {{mainstream}} मेनस्ट्रीम, {{open}} ओपन, {{uncensored}} अनसेंसर्ड। हर मैसेज पर मॉडल आप चुनते हैं, तो एक ही थ्रेड में Claude और abliterated मॉडल दोनों चल सकते हैं।",
       upstream:
         "हमारे अनसेंसर्ड मॉडल इसी पेज के प्रोवाइडर से आते हैं। Venice हमारे {{veniceModels}} मॉडल चलाता है, NanoGPT {{nanoGptModels}}, uncensored.ai {{uncensoredAiModels}}, FreedomGPT {{freedomGptModels}}, Gab AI {{gabAiModels}}। हम जोड़ते हैं, ट्रेन नहीं करते।",
       consent:
@@ -630,8 +630,8 @@ export const translations: typeof enTranslations = {
         a: "लोकल इन्फ़रेंस चैट कंटेंट आपकी मशीन पर रखता है। Venice और NanoGPT डिफ़ॉल्ट रूप से हिस्ट्री आपके डिवाइस पर रखते हैं। NanoGPT का फ़्री वेब मॉडल बिना अकाउंट चलता है। {{appName}} पर इनकॉग्निटो हिस्ट्री आपके ब्राउज़र में रहती है। होस्टेड सर्विस फिर भी रिक्वेस्ट उस मॉडल तक भेजती हैं जो जवाब देता है।",
       },
       difference: {
-        q: "abliterated और अनसेंसर्ड मॉडल में क्या फ़र्क है?",
-        a: "abliterated मॉडल ऐसे मेनस्ट्रीम या ओपन मॉडल हैं जिनके वेट्स से इनकार की दिशा काट दी गई: वही ज्ञान, वही नज़रिया, कोई इनकार नहीं। Dolphin जैसे फ़ाइन-ट्यून दोबारा ट्रेनिंग से वहाँ पहुँचते हैं। {{ownModel}} फिर अलग है: उन किताबों और दस्तावेज़ों पर ट्रेन किया गया जिन्हें मुख्यधारा इंटरनेट से हटा दिया गया, अपनी राय के साथ।",
+        q: "Abliterated और अनसेंसर्ड मॉडल में क्या फ़र्क है?",
+        a: "Abliterated मॉडल ऐसे मेनस्ट्रीम या ओपन मॉडल हैं जिनके वेट्स से इनकार की दिशा काट दी गई: वही ज्ञान, वही नज़रिया, कोई इनकार नहीं। Dolphin जैसे फ़ाइन-ट्यून दोबारा ट्रेनिंग से वहाँ पहुँचते हैं। {{ownModel}} फिर अलग है: उन किताबों और दस्तावेज़ों पर ट्रेन किया गया जिन्हें मुख्यधारा इंटरनेट से हटा दिया गया, अपनी राय के साथ।",
       },
       veniceVs: {
         q: "क्या Venice AI सच में अनसेंसर्ड है?",
@@ -720,7 +720,7 @@ export const translations: typeof enTranslations = {
       },
       chooseUs: {
         a: "आपको उसी चैट में वो मॉडल चाहिए जो Venice के पास नहीं, जैसे {{ownModel}}।",
-        b: "आपको अनसेंसर्ड चाहिए, बिना फ़िल्टर हटवाने के लिए प्लान खरीदे।",
+        b: "आपको अनसेंसर्ड AI चाहिए, फ़िल्टर हटवाने के लिए प्लान खरीदे बिना।",
         c: "आपको ओपन सोर्स, सेल्फ़-होस्ट होने वाला सॉफ़्टवेयर और चैट, इमेज, वीडियो और म्यूज़िक के लिए एक बैलेंस चाहिए।",
       },
       both: "दोनों इस्तेमाल करना आम बात है। कैटलॉग के लिए Venice, और जब Venice का जवाब उसी थ्रेड में किसी दूसरे प्रोवाइडर के अनसेंसर्ड मॉडल से मिलाना हो, तब {{appName}}।",
@@ -1270,7 +1270,7 @@ export const translations: typeof enTranslations = {
       faq: {
         q1: {
           q: "क्या अनसेंसर्ड मॉडल वाला कोई OpenRouter विकल्प है?",
-          a: "हाँ। {{appName}} में Venice, NanoGPT, uncensored.ai, FreedomGPT और Gab AI के {{uncensored}} अनसेंसर्ड मॉडल एक चैट और एक API में हैं। abliterated वेट्स के लिए सिर्फ़-API विकल्पों में OpenUncensored, Refuseless और NEAR AI Cloud हैं। OpenRouter खुद कोई abliterated मॉडल नहीं रखता।",
+          a: "हाँ। {{appName}} में Venice, NanoGPT, uncensored.ai, FreedomGPT और Gab AI के {{uncensored}} अनसेंसर्ड मॉडल एक चैट और एक API में हैं। Abliterated वेट्स के लिए सिर्फ़-API विकल्पों में OpenUncensored, Refuseless और NEAR AI Cloud हैं। OpenRouter खुद कोई abliterated मॉडल नहीं रखता।",
         },
         q2: {
           q: "क्या OpenRouter NSFW कंटेंट की इजाज़त देता है?",

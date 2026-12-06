@@ -188,6 +188,8 @@ export const translations: typeof enTranslations = {
         "I file da caricare sono troppo grandi. Rimuovine o riducine alcuni e riprova.",
       netFreeBlocked:
         "NetFree ha bloccato questa richiesta. Contatta l’amministratore della rete.",
+      networkPortalBlocked:
+        "La tua rete o una pagina di accesso Wi-Fi ha intercettato questa richiesta. Accedi alla rete o cambia connessione e riprova.",
       // Bare labels - kept placeholder-free for generic rendering.
       http_error: "Errore HTTP",
       validation_error: "Errore di convalida",

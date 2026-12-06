@@ -37,6 +37,14 @@ export const translations = {
       "Too many requests in a short burst for this key. Retry in {{seconds}}s.",
     tooManyStreams:
       "Too many concurrent streams open for this key (limit {{limit}}). Close an active stream or retry in {{seconds}}s.",
+    apiUnlockRequired:
+      "Credits paid by card unlock unlimited API use {{days}} days after the first card payment (on {{unlocksAt}} UTC), or right away with an ID check. Until then the API bills up to {{cap}} credits a day, and today's are used up (they reset {{resetsAt}} UTC). Chat in the app is not limited. Unlock now at {{url}}.",
+    apiUnlockRequiredNoId:
+      "Credits paid by card unlock unlimited API use {{days}} days after the first card payment (on {{unlocksAt}} UTC). Until then the API bills up to {{cap}} credits a day, and today's are used up (they reset {{resetsAt}} UTC). Chat in the app is not limited. Details at {{url}}.",
+    apiUnlockRejected:
+      "API use on this account is limited to {{cap}} credits a day because its ID check was rejected. Today's are used up (they reset {{resetsAt}} UTC). Chat in the app is not limited. Request a review at {{url}}.",
+    apiUnlockAfterRefund:
+      "A card payment on this account was refunded or disputed, so the API bills up to {{cap}} credits a day until {{days}} days after the next card payment. Today's are used up (they reset {{resetsAt}} UTC). Chat in the app is not limited. Details at {{url}}.",
     keySpendLimitReached:
       "This key reached its monthly spend cap of {{limit}} credits (spent {{spent}}). It works again on {{resetsAt}}, or raise the cap at {{url}}.",
     upstreamRateLimited:

@@ -15,6 +15,7 @@ import type {
 import type { ErrorResponseType } from "next-vibe/core/route/response.schema";
 import type { WidgetData } from "next-vibe/core/utils/json";
 import { parseError } from "next-vibe/core/utils/parse-error";
+import { fetchPublicUrl } from "next-vibe/core/utils/ssrf-guard";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
 import type { ToolExecutionContext } from "../../../../core/execution-context";
@@ -22,9 +23,14 @@ import type { DefaultFolderId } from "../../../../core/execution-context";
 import type { ChatMessage, ToolCall } from "../../../chat/db";
 import { ChatMessageRole } from "../../../chat/enum";
 import {
+  buildStorageFilePath,
+  parseStorageFileRef,
+} from "../../../chat/storage/storage-url";
+import {
   fetchStorageFileAsBase64,
   parseStorageUrl,
 } from "../../../chat/storage/url-utils";
+import { collapseRepetitionLoops } from "../../../chat/threads/[threadId]/messages/repetition-loop";
 import type { ChatModelOption } from "../../models";
 import { createMetadataSystemMessage } from "../../system-prompt/builder";
 import { createFixtureFetch } from "../../testing/fetch-cache";
@@ -42,6 +48,10 @@ import {
 import { resolveImageMediaType } from "./image-media-type";
 import { isNativeToolCall, nativeToolCallText } from "./native-tool-text";
 import { buildToolResultOutput } from "./tool-output";
+import {
+  boundToolResultForModel,
+  toolResultCharLimit,
+} from "./tool-result-bound";
 
 // ─── Stage: convert (single-message, tool grouping, ladder, dedup/remap) ───
 
@@ -169,13 +179,16 @@ async function buildOutputForToolCall(
           value: resolvedDispatchOutput(toolCall),
         }
       : toolCall.result
-        ? await buildToolResultOutput(
-            logger,
-            toolCall.result,
-            toolCall.toolName,
-            modelConfig,
-            isCurrentTurn,
-            fetchImpl,
+        ? boundToolResultForModel(
+            await buildToolResultOutput(
+              logger,
+              toolCall.result,
+              toolCall.toolName,
+              modelConfig,
+              isCurrentTurn,
+              fetchImpl,
+            ),
+            toolResultCharLimit(modelConfig?.contextWindow),
           )
         : toolCall.waitingForConfirmation
           ? {
@@ -275,6 +288,23 @@ export async function toAiSdkMessage(
 
         // Add attachments
         for (const attachment of attachments) {
+          if (
+            modelConfig?.supportsTools &&
+            attachment.mimeType.startsWith("image/")
+          ) {
+            const ref = parseStorageFileRef(attachment.url);
+            if (ref && ref.threadId === message.threadId) {
+              contentParts.push({
+                type: "text",
+                text: `[Attached image fileUrl: ${buildStorageFilePath(ref.threadId, ref.filename)}] Copy this exact path if you need to call an image tool.`,
+              });
+            } else if (attachment.data && !attachment.url) {
+              contentParts.push({
+                type: "text",
+                text: "[Image attached below.] Use the image input when available. For a tool's fileUrl, use a complete path returned by storage or an upload listing. Do not construct /uploads/<filename>.",
+              });
+            }
+          }
           const bridgeLabels = needsBridge(attachment)
             ? bridgeLabelsFor(attachment.mimeType)
             : null;
@@ -312,12 +342,23 @@ export async function toAiSdkMessage(
             // another host) — never HTTP-fetch our own auth-gated file route.
             base64Data = await fetchStorageFileAsBase64(attachment.url);
           } else if (attachment.url) {
-            // Message from history: fetch from URL and convert to base64
+            // Message from history: fetch from URL and convert to base64.
+            // Incognito history is client-supplied, so the URL is untrusted:
+            // fetchPublicUrl refuses non-http(s) schemes (Bun's fetch reads
+            // file:// paths), private/loopback hosts and redirects to them.
             try {
-              const response = await fetchImpl(attachment.url, {
+              const response = await fetchPublicUrl(attachment.url, fetchImpl, {
                 signal: AbortSignal.timeout(15_000),
               });
-              if (response.ok) {
+              if (!response) {
+                logger.warn(
+                  "[MessageConverter] Refused non-public attachment URL",
+                  {
+                    attachmentId: attachment.id,
+                    filename: attachment.filename,
+                  },
+                );
+              } else if (response.ok) {
                 const buffer = await response.arrayBuffer();
                 base64Data = Buffer.from(buffer).toString("base64");
               }
@@ -452,10 +493,14 @@ export async function toAiSdkMessage(
         .map((m) => m[1])
         .join("\n\n")
         .trim();
-      const strippedContent = rawContent
-        .replaceAll(/<think>[\s\S]*?<\/think>/g, "")
-        .replace(/<think>[\s\S]*$/i, "")
-        .trim();
+      // A stored model loop ("Done." x4173) would cost tokens every turn
+      // and pull the model back into the loop: send the phrase once.
+      const strippedContent = collapseRepetitionLoops(
+        rawContent
+          .replaceAll(/<think>[\s\S]*?<\/think>/g, "")
+          .replace(/<think>[\s\S]*$/i, "")
+          .trim(),
+      );
 
       if (reasoningText) {
         const reasoningSignature =

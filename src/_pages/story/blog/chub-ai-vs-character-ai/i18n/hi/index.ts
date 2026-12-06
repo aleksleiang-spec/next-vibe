@@ -143,7 +143,7 @@ export const translations: typeof enTranslations = {
     weak: "जहाँ दूसरे आगे हैं: Chub की कार्ड लाइब्रेरी और Character.AI का पब्लिक कैटलॉग, दोनों हमसे कहीं बड़े हैं, और Character.AI का मोबाइल ऐप ज़्यादा निखरा हुआ है।",
     skillsLink: "कैरेक्टर और स्किल देखें",
     buildLink: "कैरेक्टर बनाएँ या इम्पोर्ट करें",
-    modelLink: "गाइड: बिना फ़िल्टर AI रोलप्ले",
+    modelLink: "गाइड: अनसेंसर्ड AI रोलप्ले",
     versusLink: "{{appName}} vs Character.AI: पूरी तुलना",
   },
   faq: {

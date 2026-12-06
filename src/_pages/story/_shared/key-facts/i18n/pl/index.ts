@@ -5,7 +5,7 @@ export const translations: typeof enTranslations = {
   intro:
     "Wersja skrócona. Każda liczba pochodzi na żywo z naszego katalogu modeli i cennika.",
   facts: {
-    what: "{{appName}} to platforma czatu z AI bez cenzury: {{modelCount}} modeli czatu od {{labCount}} laboratoriów na jednym koncie ({{mainstream}} mainstreamowych, {{open}} otwartych, {{uncensored}} bez cenzury), plus {{mediaCount}} modeli do obrazu, wideo, muzyki i głosu na tych samych kredytach.",
+    what: "{{appName}} to platforma czatu z AI bez cenzury: {{modelCount}} modeli czatu od {{labCount}} laboratoriów na jednym koncie ({{currentCount}} aktualnych: {{mainstream}} mainstreamowych, {{open}} otwartych, {{uncensored}} bez cenzury), plus {{mediaCount}} modeli do obrazu, wideo, muzyki i głosu na tych samych kredytach.",
     filter:
       "Ty wybierasz poziom filtra: model na czat, a nawet na wiadomość. Modele bez cenzury odblokowuje jednorazowe potwierdzenie 18+, bez naszej warstwy odmów na wierzchu. Modele mainstreamowe zachowują filtry swojego producenta.",
     kinds:

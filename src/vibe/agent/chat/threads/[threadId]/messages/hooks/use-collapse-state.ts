@@ -22,7 +22,8 @@ import { create } from "zustand";
  */
 interface CollapseKey {
   messageId: string;
-  sectionType: "thinking" | "tool";
+  /** "steps" = the folded thinking + tool call row of the linear view */
+  sectionType: "thinking" | "tool" | "steps";
   sectionIndex: number;
 }
 

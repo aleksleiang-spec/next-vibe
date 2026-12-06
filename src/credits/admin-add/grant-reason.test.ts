@@ -107,7 +107,7 @@ it("stores the grant reason on pack, grant row and pack-funded usage", async () 
       "thea@unbottled.ai",
     ]);
     expect(sent[0]?.text).toContain(user.id);
-    expect(sent[0]?.text).toContain("Surface: cli");
+    expect(sent[0]?.text).toContain("Surface: CLI (platform cli)");
     expect(sent[0]?.text).not.toContain(created.data.email);
 
     const [pack] = await db

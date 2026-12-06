@@ -62,10 +62,15 @@ export const translations: typeof enTranslations = {
         description:
           "Predvolene zapnuté pre oba uzly HA. Uzol sa najprv vyradí z prevádzky. Caddy odošle nové požiadavky na druhý uzol a záznam DNS sa odoberie. Uzol dokončí prebiehajúce odpovede AI a úlohy, presunie klientov WebSocket a až potom dostane nový obraz. Začína server 1. Po aktualizácii prevezme prevádzku, kým server 2 dokončí svoje spracovanie. Po vypnutí sa kontajner obnoví bez čakania.",
       },
-      drainTimeout: {
-        title: "Čas na dokončenie požiadaviek (sekundy)",
+      drainStall: {
+        title: "Limit nečinnosti pri vyprázdňovaní (sekundy)",
         description:
-          "Čas, ktorý uzol pred reštartom najviac čaká na prebiehajúcu prácu AI. Zvyšné požiadavky dostanú čas na dokončenie podľa STREAM_DRAIN_TIMEOUT_MS. Potom sa prerušia a doterajší obsah sa uloží.",
+          "Uzol čaká, kým prebiehajúca práca napreduje (tokeny AI, kroky, streamované odpovede). Práca, ktorá sa toľko času nepohne, sa považuje za zaseknutú: nasadenie uzla hneď zlyhá, vypíše ID zaseknutých úloh a bežiacu aplikáciu nechá tak.",
+      },
+      drainMaxWait: {
+        title: "Horný limit vyprázdňovania (sekundy)",
+        description:
+          "Poistka: najdlhší čas, ktorý uzol čaká na prácu, ktorá stále napreduje. Po ňom nasadenie uzla zlyhá a bežiaca aplikácia ostane online.",
       },
       cleanup: {
         title: "Vyčistiť lokálne zdroje",
@@ -199,13 +204,19 @@ export const translations: typeof enTranslations = {
         secondaryFailed:
           "Na serveri 1 ({{target}}) beží nový obraz. Aktualizácia servera 2 ({{secondary}}) zlyhala: {{error}}. Server 2 ponechal alebo obnovil predchádzajúci obraz.",
         drainStart:
-          "🚰 Uzol {{node}} prestáva prijímať nové požiadavky. Obslúži ich druhý uzol. Prebiehajúce požiadavky AI majú najviac {{timeout}} s na dokončenie.",
+          "🚰 Uzol {{node}} prestáva prijímať nové požiadavky. Obslúži ich druhý uzol. Prebiehajúca práca AI sa dokončí, kým napreduje (zaseknutá po {{stall}} s bez pohybu, limit {{maxWait}} s).",
         drainSwap:
-          "🔀 {{from}} beží na novom obraze a opäť preberá prevádzku. Dokončujú sa požiadavky na {{to}} (najviac {{timeout}} s).",
+          "🔀 {{from}} beží na novom obraze a opäť preberá prevádzku. Dokončujú sa požiadavky na {{to}} (zaseknuté po {{stall}} s bez pohybu, limit {{maxWait}} s).",
         drainUndrained:
           "Uzol {{node}} znova obsluhuje prevádzku na predchádzajúcom obraze",
         drainLeftDrained:
           "Uzol {{node}} zostáva mimo prevádzky. Všetky požiadavky obsluhuje druhý uzol. Chyba: {{error}}. Po oprave na oboch serveroch spustite bash scripts/ha-node-drain.sh edge-off {{node}}.",
+        deployScriptFailed:
+          "Nasadzovací skript na {{target}} zlyhal: {{error}}",
+        secondaryOnlyMixedBuild:
+          "Server 2 ostáva v aktuálnom stave rotácie: Server 1 obsluhuje build {{primary}}, Server 2 teraz beží na {{secondary}}. Nasaďte tento commit na Server 1 alebo na oboch serveroch spustite: bash scripts/ha-node-drain.sh edge-off s2",
+        secondaryOnlyPrimaryUnreachable:
+          "Server 1 ({{target}}) je nedostupný: Server 2 je späť v rotácii len na vlastnom serveri. Keď Server 1 znova beží, spustite na ňom: bash scripts/ha-node-drain.sh edge-off s2",
         drainPreflightFailed:
           "Predbežná kontrola na {{target}} zamietla nasadenie. Nič sa nezmenilo: {{error}}",
         drainScriptMissing:

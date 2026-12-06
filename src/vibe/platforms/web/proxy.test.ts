@@ -38,6 +38,7 @@ describe("IOREDIS_WARM_STEPS", () => {
       "ioredis/built/connectors/index.js",
     );
     for (const path of [
+      "node:net",
       "node:tls",
       "ioredis/built/connectors/StandaloneConnector.js",
       "ioredis/built/connectors/SentinelConnector/FailoverDetector.js",

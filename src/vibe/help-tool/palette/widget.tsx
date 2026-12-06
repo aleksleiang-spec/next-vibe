@@ -2,7 +2,10 @@
 
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
 import { toIntlLocale } from "next-vibe/core/i18n/core/language-utils";
-import type { JwtPayloadType, JwtPrivatePayloadType } from "next-vibe/identity/auth/types";
+import type {
+  JwtPayloadType,
+  JwtPrivatePayloadType,
+} from "next-vibe/identity/auth/types";
 import { Button } from "next-vibe/ui/components/button";
 import {
   Dialog,
@@ -25,18 +28,31 @@ import { LoadingBlock } from "next-vibe/ui/components/loading-block";
 import { Span } from "next-vibe/ui/components/span";
 import { H3 } from "next-vibe/ui/components/typography";
 import { Ul } from "next-vibe/ui/components/ul";
+import { useRouter } from "next-vibe/ui/hooks/use-navigation";
 import { getElementById, querySelector } from "next-vibe/ui/lib/dom";
 import { type JSX, useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { catalogJobs } from "../jobs";
-import type { LibraryCatalog, LibraryCatalogEntry } from "../library/schema";
+import {
+  type LibraryCatalog,
+  type LibraryCatalogEntry,
+  libraryPageHref,
+} from "../library/schema";
 import { RecordSearchRow } from "../record-search";
 import { scopedTranslation } from "./i18n";
-import { matchesTerms, nextResultId, parseSearch, prefixes, rankTools, textRank } from "./model";
+import {
+  matchesTerms,
+  nextResultId,
+  paletteQueryForRoute,
+  parseSearch,
+  prefixes,
+  rankTools,
+  textRank,
+} from "./model";
 import {
   readRecent,
-  recentDestinationId,
   type RecentDestination,
+  recentDestinationId,
   rememberRecent,
   viewerSearchKey,
 } from "./recent";
@@ -64,16 +80,18 @@ export interface SearchPaletteProps {
   onOpenTool: (route: string, args?: Record<string, string>) => void;
 }
 
-export function paletteQueryForRoute(route: string): string | undefined {
-  return routeKey(route) === routeKey(paletteRoutes.customerSearch) ? prefixes.people : undefined;
-}
-
 const resultGroups = ["answer", "do", "records", "library", "recent"] as const;
 type ResultGroup = (typeof resultGroups)[number];
 type Group = ResultGroup | "all";
 
 const liveStatus = { "aria-live": "polite", "aria-atomic": true } as const;
-const resultIcons = { answer: Sparkles, do: Zap, records: User, library: Library, recent: History };
+const resultIcons = {
+  answer: Sparkles,
+  do: Zap,
+  records: User,
+  library: Library,
+  recent: History,
+};
 const recordPlaceholders = {
   customer: "peoplePlaceholder",
   payment: "paymentPlaceholder",
@@ -166,7 +184,9 @@ export function SearchPalette(props: SearchPaletteProps): JSX.Element | null {
         }}
       >
         <DialogTitle className="sr-only">{t("search")}</DialogTitle>
-        <DialogDescription className="sr-only">{t("placeholder")}</DialogDescription>
+        <DialogDescription className="sr-only">
+          {t("placeholder")}
+        </DialogDescription>
         {open && catalog && scope ? (
           <PaletteContents
             {...props}
@@ -201,6 +221,7 @@ function PaletteContents({
   query,
   onQueryChange,
   onOpenTool,
+  onOpenChange,
   scope,
   t,
   inputId,
@@ -217,6 +238,7 @@ function PaletteContents({
   query: string;
   onQueryChange: SearchPaletteProps["onQueryChange"];
   onOpenTool: SearchPaletteProps["onOpenTool"];
+  onOpenChange: SearchPaletteProps["onOpenChange"];
   scope: string;
   t: PaletteT;
   inputId: string;
@@ -227,6 +249,7 @@ function PaletteContents({
   group: Group;
   setGroup: (group: Group) => void;
 }): JSX.Element {
+  const router = useRouter();
   const listId = useId();
   const keyboardHintsId = useId();
   const restoreSelection = useRef(selection);
@@ -270,7 +293,9 @@ function PaletteContents({
     [routeKey(paletteRoutes.saleRefund), t("refundSale")],
     [routeKey(paletteRoutes.billApproval), t("bookBill")],
   ]);
-  const jobNames = new Map(catalogJobs(locale).map(({ id, name }) => [id, name]));
+  const jobNames = new Map(
+    catalogJobs(locale).map(({ id, name }) => [id, name]),
+  );
   const paymentEntry = entries.get(routeKey(paletteRoutes.payments));
   const showRefunds =
     !target &&
@@ -278,7 +303,9 @@ function PaletteContents({
     parsed.mode === "all" &&
     matchesTerms(parsed.text, terms.refund) &&
     paymentEntry?.scope === "platform";
-  const kinds = [...new Set([...targets.values()].map(({ kind }) => kind))].filter((kind) => {
+  const kinds = [
+    ...new Set([...targets.values()].map(({ kind }) => kind)),
+  ].filter((kind) => {
     if (target) {
       return kind === target.kind;
     }
@@ -313,7 +340,9 @@ function PaletteContents({
   const toolResult = (entry: LibraryCatalogEntry): PaletteResult => {
     const route = routeKey(entry.route);
     const pickerTarget =
-      route === routeKey(paletteRoutes.payments) ? undefined : targets.get(route);
+      route === routeKey(paletteRoutes.payments)
+        ? undefined
+        : targets.get(route);
     return {
       id: `tool:${route}`,
       title: labels.get(route) ?? entry.title,
@@ -347,10 +376,15 @@ function PaletteContents({
             id: "answer:refunds",
             title: t("refundAnswer"),
             description: t("refundNumber", {
-              count: new Intl.NumberFormat(toIntlLocale(locale)).format(records.refundCount),
+              count: new Intl.NumberFormat(toIntlLocale(locale)).format(
+                records.refundCount,
+              ),
             }),
             category: t("refundDescription"),
-            destination: { route: paymentEntry.route, args: refundedPaymentsArgs },
+            destination: {
+              route: paymentEntry.route,
+              args: refundedPaymentsArgs,
+            },
           },
         ]
       : [];
@@ -366,7 +400,11 @@ function PaletteContents({
             title: record.title,
             description: record.description,
             details: record.details,
-            destination: { ...destination, recordTitle: record.title, recordKind: record.kind },
+            destination: {
+              ...destination,
+              recordTitle: record.title,
+              recordKind: record.kind,
+            },
             record,
           },
         ]
@@ -378,14 +416,20 @@ function PaletteContents({
           if (parsed.mode === "people" && item.recordKind !== "customer") {
             return [];
           }
-          const title = item.recordTitle ?? labels.get(routeKey(item.route)) ?? item.entry.title;
-          return !parsed.text || textRank(`${title} ${item.entry.title}`, parsed.text)
+          const title =
+            item.recordTitle ??
+            labels.get(routeKey(item.route)) ??
+            item.entry.title;
+          return !parsed.text ||
+            textRank(`${title} ${item.entry.title}`, parsed.text)
             ? [
                 {
                   id: `recent:${recentDestinationId(item)}`,
                   title,
                   description:
-                    item.entry.title === title ? jobNames.get(item.entry.job) : item.entry.title,
+                    item.entry.title === title
+                      ? jobNames.get(item.entry.job)
+                      : item.entry.title,
                   destination: {
                     route: item.entry.route,
                     args: item.args,
@@ -398,7 +442,10 @@ function PaletteContents({
         })
       : [];
   const browseTools = Boolean(
-    parsed.text || parsed.mode === "actions" || group === "do" || group === "library",
+    parsed.text ||
+    parsed.mode === "actions" ||
+    group === "do" ||
+    group === "library",
   );
   const grouped: Record<ResultGroup, PaletteResult[]> = {
     answer,
@@ -433,13 +480,23 @@ function PaletteContents({
   const selectedId = selected?.id;
   useEffect(() => {
     if (selectedId && restoreSelection.current === selectedId) {
-      getElementById(resultRowId(listId, selectedId))?.scrollIntoView({ block: "nearest" });
+      getElementById(resultRowId(listId, selectedId))?.scrollIntoView({
+        block: "nearest",
+      });
       restoreSelection.current = undefined;
     }
   }, [listId, selectedId]);
-  const rememberSelection = (id: string): void => setSelection({ scope, query, id });
+  const rememberSelection = (id: string): void =>
+    setSelection({ scope, query, id });
   const openDestination = (destination: RecentDestination): void => {
     rememberRecent(scope, destination);
+    const entry = entries.get(routeKey(destination.route));
+    const href = entry && libraryPageHref(entry, locale);
+    if (href) {
+      onOpenChange(false);
+      router.push(href);
+      return;
+    }
     onOpenTool(destination.route, destination.args);
   };
   const openResult = (result: PaletteResult): void => {
@@ -461,7 +518,10 @@ function PaletteContents({
     onQueryChange(picker?.previousQuery ?? "");
     getElementById(inputId)?.focus();
   };
-  const moveSelection = (key: "ArrowDown" | "ArrowUp", focus: boolean): void => {
+  const moveSelection = (
+    key: "ArrowDown" | "ArrowUp",
+    focus: boolean,
+  ): void => {
     const next = nextResultId(
       visible.map(({ id }) => id),
       selectedId,
@@ -522,12 +582,14 @@ function PaletteContents({
     : peoplePicker
       ? t("findCustomer")
       : undefined;
-  const waitForLookup = records.pending || Boolean(kinds.length && parsed.text && !lookup);
+  const waitForLookup =
+    records.pending || Boolean(kinds.length && parsed.text && !lookup);
   const emptyLabel = waitForLookup
     ? t("loading")
     : records.failed
       ? t("lookupFailed")
-      : !parsed.text && (target || parsed.mode === "people" || parsed.mode === "records")
+      : !parsed.text &&
+          (target || parsed.mode === "people" || parsed.mode === "records")
         ? placeholder
         : !parsed.text && (group === "recent" || group === "all")
           ? t("emptyRecent")
@@ -547,13 +609,18 @@ function PaletteContents({
             <ArrowLeft className="size-4" />
           </Button>
         ) : (
-          <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <Search
+            className="size-5 shrink-0 text-muted-foreground"
+            aria-hidden="true"
+          />
         )}
         <Input
           id={inputId}
           className="min-h-12 min-w-0 flex-1 border-0 bg-transparent px-0 text-base shadow-none placeholder:text-muted-foreground"
           type="text"
-          aria-label={target || parsed.mode !== "all" ? placeholder : t("search")}
+          aria-label={
+            target || parsed.mode !== "all" ? placeholder : t("search")
+          }
           aria-describedby={keyboardHintsId}
           autoComplete="off"
           spellCheck={false}
@@ -586,7 +653,9 @@ function PaletteContents({
       {targetTitle ? (
         <Div className="border-b px-4 py-2">
           <Div className="text-sm font-semibold">{targetTitle}</Div>
-          <Div className="text-xs text-muted-foreground">{t("chooseRecord")}</Div>
+          <Div className="text-xs text-muted-foreground">
+            {t("chooseRecord")}
+          </Div>
         </Div>
       ) : (
         <Div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b px-3 py-1 sm:px-4">
@@ -640,9 +709,13 @@ function PaletteContents({
                         type="button"
                         variant="ghost"
                         tabIndex={result.id === selectedId ? 0 : -1}
-                        aria-current={result.id === selectedId ? "true" : undefined}
+                        aria-current={
+                          result.id === selectedId ? "true" : undefined
+                        }
                         className={`h-auto min-h-11 w-full justify-start gap-3 whitespace-normal rounded-md px-2 py-2 hover:bg-accent aria-[current=true]:bg-accent aria-[current=true]:text-accent-foreground ${
-                          key === "answer" ? "border border-primary/30 bg-primary/5 p-3" : ""
+                          key === "answer"
+                            ? "border border-primary/30 bg-primary/5 p-3"
+                            : ""
                         }`}
                         onMouseEnter={() => {
                           if (result.id !== selectedId) {
@@ -673,7 +746,11 @@ function PaletteContents({
           })}
           <Div
             {...liveStatus}
-            className={visible.length ? "sr-only" : "px-3 py-5 text-sm text-muted-foreground"}
+            className={
+              visible.length
+                ? "sr-only"
+                : "px-3 py-5 text-sm text-muted-foreground"
+            }
           >
             {visible.length ? undefined : emptyLabel}
           </Div>
@@ -692,7 +769,9 @@ function PaletteContents({
                 details={selected.details}
               />
               {selected.category && (
-                <Div className="mt-2 text-xs text-muted-foreground">{selected.category}</Div>
+                <Div className="mt-2 text-xs text-muted-foreground">
+                  {selected.category}
+                </Div>
               )}
             </Div>
             {previewActions.length > 0 && (
@@ -723,7 +802,10 @@ function PaletteContents({
         )}
       </Div>
       {visible.length > 0 && records.failed && (
-        <Div {...liveStatus} className="border-t px-4 py-2 text-xs text-muted-foreground">
+        <Div
+          {...liveStatus}
+          className="border-t px-4 py-2 text-xs text-muted-foreground"
+        >
           {t("lookupFailed")}
         </Div>
       )}

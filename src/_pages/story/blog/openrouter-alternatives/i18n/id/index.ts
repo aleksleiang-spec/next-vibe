@@ -2,25 +2,44 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Alternatif OpenRouter Tanpa Sensor | {{appName}}",
+    title: "Model Tanpa Sensor OpenRouter & Alternatif | {{appName}}",
     description:
-      "OpenRouter tidak punya model abliterated. Bandingkan OpenUncensored, Refuseless, NEAR AI Cloud, NanoGPT, Venice, dan {{appName}}: biaya, privasi, format API.",
+      "Model OpenRouter mana yang tanpa sensor? 17 tune roleplay, 0 abliterated. Bandingkan OpenRouter dengan API abliterated, NanoGPT, Venice, dan {{appName}}.",
     category: "Panduan Developer",
-    imageAlt: "Perbandingan alternatif OpenRouter tanpa sensor untuk developer",
+    imageAlt: "Model tanpa sensor OpenRouter dan alternatif API abliterated",
     keywords:
-      "alternatif OpenRouter tanpa sensor, uncensored OpenRouter alternative, alternatif OpenRouter, OpenRouter alternatives, model tanpa sensor OpenRouter, API model abliterated, API LLM tanpa sensor, OpenUncensored, Refuseless, NEAR AI Cloud, UncensoredLLM.ai, abliteration.ai, Featherless, OpenRouter vs NanoGPT, situs seperti OpenRouter, gateway API LLM, API kompatibel OpenAI, API kompatibel Anthropic, {{appName}}",
+      "model tanpa sensor OpenRouter, OpenRouter uncensored models, alternatif OpenRouter tanpa sensor, alternatif OpenRouter, OpenRouter alternatives, API model abliterated, API LLM tanpa sensor, OpenUncensored, Refuseless, NEAR AI Cloud, UncensoredLLM.ai, abliteration.ai, Featherless, OpenRouter vs NanoGPT, situs seperti OpenRouter, gateway API LLM, API kompatibel OpenAI, API kompatibel Anthropic, {{appName}}",
   },
   hero: {
     backToBlog: "Kembali ke Blog",
     category: "Panduan Developer",
     readTime: "11 menit baca",
-    title: "Alternatif OpenRouter tanpa sensor",
+    title:
+      "Model tanpa sensor OpenRouter: apa yang ada di OpenRouter dan di mana mencari model abliterated",
     subtitle:
-      "{{count}} alternatif dan {{appName}}, dibandingkan dari cakupan model tanpa sensor, format API, dan biaya. Dicek {{date}}.",
+      "OpenRouter memuat 17 tune roleplay dan 0 model abliterated. Bandingkan {{count}} API tanpa sensor dan {{appName}} soal cakupan, format, dan biaya. Dicek {{date}}.",
   },
   intro: {
-    lead: "OpenRouter menaruh 477 model di balik satu kunci. Untuk kerja tanpa sensor, raknya tipis: 17 tune roleplay atau tanpa sensor, dan tidak satu pun model abliterated.",
-    p2: "Jadi kami mengecek host API tanpa sensor, host roleplay bertarif tetap, gateway, dan aplikasi berdasarkan dokumentasi, harga, dan daftar model mereka sendiri. Kami juga membeli akses model dari OpenRouter: {{openRouterModels}} model kami dirutekan lewat sana.",
+    lead: "Dari 477 model, OpenRouter hanya punya 17 fine-tune roleplay atau tanpa sensor (seperti Venice Uncensored, Hermes 4 405B, dan Magnum v4 72B), dan nol model abliterated. Jika Anda butuh bobot abliterated seperti {{abliteratedSample}} atau model bersudut pandang sendiri lewat API, Anda perlu penyedia kedua.",
+    p2: "Kami mengaudit katalog publik OpenRouter bersama host API tanpa sensor, host roleplay tarif tetap, gateway, dan aplikasi berdasarkan dokumentasi dan harga resmi mereka. Kami juga merutekan {{openRouterModels}} model kami lewat OpenRouter.",
+  },
+  summaryTable: {
+    colOpenRouter: "OpenRouter (17 tune, 0 abliterated)",
+    colUs: "{{appName}} (abliterated & tanpa sensor)",
+    row1Left:
+      "17 fine-tune roleplay atau tanpa sensor dari 477 model: Venice Uncensored, Hermes 4 405B, Cydonia, Skyfall, Magnum v4 72B, Euryale, MythoMax.",
+    row1Right:
+      "{{abliteratedCount}} model abliterated aktif di API, termasuk {{abliteratedSample}}.",
+    row2Left:
+      "0 model abliterated. Model unggulan standar tetap memakai filter keamanan dari penyedianya.",
+    row2RightOwn:
+      "{{ownModel}}: dilatih dengan buku dan dokumen yang dilarang di internet arus utama, sehingga menghasilkan model dengan pandangan politik yang berseberangan.",
+    row2RightAlt:
+      "Total {{apiUncensored}} model tanpa sensor aktif di API, tanpa lapisan penolakan tambahan.",
+    row3Left:
+      "Khusus API (biaya beli kredit 5,5%, tanpa markup token). Format OpenAI.",
+    row3Right:
+      "API OpenAI, Responses, dan Anthropic Messages plus chat browser dalam satu saldo. API terbuka dengan paket apa pun mulai {{apiSubPrice}}/bln.",
   },
   shelf: {
     title: "Isi OpenRouter untuk kerja tanpa sensor",

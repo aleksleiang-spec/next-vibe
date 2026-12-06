@@ -2,27 +2,27 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "GGUF abliterated: qual quantização baixar | {{appName}}",
+    title: "GGUF abliterado: qual quantização baixar | {{appName}}",
     description:
-      "Escolha a quantização GGUF de um modelo abliterated: calcule o tamanho pelos parâmetros, planeje a memória e confira o model card antes de baixar 20 GB.",
+      "Escolha a quantização GGUF de um modelo abliterado: calcule o tamanho pelos parâmetros, planeje a memória e confira o model card antes de baixar 20 GB.",
     category: "Guia local",
     imageAlt:
-      "Calculando o tamanho das quantizações GGUF de um modelo abliterated",
+      "Calculando o tamanho das quantizações GGUF de um modelo abliterado",
     keywords:
-      "melhor llm sem censura local, modelo abliterated gguf, qual quantização gguf baixar, quantização gguf explicada, tamanho arquivo gguf, best local uncensored llm, best abliterated models, abliterated gguf, Q4_K_M vs Q8_0, gguf vram, abliterated model card, heretic gguf, hf download gguf, {{appName}}",
+      "melhor llm sem censura local, modelo abliterado gguf, qual quantização gguf baixar, quantização gguf explicada, tamanho arquivo gguf, best local uncensored llm, best abliterated models, gguf abliterado, Q4_K_M vs Q8_0, gguf vram, model card abliterado, heretic gguf, hf download gguf, {{appName}}",
   },
   hero: {
     backToBlog: "Voltar ao blog",
     category: "Guia local",
     readTime: "9 min de leitura",
     title:
-      "Modelos abliterated em GGUF. Escolha a quantização antes de baixar.",
+      "Modelos abliterados em GGUF. Escolha a quantização antes de baixar.",
     subtitle:
-      "Uma multiplicação diz o tamanho de um arquivo GGUF. Oito checagens no model card dizem se o download vale a pena. Tudo testado num modelo abliterated de verdade.",
+      "Uma multiplicação diz o tamanho de um arquivo GGUF. Oito checagens no model card dizem se o download vale a pena. Tudo testado num modelo abliterado de verdade.",
   },
   intro: {
     lead: "O melhor LLM sem censura para rodar local não serve de nada se o arquivo não couber na sua memória ou se não for o modelo que você acha que é. As duas coisas dá para checar antes de baixar um único gigabyte.",
-    p2: 'Este guia cobre a etapa entre "achei um modelo abliterated" e "está rodando": ler os nomes das quantizações GGUF, calcular tamanho e memória e conferir o model card. O exemplo é o GLM-4.7-Flash-heretic, um modelo abliterated com repositório GGUF publicado. Todos os números vêm de fontes públicas, com links no fim.',
+    p2: 'Este guia cobre a etapa entre "achei um modelo abliterado" e "está rodando": ler os nomes das quantizações GGUF, calcular tamanho e memória e conferir o model card. O exemplo é o GLM-4.7-Flash-heretic, um modelo abliterado com repositório GGUF publicado. Todos os números vêm de fontes públicas, com links no fim.',
   },
   gguf: {
     title: "O que é um arquivo GGUF",
@@ -94,7 +94,7 @@ export const translations: typeof enTranslations = {
     },
     quantizer: {
       label: "Quem gerou o GGUF.",
-      body: "Aqui, a mesma conta que fez os pesos abliterated publicou os arquivos GGUF. Quantizações de terceiros são comuns e tudo bem, mas são mais uma parte em quem você precisa confiar.",
+      body: "Aqui, a mesma conta que fez os pesos abliterados publicou os arquivos GGUF. Quantizações de terceiros são comuns e tudo bem, mas são mais uma parte em quem você precisa confiar.",
     },
     fixes: {
       label: "Correções do programa citadas.",
@@ -132,7 +132,7 @@ export const translations: typeof enTranslations = {
       "Arquiteturas novas precisam de suporte no programa. Um arquivo que carrega numa build do llama.cpp pode falhar numa mais antiga.",
     untested:
       "Listamos os números de recusa do card como foram publicados. Não medimos de novo e não citamos respostas de modelo.",
-    us: "O {{appName}} não carrega seus arquivos GGUF locais. Em vez disso, ele hospeda modelos abliterated e sem censura para você.",
+    us: "O {{appName}} não carrega seus arquivos GGUF locais. Em vez disso, ele hospeda modelos abliterados e sem censura para você.",
   },
   next: {
     title: "Guias relacionados",
@@ -141,8 +141,8 @@ export const translations: typeof enTranslations = {
       "Rodar um modelo sem censura no Ollama: tags, contexto e instalação",
     heretic: "GLM 4.7 Flash Heretic: checkpoint hospedado ou GGUF local",
     methods:
-      "Abliterated, fine-tune ou visão de mundo própria: como os modelos sem censura se diferenciam",
-    hosted: "Modelos abliterated hospedados, com contexto e preço por mensagem",
+      "Abliterados, fine-tune ou visão de mundo própria: como os modelos sem censura se diferenciam",
+    hosted: "Modelos abliterados hospedados, com contexto e preço por mensagem",
   },
   faq: {
     title: "Perguntas frequentes",
@@ -163,12 +163,12 @@ export const translations: typeof enTranslations = {
       a: "Não. Os metadados mostram o máximo. O programa reserva o que você configurar, e a memória cresce com o contexto que você realmente usa.",
     },
     card: {
-      q: "O que o model card de um modelo abliterated deve mostrar?",
+      q: "O que o model card de um modelo abliterado deve mostrar?",
       a: "O modelo base com link, o método e a versão da ferramenta, como os números de recusa foram medidos, a licença, um template de chat, quem quantizou os arquivos e as correções de programa de que eles dependem.",
     },
     online: {
-      q: "Dá para usar modelos abliterated sem baixar nada?",
-      a: "Dá. O {{appName}} hospeda modelos abliterated e sem censura no navegador, depois de uma confirmação única de 18+. Nesse caso, os prompts vão para um servidor em vez de ficar na sua máquina.",
+      q: "Dá para usar modelos abliterados sem baixar nada?",
+      a: "Dá. O {{appName}} hospeda modelos abliterados e sem censura no navegador, depois de uma confirmação única de 18+. Nesse caso, os prompts vão para um servidor em vez de ficar na sua máquina.",
     },
   },
   sources: {
@@ -194,8 +194,8 @@ export const translations: typeof enTranslations = {
   cta: {
     title: "Pule o download de 18 GB",
     subtitle:
-      "O {{appName}} roda modelos abliterated e sem censura no navegador. Escolha um e troque quando quiser.",
-    start: "Ver os modelos abliterated",
+      "O {{appName}} roda modelos abliterados e sem censura no navegador. Escolha um e troque quando quiser.",
+    start: "Ver os modelos abliterados",
     models: "Comparar todos os modelos",
   },
 };

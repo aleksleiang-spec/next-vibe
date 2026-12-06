@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 
 import { AnalyticsGranularity, AnalyticsRange } from "./enum";
-import { formatAnalyticsValue, niceTicks, sparkline } from "./format";
+import { formatAnalyticsValue, formatPeriod, niceTicks, sparkline } from "./format";
 import {
   bucketKey,
   fillBuckets,
@@ -116,5 +116,7 @@ describe("helpers", () => {
     ).toBe("¥5.00");
     expect(niceTicks(87)).toEqual([0, 50, 100]);
     expect(sparkline([0, 1, 2, 3])).toHaveLength(4);
+    expect(formatPeriod("2026-11-04", "2026-11-04", "en-US")).toBe("Nov 4, 2026");
+    expect(formatPeriod("2026-11-04", "2026-11-04", "de-DE")).toBe("4. Nov. 2026");
   });
 });

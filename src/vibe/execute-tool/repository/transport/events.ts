@@ -9,7 +9,7 @@ import type { ToolExecutionContext } from "next-vibe/core/execution-context";
 
 import type { WidgetData } from "../../../core/utils/json";
 import type { Platform } from "../../../platforms/platforms";
-import type { CallbackModeValue } from "../../constants";
+import { CallbackMode, type CallbackModeValue } from "../../constants";
 import executeDefinition from "../../definition";
 import type { RouteExecuteContext } from "../types";
 
@@ -40,6 +40,13 @@ export async function emitToolRequest(params: {
 }): Promise<void> {
   const { createEndpointEmitter } =
     await import("../../../realtime/core/emitter");
+  if (
+    (params.callbackMode === CallbackMode.WAIT ||
+      params.callbackMode === CallbackMode.END_LOOP) &&
+    params.toolExecutionContext.abortSignal.aborted
+  ) {
+    return;
+  }
   // The wire carries only the caller's fixture thread id (a string) — the
   // receiver rebuilds its own headless context around it. Spreading the full
   // ToolExecutionContext object would not match the string wire schema.

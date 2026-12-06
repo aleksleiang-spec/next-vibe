@@ -15,6 +15,7 @@ import {
   type ToolSet,
 } from "ai";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
+import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
 import type { ChatMessage } from "../../../chat/db";
@@ -23,7 +24,7 @@ import {
   extractLanguageModelRequestId,
   mergeProviderJobIds,
 } from "../../../shared/provider-job-id";
-import type { ChatModelId, ChatModelOption } from "../../models";
+import { ChatModelId, type ChatModelOption } from "../../models";
 import {
   type OpenUncensoredCharge,
   takeOpenUncensoredCharge,
@@ -35,6 +36,7 @@ import {
 import { worstCaseInputCredits } from "../core/input-cost-gate";
 import type { ToolExecutionContextImpl } from "../core/stream";
 import { estimateInputTokens } from "../core/token-estimator";
+import type { CompactionProviderTiming } from "../core/turn-timing";
 import { readCacheUsage, TokenAccumulator } from "../loop/token-accumulator";
 
 /**
@@ -42,6 +44,9 @@ import { readCacheUsage, TokenAccumulator } from "../loop/token-accumulator";
  * streams well within this; only a stalled provider connection exceeds it.
  */
 const COMPACTING_LLM_TIMEOUT_MS = 600_000;
+
+/** Match the main stream's tolerance for approximate prompt estimates. */
+const COMPACTING_CONTEXT_REFUSAL_FACTOR = 1.5;
 
 /**
  * Build compacting instructions (without conversation text)
@@ -80,6 +85,7 @@ type CompactingInterruption =
 /**
  * Outcome of the shared summarization stream. The caller decides the failure
  * policy per status:
+ * - "input-context-exceeded": the summarizer input exceeds its context window.
  * - "done": finish part received, non-empty summary, emitCompactingDone emitted.
  * - "no-finish": stream ended or was interrupted before a finish part; no
  *   emitCompactingDone was emitted.
@@ -90,6 +96,7 @@ type CompactingInterruption =
 export type CompactingLLMOutcome =
   | { status: "done"; compactedSummary: string }
   | { status: "input-unaffordable" }
+  | { status: "input-context-exceeded"; inputTokens: number }
   | {
       status: "no-finish";
       compactedSummary: string;
@@ -146,7 +153,7 @@ export async function runCompactingLLM(params: {
   logger: EndpointLogger;
 }): Promise<CompactingLLMOutcome> {
   const {
-    compactingMessages,
+    compactingMessages: sourceMessages,
     providerModel,
     modelConfig,
     model,
@@ -158,21 +165,55 @@ export async function runCompactingLLM(params: {
     ctx,
     logger,
   } = params;
+  // The summary preserves decisions, answers and tool results. The model's
+  // private reasoning may be long and is irrelevant to that handoff.
+  const compactingMessages = sourceMessages.flatMap(
+    (message): ModelMessage[] => {
+      if (message.role !== "assistant" || !Array.isArray(message.content)) {
+        return [message];
+      }
+      const content = message.content.filter(
+        (part) => part.type !== "reasoning",
+      );
+      return content.length > 0 ? [{ ...message, content }] : [];
+    },
+  );
 
   const estimatedInputTokens = estimateInputTokens(
     compactingMessages,
     "",
     undefined,
   );
+  // The summarizer runs before the main conversation's context guard. It
+  // needs its own admission check after conversion and reasoning removal.
+  if (
+    estimatedInputTokens >
+    modelConfig.contextWindow * COMPACTING_CONTEXT_REFUSAL_FACTOR
+  ) {
+    return {
+      status: "input-context-exceeded",
+      inputTokens: estimatedInputTokens,
+    };
+  }
+
   const inputCredits = worstCaseInputCredits(modelConfig, estimatedInputTokens);
   if (inputCredits > Math.max(0, params.remainingCredits)) {
-    logger.warn("[Compacting] Input exceeds available credits before inference", {
+    logger.info(OperationalOutcome.COMPACTING_INPUT_UNAFFORDABLE, {
       model,
       apiProvider: modelConfig.apiProvider,
       providerModel: modelConfig.providerModel,
       inputTokens: estimatedInputTokens,
       inputCredits,
       remainingCredits: params.remainingCredits,
+      streamFailureEvidence: {
+        threadId,
+        compactingMessageId,
+        streamRunId: ctx.streamRunId ?? null,
+        parentStep: ctx.tokenStepCount,
+        inputMessageCount: compactingMessages.length,
+        messagesToCompact: messagesToCompact.length,
+        providerDispatched: false,
+      },
     });
     return { status: "input-unaffordable" };
   }
@@ -189,6 +230,22 @@ export async function runCompactingLLM(params: {
   let reasoningChars = 0;
   const requestStartedAt = Date.now();
   const monotonicStartedAt = performance.now();
+  const requestedReasoningEffort =
+    modelConfig.apiProvider === ApiProvider.OPENUNCENSORED &&
+    (modelConfig.providerModel === ChatModelId.GLM_5_3_FLASH_UNCENSORED ||
+      modelConfig.providerModel === ChatModelId.GLM_5_3_UNCENSORED)
+      ? "high"
+      : null;
+  const providerTiming: CompactionProviderTiming = {
+    providerModel: modelConfig.providerModel,
+    estimatedInputTokens,
+    inputMessageCount: compactingMessages.length,
+    requestedReasoningEffort,
+    elapsedMs: 0,
+    summaryChars: 0,
+  };
+  const elapsedMs = (): number =>
+    Math.round(performance.now() - monotonicStartedAt);
   const timeoutSignal = AbortSignal.timeout(COMPACTING_LLM_TIMEOUT_MS);
   const compactingSignal = AbortSignal.any([abortSignal, timeoutSignal]);
   let wireSettlement: Promise<OpenUncensoredCharge | null> | undefined;
@@ -220,7 +277,8 @@ export async function runCompactingLLM(params: {
     let interruption: CompactingInterruption | null = null;
     if (compactingSignal.aborted) {
       interruption =
-        timeoutSignal.aborted && compactingSignal.reason === timeoutSignal.reason
+        timeoutSignal.aborted &&
+        compactingSignal.reason === timeoutSignal.reason
           ? "compacting-deadline"
           : "outer-stream";
     } else if (lastPartType === "abort") {
@@ -236,7 +294,7 @@ export async function runCompactingLLM(params: {
         providerModel: modelConfig.providerModel,
         streamFailureEvidence: {
           compactingMessageId,
-          elapsedMs: Math.round(performance.now() - monotonicStartedAt),
+          elapsedMs: elapsedMs(),
           timeoutMs: COMPACTING_LLM_TIMEOUT_MS,
           lastPartType,
           sdkProvider:
@@ -262,10 +320,29 @@ export async function runCompactingLLM(params: {
       messages: compactingMessages,
       allowSystemInMessages: true,
       ...temperatureParam,
+      // OpenUncensored GLM 5.3 uses max reasoning unless requested. The
+      // flagship spent 7,236 reasoning tokens before returning a 771-char summary.
+      providerOptions: requestedReasoningEffort
+        ? {
+            [ApiProvider.OPENUNCENSORED]: {
+              reasoningEffort: requestedReasoningEffort,
+            },
+          }
+        : undefined,
       // Hard cap: a stalled provider must fail the compacting call quickly
       // (the caller aborts the stream cleanly) instead of holding the
       // thread until a network-level timeout minutes later.
       abortSignal: compactingSignal,
+      onStepEnd: (step): void => {
+        providerTiming.sdkProviderMs = Math.round(
+          step.performance.responseTimeMs,
+        );
+        providerTiming.finishReason = step.finishReason;
+        providerTiming.inputTokens = step.usage.inputTokens;
+        providerTiming.outputTokens = step.usage.outputTokens;
+        providerTiming.reasoningTokens =
+          step.usage.outputTokenDetails.reasoningTokens;
+      },
     });
 
     // Inline <think>…</think> reasoning never belongs in the summary.
@@ -273,9 +350,13 @@ export async function runCompactingLLM(params: {
     const appendSummary = (events: InlineThinkEvent[]): void => {
       for (const event of events) {
         if (event.type === "text") {
+          if (event.text.trim() !== "") {
+            providerTiming.firstSummaryMs ??= elapsedMs();
+          }
           compactedSummary += event.text;
           ctx.dbWriter.emitCompactingDelta(compactingMessageId, event.text);
         } else if (event.type === "reasoning-delta") {
+          providerTiming.firstReasoningMs ??= elapsedMs();
           reasoningChars += event.text.length;
         }
       }
@@ -286,6 +367,7 @@ export async function runCompactingLLM(params: {
         break;
       }
       if (part.type === "reasoning-delta") {
+        providerTiming.firstReasoningMs ??= elapsedMs();
         reasoningDeltaCount++;
         reasoningChars += part.text.length;
       }
@@ -362,6 +444,7 @@ export async function runCompactingLLM(params: {
           uncachedInputTokens,
           tokenUsage: { cachedInputTokens, cacheWriteTokens },
           model,
+          apiProvider: modelConfig.apiProvider,
           messagesToCompact,
           user,
           creditCost,
@@ -389,6 +472,9 @@ export async function runCompactingLLM(params: {
     const errorObj = error instanceof Error ? error : new Error(String(error));
     return { status: "exception", error: errorObj };
   } finally {
+    providerTiming.elapsedMs = elapsedMs();
+    providerTiming.summaryChars = compactedSummary.length;
+    ctx.turnTiming?.recordCompactionProvider(providerTiming);
     await settleWireCharge();
   }
 

@@ -19,6 +19,7 @@ import { createFixtureFetch } from "../../ai-stream/testing/fetch-cache";
 import { agentEnv } from "../../env";
 import { PROVIDER_SETUP_INSTRUCTIONS } from "../../env-availability";
 import { SearchProvider } from "../enum";
+import type { WebSearchOptions } from "../provider";
 import { type RawSearchResultAge, readSearchResultAge } from "../result-age";
 import type { BraveSearchGetResponseOutput } from "./definition";
 import type { BraveT } from "./i18n";
@@ -55,6 +56,7 @@ interface BraveSearchConfig {
   includeNews?: boolean;
   freshness?: "past_day" | "past_week" | "past_month" | "past_year";
   safesearch?: "off" | "moderate" | "strict";
+  observeSupplier?: WebSearchOptions["observeSupplier"];
 }
 
 /**
@@ -80,6 +82,7 @@ export class BraveSearchRepository {
       maxResults?: number;
       includeNews?: boolean;
       freshness?: "past_day" | "past_week" | "past_month" | "past_year";
+      observeSupplier?: WebSearchOptions["observeSupplier"];
     },
     logger: EndpointLogger,
     t: BraveT,
@@ -118,6 +121,7 @@ export class BraveSearchRepository {
       maxResults: options.maxResults,
       includeNews: options.includeNews,
       freshness: options.freshness,
+      observeSupplier: options.observeSupplier,
     };
 
     const fetchResult = await this.fetchResults(
@@ -226,9 +230,16 @@ export class BraveSearchRepository {
       }
 
       const data = (await response.json()) as BraveSearchApiResponse;
-      return success({
-        results: this.parseResults(data, logger, config.includeNews),
+      const results = this.parseResults(data, logger, config.includeNews);
+      const webResults = data.web?.results;
+      const newsResults = config.includeNews ? data.news?.results : undefined;
+      config.observeSupplier?.({
+        status: response.status,
+        resultSectionPresent: Array.isArray(webResults) || Array.isArray(newsResults),
+        suppliedCount: (webResults?.length ?? 0) + (newsResults?.length ?? 0),
+        acceptedCount: results.length,
       });
+      return success({ results });
     } catch (error) {
       clearTimeout(timeoutId);
       const isTimeout = error instanceof Error && error.name === "AbortError";

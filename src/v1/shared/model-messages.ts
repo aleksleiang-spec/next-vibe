@@ -125,7 +125,7 @@ export function imagePartFromUrl(url: string): UserPart | undefined {
   if (url.startsWith("data:")) {
     return { type: "image", image: url };
   }
-  if (URL.canParse(url) && /^https?:/.test(url)) {
+  if (URL.canParse(url) && /^https?:/i.test(url)) {
     return { type: "image", image: new URL(url) };
   }
   return undefined;
@@ -166,7 +166,10 @@ export function toolOutput(
         data: { type: "data", data: data.data },
         mediaType: data.mediaType,
       });
-    } else if (URL.canParse(piece.imageUrl)) {
+    } else if (
+      URL.canParse(piece.imageUrl) &&
+      /^https?:/i.test(piece.imageUrl)
+    ) {
       value.push({
         type: "file",
         data: { type: "url", url: new URL(piece.imageUrl) },

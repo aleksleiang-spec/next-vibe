@@ -13,8 +13,8 @@ import {
   type ChatModelOption,
   chatModelOptionsPool,
 } from "next-vibe/agent/ai-stream/models";
+import { OPENROUTER_TOKEN_FALLBACK_MULTIPLIER } from "next-vibe/agent/ai-stream/providers/openrouter/pricing";
 import {
-  billsUpstreamCost,
   TokenAccumulator,
 } from "next-vibe/agent/ai-stream/repository/loop/token-accumulator";
 import {
@@ -23,7 +23,10 @@ import {
 } from "next-vibe/agent/ai-stream/testing/e2e-credit-user";
 import { getEnvAvailability } from "next-vibe/agent/env-availability";
 import {
+  ApiProvider,
   calculateCreditCost,
+  calculateTokenCostUsd,
+  providerUsdToCredits,
   upstreamCostToCredits,
 } from "next-vibe/agent/models/models";
 import { isUncensoredContent } from "next-vibe/agent/models/uncensored-consent/constants";
@@ -61,15 +64,33 @@ const logger = createEndpointLogger(false, defaultLocale);
 const { t } = scopedTranslation.scopedT(defaultLocale);
 const { t: creditsT } = creditsScopedTranslation.scopedT(defaultLocale);
 
-const USAGE: InferenceUsage = {
+const USAGE = {
   inputTokens: 20_000,
   outputTokens: 2_000,
   cachedInputTokens: 5_000,
   cacheWriteTokens: 2_000,
   reasoningTokens: 0,
-};
+} satisfies InferenceUsage;
 /** Real upstream cost of one call: an endpoint far pricier than the list price. */
 const UPSTREAM_USD = 0.0731;
+
+function expectedCreditsWithoutReceipt(
+  model: ChatModelOption,
+  listedCredits: number,
+  uncachedInputTokens: number,
+  listedInputRate: number,
+): number {
+  if (model.apiProvider !== ApiProvider.OPENROUTER) {
+    return Math.ceil(listedCredits * 100 - 1e-9) / 100;
+  }
+  const maxInputRate = providerUsdToCredits(model.maxInputTokenCost ?? 0, model.apiProvider);
+  const inputPremium = Math.max(0, maxInputRate - listedInputRate);
+  const reservedCredits = Math.max(
+    listedCredits * OPENROUTER_TOKEN_FALLBACK_MULTIPLIER,
+    listedCredits + (uncachedInputTokens * inputPremium) / 1_000_000,
+  );
+  return Math.ceil(reservedCredits * 10 - 1e-9) / 10;
+}
 
 function openRouterMeta(cost: number): ProviderMetadata {
   return { openrouter: { provider: "Parasail", usage: { cost } } };
@@ -191,6 +212,7 @@ interface UsageRow {
   cacheWriteTokens: number;
   apiProvider: string | undefined;
   upstreamCostUsd: number | undefined;
+  fallbackCostUsd: number | undefined;
   billingBasis: string | undefined;
   upstreamProvider: string | null | undefined;
 }
@@ -224,6 +246,8 @@ async function usageRows(user: JwtPrivatePayloadType): Promise<UsageRow[]> {
       "apiProvider" in row.metadata ? row.metadata.apiProvider : undefined,
     upstreamCostUsd:
       "upstreamCostUsd" in row.metadata ? row.metadata.upstreamCostUsd : undefined,
+    fallbackCostUsd:
+      "fallbackCostUsd" in row.metadata ? row.metadata.fallbackCostUsd : undefined,
     billingBasis:
       "billingBasis" in row.metadata ? row.metadata.billingBasis : undefined,
     upstreamProvider:
@@ -267,7 +291,8 @@ describe("/v1 bills OpenRouter models at real upstream cost", () => {
     const models = listUserCallableModels(payer.user, await getEnvAvailability());
     model = models.find(
       (m) =>
-        billsUpstreamCost(m) &&
+        m.apiProvider === ApiProvider.OPENROUTER &&
+        typeof m.creditCost !== "number" &&
         !isUncensoredContent(m.content) &&
         (m.inputTokenCost ?? 0) > 0,
     );
@@ -343,7 +368,12 @@ describe("/v1 bills OpenRouter models at real upstream cost", () => {
       const unrounded = ((tokens.inputTokens - tokens.cachedInputTokens - tokens.cacheWriteTokens) * input +
         tokens.cachedInputTokens * read + (tokens.cacheWriteTokens - hourTokens) * write +
         hourTokens * (hour ?? write) + tokens.outputTokens * output) / 1_000_000;
-      const expected = Math.ceil(unrounded * 100 - 1e-9) / 100;
+      const expected = expectedCreditsWithoutReceipt(
+        option,
+        unrounded,
+        tokens.inputTokens - tokens.cachedInputTokens - tokens.cacheWriteTokens,
+        input,
+      );
       const bill = TokenAccumulator.chargeSingleCall(option, tokens, undefined, logger);
       expect(bill.credits, `${option.id}/${option.apiProvider}`).toBe(expected);
     }
@@ -369,8 +399,9 @@ describe("/v1 bills OpenRouter models at real upstream cost", () => {
       }
       const mixed = {inputTokens: 1200, outputTokens: 340, cachedInputTokens: 500, cacheWriteTokens: 300, reasoningTokens: 0};
       const input = rates.input_credits_per_million_tokens;
-      const expected = Math.ceil(((400 * input + 500 * (rates.cache_read_credits_per_million_tokens ?? input) +
-        300 * (rates.cache_write_credits_per_million_tokens ?? input) + 340 * rates.output_credits_per_million_tokens) / 1e6) * 100 - 1e-9) / 100;
+      const listedCredits = (400 * input + 500 * (rates.cache_read_credits_per_million_tokens ?? input) +
+        300 * (rates.cache_write_credits_per_million_tokens ?? input) + 340 * rates.output_credits_per_million_tokens) / 1e6;
+      const expected = expectedCreditsWithoutReceipt(option, listedCredits, 400, input);
       const before = await usageRows(payer.user);
       const completion = await call("chat", key, option.id, false, runnerWith(undefined, mixed));
       expect(completion.status, family).toBe(200);
@@ -400,7 +431,7 @@ describe("/v1 bills OpenRouter models at real upstream cost", () => {
       if (!model) {
         return;
       }
-      const expected = upstreamCostToCredits(UPSTREAM_USD);
+      const expected = upstreamCostToCredits(UPSTREAM_USD, model.apiProvider);
       const tokenPrice = calculateCreditCost(
         model,
         USAGE.inputTokens,
@@ -436,16 +467,22 @@ describe("/v1 bills OpenRouter models at real upstream cost", () => {
       expect(Math.round((before - (await balanceOf(payer.user))) * 100) / 100).toBe(expected);
     });
 
-    it(`${label}: no reported cost falls back to the token price with a warning`, async () => {
+    it(`${label}: no reported cost uses the funded fallback with a warning`, async () => {
       if (!model) {
         return;
       }
-      const tokenPrice = calculateCreditCost(
+      const listedUsd = calculateTokenCostUsd(
         model,
         USAGE.inputTokens,
         USAGE.outputTokens,
         USAGE.cachedInputTokens,
         USAGE.cacheWriteTokens,
+      );
+      const expected = expectedCreditsWithoutReceipt(
+        model,
+        providerUsdToCredits(listedUsd, model.apiProvider),
+        USAGE.inputTokens - USAGE.cachedInputTokens - USAGE.cacheWriteTokens,
+        chatTokenPricing(model).input_credits_per_million_tokens ?? 0,
       );
       const warn = vi.spyOn(logger, "warn");
       const snapshot = await usageRows(payer.user);
@@ -459,10 +496,12 @@ describe("/v1 bills OpenRouter models at real upstream cost", () => {
       expect(warnedMissingCost).toBe(true);
 
       const rows = await newUsageRows(payer.user, snapshot);
-      expect(charged(rows)).toBe(tokenPrice);
+      expect(charged(rows)).toBe(expected);
       for (const row of rows) {
         expect(row.apiProvider).toBe(model.apiProvider);
-        expect(row.upstreamCostUsd).toBeUndefined();
+        expect(row.upstreamCostUsd).toBe(0);
+        expect(row.fallbackCostUsd).toBeGreaterThan(listedUsd);
+        expect(row.billingBasis).toBe("token_price");
       }
     });
   }

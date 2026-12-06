@@ -28,4 +28,10 @@ export const translations = {
   sortDate: "Date",
   until: "Through {{date}}",
   since: "From {{date}}",
+  options: "Filters & options",
+  editFilters: "Edit filters",
+  openNamed: "Open {{name}}",
+  pickNamed: "Select {{name}}",
+  peekNamed: "Preview {{name}}",
+  rowKeys: "Press J or K on a row action to move between rows.",
 };

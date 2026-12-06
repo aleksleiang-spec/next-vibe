@@ -4,10 +4,9 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Due modi per guadagnare. Non devi sceglierne uno.",
     description:
-      "Il programma referral di {{appName}} spiegato semplice. Condividi un link, guadagna il 10%. Crea una skill, guadagna il 5% anche quando la condividono altri.",
+      "Il referral di {{appName}} spiegato semplice. Condividi un link, guadagna il 10%. Crea una skill e guadagna il 5% anche se la condividono altri.",
     category: "Programma di affiliazione",
-    imageAlt:
-      "Una persona che condivide un link e guadagna in modo passivo",
+    imageAlt: "Una persona che condivide un link e guadagna in modo passivo",
     keywords:
       "programma referral, affiliate marketing per principianti, reddito passivo con l'IA, guadagnare con le skill",
   },
@@ -74,7 +73,8 @@ export const translations: typeof enTranslations = {
   firststeps: {
     title: "I primi passi (5 minuti)",
     step1Title: "Crea un account gratuito",
-    step1Body: "Non serve un piano a pagamento. Il programma referral è aperto a tutti.",
+    step1Body:
+      "Non serve un piano a pagamento. Il programma referral è aperto a tutti.",
     step2Title: "Vai alla dashboard dei referral",
     step2Link: "Apri la pagina referral.",
     step2Suffix: " Crea un codice: va bene qualsiasi cosa facile da ricordare.",

@@ -1,6 +1,8 @@
 # Only the S2 label carrier supplies a standby application as the fourth argument.
 bind 127.0.0.1
 route {
+	@ws_close_trace path /ws
+	vars @ws_close_trace ws_close_hop origin
 	@warm {
 		expression `"{args[3]}" != "disabled"`
 		file {

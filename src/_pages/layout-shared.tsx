@@ -4,8 +4,8 @@
  */
 
 import type { AgentEnvAvailability } from "next-vibe/agent/env-availability";
-import { TranslationProvider } from "next-vibe/core/i18n/core/client";
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
+import { TranslationProvider } from "next-vibe/core/i18n/core/translation-provider";
 import { TabIdentitySync } from "next-vibe/identity/auth/tab-identity-sync";
 import { ErrorBoundary } from "next-vibe/ui/components/error-boundary";
 import {

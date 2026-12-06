@@ -135,7 +135,7 @@ export const translations: typeof enTranslations = {
   faq: {
     title: "FAQ",
     best: {
-      q: "Welcher KI-Fanfic-Autor ohne Filter ist der beste?",
+      q: "Welcher unzensierte KI-Fanfic-Autor ist der beste?",
       a: "Für lange Fics der, der Bibel und letzte Kapitel gleichzeitig hält: auf {{appName}} ist das {{longestName}} mit etwa {{longestPages}} Seiten. Für Entwürfe und Checks reicht ein günstigeres Modell wie {{cheapestName}}. Alle {{fictionCount}} Fiction-Modelle sind unzensiert und laufen im selben Chat.",
     },
     canon: {
@@ -159,7 +159,7 @@ export const translations: typeof enTranslations = {
       a: "Ja, nach einer einmaligen 18+-Bestätigung. Unzensierte Modelle schreiben düsteren Kanon, ohne ihn zu kürzen. Illegale Inhalte bleiben durch unsere Bedingungen verboten, egal in welchem Fandom.",
     },
     writerLink: "Unzensierter KI-Autor für Geschichten: Modelle und Preise",
-    roleplayLink: "KI-Rollenspiel ohne Filter",
+    roleplayLink: "Unzensiertes KI-Rollenspiel",
     bestLink: "Das beste unzensierte LLM, nach Aufgabe gewählt",
   },
   sources: {

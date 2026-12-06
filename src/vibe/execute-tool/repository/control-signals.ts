@@ -84,6 +84,44 @@ export class ControlSignals {
    * call running on another instance. The running tool's subscription reacts.
    * Fire-and-forget.
    */
+  /**
+   * A peer forwarded a control signal for a call this instance runs for it
+   * (its caller stopped). The bridge already validated the payload against
+   * the event's payloadType. Re-publish it on this instance's bus, where the
+   * running call's subscription reacts.
+   */
+  static relayFromPeer(props: {
+    payload: { callId: string; action: ControlAction };
+    user: JwtPayloadType;
+    logger: EndpointLogger;
+  }): void {
+    const { payload, user, logger } = props;
+    ControlSignals.deliver(payload.callId, payload.action, user, logger);
+  }
+
+  /**
+   * Abort `controller` when a `cancel` for callId arrives (the receiver of a
+   * remote WAIT call: its requester's caller stopped). Returns the teardown.
+   */
+  static abortOnCancel(
+    callId: string,
+    user: JwtPayloadType,
+    logger: EndpointLogger,
+    controller: AbortController,
+  ): () => void {
+    const subscription = ControlSignals.subscribe(callId, user, logger);
+    void subscription.signal.then((action) => {
+      if (action === "cancel" && !controller.signal.aborted) {
+        logger.info("[ControlSignals] remote caller cancelled the call", {
+          callId,
+        });
+        controller.abort(new Error("tool_cancelled"));
+      }
+      return undefined;
+    });
+    return subscription.cancel;
+  }
+
   static deliver(
     callId: string,
     action: ControlAction,

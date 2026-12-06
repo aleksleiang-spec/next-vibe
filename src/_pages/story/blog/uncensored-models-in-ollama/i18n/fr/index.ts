@@ -9,7 +9,7 @@ export const translations: typeof enTranslations = {
     imageAlt:
       "Choisir le tag d'un modèle non censuré dans Ollama selon sa taille",
     keywords:
-      "meilleur modèle non censuré ollama, modèle non censuré ollama, modèle abliteré ollama, taille tag ollama, dolphin-mistral ollama, ollama run hf.co gguf, contexte ollama, ollama ps gpu, modelfile prompt système, {{appName}}",
+      "meilleur modèle non censuré ollama, modèle non censuré ollama, modèle ablitéré ollama, taille tag ollama, dolphin-mistral ollama, ollama run hf.co gguf, contexte ollama, ollama ps gpu, modelfile prompt système, {{appName}}",
   },
   hero: {
     backToBlog: "Retour au blog",
@@ -34,7 +34,7 @@ export const translations: typeof enTranslations = {
     fresh:
       "Il est à jour. Ollama affiche la date de dernière mise à jour de chaque modèle. Une version de 2023 repose sur un modèle de base de 2023, quel que soit son nom.",
     method:
-      "Vous savez comment il a été fait. Réentraîné sur de nouvelles données (comme la série Dolphin) ou abliteré (refus retirés d'un modèle existant) ? Les deux ne se comportent pas pareil.",
+      "Vous savez comment il a été fait. Réentraîné sur de nouvelles données (comme la série Dolphin) ou ablitéré (refus retirés d'un modèle existant) ? Les deux ne se comportent pas pareil.",
     task: "Il fait votre travail. Texte seul ou images aussi, longueur de contexte, appels d'outils ou non. La page de la bibliothèque indique entrées et fenêtre de contexte pour chaque tag.",
   },
   where: {
@@ -135,7 +135,7 @@ export const translations: typeof enTranslations = {
     heretic:
       "GLM 4.7 Flash Heretic : quel checkpoint tourne en ligne et en local",
     methods:
-      "Abliteré, réentraîné ou vision du monde propre : ce qui distingue les modèles non censurés",
+      "Ablitéré, réentraîné ou vision du monde propre : ce qui distingue les modèles non censurés",
     noGpu: "Pas de GPU ? Des modèles non censurés dans un onglet du navigateur",
   },
   faq: {
@@ -153,7 +153,7 @@ export const translations: typeof enTranslations = {
       a: "Celle que l'auteur a choisie. Comparez les digests sur la page des tags. Pour dolphin-mistral, latest a le même digest que q4_0. Écrivez le tag complet pour une quantification précise.",
     },
     hf: {
-      q: "Peut-on lancer dans Ollama un GGUF abliteré de Hugging Face ?",
+      q: "Peut-on lancer dans Ollama un GGUF ablitéré de Hugging Face ?",
       a: "Oui, avec ollama run hf.co/{username}/{repository}:{quantization}, comme le documente Hugging Face. Votre version d'Ollama doit toutefois prendre en charge l'architecture du modèle.",
     },
     context: {
@@ -162,7 +162,7 @@ export const translations: typeof enTranslations = {
     },
     online: {
       q: "Existe-t-il une option sans rien installer ?",
-      a: "Oui. {{appName}} propose des modèles abliterés et non censurés hébergés, dans le navigateur, après une confirmation unique de majorité (18+). Vos prompts partent alors vers un serveur au lieu de rester sur votre machine.",
+      a: "Oui. {{appName}} propose des modèles ablitérés et non censurés hébergés, dans le navigateur, après une confirmation unique de majorité (18+). Vos prompts partent alors vers un serveur au lieu de rester sur votre machine.",
     },
   },
   sources: {
@@ -183,7 +183,7 @@ export const translations: typeof enTranslations = {
   cta: {
     title: "Pas de GPU libre sous la main ?",
     subtitle:
-      "Les modèles abliterés et non censurés tournent dans le navigateur sur {{appName}}. Changez de modèle en plein chat, rien à télécharger.",
+      "Les modèles ablitérés et non censurés tournent dans le navigateur sur {{appName}}. Changez de modèle en plein chat, rien à télécharger.",
     start: "Voir les modèles non censurés",
     models: "Comparer tous les modèles",
   },

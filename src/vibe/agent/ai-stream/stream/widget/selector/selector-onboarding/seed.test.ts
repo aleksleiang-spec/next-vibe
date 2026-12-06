@@ -9,10 +9,17 @@ import type { JwtPayloadType } from "next-vibe/identity/auth/types";
 import { UserPermissionRole } from "next-vibe/identity/roles/enum";
 import { createEndpointLogger } from "next-vibe/logger/server";
 import { scopedTranslation as hooksTranslation } from "next-vibe/unified-ui/hooks/i18n";
+import * as queryExecutor from "next-vibe/unified-ui/hooks/query-executor";
 import { apiClient } from "next-vibe/unified-ui/hooks/store";
 
+import { ChatSettingsRepositoryClient } from "../../../../../chat/settings/repository-client";
+import { PRODUCTION_CATALOG_AVAILABILITY } from "../../../../../models/model-count-docs/catalog-count";
 import { ModelSelectionType } from "../../../../../skills/enum";
-import { addSkillFavorites } from "./seed";
+import {
+  addAndActivateArrival,
+  addSkillFavorites,
+  resolveArrivalSkill,
+} from "./seed";
 
 const user: JwtPayloadType = {
   id: "bc4be5c8-d096-4a01-a2d8-17ca7dc9d83a",
@@ -153,6 +160,88 @@ describe("addSkillFavorites retry", () => {
     expect(error).toHaveBeenCalledWith(
       "Onboarding: failed to add favorite",
       expect.objectContaining({ attempts: 1, retried: false }),
+    );
+  });
+});
+
+describe("onboarding links to variantless skills", () => {
+  const slug = "my-research-skill";
+  const internalId = "d0091409-3c33-4008-a497-e3d97d40440e";
+  const skill = success({
+    internalId,
+    name: "My research skill",
+    icon: null,
+    variants: [],
+  });
+
+  afterEach(() => {
+    mock.restore();
+  });
+
+  it("adds the base skill and activates it without overriding the selected model", async () => {
+    spyOn(queryExecutor, "executeQuery").mockResolvedValue(skill);
+    const create = spyOn(apiClient, "mutate").mockResolvedValue(
+      success({ id: "my-research-favorite" }),
+    );
+    const select = spyOn(
+      ChatSettingsRepositoryClient,
+      "selectFavorite",
+    ).mockResolvedValue(undefined);
+    spyOn(apiClient, "refetchEndpoint").mockResolvedValue(undefined);
+    const { logger } = captureLogger();
+    const deps = { user, logger, locale: defaultLocale };
+    const arrival = await resolveArrivalSkill(slug, deps);
+    expect(arrival).not.toBeNull();
+    if (!arrival) {
+      return;
+    }
+
+    expect(
+      await addAndActivateArrival(
+        arrival,
+        [],
+        deps,
+        PRODUCTION_CATALOG_AVAILABILITY,
+      ),
+    ).toEqual({ id: "my-research-favorite", skillId: slug });
+    expect(create.mock.calls[0]?.[3]).toMatchObject({
+      skillId: slug,
+      modelSelection: undefined,
+    });
+    expect(select).toHaveBeenCalledWith(
+      expect.objectContaining({
+        favoriteId: "my-research-favorite",
+        skillId: slug,
+        modelId: null,
+      }),
+    );
+    expect(
+      await addAndActivateArrival(
+        arrival,
+        [{ id: "existing", skillId: internalId, modelId: null }],
+        deps,
+        PRODUCTION_CATALOG_AVAILABILITY,
+      ),
+    ).toEqual({ id: "existing", skillId: internalId });
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a named variant link unusable when the skill has no variants", async () => {
+    spyOn(queryExecutor, "executeQuery").mockResolvedValue(skill);
+    const warn = mock();
+    const { logger } = captureLogger();
+    const param = `${slug}__missing`;
+
+    expect(
+      await resolveArrivalSkill(param, {
+        user,
+        locale: defaultLocale,
+        logger: { ...logger, warn },
+      }),
+    ).toBeNull();
+    expect(warn).toHaveBeenCalledWith(
+      "Onboarding: arrival skill has no variant",
+      { skillId: param },
     );
   });
 });

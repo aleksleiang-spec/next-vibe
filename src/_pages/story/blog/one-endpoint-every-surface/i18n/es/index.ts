@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Un endpoint para todas las interfaces | next-vibe",
     description:
-      "Una definition.ts por función: formulario web, comando CLI, herramienta MCP, pantalla nativa y tarea cron a la vez. Sin duplicación y con tipos verificados.",
+      "Una definition.ts por función: formulario web, comando CLI, herramienta MCP, pantalla nativa y cron a la vez. Sin duplicar código y con tipos.",
     category: "Arquitectura",
     imageAlt:
       "Arquitectura unificada de next-vibe: un endpoint en todas las plataformas",

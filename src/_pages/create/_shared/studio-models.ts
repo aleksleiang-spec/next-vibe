@@ -101,6 +101,7 @@ export async function studioModelLists(
         (kind === "video" && videoGenModelRequiresImage(entry.id)),
       providerRate:
         speech?.creditCostPerCharacter ?? stt?.creditCostPerSecond ?? 0,
+      providerApi: speech?.apiProvider ?? stt?.apiProvider ?? null,
       commercialUse: commercialUseFor(entry.id),
     });
   }

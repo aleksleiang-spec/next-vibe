@@ -452,11 +452,11 @@ export const translations: typeof enTranslations = {
         destinationLabel: "Moyen de versement",
         actionSaved: "Action enregistrée.",
         approveDetail:
-          "Après approbation, les crédits gagnés restent réservés à ce versement.",
+          "L'approbation débite les crédits gagnés pour ce versement. Approuvez d'abord, puis effectuez le transfert.",
         rejectDetail:
           "Le refus libère les crédits gagnés réservés à ce versement.",
         completeDetail:
-          "Clôturez le versement après avoir effectué le transfert. Les crédits gagnés correspondants seront débités.",
+          "Clôturez le versement une fois le transfert effectué.",
         approve: "Approuver",
         reject: "Refuser",
         complete: "Finaliser",

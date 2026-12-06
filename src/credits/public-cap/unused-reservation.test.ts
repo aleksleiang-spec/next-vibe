@@ -2,16 +2,17 @@ import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, expect, it, mock, spyOn } from "bun:test";
 import { drizzle } from "drizzle-orm/pglite";
 import { ChatModelId, getChatModelById } from "next-vibe/agent/ai-stream/models";
+import { TurnTiming } from "next-vibe/agent/ai-stream/repository/core/turn-timing";
 import * as intake from "next-vibe/agent/ai-stream/repository/intake/messages";
 import * as creditPhase from "next-vibe/agent/ai-stream/repository/setup/model-credit-phase";
 import streamDefinition from "next-vibe/agent/ai-stream/stream/definition";
 import { scopedTranslation } from "next-vibe/agent/ai-stream/stream/i18n";
-import * as inferenceState from "next-vibe/remote-connection/inference-state";
 import { NO_SKILL_ID } from "next-vibe/agent/skills/constants";
+import { defaultLocale } from "next-vibe/core/i18n/core/config";
 import { ErrorResponseTypes, fail, success } from "next-vibe/core/route/response.schema";
 import { UserPermissionRole } from "next-vibe/identity/roles/enum";
-import { defaultLocale } from "next-vibe/core/i18n/core/config";
 import { createEndpointLogger } from "next-vibe/logger/server";
+import * as inferenceState from "next-vibe/remote-connection/inference-state";
 
 const pg = new PGlite();
 void mock.module("next-vibe/database", () => ({ db: drizzle(pg) }));
@@ -128,6 +129,7 @@ it("releases only the grant issued for refused setup, even across retries and sh
         subAgentDepth: 0,
         isRevival: undefined,
         favoriteIdOverride: undefined,
+        timing: new TurnTiming(performance.now()),
       }),
     ).toEqual(rejected);
     expect(

@@ -33,8 +33,11 @@ const CONTENT_POLICY_PATTERNS: readonly RegExp[] = [
   /sensitive (content|image|prompt)/i,
   /unsafe (content|prompt|image)/i,
   /responsible ai/i,
+  // BytePlus Seedance/Seedream output filter (AI/ML API, 2026-12-06):
+  // "the output video may be related to copyright restrictions".
+  /may be related to copyright restrictions?/i,
   /green net check rejected (?:text|image) \(input\)/i,
-  /input text ['"]content\[\d+\]['"] may contain sensitive information/i,
+  /input (?:text|image) ['"]content\[\d+\]['"] may contain (?:sensitive information|(?:a )?real person)\b/i,
 ];
 
 const OUTAGE_PATTERNS: readonly RegExp[] = [

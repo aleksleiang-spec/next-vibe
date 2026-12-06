@@ -2,25 +2,38 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Najlepsze LLM bez cenzury 2026: modele abliterowane i NSFW",
+    title: "Najlepszy LLM bez cenzury 2026: zwycięzcy i ceny na żywo",
     description:
-      "Porównaj najlepsze LLM bez cenzury online do kodu, analizy, fikcji NSFW i spornych tematów: GLM 5.3, DeepSeek V4.1 Flash i UncensoredLM. Wypróbuj gratis.",
+      "Modele LLM bez cenzury wybrane pod konkretne zadania: GLM 5.3, DeepSeek V4.1 Flash i UncensoredLM do kodu, analizy i fikcji NSFW. Realne ceny, test gratis.",
     category: "Przewodnik po modelach",
     imageAlt: "Najlepsze nieocenzurowane LLM-y według zadania",
     keywords:
-      "najlepszy nieocenzurowany LLM, najlepsza AI bez cenzury, najlepszy nieocenzurowany model AI, najlepszy abliterowany model, nieocenzurowany LLM 2026, GLM uncensored vs DeepSeek uncensored, GLM 5.3 uncensored, DeepSeek V4.1 Flash uncensored, najlepszy nieocenzurowany model do roleplayu, najlepszy nieocenzurowany model do programowania, ranking nieocenzurowanych LLM, {{appName}}",
+      "najlepszy nieocenzurowany LLM, najlepszy LLM bez cenzury 2026, najlepszy model bez cenzury, najlepsze modele abliterowane, najlepszy abliterowany model, najlepsza AI bez cenzury, najlepszy nieocenzurowany model AI, nieocenzurowany LLM 2026, GLM uncensored vs DeepSeek uncensored, GLM 5.3 uncensored, DeepSeek V4.1 Flash uncensored, najlepszy nieocenzurowany model do roleplayu, najlepszy nieocenzurowany model do programowania, ranking nieocenzurowanych LLM, {{appName}}",
   },
   hero: {
     backToBlog: "Wróć do bloga",
     category: "Przewodnik po modelach",
     readTime: "8 min czytania",
-    title: "Najlepszy nieocenzurowany LLM. Według zadania, nie według hype'u.",
+    title: "Najlepszy LLM bez cenzury 2026: jeden zwycięzca na każde zadanie",
     subtitle:
       "Jeden zwycięzca na każde zadanie spośród {{count}} działających nieocenzurowanych modeli, plus pojedynek GLM kontra DeepSeek. Kontekst i ceny prosto z naszego rejestru modeli.",
   },
   intro: {
-    lead: "Każda lista „najlepszych nieocenzurowanych LLM-ów” koronuje jeden model. Potem testujesz go na swojej pracy i okazuje się, że to nie ten. Model, który dobrze pisze mroczną fikcję, to nie ten, którego chcesz do kodu. Najtańszy to nie ten, którego chcesz do trudnej dyskusji.",
-    p2: "Dlatego ta lista wskazuje zwycięzcę na każde zadanie. Każdy wybór działa na {{appName}} w karcie przeglądarki, każda liczba pochodzi z naszego rejestru, a między modelami przełączasz się w tym samym czacie.",
+    lead: "Najlepszy LLM bez cenzury w 2026 roku to {{reasoningModel}} do rozumowania i {{everydayModel}} do szybkiego codziennego czatu. Resztę wybierasz pod zadanie: {{codingModel}} do kodu, {{fictionModel}} do roleplayu i mrocznej fikcji, {{viewpointModel}} do przeciwnych poglądów politycznych, a {{visionModel}} do obrazów. Wszystkie {{count}} działających modeli bez cenzury uruchomisz w jednym czacie w przeglądarce na {{appName}} z pulą {{guestCredits}} darmowych kredytów miesięcznie dla gości.",
+    p2: "Każda liczba poniżej pochodzi prosto z naszego rejestru modeli, a między modelami przełączasz się w trakcie rozmowy.",
+  },
+  quickPick: {
+    title: "Najlepszy LLM bez cenzury według zadania",
+    colJob: "Zadanie",
+    colPick: "Wybór nr 1",
+    jobs: {
+      reasoning: "Rozumowanie i analiza",
+      everyday: "Codzienny czat",
+      coding: "Kodowanie",
+      fiction: "Roleplay i mroczna fikcja",
+      viewpoint: "Przeciwne poglądy",
+      vision: "Wizja i obrazy",
+    },
   },
   method: {
     title: "Jak wybieraliśmy",
@@ -79,6 +92,15 @@ export const translations: typeof enTranslations = {
     verdict:
       "W skrócie: myślenie do GLM, ilość i roleplay do DeepSeeka. Oba odpowiadają. Przełącz w trakcie czatu i porównaj na własnym pytaniu.",
     compareLink: "Pełne porównanie: {{a}} vs {{b}}",
+  },
+  abliterated: {
+    title: "Najlepsze modele abliterowane",
+    intro:
+      "{{abliteratedCount}} z działających modeli bez cenzury to modele abliterowane: model z głównego nurtu albo otwarty, z którego wag usunięto kierunek odpowiedzialny za odmowy. Ta sama wiedza co oryginał, zero wykrętów.",
+    footnote:
+      "Najtańszy model abliterowany w tej chwili: {{abliteratedCheapest}}, {{abliteratedCheapestPrice}} za wiadomość. Bierz model abliterowany, gdy chcesz umiejętności oryginału bez jego odmów. Bierz {{ownModel}}, gdy szukasz innego światopoglądu.",
+    ggufLink: "Abliterowane modele GGUF: który uruchomić lokalnie",
+    bestAiLink: "Najlepsza AI bez cenzury do obrazów, wideo i czatu",
   },
   all: {
     title: "Wszystkie {{count}} nieocenzurowane modele, od najtańszego",

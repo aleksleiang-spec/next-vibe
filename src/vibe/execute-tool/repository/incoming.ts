@@ -340,8 +340,24 @@ export async function handleIncomingToolRequest(
   // the sender's fetch timeout, which is exactly the HTTP-ceiling problem
   // the event protocol exists to avoid. Ack delivery immediately; the
   // requester's WAIT resolves via the tool-execute-result event.
+  // The requester's caller can stop while this runs (user presses stop on a
+  // relayed AI turn): its cancel arrives as a tool-control event for this
+  // callId and aborts the execution, so the upstream provider stream closes
+  // here exactly as it would on a local stop.
+  const stopCancelWatch = (
+    await import("./control-signals")
+  ).ControlSignals.abortOnCancel(
+    roundtrip.callId,
+    taskUserCtx.user,
+    logger,
+    abortController,
+  );
   void (async (): Promise<void> => {
-    await relayResult(await runExecute());
+    try {
+      await relayResult(await runExecute());
+    } finally {
+      stopCancelWatch();
+    }
   })().catch((error: Error) => {
     inFlightIncomingCalls.delete(inFlightKey);
     logger.error(

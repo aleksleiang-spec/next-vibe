@@ -60,6 +60,23 @@ export const translations: typeof enTranslations = {
         description: "अंदरूनी लीड ट्रैकिंग ID (अपने आप भरता है)",
         placeholder: "lead_123",
       },
+      threadId: {
+        label: "थ्रेड",
+        description: "इस रिक्वेस्ट के साथ अटैच होने वाला चैट थ्रेड (वैकल्पिक)",
+      },
+      threadRootFolderId: {
+        label: "थ्रेड फ़ोल्डर",
+        description: "अटैच किए गए थ्रेड का मुख्य फ़ोल्डर",
+      },
+      threadExport: {
+        label: "थ्रेड एक्सपोर्ट",
+        description:
+          "इनकॉग्निटो थ्रेड का एक्सपोर्ट, उसी ब्राउज़र से अपलोड किया गया जिसमें वह सेव है",
+      },
+      shareThread: {
+        label: "यह थ्रेड सपोर्ट के साथ शेयर करें",
+        description: "पूरी चैट अटैच करें, ताकि हम ठीक वही देख सकें जो आपने देखा।",
+      },
     },
     submitButton: {
       label: "मैसेज भेजें",
@@ -260,6 +277,73 @@ export const translations: typeof enTranslations = {
     },
   },
 
+  threadAttachment: {
+    privacy:
+      "शेयर किया गया थ्रेड सिर्फ़ Thea पढ़ती है, जो हमारी सपोर्ट असिस्टेंट है, और वह भी सिर्फ़ बग ढूँढने के लिए। आपका केस बंद होते ही इसे डिलीट कर दिया जाता है, ज़्यादा से ज़्यादा 30 दिन बाद।",
+    errors: {
+      invalidUpload: "अटैच किया गया थ्रेड पढ़ा नहीं जा सका।",
+      tooLarge: "यह थ्रेड अटैच करने के लिए बहुत बड़ा है।",
+      saveFailed: "थ्रेड अटैच नहीं हो सका।",
+      notFound:
+        "इस रिक्वेस्ट के साथ कोई थ्रेड अटैच नहीं है, या वह पहले ही डिलीट हो चुका है।",
+      corrupt: "अटैच किया गया थ्रेड खराब है और खुल नहीं सकता।",
+      readFailed: "अटैच किया गया थ्रेड लोड नहीं हो सका।",
+      cleanupFailed: "एक्सपायर हो चुके सपोर्ट थ्रेड डिलीट नहीं हो सके।",
+    },
+    get: {
+      title: "सपोर्ट थ्रेड",
+      titleShort: "सपोर्ट थ्रेड",
+      description:
+        "वह चैट थ्रेड खोलें जो किसी यूज़र ने कॉन्टैक्ट रिक्वेस्ट के साथ अटैच किया: सारांश, JSON एक्सपोर्ट और पढ़ने लायक ट्रांसक्रिप्ट।",
+      contactId: {
+        label: "कॉन्टैक्ट रिक्वेस्ट ID",
+        description: "कॉन्टैक्ट रिक्वेस्ट की ID (सपोर्ट मेल में दी गई है)",
+      },
+      response: {
+        attachmentId: "अटैचमेंट ID",
+        threadId: "थ्रेड ID",
+        rootFolderId: "फ़ोल्डर",
+        title: "टाइटल",
+        messageCount: "मैसेज",
+        createdAt: "अटैच किया गया",
+        expiresAt: "डिलीट होने की तारीख",
+        json: "JSON एक्सपोर्ट",
+        jsonFilename: "JSON फ़ाइल का नाम",
+        markdown: "ट्रांसक्रिप्ट",
+        markdownFilename: "Markdown फ़ाइल का नाम",
+      },
+      success: {
+        title: "थ्रेड लोड हो गया",
+        description: "अटैच किया गया थ्रेड पढ़ने के लिए तैयार है",
+      },
+    },
+    cleanup: {
+      title: "एक्सपायर हो चुके सपोर्ट थ्रेड डिलीट करें",
+      titleShort: "सपोर्ट थ्रेड क्लीनअप",
+      description:
+        "कॉन्टैक्ट रिक्वेस्ट के साथ अटैच थ्रेड 30 दिन बाद या रिक्वेस्ट हल या बंद होते ही डिलीट करता है।",
+      dryRun: {
+        label: "ड्राई रन",
+        description: "सिर्फ़ गिनें कि क्या डिलीट होगा",
+      },
+      deleted: "डिलीट किए गए",
+      due: "डिलीट होने बाकी",
+      success: {
+        title: "क्लीनअप पूरा",
+        description: "एक्सपायर हो चुके सपोर्ट थ्रेड डिलीट हो गए",
+      },
+      taskName: "सपोर्ट थ्रेड क्लीनअप",
+      taskDescription:
+        "सपोर्ट रिक्वेस्ट के साथ अटैच थ्रेड केस बंद होने पर या 30 दिन बाद डिलीट करता है",
+    },
+    widget: {
+      summary: "{{count}} मैसेज · {{expires}} को डिलीट होगा",
+      downloadJson: "JSON डाउनलोड करें",
+      downloadMarkdown: "Markdown डाउनलोड करें",
+      open: "थ्रेड खोलें",
+    },
+  },
+
   noEmail: {
     warning: {
       title: "जवाब के लिए कोई पता नहीं",
@@ -352,6 +436,15 @@ export const translations: typeof enTranslations = {
       viewInAdmin: "एडमिन पैनल में देखें",
       replyToContact: "कॉन्टैक्ट को जवाब दें",
       footer: "यह {{appName}} की ओर से एक ऑटोमैटिक नोटिफ़िकेशन है",
+      thread: {
+        title: "अटैच किया गया थ्रेड",
+        summary: '"{{title}}", {{count}} मैसेज',
+        threadId: "थ्रेड ID",
+        attachmentId: "अटैचमेंट ID",
+        open: "इससे खोलें:",
+        retention: "{{date}} को या यह केस बंद होते ही अपने आप डिलीट हो जाएगा।",
+        failed: "यूज़र ने एक थ्रेड शेयर किया, लेकिन वह अटैच नहीं हो सका: {{error}}",
+      },
     },
   },
 

@@ -11,7 +11,10 @@ import {
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
-import { resolveImageMediaType } from "../ai-stream/repository/context/image-media-type";
+import {
+  isPdfMedia,
+  resolveImageMediaType,
+} from "../ai-stream/repository/context/image-media-type";
 import { createFixtureFetch } from "../ai-stream/testing/fetch-cache";
 import { parseStorageFileRef } from "../chat/storage/storage-url";
 import {
@@ -21,6 +24,7 @@ import {
 } from "../chat/storage/url-utils";
 import {
   parseBase64DataUri,
+  rejectPdfInImageTool,
   resolveMediaReference,
 } from "../shared/media-generation";
 import type { ViewImagePostRequestInput } from "./definition";
@@ -39,11 +43,20 @@ export class ViewImageRepository {
     const { url } = data;
 
     const source = url.startsWith("data:") ? "inline image" : url;
-    const resolved = await resolveMediaReference(url, user, logger, locale);
+    const referenceEvidence: { failure?: string } = {};
+    const resolved = await resolveMediaReference(
+      url,
+      user,
+      logger,
+      locale,
+      (failure) => {
+        referenceEvidence.failure = failure;
+      },
+    );
     const inline = resolved ? parseBase64DataUri(resolved) : null;
     const readEvidence: { failure?: StorageFileReadFailure } = {};
     const base64 = inline
-      ? inline.mimeType.startsWith("image/") && inline.base64
+      ? inline.base64
       : resolved &&
         (await fetchStorageFileAsBase64(
           resolved,
@@ -54,7 +67,11 @@ export class ViewImageRepository {
           },
         ));
 
-    if (!base64) {
+    if (base64 && isPdfMedia(inline?.mimeType, base64)) {
+      return rejectPdfInImageTool("view-image", locale, logger);
+    }
+
+    if (!base64 || (inline && !inline.mimeType.startsWith("image/"))) {
       const storageRef = parseStorageFileRef(url);
       const extension = storageRef?.filename.split(".").at(-1)?.toLowerCase();
       logger.warn("[ViewImage] Image not found or fetch failed", {
@@ -81,6 +98,9 @@ export class ViewImageRepository {
             : undefined,
         resolvedMediaType: inline?.mimeType,
         ...(readEvidence.failure && { fileReadFailure: readEvidence.failure }),
+        ...(referenceEvidence.failure && {
+          refusalDetail: { referenceFailure: referenceEvidence.failure },
+        }),
         accessContext: {
           isPublic: user.isPublic,
           referenceWasAbsolute: URL.canParse(url),

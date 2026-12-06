@@ -9,6 +9,7 @@
 import "server-only";
 
 import type { JSONValue, ProviderMetadata } from "ai";
+import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
 import type { UsageUpstreamCost } from "@/credits/db";
@@ -19,6 +20,7 @@ import {
   calculateCreditCost,
   calculateTokenCostUsd,
   DEFAULT_ESTIMATED_IMAGE_OUTPUT_TOKENS,
+  getProviderSettlementFactor,
   listedCostToCredits,
   type ModelOptionTokenBased,
   upstreamCostToCredits,
@@ -225,16 +227,18 @@ interface OpenRouterFallbackPrice {
 }
 
 function tokenCostUsd(model: UpstreamBilledModel, step: StepTokens): number {
-  return calculateTokenCostUsd(
-    model,
-    step.inputTokens,
-    step.outputTokens,
-    step.cachedInputTokens,
-    step.cacheWriteTokens,
-    step.imageOutputTokens ?? 0,
-    step.hourWriteTokens ?? 0,
-    step.requestStartedAt,
-    step.promptCountKnown,
+  return (
+    calculateTokenCostUsd(
+      model,
+      step.inputTokens,
+      step.outputTokens,
+      step.cachedInputTokens,
+      step.cacheWriteTokens,
+      step.imageOutputTokens ?? 0,
+      step.hourWriteTokens ?? 0,
+      step.requestStartedAt,
+      step.promptCountKnown,
+    ) * getProviderSettlementFactor(model.apiProvider)
   );
 }
 
@@ -316,8 +320,11 @@ export function estimateCutOffStepCost(
       typeof modelConfig.creditCost === "number"
         ? calculateCreditCost(modelConfig, 0, 0)
         : fallbackPricing
-          ? upstreamCostToCredits(fallbackPricing.fallbackUsd)
-          : listedCostToCredits(listedUsd),
+          ? upstreamCostToCredits(
+              fallbackPricing.fallbackUsd,
+              modelConfig.apiProvider,
+            )
+          : listedCostToCredits(listedUsd, modelConfig.apiProvider),
     estimatedUsd,
     completionTokens,
     imageOutputTokens,
@@ -479,7 +486,7 @@ export class TokenAccumulator {
       if (upstream.provider) {
         ctx.upstreamProvider = upstream.provider;
       }
-      return upstreamCostToCredits(upstream.costUsd);
+      return upstreamCostToCredits(upstream.costUsd, modelConfig.apiProvider);
     }
     const usage = isJsonRecord(upstream.reportedUsage)
       ? upstream.reportedUsage
@@ -510,8 +517,8 @@ export class TokenAccumulator {
       typeof flatCost === "number"
         ? calculateCreditCost(modelConfig, 0, 0)
         : fallbackPricing
-          ? upstreamCostToCredits(fallbackUsd)
-          : listedCostToCredits(fallbackUsd);
+          ? upstreamCostToCredits(fallbackUsd, modelConfig.apiProvider)
+          : listedCostToCredits(fallbackUsd, modelConfig.apiProvider);
     if (!usesInvoice) {
       return credits;
     }
@@ -544,7 +551,25 @@ export class TokenAccumulator {
         ? "[AI Stream] OpenUncensored token usage incomplete - billing estimated usage"
         : "[AI Stream] OpenUncensored host tariff unavailable - billing listed route"
       : "[AI Stream] Upstream cost missing for step - billing fallback price";
-    logger.warn(billingWarning, {
+    // NanoGPT reported the step's token usage but no dollar cost (prod
+    // 2026-12-05/06: pricing.cost null, or no pricing object, with prompt and
+    // completion tokens present). The charge is those reported tokens at the
+    // model's listed token rates: a complete charge, not a missing one. Only
+    // a step without provider usage, or whose billed tokens differ from the
+    // reported ones, stays a warning.
+    const nanoGptEvidence = isJsonRecord(upstream.nanoGptCostEvidence)
+      ? upstream.nanoGptCostEvidence
+      : undefined;
+    const billedFromReportedUsage =
+      !isOpenUncensoredEstimate &&
+      typeof flatCost !== "number" &&
+      fallbackPricing === undefined &&
+      providerEstimate === undefined &&
+      nanoGptEvidence?.sawUsage === true &&
+      step.outputTokens > 0 &&
+      nanoGptEvidence.promptTokens === step.inputTokens &&
+      nanoGptEvidence.completionTokens === step.outputTokens;
+    const billingEvidence = {
       model: modelConfig.id,
       apiProvider: modelConfig.apiProvider,
       providerModel: modelConfig.providerModel,
@@ -559,10 +584,31 @@ export class TokenAccumulator {
       nanoGptCostEvidence: upstream.nanoGptCostEvidence,
       upstreamCostEvidence,
       completedStep,
+      fallbackRateEvidence: {
+        credits,
+        basis:
+          typeof flatCost === "number"
+            ? "flat"
+            : fallbackPricing
+              ? "openrouter"
+              : providerEstimate === undefined
+                ? "listed"
+                : "provider-estimate",
+        baseUsd: listedUsd,
+        reportedCostPresent: usage !== undefined && "cost" in usage,
+      },
       // No tokens at all = the step failed upstream before any usage (its
       // error part is logged separately). Flat pricing may omit usage.
       emptyStep: step.inputTokens === 0 && step.outputTokens === 0,
-    });
+    };
+    if (billedFromReportedUsage) {
+      logger.info(
+        OperationalOutcome.UPSTREAM_COST_FROM_REPORTED_USAGE,
+        billingEvidence,
+      );
+    } else {
+      logger.warn(billingWarning, billingEvidence);
+    }
     return credits;
   }
 
@@ -582,6 +628,7 @@ export class TokenAccumulator {
       return {
         credits: upstreamCostToCredits(
           ctx.upstreamCostUsd + ctx.upstreamFallbackCostUsd,
+          modelConfig.apiProvider,
         ),
         upstreamCost: {
           upstreamCostUsd: ctx.upstreamCostUsd,
@@ -620,8 +667,14 @@ export class TokenAccumulator {
       return {
         credits:
           modelConfig.apiProvider === ApiProvider.OPENROUTER
-            ? upstreamCostToCredits(ctx.upstreamFallbackCostUsd)
-            : listedCostToCredits(ctx.upstreamFallbackCostUsd),
+            ? upstreamCostToCredits(
+                ctx.upstreamFallbackCostUsd,
+                modelConfig.apiProvider,
+              )
+            : listedCostToCredits(
+                ctx.upstreamFallbackCostUsd,
+                modelConfig.apiProvider,
+              ),
         upstreamCost:
           modelConfig.apiProvider === ApiProvider.UNBOTTLED
             ? undefined
@@ -633,19 +686,33 @@ export class TokenAccumulator {
               },
       };
     }
+    const credits = calculateCreditCost(
+      modelConfig,
+      tokens.inputTokens,
+      tokens.outputTokens,
+      tokens.cachedInputTokens,
+      tokens.cacheWriteTokens,
+      tokens.imageOutputTokens ?? 0,
+      tokens.hourWriteTokens ?? 0,
+      tokens.requestStartedAt,
+      tokens.promptCountKnown,
+    );
+    const fallbackCostUsd =
+      modelConfig.apiProvider === ApiProvider.UNBOTTLED
+        ? 0
+        : tokenCostUsd(modelConfig, tokens);
     return {
-      credits: calculateCreditCost(
-        modelConfig,
-        tokens.inputTokens,
-        tokens.outputTokens,
-        tokens.cachedInputTokens,
-        tokens.cacheWriteTokens,
-        tokens.imageOutputTokens ?? 0,
-        tokens.hourWriteTokens ?? 0,
-        tokens.requestStartedAt,
-        tokens.promptCountKnown,
-      ),
-      upstreamCost: undefined,
+      credits,
+      upstreamCost:
+        modelConfig.apiProvider === ApiProvider.UNBOTTLED ||
+        !(fallbackCostUsd > 0)
+          ? undefined
+          : {
+              upstreamCostUsd: 0,
+              fallbackCostUsd,
+              upstreamProvider: null,
+              billingBasis: "token_price",
+            },
     };
   }
 

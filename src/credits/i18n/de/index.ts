@@ -291,6 +291,13 @@ export const translations: typeof enTranslations = {
           "Aufladen, in Sekunden geht es weiter. Paket-Credits verfallen nie.",
         offersHintPlans: "Plan wählen, in Sekunden geht es weiter.",
       },
+      packNudge: {
+        title: "Guthaben wird knapp: noch {{count}} Credits",
+        description:
+          "Einmaliges Paket mit {{packCredits}} dauerhaften Credits für {{packPrice}} zubuchen. Verfallen nie, kein automatischer Kauf.",
+        buyTabDescription:
+          "Unten einmalig zubuchen: {{packCredits}} dauerhafte Credits für {{packPrice}}. Verfallen nie, kein automatischer Kauf.",
+      },
       freePlan: "Du nutzt den Gratis-Plan",
       guestPlan: "Gast-Guthaben",
       signUp: "Kostenlos registrieren",

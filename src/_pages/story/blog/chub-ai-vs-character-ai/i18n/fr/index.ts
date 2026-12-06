@@ -150,7 +150,7 @@ export const translations: typeof enTranslations = {
     weak: "Là où les autres gagnent : la bibliothèque de cartes de Chub et le catalogue public de Character.AI sont tous deux bien plus grands que le nôtre, et l'appli mobile de Character.AI est plus aboutie.",
     skillsLink: "Parcourir personnages et skills",
     buildLink: "Créer ou importer un personnage",
-    modelLink: "Guide : jeu de rôle IA sans filtre",
+    modelLink: "Guide : jeu de rôle IA sans censure",
     versusLink: "{{appName}} vs Character.AI : comparatif complet",
   },
   faq: {

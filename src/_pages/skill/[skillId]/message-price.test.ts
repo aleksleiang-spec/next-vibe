@@ -14,10 +14,10 @@ describe("skill message price", () => {
 
     expect(getSkillMessagePrice(model, "en-US")).toEqual({
       credits: calculateCreditCost(model, 0, 0),
-      creditLabel: "6.5",
+      creditLabel: "8.2",
       basis: null,
     });
-    expect(getSkillMessagePrice(model, "de-DE").creditLabel).toBe("6,5");
+    expect(getSkillMessagePrice(model, "de-DE").creditLabel).toBe("8,2");
   });
 
   test.each([ChatModelId.KIMI_K3, ChatModelId.GPT_6_1_TERRA])(

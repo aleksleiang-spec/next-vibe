@@ -129,6 +129,7 @@ export const AdminPayoutsRepository = {
         userId,
         data.adminNotes ?? null,
         logger,
+        creditsT,
         locale,
       );
     } else if (data.action === "reject") {

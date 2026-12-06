@@ -38,7 +38,7 @@ export const translations: typeof enTranslations = {
     uncensored:
       "Senza censura: zero rifiuti. Esplicita, violenta, tabù: la scena va come l'hai scritta.",
     twoKinds:
-      "I modelli senza censura sono di due tipi. Quasi tutti sono modelli mainstream a cui sono stati tolti i rifiuti, con l'abliteration o con un fine-tuning che toglie la censura. Smettono di dire di no, ma conservano la visione del mondo del modello base, quindi una scena cupa può ancora scivolare verso qualcosa di più innocuo. {{ownName}} è dell'altro tipo: addestrato su libri e documenti banditi dall'internet mainstream. Una visione del mondo propria, niente che riporti la storia su un terreno sicuro.",
+      "I modelli senza censura sono di due tipi. Quasi tutti sono modelli mainstream a cui sono stati tolti i rifiuti, con l'abliterazione o con un fine-tuning che toglie la censura. Smettono di dire di no, ma conservano la visione del mondo del modello base, quindi una scena cupa può ancora scivolare verso qualcosa di più innocuo. {{ownName}} è dell'altro tipo: addestrato su libri e documenti banditi dall'internet mainstream. Una visione del mondo propria, niente che riporti la storia su un terreno sicuro.",
   },
   table: {
     title: "I modelli per il gioco di ruolo a confronto",

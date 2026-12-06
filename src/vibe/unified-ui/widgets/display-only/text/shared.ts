@@ -4,216 +4,112 @@
  * Used by both React and CLI implementations
  */
 
-import type z from "zod";
-
-import type { FieldDataType } from "../../../../core/definition/enums";
+import { FieldDataType } from "../../../../core/definition/enums";
+import type { CountryLanguage } from "../../../../core/i18n/core/config";
 import type { TParams } from "../../../../core/i18n/core/static-types";
 import type { WidgetData } from "../../../../core/utils/json";
-import type { TextFormat, TextWidgetSchema } from "./types";
+import { formatDocDate } from "../../../_shared/format-money";
+import { exactNumberFormat } from "../../../_shared/format-number";
+import { parseFormDate } from "../../form-fields/_shared/date-value";
+import type { TextFormat } from "./types";
 
-/**
- * Processed text data structure
- */
 export interface ProcessedText {
   text: string;
   truncate?: number;
-  format?: TextFormat;
+  format: TextFormat;
 }
 
-/**
- * Extract and validate text data from WidgetData
- * Handles various data types with proper translation support
- *
- * @param value - WidgetData to extract from
- * @param context - Optional translation context for string values
- * @returns Processed text data or null if invalid
- */
+export function formatValueSource(value: WidgetData): string {
+  return typeof value === "string"
+    ? value
+    : (JSON.stringify(value, null, 2) ?? "");
+}
+
 export function extractTextData(
-  value: z.output<TextWidgetSchema>,
+  value: WidgetData,
   t: (key: string, params?: TParams) => string,
+  locale: CountryLanguage,
 ): ProcessedText | null {
-  // Handle string value with translation
-  if (typeof value === "string") {
-    return {
-      text: t(value),
-      format: "plain",
-    };
-  }
-
-  // Handle number value
-  if (typeof value === "number") {
-    return {
-      text: String(value),
-      format: "plain",
-    };
-  }
-
-  // Handle boolean value
-  if (typeof value === "boolean") {
-    return {
-      text: value ? "true" : "false",
-      format: "plain",
-    };
-  }
-  // Handle null/undefined
-  if (!value) {
+  if (value === null || value === undefined) {
     return null;
   }
-
-  // Handle array - format as readable list
+  if (typeof value === "string") {
+    return { text: t(value), format: "plain" };
+  }
+  if (typeof value === "number") {
+    return { text: exactNumberFormat(locale).format(value), format: "plain" };
+  }
+  if (typeof value === "boolean" || value instanceof Date) {
+    return { text: String(value), format: "plain" };
+  }
   if (Array.isArray(value)) {
-    if (value.length === 0) {
-      return { text: "(empty)", format: "plain" };
+    if (value.length > 0 && value.every((item) => typeof item === "string")) {
+      return { text: value.join("\n"), format: "pre" };
     }
-    // If items are objects with name/toolName/description, format as table
-    const first = value[0];
-    if (first && typeof first === "object" && !Array.isArray(first)) {
-      const obj = first as Record<string, WidgetData>;
-      const nameKey =
-        "toolName" in obj ? "toolName" : "name" in obj ? "name" : undefined;
-      const descKey = "description" in obj ? "description" : undefined;
-      if (nameKey) {
-        const lines = value.map((item) => {
-          const row = item as Record<string, WidgetData>;
-          const name = String(row[nameKey] ?? "");
-          const desc = descKey ? String(row[descKey] ?? "") : "";
-          return desc ? `  ${name}  -  ${desc}` : `  ${name}`;
-        });
-        return { text: lines.join("\n"), format: "plain" };
-      }
-    }
-    // Fallback: one item per line
-    const lines = value.map((item) =>
-      typeof item === "string" ? `  ${item}` : `  ${JSON.stringify(item)}`,
-    );
-    return { text: lines.join("\n"), format: "plain" };
+    return { text: formatValueSource(value), format: "pre" };
   }
 
-  // Handle object value with text properties
-  if (typeof value === "object") {
-    const text = value.text;
-    const truncate = value.truncate;
-    const format = value.format;
-
-    if (!text) {
-      return null;
-    }
-
-    // Translate text if context provided
-    const finalText = t(text);
-
+  const { text, truncate, format } = value;
+  if (
+    typeof text === "string" &&
+    Object.keys(value).every(
+      (key) => key === "text" || key === "truncate" || key === "format",
+    )
+  ) {
     return {
-      text: finalText,
-      truncate,
+      text: t(text),
+      truncate: typeof truncate === "number" ? truncate : undefined,
       format:
-        format === "code" ||
-        format === "pre" ||
-        format === "plain" ||
-        format === "link"
-          ? (format as TextFormat)
+        format === "code" || format === "pre" || format === "link"
+          ? format
           : "plain",
     };
   }
-
-  return null;
+  return { text: formatValueSource(value), format: "pre" };
 }
 
-/**
- * Format date value for display
- * Handles both Date objects and date strings
- *
- * @param value - Date value to format
- * @param locale - Locale for date formatting
- * @param includeTime - Whether to include time in the formatted output
- * @returns Formatted date string or original value if formatting fails
- */
-function formatDateValue(
-  value: z.output<TextWidgetSchema>,
-  locale: string,
-  includeTime = true,
-): string | null {
-  if (!value) {
-    return null;
-  }
+const CALENDAR_DAY = /^\d{4}-\d{2}-\d{2}$/u;
+const ISO_INSTANT =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/u;
 
-  try {
-    const dateValue =
-      typeof value === "string" || value instanceof Date
-        ? value
-        : String(value);
-    const date =
-      typeof dateValue === "string" ? new Date(dateValue) : dateValue;
-
-    if (isNaN(date.getTime())) {
-      return String(value);
-    }
-
-    // A bare calendar day ("2026-11-26") is that day everywhere: format it
-    // in UTC so a viewer west of Greenwich never sees the day before.
-    const isCalendarDay =
-      typeof dateValue === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateValue);
-    const options: Intl.DateTimeFormatOptions =
-      includeTime && !isCalendarDay
-        ? {
-            year: "numeric",
-            month: "short",
-            day: "2-digit",
-            hour: "2-digit",
-            minute: "2-digit",
-          }
-        : {
-            year: "numeric",
-            month: "short",
-            day: "2-digit",
-            ...(isCalendarDay ? { timeZone: "UTC" } : {}),
-          };
-
-    return new Intl.DateTimeFormat(locale, options).format(date);
-  } catch {
-    return String(value);
-  }
-}
-
-/**
- * Check if value should be formatted as a date
- * Determines date formatting based on fieldType
- *
- * @param value - Value to check
- * @param fieldType - Field data type from UI config
- * @param locale - Locale for date formatting
- * @returns Formatted date string or null if not a date
- */
 export function formatIfDate(
-  value: z.output<TextWidgetSchema>,
+  value: WidgetData,
   fieldType: FieldDataType | undefined,
-  locale: string,
+  locale: CountryLanguage,
 ): string | null {
-  if (!value) {
+  if (
+    fieldType &&
+    fieldType !== FieldDataType.DATE &&
+    fieldType !== FieldDataType.DATETIME
+  ) {
     return null;
   }
 
-  // Check for DATE field type
-  if (fieldType?.includes("DATE")) {
-    const includeTime = fieldType.includes("DATETIME");
-    return formatDateValue(value, locale, includeTime);
+  if (typeof value === "string" && CALENDAR_DAY.test(value)) {
+    return parseFormDate(value) ? formatDocDate(value, locale) : null;
   }
 
-  // Untyped response values that are ISO dates still read as dates, never
-  // as "2026-11-26T10:00:00.000Z".
-  if (!fieldType && typeof value === "string") {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-      return formatDateValue(value, locale, false);
-    }
-    if (
-      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/.test(
-        value,
-      )
-    ) {
-      return formatDateValue(value, locale, true);
-    }
+  // Untyped legacy responses recognize only an ISO instant with an explicit zone.
+  // A declared date-time can also carry a local ISO date-time from the editor.
+  if (
+    !(value instanceof Date) &&
+    (typeof value !== "string" ||
+      (!fieldType && !ISO_INSTANT.test(value)) ||
+      !parseFormDate(value.slice(0, 10)))
+  ) {
+    return null;
   }
-
-  return null;
+  const date = parseFormDate(value);
+  if (!date) {
+    return null;
+  }
+  const includeTime = fieldType !== FieldDataType.DATE;
+  return new Intl.DateTimeFormat(locale, {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+    ...(includeTime ? { hour: "2-digit", minute: "2-digit" } : {}),
+  }).format(date);
 }
 
 /**

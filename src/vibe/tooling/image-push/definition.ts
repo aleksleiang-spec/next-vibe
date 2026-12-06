@@ -125,12 +125,20 @@ const { POST } = createEndpoint({
         schema: z.boolean().default(true),
       }),
 
-      drainTimeout: requestField(scopedTranslation, {
+      drainStall: requestField(scopedTranslation, {
         type: WidgetType.FORM_FIELD,
         fieldType: FieldDataType.NUMBER,
-        label: "post.fields.drainTimeout.title",
-        description: "post.fields.drainTimeout.description",
-        schema: z.coerce.number().int().min(30).max(3600).default(900),
+        label: "post.fields.drainStall.title",
+        description: "post.fields.drainStall.description",
+        schema: z.coerce.number().int().min(60).max(3600).default(900),
+      }),
+
+      drainMaxWait: requestField(scopedTranslation, {
+        type: WidgetType.FORM_FIELD,
+        fieldType: FieldDataType.NUMBER,
+        label: "post.fields.drainMaxWait.title",
+        description: "post.fields.drainMaxWait.description",
+        schema: z.coerce.number().int().min(300).max(86_400).default(7200),
       }),
 
       cleanup: requestField(scopedTranslation, {

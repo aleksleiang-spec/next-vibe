@@ -73,7 +73,7 @@ export function identifyBrowserAutomation(userAgent: string): string | null {
     return "google-safety-scanner";
   }
   if (
-    /\b(?:googlebot|bingbot|gptbot|claudebot|bytespider|yandexbot|petalbot)\b/i.test(
+    /\b(?:googlebot|google-read-aloud|google-inspectiontool|googleother|adsbot-google|mediapartners-google|storebot-google|apis-google|feedfetcher-google|google-site-verification|bingbot|gptbot|claudebot|bytespider|yandexbot|petalbot|headlesschrome)\b|\bcrawler\b/i.test(
       userAgent,
     )
   ) {
@@ -140,6 +140,25 @@ export function getClientReportContext(): Record<
  * same crash would be reported twice from two places.
  */
 const reportedErrors = new WeakSet<Error>();
+
+// Link the native failure to the placeholder committed by its React handler.
+const markdownImageFallbacks = new WeakMap<Event, HTMLSpanElement>();
+
+export function recordMarkdownImageFallback(
+  failure: Event,
+  placeholder: HTMLSpanElement,
+): void {
+  markdownImageFallbacks.set(failure, placeholder);
+}
+
+export function hasVisibleMarkdownImageFallback(failure: Event): boolean {
+  const placeholder = markdownImageFallbacks.get(failure);
+  return Boolean(
+    placeholder?.isConnected &&
+    placeholder.getClientRects().length > 0 &&
+    getComputedStyle(placeholder).visibility === "visible",
+  );
+}
 
 /** Returns true the first time it sees `error`, false on every repeat. */
 export function claimErrorReport(error: Error): boolean {

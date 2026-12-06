@@ -10,7 +10,7 @@ export const translations = {
     container: {
       title: "Signup Reminder",
       description:
-        "Pending signups last mailed 2 to 24 hours ago, never confirmed",
+        "Pending signups last mailed 40 minutes to 24 hours ago, never confirmed",
     },
     fields: {
       batchSize: {
@@ -58,6 +58,6 @@ export const translations = {
   task: {
     name: "Signup Reminder",
     description:
-      "Every 30 minutes: one reminder to signups still unconfirmed 2 hours after their last email",
+      "Every 30 minutes: one reminder to signups still unconfirmed 40 minutes after their last email",
   },
 };

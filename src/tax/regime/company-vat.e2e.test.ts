@@ -287,10 +287,27 @@ describe("Company VAT election and first accounting documents", () => {
       expect(
         movements.some((m) => m.subtype === AccountSubtype.VAT_RECEIVABLE),
       ).toBe(false);
+      const supplier = await http.post(api + "/purchasing/vendor/create", {
+        data: { companyId, name: "E2E foreign services", country: "US" },
+      });
+      const { id: vendorId } = ok(idResult).parse(
+        await readSuccess(supplier),
+      ).data;
+      const configured = await page.request.patch(
+        api + `/purchasing/vendor/${vendorId}/update`,
+        {
+          data: { reverseChargeServices: true },
+          headers: { authorization: credentials.authorization },
+        },
+      );
+      expect(configured.ok()).toBe(true);
+      expect(ok(z.object({})).parse(await configured.json()).success).toBe(
+        true,
+      );
       const foreign = await http.post(api + "/payment/bill/create", {
         data: {
           companyId,
-          supplierName: "E2E foreign services",
+          vendorId,
           billNumber: "SUP-02",
           billDate: today,
           currency: "EUR",
@@ -312,7 +329,7 @@ describe("Company VAT election and first accounting documents", () => {
         ).success,
       ).toBe(true);
       const confirmed = await http.post(approveForeign, {
-        data: { reverseChargeBase: 100, reverseChargeRatePercent: 19 },
+        data: {},
       });
       expect(
         ok(z.object({ journalEntryId: z.uuid() })).parse(
@@ -341,6 +358,24 @@ describe("Company VAT election and first accounting documents", () => {
         summary.find((t) => t.direction === TaxReportDirection.SALES)
           ?.taxAmount ?? 0,
       ).toBe(0);
+      const filingSchema = ok(
+        z.object({
+          lines: z.array(z.object({ line: z.string(), amount: z.number() })),
+          eurCsv: z.string(),
+        }),
+      );
+      for (const [period, line] of [
+        [today.slice(0, 7), "Kz 84/85"],
+        [today.slice(0, 4), "Kz 877/878"],
+      ]) {
+        const response = await http.get(api + "/tax/vat-return", {
+          params: { companyId, period },
+        });
+        const filing = filingSchema.parse(await readSuccess(response)).data;
+        expect(filing.lines.find((row) => row.line === line)?.amount).toBe(19);
+        expect(filing.eurCsv).toContain("§ 13b");
+        expect(filing.eurCsv).not.toContain("EÜR 59");
+      }
       await page.route(
         (url) => url.pathname.endsWith("/tax/regime"),
         async (route) => {

@@ -492,15 +492,6 @@ export const translations: typeof enTranslations = {
       create: "Vytvoriť zručnosť",
     },
   },
-  searchToggle: {
-    search: "Hľadať",
-    enabledTitle: "Brave Search je zapnuté (+0,65 kreditu za vyhľadanie)",
-    disabledTitle: "Brave Search je vypnuté (+0,65 kreditu za vyhľadanie)",
-    creditIndicator: "+0,65",
-    unconfiguredTitle: "Webové vyhľadávanie nie je nastavené",
-    unconfiguredBrave: "Pre Brave Search pridaj do súboru .env:",
-    unconfiguredKagi: "Pre Kagi Search pridaj do súboru .env:",
-  },
   toolsButton: {
     title: "Nastaviť nástroje AI",
     tools: "Nástroje",

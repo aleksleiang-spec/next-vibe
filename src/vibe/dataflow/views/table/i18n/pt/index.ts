@@ -27,4 +27,8 @@ export const translations: typeof enTranslations = {
   yes: "Sim",
   no: "Não",
   missing: "Sem valor",
+  clearSearch: "Limpar pesquisa",
+  peek: "Pré-visualizar",
+  loading: "A carregar resultados…",
+  exportMatchingCsv: "Exportar resultados para CSV",
 };

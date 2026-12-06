@@ -9,9 +9,9 @@ export const translations: Omit<typeof enTranslations, "posts"> & {
     subtitle:
       "Como o {{appName}} e o next-vibe foram construídos. As decisões de arquitetura, os becos sem saída, o que acabou fazendo diferença.",
     meta: {
-      title: "Guias de IA sem censura, modelos e blog | {{appName}}",
+      title: "Blog IA sem censura: testes, guias e API | {{appName}}",
       description:
-        "Guias sobre chat de IA sem censura, modelos abliterated, alternativas, APIs compatíveis com OpenAI e engenharia open source do {{appName}}.",
+        "Guias de IA sem censura com preços reais no {{appName}}: modelos abliterados, alternativas de plataformas, tutoriais de API OpenAI e open source.",
       category: "Blog",
       imageAlt: "Diário de construção do next-vibe e do {{appName}}",
       keywords:
@@ -19,6 +19,56 @@ export const translations: Omit<typeof enTranslations, "posts"> & {
     },
   },
   posts: {
+    aiWithNoRestrictions: {
+      title: "IA sem restrições: quais respondem de verdade",
+      category: "IA sem censura",
+      excerpt:
+        "Quais restrições um modelo sem censura remove e quais ficam, os modelos que respondem o que o ChatGPT recusa e como usar grátis, sem conta.",
+      readTime: "7 min de leitura",
+    },
+    bestUncensoredAi: {
+      title: "A melhor IA sem censura, escolhida pelo que você cria",
+      category: "IA sem censura",
+      excerpt:
+        "Uma escolha para perguntas difíceis, chat do dia a dia, código, roleplay, imagens e vídeo, com preços ao vivo, e qual tipo de plataforma combina com você.",
+      readTime: "7 min de leitura",
+    },
+    askUncensoredAi: {
+      title: "Pergunte qualquer coisa à IA sem censura: resposta, não sermão",
+      category: "IA sem censura",
+      excerpt:
+        "Para qual modelo sem censura perguntar sobre fatos, política, saúde ou ficção, como formular a pergunta, quanto custa cada uma e como conferir a resposta.",
+      readTime: "7 min de leitura",
+    },
+    glmFlashVsDeepseekFlash: {
+      title: "GLM 5.3 Flash vs DeepSeek V4.1 Flash: qual Flash sem censura?",
+      category: "Comparação",
+      excerpt:
+        "Os dois modelos abliterados mais baratos lado a lado: preço ao vivo por mensagem e por milhão de tokens, contexto, imagens, ferramentas e quando escolher cada um.",
+      readTime: "7 min de leitura",
+    },
+    gemini4VsGpt62: {
+      title: "Gemini 4 vs GPT-6.2: qual modelo para cada tarefa",
+      category: "Comparação",
+      excerpt:
+        "Hydrogen, Argon e Carbon contra Sol e Astra: preços de tokens ao vivo, entrada de vídeo e áudio, a taxa extra para prompts longos e o que fazer quando recusam.",
+      readTime: "8 min de leitura",
+    },
+    seedreamUncensoredGuide: {
+      title:
+        "Seedream sem censura? O que o 4.5 e o 5.5 aceitam e o que usar no lugar",
+      category: "Modelos de imagem",
+      excerpt:
+        "O Seedream é um ótimo editor com filtros leves, não um modelo sem censura. Níveis e preços ao vivo, mais os modelos de imagem que aceitam prompts explícitos.",
+      readTime: "6 min de leitura",
+    },
+    deepseekR1Guide: {
+      title: "DeepSeek R1 em 2026: ainda vale a pena ou é hora de trocar?",
+      category: "Guia de modelos",
+      excerpt:
+        "O que é o R1, por que o marcamos como legado, qual modelo DeepSeek assumiu o raciocínio e o uso diário, e as versões sem censura, sem as recusas do treino.",
+      readTime: "6 min de leitura",
+    },
     veniceUncensored12Guide: {
       title: "Venice Uncensored 1.2: o ID certo para cada tarefa",
       category: "Guia de modelos",
@@ -38,7 +88,7 @@ export const translations: Omit<typeof enTranslations, "posts"> & {
         "Gemma 4 sem censura: o que o Google lança e o que os outros mudam",
       category: "Guia de modelos",
       excerpt:
-        "O Google não publica um Gemma 4 sem censura. Como versões abliterated, heretic e fine-tune diferem dos pesos originais, como conferir um download e quais versões rodam aqui.",
+        "O Google não publica um Gemma 4 sem censura. Como versões abliteradas, heretic e fine-tune diferem dos pesos originais, como conferir um download e quais versões rodam aqui.",
       readTime: "7 min de leitura",
     },
     lustifyV8ImageGuide: {
@@ -71,7 +121,7 @@ export const translations: Omit<typeof enTranslations, "posts"> & {
     },
     abliteratedModelGgufGuide: {
       title:
-        "Modelos abliterated em GGUF: escolha a quantização, confira o model card",
+        "Modelos abliterados em GGUF: escolha a quantização, confira o model card",
       category: "Guia local",
       excerpt:
         "Calcule o tamanho de um arquivo GGUF a partir dos parâmetros e dos bits por peso, escolha uma quantização que caiba na sua memória e confira o model card antes de baixar 20 GB.",
@@ -212,7 +262,7 @@ export const translations: Omit<typeof enTranslations, "posts"> & {
       title: "Alternativas ao Grok. Para quando ousado não basta.",
       category: "Comparação",
       excerpt:
-        "O Grok é sem censura? Não exatamente. Até onde o Grok vai de verdade, alternativas pelo que você quer e o Grok ao lado de modelos abliterated num só chat.",
+        "O Grok é sem censura? Não exatamente. Até onde o Grok vai de verdade, alternativas pelo que você quer e o Grok ao lado de modelos abliterados num só chat.",
       readTime: "7 min de leitura",
     },
     claudeWithoutFilters: {
@@ -226,7 +276,7 @@ export const translations: Omit<typeof enTranslations, "posts"> & {
       title: "Alternativas ao uncensored.ai com mais modelos e mídia",
       category: "Comparação",
       excerpt:
-        "O uncensored.ai oferece um modelo de 32K (UncensoredLM). Compare plataformas que mantêm o UncensoredLM ou somam modelos abliterated, imagem/vídeo e APIs OpenAI/Anthropic.",
+        "O uncensored.ai oferece um modelo de 32K (UncensoredLM). Compare plataformas que mantêm o UncensoredLM ou somam modelos abliterados, imagem/vídeo e APIs OpenAI/Anthropic.",
       readTime: "8 min de leitura",
     },
     azureOpenAiAlternatives: {
@@ -270,7 +320,7 @@ export const translations: Omit<typeof enTranslations, "posts"> & {
       title: "Não existe chatbot de IA imparcial. Pergunte a vários.",
       category: "Guia",
       excerpt:
-        "Por que todo modelo tem um viés, como modelos mainstream, abliterated e contrários enquadram a mesma pergunta e um método em quatro passos para ouvir todos os lados num só chat.",
+        "Por que todo modelo tem um viés, como modelos mainstream, abliterados e contrários enquadram a mesma pergunta e um método em quatro passos para ouvir todos os lados num só chat.",
       readTime: "7 min de leitura",
     },
     noSignUp: {
@@ -291,7 +341,7 @@ export const translations: Omit<typeof enTranslations, "posts"> & {
       title: "API de IA sem censura: compatível com OpenAI e Anthropic",
       category: "Guia para devs",
       excerpt:
-        "Modelos abliterated e sem censura em endpoints compatíveis com OpenAI e Anthropic. IDs de modelos, preços, exemplo funcional em curl e Python, limites e a etapa de 18+.",
+        "Modelos abliterados e sem censura em endpoints compatíveis com OpenAI e Anthropic. IDs de modelos, preços, exemplo funcional em curl e Python, limites e a etapa de 18+.",
       readTime: "8 min de leitura",
     },
     jailbreak: {
@@ -354,7 +404,7 @@ export const translations: Omit<typeof enTranslations, "posts"> & {
     },
     abliteratedExplained: {
       title:
-        "Modelos abliterated vs sem censura: três tipos de IA sem censura.",
+        "Modelos abliterados vs sem censura: três tipos de IA sem censura.",
       category: "Guia de modelos",
       excerpt:
         "O que cada método muda e o que deixa como está, qual dos nossos modelos sem censura é de qual tipo, três modelos ao lado das versões sem censura e um teste de dez minutos para diferenciar.",
@@ -462,10 +512,10 @@ export const translations: Omit<typeof enTranslations, "posts"> & {
       readTime: "6 min de leitura",
     },
     whatsNewApril2026: {
-      title: "123 modelos. Qualquer modalidade. Um companheiro.",
+      title: "Mais formas de criar no chat",
       category: "Novidades do produto",
       excerpt:
-        "Multimodal de verdade em 123 modelos, companheiros de IA com personalidade real, uma economia de skills e uma reforma completa de tudo que estava tosco. Veja o que mudou.",
+        "Troque de modelo sem perder o fio da conversa e crie imagens, vídeos ou músicas no mesmo chat. A atualização de abril também trouxe companheiros de IA com personalidade e um mercado de skills.",
       readTime: "7 min de leitura",
     },
     oneCodebase: {

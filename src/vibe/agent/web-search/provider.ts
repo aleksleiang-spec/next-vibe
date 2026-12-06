@@ -51,7 +51,15 @@ export interface WebSearchOptions {
   maxResults?: number;
   includeNews?: boolean;
   freshness?: "past_day" | "past_week" | "past_month" | "past_year";
+  observeSupplier?: (evidence: SearchSupplierEvidence) => void;
 }
+
+export type SearchSupplierEvidence = {
+  status: number;
+  resultSectionPresent: boolean;
+  suppliedCount: number;
+  acceptedCount: number;
+};
 
 /**
  * Provider adapter contract - each provider implements this
@@ -97,6 +105,7 @@ const braveProvider: SearchProviderConfig = {
         maxResults: options.maxResults,
         includeNews: options.includeNews,
         freshness: options.freshness,
+        observeSupplier: options.observeSupplier,
       },
       logger,
       t,
@@ -140,6 +149,7 @@ const mojeekProvider: SearchProviderConfig = {
       {
         maxResults: options.maxResults,
         freshness: options.freshness,
+        observeSupplier: options.observeSupplier,
       },
       logger,
       t,
@@ -183,6 +193,7 @@ const yepProvider: SearchProviderConfig = {
       {
         maxResults: options.maxResults,
         freshness: options.freshness,
+        observeSupplier: options.observeSupplier,
       },
       logger,
       t,

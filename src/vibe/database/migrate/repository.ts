@@ -6,6 +6,8 @@
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 
+import { readMigrationFiles } from "drizzle-orm/migrator";
+
 import { buildPackageRunnerCommand, coreEnv } from "../../core/env";
 import { defaultLocale } from "../../core/i18n/core/config";
 import type { ResponseType } from "../../core/route/response.schema";
@@ -169,6 +171,10 @@ export class DatabaseMigrationRepository {
     const invocation = [runner.command, ...runner.args].join(" ");
 
     try {
+      // drizzle-kit can exit with only its progress spinner when a journal
+      // entry references a missing SQL file. Validate the same manifest here
+      // so the failure reports the missing file before any database work.
+      readMigrationFiles({ migrationsFolder: join(process.cwd(), "drizzle") });
       logger.debug(
         `🔄 ${formatActionCommand("Running migrations using:", invocation)}`,
       );

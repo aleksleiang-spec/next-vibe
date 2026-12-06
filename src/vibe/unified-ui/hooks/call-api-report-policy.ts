@@ -60,3 +60,117 @@ export function serverLoggedPublicRefusal(params: {
     PUBLIC_EXPECTED_ERROR_KEYS.has(params.errorKey)
   );
 }
+
+/**
+ * Browser tracker/ad blockers (e.g. HiBrowser/UWS, uBlock Origin, AdGuard)
+ * intercept background `/analytics/web-vitals` POSTs locally and synthesize an
+ * empty `HTTP 200 {}` with zero origin/edge headers. Only classify as blocked
+ * telemetry when every origin/edge signal is absent and the body is `{}`.
+ */
+export function isContentBlockedWebVitalsResponse(params: {
+  endpointPath: string;
+  method: string;
+  status: number | null;
+  phase: string | null;
+  hasThrown: boolean;
+  responseRequestId: string | null;
+  edgeRequestId: string | null;
+  edgeTimingNode: string | null;
+  malformedResponseShape?: {
+    bodyKind: string;
+    bodyFieldCount: number | null;
+    hasAppCors: boolean;
+    hasHaUpstream: boolean;
+    workerStartObserved: boolean | null;
+  };
+}): boolean {
+  return (
+    params.endpointPath === "analytics/web-vitals" &&
+    params.method === "POST" &&
+    !params.hasThrown &&
+    params.status === 200 &&
+    params.phase === "response-body" &&
+    params.responseRequestId === null &&
+    params.edgeRequestId === null &&
+    params.edgeTimingNode === null &&
+    params.malformedResponseShape !== undefined &&
+    params.malformedResponseShape.bodyKind === "object" &&
+    params.malformedResponseShape.bodyFieldCount === 0 &&
+    !params.malformedResponseShape.hasAppCors &&
+    !params.malformedResponseShape.hasHaUpstream &&
+    params.malformedResponseShape.workerStartObserved !== true
+  );
+}
+
+/**
+ * Max gap between an online hidden read abort (`TypeError: Failed to fetch`)
+ * and a non-persisted `pagehide` for the abort to be provably caused by page
+ * teardown (prod `3o-uGXOeL5Iwts0q`: 5 ms; `RLuIkiTysK3RUqY7`: 1 ms).
+ */
+export const READ_TEARDOWN_PAGEHIDE_MS = 1_000;
+
+/**
+ * When an online browser unloads a document (`pagehide` with `persisted: false`),
+ * it tears down in-flight idempotent reads (`GET` or caller-marked read-only
+ * status polls like `signup-confirm`). Count those teardown aborts as an
+ * operational outcome while keeping offline drops, non-idempotent writes,
+ * prolonged hidden failures, and pages that returned visible before unload at
+ * error level.
+ */
+export function isIdempotentReadUnloadedDuringTeardown(params: {
+  isIdempotentRead: boolean;
+  isBrowserNetworkLoss: boolean;
+  onlineAtFailure: boolean;
+  pageUnloaded: boolean;
+  sawVisibleBeforeUnload: boolean;
+  waitedForVisibleMs: number;
+}): boolean {
+  return (
+    params.isIdempotentRead &&
+    params.isBrowserNetworkLoss &&
+    params.onlineAtFailure &&
+    params.pageUnloaded &&
+    !params.sawVisibleBeforeUnload &&
+    params.waitedForVisibleMs >= 0 &&
+    params.waitedForVisibleMs <= READ_TEARDOWN_PAGEHIDE_MS
+  );
+}
+
+/**
+ * Captive Wi-Fi portals and transparent network proxies (e.g. `lighttpd/1.4.19`
+ * over `http/1.0`, prod `ja7BM0n7-PWgkDgT` / `mf-Y6PhorEuXnKou` /
+ * `Q2TUyzO5T8gPRtIR` / `H-F-18A9dUtYr5gf`) intercept `/api/...` calls and
+ * return `HTTP 200 text/html` without reaching unbottled.ai. Only match when
+ * every unbottled.ai edge, proxy, CORS, and app header is provably absent.
+ */
+export function isThirdPartyHtmlPortalResponse(params: {
+  status: number;
+  contentType: string | null;
+  responseType: Response["type"];
+  hasVibeCors: boolean;
+  haUpstreamObserved: boolean;
+  edgeRequestId: string | null;
+  edgeTimingNode: string | null;
+  proxyTimingStage: string | null;
+  responseRequestId: string | null;
+  via: string | null;
+  poweredBy: string | null;
+  servedBy: string | null;
+}): boolean {
+  return (
+    params.status >= 200 &&
+    params.status < 300 &&
+    params.responseType === "basic" &&
+    params.contentType !== null &&
+    /\b(?:text\/html|application\/xhtml\+xml)\b/i.test(params.contentType) &&
+    !params.hasVibeCors &&
+    !params.haUpstreamObserved &&
+    params.edgeRequestId === null &&
+    params.edgeTimingNode === null &&
+    params.proxyTimingStage === null &&
+    params.responseRequestId === null &&
+    params.poweredBy === null &&
+    params.servedBy === null &&
+    (params.via === null || !/\bcaddy\b/i.test(params.via))
+  );
+}

@@ -28,12 +28,15 @@ import {
   ensureParentDirs,
   getMountPrefix,
   getNode,
+  getVirtualTemplateEntries,
   isValidPath,
   isVirtualWritable,
   isWritablePath,
+  materializeTemplateEntries,
   normalizePath,
   normalizeToCanonicalPath,
   pathExists,
+  tombstoneTemplateEntries,
 } from "../repository";
 import moveDefinitions from "./definition";
 import { type CortexMoveT, scopedTranslation } from "./i18n";
@@ -144,8 +147,15 @@ export class CortexMoveRepository {
       });
     }
 
-    // Check source exists
-    const sourceExists = await pathExists(userId, from);
+    // Check source exists. Platform templates shown by list/read have no row
+    // until written; they count as a source and are materialized below.
+    const virtualSources = await getVirtualTemplateEntries(
+      userId,
+      locale,
+      from,
+    );
+    const sourceExists =
+      virtualSources.length > 0 || (await pathExists(userId, from));
     if (!sourceExists) {
       return fail({
         message: t("post.errors.notFound.title"),
@@ -179,6 +189,9 @@ export class CortexMoveRepository {
       // Ensure parent dirs for destination
       await ensureParentDirs(userId, to);
 
+      // Give virtual template sources real rows so the bulk rename carries them.
+      await materializeTemplateEntries(userId, virtualSources);
+
       // Atomic bulk rename: update the node itself + all children
       const now = new Date();
       const result = await db
@@ -197,6 +210,9 @@ export class CortexMoveRepository {
             sql`(${cortexNodes.path} = ${from} OR ${cortexNodes.path} LIKE ${`${from}/%`})`,
           ),
         );
+
+      // The templates now live at the destination: hide them at the source.
+      await tombstoneTemplateEntries(userId, virtualSources);
 
       const nodesAffected = result.rowCount ?? 0;
       logger.info(`Cortex move: ${from} → ${to} (${nodesAffected} nodes)`);

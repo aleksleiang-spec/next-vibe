@@ -159,15 +159,20 @@ export const translations: typeof enTranslations = {
   openUncensoredReconciliation: {
     window: "OpenUncensored za {{day}} (UTC). {{outcome}}",
     balanceGap: "Chýba jeden z odpočtov zostatku o polnoci UTC.",
-    invalidBalance: "Jeden z odpočtov zostatku o polnoci UTC sa nepodarilo overiť.",
+    invalidBalance:
+      "Jeden z odpočtov zostatku o polnoci UTC sa nepodarilo overiť.",
     credentialChanged: "Medzi odpočtami sa zmenil kľúč API.",
-    fundingUnresolved: "Dobitia a úpravy zostatku za toto obdobie nie sú potvrdené.",
+    fundingUnresolved:
+      "Dobitia a úpravy zostatku za toto obdobie nie sú potvrdené.",
     missingAttempts: "Údaje o nákladoch na pokusy chýbajú alebo sú neúplné.",
+    partialComparison:
+      "Z peňaženky sa minulo {{actual}}. Evidované pokusy stáli {{recorded}} ({{drift}}). Na overenie hranice 5 % chýbajú náklady na niektoré pokusy.",
     withinLimit:
       "Zo zostatku sa odpočítalo {{actual}}. Zaznamenané pokusy stáli {{recorded}}. Odchýlka {{drift}} je v rámci hranice 5 %.",
     drift:
       "Zo zostatku sa odpočítalo {{actual}}. Zaznamenané pokusy stáli {{recorded}}. Absolútna odchýlka {{drift}} presahuje 5 %.",
-    zeroSpend: "Zo zostatku sa nič neodpočítalo. Zaznamenané pokusy stáli {{recorded}}.",
+    zeroSpend:
+      "Zo zostatku sa nič neodpočítalo. Zaznamenané pokusy stáli {{recorded}}.",
     readFailed: "Údaje na porovnanie nákladov sa nepodarilo načítať.",
   },
   spendAlert: {
@@ -273,6 +278,7 @@ export const translations: typeof enTranslations = {
       disputeSpike: "Náhly nárast sporov o platby",
       cancellationSpike: "Náhly nárast zrušení",
       billingGap: "Rozdiel vo fakturácii",
+      checkoutStall: "Platby sa nedokončujú",
     },
     severity: {
       warning: "Upozornenie",
@@ -293,7 +299,10 @@ export const translations: typeof enTranslations = {
         "Lehota na automatické dobitie NanoGPT (hodiny)",
       veniceAutoTopUpFloorUsd:
         "Prah upozornenia na automatické dobitie Venice (USD)",
-      modelsLabLowBalanceUsd: "Minimálny zostatok ModelsLab (USD)",
+      modelsLabAutoTopUpFloorUsd:
+        "Prah upozornenia na automatické dobitie ModelsLab (USD)",
+      modelsLabAutoTopUpGraceHours:
+        "Lehota na automatické dobitie ModelsLab (hodiny)",
       edenAiLowBalanceUsd: "Minimálny zostatok Eden AI (USD)",
       mojeekLowBalanceUsd: "Minimálny zostatok Mojeek (USD)",
       yepLowBalanceUsd: "Minimálny zostatok Yep (USD)",
@@ -355,6 +364,34 @@ export const translations: typeof enTranslations = {
       paidMarginUsd: "Marža plateného používania ($)",
       paidMarginPct: "Marža plateného používania (%)",
       alerts: "Vyvolané upozornenia",
+    },
+  },
+  marginGuard: {
+    title: "Strážca marže poskytovateľov",
+    titleShort: "Strážca marže",
+    description:
+      "Denná kontrola posledných 24 hodín: výdavky z peňaženky každého poskytovateľa oproti našej evidencii a zaznamenaný náklad každého mediálneho modelu oproti účtovaným kreditom. Pošle e-mail na hi@ a thea@, keď niečo klesne pod 30 % čistej marže.",
+    taskName: "Strážca marže poskytovateľov",
+    taskDescription:
+      "Denne: označí každého poskytovateľa a mediálny model pod 30 % čistej marže za posledných 24 hodín.",
+    fields: {
+      dryRun: {
+        label: "Skúšobný beh",
+        description: "Vypočítať a zobraziť, bez e-mailu",
+      },
+    },
+    response: {
+      windowFrom: "Začiatok obdobia (UTC)",
+      windowTo: "Koniec obdobia (UTC)",
+      providersChecked: "Skontrolovaní poskytovatelia",
+      modelsChecked: "Skontrolované mediálne modely",
+      belowTarget: "Pod 30 % netto",
+      alertsSent: "Odoslané upozornenia",
+    },
+    success: {
+      title: "Kontrola marže hotová",
+      description:
+        "Poskytovatelia a mediálne modely skontrolované voči cieľu 30 % netto",
     },
   },
   ingest: {

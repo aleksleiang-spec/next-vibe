@@ -2,13 +2,13 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   summary:
-    "{{appName}} est une plateforme de chat IA qui propose {{modelCount}} modèles de chat issus de {{providerCount}} laboratoires : grand public, open source et non censurés. Vous choisissez le niveau de filtrage pour chaque chat. Paiement à l'usage, en crédits. Open source et auto-hébergeable.",
+    "Sur {{appName}}, vous avez le choix entre {{modelCountClaim}} modèles de chat de {{providerCount}} laboratoires, des modèles grand public aux modèles ouverts ou sans censure. Vous réglez le filtre pour chaque conversation et payez à l’usage, en crédits. Le code est libre et vous pouvez héberger la plateforme vous-même.",
   intro:
     "Modèles de chat, d'image, de vidéo, de musique, de voix et de transcription sur un seul solde de crédits. Utilisez-les dans le navigateur, en ligne de commande, comme serveur MCP ou via une API compatible OpenAI et Anthropic. Construit sur next-vibe, un framework TypeScript open source où une seule définition d'endpoint devient l'interface web, la commande CLI, l'outil IA et l'outil MCP.",
   facts: {
     heading: "Détails",
     models:
-      "Modèles : {{modelCount}} modèles de chat ({{mainstream}} grand public, {{open}} open source, {{uncensored}} non censurés ; {{legacyCount}} anciens) issus de {{providerCount}} laboratoires, plus {{mediaCount}} modèles d'image, de vidéo, de musique, de synthèse vocale et de transcription.",
+      "Modèles : {{modelCount}} modèles de chat ({{currentCount}} actuels : {{mainstream}} grand public, {{open}} open source, {{uncensored}} non censurés ; plus {{legacyCount}} anciens) issus de {{providerCount}} laboratoires, plus {{mediaCount}} modèles d'image, de vidéo, de musique, de synthèse vocale et de transcription.",
     free: "Crédits gratuits chaque mois : {{guest}} sans compte, {{signedIn}} avec un compte gratuit, {{max}} avec un compte gratuit et un abonnement confirmé à la newsletter. Aucune carte requise.",
     paid: "Formules payantes : {{plans}}. Chaque formule existe aussi à l'année au prix de {{yearMonths}} mois (Starter : {{subYearPrice}} par an). Les abonnés rechargent avec un pack de crédits unique à {{packPrice}} pour {{packCredits}} crédits. Les crédits des packs n'expirent jamais.",
     planItem: "{{name}} à {{price}} par mois pour {{credits}} crédits",
@@ -16,7 +16,9 @@ export const translations: typeof enTranslations = {
       "1 crédit = {{creditValue}}. Chaque page de modèle indique son prix par message.",
     api: "API : formats OpenAI chat completions, OpenAI Responses et Anthropic Messages sur une seule URL de base ({{apiBaseUrl}}). La même clé appelle {{mediaCount}} modèles média via des endpoints au format OpenAI : /v1/images/generations, /v1/images/edits, /v1/audio/speech, /v1/audio/transcriptions, /v1/audio/translations, /v1/videos, /v1/music (vidéo et musique en tâches asynchrones). Embeddings de texte pour la recherche et le RAG : /v1/embeddings. Elle nécessite un compte payant : n'importe quelle formule, dès {{subPrice}} par mois. Les comptes gratuits reçoivent HTTP 402. Aucune limite de débit fixe : facturation à la requête sur vos crédits, avec une protection anti-abus généreuse.",
     uncensored:
-      "Niveau sans censure : deux types de modèles. Les modèles abliterés sont des modèles grand public dont les refus ont été retirés des poids, ils répondent donc au lieu d'esquiver. UncensoredLM est entraîné sur des livres et des documents bannis de l'internet grand public, ce qui en fait un modèle aux opinions politiques à contre-courant. Le niveau sans censure demande une confirmation unique de majorité (18+).",
+      "Niveau sans censure : deux types de modèles. Les modèles ablitérés sont des modèles grand public dont les refus ont été retirés des poids, ils répondent donc au lieu d'esquiver. UncensoredLM est entraîné sur des livres et des documents bannis de l'internet grand public, ce qui en fait un modèle aux opinions politiques à contre-courant. Le niveau sans censure demande une confirmation unique de majorité (18+).",
+    consent:
+      "Confirmation 18+ et filtres : au premier modèle sans censure, {{appName}} demande une seule fois si la personne a 18 ans ou plus et accepte que ces modèles puissent écrire des contenus choquants ou faux. La réponse est enregistrée sur le compte (ou dans la session invité jusqu’à l’inscription) et vaut pour le chat, la génération d’images et l’API. Les modèles grand public et ouverts n’en ont pas besoin. {{appName}} n’ajoute ni couche de refus ni filtre de contenu par-dessus les modèles sans censure.",
     uncensoredLineup:
       "Modèles sans censure disponibles maintenant ({{count}}, du moins cher au plus cher) : {{models}}.",
     lineupItem: "{{name}} ({{credits}} crédits par message)",
@@ -30,6 +32,23 @@ export const translations: typeof enTranslations = {
       "Langues du site : anglais ({{en}}), allemand ({{de}}), polonais ({{pl}}), français ({{fr}}), italien ({{it}}), espagnol ({{es}}), slovaque ({{sk}}), hindi ({{hi}}), portugais ({{pt}}) et indonésien ({{id}}).",
     founded:
       "Fondation : {{foundedYear}}. Construit sur le framework open source next-vibe.",
+  },
+  languages: {
+    heading: "Langues et pages locales",
+    uncensoredHub: "IA non censurée",
+    row: "{{name}} ({{locale}}) : [{{homeLabel}}]({{homeUrl}}) | [{{hubLabel}}]({{hubUrl}}) | [llms.txt]({{llmsUrl}})",
+    names: {
+      en: "Anglais",
+      de: "Allemand",
+      pl: "Polonais",
+      fr: "Français",
+      it: "Italien",
+      es: "Espagnol",
+      sk: "Slovaque",
+      hi: "Hindi",
+      pt: "Portugais",
+      id: "Indonésien",
+    },
   },
   pages: {
     heading: "Pages principales",

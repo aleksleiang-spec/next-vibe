@@ -1,29 +1,65 @@
 export const translations = {
   meta: {
-    title: "Uncensored ChatGPT Alternatives That Work | {{appName}}",
+    title: "Uncensored ChatGPT Alternative That Answers | {{appName}}",
     description:
-      "Need an uncensored ChatGPT alternative? Compare abliterated models and UncensoredLM on {{appName}} with Venice, NanoGPT and local apps. Free credits.",
+      "The uncensored ChatGPT alternative: uncensored models next to GPT in one chat. What they answer that GPT refuses, how they compare, free credits monthly.",
     category: "Guide",
     imageAlt: "{{appName}}: ChatGPT alternatives without restrictions",
     keywords:
-      "ChatGPT alternative, ChatGPT alternative without filters, uncensored ChatGPT alternative, ChatGPT without restrictions, uncensored AI chat, uncensored AI, UncensoredLM, uncensored AI for politics, {{appName}}, Claude, GPT, Gemini, DeepSeek, Venice",
+      "uncensored ChatGPT alternative, uncensored ChatGPT alternatives, uncensored chat GPT alternative, ChatGPT alternative with no restrictions, ChatGPT alternative, ChatGPT alternative without filters, ChatGPT without restrictions, uncensored AI chat, uncensored AI, UncensoredLM, uncensored AI for politics, {{appName}}, Claude, GPT, Gemini, DeepSeek, Venice",
   },
   hero: {
     backToBlog: "Back to Blog",
     category: "Guide",
     readTime: "7 min read",
-    title: "Is there a ChatGPT without restrictions?",
+    title:
+      "Uncensored ChatGPT alternative: models that answer what GPT refuses",
     subtitle:
-      "No. But uncensored models answer what GPT refuses, in the same chat. Compare mainstream, open and uncensored models on {{appName}} and what each costs.",
+      "GPT keeps its safeguards everywhere. Uncensored models answer in the same chat. Compare mainstream, open and uncensored models on {{appName}} and what each costs.",
   },
   intro: {
-    lead: "No. ChatGPT and every GPT model keep OpenAI’s safeguards, in the app, over the API and on {{appName}}, and jailbreak prompts stop working after the next update. For answers without those restrictions, switch to a model from the uncensored tier. It can still decline a request or get the answer wrong.",
+    lead: "The uncensored ChatGPT alternative that works is a different model in the same kind of chat: on {{appName}}, {{uncensored}} uncensored models sit next to GPT, and you switch with one click. GPT itself keeps OpenAI’s safeguards in the app, over the API and on {{appName}}, and jailbreak prompts stop working after the next update.",
     p2: "{{appName}} lets you choose among {{modelCount}} chat models across three content tiers, using one credit balance.",
   },
   exists: {
     title: "Why GPT keeps its safeguards everywhere",
     p1: "ChatGPT uses OpenAI’s safeguards. On {{appName}}, selecting GPT still gives you a GPT model with its provider safeguards.",
     p2: "To try a less restrictive chat, pick a different model from the uncensored tier on {{appName}}. You can start in your browser as a guest.",
+  },
+  versus: {
+    title: "ChatGPT vs an uncensored alternative",
+    intro: "What actually changes when you switch the model, not the app.",
+    colTopic: "What changes",
+    colChatgpt: "ChatGPT",
+    colUs: "Uncensored models on {{appName}}",
+    rows: {
+      rules: {
+        topic: "Who decides what gets answered",
+        chatgpt: "OpenAI's usage policies and safeguards.",
+        us: "No refusal layer and no extra filter on the uncensored tier.",
+      },
+      models: {
+        topic: "Models to choose from",
+        chatgpt: "OpenAI's GPT models.",
+        us: "{{modelCount}} models, {{uncensored}} of them uncensored, GPT included.",
+      },
+      viewpoint: {
+        topic: "A different worldview",
+        chatgpt: "One lab's training data and tuning.",
+        us: "UncensoredLM, a model with contrary political opinions, next to the abliterated ones.",
+      },
+      switch: {
+        topic: "Switching mid-chat",
+        chatgpt: "Between GPT versions.",
+        us: "Any model for the next message; the history comes along.",
+      },
+      api: {
+        topic: "API",
+        chatgpt: "OpenAI API, same safeguards.",
+        us: "OpenAI and Anthropic compatible endpoints, keys with any purchase.",
+      },
+    },
+    restrictionsLink: "AI with no restrictions: what goes away, what stays",
   },
   tiers: {
     title: 'What does "uncensored" actually mean?',

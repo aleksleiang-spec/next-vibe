@@ -289,7 +289,7 @@ describe("uncensored kinds", () => {
     expect(uncensoredKind(factsOf(ChatModelId.GLM_5_3_UNCENSORED))).toBe(
       "abliterated",
     );
-    expect(uncensoredKind(factsOf(ChatModelId.DRUMMER_ARTEMIS_31B))).toBe(
+    expect(uncensoredKind(factsOf(ChatModelId.VENICE_UNCENSORED_ROLEPLAY))).toBe(
       "fineTuned",
     );
     expect(uncensoredKind(factsOf(ChatModelId.GAB_AI_ARYA))).toBe("unlisted");
@@ -446,8 +446,17 @@ describe("FAQ", () => {
   test("read-more links match the model's kind and leave room for a landing", () => {
     const abliterated = factsOf(ChatModelId.GLM_5_3_UNCENSORED);
     expect(chatModelLanding(abliterated)).toBe("abliterated");
-    expect(chatModelBlogSlugs(abliterated)[0]).toBe(
+    // A family with its own guide leads with it, the explainer follows.
+    expect(chatModelBlogSlugs(abliterated)).toEqual([
+      "glm-uncensored-model-guide",
+      "best-uncensored-llm",
       "abliterated-vs-uncensored-models",
+    ]);
+    const deepseek = factsOf(
+      ChatModelId.VENICE_DEEPSEEK_V4_1_FLASH_UNCENSORED,
+    );
+    expect(chatModelBlogSlugs(deepseek)).toContain(
+      "deepseek-uncensored-api-quickstart",
     );
     const ownWorldview = factsOf(ChatModelId.UNCENSORED_LM_V1_2);
     expect(chatModelLanding(ownWorldview)).toBe("uncensored");
@@ -456,7 +465,7 @@ describe("FAQ", () => {
     );
     expect(chatModelLanding(factsOf(ChatModelId.CLAUDE_SONNET_5_5))).toBeNull();
     for (const facts of listModelFacts(ALL)) {
-      const slots = chatModelLanding(facts) === null ? 3 : 2;
+      const slots = chatModelLanding(facts) === null ? 4 : 3;
       const slugs = chatModelBlogSlugs(facts);
       expect(slugs.length).toBeLessThanOrEqual(slots);
       expect(new Set(slugs).size).toBe(slugs.length);

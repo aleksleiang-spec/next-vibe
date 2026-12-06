@@ -3,7 +3,6 @@ import { getMaxToolCountAllPlatforms } from "next-vibe/agent/chat/default-tool-c
 import { getEnvAvailability } from "next-vibe/agent/env-availability";
 import {
   getAvailableChatModelCount,
-  getAvailableChatModelCountsByContentLevel,
   getAvailableChatProviderCount,
   getCurrentChatModelCountsByContentLevel,
   type ModelCountsByContentLevel,
@@ -21,10 +20,15 @@ import { notFound } from "next-vibe/ui/lib/not-found";
 import type { JSX } from "react";
 
 import { configScopedTranslation } from "@/env/i18n";
-import { FREE_CREDIT_ALLOWANCE } from "@/products/constants";
 
+import { HomeAnswerSummary } from "./_components/home-answer-summary";
 import { HomeClient } from "./_components/home-client";
+import type { KeyFact } from "./_shared/key-facts/key-facts";
+import { loadKeyFacts } from "./_shared/key-facts/key-facts-loader";
+import { searchTopicCopy } from "./_shared/search-topics/copy";
 import { scopedTranslation } from "./i18n";
+import type { UncensoredFaqData } from "./uncensored-ai-faq/faq-data";
+import { loadUncensoredFaqData } from "./uncensored-ai-faq/faq-loader";
 
 export const dynamic = "force-dynamic";
 
@@ -42,22 +46,15 @@ export async function generateMetadata({
   const { t } = scopedTranslation.scopedT(locale);
   const { t: configT } = configScopedTranslation.scopedT(locale);
   const appName = configT("appName");
-  const availability = await getEnvAvailability();
-  const modelCount = getAvailableChatModelCount(false, availability);
-  const { uncensored: uncensoredCount } =
-    getCurrentChatModelCountsByContentLevel(false, availability);
+  const { title, description } = searchTopicCopy("/story", locale);
   return metadataGenerator(locale, {
     path: "story",
-    title: t("meta.title", { appName, modelCount }),
+    title,
     category: t("meta.category"),
-    description: t("meta.description", {
-      modelCount,
-      uncensoredCount,
-      credits: FREE_CREDIT_ALLOWANCE.guest,
-    }),
+    description,
     image: `${envClient.NEXT_PUBLIC_APP_URL}/images/home-hero.jpg`,
+    keywords: [],
     imageAlt: t("meta.imageAlt", { appName }),
-    keywords: [t("meta.keywords")],
   });
 }
 
@@ -68,6 +65,8 @@ interface StoryPageData {
   totalProviderCount: number;
   modelCountsByTier: ModelCountsByContentLevel;
   hasUser: boolean;
+  keyFacts: KeyFact[];
+  faqData: UncensoredFaqData;
   authError?: string;
 }
 
@@ -82,14 +81,19 @@ export async function tanstackLoader({
 
   const logger = createEndpointLogger(false, locale);
 
-  const userResponse = await UserRepository.getUserByAuth(
-    {
-      roles: [UserRole.PUBLIC, UserRole.CUSTOMER, UserRole.ADMIN],
-      detailLevel: UserDetailLevel.MINIMAL,
-    },
-    locale,
-    logger,
-  );
+  const [userResponse, availability, keyFacts, faqData] = await Promise.all([
+    UserRepository.getUserByAuth(
+      {
+        roles: [UserRole.PUBLIC, UserRole.CUSTOMER, UserRole.ADMIN],
+        detailLevel: UserDetailLevel.MINIMAL,
+      },
+      locale,
+      logger,
+    ),
+    getEnvAvailability(),
+    loadKeyFacts(locale),
+    loadUncensoredFaqData(locale),
+  ]);
 
   const totalToolCount = getMaxToolCountAllPlatforms();
 
@@ -100,19 +104,15 @@ export async function tanstackLoader({
     return {
       locale,
       totalToolCount,
-      totalModelCount: getAvailableChatModelCount(
+      totalModelCount: getAvailableChatModelCount(false, availability),
+      totalProviderCount: getAvailableChatProviderCount(false, availability),
+      modelCountsByTier: getCurrentChatModelCountsByContentLevel(
         false,
-        await getEnvAvailability(),
-      ),
-      totalProviderCount: getAvailableChatProviderCount(
-        false,
-        await getEnvAvailability(),
-      ),
-      modelCountsByTier: getAvailableChatModelCountsByContentLevel(
-        false,
-        await getEnvAvailability(),
+        availability,
       ),
       hasUser: false,
+      keyFacts,
+      faqData,
       authError: userResponse.message,
     };
   }
@@ -123,19 +123,15 @@ export async function tanstackLoader({
   return {
     locale,
     totalToolCount,
-    totalModelCount: getAvailableChatModelCount(
+    totalModelCount: getAvailableChatModelCount(isAdmin, availability),
+    totalProviderCount: getAvailableChatProviderCount(isAdmin, availability),
+    modelCountsByTier: getCurrentChatModelCountsByContentLevel(
       isAdmin,
-      await getEnvAvailability(),
-    ),
-    totalProviderCount: getAvailableChatProviderCount(
-      isAdmin,
-      await getEnvAvailability(),
-    ),
-    modelCountsByTier: getAvailableChatModelCountsByContentLevel(
-      isAdmin,
-      await getEnvAvailability(),
+      availability,
     ),
     hasUser: !user.isPublic,
+    keyFacts,
+    faqData,
   };
 }
 
@@ -146,6 +142,8 @@ export function TanstackPage({
   totalProviderCount,
   modelCountsByTier,
   hasUser,
+  keyFacts,
+  faqData,
   authError,
 }: StoryPageData): JSX.Element {
   if (authError) {
@@ -167,14 +165,21 @@ export function TanstackPage({
   }
 
   return (
-    <HomeClient
-      locale={locale}
-      totalToolCount={totalToolCount}
-      totalModelCount={totalModelCount}
-      totalProviderCount={totalProviderCount}
-      modelCountsByTier={modelCountsByTier}
-      hasUser={hasUser}
-    />
+    <>
+      <HomeClient
+        locale={locale}
+        totalToolCount={totalToolCount}
+        totalModelCount={totalModelCount}
+        totalProviderCount={totalProviderCount}
+        modelCountsByTier={modelCountsByTier}
+        hasUser={hasUser}
+      />
+      <HomeAnswerSummary
+        locale={locale}
+        keyFacts={keyFacts}
+        faqData={faqData}
+      />
+    </>
   );
 }
 

@@ -15,6 +15,10 @@ import type { EndpointLogger } from "next-vibe/logger/types";
 import { chatFolders, chatThreads } from "../../../db";
 import { createFolderContentsEmitter } from "../../../folder-contents/[rootFolderId]/emitter";
 import { canManageFolder } from "../../../permissions/permissions";
+import {
+  purgeDeletedThreadFiles,
+  recordThreadDeletion,
+} from "../../../storage/storage-purge/thread-deletion";
 import type {
   FolderDeleteResponseOutput,
   FolderGetResponseOutput,
@@ -266,14 +270,24 @@ export class FolderRepository {
           : [];
 
       // Delete all threads in this folder and all descendant folders
-      // Cascade from chatThreads → chatMessages is handled by FK onDelete: "cascade"
-      if (affectedThreads.length > 0) {
-        await db
-          .delete(chatThreads)
-          .where(inArray(chatThreads.folderId, descendantIds));
-      }
-
-      await db.delete(chatFolders).where(eq(chatFolders.id, data.id));
+      // Cascade from chatThreads → chatMessages is handled by FK onDelete: "cascade".
+      // Their stored files are queued in the same transaction and purged
+      // after the commit.
+      const purgeJobId = await db.transaction(async (tx) => {
+        const deletedThreads =
+          descendantIds.length > 0
+            ? await tx
+                .delete(chatThreads)
+                .where(inArray(chatThreads.folderId, descendantIds))
+                .returning({ id: chatThreads.id })
+            : [];
+        await tx.delete(chatFolders).where(eq(chatFolders.id, data.id));
+        return recordThreadDeletion(
+          tx,
+          deletedThreads.map((thread) => thread.id),
+        );
+      });
+      purgeDeletedThreadFiles(purgeJobId, logger);
 
       logger.info("Folder deleted", { folderId: data.id });
 

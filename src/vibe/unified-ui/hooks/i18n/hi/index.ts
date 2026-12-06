@@ -185,6 +185,8 @@ export const translations: typeof enTranslations = {
         "अपलोड बहुत बड़ा है। कुछ फ़ाइलें हटाएँ या उनका आकार घटाकर फिर कोशिश करें।",
       netFreeBlocked:
         "NetFree ने यह अनुरोध रोक दिया। अपने नेटवर्क व्यवस्थापक से संपर्क करें।",
+      networkPortalBlocked:
+        "आपके नेटवर्क या वाई-फ़ाई लॉगिन पेज ने यह अनुरोध रोक दिया। अपने नेटवर्क में साइन इन करें या कनेक्शन बदलकर फिर कोशिश करें।",
       http_error: "HTTP एरर",
       validation_error: "वैलिडेशन एरर",
       internal_error: "आंतरिक एरर",

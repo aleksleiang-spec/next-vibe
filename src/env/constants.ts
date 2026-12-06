@@ -2,6 +2,8 @@ import { coreClientEnv } from "next-vibe/core/env-client";
 import { isHermesDev, isPreviewMode } from "next-vibe/env/detect";
 import { Environment } from "next-vibe/env/env-util";
 
+export { REQUEST_ID_HEADER_NAME } from "next-vibe/logger/with-log-context";
+
 export const GITHUB_REPO_URL = "https://github.com/techfreaque/next-vibe"; // eslint-disable-line i18next/no-literal-string
 /** Year unbottled.ai launched (shared across about-us, llms.txt and JSON-LD). */
 export const FOUNDED_YEAR = 2025;
@@ -111,14 +113,6 @@ export const CSRF_REJECTED_HEADER_NAME = "x-csrf-rejected";
 export const CSRF_RETRY_HEADER_NAME = "x-csrf-retry";
 /** Lead tracking diagnostic (0/1). It has no role in CSRF validation. */
 export const CSRF_COOKIE_READABLE_HEADER_NAME = "x-vibe-csrf-cookie-readable";
-
-/**
- * Per-call correlation id. The browser mints one per endpoint call
- * (unified-ui/hooks/call-api.ts), the Next handler stamps it on every server
- * log row of that request, and the client puts it on its own failure report -
- * so client and server error_logs rows for one failure can be matched.
- */
-export const REQUEST_ID_HEADER_NAME = "x-request-id";
 
 /**
  * Separator used in the Bearer token to embed leadId alongside the JWT.

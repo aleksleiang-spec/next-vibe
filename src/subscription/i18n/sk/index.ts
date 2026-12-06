@@ -806,7 +806,7 @@ export const translations: typeof enTranslations = {
       credit: {
         question: "Koľko stojí jeden kredit?",
         answer:
-          "Jeden kredit stojí {{unitPrice}}. Úsporné modely spotrebujú na správu menej než kredit, najvýkonnejšie niekoľko. Príklady vyššie používajú skutočné ceny modelov.",
+          "Jeden kredit stojí {{unitPrice}}. Úsporné modely spotrebujú na správu menej než kredit, najvýkonnejšie viac. Príklady vyššie používajú skutočné ceny modelov.",
       },
       unused: {
         question: "Čo sa stane s nevyužitými kreditmi?",

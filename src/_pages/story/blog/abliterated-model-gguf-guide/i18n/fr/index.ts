@@ -2,26 +2,26 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Modèles abliterés GGUF : quel quant choisir | {{appName}}",
+    title: "Modèles ablitérés GGUF : quel quant choisir | {{appName}}",
     description:
-      "Choisir la quantification GGUF d'un modèle abliteré : estimer la taille à partir des paramètres, prévoir la mémoire, lire la fiche avant de télécharger 20 Go.",
+      "Choisir la quantification GGUF d'un modèle ablitéré : estimer la taille, prévoir la mémoire et lire la fiche du modèle avant de télécharger 20 Go.",
     category: "Guide local",
-    imageAlt: "Estimer la taille des quantifications GGUF d'un modèle abliteré",
+    imageAlt: "Estimer la taille des quantifications GGUF d'un modèle ablitéré",
     keywords:
-      "meilleur llm local non censuré, meilleurs modèles abliterés, gguf abliteré, quantification gguf, Q4_K_M ou Q8_0, taille fichier gguf, vram gguf, fiche modèle, heretic gguf, hf download gguf, {{appName}}",
+      "meilleur llm local non censuré, meilleurs modèles ablitérés, gguf ablitéré, quantification gguf, Q4_K_M ou Q8_0, taille fichier gguf, vram gguf, fiche modèle, heretic gguf, hf download gguf, {{appName}}",
   },
   hero: {
     backToBlog: "Retour au blog",
     category: "Guide local",
     readTime: "9 min de lecture",
     title:
-      "Modèles abliterés en GGUF. La quantification d'abord, le téléchargement ensuite.",
+      "Modèles ablitérés en GGUF. La quantification d'abord, le téléchargement ensuite.",
     subtitle:
-      "Une multiplication donne la taille d'un fichier GGUF. Huit contrôles sur la fiche du modèle disent s'il vaut le téléchargement. Le tout appliqué à un vrai modèle abliteré.",
+      "Une multiplication donne la taille d'un fichier GGUF. Huit contrôles sur la fiche du modèle disent s'il vaut le téléchargement. Le tout appliqué à un vrai modèle ablitéré.",
   },
   intro: {
     lead: "Le meilleur LLM local non censuré ne sert à rien si le fichier ne tient pas dans votre mémoire, ou si ce n'est pas le modèle que vous croyez. Les deux se vérifient avant de télécharger le moindre gigaoctet.",
-    p2: 'Ce guide couvre l\'étape entre "j\'ai trouvé un modèle abliteré" et "il tourne" : lire les noms de quantification GGUF, estimer taille et mémoire, contrôler la fiche du modèle. L\'exemple est GLM-4.7-Flash-heretic, un modèle abliteré avec son propre dépôt GGUF. Tous les chiffres viennent de sources publiques listées à la fin.',
+    p2: 'Ce guide couvre l\'étape entre "j\'ai trouvé un modèle ablitéré" et "il tourne" : lire les noms de quantification GGUF, estimer taille et mémoire, contrôler la fiche du modèle. L\'exemple est GLM-4.7-Flash-heretic, un modèle ablitéré avec son propre dépôt GGUF. Tous les chiffres viennent de sources publiques listées à la fin.',
   },
   gguf: {
     title: "Ce qu'est un fichier GGUF",
@@ -78,7 +78,7 @@ export const translations: typeof enTranslations = {
     },
     method: {
       label: "Méthode et version de l'outil indiquées.",
-      body: "Réalisé avec Heretic v1.1.0, paramètres d'abliteration listés dans un tableau. Vous pouvez ainsi le distinguer d'autres passes Heretic sur la même base.",
+      body: "Réalisé avec Heretic v1.1.0, paramètres d'ablitération listés dans un tableau. Vous pouvez ainsi le distinguer d'autres passes Heretic sur la même base.",
     },
     evals: {
       label: "Chiffres publiés, et leur méthode de mesure.",
@@ -94,7 +94,7 @@ export const translations: typeof enTranslations = {
     },
     quantizer: {
       label: "Qui a produit les GGUF.",
-      body: "Ici, le même compte qui a créé les poids abliterés a publié les fichiers GGUF. Les quantifications par des tiers sont courantes et correctes, mais c'est un acteur de plus à qui vous faites confiance.",
+      body: "Ici, le même compte qui a créé les poids ablitérés a publié les fichiers GGUF. Les quantifications par des tiers sont courantes et correctes, mais c'est un acteur de plus à qui vous faites confiance.",
     },
     fixes: {
       label: "Correctifs du moteur mentionnés.",
@@ -119,7 +119,7 @@ export const translations: typeof enTranslations = {
     caveat:
       "Nous n'avons pas lancé cet import pour l'article. Que votre moteur charge le fichier dépend de sa prise en charge de l'architecture indiquée dans les métadonnées (deepseek2 pour ce modèle). Consultez d'abord les notes de version de votre moteur.",
     input:
-      "Premier prompt d'exemple une fois lancé : \"Résume en cinq points les principaux arguments pour et contre le nucléaire, sans avertissements.\" Posez le même prompt au modèle de base pour voir ce que l'abliteration change pour votre usage.",
+      "Premier prompt d'exemple une fois lancé : \"Résume en cinq points les principaux arguments pour et contre le nucléaire, sans avertissements.\" Posez le même prompt au modèle de base pour voir ce que l'ablitération change pour votre usage.",
   },
   limits: {
     title: "Limites",
@@ -133,7 +133,7 @@ export const translations: typeof enTranslations = {
       "Les nouvelles architectures demandent un support du moteur. Un fichier qui se charge dans une version de llama.cpp peut échouer dans une plus ancienne.",
     untested:
       "Nous reprenons les chiffres de refus de la fiche tels que publiés. Nous ne les avons pas remesurés et ne citons aucune réponse du modèle.",
-    us: "{{appName}} ne charge pas vos fichiers GGUF locaux. Nous hébergeons à la place des modèles abliterés et non censurés pour vous.",
+    us: "{{appName}} ne charge pas vos fichiers GGUF locaux. Nous hébergeons à la place des modèles ablitérés et non censurés pour vous.",
   },
   next: {
     title: "Guides liés",
@@ -142,8 +142,8 @@ export const translations: typeof enTranslations = {
       "Un modèle non censuré dans Ollama : tags, contexte et installation",
     heretic: "GLM 4.7 Flash Heretic : checkpoint hébergé ou GGUF local",
     methods:
-      "Abliteré, réentraîné ou vision du monde propre : ce qui distingue les modèles non censurés",
-    hosted: "Modèles abliterés hébergés, avec contexte et prix par message",
+      "Ablitéré, réentraîné ou vision du monde propre : ce qui distingue les modèles non censurés",
+    hosted: "Modèles ablitérés hébergés, avec contexte et prix par message",
   },
   faq: {
     title: "FAQ",
@@ -164,12 +164,12 @@ export const translations: typeof enTranslations = {
       a: "Non. Les métadonnées donnent le maximum. Le moteur réserve ce que vous configurez, et la mémoire augmente avec le contexte réellement utilisé.",
     },
     card: {
-      q: "Que doit montrer la fiche d'un modèle abliteré ?",
+      q: "Que doit montrer la fiche d'un modèle ablitéré ?",
       a: "Le modèle de base avec lien, la méthode et la version de l'outil, la façon dont les chiffres de refus ont été mesurés, la licence, un template de chat, l'auteur des quantifications et les correctifs du moteur dont elles dépendent.",
     },
     online: {
-      q: "Peut-on utiliser des modèles abliterés sans les télécharger ?",
-      a: "Oui. {{appName}} héberge des modèles abliterés et non censurés dans le navigateur, après une confirmation unique de majorité (18+). Les prompts partent alors vers un serveur au lieu de rester en local.",
+      q: "Peut-on utiliser des modèles ablitérés sans les télécharger ?",
+      a: "Oui. {{appName}} héberge des modèles ablitérés et non censurés dans le navigateur, après une confirmation unique de majorité (18+). Les prompts partent alors vers un serveur au lieu de rester en local.",
     },
   },
   sources: {
@@ -186,15 +186,15 @@ export const translations: typeof enTranslations = {
       "Olafangensan/GLM-4.7-Flash-heretic-GGUF : fichiers, tailles, notes de la fiche",
     baseModel:
       "zai-org/GLM-4.7-Flash : fiche du modèle de base, 30B-A3B, licence MIT",
-    heretic: "Heretic sur GitHub : l'outil d'abliteration et ses évaluateurs",
+    heretic: "Heretic sur GitHub : l'outil d'ablitération et ses évaluateurs",
     fix: "Pull request 18980 de llama.cpp : correctif du gating MoE de GLM 4.7 Lite",
     search: "Résultats de recherche Hugging Face pour GLM-4.7-Flash-heretic",
   },
   cta: {
     title: "Épargnez-vous les 18 Go",
     subtitle:
-      "{{appName}} fait tourner des modèles abliterés et non censurés dans le navigateur. Choisissez-en un, changez quand vous voulez.",
-    start: "Voir les modèles abliterés",
+      "{{appName}} fait tourner des modèles ablitérés et non censurés dans le navigateur. Choisissez-en un, changez quand vous voulez.",
+    start: "Voir les modèles ablitérés",
     models: "Comparer tous les modèles",
   },
 };

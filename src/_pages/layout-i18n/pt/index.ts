@@ -3,10 +3,10 @@ import type { translations as enTranslations } from "../en";
 export const translations: typeof enTranslations = {
   breadcrumbs: { home: "Início" },
   meta: {
-    defaultTitle: "unbottled.ai: chat de IA sem censura",
+    defaultTitle: "Chat de IA sem censura | unbottled.ai",
     category: "Plataforma de chat com IA",
     description:
-      "Converse com {{modelCount}} modelos de IA populares, abertos e sem censura no unbottled.ai. Você escolhe o filtro em cada chat. Créditos grátis para começar.",
+      "Chat de IA sem censura com {{modelCount}} modelos populares, abertos e abliterados no unbottled.ai. Você define o filtro em cada chat. Créditos grátis no início.",
     imageAlt: "unbottled.ai: plataforma de chat com IA sem censura",
     keywords:
       "IA sem censura, chat de IA, GPT-4, Claude, Gemini, modelos de IA, sem censura, IA honesta, conversas com IA",
@@ -17,11 +17,11 @@ export const translations: typeof enTranslations = {
         "Chat de IA com {{modelCount}} modelos de {{providerCount}} laboratórios: populares, abertos e sem censura. Você escolhe o nível de filtro em cada chat. Pague pelo uso com créditos. Código aberto e pronto para hospedar no seu servidor.",
       freeOffer:
         "{{guest}} créditos grátis por mês sem conta, {{signedIn}} com uma conta gratuita, {{max}} com conta gratuita e newsletter. Sem cartão.",
-      yearlyName: "Assinatura anual",
+      yearlyName: "{{plan}} anual",
       yearlyDescription: "{{subCredits}} créditos por mês, cobrança anual",
       features: {
         models:
-          "Modelos de IA populares, abliterated e sem censura em uma só conta",
+          "Modelos de IA populares, abliterados e sem censura em uma só conta",
         filter:
           "O usuário escolhe o nível de filtro em cada chat; modelos sem censura após uma confirmação única de 18+",
         media:

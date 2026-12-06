@@ -3,7 +3,7 @@ import type { translations as enTranslations } from "../en";
 export const translations: typeof enTranslations = {
   title: "Alternatives sans censure à Janitor AI : mémoire et prix",
   description:
-    "Comparez 11 alternatives sans censure à Janitor AI pour le roleplay long : mémoire, lorebooks et prix chez SillyTavern, Chub, SpicyChat, Venice et d'autres.",
+    "Comparez 11 alternatives sans censure à Janitor AI pour le roleplay long : mémoire, lorebooks et prix sur SillyTavern, Chub, SpicyChat et Venice.",
   keywords:
     "alternatives à Janitor AI, jeu de rôle IA gratuit, fiches de personnages, compagnon IA",
   category: "Comparatif",

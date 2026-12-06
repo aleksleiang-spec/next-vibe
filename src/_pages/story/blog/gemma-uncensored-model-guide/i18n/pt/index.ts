@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Gemma 4 sem censura: original vs modificado | {{appName}}",
     description:
-      "O Google não lança Gemma 4 sem censura. Como versões abliterated, heretic e fine-tune diferem dos pesos originais, quais rodam aqui e uma tarefa para cada uma.",
+      "O Google não lança Gemma 4 sem censura. Como versões abliteradas, heretic e fine-tune diferem dos pesos originais, quais rodam aqui e uma tarefa para cada uma.",
     category: "Guia de modelos",
     imageAlt:
       "Pesos originais do Gemma 4 ao lado de versões sem censura modificadas por terceiros",
@@ -51,9 +51,9 @@ export const translations: typeof enTranslations = {
     title: "Pesos originais vs modificados",
     intro:
       "Três formas comuns de criadores independentes mudarem o Gemma 4. Todas partem dos pesos do Google.",
-    abliteratedTitle: "Abliterated",
+    abliteratedTitle: "Abliterado",
     abliterated:
-      "A direção nas ativações do modelo que dispara as recusas é removida dos pesos. Conhecimento e estilo ficam próximos do original. Exemplo no Hugging Face: as versões abliterated do Gemma 4 26B A4B e 12B da huihui-ai.",
+      "A direção nas ativações do modelo que dispara as recusas é removida dos pesos. Conhecimento e estilo ficam próximos do original. Exemplo no Hugging Face: as versões abliteradas do Gemma 4 26B A4B e 12B da huihui-ai.",
     hereticTitle: "Heretic",
     heretic:
       'Versões com "heretic" no nome usam outra abordagem para remover recusas. O E2EE Gemma 4 26B A4B Uncensored da Venice aponta para os pesos abertos coder3101/gemma-4-26B-A4B-it-heretic. A Venice não informa o método.',
@@ -66,7 +66,7 @@ export const translations: typeof enTranslations = {
     checkBase:
       "Campo de modelo base: o card de um derivado no Hugging Face costuma indicar de qual checkpoint do Gemma 4 ele partiu. Sem modelo base indicado, sem confiança.",
     checkMethod:
-      'Método no nome ou no card: abliterated, heretic ou o nome de um fine-tune. "Uncensored" sozinho não diz nada sobre como.',
+      'Método no nome ou no card: "abliterated", "heretic" ou o nome de um fine-tune. "Uncensored" sozinho não diz nada sobre como.',
     checkHost:
       "Modelos hospedados: a página do modelo no provedor deve apontar para os pesos abertos. Se não aponta para nenhum, não dá para conferir a versão.",
     explainerLink: "Modelos abliterados vs sem censura, explicado",
@@ -120,12 +120,12 @@ export const translations: typeof enTranslations = {
     intro:
       "O Gemma 4 é pequeno o bastante para hardware doméstico. Só os pesos em 4 bits, antes da memória que o contexto consome:",
     small:
-      "E2B e E4B: cerca de {{q4Small}} GB ou menos. Cabe em muitos notebooks. A huihui-ai publica um E2B abliterated.",
-    mid: "12B: cerca de {{q4Mid}} GB. Uma placa de vídeo intermediária. A huihui-ai publica uma versão abliterated.",
+      "E2B e E4B: cerca de {{q4Small}} GB ou menos. Cabe em muitos notebooks. A huihui-ai publica um E2B abliterado.",
+    mid: "12B: cerca de {{q4Mid}} GB. Uma placa de vídeo intermediária. A huihui-ai publica uma versão abliterada.",
     large:
       "26B A4B: cerca de {{q4Moe}} GB, 31B: cerca de {{q4Dense}} GB. Uma placa de vídeo de 16 a 24 GB.",
     callout:
-      "O Hugging Face lista centenas de repositórios de Gemma 4 abliterated. Confira quem publica, o modelo base e o método antes de baixar.",
+      "O Hugging Face lista centenas de repositórios com versões abliteradas do Gemma 4. Confira quem publica, o modelo base e o método antes de baixar.",
     noGpuLink: "Rode um LLM sem censura online, sem GPU",
   },
   compare: {
@@ -155,7 +155,7 @@ export const translations: typeof enTranslations = {
     },
     difference: {
       q: "Qual é a diferença entre o Gemma 4 original e uma versão sem censura?",
-      a: "O modelo base recusa o que o Google considera nocivo. Uma versão abliterated ou heretic tem o comportamento de recusa removido dos pesos; um fine-tune é treinado de novo com dados novos e também muda o tom.",
+      a: "O modelo base recusa o que o Google considera nocivo. Uma versão abliterada ou heretic tem o comportamento de recusa removido dos pesos; um fine-tune é treinado de novo com dados novos e também muda o tom.",
     },
     which: {
       q: "Qual Gemma sem censura devo usar?",
@@ -187,7 +187,7 @@ export const translations: typeof enTranslations = {
     veniceE2ee: "Venice.ai: página do modelo Gemma 4 26B A4B Uncensored E2EE",
     artemis: "NanoGPT: página do TheDrummer Artemis v1.1",
     hfSearch:
-      "Hugging Face: versões abliterated do Gemma 4 feitas pela comunidade",
+      "Hugging Face: versões abliteradas do Gemma 4 feitas pela comunidade",
   },
   cta: {
     title: "Gemma 4. Sem as recusas.",

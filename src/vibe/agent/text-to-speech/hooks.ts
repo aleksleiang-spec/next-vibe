@@ -12,7 +12,8 @@ import {
   parseError,
 } from "next-vibe/core/utils/parse-error";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
-import type { EndpointLogger } from "next-vibe/logger/types";
+import type { EndpointLogger, LoggerMetadata } from "next-vibe/logger/types";
+import { toast } from "next-vibe/ui/hooks/use-toast";
 import { getVisibilityState } from "next-vibe/ui/lib/dom";
 import { isOnline } from "next-vibe/ui/lib/media";
 import { apiClient } from "next-vibe/unified-ui/hooks/store";
@@ -25,6 +26,7 @@ import { audioPlaybackHref } from "../chat/storage/audio-playback-url";
 import {
   classifyPlayRejection,
   describeAudioElement,
+  describeAudioSource,
   SILENT_WAV_DATA_URI,
 } from "./audio-diagnostics";
 import { chunkTextForTTS } from "./chunking";
@@ -68,6 +70,7 @@ interface ChunkFetchResult {
    * the UI shows the top-up message, so the client does not report it again.
    */
   creditRefusal?: boolean;
+  failure?: { requestId: string | null; errorKey: string; errorCode: number };
 }
 
 interface UseTTSAudioOptions {
@@ -234,7 +237,7 @@ export function useTTSAudio({
 
             resolve({ audio: audioDataUrl, error: null });
           },
-          onError: ({ error: endpointError }) => {
+          onError: ({ error: endpointError, requestId }) => {
             const refs2 = getTtsRefs(messageId);
             // Check if this was an abort
             if (refs2.abortController?.signal.aborted) {
@@ -270,7 +273,13 @@ export function useTTSAudio({
             const creditRefusal =
               endpointError.errorType.errorCode ===
               ErrorResponseTypes.PAYMENT_REQUIRED.errorCode;
+            const failure = {
+              requestId: requestId ?? null,
+              errorKey: endpointError.errorType.errorKey,
+              errorCode: endpointError.errorType.errorCode,
+            };
             const chunkContext = {
+              ...failure,
               errorType: endpointError.errorType,
               errorMessage: endpointError.message,
               isNetworkLoss,
@@ -301,8 +310,16 @@ export function useTTSAudio({
             const errorMsg =
               endpointError.message || t("hooks.tts.failed-to-generate");
             setStore(messageId, { error: errorMsg });
-            onError?.(errorMsg);
-            resolve({ audio: null, error: errorMsg, creditRefusal });
+            if (onError) {
+              onError(errorMsg);
+            } else {
+              toast({
+                title: t("hooks.tts.failed-to-generate"),
+                description: errorMsg,
+                variant: "destructive",
+              });
+            }
+            resolve({ audio: null, error: errorMsg, creditRefusal, failure });
           },
         });
       });
@@ -335,6 +352,32 @@ export function useTTSAudio({
       refs.player = audio;
       audio.src = audioPlaybackHref(audioUrl);
       const requestedSrc = audio.src;
+      const playbackStartedAt = Date.now();
+      const playbackSourceEvidence = (): Record<string, LoggerMetadata> => {
+        // A rejected play() can settle after the element moves to another
+        // chunk. Match timing to the original source and omit its URL.
+        const {
+          audioDataLength,
+          declaredMime,
+          inlinePayloadKind,
+          canPlayDeclared,
+          canPlayMpeg,
+          browserTransportDetail,
+        } = describeAudioSource(audio, audioUrl, requestedSrc);
+        return {
+          browserTransportDetail: {
+            ...browserTransportDetail,
+            playback: {
+              startedAtMs: playbackStartedAt,
+              audioDataLength,
+              declaredMime,
+              inlinePayloadKind,
+              canPlayDeclared,
+              canPlayMpeg,
+            },
+          },
+        };
+      };
       // The data URL is no longer needed once handed to the element.
       refs.audioQueue[nextIndex] = null;
 
@@ -449,6 +492,7 @@ export function useTTSAudio({
           `TTS: Chunk ${nextIndex + 1} playback error`,
           parseError(audioError),
           {
+            ...playbackSourceEvidence(),
             ...describeAudioElement(audio),
             // network vs decode vs unsupported source, from audio.error.code
             chunkIndex: nextIndex,
@@ -492,6 +536,7 @@ export function useTTSAudio({
               ? Date.now() - refs.playRequestedAt
               : null;
           const playFailureMeta = {
+            ...playbackSourceEvidence(),
             ...describeAudioElement(audio),
             error: errMsg,
             playbackReplaced,
@@ -641,11 +686,13 @@ export function useTTSAudio({
         audio: firstAudio,
         error: firstError,
         creditRefusal: firstCreditRefusal,
+        failure: firstFailure,
       } = await fetchChunkAudio(0, chunks[0]!);
 
       if (!firstAudio) {
         if (firstError !== null && firstCreditRefusal !== true) {
           logger.error("TTS: Failed to fetch first chunk", {
+            ...firstFailure,
             error: firstError,
             totalChunks: chunks.length,
             voiceId: voicePreference,

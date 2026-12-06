@@ -111,13 +111,14 @@ const ALTERNATIVES: readonly PlatformKey[] = [
 ];
 
 const FAQ_KEYS: readonly (
+  | "what"
   | "best"
   | "free"
   | "liberty"
   | "desktop"
   | "private"
   | "api"
-)[] = ["best", "free", "liberty", "desktop", "private", "api"];
+)[] = ["what", "best", "free", "liberty", "desktop", "private", "api"];
 
 export interface FreedomGptAlternativesPageData {
   locale: CountryLanguage;

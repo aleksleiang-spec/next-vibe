@@ -2,11 +2,18 @@
 
 import { turnStepLimitSchema } from "next-vibe/agent/chat/settings/constants";
 import chatSettingsDef from "next-vibe/agent/chat/settings/definition";
+import {
+  DetailsDisplaySelectableDB,
+  DetailsDisplaySelectableOptions,
+  normalizeDetailsDisplay,
+} from "next-vibe/agent/chat/settings/enum";
 import { useChatSettings } from "next-vibe/agent/chat/settings/hooks";
 import { scopedTranslation as chatSettingsScopedTranslation } from "next-vibe/agent/chat/settings/i18n";
+import { DetailsDisplayOptionLabel } from "next-vibe/agent/chat/settings/widget";
 import chatImportDef from "next-vibe/agent/chat/threads/import/definition";
 import { useProviderAvailability } from "next-vibe/agent/env-availability-store";
 import { getAvailableChatModelCount } from "next-vibe/agent/models/all-models";
+import { TurnCreditLimitInput } from "next-vibe/agent/shared/turn-credit-limit-input";
 import skillsDef from "next-vibe/agent/skills/definition";
 import { SkillSourceFilter } from "next-vibe/agent/skills/enum";
 import { SkillOwnershipType } from "next-vibe/agent/skills/enum";
@@ -37,6 +44,7 @@ import { Building } from "next-vibe/ui/components/icons/Building";
 import { Camera } from "next-vibe/ui/components/icons/Camera";
 import { ChevronLeft } from "next-vibe/ui/components/icons/ChevronLeft";
 import { ChevronRight } from "next-vibe/ui/components/icons/ChevronRight";
+import { Coins } from "next-vibe/ui/components/icons/Coins";
 import { CreditCard } from "next-vibe/ui/components/icons/CreditCard";
 import { Download } from "next-vibe/ui/components/icons/Download";
 import { ExternalLink } from "next-vibe/ui/components/icons/ExternalLink";
@@ -486,6 +494,16 @@ function ChatPrefsSection(): JSX.Element {
     [updateSettings],
   );
 
+  const handleDetailsDisplay = useCallback(
+    (value: string): void => {
+      const next = DetailsDisplaySelectableDB.find((v) => v === value);
+      if (next && next !== settings?.detailsDisplay) {
+        void updateSettings({ detailsDisplay: next });
+      }
+    },
+    [updateSettings, settings?.detailsDisplay],
+  );
+
   const automationOn =
     (settings?.dreamerEnabled ?? false) ||
     (settings?.autopilotEnabled ?? false);
@@ -551,6 +569,53 @@ function ChatPrefsSection(): JSX.Element {
                   {tChat("post.turnStepLimit.save")}
                 </Button>
               </Div>
+            }
+          />
+        )}
+        {!user.isPublic && settings && (
+          <HubControlRow
+            icon={<Coins className="h-4 w-4" />}
+            title={tChat("post.turnCreditLimit.label")}
+            subtitle={tChat("post.turnCreditLimit.description")}
+            control={
+              <TurnCreditLimitInput
+                locale={locale}
+                value={settings.turnCreditLimit}
+                compact
+                onSave={(turnCreditLimit): void => {
+                  void updateSettings({ turnCreditLimit });
+                }}
+              />
+            }
+          />
+        )}
+        {settings && (
+          <HubControlRow
+            icon={<Brain className="h-4 w-4" />}
+            title={tChat("post.detailsDisplay.label")}
+            subtitle={tChat("post.detailsDisplay.description")}
+            control={
+              <Select
+                value={normalizeDetailsDisplay(settings.detailsDisplay)}
+                onValueChange={handleDetailsDisplay}
+              >
+                <SelectTrigger
+                  className="h-8 min-w-48 text-sm"
+                  aria-label={tChat("post.detailsDisplay.label")}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {DetailsDisplaySelectableOptions.map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value}>
+                      <DetailsDisplayOptionLabel
+                        value={opt.value}
+                        locale={locale}
+                      />
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             }
           />
         )}

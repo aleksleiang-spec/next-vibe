@@ -1,10 +1,16 @@
-import { describe, expect, it } from "bun:test";
+/// <reference path="../../../unified-ui/hooks/jsdom.d.ts" />
+
+import { describe, expect, it, jest } from "bun:test";
+import { JSDOM } from "jsdom";
 
 import {
   describeAppendAnchor,
+  type DomGuardEvent,
   getDomEnvironmentHints,
+  installDomMutationGuard,
   planInsertBefore,
   planRemoveChild,
+  setDomGuardReporter,
 } from "./dom-mutation-guard";
 
 /** Minimal tree node - the planners only walk `parentNode`. */
@@ -58,6 +64,22 @@ describe("planInsertBefore", () => {
     });
   });
 
+  it("uses a possible wrapper as a fallback without marking it as verified", () => {
+    const root = node("div");
+    const replacement = node("font", root);
+    const original = node("#text");
+    expect(planInsertBefore(root, original, null, replacement)).toEqual({
+      resolution: "insertedBeforePossibleReplacement",
+      reference: replacement,
+    });
+
+    const unrelated = node("span");
+    expect(planInsertBefore(root, original, null, unrelated)).toEqual({
+      resolution: "appended",
+      reference: null,
+    });
+  });
+
   it("appends when the reference left the parent entirely", () => {
     const root = node("div");
     const elsewhere = node("section");
@@ -77,16 +99,22 @@ describe("describeAppendAnchor", () => {
     const button = {
       childNodes: { length: 1 },
       querySelector: (selector: string): { nodeName: string } | null =>
-        selector === ':scope > font[style*="vertical-align"]' ? { nodeName: "FONT" } : null,
+        selector === ':scope > font[style*="vertical-align"]'
+          ? { nodeName: "FONT" }
+          : null,
     };
-    expect(describeAppendAnchor(button, false)).toBe("detached-reference/one-child/direct-font-wrapper");
+    expect(describeAppendAnchor(button, false)).toBe(
+      "detached-reference/one-child/direct-font-wrapper",
+    );
     expect(describeAppendAnchor({ childNodes: { length: 1 } }, false)).toBe(
       "detached-reference/one-child/no-direct-font-wrapper",
     );
-    expect(describeAppendAnchor({ ...button, childNodes: { length: 2 } }, true)).toBe(
-      "moved-reference/multiple-children/direct-font-wrapper",
+    expect(
+      describeAppendAnchor({ ...button, childNodes: { length: 2 } }, true),
+    ).toBe("moved-reference/multiple-children/direct-font-wrapper");
+    expect(describeAppendAnchor({ childNodes: { length: 0 } }, false)).toBe(
+      "detached-reference/empty-parent",
     );
-    expect(describeAppendAnchor({ childNodes: { length: 0 } }, false)).toBe("detached-reference/empty-parent");
   });
 });
 
@@ -121,6 +149,21 @@ describe("planRemoveChild", () => {
       removeFrom: null,
     });
   });
+
+  it("removes a confirmed replacement only from the original parent", () => {
+    const root = node("div");
+    const replacement = node("font", root);
+    const original = node("#text");
+    expect(planRemoveChild(root, original, replacement)).toEqual({
+      resolution: "removedReplacement",
+      removeFrom: root,
+      replacement,
+    });
+    expect(planRemoveChild(node("div"), original, replacement)).toEqual({
+      resolution: "alreadyDetached",
+      removeFrom: null,
+    });
+  });
 });
 
 describe("getDomEnvironmentHints", () => {
@@ -133,4 +176,143 @@ describe("getDomEnvironmentHints", () => {
       referrer: null,
     });
   });
+});
+
+it("keeps uncertain summary details and repairs a verified replacement across observer deliveries", async () => {
+  const dom = new JSDOM("<!doctype html><body></body>");
+  const globals = {
+    window: dom.window,
+    document: dom.window.document,
+    Node: dom.window.Node,
+    Element: dom.window.Element,
+    HTMLElement: dom.window.HTMLElement,
+    MutationObserver: dom.window.MutationObserver,
+  };
+  const names = Object.keys(globals);
+  const original = names.map((name) =>
+    Object.getOwnPropertyDescriptor(globalThis, name),
+  );
+  jest.useFakeTimers();
+  Object.assign(globalThis, globals);
+  const events: DomGuardEvent[] = [];
+  const stop = setDomGuardReporter((event) => {
+    events.push(event);
+  });
+  try {
+    installDomMutationGuard();
+    for (const attached of [true, false]) {
+      for (const siblings of [true, false]) {
+        const parent = document.createElement("section");
+        const wrapper = document.createElement("span");
+        const text = document.createTextNode("fixture");
+        wrapper.append(text);
+        parent.append(wrapper);
+        if (siblings) {
+          parent.append(document.createElement("span"));
+        }
+        if (attached) {
+          document.body.append(parent);
+        }
+        parent.removeChild(text);
+        const child = document.createElement("span");
+        wrapper.append(child);
+        parent.removeChild(child);
+      }
+    }
+
+    const parent = document.createElement("div");
+    document.body.append(parent);
+    parent.removeChild(document.createTextNode("fixture"));
+    jest.advanceTimersByTime(30_000);
+    expect(events).toHaveLength(2);
+    expect(events[1]).toMatchObject({
+      summary: true,
+      outcomeCount: 7,
+      uncertainCount: 1,
+      domGuardStructure: expect.stringContaining(
+        "removeChild:alreadyDetached/connected-parent/text/parentless-target/no-children",
+      ),
+    });
+
+    const translated = document.createElement("button");
+    const unrelated = document.createElement("div");
+    const originalText = document.createTextNode("Original");
+    const font = document.createElement("font");
+    font.style.verticalAlign = "inherit";
+    font.textContent = "Übersetzt";
+    const retained = document.createElement("span");
+    translated.append(originalText, retained);
+    document.body.append(translated, unrelated);
+    translated.insertBefore(font, originalText);
+    await Promise.resolve(); // deliver the insertion to the observer
+    unrelated.append("An unrelated update");
+    translated.removeChild(originalText);
+    await Promise.resolve(); // deliver the removal in a separate batch
+    const icon = document.createElement("span");
+    translated.insertBefore(icon, originalText);
+    expect([...translated.childNodes]).toEqual([icon, font, retained]);
+    translated.removeChild(originalText);
+    expect([...translated.childNodes]).toEqual([icon, retained]);
+
+    const unmatchedText = document.createTextNode("Unmatched");
+    const unmatchedFont = document.createElement("font");
+    unmatchedFont.style.verticalAlign = "inherit";
+    translated.append(unmatchedText);
+    translated.insertBefore(unmatchedFont, unmatchedText);
+    await Promise.resolve();
+    translated.prepend(document.createElement("span"));
+    translated.removeChild(unmatchedText);
+    translated.removeChild(unmatchedText);
+    expect(unmatchedFont.parentNode).toBe(translated);
+
+    // Safari built-in translation replaces a #text node with another #text node
+    // without wrapping in <font>. Both remove-then-insert (even across observer
+    // deliveries) and insert-then-remove must resolve to the translated node.
+    const safariButton = document.createElement("button");
+    const safariOriginal = document.createTextNode("Send");
+    const safariTranslated = document.createTextNode("发送");
+    const safariSibling = document.createElement("span");
+    safariButton.append(safariOriginal, safariSibling);
+    document.body.append(safariButton);
+    safariButton.removeChild(safariOriginal);
+    await Promise.resolve();
+    safariButton.insertBefore(safariTranslated, safariSibling);
+    await Promise.resolve();
+    const safariBadge = document.createElement("span");
+    safariButton.insertBefore(safariBadge, safariOriginal);
+    expect([...safariButton.childNodes]).toEqual([
+      safariBadge,
+      safariTranslated,
+      safariSibling,
+    ]);
+    safariButton.removeChild(safariOriginal);
+    expect([...safariButton.childNodes]).toEqual([safariBadge, safariSibling]);
+
+    // An unrelated text node replaced after another child mutation stays
+    // unmatched so we never delete an unrelated sibling text node.
+    const unrelatedParent = document.createElement("div");
+    const unrelatedOriginal = document.createTextNode("Old");
+    const unrelatedReplacement = document.createTextNode("New");
+    unrelatedParent.append(unrelatedOriginal);
+    document.body.append(unrelatedParent);
+    unrelatedParent.removeChild(unrelatedOriginal);
+    await Promise.resolve();
+    unrelatedParent.append(document.createElement("span"));
+    unrelatedParent.append(unrelatedReplacement);
+    await Promise.resolve();
+    unrelatedParent.removeChild(unrelatedOriginal);
+    expect(unrelatedReplacement.parentNode).toBe(unrelatedParent);
+  } finally {
+    stop();
+    dom.window.close();
+    for (const [index, name] of names.entries()) {
+      const descriptor = original[index];
+      if (descriptor) {
+        Object.defineProperty(globalThis, name, descriptor);
+      } else {
+        Reflect.deleteProperty(globalThis, name);
+      }
+    }
+    jest.useRealTimers();
+  }
 });

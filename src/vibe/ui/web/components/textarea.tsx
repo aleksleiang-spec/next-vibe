@@ -102,6 +102,8 @@ export type TextareaProps = {
   name?: string;
   id?: string;
   title?: string;
+  "aria-describedby"?: string;
+  "aria-invalid"?: boolean;
   maxLength?: number;
   onChangeText?: (text: string) => void;
   onChange?: (e: TextareaChangeEvent) => void;
@@ -154,6 +156,8 @@ const TextareaInner = (
     required,
     rows,
     title,
+    "aria-describedby": describedBy,
+    "aria-invalid": invalid,
     value,
   }: TextareaProps,
   ref: React.ForwardedRef<TextareaRefObject>,
@@ -291,6 +295,8 @@ const TextareaInner = (
       required={required}
       rows={rows}
       title={title}
+      aria-describedby={describedBy}
+      aria-invalid={invalid}
       value={value}
     />
   );

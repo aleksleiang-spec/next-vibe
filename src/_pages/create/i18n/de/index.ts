@@ -186,14 +186,14 @@ export const translations: typeof enTranslations = {
     },
     video: {
       heading: "Gibt es hier einen unzensierten KI-Videogenerator?",
-      lead: "Nein. Auf {{appName}} läuft derzeit kein unzensiertes Videomodell. Alle {{modelCount}} Videomodelle laufen hinter den Filtern ihrer Labs und Anbieter, ab {{cheapestPrice}} pro Sekunde auf {{cheapestName}}, ohne Wasserzeichen von uns. Für unzensierte Inhalte auf demselben Guthaben nimmst du die unzensierten Bildmodelle oder den unzensierten Chat: abliterierte Modelle und UncensoredLM, trainiert mit Büchern und Dokumenten, die im Mainstream-Internet verbannt sind.",
+      lead: "Ja, für Nacktheit und sinnliche Szenen. Seedance 2.5 Uncensored und seine schnellere Flash-Fassung zeigen, was Mainstream-Videomodelle verweigern, nach einer einmaligen Bestätigung ab 18. Explizite Sexszenen fallen weiterhin entschärft aus. Alle anderen Videomodelle laufen hinter den Filtern ihrer Labs und Anbieter. Video gibt es ab {{cheapestPrice}} pro Sekunde mit {{cheapestName}}, ohne Wasserzeichen von uns. Für voll explizite Inhalte auf demselben Guthaben nimmst du die unzensierten Bildmodelle oder den unzensierten Chat: abliterierte Modelle und UncensoredLM, trainiert mit Büchern und Dokumenten, die im Mainstream-Internet verbannt sind.",
       tableTitle: "Alle {{modelCount}} Live-Videomodelle im Vergleich",
       guideLink:
         "Alle KI-Videogeneratoren im Vergleich: Cliplänge, Ton und Frames",
       faq: {
         uncensored: {
           q: "Gibt es einen unzensierten KI-Videogenerator auf {{appName}}?",
-          a: "Derzeit nicht. Alle {{modelCount}} Videomodelle laufen hinter den Filtern ihrer Anbieter, und fehlgeschlagene Jobs kosten nichts. Unzensiert generieren kannst du Bilder und Chat-Antworten.",
+          a: "Ja. Seedance 2.5 Uncensored und Seedance 2.5 Flash Uncensored zeigen nach einer einmaligen Bestätigung ab 18 Nacktheit und sinnliche Szenen. Explizite Sexszenen fallen entschärft aus. Alle anderen Videomodelle laufen hinter den Filtern ihrer Anbieter, und abgelehnte Aufträge kosten nichts.",
         },
         free: {
           q: "Kann ich KI-Videogenerierung ohne Konto testen?",

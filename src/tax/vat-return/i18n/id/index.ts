@@ -11,13 +11,15 @@ export const translations: typeof enTranslations = {
   },
   period: {
     label: "Periode",
-    description: "Bulan atau kuartal pelaporan",
+    description:
+      "Bulan atau kuartal. Usaha kecil di Jerman juga dapat memilih tahun kalender.",
     month: "{{month}} {{year}}",
     quarter: "Q{{quarter}} {{year}}",
   },
   disclaimer: "Periksa angkanya sebelum mengirim laporan lewat portal pajak.",
   summary: "{{company}}, {{from}} sampai {{to}}",
   formats: {
+    DE_UST_ANNUAL: "SPT PPN tahunan Jerman (§ 13b)",
     SK_DPH: "Baris laporan DPH (DPHv25)",
     DE_USTVA: "Umsatzsteuer-Voranmeldung (UStVA)",
     DE_EUR_SMALL_BUSINESS: "Ringkasan EÜR untuk usaha kecil (§ 19 UStG)",
@@ -27,6 +29,8 @@ export const translations: typeof enTranslations = {
     GENERIC_VAT: "Ringkasan laporan PPN menurut tarif",
   },
   dueByFormat: {
+    DE_UST_ANNUAL:
+      "Laporkan SPT tahunan melalui ELSTER setelah mencocokkan angsuran yang terutang.",
     SK_DPH:
       "Tenggat pengiriman elektronik jatuh pada tanggal 25 bulan berikutnya.",
     DE_USTVA: "Kirim melalui ELSTER paling lambat tanggal 10 bulan berikutnya.",
@@ -42,10 +46,11 @@ export const translations: typeof enTranslations = {
   smallBusiness: {
     title: "Usaha kecil yang mendapat pembebasan ini tidak wajib melapor PPN",
     body: {
+      DE_UST_ANNUAL: "",
       SK_DPH: "Perusahaan ini tidak terdaftar sebagai wajib PPN.",
       DE_USTVA: "Perusahaan tidak wajib mengajukan UStVA berkala.",
       DE_EUR_SMALL_BUSINESS:
-        "Perusahaan ini memakai skema pembebasan Kleinunternehmer berdasarkan § 19 UStG. Perusahaan tidak wajib mengajukan UStVA berkala. Ringkasan EÜR untuk periode ini tersedia di bawah.",
+        "Pengecualian § 19 berlaku untuk penjualan. Laporkan PPN yang terutang berdasarkan § 13b untuk periode terkait. Ringkasan EÜR ada di bawah.",
       AT_UVA: "Perusahaan tidak wajib mengajukan UVA berkala.",
       AT_EA_SMALL_BUSINESS:
         "Perusahaan ini memakai skema pembebasan usaha kecil berdasarkan § 6 Abs. 1 Z 27 UStG. Ringkasan penerimaan dan pengeluaran untuk periode ini tersedia di bawah.",
@@ -119,6 +124,8 @@ export const translations: typeof enTranslations = {
     D2: "D.2 Penyerahan lainnya (pelanggan tanpa ID PPN)",
   },
   warnings: {
+    unclassifiedReverseCharge:
+      "Periksa dasar pajak dalam EUR dan negara pemasok pada {{count}} transaksi pungut sendiri sebelum melapor.",
     noVatId:
       "Perusahaan belum memiliki ID PPN yang valid di pengaturan. Tambahkan ID sebelum mengirim laporan.",
     noTaxId:
@@ -131,6 +138,7 @@ export const translations: typeof enTranslations = {
       "PPN masukan yang dikreditkan dari faktur sederhana sudah mencapai 3.000 EUR. Rinci per pemasok di B.3.2 sebelum mengirim laporan.",
   },
   actions: {
+    downloadEur: "Unduh CSV EÜR",
     openPortal: "Buka {{portal}}",
     downloadXml: "Unduh XML",
     downloadCsv: "Unduh CSV",

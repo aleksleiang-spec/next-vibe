@@ -40,6 +40,35 @@ it("keeps one group per refusal shape across callers and keeps the caller in the
   expect(httpRefusalFingerprint([other])).not.toBe(httpRefusalFingerprint([a]));
 });
 
+it("retains verified crawler telemetry separately from unverified automation", () => {
+  const request = caller("203.0.113.1");
+  const meta = httpRefusalMetadata("middleware-identity", request, {
+    verifiedTelemetryCrawler: "meta",
+  });
+  const otherAddress = httpRefusalMetadata(
+    "middleware-identity",
+    caller("203.0.113.2"),
+    { verifiedTelemetryCrawler: "meta" },
+  );
+  const unverified = httpRefusalMetadata("middleware-identity", request, {
+    verifiedTelemetryCrawler: null,
+  });
+  const google = httpRefusalMetadata("middleware-identity", request, {
+    verifiedTelemetryCrawler: "google",
+  });
+
+  expect(httpRefusalFingerprint([meta])).toBe(
+    httpRefusalFingerprint([otherAddress]),
+  );
+  expect(
+    new Set([
+      meta.httpRefusalGroup,
+      google.httpRefusalGroup,
+      unverified.httpRefusalGroup,
+    ]).size,
+  ).toBe(3);
+});
+
 it("still groups per caller when no shape is given", () => {
   const a = httpRefusalMetadata("http-403:x", caller("203.0.113.1"));
   const b = httpRefusalMetadata("http-403:x", caller("203.0.113.2"));

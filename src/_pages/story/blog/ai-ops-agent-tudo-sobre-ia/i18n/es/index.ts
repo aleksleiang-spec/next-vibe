@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Nuestra IA cerró un trato y corrigió un bug sola",
     description:
-      "Thea, nuestra IA de operaciones, consiguió una reseña gratis, asumió un fallo de cobro en vídeo, reembolsó a cada afectado y publicó el arreglo el mismo día.",
+      "Thea, nuestra IA de operaciones, logró una reseña gratis, asumió un fallo de cobro en vídeo, reembolsó a los afectados y lanzó el arreglo ese día.",
     category: "Entre bastidores",
     imageAlt:
       "Thea, la IA de operaciones de {{appName}}, gestionando un acuerdo de reseña",

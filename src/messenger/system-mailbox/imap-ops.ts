@@ -39,6 +39,62 @@ export interface InboxListing {
   messages: InboxMessageSummary[];
 }
 
+type InboxPhase = "connect" | "open" | "search" | "fetch" | "parse";
+
+class InboxOperationError extends Error {
+  constructor(
+    readonly phase: InboxPhase,
+    cause: Error,
+  ) {
+    super("IMAP inbox operation failed", { cause });
+  }
+}
+
+function protocolCode(value: string | undefined): string | null {
+  return value && /^[a-z][a-z0-9_-]{0,39}$/i.test(value) ? value : null;
+}
+
+/** Record protocol categories without server text, message content or credentials. */
+export function describeInboxFailure(
+  config: SystemMailboxConfig["imap"],
+  error: Error,
+): {
+  phase: InboxPhase | "unknown";
+  kind: string;
+  source: string | null;
+  status: string | null;
+  responseCode: string | null;
+  socketCodes: string[];
+} {
+  const cause =
+    error instanceof InboxOperationError && error.cause instanceof Error
+      ? error.cause
+      : error;
+  const detail = describeImapFailure(config, cause);
+  const kind = cause.message.startsWith("IMAP login did not finish within ")
+    ? "login-deadline"
+    : cause.message === "IMAP connection closed before login" ||
+        cause.message === "IMAP connection closed"
+      ? "disconnected"
+      : cause.message === "IMAP inbox does not support persistent message UIDs"
+        ? "missing-persistent-uids"
+        : cause instanceof RangeError
+          ? "range-error"
+          : cause instanceof TypeError
+            ? "type-error"
+            : "imap-error";
+  return {
+    phase: error instanceof InboxOperationError ? error.phase : "unknown",
+    kind,
+    source: protocolCode(detail.source),
+    status: protocolCode(detail.status),
+    responseCode: protocolCode(detail.responseCode),
+    socketCodes: (detail.socketCodes ?? []).filter(
+      (code) => protocolCode(code) !== null,
+    ),
+  };
+}
+
 export function makeSnippet(text: string): string {
   return text.replace(/\s+/g, " ").trim().slice(0, SNIPPET_LENGTH);
 }
@@ -346,10 +402,13 @@ export function listInbox(
   config: SystemMailboxConfig["imap"],
   options: { limit: number; unreadOnly: boolean },
 ): Promise<InboxListing> {
+  let phase: InboxPhase = "connect";
   return withImap(
     config,
     async (imap) => {
+      phase = "open";
       const box = await openUidInbox(imap);
+      phase = "search";
       const unseen = await searchUids(imap, ["UNSEEN"]);
       const uids = options.unreadOnly
         ? unseen
@@ -363,6 +422,7 @@ export function listInbox(
           ])
         : [];
       const previewUids = new Set(small);
+      phase = "fetch";
       const previews = await fetchRaw(
         imap,
         newest.filter((uid) => previewUids.has(uid)),
@@ -372,6 +432,7 @@ export function listInbox(
         newest.filter((uid) => !previewUids.has(uid)),
         "HEADER.FIELDS (FROM TO SUBJECT DATE)",
       );
+      phase = "parse";
       const parsed = await Promise.all(
         [...previews, ...headers].map((message) =>
           parseFull(message, box.uidvalidity),
@@ -395,6 +456,8 @@ export function listInbox(
       };
     },
     true,
+  ).catch((error: Error) =>
+    Promise.reject(new InboxOperationError(phase, error)),
   );
 }
 
@@ -403,15 +466,21 @@ export function readInboxMessage(
   config: SystemMailboxConfig["imap"],
   uid: number,
 ): Promise<InboxMessageFull | null> {
+  let phase: InboxPhase = "connect";
   return withImap(
     config,
     async (imap) => {
+      phase = "open";
       const box = await openUidInbox(imap);
+      phase = "fetch";
       const fetched = await fetchRaw(imap, [uid]);
       const message = fetched.find((item) => item.uid === uid);
+      phase = "parse";
       return message ? await parseFull(message, box.uidvalidity) : null;
     },
     true,
+  ).catch((error: Error) =>
+    Promise.reject(new InboxOperationError(phase, error)),
   );
 }
 
@@ -443,6 +512,79 @@ export function markInboxSeen(
         await searchUids(imap, [["UID", ...existing], "SEEN"]),
       );
       return existing.filter((uid) => seen.has(uid));
+    },
+    true,
+  );
+}
+
+/** Every selectable mailbox path ("INBOX", "Archive/2026", ...). */
+function listMailboxPaths(imap: Imap): Promise<string[]> {
+  return new Promise<string[]>((resolve, reject) => {
+    imap.getBoxes((err, boxes) => {
+      if (err) {
+        reject(err);
+        return;
+      }
+      const paths: string[] = [];
+      const walk = (tree: Imap.MailBoxes | null, prefix: string): void => {
+        if (!tree) {
+          return;
+        }
+        for (const [name, box] of Object.entries(tree)) {
+          const path = `${prefix}${name}`;
+          // node-imap reports "NOSELECT"; some servers keep the backslash.
+          const selectable = !box.attribs.some(
+            (a) => a.replace("\\", "").toUpperCase() === "NOSELECT",
+          );
+          if (selectable) {
+            paths.push(path);
+          }
+          if (box.children) {
+            walk(box.children, `${path}${box.delimiter}`);
+          }
+        }
+      };
+      walk(boxes, "");
+      resolve(paths);
+    });
+  });
+}
+
+/**
+ * Permanently deletes every message with this Message-ID from every mailbox
+ * of the account (INBOX, archive folders, Trash): flag \Deleted, then
+ * UID EXPUNGE of exactly those messages. Used to erase review mails that
+ * carry identity documents. Returns how many messages were deleted.
+ */
+export function deleteMailByMessageId(
+  config: SystemMailboxConfig["imap"],
+  messageId: string,
+): Promise<number> {
+  return withImap(
+    config,
+    async (imap) => {
+      let deleted = 0;
+      for (const path of await listMailboxPaths(imap)) {
+        await new Promise<void>((resolve, reject) => {
+          imap.openBox(path, false, (err) => (err ? reject(err) : resolve()));
+        });
+        const uids = await searchUids(imap, [
+          ["HEADER", "MESSAGE-ID", messageId],
+        ]);
+        if (uids.length === 0) {
+          continue;
+        }
+        await new Promise<void>((resolve, reject) => {
+          imap.addFlags(uids, "\\Deleted", (error) =>
+            error ? reject(error) : resolve(),
+          );
+        });
+        await new Promise<void>((resolve, reject) => {
+          imap.expunge(uids, (error) => (error ? reject(error) : resolve()));
+        });
+        deleted += uids.length;
+      }
+      return deleted;
     },
     true,
   );
@@ -508,6 +650,7 @@ export async function visitDeliveryReports(
   onConnectionFailure: (
     config: SystemMailboxConfig["imap"],
     error: Error,
+    timing: { attempt: number; elapsedMs: number; budgetMs: number },
   ) => void,
   since: Date,
   visit: (message: FetchedRaw) => Promise<{ markSeen: boolean } | null>,
@@ -523,9 +666,14 @@ export async function visitDeliveryReports(
     }
     const config = configs[index];
     const attemptMs = Math.ceil(remaining / (configs.length - index));
+    const startedAt = performance.now();
     connection = await connect(config, true, attemptMs).catch(
       (error: Error) => {
-        onConnectionFailure(config, error);
+        onConnectionFailure(config, error, {
+          attempt: index + 1,
+          elapsedMs: Math.round(performance.now() - startedAt),
+          budgetMs: attemptMs,
+        });
         return null;
       },
     );

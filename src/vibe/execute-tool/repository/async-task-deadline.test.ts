@@ -54,17 +54,20 @@ it("returns the original result and clears the deadline after success", async ()
   }
 });
 
-it("passes watchdog cancellation through to the handler", async () => {
-  const task = new AbortController();
-  const result = runWithAsyncTaskDeadline(
-    (signal) =>
-      new Promise<string>((resolve) => {
-        signal.addEventListener("abort", () => resolve("stopped"));
-      }),
-    task.signal,
-    300_000,
-    new Error("task timeout"),
-  );
-  task.abort();
-  expect(await result).toEqual({ timedOut: false, result: "stopped" });
-});
+it.each([0, 300_000])(
+  "passes watchdog cancellation through with a %d ms deadline",
+  async (maxMs) => {
+    const task = new AbortController();
+    const result = runWithAsyncTaskDeadline(
+      (signal) =>
+        new Promise<string>((resolve) => {
+          signal.addEventListener("abort", () => resolve("stopped"));
+        }),
+      task.signal,
+      maxMs,
+      new Error("task timeout"),
+    );
+    task.abort();
+    expect(await result).toEqual({ timedOut: false, result: "stopped" });
+  },
+);

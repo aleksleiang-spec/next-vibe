@@ -30,4 +30,11 @@ export const translations: typeof enTranslations = {
   sortDate: "Dátum",
   until: "Do {{date}}",
   since: "Od {{date}}",
+  options: "Filtre a zobrazenie",
+  editFilters: "Upraviť filtre",
+  openNamed: "Otvoriť: {{name}}",
+  pickNamed: "Vybrať: {{name}}",
+  peekNamed: "Náhľad: {{name}}",
+  rowKeys:
+    "Keď je aktívne tlačidlo v riadku, klávesom J alebo K prejdeš na iný riadok.",
 };

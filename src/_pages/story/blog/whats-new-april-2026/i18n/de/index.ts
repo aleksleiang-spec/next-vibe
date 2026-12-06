@@ -1,20 +1,20 @@
 import type { translations as enTranslations } from "../en";
 export const translations: typeof enTranslations = {
   meta: {
-    title: "123 Modelle. Sehen, hören, erschaffen. Ein Begleiter.",
+    title: "Im Chat schreiben, sprechen und kreativ werden",
     description:
-      "unbottled hat alles neu gebaut. 123 Modelle, die sehen, hören, sprechen, Bilder, Videos und Musik erstellen können: mit Begleitern, die wirklich fordern.",
+      "Im April bekam unbottled neue Modelle, KI-Begleiter mit eigener Stimme und Werkzeuge für Bilder, Videos und Musik direkt im Chat.",
     category: "Produkt-Update",
     imageAlt: "unbottled.ai: April 2026 Produkt-Update",
     keywords:
-      "unbottled ai, multimodales AI, 123 Modelle, AI-Begleiter, Skill Economy, Bildgenerierung, Free Speech AI, Thea, Hermes",
+      "unbottled ai, multimodales AI, KI-Modellkatalog, AI-Begleiter, Skill Economy, Bildgenerierung, Free Speech AI, Thea, Hermes",
   },
 
   hero: {
     backToBlog: "Zurück zum Blog",
     category: "Produkt-Update",
     readTime: "7 Min. Lesezeit",
-    title: "123 Modelle. Sehen, hören, erschaffen. Ein Begleiter.",
+    title: "Im Chat schreiben, sprechen und kreativ werden",
     subtitle:
       "Wir haben die kaputten Teile neu gebaut und das geliefert, woran wir lange gearbeitet haben. Das hat sich wirklich verändert.",
     quote:
@@ -29,7 +29,7 @@ export const translations: typeof enTranslations = {
 
   whatsNew: {
     label: "Was sich verändert hat",
-    item1: "123 Modelle: Mainstream, Open Source, unzensiert",
+    item1: "Mainstream-Modelle, offene und unzensierte Modelle",
     item2:
       "Jedes Modell kann jetzt sehen, hören, Videos schauen und erschaffen",
     item3: "Bild-, Video- und Musikgenerierung (Beta)",
@@ -131,7 +131,7 @@ export const translations: typeof enTranslations = {
 
   selfHost: {
     title: "Eigene AI-Plattform starten. Ab Tag eins.",
-    p1: "{{appName}} ist Open Source und selbst hostbar. Das bedeutet: alles, was du hier siehst (123 Modelle, Begleiter, Skills, Bild-/Video-/Musikgenerierung, Fehler-Monitoring, Skill Economy) kannst du auf deinem eigenen Server betreiben.",
+    p1: "{{appName}} ist Open Source. Auf deinem Server kannst du den Modellkatalog, Begleiter, Skills, Medienerstellung, Fehlerüberwachung und den Skill-Marktplatz nutzen.",
     p2: "Wer ein AI-basiertes Produkt oder Startup aufbaut, muss nicht bei null anfangen. next-vibe selbst hosten, und du startest auf {{appName}}-Niveau: ab Tag eins. Deine Marke, deine Modelle, deine Regeln.",
     note: "Die selbst gehostete Variante wird aktiv gepflegt. Dokumentation, Deployment-Guides und Community-Support inklusive.",
   },
@@ -171,7 +171,7 @@ export const translations: typeof enTranslations = {
   },
 
   cta: {
-    title: "123 Modelle. Ein Chat. Probier ihn aus.",
+    title: "Wähl ein Modell und leg los",
     subtitle:
       "Wähl einen Begleiter, wirf ihm jede Datei hin und sag uns, was noch hakt.",
   },

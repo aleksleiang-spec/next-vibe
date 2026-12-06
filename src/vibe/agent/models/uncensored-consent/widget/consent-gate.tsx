@@ -13,7 +13,7 @@ import {
   useWidgetUser,
 } from "next-vibe/unified-ui/_shared/use-widget-context";
 import type { JSX } from "react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { sendWallBeacon } from "@/leads/tracking/wall-beacon";
 
@@ -55,15 +55,40 @@ export function UncensoredConsentGate({
   const open =
     (gate.open || selectionNeedsConsent) && consent.consented !== true;
 
+  const prompt = gate.open ? gate.prompt : "select";
+  const beaconModel = model?.id ?? gate.modelName ?? "";
+
+  // Opened: one "shown" step per opening, so the funnel can tell a dialog
+  // that was never shown from one that was shown and left open.
+  const shownRef = useRef(false);
+  useEffect(() => {
+    if (!open) {
+      shownRef.current = false;
+      return;
+    }
+    if (shownRef.current) {
+      return;
+    }
+    shownRef.current = true;
+    sendWallBeacon({
+      wall: "consent-shown",
+      model: beaconModel,
+      user,
+      locale,
+      logger,
+      prompt,
+    });
+  }, [open, beaconModel, user, locale, logger, prompt]);
+
   const dismiss = (): void => {
     // Closed without agreeing: a consent decline for the admin funnel.
     sendWallBeacon({
       wall: "consent",
-      model: model?.id ?? gate.modelName ?? "",
+      model: beaconModel,
       user,
       locale,
       logger,
-      prompt: gate.open ? gate.prompt : "select",
+      prompt,
     });
     setError(null);
     setDismissedFor(model?.id ?? null);

@@ -29,6 +29,7 @@ import { chatSettings } from "../../chat/settings/db";
 import { DESCRIBE_IMAGE_ALIAS } from "../../describe-image/constants";
 import { DESCRIBE_VIDEO_ALIAS } from "../../describe-video/constants";
 import { getEnvAvailability } from "../../env-availability";
+import { VENICE_GENERATION_PROMPT_LIMIT } from "../../image-generation/venice-limits";
 import { getAvailableChatModelCount } from "../../models/all-models";
 import { MUSIC_GEN_ALIAS } from "../../music-generation/constants";
 import { TEXT_TO_SPEECH_ALIAS } from "../../text-to-speech/constants";
@@ -413,8 +414,11 @@ export const mediaCapabilitiesFragment: SystemPromptFragment = {
             nativeOutputs: mc.nativeOutputs,
             genModelName: mc.imageGenModelName,
             isSameAsChatModel: mc.imageGenIsSameAsChatModel,
-            extraDetail:
-              'When calling the tool, send `{"prompt":"a description of the image"}` in `input`. To edit an image, set `inputMediaUrl` to its exact returned `imageUrl`, an absolute HTTP(S) image URL, or a storage or Cortex upload path.',
+            extraDetail: [
+              'When calling the tool, send `{"prompt":"a description of the image"}` in `input`.',
+              `For Venice image creation, including Chroma, keep the prompt within ${String(VENICE_GENERATION_PROMPT_LIMIT)} characters. Condense longer descriptions while preserving essential details.`,
+              "To edit an image, set `inputMediaUrl` to its exact returned `imageUrl`, an absolute HTTP(S) image URL, or a storage or Cortex upload path.",
+            ].join(" "),
           }),
           buildMediaLine({
             label: "Music/audio",
@@ -442,7 +446,7 @@ export const mediaCapabilitiesFragment: SystemPromptFragment = {
       : [];
 
     const inputLines = [
-      `- \`${DESCRIBE_IMAGE_ALIAS}\` takes \`{"fileUrl":"<image address>"}\` in \`input\`.`,
+      `- \`${DESCRIBE_IMAGE_ALIAS}\` takes \`{"fileUrl":"<image address>"}\` in \`input\`. Use \`context\` for what to inspect. This tool uses the session's configured vision model. Copy the exact attachment path or direct HTTP(S) image URL. If you have only a web page link, find the actual image URL or ask for an upload. For a PDF attachment, use its extracted text in the conversation. To inspect its layout or a scan, ask for a page image.`,
       `- \`${DESCRIBE_VIDEO_ALIAS}\` — analyse/describe a video`,
       `- \`${TEXT_TO_SPEECH_ALIAS}\` converts text to spoken audio. Send \`{"text":"what to say"}\` in \`input\`.`,
     ];
@@ -451,7 +455,7 @@ export const mediaCapabilitiesFragment: SystemPromptFragment = {
     return `## Media tools (use \`tool-help\` for schema before calling)
 ${allLines.join("\n")}
 
-Use the session's configured models by omitting \`model\` and \`voiceId\` from media tool inputs. Set the relevant field when the user explicitly asks for a specific model or voice.
+Use the session's configured models and voice by default. When the user explicitly asks for a specific model or voice, use an override only if that tool's schema includes the field.
 
 When sharing a generated file, copy the tool result's \`markdownLink\` verbatim. If the result only includes a URL, copy it in full, including the \`/files/\` segment of any storage path.`;
   },

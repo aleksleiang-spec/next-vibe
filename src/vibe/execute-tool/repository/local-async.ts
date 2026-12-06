@@ -24,10 +24,13 @@ import "server-only";
 
 import { and, eq, sql } from "drizzle-orm";
 
+import { getEndpoint } from "@/generated/endpoints/endpoint";
+
 import {
   AbortReason,
   StreamAbortError,
 } from "../../agent/ai-stream/repository/core/constants";
+import { getPreferredName } from "../../core/core-utils/path";
 import type { ResponseType } from "../../core/route/response.schema";
 import { success } from "../../core/route/response.schema";
 import type { WidgetData } from "../../core/utils/json";
@@ -700,14 +703,12 @@ export class LocalExecutionAsync {
     } = params;
     const { toolName, logger } = ctx;
 
-    // Hard max-duration guard: a background task MUST NOT hang forever. If the
-    // handler (e.g. a media-gen sub-stream whose provider stalls) never
-    // settles, the goroutine would never reach its completion/finally and the
-    // await-task waiter would wait indefinitely. Race the handler against a
-    // ceiling; on timeout treat the task as FAILED so the parked revival still
-    // fires with a terminal result instead of pinning the thread. Generous
-    // enough for real media gen (a few minutes).
+    // Keep the background backstop for ordinary handlers. Endpoints that
+    // explicitly disable the handler deadline can outlive it while the task
+    // still receives watchdog and operator cancellation through its signal.
     const GOROUTINE_MAX_DURATION_MS = 300_000;
+    const definition = await getEndpoint(getPreferredName(toolName.trim()));
+    const maxMs = definition?.timeoutMs === 0 ? 0 : GOROUTINE_MAX_DURATION_MS;
     const timeoutMessage = `Background task exceeded ${String(GOROUTINE_MAX_DURATION_MS)}ms`;
     const execution = await runWithAsyncTaskDeadline(
       (abortSignal) =>
@@ -727,7 +728,7 @@ export class LocalExecutionAsync {
           },
         }),
       goroutinetoolExecutionContext.abortSignal,
-      GOROUTINE_MAX_DURATION_MS,
+      maxMs,
       // A task deadline stops the child run. STREAM_TIMEOUT parks an AI turn
       // for its own wake-up work, which would allow a failed task to continue.
       new StreamAbortError(AbortReason.TASK_WATCHDOG),
@@ -818,8 +819,14 @@ export class LocalExecutionAsync {
     finalResult: Record<string, WidgetData> | null;
     triggeredBy: string;
   }): typeof cronTaskExecutions.$inferInsert {
-    const { taskId, toolName, startedAt, finalStatus, finalResult, triggeredBy } =
-      params;
+    const {
+      taskId,
+      toolName,
+      startedAt,
+      finalStatus,
+      finalResult,
+      triggeredBy,
+    } = params;
     const completedAt = params.completedAt ?? new Date();
     return {
       taskId,

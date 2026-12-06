@@ -133,14 +133,31 @@ export const cortexFragment: SystemPromptFragment = {
     }
 
     const startedAt = Date.now();
-    const failedQueries = new WeakMap<Error, string>();
-    const trackQuery = <T>(stage: string, query: Promise<T>): Promise<T> =>
-      query.catch((error: Error) => {
-        if (error instanceof Error) {
-          failedQueries.set(error, stage);
-        }
-        return Promise.reject(error);
-      });
+    const activeQueries = new Set<string>();
+    const failedQueries = new WeakMap<
+      Error,
+      { stage: string; elapsedMs: number; concurrentStages: string[] }
+    >();
+    const trackQuery = <T>(stage: string, query: Promise<T>): Promise<T> => {
+      const queryStartedAt = performance.now();
+      activeQueries.add(stage);
+      return query
+        .catch((error: Error) => {
+          if (error instanceof Error) {
+            failedQueries.set(error, {
+              stage,
+              elapsedMs: Math.round(performance.now() - queryStartedAt),
+              concurrentStages: [...activeQueries].filter(
+                (name) => name !== stage,
+              ),
+            });
+          }
+          return Promise.reject(error);
+        })
+        .finally(() => {
+          activeQueries.delete(stage);
+        });
+    };
     try {
       const { getVirtualMountCounts } = await import("./mounts/resolver");
       const currentThreadId = params.threadId;
@@ -154,53 +171,10 @@ export const cortexFragment: SystemPromptFragment = {
           ]
         : [];
 
-      // Await the just-written user message's embed (FIRED at write time,
-      // overlapped with setup work) so its stored vector is present for the
-      // search below — no race, and the message write itself never blocked on
-      // the embedding. Best-effort: a failed embed just means one fewer vector.
-      if (params.messageEmbedReady) {
-        await params.messageEmbedReady.catch(() => undefined);
-      }
-
-      // Cortex search uses this thread's STORED message embeddings (written at
-      // message-write time) as its query vectors — no embedding is generated
-      // here. It's a single SQL query; an empty thread (no vectors yet) yields
-      // no relevant nodes, which is fine (cortex data is optional).
-      const allRelevant = currentThreadId
-        ? await trackQuery(
-            "vector-search",
-            vectorSearch({
-              userId,
-              threadId: currentThreadId,
-              excludePrefixes: threadExcludePrefixes,
-              limit: 40,
-              threshold: 0.4,
-              excerptLen: 200,
-              logger,
-            }),
-          )
-        : [];
-
-      const memRelevant = allRelevant.filter((n) =>
-        n.path.startsWith("/memories"),
-      );
-      const docRelevant = allRelevant.filter((n) =>
-        n.path.startsWith("/documents"),
-      );
-      // Thread exclusion is now handled in vectorSearch via excludePrefixes —
-      // the path prefix cleanly covers all thread chunk paths.
-      const threadRelevant = allRelevant.filter(
-        (n) =>
-          /^\/threads\/(private|shared|public)\//.test(n.path) &&
-          n.score >= 0.65,
-      );
-      const skillRelevant = allRelevant.filter(
-        (n) => n.path.startsWith("/skills") && n.score >= 0.7,
-      );
-
       await import("../skills/db").catch(() => null);
 
       const [
+        allRelevant,
         counts,
         memCtx,
         docTree,
@@ -210,6 +184,26 @@ export const cortexFragment: SystemPromptFragment = {
         tasks,
         favs,
       ] = await Promise.all([
+        // The vector search needs the just-written message embedding. The
+        // remaining prompt reads use their own tables and can start now.
+        trackQuery(
+          "vector-search",
+          (async (): ReturnType<typeof vectorSearch> => {
+            if (!currentThreadId) {
+              return [];
+            }
+            await params.messageEmbedReady?.catch(() => undefined);
+            return vectorSearch({
+              userId,
+              threadId: currentThreadId,
+              excludePrefixes: threadExcludePrefixes,
+              limit: 40,
+              threshold: 0.4,
+              excerptLen: 200,
+              logger,
+            });
+          })(),
+        ),
         getVirtualMountCounts(
           userId,
           !user.isPublic && user.roles.includes(UserPermissionRole.ADMIN),
@@ -229,6 +223,23 @@ export const cortexFragment: SystemPromptFragment = {
         trackQuery("tasks", loadTasksForCortex(userId, logger)),
         trackQuery("favorites", loadFavoritesForCortex(userId, logger)),
       ]);
+
+      const memRelevant = allRelevant.filter((n) =>
+        n.path.startsWith("/memories"),
+      );
+      const docRelevant = allRelevant.filter((n) =>
+        n.path.startsWith("/documents"),
+      );
+      // Thread exclusion is now handled in vectorSearch via excludePrefixes —
+      // the path prefix cleanly covers all thread chunk paths.
+      const threadRelevant = allRelevant.filter(
+        (n) =>
+          /^\/threads\/(private|shared|public)\//.test(n.path) &&
+          n.score >= 0.65,
+      );
+      const skillRelevant = allRelevant.filter(
+        (n) => n.path.startsWith("/skills") && n.score >= 0.7,
+      );
 
       const uploadCount = counts.uploads;
       const searchCount = counts.searches;
@@ -297,11 +308,15 @@ export const cortexFragment: SystemPromptFragment = {
       const { DrizzleQueryError } = await import("drizzle-orm");
       const failedQuery = error instanceof DrizzleQueryError;
       const parsed = error instanceof Error ? error : parseError(error);
-      const queryStage = failedQueries.get(parsed) ?? "other-query";
+      const failure = failedQueries.get(parsed);
       logger.error("Failed to load Cortex data for system prompt", {
         userId,
         elapsedMs: Date.now() - startedAt,
-        queryStage,
+        queryStage: failure?.stage ?? "other-query",
+        refusalDetail: {
+          queryElapsedMs: failure?.elapsedMs,
+          concurrentQueryStages: failure?.concurrentStages,
+        },
         ...(failedQuery
           ? databaseFailureDiagnostics(error)
           : { error: parsed.message, errorType: parsed.name }),
@@ -732,6 +747,7 @@ async function vectorSearch(opts: VectorSearchOpts): Promise<RelevantNode[]> {
       FROM ${cortexNodes} n
       WHERE n.user_id = ${userId}
         AND n.node_type = ${CortexNodeType.FILE}
+        AND n.is_deleted = false
         AND n.embedding IS NOT NULL
         AND EXISTS (SELECT 1 FROM qv)
         ${pathFilter}
@@ -873,6 +889,7 @@ async function vectorSearchPglite(
     FROM ${cortexNodes}
     WHERE user_id = ${userId}
       AND node_type = ${CortexNodeType.FILE}
+      AND is_deleted = false
       AND embedding IS NOT NULL
   `);
 
@@ -941,6 +958,7 @@ async function loadMemoryContext(
       content: cortexNodes.content,
       frontmatter: cortexNodes.frontmatter,
       updatedAt: cortexNodes.updatedAt,
+      isDeleted: cortexNodes.isDeleted,
     })
     .from(cortexNodes)
     .where(
@@ -948,7 +966,6 @@ async function loadMemoryContext(
         eq(cortexNodes.userId, userId),
         eq(cortexNodes.nodeType, CortexNodeType.FILE),
         like(cortexNodes.path, `${memoriesPath}/%`),
-        eq(cortexNodes.isDeleted, false),
       ),
     )
     .orderBy(sql`${cortexNodes.updatedAt} DESC`);
@@ -960,6 +977,10 @@ async function loadMemoryContext(
 
   for (const file of allFiles) {
     existingPaths.add(file.path);
+    // Tombstones only block the template overlay below (deleted or moved away).
+    if (file.isDeleted) {
+      continue;
+    }
     const fm = file.frontmatter as Record<
       string,
       string | number | boolean | string[]
@@ -1071,6 +1092,7 @@ async function buildTrimmedDocTree(
       FROM ${cortexNodes}
       WHERE user_id = ${userId}
         AND node_type = ${CortexNodeType.DIR}
+        AND is_deleted = false
         AND path ~ ${`^${escapedDocsPath}/[^/]+$`}
       ORDER BY sort_order ASC, path ASC
     ),
@@ -1083,6 +1105,7 @@ async function buildTrimmedDocTree(
       FROM ${cortexNodes} f
       WHERE f.user_id = ${userId}
         AND f.node_type = ${CortexNodeType.FILE}
+        AND f.is_deleted = false
         AND f.path ~ ${`^${escapedDocsPath}/[^/]+/`}
     )
     SELECT
@@ -1120,6 +1143,7 @@ async function buildTrimmedDocTree(
   // Overlay virtual document templates subdir if not already in DB
   try {
     const { getDocumentTemplates } = await import("./seeds/templates");
+    const { getRemovedTemplatePaths } = await import("./repository");
     const localeParam = locale as Parameters<typeof getDocumentTemplates>[0];
     const docTemplates = getDocumentTemplates(localeParam);
     const templateDirPath = `${documentsPath}/templates`;
@@ -1128,7 +1152,11 @@ async function buildTrimmedDocTree(
 
     // Inject template files into the templates subdir
     const templateDirEntry = result.find((d) => d.path === templateDirPath);
-    const existingTemplatePaths = new Set(templateDirEntry?.shownFiles ?? []);
+    // Templates the user deleted or moved away leave tombstones: skip them.
+    const existingTemplatePaths = new Set([
+      ...(templateDirEntry?.shownFiles ?? []),
+      ...(await getRemovedTemplatePaths(userId)),
+    ]);
     const virtualTemplateFiles = docTemplates
       .filter((t) => !existingTemplatePaths.has(t.path))
       .map((t) => t.path);

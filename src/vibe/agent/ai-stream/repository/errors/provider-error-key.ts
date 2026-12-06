@@ -17,11 +17,34 @@ const CONTENT_FILTER_PATTERN =
 const BUSY_PATTERN =
   /\b(429|502|503|504|529)\b|overloaded|rate.?limit|temporarily unavailable|service unavailable|timed? ?out|provider_unavailable|try again (later|after)/i;
 
+export function explicitUpstreamHttpStatus(text: string | null): number | undefined {
+  const match = /\bHTTP\s+([45]\d{2})\b/i.exec(text ?? "")?.[1];
+  return match ? Number(match) : undefined;
+}
+
+export function upstreamHttpFailureClass(
+  status: number | null | undefined,
+): "rate-limit" | "upstream-overload" | "upstream-timeout" | "upstream-server-failure" | null {
+  if (status === 429) {
+    return "rate-limit";
+  }
+  if (status === 503 || status === 529) {
+    return "upstream-overload";
+  }
+  if (status === 504) {
+    return "upstream-timeout";
+  }
+  return status !== null && status !== undefined && status >= 500 && status < 600
+    ? "upstream-server-failure"
+    : null;
+}
+
 /** Our provider account, the provider's edge, or the model itself refused. */
 const UNAVAILABLE_PATTERN =
-  /requires more credits|can only afford|insufficient (balance|quota|funds)|\b403\b|forbidden|cloudflare|model.{0,40}(not found|unavailable|does not exist)/i;
+  /requires more credits|can only afford|insufficient (balance|quota|funds)|\b403\b|forbidden|\bmodel_retired\b|model.{0,40}(not found|unavailable|does not exist)/i;
 
-const API_CREDITS_PATTERN = /\binsufficient[ _-]+api[ _-]+credits?\b/i;
+const API_CREDITS_PATTERN =
+  /\binsufficient[ _-]+api[ _-]+credits?\b|"code"\s*:\s*"api_key_usd_limit"/i;
 
 const WORKER_RESOURCE_LIMIT_PATTERN =
   /\bWORKER_RESOURCE_LIMIT\b|\bworker exceeded (?:its )?resource limits\b/i;
@@ -42,13 +65,15 @@ const IMAGE_DECODE_PATTERN =
  * file). The partial reply is saved and a Continue usually succeeds.
  */
 const MALFORMED_TOOL_CALL_PATTERN =
-  /tool.?call.{0,40}(malformed|invalid|could not be parsed|failed to parse|mismatched arguments?)|(malformed|invalid) tool.?call/i;
+  /tool.?call.{0,40}(malformed|invalid|could not be parsed|failed to parse|mismatched arguments?|missing argument (?:opening|closing) tag)|(malformed|invalid) tool.?call|\bincomplete\b.{0,40}\btools? frame\b/i;
 
 export function providerErrorTranslationKey(
   providerErrorText: string | null,
+  upstreamStatus?: number,
 ): AiStreamTranslationKey | null {
+  const httpFailure = upstreamHttpFailureClass(upstreamStatus);
   if (!providerErrorText) {
-    return null;
+    return httpFailure ? "errors.providerBusy" : null;
   }
   if (
     /\bimage exceeds (?:the )?(?:\d+(?:\.\d+)?\s*(?:Mi?B|Ki?B|bytes?|pixels?)|maximum (?:size|dimensions?))\b/i.test(
@@ -84,12 +109,24 @@ export function providerErrorTranslationKey(
   }
   if (
     WORKER_RESOURCE_LIMIT_PATTERN.test(providerErrorText) ||
-    UNAVAILABLE_PATTERN.test(providerErrorText)
+    UNAVAILABLE_PATTERN.test(providerErrorText) ||
+    (!httpFailure && /cloudflare/i.test(providerErrorText))
   ) {
     return "errors.modelUnavailable";
   }
-  if (/\bupstream (?:connection closed|closed the connection)\b/i.test(providerErrorText)) {
+  // "stream stalled (ReadTimeout)" (prod 2026-12-04, OpenUncensored GLM 5.3
+  // Uncensored after 205-354 s of visible output): the host stopped sending
+  // mid-response. Not overload, so it must not read "overloaded, retry in a
+  // few seconds"; checked before BUSY_PATTERN, which matches "Timeout".
+  if (
+    /\bupstream (?:connection closed|closed the connection)\b|\bmodel stopped responding\b|\bstream (?:interrupted|stalled)\b|\bpeer closed connection\b|\bresponse stream ended without a finish reason\b/i.test(
+      providerErrorText,
+    )
+  ) {
     return "errors.upstreamConnectionClosed";
+  }
+  if (httpFailure) {
+    return "errors.providerBusy";
   }
   if (BUSY_PATTERN.test(providerErrorText)) {
     return "errors.providerBusy";

@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Chat IA non censuré sans inscription, gratuit | {{appName}}",
     description:
-      "Chat IA non censuré sans inscription sur {{appName}} : crédits invités gratuits chaque mois, modèles abliterated et UncensoredLM, historique incognito local.",
+      "Chat IA sans censure sans inscription sur {{appName}} : crédits invités gratuits chaque mois, modèles ablitérés, UncensoredLM et historique local.",
     category: "Guide",
     imageAlt:
       "Un chat IA non censuré qui démarre sans formulaire d'inscription",
@@ -164,7 +164,7 @@ export const translations: typeof enTranslations = {
     chatLink:
       "Modèles d'IA sans censure dans votre navigateur, avec prix par message",
     abliteratedLink:
-      "Modèles abliterated en ligne : testez-les dans votre navigateur",
+      "Modèles ablitérés en ligne : testez-les dans votre navigateur",
     apiLink: "API IA non censurée : compatible OpenAI et Anthropic",
     imageLink: "Générateur d'images IA non censuré : modèles et prix",
     faqLink: "FAQ IA non censurée : réponses directes",

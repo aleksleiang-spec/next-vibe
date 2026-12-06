@@ -73,6 +73,8 @@ export const translations: typeof enTranslations = {
       scraperUnavailable:
         "Il servizio non è riuscito a caricare la pagina. Riprova più tardi o usa un’altra fonte.",
       target: {
+        noContent:
+          "Questo indirizzo non restituisce contenuti (HTTP 204). Usa il link diretto alla pagina che vuoi leggere.",
         httpStatus:
           "Il sito ha restituito il codice HTTP {{status}}. Riprova più tardi o usa un’altra fonte.",
         network: {

@@ -11,6 +11,8 @@ export const translations: typeof enTranslations = {
       all: "सभी प्रयोग",
       modelStarterV1: "मॉडल स्टार्टर प्रॉम्प्ट (v1)",
       pricingGuestSignupV1: "प्राइसिंग गेस्ट कार्ड (v1)",
+      lowCreditPackNudgeV1: "कम बैलेंस पर पैक सुझाव (v1)",
+      guestCreditWallV1: "गेस्ट क्रेडिट सीमा सहायता (v1)",
     },
     gateStatus: {
       underpowered: "अपर्याप्त सैंपल",
@@ -102,6 +104,9 @@ export const translations: typeof enTranslations = {
     colMature7d: "7दिन परिपक्व",
     colSignups7d: "साइनअप (7दिन / कुल)",
     colPaidObs: "भुगतान (कुल)",
+    colPackBuyers: "पैक खरीदार (7दिन / कुल)",
+    colPackNetUsd: "शुद्ध पैक USD",
+    colPackRefunds: "पैक रिफंड",
     srmLabel: "SRM p={{p}}",
     liftLabel: "अंतर {{lift}} (95% CI {{low}} से {{high}})",
     noLiftYet: "अभी परिपक्व डेटा नहीं",

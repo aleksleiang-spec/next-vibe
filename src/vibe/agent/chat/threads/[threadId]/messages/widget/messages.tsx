@@ -39,10 +39,7 @@ import {
   QUOTE_CHARACTER,
   useInputHeight,
 } from "@/_pages/chat/lib/config/constants";
-import {
-  buildMessagePath,
-  getRootMessages,
-} from "@/_pages/chat/lib/utils/thread-builder";
+import { buildMessagePath } from "@/_pages/chat/lib/utils/thread-builder";
 
 import {
   chatModelDefinitions,
@@ -73,16 +70,16 @@ import { useMessageEditorStore } from "../hooks/use-message-editor-store";
 import { useMessageOperations } from "../hooks/use-operations";
 import { scopedTranslation } from "../i18n";
 import pathDefinitions from "../path/definition";
+import { DetailsDisplayContext, withDetailsDisplay } from "./details-display";
 import { ErrorRetryContext } from "./error-retry-context";
-import { getDirectReplies } from "./flat-view/helpers";
 import { FlatMessageView } from "./flat-view/view";
 import { LinearMessageView } from "./linear-view/view";
 import { DebugLinearMessageView } from "./linear-view/view-debug";
 import { LoadingIndicator } from "./loading-indicator";
-import { groupMessagesBySequence } from "./message-grouping";
 import { normalizeMessage } from "./normalize-message";
 import { shouldShowStreamProgress } from "./stream-progress";
-import { ThreadedMessage } from "./threaded-view/view";
+import { buildThreadSegments } from "./threaded-view/thread-tree";
+import { ThreadedSegment } from "./threaded-view/view";
 /**
  * Find compaction point indices in a message path.
  * Returns indices where messages have isCompacting = true, sorted ascending.
@@ -753,6 +750,13 @@ export function ChatMessages({ showBranding }: ChatMessagesProps): JSX.Element {
   }, [setInput, chatInput, chatInputRef]);
 
   const collapseState = useCollapseState();
+  // Linear view only: the "thinking and tool calls" setting replaces the
+  // automatic open/fold default (manual toggles still win).
+  const detailsDisplay = effectiveSettings.detailsDisplay;
+  const linearCollapseState = useMemo(
+    () => withDetailsDisplay(collapseState, detailsDisplay),
+    [collapseState, detailsDisplay],
+  );
   const messagesContainerRef = useRef<DivRefObject>(null);
   const messagesEndRef = useRef<DivRefObject>(null);
   // Render window: number of compaction segments expanded backwards from the end.
@@ -841,35 +845,10 @@ export function ChatMessages({ showBranding }: ChatMessagesProps): JSX.Element {
       messagesData?.streamingState,
     );
 
-  // Threaded view: memoized grouping, primary messages, and root messages
-  const threadedMessageGroups = useMemo(
-    () => groupMessagesBySequence(realMessages),
+  // Threaded view: the whole conversation as linear runs with forks at branch points
+  const threadedSegments = useMemo(
+    () => buildThreadSegments(realMessages),
     [realMessages],
-  );
-
-  const threadedMessageToGroupMap = useMemo(() => {
-    const map = new Map<string, (typeof threadedMessageGroups)[0]>();
-    for (const group of threadedMessageGroups) {
-      map.set(group.primary.id, group);
-      for (const continuation of group.continuations) {
-        map.set(continuation.id, group);
-      }
-    }
-    return map;
-  }, [threadedMessageGroups]);
-
-  const threadedPrimaryMessages = useMemo(
-    () =>
-      realMessages.filter((msg) => {
-        const group = threadedMessageToGroupMap.get(msg.id);
-        return !group || group.primary.id === msg.id;
-      }),
-    [realMessages, threadedMessageToGroupMap],
-  );
-
-  const threadedRootMessages = useMemo(
-    () => getRootMessages(threadedPrimaryMessages, null),
-    [threadedPrimaryMessages],
   );
 
   // Memoized callback: onStartRetry wrapper for linear view (looks up message by ID)
@@ -1246,19 +1225,14 @@ export function ChatMessages({ showBranding }: ChatMessagesProps): JSX.Element {
                 />
               ) : viewMode === ViewMode.THREADED ? (
                 // Threaded view (Reddit style) - Show ALL messages, not just current path
-                threadedRootMessages.map((rootMessage) => (
-                  <ErrorBoundary key={rootMessage.id} locale={locale}>
-                    <ThreadedMessage
-                      message={rootMessage}
-                      messageGroup={threadedMessageToGroupMap.get(
-                        rootMessage.id,
-                      )}
-                      replies={getDirectReplies(
-                        threadedPrimaryMessages,
-                        rootMessage.id,
-                      )}
-                      allMessages={threadedPrimaryMessages}
-                      messageToGroupMap={threadedMessageToGroupMap}
+                threadedSegments.map((segment) => (
+                  <ErrorBoundary
+                    key={segment.groups[0]?.primary.id}
+                    locale={locale}
+                  >
+                    <ThreadedSegment
+                      segment={segment}
+                      allMessages={realMessages}
                       depth={0}
                       locale={locale}
                       logger={logger}
@@ -1400,44 +1374,48 @@ export function ChatMessages({ showBranding }: ChatMessagesProps): JSX.Element {
                             threadId={activeThreadId}
                           />
                         ) : (
-                          <LinearMessageView
-                            messages={visiblePath}
-                            branchInfo={branchInfo}
-                            locale={locale}
-                            logger={logger}
-                            currentUserId={currentUserId ?? null}
-                            user={user}
-                            collapseState={collapseState}
-                            rootFolderId={currentRootFolderId}
-                            subFolderId={currentSubFolderId}
-                            onRetryMessage={retryMessage}
-                            onSwitchBranch={handleSwitchBranch}
-                            onBranchMessage={branchMessage}
-                            onStartEdit={startEdit}
-                            onStartRetry={handleLinearStartRetry}
-                            onStartAnswer={startAnswer}
-                            answerAsAI={answerAsAI}
-                            onCancelAction={cancelEditorAction}
-                            editingMessageId={editingMessageId}
-                            retryingMessageId={retryingMessageId}
-                            answeringMessageId={answeringMessageId}
-                            answerContent={answerContent}
-                            onSetAnswerContent={setAnswerContent}
-                            editorAttachments={editorAttachments}
-                            isLoadingRetryAttachments={
-                              isLoadingRetryAttachments
-                            }
-                            selectedSkill={selectedSkill}
-                            selectedModel={selectedModel ?? null}
-                            sendMessage={sendMessage}
-                            onLoadNewerHistory={loadNewerHistory}
-                            isLoadingNewerHistory={isLoadingNewerHistory}
-                            onCancelQueued={cancelQueuedMessage}
-                            onVoteMessage={voteMessage}
-                            ttsAutoplay={effectiveSettings.ttsAutoplay}
-                            voiceId={resolvedVoiceId}
-                            threadId={activeThreadId}
-                          />
+                          <DetailsDisplayContext.Provider
+                            value={detailsDisplay}
+                          >
+                            <LinearMessageView
+                              messages={visiblePath}
+                              branchInfo={branchInfo}
+                              locale={locale}
+                              logger={logger}
+                              currentUserId={currentUserId ?? null}
+                              user={user}
+                              collapseState={linearCollapseState}
+                              rootFolderId={currentRootFolderId}
+                              subFolderId={currentSubFolderId}
+                              onRetryMessage={retryMessage}
+                              onSwitchBranch={handleSwitchBranch}
+                              onBranchMessage={branchMessage}
+                              onStartEdit={startEdit}
+                              onStartRetry={handleLinearStartRetry}
+                              onStartAnswer={startAnswer}
+                              answerAsAI={answerAsAI}
+                              onCancelAction={cancelEditorAction}
+                              editingMessageId={editingMessageId}
+                              retryingMessageId={retryingMessageId}
+                              answeringMessageId={answeringMessageId}
+                              answerContent={answerContent}
+                              onSetAnswerContent={setAnswerContent}
+                              editorAttachments={editorAttachments}
+                              isLoadingRetryAttachments={
+                                isLoadingRetryAttachments
+                              }
+                              selectedSkill={selectedSkill}
+                              selectedModel={selectedModel ?? null}
+                              sendMessage={sendMessage}
+                              onLoadNewerHistory={loadNewerHistory}
+                              isLoadingNewerHistory={isLoadingNewerHistory}
+                              onCancelQueued={cancelQueuedMessage}
+                              onVoteMessage={voteMessage}
+                              ttsAutoplay={effectiveSettings.ttsAutoplay}
+                              voiceId={resolvedVoiceId}
+                              threadId={activeThreadId}
+                            />
+                          </DetailsDisplayContext.Provider>
                         )}
                       </ErrorBoundary>
                     </>

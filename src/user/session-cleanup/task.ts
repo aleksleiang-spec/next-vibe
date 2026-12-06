@@ -4,7 +4,10 @@
  */
 import "server-only";
 
-import { CRON_SCHEDULES, TASK_TIMEOUTS } from "next-vibe/tasks/constants";
+import {
+  CRON_SCHEDULE_HELPERS,
+  TASK_TIMEOUTS,
+} from "next-vibe/tasks/constants";
 import { CronTaskPriority, TaskCategory } from "next-vibe/tasks/enum";
 import {
   createCronTask,
@@ -23,7 +26,7 @@ const sessionCleanupTask = createCronTask(definitions.POST, tools.POST, {
   id: "session-cleanup",
   name: "task.name",
   description: "task.description",
-  schedule: CRON_SCHEDULES.DAILY_6AM,
+  schedule: CRON_SCHEDULE_HELPERS.dailyAt(6, 10),
   category: TaskCategory.MAINTENANCE,
   enabled: true,
   hidden: true,

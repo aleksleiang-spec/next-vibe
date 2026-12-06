@@ -90,6 +90,8 @@ export interface MicrophoneDiagnostics {
   isSecureContext: boolean;
   hasMediaDevices: boolean;
   isEmbeddedDocument: boolean;
+  microphoneAllowedByPolicy: boolean | null;
+  labelledAudioInputCount: number | null;
 }
 
 /** Microphone environment snapshot - never prompts the user. */
@@ -103,13 +105,30 @@ export async function getMicrophoneDiagnostics(): Promise<MicrophoneDiagnostics>
     permissionState = null;
   }
   let audioInputCount: number | null = null;
+  let labelledAudioInputCount: number | null = null;
   try {
     const devices = await navigator.mediaDevices?.enumerateDevices();
-    audioInputCount = devices
-      ? devices.filter((d) => d.kind === "audioinput").length
-      : null;
+    if (devices) {
+      const inputs = devices.filter((device) => device.kind === "audioinput");
+      audioInputCount = inputs.length;
+      labelledAudioInputCount = inputs.filter((device) => device.label !== "").length;
+    }
   } catch {
-    audioInputCount = null;
+    // Some browsers deny enumeration after a permission refusal.
+  }
+  let microphoneAllowedByPolicy: boolean | null = null;
+  try {
+    const policy = "permissionsPolicy" in document
+      ? document.permissionsPolicy
+      : "featurePolicy" in document
+        ? document.featurePolicy
+        : null;
+    if (policy && typeof policy === "object" && "allowsFeature" in policy &&
+      typeof policy.allowsFeature === "function") {
+      microphoneAllowedByPolicy = policy.allowsFeature("microphone") === true;
+    }
+  } catch {
+    // The policy API is absent or blocked in this browsing context.
   }
   return {
     permissionState,
@@ -117,6 +136,8 @@ export async function getMicrophoneDiagnostics(): Promise<MicrophoneDiagnostics>
     isSecureContext: globalThis.isSecureContext,
     hasMediaDevices,
     isEmbeddedDocument: window.top !== window,
+    microphoneAllowedByPolicy,
+    labelledAudioInputCount,
   };
 }
 

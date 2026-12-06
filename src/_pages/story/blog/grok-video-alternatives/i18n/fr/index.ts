@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Alternatives à Grok Imagine pour la vidéo | {{appName}}",
     description:
-      "Grok Imagine face à Wan 3.0, Seedance, Hailuo et Veo : qui gère première et dernière image, références, plans longs ou montage. Wan 3.0 est-il non censuré ?",
+      "Grok Imagine face à Wan 3.0, Seedance, Hailuo et Veo : première/dernière image, références, plans longs et montage. Wan 3.0 est-il sans censure ?",
     category: "Guide médias",
     imageAlt: "Grok Imagine à côté de ses alternatives, comparées par contrôle",
     keywords:

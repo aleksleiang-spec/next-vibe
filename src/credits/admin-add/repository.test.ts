@@ -20,6 +20,9 @@ it("records the credit recipient lookup kind without its value on an account mis
     "CREATE TABLE users (id uuid, email text, private_name text, created_at timestamp)",
   );
   await pg.exec("CREATE TABLE user_lead_links (user_id uuid, lead_id uuid)");
+  await pg.exec("CREATE TABLE leads (id uuid)");
+  const unlinkedLeadId = "11000000-0000-4000-8000-000000000002";
+  await pg.exec(`INSERT INTO leads (id) VALUES ('${unlinkedLeadId}')`);
   for (const [target, lookupBy] of [
     ["absent@example.invalid", "email"],
     ["11000000-0000-4000-8000-000000000001", "id"],
@@ -32,6 +35,20 @@ it("records the credit recipient lookup kind without its value on an account mis
     );
     expect(error).not.toHaveBeenCalled();
   }
+  const ambiguous = await AdminAddCreditsRepository.getRecipient(
+    unlinkedLeadId,
+    sampleLogger,
+    defaultLocale,
+  );
+  expect(ambiguous.success).toBe(false);
+  expect(warn).toHaveBeenLastCalledWith(
+    "Credit grant recipient account not found",
+    expect.objectContaining({
+      lookupBy: "id",
+      idIsLinkedLead: false,
+      refusalDetail: { lookupOutcome: "unlinked-lead-id" },
+    }),
+  );
   await pg.exec("ALTER TABLE users RENAME TO offline_users");
   const target = "private-selector@example.invalid";
   const result = await AdminAddCreditsRepository.getRecipient(target, sampleLogger, defaultLocale);

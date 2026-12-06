@@ -8,7 +8,7 @@ export const translations: typeof enTranslations = {
     },
     uncensored: {
       title: "Model tanpa sensor",
-      body: "Pilih model abliterasi atau yang benar-benar tanpa sensor. Tentukan sendiri batas penyaringannya.",
+      body: "Pilih model abliterated atau yang benar-benar tanpa sensor. Tentukan sendiri batas penyaringannya.",
     },
     media: {
       title: "Gambar, video, dan suara",
@@ -24,13 +24,13 @@ export const translations: typeof enTranslations = {
       "Akses ratusan model arus utama dan model terbuka dengan satu kunci.",
     VENICE_AI_API_KEY: "Model privat tanpa sensor untuk chat dan gambar.",
     NANO_GPT_API_KEY:
-      "GLM, DeepSeek, dan model abliterasi tanpa sensor. Bayar dengan kripto.",
+      "GLM, DeepSeek, dan model abliterated tanpa sensor. Bayar dengan kripto.",
     UNCENSORED_AI_API_KEY:
       "UncensoredLM dilatih dengan buku dan dokumen yang dilarang di internet arus utama.",
     OPENUNCENSORED_API_KEY:
-      "Jalur tambahan untuk model abliterasi, dipakai jika biayanya paling rendah.",
+      "Jalur tambahan untuk model abliterated, dipakai jika biayanya paling rendah.",
     REFUSELESS_API_KEY:
-      "Akses langsung ke GLM, DeepSeek, dan Kimi versi abliterasi.",
+      "Akses langsung ke GLM, DeepSeek, dan Kimi versi abliterated.",
     GAB_AI_API_KEY: "Gab AI dan model tanpa sensor buatannya sendiri.",
     FREEDOMGPT_API_KEY: "Jajaran model tanpa sensor dari FreedomGPT.",
     OPENAI_API_KEY: "Buat gambar dengan gpt-image dan DALL-E.",

@@ -18,6 +18,13 @@ export const translations: typeof enTranslations = {
       flat: "फ़्लैट",
       debug: "डीबग",
     },
+    detailsDisplay: {
+      auto: "ऑटोमैटिक (AI काम करते समय खुला)",
+      compact: "कॉम्पैक्ट (बीटा)",
+      expanded: "हमेशा खुला",
+      collapsed: "हमेशा बंद",
+      hidden: "छिपाएं (सिर्फ़ सवाल और जवाब)",
+    },
     provider: {
       AUTO: "ऑटो",
       BRAVE: "Brave",
@@ -126,11 +133,25 @@ export const translations: typeof enTranslations = {
       tools: "टूल",
       toolsInherited: "विरासत में मिला",
     },
+    detailsDisplay: {
+      label: "सोचने के स्टेप और टूल कॉल",
+      description:
+        "चैट में AI के सोचने के स्टेप और टूल कॉल कैसे दिखें। “कॉम्पैक्ट” सारे स्टेप जवाब के ऊपर एक लाइन में समेट देता है।",
+      compactName: "कॉम्पैक्ट",
+      beta: "बीटा",
+    },
     turnStepLimit: {
       save: "सेव करें",
       label: "हर टर्न में स्टेप",
       description:
         "रुकने से पहले AI कितने टूल-कॉल राउंड चला सकता है। 5 से 500 के बीच चुनें।",
+    },
+    turnCreditLimit: {
+      label: "हर टर्न में क्रेडिट",
+      description:
+        "रुकने से पहले एक जवाब टूल-कॉल समेत कितने क्रेडिट खर्च कर सकता है। 0 का मतलब कोई सीमा नहीं।",
+      save: "सेव करें",
+      noLimit: "कोई सीमा नहीं",
     },
     searchProvider: {
       label: "सर्च प्रोवाइडर",

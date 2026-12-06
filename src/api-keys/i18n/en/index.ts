@@ -129,6 +129,7 @@ export const translations = {
       isPaid: "Paid plan",
       keys: "Keys",
       spendResetsAt: "Spend caps reset",
+      apiUnlock: "API unlock status",
     },
     success: {
       title: "API keys loaded",

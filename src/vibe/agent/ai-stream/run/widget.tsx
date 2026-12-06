@@ -74,11 +74,9 @@ import { getEndpoint } from "@/generated/endpoints/endpoint";
 
 import { DefaultFolderId } from "../../../core/execution-context";
 import { ChatMessageRole, ThreadStreamingState } from "../../chat/enum";
+import { ChatNavigationProvider } from "../../chat/hooks/chat-navigation-provider";
 import type { EnabledTool } from "../../chat/hooks/store";
-import {
-  ChatNavigationProvider,
-  useChatNavigationStore,
-} from "../../chat/hooks/use-chat-navigation-store";
+import { useChatNavigationStore } from "../../chat/hooks/use-chat-navigation-store";
 import messagesDefinition from "../../chat/threads/[threadId]/messages/definition";
 import { CortexModal } from "../../cortex/widget/cortex-modal";
 import type { FavoriteCard } from "../../skills/favorites/definition";

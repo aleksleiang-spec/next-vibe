@@ -100,6 +100,9 @@ export const WS_SELF_HUB_PARAM = "selfHub";
 export const WS_BROWSER_HEARTBEAT_PARAM = "hb";
 export const WS_BROWSER_HEARTBEAT_FRAME = '{"type":"heartbeat"}';
 
+/** Browser document revision, distinct from the revision serving the upgrade. */
+export const WS_DOCUMENT_BUILD_PARAM = "pageBuild";
+
 export function parseWsFrame(raw: string): WsWireFrame | null {
   try {
     const frame = JSON.parse(raw) as WsWireFrame;
@@ -255,6 +258,12 @@ export interface WsChannelDescriptor<
   readonly requestData: CacheKeyRequestInput<TEndpoint>;
 }
 
+const browserSubscribeSourceSchema = z.enum([
+  "listener",
+  "prewarm",
+  "identity-grace",
+]);
+
 /**
  * Client→server subscribe/unsubscribe messages.
  *
@@ -275,6 +284,12 @@ interface WsSubscribeMessage {
   readonly replay?: boolean;
   /** Last seq the client saw on this channel before its socket dropped. */
   readonly since?: number;
+  /** This browser is checking a socket that still reports open after waking. */
+  readonly resumeProbe?: true;
+  /** Browser diagnostic hint only. */
+  readonly browserSubscribeSource?: z.infer<
+    typeof browserSubscribeSourceSchema
+  >;
   /** The browser built this user channel from its rendered guest identity. */
   readonly refreshGuestIdentity?: true;
 }
@@ -313,6 +328,8 @@ const clientMessageSchema = z.discriminatedUnion("type", [
     descriptor: descriptorSchema.optional(),
     replay: z.boolean().optional(),
     since: z.number().int().nonnegative().optional(),
+    resumeProbe: z.literal(true).optional(),
+    browserSubscribeSource: browserSubscribeSourceSchema.optional(),
     refreshGuestIdentity: z.literal(true).optional(),
   }),
   z.object({
@@ -329,7 +346,7 @@ const clientMessageSchema = z.discriminatedUnion("type", [
  */
 export function parseWsClientMessage(
   raw: string,
-  onInvalidKeys?: (keys: readonly string[]) => void,
+  onInvalidKeys?: (keys: readonly string[], stage: "json" | "schema") => void,
 ): WsClientMessage | null {
   try {
     const result = clientMessageSchema.safeParse(JSON.parse(raw));
@@ -340,9 +357,10 @@ export function parseWsClientMessage(
       result.error.issues
         .slice(0, 20)
         .map((issue) => (issue.path.length ? issue.path.join(".") : "frame")),
+      "schema",
     );
   } catch {
-    onInvalidKeys?.(["frame"]);
+    onInvalidKeys?.(["frame"], "json");
   }
   return null;
 }

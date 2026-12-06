@@ -28,6 +28,10 @@ import {
   writeGeneratedFile,
 } from "next-vibe/core/generators/shared/utils";
 
+import {
+  isSearchTopicPath,
+  SEARCH_TOPIC_LINKS,
+} from "@/_pages/story/_shared/search-topics/paths";
 import { GENERATED_DIR, getProjectRoot } from "@/env/paths";
 
 const OUTPUT_FILE = `${GENERATED_DIR}/seo/page-revisions.ts`;
@@ -197,6 +201,14 @@ function extraSharedDirsForRoute(
   pageSource: string,
 ): string[] {
   const extra: string[] = [];
+  if (
+    isSearchTopicPath(routePath) ||
+    Object.hasOwn(SEARCH_TOPIC_LINKS, routePath) ||
+    routePath === "/models/[modelId]" ||
+    routePath === "/models/compare/[a]/[b]"
+  ) {
+    extra.push(join(pagesRoot, "story/_shared/search-topics"));
+  }
   if (routePath.startsWith("/story/compare/")) {
     extra.push(
       join(pagesRoot, "story/compare/_shared"),

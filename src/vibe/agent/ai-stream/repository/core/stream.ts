@@ -37,6 +37,7 @@ import {
   emitStreamingState,
   transitionStreamingState,
 } from "./streaming-state";
+import type { TurnTiming } from "./turn-timing";
 
 /**
  * Stream Context - Manages mutable state during streaming
@@ -64,6 +65,8 @@ export class ToolExecutionContextImpl {
   readonly dbWriter: MessageDbWriter;
   /** Typed WS emitter for this thread's messages channel. Use this from all stream handlers. */
   readonly wsEmit: MessagesWsEmit;
+  /** Shared with compaction, which runs outside the SDK chat step timeline. */
+  turnTiming?: TurnTiming;
   private readonly logger: EndpointLogger;
   // Pre-generated ASSISTANT message ID (for cache stability)
   // Used only for the FIRST assistant message in a stream
@@ -153,6 +156,21 @@ export class ToolExecutionContextImpl {
   reachedTurnStepLimit: number | null = null;
   /** Completed SDK steps before a queued user message started a new turn. */
   turnStepOffset = 0;
+  /** stopWhen paused the loop: this turn's credit spend reached the user's
+   *  per-turn credit limit. `used` is the turn's spend at that point. */
+  reachedTurnCreditLimit: { limit: number; used: number } | null = null;
+  /** Credits this stream spent before a queued user message started a new turn. */
+  turnCreditOffset = 0;
+  /** Tool call signature (name + arguments + outcome) -> times seen this turn. */
+  toolCallRepeats = new Map<string, number>();
+  /** SDK steps already counted into toolCallRepeats. */
+  toolRepeatStepsCounted = 0;
+  /** Note for the next step's prompt after a repeated identical tool call.
+   *  Consumed by prepareStep. */
+  pendingRepeatedToolCallNote: string | null = null;
+  /** stopWhen paused the loop: the same tool call returned the same outcome
+   *  REPEATED_TOOL_CALL_STOP_AT times. */
+  reachedRepeatedToolCall: { toolName: string; count: number } | null = null;
   /** Affordability calculation for the step that the budget stopped. */
   creditBudgetNextStep: {
     /** The locked pool snapshot when the turn estimate allowed another call. */
@@ -253,6 +271,10 @@ export class ToolExecutionContextImpl {
    *  finishes and is billed. A cut-off step bills them as estimated image
    *  tokens (see estimateCutOffStepCost). */
   stepImageCount = 0;
+  /** Text the in-flight step generated that the repetition-loop guard cut
+   *  from the answer: the provider still produced (and charges) it, so the
+   *  cut-off estimate counts it. Reset when a step starts. */
+  stepLoopCutText = "";
   /** Full prompt size on the last step — for display/threshold purposes. */
   tokenLastInput = 0;
   /** True once this turn's tokens were billed (complete() or the abort path),
@@ -280,7 +302,6 @@ export class ToolExecutionContextImpl {
   upstreamProvider: string | null = null;
   /** Provider request/generation IDs seen across finished steps of this turn. */
   providerJobIds: string[] = [];
-
 
   // Parent chain
   currentParentId: string | null;

@@ -53,6 +53,8 @@ import { InitialCreditBalanceContext } from "./balance-context";
 import creditsDefinition, { type CreditsGetResponseOutput } from "./definition";
 import { FreeCreditsStatus } from "./enum";
 import { scopedTranslation } from "./i18n";
+import { LowCreditPackNudgeContext } from "./low-credit-pack-nudge-context";
+import type { LowCreditPackNudgeData } from "./low-credit-pack-nudge-threshold";
 const DeferredCreditOffers = lazy(() =>
   import("@/subscription/create/credit-offers").then(({ CreditOffers }) => ({
     default: CreditOffers,
@@ -86,6 +88,7 @@ export function CreditsTabHeader({
   const navigation = useWidgetNavigation();
   const logger = useWidgetLogger();
   const initialBalance = useContext(InitialCreditBalanceContext);
+  const packNudge = useContext(LowCreditPackNudgeContext);
 
   const handleTabClick = (tab: TabId): void => {
     void (async (): Promise<void> => {
@@ -114,6 +117,7 @@ export function CreditsTabHeader({
       user={widgetUser}
       logger={logger}
       initialBalance={initialBalance}
+      packNudge={packNudge}
       onTabChange={handleTabClick}
     />
   );
@@ -125,6 +129,7 @@ export function CreditsTabHeaderContent({
   user: widgetUser,
   logger,
   initialBalance,
+  packNudge = null,
   onTabChange,
 }: {
   activeTab: TabId;
@@ -132,6 +137,7 @@ export function CreditsTabHeaderContent({
   user: JwtPayloadType;
   logger: EndpointLogger;
   initialBalance: CreditsGetResponseOutput | undefined;
+  packNudge?: LowCreditPackNudgeData | null;
   onTabChange: (tab: TabId) => void;
 }): JSX.Element {
   const { locale: currentLocale } = useTranslation();
@@ -211,6 +217,12 @@ export function CreditsTabHeaderContent({
   const lowBalanceThreshold = FREE_CREDIT_SIGNED_IN_TOTAL / 5;
   const isLowBalance = data !== undefined && data.total < lowBalanceThreshold;
   const isEmptyBalance = data !== undefined && data.total <= 0;
+  // Server-assigned treatment for Experiment #9 (low-credit-pack-nudge-v1).
+  const showPackNudge =
+    isAuthenticated && !isAdmin && hasPlan && packNudge !== null;
+  const packNudgeRemaining = formatCredits(
+    data ? data.total : (packNudge?.remainingCredits ?? 0),
+  );
   const headerTitle = isAdmin
     ? t("get.balance.adminTitle")
     : t("get.balance.title");
@@ -333,8 +345,49 @@ export function CreditsTabHeaderContent({
         </Div>
       )}
 
+      {/* Experiment #9: usage-based low-credit pack nudge for active subscribers (no auto-buy). */}
+      {showPackNudge && (
+        <Div className="px-5 pb-5 sm:px-6">
+          <Div
+            data-testid="low-credit-pack-nudge"
+            className="rounded-lg border border-warning/40 bg-warning/10 px-4 py-3.5"
+          >
+            <Div className="flex flex-col gap-0.5">
+              <Span className="text-sm font-semibold">
+                {isEmptyBalance
+                  ? t("get.balance.lowBalance.emptyTitle")
+                  : t("get.balance.packNudge.title", {
+                      count: packNudgeRemaining,
+                    })}
+              </Span>
+              <Span className="text-sm text-muted-foreground">
+                {activeTab === "buy"
+                  ? t("get.balance.packNudge.buyTabDescription", {
+                      packCredits: packProduct.credits,
+                      packPrice: pricing.packPrice,
+                    })
+                  : t("get.balance.packNudge.description", {
+                      packCredits: packProduct.credits,
+                      packPrice: pricing.packPrice,
+                    })}
+              </Span>
+            </Div>
+            {activeTab !== "buy" && (
+              <Suspense fallback={null}>
+                <DeferredCreditOffers
+                  locale={locale}
+                  user={widgetUser}
+                  logger={logger}
+                  className="mt-3"
+                />
+              </Suspense>
+            )}
+          </Div>
+        </Div>
+      )}
+
       {/* Low or empty balance: the moment to top up, with the real pack. */}
-      {isAuthenticated && !isAdmin && isLowBalance && (
+      {isAuthenticated && !isAdmin && isLowBalance && !showPackNudge && (
         <Div className="px-5 pb-5 sm:px-6">
           <Div
             data-testid="credits-low-balance"

@@ -4,6 +4,7 @@ import {
   success,
 } from "next-vibe/core/route/response.schema";
 
+import { fetchProviderUrl } from "../provider-host";
 import type { ForwardLeadFn } from "../types";
 
 const apiContactsUrl = "https://{domain}/admin/api/2024-04/graphql.json";
@@ -12,8 +13,7 @@ export const forwardLead: ForwardLeadFn = async (credentials, lead, t) => {
   const { shopifyDomain, shopifyAccessToken } = credentials;
   const { firstName, email } = lead;
 
-  // oxlint-disable-next-line restricted/no-raw-fetch
-  const response = await fetch(
+  const response = await fetchProviderUrl(
     apiContactsUrl.replace("{domain}", shopifyDomain),
     {
       method: "POST",
@@ -41,6 +41,13 @@ export const forwardLead: ForwardLeadFn = async (credentials, lead, t) => {
       }),
     },
   );
+
+  if (!response) {
+    return fail({
+      message: t("errors.providerError"),
+      errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
+    });
+  }
 
   const data = await response.json();
 

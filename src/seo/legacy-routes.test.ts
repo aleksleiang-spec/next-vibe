@@ -63,13 +63,39 @@ describe("legacy route redirects", () => {
     ).toBe("/en-GLOBAL/user/referral");
   });
 
+  it("redirects the story model directory and sign-in paths", () => {
+    expect(legacyRedirectPath("de-AT", "story/models", guest)).toBe(
+      "/de-DE/models",
+    );
+    expect(legacyRedirectPath("de-AT", "story/login", guest)).toBe(
+      "/de-AT/user/login",
+    );
+  });
+
+  it("redirects only the two retired preview paths in production", () => {
+    const production = { ...guest, retiredSkillPreviews: true };
+    for (const rest of [
+      "skill/test-skill-high-vote-published",
+      "skill/test-skill-layout-preview-bot",
+    ]) {
+      expect(legacyRedirectPath("de-AT", rest, production)).toBe("/de-DE/skills");
+      expect(legacyRedirectPath("de-AT", rest, guest)).toBeNull();
+    }
+    expect(
+      legacyRedirectPath("de-AT", "skill/test-skill-layout-preview-bot-2", production),
+    ).toBeNull();
+  });
+
   it("leaves current pages alone", () => {
     for (const rest of [
       "story",
       "story/about-us",
+      "story/models/missing",
+      "story/login/missing",
       "user/login",
       "user/referral",
       "not-found",
+      "models",
       "models/gpt-5",
       "story/blog/best-uncensored-llm",
       "threads/incognito/new",

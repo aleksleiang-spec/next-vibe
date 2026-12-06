@@ -92,7 +92,7 @@ export const translations: typeof enTranslations = {
       strength:
         "Eigene Anbieter-Schlüssel bis $25,000 im Monat gratis, Zero-Data-Retention-Routing pro Request, Zahlung in USDC.",
       catch:
-        "17 auf Rollenspiel oder Unzensiertes getunte Modelle, keine einzige ID mit abliterated oder uncensored im Namen. Im API-Überblick kein Anthropic-Messages-Endpunkt.",
+        "17 auf Rollenspiel oder Unzensiertes getunte Modelle, keine einzige ID mit „abliterated“ oder „uncensored“ im Namen. Im API-Überblick kein Anthropic-Messages-Endpunkt.",
     },
     venice: {
       what: "Chat-App plus OpenAI-kompatible API. Eigene Fine-Tunes Venice Uncensored 1.2 ($0.20 / $0.90) und Venice Role Play Uncensored, daneben abliterierte GLM-, DeepSeek-, Gemma- und Qwen-Modelle.",
@@ -118,7 +118,7 @@ export const translations: typeof enTranslations = {
     refuseless: {
       what: "Reiner API-Host für offene Gewichte ohne Verweigerung: vier abliterierte Modelle mit 1M Kontext, dazu ein paar unveränderte.",
       strength:
-        "DeepSeek V4.1 Flash abliterated für $0.12 / $0.45 und GLM 5.3 Flash abliterated für $0.12 / $0.50. Chat Completions, Responses, Anthropic Messages und Embeddings.",
+        "Abliteriertes DeepSeek V4.1 Flash für $0.12 / $0.45 und abliteriertes GLM 5.3 Flash für $0.12 / $0.50. Chat Completions, Responses, Anthropic Messages und Embeddings.",
       catch:
         "Keine Chat-Oberfläche. Seine Datenschutz- und Bedingungsseiten haben unseren Reader blockiert, lesen Sie sie also selbst, bevor Sie live gehen.",
     },

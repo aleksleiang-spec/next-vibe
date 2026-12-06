@@ -2,20 +2,20 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "123 modelli. Occhi, orecchie, mani. Un compagno.",
+    title: "Chat, immagini, video e musica nella stessa conversazione",
     description:
-      "123 modelli che possono vedere, ascoltare, parlare e generare immagini, video e musica, con companion capaci di metterti in discussione.",
+      "Con l’aggiornamento di aprile puoi cambiare modello in chat, parlare con compagni IA che sanno tenerti testa e creare immagini, video e musica.",
     category: "Aggiornamento del prodotto",
     imageAlt: "unbottled.ai: aggiornamento del prodotto di aprile 2026",
     keywords:
-      "unbottled ai, IA multimodale, 123 modelli, companion IA, economia delle skill, generazione di immagini, IA libertà di parola, Thea, Hermes",
+      "unbottled ai, IA multimodale, catalogo dei modelli IA, companion IA, economia delle skill, generazione di immagini, IA libertà di parola, Thea, Hermes",
   },
 
   hero: {
     backToBlog: "Torna al blog",
     category: "Aggiornamento del prodotto",
     readTime: "7 min di lettura",
-    title: "123 modelli. Occhi, orecchie, mani. Un compagno.",
+    title: "Chat, immagini, video e musica nella stessa conversazione",
     subtitle:
       "Abbiamo ricostruito le parti che non funzionavano e rilasciato qualcosa a cui lavoravamo da tempo in silenzio. Ecco cosa è cambiato davvero.",
     quote:
@@ -30,7 +30,7 @@ export const translations: typeof enTranslations = {
 
   whatsNew: {
     label: "Cosa è cambiato",
-    item1: "123 modelli: mainstream, aperti, senza censura",
+    item1: "Modelli di uso comune, aperti e senza censura",
     item2: "Ogni modello ora può vedere, ascoltare, guardare video e creare",
     item3: "Generazione di immagini, video e musica (beta)",
     item4:
@@ -130,7 +130,7 @@ export const translations: typeof enTranslations = {
 
   selfHost: {
     title: "La tua piattaforma IA. Dal primo giorno.",
-    p1: "{{appName}} è open source e puoi ospitarlo tu. Fai girare sul tuo server tutti i 123 modelli, i companion, le skill, la generazione di media, il monitoraggio degli errori e l'economia delle skill.",
+    p1: "Il codice di {{appName}} è aperto. Sul tuo server puoi usare il catalogo dei modelli, i compagni IA, le skill, la generazione di contenuti, il monitoraggio degli errori e il mercato delle skill.",
     p2: "Se stai costruendo un prodotto o una startup basata sull'IA, non devi partire da zero. Ospita next-vibe e sei al livello di unbottled dal primo giorno. Il tuo brand, i tuoi modelli, le tue regole.",
     note: "La versione self-hosted è mantenuta attivamente. Documentazione, guide al deploy e supporto della community inclusi.",
   },
@@ -169,7 +169,7 @@ export const translations: typeof enTranslations = {
   },
 
   cta: {
-    title: "123 modelli. Una chat. Prova a romperla.",
+    title: "Scegli un modello e apri la chat",
     subtitle:
       "Scegli un companion, dagli qualsiasi file e dicci cosa sembra ancora acerbo.",
   },

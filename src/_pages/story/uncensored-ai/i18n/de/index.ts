@@ -25,9 +25,31 @@ export const translations: typeof enTranslations = {
   chat: "Mit {{model}} chatten",
   questions: "KI ohne Zensur: die wichtigsten Fragen",
   faq: {
+    cost: {
+      q: "Was kostet unzensierter KI-Chat?",
+      a: "Zuerst kommen die Gratis-Credits, jeden Monat neu. Danach kosten die Abos {{planList}} im Monat, ab {{subCredits}} Credits. Credit-Pakete ({{packPrice}} für {{packCredits}} Credits) stocken ein laufendes Abo auf und verfallen nie.",
+      cheapest:
+        "Das günstigste unzensierte Modell, {{model}}, kostet rund {{credits}} Credits pro Nachricht. Mit dem Abo für {{subPrice}} kommst du also auf etwa {{messages}} Nachrichten.",
+    },
+    models: {
+      q: "Welche unzensierten KI-Modelle kann ich nutzen?",
+      a: "Unzensierte Chat-Modelle, die gerade laufen ({{count}}), das günstigste zuerst: {{models}}. Jede Modellseite zeigt den Preis pro Nachricht, das Kontextfenster und um welche Art unzensiertes Modell es sich handelt.",
+    },
+    ownFilter: {
+      q: "Filtert {{appName}} die unzensierten Modelle?",
+      a: "Nein. Über die unzensierten Modelle legen wir weder eine eigene Ablehnungsschicht noch einen Inhaltsfilter. Gängige Modelle wie GPT und Claude behalten die Filter ihres Herstellers. Die kann nur der Hersteller entfernen.",
+    },
+    consent: {
+      q: "Wie funktioniert die 18+-Bestätigung?",
+      a: "Beim ersten unzensierten Modell fragt {{appName}} genau einmal: Bist du mindestens 18 und akzeptierst du, dass diese Modelle anstößige oder falsche Inhalte schreiben können? Deine Antwort wird in deinem Konto gespeichert, als Gast in deiner Sitzung bis zur Registrierung. Sie gilt für Chat, Bildgenerierung und die API. Gängige und offene Modelle brauchen keine Bestätigung. Du kannst sie jederzeit widerrufen.",
+    },
     access: {
       q: "Kann ich KI ohne Zensur kostenlos nutzen?",
       a: "Als Gast kannst du bis zu {{credits}} Gratis-Credits pro Monat erhalten. Wie viele Nachrichten du damit senden kannst, hängt vom Modell und von der Gesprächslänge ab.",
+    },
+    noSignUp: {
+      q: "Kann ich unzensierte KI ohne Anmeldung nutzen?",
+      a: "Ja. Als Gast bekommst du bis zu {{credits}} Gratis-Credits im Monat, ganz ohne Konto, E-Mail oder Karte. Bestätige einmalig, dass du mindestens 18 bist, wähl ein unzensiertes Modell und chatte direkt im Browser.",
     },
     outOfCredits: {
       q: "Was passiert, wenn meine Gratis-Credits als Gast aufgebraucht sind?",

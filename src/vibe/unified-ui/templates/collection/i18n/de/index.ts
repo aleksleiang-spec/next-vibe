@@ -30,4 +30,11 @@ export const translations: typeof enTranslations = {
   sortDate: "Datum",
   until: "Bis {{date}}",
   since: "Ab {{date}}",
+  options: "Filter & Ansichten",
+  editFilters: "Filter ändern",
+  openNamed: "{{name}} öffnen",
+  pickNamed: "{{name}} auswählen",
+  peekNamed: "Vorschau: {{name}}",
+  rowKeys:
+    "Wenn eine Zeilenaktion den Fokus hat, wechselst du mit J oder K die Zeile.",
 };

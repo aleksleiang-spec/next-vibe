@@ -144,7 +144,7 @@ export const translations: typeof enTranslations = {
     weak: "Kde vyhrávajú iní: knižnica kariet Chub aj verejný katalóg Character.AI sú oveľa väčšie ako náš a Character.AI má vyladenejšiu mobilnú appku.",
     skillsLink: "Prezrieť postavy a skilly",
     buildLink: "Vytvor alebo importuj postavu",
-    modelLink: "Návod: hranie rolí s AI bez filtra",
+    modelLink: "Návod: hranie rolí s AI bez cenzúry",
     versusLink: "{{appName}} vs Character.AI: celé porovnanie",
   },
   faq: {

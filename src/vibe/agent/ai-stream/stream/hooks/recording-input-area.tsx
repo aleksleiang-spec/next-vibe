@@ -17,9 +17,12 @@ import { RefreshCw } from "next-vibe/ui/components/icons/RefreshCw";
 import { Send } from "next-vibe/ui/components/icons/Send";
 import { Type } from "next-vibe/ui/components/icons/Type";
 import { X } from "next-vibe/ui/components/icons/X";
+import { Link } from "next-vibe/ui/components/link";
 import { Span } from "next-vibe/ui/components/span";
 import { cn } from "next-vibe/unified-ui/_shared/cn";
 import type { JSX } from "react";
+
+import { scopedTranslation as creditsScopedTranslation } from "@/credits/i18n";
 
 import { scopedTranslation as aiStreamScopedTranslation } from "../i18n";
 
@@ -38,6 +41,7 @@ interface RecordingModalProps {
   existingInputText?: string;
   /** Current error message (shown with retry option if hasSavedAudio) */
   error: string | null;
+  creditRecovery?: "guest" | "member";
   /** Whether a saved audio file exists to retry */
   hasSavedAudio: boolean;
   /** Cancel recording */
@@ -64,6 +68,7 @@ export function RecordingInputArea({
   hasExistingInput,
   existingInputText,
   error,
+  creditRecovery,
   hasSavedAudio,
   onCancel,
   onTogglePause,
@@ -189,6 +194,41 @@ export function RecordingInputArea({
         <Div className="flex flex-col items-center gap-3 py-2">
           <Span className="text-sm text-destructive text-center">{error}</Span>
           <Div className="flex items-center gap-2 flex-wrap justify-center">
+            {creditRecovery &&
+              (creditRecovery === "guest" ? (
+                <>
+                  <Button asChild size="default">
+                    <Link
+                      href={`/${locale}/user/signup`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t("outOfCredits.guest.signUp")}
+                    </Link>
+                  </Button>
+                  <Button asChild size="default" variant="outline">
+                    <Link
+                      href={`/${locale}/user/login`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t("outOfCredits.guest.logIn")}
+                    </Link>
+                  </Button>
+                </>
+              ) : (
+                <Button asChild size="default">
+                  <Link
+                    href={`/${locale}/subscription/buy`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {creditsScopedTranslation
+                      .scopedT(locale)
+                      .t("purchase.post.title")}
+                  </Link>
+                </Button>
+              ))}
             <Button
               type="button"
               size="default"

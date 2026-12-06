@@ -1,8 +1,8 @@
 export const translations = {
   meta: {
-    title: "Uncensored AI API: OpenAI & Anthropic | {{appName}}",
+    title: "Uncensored LLM API: OpenAI & Anthropic SDK | {{appName}}",
     description:
-      "Uncensored AI API with OpenAI and Anthropic endpoints. Unlocks with any purchase. Live abliterated model ids, prices, UncensoredLM, and working SDK code.",
+      "Uncensored AI API with OpenAI and Anthropic endpoints: live abliterated model IDs, UncensoredLM, clear per-token prices and copy-paste SDK code.",
     category: "Developer Guide",
     imageAlt:
       "Uncensored AI API with OpenAI and Anthropic compatible endpoints",

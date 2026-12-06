@@ -44,7 +44,7 @@ export const translations: typeof enTranslations = {
     aspectRatio: {
       label: "Seitenverhältnis",
       description:
-        "Seitenverhältnis des Bildes: 16:9 oder 21:9 Querformat, 9:16 Hochformat, 4:3, 3:4, 3:2, 2:3, 1:1. Leer lassen für quadratisch. Jedes Modell bekommt das nächstliegende Format, das es kann; das Ergebnis nennt die echte Breite, Höhe und das echte Format.",
+        "Seitenverhältnis des Bildes: 16:9 oder 21:9 Querformat, 9:16 Hochformat, 4:3, 3:4, 3:2, 2:3, 1:1. Leer lassen für quadratisch. Jedes Modell bekommt das nächstliegende Format, das es kann; das Ergebnis nennt die echte Breite, Höhe und das echte Format. Qwen Edit übernimmt beim Bearbeiten einer Vorlage immer deren Format und ignoriert diesen Wert, dort also leer lassen.",
     },
     inputMediaUrl: {
       label: "Referenzbild-URL",
@@ -137,12 +137,16 @@ export const translations: typeof enTranslations = {
       generationFailedWithReason: "Bildgenerierung fehlgeschlagen: {{error}}",
       contentRejected:
         "Vom Inhaltsfilter des Bildanbieters abgelehnt: {{error}}. Das ist eine Ablehnung, keine Störung. Formuliere den Prompt um oder wähle ein unzensiertes Modell. Es wurden keine Credits berechnet.",
+      providerPromptRejected:
+        "Der Bildanbieter hat die Eingabe abgelehnt. Formuliere sie um oder wähle ein anderes Modell. Es wurden keine Credits abgebucht.",
       providerOutage:
         "Der Bildanbieter ist gerade gestört oder überlastet: {{error}}. Das ist eine Störung, keine Ablehnung. Versuch es in einer Minute erneut oder wähle ein anderes Modell. Es wurden keine Credits berechnet.",
       providerError: "Anbieter-Fehler: {{error}}",
       noImageUrl: "Kein Bild-URL vom Anbieter zurückgegeben",
       noImageGenerated:
         "Das Modell hat kein Bild zurückgegeben. Meist wurde der Prompt abgelehnt (zum Beispiel Waffen, reale Personen oder geschützte Figuren) oder die Anfrage wird von diesem Modell nicht unterstützt. Formuliere den Prompt um oder wähle ein anderes Bildmodell. Hinweis: Referenzbilder werden von Text-zu-Bild-Modellen wie diesem nicht verwendet. Für diesen Versuch wurden dir keine Credits berechnet.",
+      blankImage:
+        "Das Modell hat ein komplett schwarzes Bild geliefert, es wurde verworfen. Dir wurde nichts berechnet. Versuch es erneut oder wähle ein anderes Bildmodell.",
       creditsFailed:
         "Credits für Bildgenerierung konnten nicht abgezogen werden",
       apiKeyNotConfigured: "API-Schlüssel nicht konfiguriert",

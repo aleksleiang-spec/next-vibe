@@ -2,11 +2,11 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   taskHome: {
-    startView: "Vista iniziale",
+    startView: "Aree di lavoro",
     all: "Tutte le attività",
     accountant: "Contabilità",
-    ceo: "Direzione",
-    support: "Cassa e assistenza",
+    ceo: "Risultati aziendali",
+    support: "Vendite e assistenza",
     nextTasks: "Avvia un’attività",
     moreTasks: "Altre attività",
     noTasks: "Non ci sono attività disponibili in questa vista.",
@@ -138,7 +138,8 @@ export const translations: typeof enTranslations = {
       takePayment: {
         title: "Avvia una vendita e incassa",
         terms: "POS, punto vendita, carta, contanti",
-        description: "Apri la cassa per fare una vendita o consultare il turno.",
+        description:
+          "Apri la cassa per fare una vendita o consultare il turno.",
       },
       topCustomers: {
         title: "Ordina i clienti per totale pagato (USD)",

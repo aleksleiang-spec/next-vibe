@@ -6,9 +6,9 @@ export const translations: typeof enTranslations = {
     subtitle:
       "Ako sme vybudovali {{appName}} a next-vibe. Rozhodnutia o architektúre, slepé uličky a to, čo sa nakoniec ukázalo ako dôležité.",
     meta: {
-      title: "Návody pre AI bez cenzúry, testy a blog | {{appName}}",
+      title: "Blog AI bez cenzúry: testy modelov a návody | {{appName}}",
       description:
-        "Návody k AI chatu bez cenzúry, abliterovaným modelom, alternatívam k platformám, API kompatibilnému s OpenAI a open-source vývoju v {{appName}}.",
+        "Návody k AI bez cenzúry s reálnymi cenami na {{appName}}: abliterované modely, alternatívy platforiem, API kompatibilné s OpenAI a open-source vývoj.",
       category: "Blog",
       imageAlt: "Blog o vývoji next-vibe a {{appName}}",
       keywords:
@@ -345,10 +345,10 @@ export const translations: typeof enTranslations = {
       readTime: "6 min čítania",
     },
     whatsNewApril2026: {
-      title: "123 modelov, všetky typy médií a jeden spoločník",
+      title: "Čet po novom zvládne obrázky, video aj hudbu",
       category: "Novinky",
       excerpt:
-        "Multimodálna práca so 123 modelmi, spoločníci s vlastným charakterom, zdieľanie zručností a prepracované časti aplikácie, ktoré ešte nefungovali dobre.",
+        "Model môžeš vymeniť aj uprostred rozhovoru. V apríli pribudli aj AI spoločníci s vlastnou povahou a trh so zručnosťami.",
       readTime: "7 min čítania",
     },
     oneCodebase: {
@@ -414,6 +414,55 @@ export const translations: typeof enTranslations = {
       excerpt:
         "Ako zarábaš odporúčaniami a zručnosťami: výška provízie na každej úrovni, výber zárobkov a pripočítanie bonusu za zručnosť.",
       readTime: "4 min čítania",
+    },
+    aiWithNoRestrictions: {
+      title: "AI bez obmedzení: ktoré modely naozaj odpovedia",
+      category: "AI bez cenzúry",
+      excerpt:
+        "Ktoré obmedzenia model bez cenzúry odstráni a ktoré zostanú, modely, ktoré odpovedia, keď ChatGPT odmietne, a ako ich používať zadarmo bez účtu.",
+      readTime: "7 min čítania",
+    },
+    bestUncensoredAi: {
+      title: "Najlepšia AI bez cenzúry podľa toho, čo tvoríš",
+      category: "AI bez cenzúry",
+      excerpt:
+        "Po jednom modeli na ťažké otázky, bežný čet, kód, roleplay, obrázky a video, so živými cenami. Plus ktorý typ platformy sa hodí práve tebe.",
+      readTime: "7 min čítania",
+    },
+    askUncensoredAi: {
+      title: "Opýtaj sa AI bez cenzúry na čokoľvek. Odpoveď, nie kázeň.",
+      category: "AI bez cenzúry",
+      excerpt:
+        "Ktorého modelu bez cenzúry sa pýtať na fakty, politiku, zdravie či fikciu, ako otázku položiť, koľko stojí jedna otázka a ako odpoveď overiť.",
+      readTime: "7 min čítania",
+    },
+    glmFlashVsDeepseekFlash: {
+      title: "GLM 5.3 Flash vs DeepSeek V4.1 Flash: ktorý Flash bez cenzúry?",
+      category: "Porovnanie",
+      excerpt:
+        "Dva najlacnejšie abliterované modely vedľa seba: živá cena za správu aj za milión tokenov, kontext, obrázky, nástroje a kedy ktorý vybrať.",
+      readTime: "7 min čítania",
+    },
+    gemini4VsGpt62: {
+      title: "Gemini 4 vs GPT-6.2: ktorý model na akú prácu",
+      category: "Porovnanie",
+      excerpt:
+        "Hydrogen, Argon a Carbon proti Sol a Astra: živé ceny tokenov, video a zvuk na vstupe, príplatok za dlhé prompty a čo robiť, keď odmietnu.",
+      readTime: "8 min čítania",
+    },
+    seedreamUncensoredGuide: {
+      title: "Seedream bez cenzúry? Čo dovolí 4.5 a 5.5 a čo použiť namiesto",
+      category: "Obrazové modely",
+      excerpt:
+        "Seedream je silný editor s miernymi filtrami, nie model bez cenzúry. Živé úrovne a ceny plus obrazové modely, ktoré berú explicitné prompty.",
+      readTime: "6 min čítania",
+    },
+    deepseekR1Guide: {
+      title: "DeepSeek R1 v roku 2026: držať sa ho, alebo prejsť ďalej?",
+      category: "Sprievodca modelmi",
+      excerpt:
+        "Čo je R1, prečo ho vedieme ako legacy, ktorý model DeepSeek ho nahradil na uvažovanie aj bežnú prácu a buildy bez cenzúry bez natrénovaného odmietania.",
+      readTime: "6 min čítania",
     },
     veniceUncensored12Guide: {
       title: "Venice Uncensored 1.2: správne ID na správnu prácu",

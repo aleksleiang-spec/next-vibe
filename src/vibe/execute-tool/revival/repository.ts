@@ -532,6 +532,7 @@ export class RevivalRepository {
         let toolCall = existing?.metadata?.toolCall;
         let resolvedToolMessageId = toolMessageId;
         let resolvedExisting = existing;
+        let toolChildFound = false;
         const effectiveThreadId = existing?.threadId ?? threadId;
 
         // If the given message is an assistant wrapper rather than the TOOL
@@ -553,6 +554,7 @@ export class RevivalRepository {
               ),
             )
             .limit(1);
+          toolChildFound = childToolMsg !== undefined;
           if (childToolMsg?.metadata?.toolCall) {
             toolCall = childToolMsg.metadata.toolCall;
             resolvedToolMessageId = childToolMsg.id;
@@ -894,6 +896,18 @@ export class RevivalRepository {
           {
             threadId,
             toolMessageId,
+            refusalDetail: {
+              callbackMode,
+              messageFound: existing !== undefined,
+              toolChildFound,
+              messageThreadMatches: existing
+                ? existing.threadId === threadId
+                : null,
+              streamingState,
+              isLive,
+              hasResumeTaskId: Boolean(resumeTaskId),
+              hasWakeUpTaskId: Boolean(wakeUpTaskId),
+            },
           },
         );
       }

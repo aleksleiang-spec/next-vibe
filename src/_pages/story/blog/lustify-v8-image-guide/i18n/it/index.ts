@@ -175,7 +175,7 @@ export const translations: typeof enTranslations = {
     weak: "Le nostre note sul modello lo giudicano debole con testo nell'immagine, scene complesse e stili artistici.",
     commercial:
       "Uso commerciale: il nostro catalogo lo segna come limitato da una licenza della community, e la pagina Civitai riporta le condizioni di licenza dell'autore. Leggile entrambe prima di vendere qualcosa creato con esso.",
-    law: "Nessun filtro da parte nostra significa che la legge è affar tuo. Le immagini sessuali di minori sono illegali ovunque. In molti paesi lo sono anche le immagini sessuali di una persona reale senza il suo consenso.",
+    law: "Senza censura, il rispetto della legge resta responsabilità tua. Le immagini sessuali di minori sono illegali ovunque. In molti paesi lo sono anche le immagini sessuali di una persona reale senza il suo consenso.",
     callout:
       "Senza censura significa che non aggiungiamo filtri. Non significa che il modello sappia fare tutto. Usalo dove rende.",
   },

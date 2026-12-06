@@ -20,7 +20,7 @@ export const translations: typeof enTranslations = {
   onThisPage: "En esta página",
   printButton: "Imprimir",
   title: "Política de privacidad",
-  lastUpdated: "Última actualización: 3 de diciembre de 2026",
+  lastUpdated: "Última actualización: 5 de diciembre de 2026",
   bindingVersionNotice:
     "Esta traducción se facilita a título informativo. La versión en alemán es la jurídicamente vinculante.",
   introduction:
@@ -41,6 +41,8 @@ export const translations: typeof enTranslations = {
         company: "Nombre de la empresa (opcional)",
         billing: "Datos de facturación y pago",
         payment: "Método de pago y detalles de las transacciones",
+        idDocument:
+          "Foto de un documento de identidad y un selfie sosteniéndolo (solo si eliges la verificación de identidad para la API; se borra justo después de la decisión)",
       },
     },
     socialMediaData: {
@@ -66,6 +68,8 @@ export const translations: typeof enTranslations = {
           "Supervisar y analizar los patrones de uso para mejorar nuestra plataforma",
         personalize:
           "Personalizar tu experiencia y ofrecerte contenido relevante",
+        fraud:
+          "Para prevenir fraudes de pago y contracargos, incluido el límite de la API para nuevos pagos con tarjeta y la verificación de identidad voluntaria que revisa nuestra asistente de IA",
       },
     },
     hosting: {
@@ -122,12 +126,12 @@ export const translations: typeof enTranslations = {
         hosttech: {
           purpose:
             "Nos alquila el servidor virtual en el que operamos nuestro propio servidor de correo (mailcow). Este envía códigos de registro, recibos y boletines, y recibe los correos que nos escribes.",
-          data: "Dirección de correo, nombre, contenido de los correos.",
+          data: "Dirección de correo, nombre, contenido de los correos. En la verificación de identidad para la API, también la imagen de tu documento y tu selfie hasta la decisión.",
           location: "Suiza (decisión de adecuación de la UE)",
         },
         whop: {
           purpose:
-            "Pagos con tarjeta de suscripciones y paquetes de créditos, y sus facturas.",
+            "Pagos con tarjeta de suscripciones y paquetes de créditos, y sus facturas. Para la verificación de identidad para la API obtenemos el nombre del titular y los datos de la tarjeta que Whop registró de tus pagos.",
           data: "Nombre, dirección de correo, dirección de facturación, datos de pago, importes, el ID de tu cuenta. Nunca vemos el número completo de tu tarjeta.",
           location: "EE. UU.",
         },
@@ -148,6 +152,14 @@ export const translations: typeof enTranslations = {
           purpose: "Pagos con criptomonedas.",
           data: "El ID de tu cuenta en el número de pedido, producto e importe, datos de la billetera y de la transacción. En pagos cripto recurrentes, también tu dirección de correo.",
           location: "San Vicente y las Granadinas",
+        },
+        anthropic: {
+          purpose:
+            "Nuestra asistente de IA Thea funciona con modelos Claude de Anthropic. Thea realiza las verificaciones de identidad para la API y decide sobre ellas.",
+          data: "En una verificación: foto del documento, selfie, datos de la cuenta y de los pagos con tarjeta, como se describe en la sección Verificación de identidad para la API.",
+          location: "EE. UU.",
+          training:
+            "Anthropic afirma que no entrena modelos de IA con datos de su API comercial y que los borra tras un plazo de conservación limitado.",
         },
         openrouter: {
           purpose:
@@ -277,6 +289,8 @@ export const translations: typeof enTranslations = {
         logs: "Registros de errores, que pueden contener el ID de tu cuenta: 180 días. Si eliminas tu cuenta, tu ID en ellos se sustituye por un seudónimo aleatorio.",
         billing:
           "Facturas y registros de pago: los conservan nuestros proveedores de pago y nuestra contabilidad durante el plazo que exige la normativa fiscal y mercantil. Nosotros los conservamos 8 años; tras eliminar la cuenta, sin ningún vínculo con ella.",
+        idCheck:
+          "Verificación de identidad para la API: el correo con las imágenes de tu documento se borra del buzón de revisión justo después de la decisión. La decisión, sus fechas, la prueba de tu consentimiento y el hash del archivo se conservan mientras exista tu cuenta.",
       },
     },
     legal: {
@@ -292,6 +306,8 @@ export const translations: typeof enTranslations = {
           "Obligación legal (art. 6.1.c RGPD): la conservación de facturas y justificantes de pago que exige la normativa fiscal y mercantil, y las comunicaciones a autoridades cuando la ley lo exige.",
         legitimateInterests:
           "Intereses legítimos (art. 6.1.f del RGPD): seguridad de la plataforma, prevención de abusos y fraudes, registros de errores, mejora del servicio con datos de uso agregados y gestión de las recompensas por recomendación si indicas un código al registrarte.",
+        idCheck:
+          "Consentimiento explícito (art. 6.1.a, art. 9.2.a y art. 22.2.c RGPD): la verificación de identidad para la API, incluida la revisión automatizada por nuestra asistente de IA y la comparación facial. Intereses legítimos (art. 6.1.f RGPD): el límite de la API para nuevos pagos con tarjeta y la conservación del resultado, la prueba del consentimiento y el hash del archivo de una verificación.",
       },
     },
     security: {
@@ -307,7 +323,8 @@ export const translations: typeof enTranslations = {
         "La legislación sobre protección de datos te reconoce ciertos derechos respecto de tus datos personales:",
       items: {
         access: "Derecho de acceso a tus datos personales",
-        correction: "Derecho a rectificar datos inexactos y completar los que estén incompletos",
+        correction:
+          "Derecho a rectificar datos inexactos y completar los que estén incompletos",
         deletion:
           "Derecho de supresión: elimina tu cuenta desde Configuración para que se borren tus datos personales",
         restriction: "Derecho a la limitación del tratamiento",
@@ -317,7 +334,8 @@ export const translations: typeof enTranslations = {
           "Derecho a presentar una reclamación ante una autoridad de control. La autoridad competente para nosotros es la Oficina Estatal de Baviera para la Supervisión de la Protección de Datos (BayLDA), Ansbach.",
       },
       objectionTitle: "Derecho de oposición",
-      objection: "Puedes oponerte en cualquier momento al tratamiento basado en intereses legítimos por motivos relacionados con tu situación particular (art. 21.1 del RGPD). Puedes oponerte en cualquier momento y sin necesidad de justificarlo al tratamiento con fines de mercadotecnia directa (art. 21.2 del RGPD).",
+      objection:
+        "Puedes oponerte en cualquier momento al tratamiento basado en intereses legítimos por motivos relacionados con tu situación particular (art. 21.1 del RGPD). Puedes oponerte en cualquier momento y sin necesidad de justificarlo al tratamiento con fines de mercadotecnia directa (art. 21.2 del RGPD).",
       request:
         "Usa Configuración para exportar tus datos o eliminar tu cuenta. Para todo lo demás, o si prefieres el correo electrónico, escríbenos. Respondemos en el plazo de un mes.",
     },
@@ -344,6 +362,25 @@ export const translations: typeof enTranslations = {
       saved: "La medición de visitas está desactivada para este navegador.",
       error:
         "No pudimos guardar tu solicitud. Recarga la página y vuelve a intentarlo.",
+    },
+    apiIdCheck: {
+      title: "Verificación de identidad para la API",
+      details:
+        "Para evitar fraudes con tarjeta y contracargos, los créditos pagados con tarjeta en una cuenta nueva solo pueden usarse a través de la API (/v1) hasta un límite diario durante los primeros 7 días después del primer pago con tarjeta. El chat no se ve afectado, y los créditos pagados con criptomonedas o concedidos por nosotros no tienen límite. Tras un reembolso o un contracargo, los 7 días vuelven a empezar con tu siguiente pago con tarjeta. Si no quieres esperar, puedes desbloquear la API antes con una verificación de identidad en la página de claves de API. La verificación es voluntaria.",
+      review:
+        "Para la verificación subes una foto de tu pasaporte, DNI o documento de identidad, o permiso de conducir, y un selfie en el que sostienes el documento junto a un código de un solo uso que te mostramos en pantalla y que escribes a mano. El selfie demuestra que tienes el documento en tus manos en ese momento y que la foto se hizo para esta verificación. Puedes tapar el número del documento y todo lo demás salvo tu nombre y tu foto. Enviamos las imágenes por correo electrónico a nuestro propio buzón de revisión en nuestro servidor de correo en Suiza, junto con tu dirección de correo, el nombre de tu cuenta, su fecha de creación y tu ID de usuario, el código que te mostramos, si el mismo archivo de documento ya se envió desde otra cuenta, y los datos que nuestro proveedor de pagos Whop registró de tus pagos con tarjeta: fecha, importe, estado, nombre del titular, marca de la tarjeta, últimos cuatro dígitos, país de emisión y de facturación, resultado de 3-D Secure y avisos de disputa.",
+      aiReview:
+        "La verificación la hace nuestra asistente de IA Thea, no una persona. Thea lee el nombre del documento y lo compara con el nombre del titular de tus pagos con tarjeta. Comprueba que el archivo muestra un pasaporte, documento de identidad o permiso de conducir legible y vigente, compara la cara del selfie con la foto del documento, revisa el código escrito a mano y tiene en cuenta los datos de pago indicados arriba. Después, Thea aprueba o rechaza la verificación por sí sola. Un rechazo indica uno de estos motivos: el nombre no coincide, la foto no se puede leer, el archivo no es un documento de identidad, el documento ha caducado o no se pudo confirmar. Una aprobación desbloquea la API completa al instante; tras un rechazo, el límite diario se mantiene. Se trata de una decisión basada únicamente en el tratamiento automatizado en el sentido del artículo 22 del RGPD. No usamos ningún servicio externo de verificación de identidad.",
+      provider:
+        "Thea funciona con modelos Claude de nuestro proveedor de modelos de IA, Anthropic, PBC (EE. UU.). Para la revisión, el correo con tus imágenes y los datos indicados se envía a Anthropic, directamente o a través de OpenRouter, Inc. (EE. UU.). Anthropic trata este contenido solo para realizar la revisión y, según sus condiciones comerciales, no lo usa para entrenar modelos de IA. Las condiciones comerciales de Anthropic incluyen un acuerdo de tratamiento de datos con las cláusulas contractuales tipo de la Comisión Europea (art. 46.2.c RGPD); sobre OpenRouter, consulta la lista de proveedores de servicios. Las autoridades de EE. UU. pueden acceder a datos conforme a su legislación. No guardamos las imágenes en nuestra base de datos ni en nuestro almacenamiento de archivos.",
+      purpose:
+        "La base jurídica para la subida, la transferencia a nuestro proveedor de modelos de IA y la revisión de tu documento y de tus datos de pago es tu consentimiento explícito (art. 6.1.a RGPD). Comparar la cara del selfie con la foto del documento puede suponer un tratamiento de datos biométricos (art. 9.1 RGPD); para ello te pedimos un consentimiento explícito aparte (art. 9.2.a RGPD). La decisión automatizada está permitida porque das tu consentimiento explícito a ella (art. 22.2.c y 22.4 RGPD). Das ambos consentimientos marcando dos casillas separadas que no vienen marcadas; sin las dos no aceptamos ninguna subida. Guardamos qué versión del texto de consentimiento aceptaste y cuándo. Si no das tu consentimiento, la única consecuencia es que esperas a que pasen los 7 días.",
+      rights:
+        "Tienes derecho a obtener intervención humana, a expresar tu punto de vista y a impugnar la decisión (art. 22.3 RGPD). Si Thea rechaza tu verificación, te enviamos el motivo por correo. Después puedes solicitar una revisión en la página de claves de API y explicarnos por qué la decisión es errónea: una persona, el responsable del servicio, revisa la decisión personalmente y te envía el resultado por correo. También puedes pedir una revisión humana por correo electrónico. Tus demás derechos figuran en la sección «Tus derechos de protección de datos».",
+      withdrawal:
+        "Puedes retirar tus consentimientos en cualquier momento con efectos para el futuro, por correo electrónico o eliminando tu cuenta. Si aún no hay decisión, borramos el correo con tus imágenes sin revisarlo. Si la verificación ya desbloqueó tu API, el desbloqueo termina y vuelven a aplicarse las reglas normales: la API se desbloquea 7 días después de tu primer pago con tarjeta. La retirada no afecta a la licitud del tratamiento anterior.",
+      retention:
+        "Justo después de la decisión, se apruebe o se rechace, borramos el correo con tus imágenes de todas las carpetas del buzón de revisión. Anthropic borra la solicitud de revisión tras el plazo de conservación fijado en sus condiciones comerciales. Solo guardamos la decisión, su motivo si se rechaza, el tipo de documento, si se adjuntó un selfie, las fechas de envío, decisión y borrado, la versión y la hora de tus consentimientos y un hash SHA-256 del archivo del documento. El hash no permite reconstruir la imagen; lo usamos solo para detectar el mismo archivo de documento en varias cuentas. Conservamos estos datos mientras exista tu cuenta y los borramos con ella. La base jurídica para conservarlos, para el límite diario y para guardar la prueba de tu consentimiento (art. 7.1 RGPD) es nuestro interés legítimo en prevenir fraudes de pago y contracargos (art. 6.1.f RGPD). Puedes oponerte conforme al art. 21 RGPD.",
     },
     guestMedia: {
       title: "Archivos multimedia creados sin cuenta",

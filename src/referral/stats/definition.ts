@@ -35,6 +35,7 @@ export const { GET } = createEndpoint({
   description: "stats.get.description" as const,
   category: "referral" as const,
   subCategory: "Program" as const,
+  ui: { scope: "self", webPage: { path: "user/referral" } },
   icon: "trending-up" as const,
   tags: ["tags.referral" as const, "tags.get" as const],
   allowedRoles: [

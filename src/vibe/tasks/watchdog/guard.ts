@@ -14,7 +14,7 @@
 
 import "server-only";
 
-import { and, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, max, sql } from "drizzle-orm";
 import {
   ErrorResponseTypes,
   failInline,
@@ -182,12 +182,16 @@ export class TaskGuard {
   }
 
   /** Turns / tool calls / spend of one task since `since`. */
-  static async runStats(taskId: string, since: Date): Promise<RunStats> {
+  static async runStats(
+    taskId: string,
+    since: Date,
+  ): Promise<RunStats & { lastBilledAt: Date | null }> {
     const [row] = await db
       .select({
         turns: sql<number>`count(*) filter (where ${taskSpendLedger.kind} = ${SpendKind.MODEL})::int`,
         toolCalls: sql<number>`count(*) filter (where ${taskSpendLedger.kind} = ${SpendKind.TOOL})::int`,
         spend: sql<number>`coalesce(sum(${taskSpendLedger.amount}), 0)::float8`,
+        lastBilledAt: max(taskSpendLedger.createdAt),
       })
       .from(taskSpendLedger)
       .where(
@@ -200,6 +204,7 @@ export class TaskGuard {
       turns: Number(row?.turns ?? 0),
       toolCalls: Number(row?.toolCalls ?? 0),
       spend: Number(row?.spend ?? 0),
+      lastBilledAt: row?.lastBilledAt ?? null,
     };
   }
 
@@ -252,6 +257,7 @@ export class TaskGuard {
     taskId: string,
     logger: EndpointLogger,
     now: Date = new Date(),
+    checkPhase: "preflight" | "after-billed-step" | "sweep" = "preflight",
   ): Promise<GuardVerdict> {
     try {
       const [task] = await db
@@ -308,14 +314,17 @@ export class TaskGuard {
         };
       }
 
+      const ageMs = task?.runStartedAt
+        ? now.getTime() - task.runStartedAt.getTime()
+        : 0;
+      const configuredTimeoutMs = task?.timeout ?? null;
+      const maxDurationMs = maxDurationFor(
+        task?.routeId ?? "",
+        configuredTimeoutMs,
+      );
       const limits = evaluateRunLimits({
-        ageMs: task?.runStartedAt
-          ? now.getTime() - task.runStartedAt.getTime()
-          : 0,
-        maxDurationMs: maxDurationFor(
-          task?.routeId ?? "",
-          task?.timeout ?? null,
-        ),
+        ageMs,
+        maxDurationMs,
         turns: stats.turns,
         toolCalls: stats.toolCalls,
       });
@@ -332,6 +341,15 @@ export class TaskGuard {
             reason: limits.reason,
             metadata: {
               limit: limits.kind,
+              ...(limits.kind === "duration" && {
+                checkPhase,
+                ageMs,
+                maxDurationMs,
+                configuredTimeoutMs,
+                lastBilledStepAgeMs: stats.lastBilledAt
+                  ? Math.max(0, now.getTime() - stats.lastBilledAt.getTime())
+                  : null,
+              }),
               turns: stats.turns,
               toolCalls: stats.toolCalls,
               spend: stats.spend,
@@ -392,7 +410,7 @@ export class TaskGuard {
       },
       logger,
     );
-    return TaskGuard.check(params.taskId, logger);
+    return TaskGuard.check(params.taskId, logger, new Date(), "after-billed-step");
   }
 
   /** Distinct threads a task streamed on since `since` (for cancel fan-out). */

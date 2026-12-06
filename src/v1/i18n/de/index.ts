@@ -42,6 +42,14 @@ export const translations: typeof enTranslations = {
       "Zu viele Anfragen in kurzer Folge für diesen Schlüssel. Neuer Versuch in {{seconds}} s.",
     tooManyStreams:
       "Zu viele gleichzeitige Streams für diesen Schlüssel (Limit {{limit}}). Schließe einen laufenden Stream oder versuch es in {{seconds}} s erneut.",
+    apiUnlockRequired:
+      "Per Karte bezahlte Credits schalten die unbegrenzte API-Nutzung {{days}} Tage nach der ersten Kartenzahlung frei (am {{unlocksAt}} UTC), oder sofort per Ausweisprüfung. Bis dahin rechnet die API höchstens {{cap}} Credits am Tag ab, und das heutige Kontingent ist aufgebraucht (neu ab {{resetsAt}} UTC). Der Chat in der App ist nicht begrenzt. Jetzt freischalten: {{url}}.",
+    apiUnlockRequiredNoId:
+      "Per Karte bezahlte Credits schalten die unbegrenzte API-Nutzung {{days}} Tage nach der ersten Kartenzahlung frei (am {{unlocksAt}} UTC). Bis dahin rechnet die API bis zu {{cap}} Credits am Tag ab, und die von heute sind aufgebraucht (Reset {{resetsAt}} UTC). Der Chat in der App ist nicht begrenzt. Details unter {{url}}.",
+    apiUnlockRejected:
+      "Die API-Nutzung dieses Kontos ist auf {{cap}} Credits am Tag begrenzt, weil die Ausweisprüfung abgelehnt wurde. Die von heute sind aufgebraucht (Reset {{resetsAt}} UTC). Der Chat in der App ist nicht begrenzt. Überprüfung beantragen unter {{url}}.",
+    apiUnlockAfterRefund:
+      "Eine Kartenzahlung auf diesem Konto wurde erstattet oder angefochten. Deshalb rechnet die API bis zu {{cap}} Credits am Tag ab, bis {{days}} Tage nach der nächsten Kartenzahlung. Die von heute sind aufgebraucht (Reset {{resetsAt}} UTC). Der Chat in der App ist nicht begrenzt. Details unter {{url}}.",
     keySpendLimitReached:
       "Dieser Schlüssel hat sein Monatslimit von {{limit}} Credits erreicht (verbraucht: {{spent}}). Ab {{resetsAt}} läuft er wieder, oder du erhöhst das Limit unter {{url}}.",
     upstreamRateLimited:

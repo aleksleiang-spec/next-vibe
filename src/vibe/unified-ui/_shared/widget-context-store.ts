@@ -6,8 +6,20 @@
 import { create, type StoreApi, type UseBoundStore } from "zustand";
 
 import type { CreateApiEndpointAny } from "../../core/definition/endpoint-base";
+import { recordRenderLoopWidgetContext } from "../../logger/render-loop-monitor";
 import type { InkWidgetContext } from "./cli-types";
 import type { ReactWidgetContext } from "./react-types";
+
+const trackedContextKeys = [
+  "response",
+  "endpointMutations",
+  "navigation",
+  "form",
+  "onSubmit",
+  "user",
+  "disabled",
+  "isSubmitting",
+] as const;
 
 /**
  * Widget Context Store State
@@ -45,8 +57,20 @@ export function createWidgetContextStore<
   return create<WidgetContextStore<TEndpoint, TContext>>((set) => ({
     context: initialContext,
     setContext: (newContext): void =>
-      set((state) =>
-        state.context === newContext ? state : { context: newContext },
-      ),
+      set((state) => {
+        if (state.context === newContext) {
+          return state;
+        }
+        if (typeof document !== "undefined") {
+          const { endpoint } = newContext;
+          recordRenderLoopWidgetContext(
+            `${endpoint.path.join("/")}/${endpoint.method}`,
+            trackedContextKeys
+              .filter((name) => state.context[name] !== newContext[name])
+              .join(","),
+          );
+        }
+        return { context: newContext };
+      }),
   }));
 }

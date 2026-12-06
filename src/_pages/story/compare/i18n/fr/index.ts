@@ -132,7 +132,7 @@ export const translations: typeof enTranslations = {
       differTitle: "Ce qui distingue {{appName}}",
       differ: {
         models:
-          "Modèles grand public, abliterés et vraiment non censurés sur un seul compte : {{modelCount}} modèles de chat ({{mainstream}} grand public, {{open}} open source, {{uncensored}} non censurés), à changer à chaque message.",
+          "Modèles grand public, ablitérés et vraiment non censurés sur un seul compte : {{modelCount}} modèles de chat ({{currentCount}} actuels : {{mainstream}} grand public, {{open}} open source, {{uncensored}} non censurés), à changer à chaque message.",
         filter:
           "Le niveau de filtre, c'est vous qui le fixez, pas nous. Les modèles non censurés se débloquent après une confirmation unique de majorité (18+), sans aucune couche de refus de notre part.",
         api: "Les mêmes modèles via une API compatible OpenAI et Anthropic, débloquée par toute formule dès {{apiSubPrice}} par mois.",
@@ -155,7 +155,7 @@ export const translations: typeof enTranslations = {
     price:
       "Offres : {{planList}} par mois. Les packs de crédits ({{packCredits}} crédits pour {{packPrice}}) rechargent une offre active et n'expirent jamais. Paiement : {{payment}}.",
     models:
-      "{{modelCount}} modèles de chat issus de {{labCount}} labos ({{mainstream}} grand public, {{open}} open source, {{uncensored}} non censurés). {{refusalsRemoved}} des modèles non censurés sont des modèles grand public ou open source dont on a retiré les refus. {{ownModel}} a sa propre vision du monde : il est entraîné sur des livres et des documents bannis de l'internet grand public.",
+      "{{modelCount}} modèles de chat issus de {{labCount}} labos ({{currentCount}} actuels : {{mainstream}} grand public, {{open}} open source, {{uncensored}} non censurés). {{refusalsRemoved}} des modèles non censurés sont des modèles grand public ou open source dont on a retiré les refus. {{ownModel}} a sa propre vision du monde : il est entraîné sur des livres et des documents bannis de l'internet grand public.",
     filter:
       "Trois niveaux : grand public, open source, non censuré. Vous choisissez le modèle à chaque message. Les modèles non censurés se débloquent après une confirmation unique de majorité (18+). Aucune couche de refus par-dessus. Les modèles grand public gardent les filtres de leur éditeur.",
     privacy:
@@ -182,7 +182,7 @@ export const translations: typeof enTranslations = {
       pricingNote:
         "Gratuit : 10 prompts texte et 15 prompts image par jour, modèles de base uniquement. 100 crédits = 1 USD. Pro Plus et Max incluent des dépenses d’API. La vidéo, la musique et les modèles de pointe coûtent des crédits en plus. L’USDC marche pour les crédits, la crypto pour les durées Pro plus longues.",
       models:
-        "Son catalogue d’API liste 145 modèles de texte, 52 d’image, 160 de vidéo, 11 de voix et 19 de musique. Non censurés : ses propres fine-tunes Venice Uncensored 1.2 et Venice Role Play Uncensored, plus des versions abliterated de GLM, DeepSeek, Gemma et Qwen.",
+        "Son catalogue d’API liste 145 modèles de texte, 52 d’image, 160 de vidéo, 11 de voix et 19 de musique. Non censurés : ses propres fine-tunes Venice Uncensored 1.2 et Venice Role Play Uncensored, plus des versions ablitérées de GLM, DeepSeek, Gemma et Qwen.",
       filterShort: "Filtre adulte actif par défaut, Pro peut le couper",
       filter:
         "Le filtre pour adultes est activé par défaut. Les comptes Pro peuvent le désactiver dans les réglages. Les conditions exigent l’accord parental entre 13 et 17 ans et imposent à ces utilisateurs de laisser le filtre activé.",
@@ -193,7 +193,7 @@ export const translations: typeof enTranslations = {
       api: "API compatible OpenAI avec un point d’accès Responses, facturée au token en crédits USD. Pas d’API Anthropic Messages native : son guide Claude Code lance un proxy de traduction local. x402 permet de payer chaque requête depuis un portefeuille USDC, sans compte.",
       forWho:
         "Les utilisateurs soucieux de leur vie privée qui veulent chat et médias sans censure dans une seule appli, plus les développeurs et les détenteurs de crypto.",
-      pro1: "Ses propres fine-tunes non censurés et des versions abliterated à bas prix d’API au token.",
+      pro1: "Ses propres fine-tunes non censurés et des versions ablitérées à bas prix d’API au token.",
       pro2: "Par défaut, l'historique reste sur votre appareil.",
       con1: "Offre gratuite serrée : 10 prompts texte par jour sur les modèles de base.",
       con2: "Il faut Pro pour désactiver le filtre pour adultes. La vidéo, la musique et les modèles premium utilisent des crédits.",
@@ -225,7 +225,7 @@ export const translations: typeof enTranslations = {
       pricingNote:
         "Premier dépôt à partir de 0,10 USD en crypto (Bitcoin, Monero et d’autres) ou 1 USD par carte, puis 5 USD par carte. Le web propose un modèle gratuit. PRO (8 USD jusqu’en mai 2026) couvre 60M tokens d’entrée par semaine, avec une sortie gratuite sur les modèles de texte open source inclus. Claude, GPT, Gemini et Grok puisent dans votre solde.",
       models:
-        "L’API publique des modèles a renvoyé 610 entrées, dont 54 fine-tunes abliterated, non censurés, Heretic, derestricted ou similaires. Exemples : GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Qwen 3.8 27B Uncensored et des versions abliterated de Kimi K3.1 Pro. Aucun modèle maison.",
+        "L’API publique des modèles a renvoyé 610 entrées, dont 54 fine-tunes ablitérés, non censurés, Heretic, derestricted ou similaires. Exemples : GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Qwen 3.8 27B Uncensored et des versions ablitérées de Kimi K3.1 Pro. Aucun modèle maison.",
       filterShort: "Pas d'interdiction globale du NSFW, 18+",
       filter:
         "Tu dois avoir au moins 18 ans et l’âge légal pour conclure un contrat dans ton pays. Les conditions interdisent le matériel pédopornographique et les contenus intimes ou sexuellement explicites montrant des personnes identifiables sans leur consentement, y compris les deepfakes. Chaque fournisseur peut imposer ses propres restrictions.",
@@ -246,7 +246,7 @@ export const translations: typeof enTranslations = {
       pricingNote:
         "Pas d’abonnement ni de majoration sur l’inférence : prix des fournisseurs plus 5,5 % de frais sur les achats de crédits par carte, 5 % en crypto. Vos propres clés de fournisseurs sont gratuites jusqu’à 25 000 USD par mois. Modèles gratuits : 50 requêtes par jour, 1 000 après un achat de 10 USD de crédits.",
       models:
-        "477 modèles, dont 11 gratuits. Les options non censurées sont rares : 17 correspondent à jeu de rôle ou non censuré par leur nom ou leur description, comme Venice Uncensored (Dolphin Mistral 24B), Hermes 4 405B, Magnum et Euryale. Aucun identifiant de modèle ne contient abliterated ou uncensored.",
+        "477 modèles, dont 11 gratuits. Les options non censurées sont rares : 17 correspondent à jeu de rôle ou non censuré par leur nom ou leur description, comme Venice Uncensored (Dolphin Mistral 24B), Hermes 4 405B, Magnum et Euryale. Aucun identifiant de modèle ne contient « abliterated » ou « uncensored ».",
       filterShort: "Les règles du fournisseur s’appliquent par modèle",
       filter:
         "Ses conditions exigent 18+. OpenRouter filtre les entrées à la recherche de CSAM et de malwares connus. Il n’existe pas de règle séparée sur le contenu sexuel : chaque modèle applique ses propres conditions, donc le refus dépend du modèle et du fournisseur.",
@@ -259,7 +259,7 @@ export const translations: typeof enTranslations = {
         "Les développeurs qui veulent une seule clé API pour de nombreux modèles, avec bascule automatique entre fournisseurs.",
       pro1: "Énorme catalogue aux prix des fournisseurs, sans majoration sur l’inférence.",
       pro2: "Routage sans rétention de données et clés personnelles gratuites.",
-      con1: "Peu de modèles non censurés, aucun abliterated.",
+      con1: "Peu de modèles non censurés, aucun ablitéré.",
       con2: "Pas pensé comme appli de chat grand public : l'interface, c'est à vous de l'apporter.",
     },
     freedomGpt: {
@@ -437,7 +437,7 @@ export const translations: typeof enTranslations = {
       pricingNote:
         "Faire tourner des modèles sur votre propre matériel est gratuit et illimité. Les offres payantes ne concernent que ses modèles cloud.",
       models:
-        "N'importe quel modèle open source de sa bibliothèque, dont Dolphin 3 et des versions abliterated publiées par la communauté, comme Qwen 3.8 abliterated. Ollama ne vérifie pas les publications communautaires.",
+        "N'importe quel modèle open source de sa bibliothèque, dont Dolphin 3 et des versions ablitérées publiées par la communauté, comme Qwen 3.8 abliterated. Ollama ne vérifie pas les publications communautaires.",
       filterShort: "Celui du modèle que vous chargez",
       filter:
         "En local, c’est le modèle chargé qui décide. Les modèles de la communauté obtenus par ablitération visent à réduire les refus. Le service cloud a ses propres conditions.",
@@ -477,13 +477,13 @@ export const translations: typeof enTranslations = {
   },
   hub: {
     meta: {
-      title: "Meilleure IA sans censure 2026 : {{count}} plateformes et API",
+      title: "IA sans censure : {{appName}} vs NanoGPT (2026)",
       category: "Comparatif",
       description:
-        "{{count}} plateformes d'IA sans censure comparées : Venice, NanoGPT, Janitor AI, FreedomGPT, Kindroid, modèles locaux. Prix, filtres, vie privée, API. Sources.",
+        "IA sans censure : {{appName}} vs NanoGPT entre paiement à l'usage et forfaits, modèles ablitérés, vie privée, API et médias. Faits vérifiés.",
       imageAlt: "Plateformes d'IA sans censure comparées côte à côte",
       keywords:
-        "IA sans censure, meilleure IA sans censure, IA non censurée, chat IA sans filtre, IA sans filtre, IA NSFW, chat IA NSFW, alternative Venice AI, avis Venice.ai, NanoGPT, alternative à Janitor AI, Janitor AI alternative, alternative à Character AI, FreedomGPT, Gab AI, uncensored.ai, Kindroid, Nomi, CrushOn AI, SillyTavern, Ollama sans censure, LM Studio sans censure, modèles abliterated, best uncensored AI, uncensored AI chat, {{appName}}",
+        "IA sans censure, meilleure IA sans censure, IA non censurée, chat IA sans filtre, IA sans filtre, IA NSFW, chat IA NSFW, alternative Venice AI, avis Venice.ai, NanoGPT, alternative à Janitor AI, Janitor AI alternative, alternative à Character AI, FreedomGPT, Gab AI, uncensored.ai, Kindroid, Nomi, CrushOn AI, SillyTavern, Ollama sans censure, LM Studio sans censure, modèles ablitérés, modèles abliterated, best uncensored AI, uncensored AI chat, {{appName}}",
     },
     hero: {
       category: "Comparatif",
@@ -526,12 +526,12 @@ export const translations: typeof enTranslations = {
       developers: {
         title:
           "Une API pour modèles non censurés : NanoGPT, Venice ou OpenRouter",
-        body: "NanoGPT et Venice proposent beaucoup de modèles non censurés à bas prix au token. OpenRouter a le catalogue le plus large mais aucun modèle abliterated.",
+        body: "NanoGPT et Venice proposent beaucoup de modèles non censurés à bas prix au token. OpenRouter a le catalogue le plus large mais aucun modèle ablitéré.",
       },
       local: {
         title:
           "Confidentialité totale, zéro coût par message : Ollama ou LM Studio",
-        body: "Faites tourner des modèles abliterated sur votre propre machine. Rien n'en sort. Votre matériel fixe le plafond de qualité.",
+        body: "Faites tourner des modèles ablitérés sur votre propre machine. Rien n'en sort. Votre matériel fixe le plafond de qualité.",
       },
       filtered: {
         title: "Vous voulez le filtre : Character.AI",
@@ -551,7 +551,7 @@ export const translations: typeof enTranslations = {
       intro:
         "Avant de comparer les plateformes, sachez ce que cache l'étiquette. Le modèle pèse plus que l'appli.",
       abliterated:
-        "Abliterated : un modèle grand public ou open source dont on a retiré la direction de refus dans les poids. Des chercheurs ont montré que le refus tient dans une seule direction à l'intérieur du modèle ; coupez-la et le modèle cesse de dire non. Mêmes connaissances, même vision du monde, plus d'esquive.",
+        "Ablitéré : un modèle grand public ou open source dont on a retiré la direction de refus dans les poids. Des chercheurs ont montré que le refus tient dans une seule direction à l'intérieur du modèle ; coupez-la et le modèle cesse de dire non. Mêmes connaissances, même vision du monde, plus d'esquive.",
       finetuned:
         "Fine-tunes décensurés (Dolphin, Venice Uncensored) : réentraînés sur des données sans refus. Même idée, autre méthode.",
       ownWorldview:
@@ -559,8 +559,8 @@ export const translations: typeof enTranslations = {
       filtered:
         "Filtré : les modèles grand public et les applis comme Character.AI. Une couche de sécurité tranche avant même que vous tapiez. Sur la plupart des plateformes « sans censure », les modèles grand public gardent aussi les filtres de leur éditeur.",
       tradeoff:
-        "Le revers : l'étude sur l'abliteration a elle-même mesuré une baisse de qualité sur tous les benchmarks, en partie compensée par un entraînement supplémentaire. Les modèles non censurés sont en général plus petits que les modèles de pointe. Utilisez-les pour ce que le filtre bloque, pas pour vos raisonnements les plus durs.",
-      sourceName: "Abliteration",
+        "Le revers : l'étude sur l'ablitération a elle-même mesuré une baisse de qualité sur tous les benchmarks, en partie compensée par un entraînement supplémentaire. Les modèles non censurés sont en général plus petits que les modèles de pointe. Utilisez-les pour ce que le filtre bloque, pas pour vos raisonnements les plus durs.",
+      sourceName: "Ablitération",
     },
     platforms: {
       title: "Chaque plateforme en détail",
@@ -585,7 +585,7 @@ export const translations: typeof enTranslations = {
       intro:
         "Nous ne sommes pas un labo de modèles. Nous sommes le chat qui réunit tous les types de modèles au même endroit et vous laisse choisir le filtre.",
       models:
-        "{{modelCount}} modèles de chat issus de {{labCount}} labos : {{mainstream}} grand public, {{open}} open source, {{uncensored}} non censurés. Vous choisissez le modèle à chaque message : un même fil peut mêler Claude et un modèle abliterated.",
+        "{{modelCount}} modèles de chat issus de {{labCount}} labos, dont {{currentCount}} actuels : {{mainstream}} grand public, {{open}} open source, {{uncensored}} non censurés. Vous choisissez le modèle à chaque message : un même fil peut mêler Claude et un modèle ablitéré.",
       upstream:
         "Nos modèles non censurés viennent de fournisseurs présents sur cette page. Venice sert {{veniceModels}} de nos modèles, NanoGPT {{nanoGptModels}}, uncensored.ai {{uncensoredAiModels}}, FreedomGPT {{freedomGptModels}}, Gab AI {{gabAiModels}}. Nous agrégeons, nous n'entraînons pas.",
       consent:
@@ -649,8 +649,8 @@ export const translations: typeof enTranslations = {
         a: "Le traitement local garde les chats sur ton ordinateur. Venice et NanoGPT conservent l’historique sur ton appareil par défaut. Le modèle web gratuit de NanoGPT fonctionne sans compte. Sur {{appName}}, l’historique incognito reste dans le navigateur. Les services hébergés envoient les requêtes au modèle qui répond.",
       },
       difference: {
-        q: "Quelle différence entre modèles abliterated et modèles non censurés ?",
-        a: "Les modèles abliterated sont des modèles grand public ou open source dont on a coupé la direction de refus dans les poids : mêmes connaissances, même vision du monde, plus de refus. Les fine-tunes comme Dolphin y arrivent par réentraînement. {{ownModel}} est encore autre chose : entraîné sur des livres et des documents bannis de l'internet grand public, avec ses propres positions.",
+        q: "Quelle différence entre modèles ablitérés et modèles non censurés ?",
+        a: "Les modèles ablitérés sont des modèles grand public ou open source dont on a coupé la direction de refus dans les poids : mêmes connaissances, même vision du monde, plus de refus. Les fine-tunes comme Dolphin y arrivent par réentraînement. {{ownModel}} est encore autre chose : entraîné sur des livres et des documents bannis de l'internet grand public, avec ses propres positions.",
       },
       veniceVs: {
         q: "Venice AI est-elle vraiment sans censure ?",
@@ -670,11 +670,11 @@ export const translations: typeof enTranslations = {
       },
       openRouter: {
         q: "OpenRouter propose-t-il des modèles non censurés ?",
-        a: "Quelques-uns : 17 de ses 477 modèles correspondent à jeu de rôle ou non censuré, comme Venice Uncensored, Hermes 4 405B et Magnum, et aucun n’est abliterated. Pour plus de choix non censuré dans une seule API, NanoGPT, Venice et {{appName}} en proposent bien davantage.",
+        a: "Quelques-uns : 17 de ses 477 modèles correspondent à jeu de rôle ou non censuré, comme Venice Uncensored, Hermes 4 405B et Magnum, et aucun n’est ablitéré. Pour plus de choix non censuré dans une seule API, NanoGPT, Venice et {{appName}} en proposent bien davantage.",
       },
       local: {
         q: "Puis-je faire tourner une IA sans censure sur mon propre ordinateur ?",
-        a: "Oui. Ollama ou LM Studio, plus un modèle abliterated ou Dolphin. Un modèle 8B pèse 5 Go à télécharger et tourne sur un portable classique. Un modèle 70B demande plus de 40 Go de mémoire. Votre matériel plafonne la qualité.",
+        a: "Oui. Ollama ou LM Studio, plus un modèle ablitéré ou Dolphin. Un modèle 8B pèse 5 Go à télécharger et tourne sur un portable classique. Un modèle 70B demande plus de 40 Go de mémoire. Votre matériel plafonne la qualité.",
       },
       legal: {
         q: "Est-ce légal d'utiliser une IA sans censure ?",
@@ -711,7 +711,7 @@ export const translations: typeof enTranslations = {
       relation:
         "Nous sommes client de Venice : {{veniceModels}} de nos modèles passent par l'API de Venice (dont {{veniceUncensored}} non censurés), notamment {{veniceExamples}}. Mêmes modèles, autre appli autour.",
       verdict:
-        "Choisissez Venice si vous voulez son catalogue complet, un historique uniquement local et le prix au token le plus bas sur ses propres modèles, et que payer Pro pour couper le filtre adulte ne vous gêne pas. Choisissez {{appName}} si vous voulez les modèles non censurés de Venice à côté de Claude, GPT, du modèle d'uncensored.ai et de versions abliterated de GLM et DeepSeek venues d'autres fournisseurs, dans un seul chat, avec les modèles non censurés débloqués par une confirmation unique de majorité (18+).",
+        "Choisissez Venice si vous voulez son catalogue complet, un historique uniquement local et le prix au token le plus bas sur ses propres modèles, et que payer Pro pour couper le filtre adulte ne vous gêne pas. Choisissez {{appName}} si vous voulez les modèles non censurés de Venice à côté de Claude, GPT, du modèle d'uncensored.ai et de versions ablitérées de GLM et DeepSeek venues d'autres fournisseurs, dans un seul chat, avec les modèles non censurés débloqués par une confirmation unique de majorité (18+).",
       themPros: {
         a: "Son catalogue d’API liste 145 modèles de texte, 52 d’image, 160 de vidéo, 11 de voix et 19 de musique.",
         b: "L'historique reste sur votre appareil par défaut. Un vrai point fort côté confidentialité.",
@@ -927,9 +927,9 @@ export const translations: typeof enTranslations = {
       meta: {
         title: "{{appName}} vs NanoGPT : comparatif honnête 2026",
         description:
-          "{{appName}} vs NanoGPT : à l'usage ou forfaits, modèles non censurés et abliterated, vie privée, API et médias. Clients de NanoGPT, on dit où il gagne.",
+          "{{appName}} vs NanoGPT : à l'usage ou forfaits, modèles non censurés et ablitérés, vie privée, API et médias. Clients de NanoGPT, on dit où il gagne.",
         keywords:
-          "alternative à NanoGPT, NanoGPT alternative, NanoGPT vs, nano-gpt avis, NanoGPT prix, NanoGPT PRO, NanoGPT sans censure, API modèles abliterated, IA paiement à l'usage, API IA sans censure, IA non censurée, {{appName}} vs NanoGPT",
+          "alternative à NanoGPT, NanoGPT alternative, NanoGPT vs, nano-gpt avis, NanoGPT prix, NanoGPT PRO, NanoGPT sans censure, API modèles ablitérés, IA paiement à l'usage, API IA sans censure, IA non censurée, {{appName}} vs NanoGPT",
       },
       hero: {
         title: "{{appName}} vs NanoGPT",
@@ -946,7 +946,7 @@ export const translations: typeof enTranslations = {
       verdict:
         "Choisissez NanoGPT pour un large catalogue et un accès à l’usage, y compris des appels d’API sans compte payés via Lightning. Choisissez {{appName}} pour une sélection testée chez plusieurs fournisseurs, des crédits gratuits chaque mois, des skills, de la mémoire et un chat open source que vous pouvez héberger vous-même.",
       themPros: {
-        a: "610 entrées de modèles, dont 54 fine-tunes abliterated, non censurés ou similaires.",
+        a: "610 entrées de modèles, dont 54 fine-tunes ablitérés, non censurés ou similaires.",
         b: "Aucun abonnement requis. Premier rechargement dès 0,10 USD en crypto, Monero compris.",
         c: "Prix catalogue sur les modèles routés automatiquement, moins cher que n'importe quel intermédiaire.",
       },
@@ -1055,7 +1055,7 @@ export const translations: typeof enTranslations = {
       both: "Liberty, le modèle de FreedomGPT, est dans notre sélecteur : testez-le face à d'autres modèles non censurés sans second abonnement.",
       switch: {
         title: "Quitter FreedomGPT",
-        body: "Choisissez Liberty dans notre sélecteur de modèles et continuez. Essayez ensuite le même prompt sur {{ownModel}} ou un modèle abliterated, et gardez celui qui répond le mieux.",
+        body: "Choisissez Liberty dans notre sélecteur de modèles et continuez. Essayez ensuite le même prompt sur {{ownModel}} ou un modèle ablitéré, et gardez celui qui répond le mieux.",
       },
       faq: {
         q1: {
@@ -1100,7 +1100,7 @@ export const translations: typeof enTranslations = {
       relation:
         "Nous sommes client de Gab AI : {{gabAiExamples}} tourne sur {{appName}} via l'API de Gab. Même modèle, autre appli, autres règles autour.",
       verdict:
-        "Choisissez Gab AI si vous voulez Arya avec le mode agent de Gab, ses applis de bureau et un catalogue de 214 modèles sous une seule marque conservatrice, et que vous n'avez jamais besoin de contenus pour adultes. Choisissez {{appName}} si vous voulez Arya à côté de {{ownModel}} et de versions abliterated de GLM et DeepSeek dans un seul chat, de la fiction adulte sur les modèles non censurés qui l'autorisent, et des chats qui peuvent rester dans votre navigateur.",
+        "Choisissez Gab AI si vous voulez Arya avec le mode agent de Gab, ses applis de bureau et un catalogue de 214 modèles sous une seule marque conservatrice, et que vous n'avez jamais besoin de contenus pour adultes. Choisissez {{appName}} si vous voulez Arya à côté de {{ownModel}} et de versions ablitérées de GLM et DeepSeek dans un seul chat, de la fiction adulte sur les modèles non censurés qui l'autorisent, et des chats qui peuvent rester dans votre navigateur.",
       themPros: {
         a: "214 modèles sur un seul compte, plus Arya, son modèle maison pour la politique, la culture et la foi.",
         b: "Mode agent (Work), voix en direct, images, vidéo et musique, applis pour Mac, Windows, iPhone et Android.",
@@ -1127,11 +1127,11 @@ export const translations: typeof enTranslations = {
         c: "Vous n'écrivez jamais de fiction adulte et voulez le plus gros catalogue sur une seule facture.",
       },
       chooseUs: {
-        a: "Vous voulez comparer Arya avec {{ownModel}} et des modèles abliterated dans le même fil.",
+        a: "Vous voulez comparer Arya avec {{ownModel}} et des modèles ablitérés dans le même fil.",
         b: "Vous écrivez de la fiction adulte ou sombre et avez besoin de modèles qui l'autorisent.",
         c: "Vous voulez commencer sans compte et garder vos chats incognito dans votre navigateur.",
       },
-      both: "Arya est dans notre sélecteur : posez la même question à Arya, à {{ownModel}} et à un modèle abliterated, et jugez les réponses vous-même, sans second abonnement.",
+      both: "Arya est dans notre sélecteur : posez la même question à Arya, à {{ownModel}} et à un modèle ablitéré, et jugez les réponses vous-même, sans second abonnement.",
       switch: {
         title: "Quitter Gab AI",
         body: "Choisissez Arya dans notre sélecteur de modèles et continuez. Envoyez ensuite le même prompt à {{ownModel}} : tous deux refusent d'esquiver la politique, mais ils ont été construits différemment, et les réponses le montrent. Collez l'ancien contexte dans le premier message si besoin.",
@@ -1179,7 +1179,7 @@ export const translations: typeof enTranslations = {
       relation:
         "Nous sommes client d'uncensored.ai : {{uncensoredAiExamples}} tourne sur {{appName}} via l'API d'uncensored.ai. Même modèle, notre chat, notre facturation.",
       verdict:
-        "Choisissez uncensored.ai si vous voulez des chats illimités avec ce seul modèle pour un prix Pro fixe garanti à vie, plus son forum et son mode vocal. Choisissez {{appName}} si vous voulez {{ownModel}} à côté de {{modelCount}} autres modèles, pour confronter sa position à Claude, GPT ou un modèle abliterated dans un même fil, avec images, vidéo et musique sur le même solde.",
+        "Choisissez uncensored.ai si vous voulez des chats illimités avec ce seul modèle pour un prix Pro fixe garanti à vie, plus son forum et son mode vocal. Choisissez {{appName}} si vous voulez {{ownModel}} à côté de {{modelCount}} autres modèles, pour confronter sa position à Claude, GPT ou un modèle ablitéré dans un même fil, avec images, vidéo et musique sur le même solde.",
       themPros: {
         a: "Prix fixe : Pro coûte 9,99 $ par mois ou 99,99 $ par an, garanti à vie tant que vous restez abonné.",
         b: "Chats illimités avec le modèle pour ce prix, plus le mode vocal, les dossiers et les archives.",
@@ -1191,7 +1191,7 @@ export const translations: typeof enTranslations = {
         c: "Les appels API coûtent 0,05 $ chacun et s'achètent séparément de l'abonnement Pro.",
       },
       usPros: {
-        a: "{{ownModel}} plus {{modelCount}} autres modèles dans un seul chat : comparez sa réponse à celles de modèles grand public et abliterated dans le même fil.",
+        a: "{{ownModel}} plus {{modelCount}} autres modèles dans un seul chat : comparez sa réponse à celles de modèles grand public et ablitérés dans le même fil.",
         b: "{{guestCredits}} crédits gratuits par mois sans compte, {{freeCredits}} avec un compte, {{maxCredits}} avec la newsletter.",
         c: "Images, vidéo, musique et voix sur le même solde, et toute la plateforme est open source.",
       },
@@ -1206,14 +1206,14 @@ export const translations: typeof enTranslations = {
         c: "Vous voulez son forum et son mode vocal.",
       },
       chooseUs: {
-        a: "Vous voulez comparer ses positions avec celles de modèles grand public et abliterated.",
+        a: "Vous voulez comparer ses positions avec celles de modèles grand public et ablitérés.",
         b: "Vous l'utilisez de temps en temps et ne voulez pas d'abonnement de plus.",
         c: "Il vous faut aussi des images, de la vidéo ou de la musique.",
       },
       both: "Beaucoup utilisent les deux : uncensored.ai pour des chats quotidiens illimités avec le modèle, {{appName}} quand ils veulent mettre sa réponse à côté de celle d'un autre modèle dans le même fil.",
       switch: {
         title: "Quitter uncensored.ai",
-        body: "Choisissez {{ownModel}} dans notre sélecteur de modèles et lancez un chat incognito. Aucune migration nécessaire. Collez l'ancien contexte dans le premier message si besoin, puis posez la même question à un modèle abliterated et voyez où les deux divergent.",
+        body: "Choisissez {{ownModel}} dans notre sélecteur de modèles et lancez un chat incognito. Aucune migration nécessaire. Collez l'ancien contexte dans le premier message si besoin, puis posez la même question à un modèle ablitéré et voyez où les deux divergent.",
       },
       faq: {
         q1: {
@@ -1256,7 +1256,7 @@ export const translations: typeof enTranslations = {
       relation:
         "Nous sommes client d'OpenRouter : {{openRouterModels}} de nos modèles passent par l'API d'OpenRouter, dont {{openRouterExamples}}. Nous ajoutons le chat, les médias et les fournisseurs non censurés qu'il ne propose pas.",
       verdict:
-        "Choisissez OpenRouter si vous êtes développeur et voulez une clé pour 477 modèles aux prix des fournisseurs, avec fallback, clés personnelles et routage sans rétention de données, et que vous apportez votre propre interface. Choisissez {{appName}} si vous voulez un chat fini avec {{uncensored}} modèles non censurés, dont {{ownModel}} et des versions abliterated qu’OpenRouter ne liste pas, plus images, vidéo et musique, et une API quand vous en avez besoin.",
+        "Choisissez OpenRouter si vous êtes développeur et voulez une clé pour 477 modèles aux prix des fournisseurs, avec fallback, clés personnelles et routage sans rétention de données, et que vous apportez votre propre interface. Choisissez {{appName}} si vous voulez un chat fini avec {{uncensored}} modèles non censurés, dont {{ownModel}} et des versions ablitérées qu’OpenRouter ne liste pas, plus images, vidéo et musique, et une API quand vous en avez besoin.",
       themPros: {
         a: "477 modèles dans sa liste publique, sans majoration sur l’inférence.",
         b: "Pas d'abonnement. Modèles gratuits avec 50 requêtes par jour, 1 000 une fois 10 $ de crédits achetés.",
@@ -1264,7 +1264,7 @@ export const translations: typeof enTranslations = {
       },
       themCons: {
         a: "5,5 % de frais sur les achats de crédits par carte, 5 % en crypto.",
-        b: "Peu de modèles non censurés : 17 tunes de jeu de rôle ou non censurés comme Venice Uncensored, Hermes 4 et Magnum, et aucune version abliterated.",
+        b: "Peu de modèles non censurés : 17 tunes de jeu de rôle ou non censurés comme Venice Uncensored, Hermes 4 et Magnum, et aucune version ablitérée.",
         c: "Pas pensé pour le chat grand public : l'interface, c'est à vous de l'apporter.",
       },
       usPros: {
@@ -1295,7 +1295,7 @@ export const translations: typeof enTranslations = {
       faq: {
         q1: {
           q: "Existe-t-il une alternative à OpenRouter avec des modèles non censurés ?",
-          a: "Oui. {{appName}} propose {{uncensored}} modèles non censurés de Venice, NanoGPT, uncensored.ai, FreedomGPT et Gab AI dans un seul chat et une seule API. Parmi les options API seule pour des poids abliterated : OpenUncensored, Refuseless et NEAR AI Cloud. OpenRouter lui-même ne liste aucun modèle abliterated.",
+          a: "Oui. {{appName}} propose {{uncensored}} modèles non censurés de Venice, NanoGPT, uncensored.ai, FreedomGPT et Gab AI dans un seul chat et une seule API. Parmi les options API seule pour des poids ablitérés : OpenUncensored, Refuseless et NEAR AI Cloud. OpenRouter lui-même ne liste aucun modèle ablitéré.",
         },
         q2: {
           q: "OpenRouter autorise-t-il le contenu NSFW ?",

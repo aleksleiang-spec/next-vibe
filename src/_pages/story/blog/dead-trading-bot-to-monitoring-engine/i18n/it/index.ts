@@ -9,8 +9,7 @@ export const translations: typeof enTranslations = {
     imageAlt: "Flusso di monitoraggio di Vibe Sense in next-vibe",
     keywords:
       "vibe sense, monitoraggio, bot di trading, endpoint, EMA, pipeline, next-vibe, TypeScript",
-    ogTitle:
-      "Il mio bot di trading abbandonato è diventato il motore di monitoraggio della piattaforma",
+    ogTitle: "Da bot di trading abbandonato a motore di monitoraggio",
     ogDescription:
       "L'architettura del bot di trading era giusta. Avevo sbagliato solo il posto in cui l'avevo costruita.",
     twitterTitle: "Bot di trading abbandonato → motore di monitoraggio attivo",

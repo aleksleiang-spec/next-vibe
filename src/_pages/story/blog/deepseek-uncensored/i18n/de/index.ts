@@ -2,26 +2,42 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "DeepSeek unzensiert: abliteriert online | {{appName}}",
+    title: "DeepSeek V4 unzensiert: abliterierte Builds online, ohne GPU",
     description:
-      "Wo DeepSeeks Zensur wirklich sitzt, warum ein anderer Host nur die Hälfte löst und welche unzensierten Builds du sofort im Browser nutzt. Ohne GPU, ohne Konto.",
+      "Unzensiertes DeepSeek V4.1 Flash online, ohne GPU und Konto: Welche V4-Builds nicht mehr verweigern, was mit V4 Pro ist, Live-Preise. Gratis testen.",
     category: "Modell-Guide",
     imageAlt:
       "DeepSeek unzensiert: Standard-DeepSeek neben seinen abliterierten Builds",
     keywords:
-      "DeepSeek unzensiert, unzensiertes DeepSeek, DeepSeek abliterated, DeepSeek ohne Zensur, DeepSeek V4.1 Flash Uncensored, DeepSeek Zensur, DeepSeek Tiananmen, DeepSeek unzensiert online, DeepSeek Jailbreak Alternative, {{appName}}",
+      "DeepSeek unzensiert, unzensiertes DeepSeek, DeepSeek V4 unzensiert, DeepSeek V4 Pro unzensiert, DeepSeek V4.1 unzensiert, DeepSeek Flash unzensiert, DeepSeek abliteriert, DeepSeek abliterated, DeepSeek ohne Zensur, DeepSeek V4.1 Flash Uncensored, DeepSeek Zensur, DeepSeek Tiananmen, DeepSeek unzensiert online, DeepSeek Jailbreak Alternative, {{appName}}",
   },
   hero: {
     backToBlog: "Zurück zum Blog",
     category: "Modell-Guide",
     readTime: "7 Min. Lesezeit",
-    title: "DeepSeek unzensiert. Was den Filter wirklich entfernt.",
+    title: "DeepSeek unzensiert: Welche V4-Builds ohne Filter antworten",
     subtitle:
       "{{count}} unzensierte DeepSeek-Builds direkt neben Standard-DeepSeek. Ab {{buildPrice}} pro Nachricht, im Browser.",
   },
   intro: {
-    lead: "DeepSeek ist schnell, günstig und stark beim Programmieren. Stellst du die falsche Frage, wird es still, wechselt das Thema oder löscht seine eigene Antwort.",
+    lead: "Unzensiertes DeepSeek heißt heute DeepSeek V4.1 Flash: {{count}} Builds ohne Verweigerungen, allen voran {{buildName}} für {{buildPrice}} pro Nachricht, direkt im Browser. Für {{proName}} gibt es noch keinen unzensierten Build. Es läuft im Original, antrainierte Verweigerungen inklusive.",
+    leadNone:
+      "DeepSeek ist schnell, günstig und stark beim Programmieren. Stellst du die falsche Frage, wird es still, wechselt das Thema oder löscht seine eigene Antwort.",
     p2: "Dieses Verhalten hat zwei Quellen, und die meisten Lösungen erwischen nur eine. Hier: wo die Zensur sitzt, die drei Wege drumherum und die unzensierten DeepSeek-Builds, die gerade auf {{appName}} laufen, mit Live-Preisen.",
+  },
+  versions: {
+    title: "Welche DeepSeek-Version gibt es unzensiert?",
+    intro: "Die Kurzfassung, Modell für Modell.",
+    flash:
+      "{{flashName}}: ja. {{count}} unzensierte Builds, unten mit Live-Preisen. Gleiches Kontextfenster wie das Original, ohne Verweigerungen.",
+    pro: "{{proName}}: noch kein unzensierter Build. Es läuft im Original in unserer Stufe {{proTier}}: Wir setzen keinen Filter darauf, aber die antrainierten Verweigerungen bleiben.",
+    proUnlisted:
+      "{{proName}}: noch kein unzensierter Build. Nimm stattdessen einen unzensierten V4.1-Flash-Build.",
+    r1: "DeepSeek R1: inzwischen ein Altmodell. Neuere DeepSeek-Modelle haben seine Reasoning-Arbeit übernommen, und auf ihnen basieren die unzensierten Builds oben.",
+    api: "Per API: Schick die Modell-ID {{buildId}} an einen OpenAI-kompatiblen Endpunkt. API-Schlüssel bekommst du mit jedem Kauf.",
+    r1Link: "DeepSeek R1 2026: lohnt es sich noch?",
+    apiLink: "Unzensiertes DeepSeek per API: erste Anfrage in fünf Minuten",
+    glmLink: "GLM 5.3 Flash vs. DeepSeek V4.1 Flash unzensiert",
   },
   where: {
     title: "Wo DeepSeeks Zensur sitzt",

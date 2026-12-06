@@ -309,6 +309,8 @@ export interface ToolExecutionContext {
    * grant can be matched to its request log lines.
    */
   requestId?: string;
+  /** Monotonic timestamp at entry to the HTTP endpoint adapter. */
+  httpReceivedAt?: number;
   /**
    * Set when a REMOTE instance dispatched this call (vibe --remote/--thea):
    * the calling instance's id. The executing user is the connection owner on

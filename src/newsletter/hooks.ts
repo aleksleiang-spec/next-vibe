@@ -68,7 +68,7 @@ export function useNewsletterStatus(
     {
       read: {
         queryOptions: {
-          enabled: params.enabled !== false,
+          enabled: Boolean(user.leadId) && params.enabled !== false,
           // Per-address cache, separate from the own-status query
           queryKey: `${NEWSLETTER_STATUS_QUERY_PREFIX}-${params.email}`,
         },
@@ -120,7 +120,8 @@ export function useNewsletterPromo(
       read: {
         queryOptions: {
           queryKey: OWN_NEWSLETTER_STATUS_QUERY_KEY,
-          enabled: canLoadStatus,
+          // Public documents can render before the guest lead is established.
+          enabled: canLoadStatus && Boolean(user.leadId),
           staleTime: 5 * 60 * 1000,
           refetchOnWindowFocus: false,
           refetchOnReconnect: false,

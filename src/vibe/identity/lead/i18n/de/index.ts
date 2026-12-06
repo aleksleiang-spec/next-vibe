@@ -5145,6 +5145,9 @@ export const translations: typeof enTranslations = {
       consentDeclined: "18+-Bestätigung abgelehnt",
       checkoutOpened: "Checkout geöffnet",
       formBlocked: "Formular-Absenden blockiert",
+      consentShown: "18+-Abfrage angezeigt",
+      consentAccepted: "18+-Bestätigung erteilt",
+      consentSendBlocked: "Senden gestoppt: keine 18+-Bestätigung",
     },
     leadStatus: {
       new: "Neu",

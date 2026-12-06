@@ -21,6 +21,8 @@ import type { ContactRequest, ContactResponse } from "./definition";
 import { ContactPriority, ContactSubject } from "./enum";
 import { type ContactT, scopedTranslation } from "./i18n";
 import { contactClientRepository } from "./repository-client";
+import { SUPPORT_THREAD_ALIAS } from "./thread-attachment/constants";
+import type { ContactThreadAttachmentSummary } from "./thread-attachment/repository";
 
 const contactFormPropsSchema = z.object({
   name: z.string(),
@@ -37,11 +39,23 @@ const adminContactPropsSchema = contactFormPropsSchema.extend({
   leadId: z.string(),
   locale: z.string(),
   page: z.string().optional(),
+  contactId: z.string().optional(),
+  threadId: z.string().optional(),
+  threadTitle: z.string().optional(),
+  threadMessageCount: z.number().optional(),
+  threadAttachmentId: z.string().optional(),
+  threadExpiresAt: z.string().optional(),
+  threadAttachmentError: z.string().optional(),
 });
 
 type ContactFormProps = z.infer<typeof contactFormPropsSchema>;
 type AdminContactProps = z.infer<typeof adminContactPropsSchema>;
-export type ContactMailRequest = ContactRequest & { page?: string };
+export type ContactMailRequest = ContactRequest & {
+  page?: string;
+  contactId?: string;
+  threadAttachment?: ContactThreadAttachmentSummary;
+  threadAttachmentError?: string;
+};
 
 function ContactMessage({
   rows,
@@ -196,7 +210,75 @@ function AdminContactEmail({
     >
       <Text>{t("email.admin_notification.reviewBeforeReply")}</Text>
       <ContactMessage rows={rows} message={props.message} t={t} />
+      <AttachedThreadSection props={props} t={t} />
     </EmailTemplate>
+  );
+}
+
+/** Tells support which thread came with the request and how to open it. */
+function AttachedThreadSection({
+  props,
+  t,
+}: {
+  props: AdminContactProps;
+  t: ContactT;
+}): ReactElement | null {
+  if (props.threadAttachmentError) {
+    return (
+      <Section style={{ marginTop: "16px" }}>
+        <Text style={{ fontWeight: 700 }}>
+          {t("email.admin_notification.thread.title")}
+        </Text>
+        <Text>
+          {t("email.admin_notification.thread.failed", {
+            error: props.threadAttachmentError,
+          })}
+        </Text>
+      </Section>
+    );
+  }
+  if (!props.threadAttachmentId || !props.threadId) {
+    return null;
+  }
+  // eslint-disable-next-line i18next/no-literal-string -- CLI command
+  const command = `vibe ${SUPPORT_THREAD_ALIAS} --contactId=${props.contactId ?? ""}`;
+  return (
+    <Section
+      style={{
+        marginTop: "16px",
+        backgroundColor: "#eef2ff",
+        padding: "16px",
+        borderRadius: "8px",
+      }}
+    >
+      <Text style={{ fontWeight: 700, marginTop: 0 }}>
+        {t("email.admin_notification.thread.title")}
+      </Text>
+      <Text>
+        {t("email.admin_notification.thread.summary", {
+          title: props.threadTitle ?? "",
+          count: props.threadMessageCount ?? 0,
+        })}
+      </Text>
+      <Text>
+        {t("email.admin_notification.thread.threadId")}: {props.threadId}
+        <br />
+        {t("email.admin_notification.thread.attachmentId")}:{" "}
+        {props.threadAttachmentId}
+      </Text>
+      <Text>
+        {t("email.admin_notification.thread.open")}
+        <br />
+        <code>{command}</code>
+      </Text>
+      {props.threadExpiresAt && (
+        <Text style={{ color: "#6b7280", fontSize: "12px" }}>
+          {t("email.admin_notification.thread.retention", {
+            date: props.threadExpiresAt,
+          })}
+        </Text>
+      )}
+    </Section>
   );
 }
 
@@ -376,11 +458,24 @@ export const adminContactFormEmailTemplate: EmailTemplateDefinition<
       leadId: user.leadId,
       jsx: AdminContactEmail({
         props: {
-          ...requestData,
+          name: requestData.name,
+          subject: requestData.subject,
+          priority: requestData.priority,
+          message: requestData.message,
+          page: requestData.page,
           email: requestData.email || undefined,
           userId: user.id,
           leadId: user.leadId,
           locale,
+          contactId: requestData.contactId,
+          threadId: requestData.threadAttachment?.threadId,
+          threadTitle: requestData.threadAttachment?.title,
+          threadMessageCount: requestData.threadAttachment?.messageCount,
+          threadAttachmentId: requestData.threadAttachment?.attachmentId,
+          threadExpiresAt: requestData.threadAttachment?.expiresAt
+            .toISOString()
+            .slice(0, 10),
+          threadAttachmentError: requestData.threadAttachmentError,
         },
         t,
         locale,

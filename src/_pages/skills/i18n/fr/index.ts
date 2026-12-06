@@ -29,7 +29,7 @@ export const translations: typeof enTranslations = {
     },
     uncensored: {
       title: "Chat IA non censuré",
-      body: "Les skills fonctionnent aussi avec les modèles non censurés et abliterés. Commencez ici si les filtres des grands fournisseurs vous bloquent.",
+      body: "Les skills fonctionnent aussi avec les modèles non censurés et ablitérés. Commencez ici si les filtres des grands fournisseurs vous bloquent.",
     },
   },
   guides: {

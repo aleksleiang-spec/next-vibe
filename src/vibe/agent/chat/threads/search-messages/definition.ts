@@ -16,6 +16,7 @@ import { DefaultFolderId } from "next-vibe/core/execution-context";
 import { UserRole } from "next-vibe/identity/roles/enum";
 import {
   objectField,
+  objectOptionalField,
   requestField,
   responseArrayField,
   responseField,
@@ -106,7 +107,7 @@ const { GET } = createEndpoint({
       }),
 
       // === FILTERS ===
-      filters: objectField(scopedTranslation, {
+      filters: objectOptionalField(scopedTranslation, {
         type: WidgetType.CONTAINER,
         title: "search.get.sections.filters.title" as const,
         description: "search.get.sections.filters.description" as const,
@@ -146,7 +147,7 @@ const { GET } = createEndpoint({
       }),
 
       // === PAGINATION ===
-      pagination: objectField(scopedTranslation, {
+      pagination: objectOptionalField(scopedTranslation, {
         type: WidgetType.CONTAINER,
         title: "search.get.sections.pagination.title" as const,
         description: "search.get.sections.pagination.description" as const,
@@ -159,14 +160,20 @@ const { GET } = createEndpoint({
             fieldType: FieldDataType.NUMBER,
             label: "search.get.page.label" as const,
             description: "search.get.page.description" as const,
-            schema: z.coerce.number().min(1).optional().default(1),
+            schema: z.coerce.number().int().min(1).optional().default(1),
           }),
           limit: requestField(scopedTranslation, {
             type: WidgetType.FORM_FIELD,
             fieldType: FieldDataType.NUMBER,
             label: "search.get.limit.label" as const,
             description: "search.get.limit.description" as const,
-            schema: z.coerce.number().min(1).max(100).optional().default(10),
+            schema: z.coerce
+              .number()
+              .int()
+              .min(1)
+              .max(100)
+              .optional()
+              .default(10),
           }),
         },
       }),

@@ -71,6 +71,34 @@ export const whopPaymentSchema = z.object({
   // "bank_declined", ...) and Whop's plain-words reason.
   decline_code: z.string().nullable().optional(),
   failure_message: z.string().nullable().optional(),
+  // Card holder details, read for the manual ID check that unlocks the API
+  // for card buyers (src/api-keys/unlock). Never stored on our side.
+  billing_address: z
+    .object({
+      name: z.string().nullable().optional(),
+      country: z.string().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
+  payment_instrument: z
+    .object({
+      card: z
+        .object({
+          brand: z.string().nullable().optional(),
+          last4: z.string().nullable().optional(),
+          issuing_country: z.string().nullable().optional(),
+        })
+        .nullable()
+        .optional(),
+    })
+    .nullable()
+    .optional(),
+  three_ds_verified: z.boolean().nullable().optional(),
+  verification_checks: z
+    .object({ card_holder_name: z.string().nullable().optional() })
+    .nullable()
+    .optional(),
+  dispute_alerted_at: z.string().nullable().optional(),
   metadata: metadataSchema,
 });
 export type WhopPayment = z.infer<typeof whopPaymentSchema>;
@@ -127,6 +155,8 @@ export const whopCheckoutConfigurationSchema = z.object({
 export const whopProductSchema = z.object({
   id: z.string(),
   title: z.string(),
+  headline: z.string().nullable().optional(),
+  description: z.string().nullable().optional(),
   metadata: metadataSchema,
 });
 export type WhopProduct = z.infer<typeof whopProductSchema>;
@@ -185,7 +215,7 @@ type JsonValue =
  * Idempotency-Key when given (Whop replays the stored response for 24 h).
  */
 export async function whopRequest<T extends z.ZodType>(params: {
-  method: "GET" | "POST" | "PATCH";
+  method: "GET" | "POST" | "PATCH" | "DELETE";
   path: string;
   schema: T;
   body?: { [key: string]: JsonValue };
@@ -253,6 +283,28 @@ export function getWhopPayment(
     path: `/payments/${encodeURIComponent(paymentId)}`,
     schema: whopPaymentSchema,
   });
+}
+
+const deletedSchema = z.object({ id: z.string(), deleted: z.boolean() });
+
+/**
+ * Close a checkout configuration so its purchase URL takes no more payments.
+ * Whop checkout links are reusable: one link took 8 card attempts from 8
+ * fresh Whop accounts in 30 s and paid twice (2026-12-06). Already gone
+ * (404) counts as closed.
+ */
+export async function deleteWhopCheckoutConfiguration(
+  checkoutId: string,
+): Promise<WhopResult<true>> {
+  const result = await whopRequest({
+    method: "DELETE",
+    path: `/checkout_configurations/${encodeURIComponent(checkoutId)}`,
+    schema: deletedSchema,
+  });
+  if (result.ok || result.status === 404) {
+    return { ok: true, data: true };
+  }
+  return result;
 }
 
 const accountSchema = z.object({ id: z.string() });

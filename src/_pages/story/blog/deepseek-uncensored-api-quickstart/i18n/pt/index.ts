@@ -9,7 +9,7 @@ export const translations: typeof enTranslations = {
     imageAlt:
       "Uma primeira requisição à API do DeepSeek sem censura, passo a passo",
     keywords:
-      "DeepSeek uncensored API, API DeepSeek sem censura, DeepSeek sem censura, DeepSeek 4.1 Flash uncensored API, DeepSeek V4.1 Flash abliterated API, DeepSeek abliterated API, ID do modelo DeepSeek sem censura, DeepSeek sem censura OpenAI SDK, DeepSeek sem censura Python, {{appName}}",
+      "DeepSeek uncensored API, API DeepSeek sem censura, DeepSeek sem censura, DeepSeek 4.1 Flash uncensored API, API DeepSeek V4.1 Flash abliterado, DeepSeek abliterated API, ID do modelo DeepSeek sem censura, DeepSeek sem censura OpenAI SDK, DeepSeek sem censura Python, {{appName}}",
   },
   hero: {
     backToBlog: "Voltar ao blog",
@@ -75,7 +75,7 @@ export const translations: typeof enTranslations = {
       "As duas vêm do mesmo modelo base. Mudam na forma como foram feitas e no que aceitam.",
     venice:
       "ID {{id}}. Servido por vários provedores upstream, com chamadas de ferramentas. Algumas das suas rotas aceitam imagens, outras só texto. {{price}} por mensagem de referência.",
-    csf: "ID {{id}}. Uma versão abliterated do DeepSeek V4.1 Flash 1017 feita pelo desenvolvedor jcartu: segundo o model card, as direções de recusa foram removidas dos pesos, sem nenhum fine-tune. Só texto, com chamadas de ferramentas. {{price}} por mensagem de referência.",
+    csf: "ID {{id}}. Uma versão abliterada do DeepSeek V4.1 Flash 1017 feita pelo desenvolvedor jcartu: segundo o model card, as direções de recusa foram removidas dos pesos, sem nenhum fine-tune. Só texto, com chamadas de ferramentas. {{price}} por mensagem de referência.",
     ruleDefault:
       "Padrão: comece pelo primeiro ID da tabela. É o que tem mais rotas upstream.",
     ruleText:
@@ -156,7 +156,7 @@ export const translations: typeof enTranslations = {
     title: "Limites, sem rodeios",
     intro: "O que as versões sem censura não mudam.",
     refusals:
-      "Menos recusas, não zero. Um modelo abliterated ainda pode recusar ou errar fatos. Teste com os seus prompts reais.",
+      "Menos recusas, não zero. Um modelo abliterado ainda pode recusar ou errar fatos. Teste com os seus prompts reais.",
     upstream:
       "O seu prompt passa por nós até o provedor upstream que serve o modelo, sob os termos desse provedor. A API não grava conversas, só o registro de cobrança.",
     knowledge:

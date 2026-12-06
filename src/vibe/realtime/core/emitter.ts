@@ -86,10 +86,12 @@ function publishWsEvent<T extends AnyEndpointEventEnvelope>(
   msg: Omit<WsWireMessage<T>, "seq">,
   logger: EndpointLogger,
   user: JwtPayloadType,
+  onPublished?: () => void,
 ): void {
   const local = getLocalBroadcast();
   if (local) {
     local.broadcastToAll(msg.channel, msg.event, msg.data);
+    onPublished?.();
     return;
   }
   // No proxy in this process AND none reachable over loopback — a standalone CLI
@@ -116,7 +118,10 @@ function publishWsEvent<T extends AnyEndpointEventEnvelope>(
       headers: { "content-type": "application/json" },
       body,
     }).then(
-      () => {
+      (response) => {
+        if (response.ok) {
+          onPublished?.();
+        }
         // Successful POST: proxy is alive — clear any stale latch so future emits
         // go through (handles proxy restart recovery).
         broadcastSinkUnreachable = false;
@@ -245,6 +250,8 @@ type ChannelRequestData<TEndpoint extends CreateApiEndpointAny> = {
  * conditionally optional). Independent of the endpoint's channel shape.
  */
 interface EmitterOptions {
+  /** Observe completion of an unbatched local publication. */
+  readonly observePublish?: (event: string) => (() => void) | undefined;
   /** When provided, local delivery goes through the batcher instead of direct publish. */
   readonly batcher?: {
     emit: (channel: string, event: string, data: WsWireMessage["data"]) => void;
@@ -418,6 +425,7 @@ export function createEndpointEmitter<TEndpoint extends CreateApiEndpointAny>(
           },
           logger,
           user,
+          options.observePublish?.(eventName),
         );
       }
       delivered = true;

@@ -2,20 +2,20 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "123 model. Mata, telinga, tangan. Satu pendamping.",
+    title: "Mengobrol dan berkarya di chat yang sama",
     description:
-      "unbottled membenahi semua yang masih kasar. 123 model yang melihat, mendengar, bicara, dan membuat gambar, video, musik, plus pendamping yang berani membantah.",
+      "Pembaruan April menghadirkan model baru dan pendamping AI yang berani berbeda pendapat. Buat gambar, video, atau musik tanpa keluar dari chat.",
     category: "Pembaruan produk",
     imageAlt: "unbottled.ai: pembaruan produk April 2026",
     keywords:
-      "unbottled ai, AI multimodal, 123 model, pendamping AI, ekonomi skill, pembuatan gambar, AI kebebasan berbicara, Thea, Hermes",
+      "unbottled ai, AI multimodal, katalog model AI, pendamping AI, ekonomi skill, pembuatan gambar, AI kebebasan berbicara, Thea, Hermes",
   },
 
   hero: {
     backToBlog: "Kembali ke blog",
     category: "Pembaruan produk",
     readTime: "7 menit baca",
-    title: "123 model. Mata, telinga, tangan. Satu pendamping.",
+    title: "Mengobrol dan berkarya di chat yang sama",
     subtitle:
       "Kami membangun ulang bagian yang rusak dan merilis sesuatu yang diam-diam sudah lama kami kerjakan. Ini yang benar-benar berbeda sekarang.",
     quote:
@@ -30,7 +30,7 @@ export const translations: typeof enTranslations = {
 
   whatsNew: {
     label: "Yang berubah",
-    item1: "123 model: mainstream, open, tanpa sensor",
+    item1: "Model populer, terbuka, dan tanpa sensor",
     item2:
       "Setiap model kini bisa melihat, mendengar, menonton video, dan berkarya",
     item3: "Pembuatan gambar, video, dan musik (beta)",
@@ -131,7 +131,7 @@ export const translations: typeof enTranslations = {
 
   selfHost: {
     title: "Luncurkan platform AI Anda sendiri. Sejak hari pertama.",
-    p1: "{{appName}} open source dan bisa di-self-host. Jalankan ke-123 model, pendamping, skill, pembuatan media, pemantauan error, dan ekonomi skill di server Anda sendiri.",
+    p1: "Kode {{appName}} terbuka. Di server sendiri, Anda bisa menjalankan katalog model, pendamping AI, skill, pembuatan media, pemantauan galat, dan bursa skill.",
     p2: "Jika Anda membangun produk atau startup berbasis AI, Anda tidak perlu mulai dari nol. Self-host next-vibe dan Anda langsung di level unbottled sejak hari pertama. Merek Anda, model Anda, aturan Anda.",
     note: "Varian self-hosted dirawat secara aktif. Termasuk dokumentasi, panduan deployment, dan dukungan komunitas.",
   },
@@ -171,7 +171,7 @@ export const translations: typeof enTranslations = {
   },
 
   cta: {
-    title: "123 model. Satu chat. Silakan uji sampai rusak.",
+    title: "Pilih model dan mulai mengobrol",
     subtitle:
       "Pilih pendamping, lempar file apa pun ke sana, dan ceritakan apa yang masih terasa kasar.",
   },

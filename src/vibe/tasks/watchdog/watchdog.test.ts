@@ -63,7 +63,9 @@ async function insertRunningTask(
   return id;
 }
 
-async function incidentsFor(taskId: string) {
+async function incidentsFor(
+  taskId: string,
+): Promise<(typeof taskIncidents.$inferSelect)[]> {
   return db
     .select()
     .from(taskIncidents)
@@ -123,6 +125,13 @@ describe("task watchdog sweep", () => {
     expect(incidents[0].type).toBe(TaskIncidentType.TIMEOUT);
     expect(incidents[0].reason).toContain("limit");
     expect(incidents[0].resolvedAt).toBeNull();
+    expect(incidents[0].metadata).toMatchObject({
+      checkPhase: "sweep",
+      ageMs: expect.any(Number),
+      maxDurationMs: TASK_WATCHDOG_CONFIG.maxDurationMs.default,
+      configuredTimeoutMs: 60_000,
+      lastBilledStepAgeMs: null,
+    });
 
     // orphan (no process holds it): the sweep wrote the history row itself
     const history = await db

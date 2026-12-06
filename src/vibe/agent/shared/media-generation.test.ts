@@ -8,11 +8,23 @@
 import { describe, expect, it, spyOn } from "bun:test";
 import { UserPermissionRole } from "next-vibe/identity/roles/enum";
 
+import {
+  CREDIT_VALUE_USD,
+  STANDARD_MARKUP_PERCENTAGE,
+} from "@/products/constants";
+
 const JPEG_DATA_URI = "data:image/jpeg;base64,/9j/4AAQSkZJRg==";
 
 it("records a local media wallet refusal before generation and accepts the exact price", async () => {
-  const { fail, success, ErrorResponseTypes } = await import("next-vibe/core/route/response.schema");
+  const { coreEnv } = await import("next-vibe/core/env");
+  const { fail, success, ErrorResponseTypes } =
+    await import("next-vibe/core/route/response.schema");
+  const { OperationalOutcome } =
+    await import("next-vibe/logger/operational-outcomes");
+  const { hasReportedHttpRefusal, setHttpSecurityContext } =
+    await import("next-vibe/logger/security-event");
   const { createEndpointLogger } = await import("next-vibe/logger/server");
+  const { NextRequest } = await import("next-vibe/ui/lib/request");
   const { CreditRepository } = await import("@/credits/repository");
   const spending = await import("@/credits/anti-farming/spending");
   const { ImageGenModelId } = await import("../image-generation/models");
@@ -20,47 +32,153 @@ it("records a local media wallet refusal before generation and accepts the exact
   const { scopedTranslation } = await import("@/credits/public-cap/i18n");
   const { t } = scopedTranslation.scopedT("en-GLOBAL");
   const logger = createEndpointLogger(false, "en-GLOBAL");
+  const info = spyOn(logger, "info").mockImplementation(() => undefined);
   const warn = spyOn(logger, "warn").mockImplementation(() => undefined);
   const freeBalance = {
-    total: 0.5, free: 0.5, permanent: 0, expiring: 0, earned: 0, capacity: 7, expiresAt: null,
+    total: 0.5,
+    free: 0.5,
+    permanent: 0,
+    expiring: 0,
+    earned: 0,
+    capacity: 7,
+    expiresAt: null,
   };
-  const wallet = spyOn(CreditRepository, "getBalance").mockResolvedValue(success(freeBalance));
-  const eligible = spyOn(spending, "protectedBalance").mockResolvedValue(success(0.5));
-  const cap = spyOn(CreditRepository, "checkFeatureFreeTierCap").mockResolvedValue(success());
+  const wallet = spyOn(CreditRepository, "getBalance").mockResolvedValue(
+    success(freeBalance),
+  );
+  const eligible = spyOn(spending, "protectedBalance").mockResolvedValue(
+    success(0.5),
+  );
+  const cap = spyOn(
+    CreditRepository,
+    "checkFeatureFreeTierCap",
+  ).mockResolvedValue(success());
   const user = {
     isPublic: true as const,
     leadId: "11111111-1111-4111-8111-111111111111",
     roles: [UserPermissionRole.PUBLIC],
   };
   try {
-    const refused = await checkMediaBalance(user, 0.7, "en-GLOBAL", logger, ImageGenModelId.FLUX_PRO);
-    expect(refused).toMatchObject({ success: false, errorType: ErrorResponseTypes.PAYMENT_REQUIRED });
-    expect(warn).toHaveBeenCalledWith("[MediaGen] Wallet balance refused generation", {
-      refusalDetail: { model: ImageGenModelId.FLUX_PRO, balanceCredits: 0.5, requiredCredits: 0.7, stage: "before-provider-request" },
+    const refused = await checkMediaBalance(
+      user,
+      0.7,
+      "en-GLOBAL",
+      logger,
+      ImageGenModelId.FLUX_PRO,
+    );
+    expect(refused).toMatchObject({
+      success: false,
+      errorType: ErrorResponseTypes.PAYMENT_REQUIRED,
     });
+    expect(!refused.success && hasReportedHttpRefusal(refused)).toBe(false);
+    expect(info).toHaveBeenCalledWith(
+      OperationalOutcome.MEDIA_WALLET_BELOW_ESTIMATE,
+      {
+        refusalDetail: {
+          model: ImageGenModelId.FLUX_PRO,
+          publicCaller: true,
+          balanceCredits: 0.5,
+          eligibleCredits: 0.5,
+          freeCredits: 0.5,
+          permanentCredits: 0,
+          expiringCredits: 0,
+          earnedCredits: 0,
+          requiredCredits: 0.7,
+          stage: "before-provider-request",
+        },
+      },
+    );
+    expect(warn).not.toHaveBeenCalled();
     expect(cap).not.toHaveBeenCalled();
-    const granted = await checkMediaBalance(user, 0.5, "en-GLOBAL", logger, ImageGenModelId.FLUX_PRO);
+
+    const studioLogger = createEndpointLogger(false, "en-GLOBAL");
+    const studioInfo = spyOn(studioLogger, "info").mockImplementation(
+      () => undefined,
+    );
+    const studioRequest = new NextRequest(
+      new URL(
+        "/api/en-GLOBAL/vibe/agent/image-generation",
+        coreEnv.NEXT_PUBLIC_APP_URL,
+      ),
+      {
+        method: "POST",
+        headers: { "sec-fetch-site": "same-origin" },
+      },
+    );
+    setHttpSecurityContext(
+      studioLogger,
+      studioRequest.headers,
+      undefined,
+      studioRequest,
+    );
+    const studioRefused = await checkMediaBalance(
+      user,
+      0.7,
+      "en-GLOBAL",
+      studioLogger,
+      ImageGenModelId.FLUX_PRO,
+    );
+    expect(!studioRefused.success && hasReportedHttpRefusal(studioRefused)).toBe(
+      true,
+    );
+    expect(studioInfo).toHaveBeenCalledWith(
+      OperationalOutcome.MEDIA_WALLET_BELOW_ESTIMATE,
+      expect.objectContaining({
+        refusalDetail: expect.objectContaining({
+          model: ImageGenModelId.FLUX_PRO,
+        }),
+      }),
+    );
+    studioInfo.mockRestore();
+
+    const granted = await checkMediaBalance(
+      user,
+      0.5,
+      "en-GLOBAL",
+      logger,
+      ImageGenModelId.FLUX_PRO,
+    );
     expect(granted.success).toBe(true);
-    expect(warn).toHaveBeenCalledTimes(1);
+    expect(info).toHaveBeenCalledTimes(1);
+    expect(warn).not.toHaveBeenCalled();
     expect(cap).toHaveBeenCalledTimes(1);
     const exhausted = fail({
       message: t("repository.capExceeded"),
       errorType: ErrorResponseTypes.PAYMENT_REQUIRED,
-      allowance: { scope: "pool", remaining: 0, resetsAt: "2026-12-02T00:00:00.000Z" },
+      allowance: {
+        scope: "pool",
+        remaining: 0,
+        resetsAt: "2026-12-02T00:00:00.000Z",
+      },
     });
     cap.mockResolvedValueOnce(exhausted);
     expect(
-      await checkMediaBalance(user, 0.5, "en-GLOBAL", logger, ImageGenModelId.FLUX_PRO),
+      await checkMediaBalance(
+        user,
+        0.5,
+        "en-GLOBAL",
+        logger,
+        ImageGenModelId.FLUX_PRO,
+      ),
     ).toEqual(exhausted);
-    wallet.mockResolvedValueOnce(success({ ...freeBalance, free: 0, permanent: 0.5 }));
+    wallet.mockResolvedValueOnce(
+      success({ ...freeBalance, free: 0, permanent: 0.5 }),
+    );
     expect(
-      await checkMediaBalance(user, 0.5, "en-GLOBAL", logger, ImageGenModelId.FLUX_PRO),
+      await checkMediaBalance(
+        user,
+        0.5,
+        "en-GLOBAL",
+        logger,
+        ImageGenModelId.FLUX_PRO,
+      ),
     ).toMatchObject({ success: true });
     expect(cap).toHaveBeenCalledTimes(2);
   } finally {
     cap.mockRestore();
     eligible.mockRestore();
     wallet.mockRestore();
+    info.mockRestore();
     warn.mockRestore();
   }
 });
@@ -120,7 +238,12 @@ describe("resolveMediaReference (no storage access)", () => {
       ),
     ).toBeNull();
     expect(
-      await resolveMediaReference("/not/storage.png", user, logger, "en-GLOBAL"),
+      await resolveMediaReference(
+        "/not/storage.png",
+        user,
+        logger,
+        "en-GLOBAL",
+      ),
     ).toBeNull();
   });
 });
@@ -131,10 +254,15 @@ describe("resolveMediaReference (Cortex upload paths)", () => {
     const calls: string[] = [];
     const userId = "22222222-2222-4222-8222-222222222222";
     void mock.module("../cortex/mounts/uploads", () => ({
-      resolveUploadAttachmentUrl: (ownerId: string, path: string): string | null => {
+      resolveUploadAttachmentUrl: (
+        ownerId: string,
+        path: string,
+      ): string | null => {
         expect(ownerId).toBe(userId);
         calls.push(path);
-        return path.endsWith("-png.md") ? "https://cdn.example.com/stored.png" : null;
+        return path.endsWith("-png.md")
+          ? "https://cdn.example.com/stored.png"
+          : null;
       },
     }));
     const { resolveMediaReference } = await import("./media-generation");
@@ -149,9 +277,9 @@ describe("resolveMediaReference (Cortex upload paths)", () => {
     // Prod 2026-11-25: image-to-image got this exact shape and 404ed.
     const prodShape =
       "https://unbottled.ai/uploads/images/zdj-cie-08291f9b-2020-4314-bf35-449c4213eaa1/remote-db0c7f6a-b04a-48ec-b7e0-82d04c5f5528-1-png.md";
-    expect(await resolveMediaReference(prodShape, user, logger, "en-GLOBAL")).toBe(
-      "https://cdn.example.com/stored.png",
-    );
+    expect(
+      await resolveMediaReference(prodShape, user, logger, "en-GLOBAL"),
+    ).toBe("https://cdn.example.com/stored.png");
     expect(
       await resolveMediaReference(
         "/uploads/images/t-08291f9b-2020-4314-bf35-449c4213eaa1/a-png.md",
@@ -177,9 +305,8 @@ describe("resolveMediaReference (own thread files)", () => {
   it("reads a relative thread-file URL with the caller's permissions and inlines the bytes", async () => {
     // Prod 2026-11-30: execute-tool passed describe_image this root-relative
     // form (cortex /uploads sidecars and generate_image results return it).
-    const { ChatFileRepository } = await import(
-      "../chat/threads/files/[threadId]/[filename]/repository"
-    );
+    const { ChatFileRepository } =
+      await import("../chat/threads/files/[threadId]/[filename]/repository");
     const { resolveMediaReference } = await import("./media-generation");
     const { createEndpointLogger } = await import("next-vibe/logger/server");
     const logger = createEndpointLogger(false, "en-GLOBAL");
@@ -240,41 +367,183 @@ describe("resolveMediaReference (own thread files)", () => {
   });
 });
 
-describe("resolveMediaUpstreamCost", () => {
-  it("records reported provider cost as upstream_cost and listed-price media as token_price fallback", async () => {
+describe("media credit holds", () => {
+  it("reserves quoted credits before dispatch, refuses when held by concurrent work, and releases on failure", async () => {
+    const { success, ErrorResponseTypes } =
+      await import("next-vibe/core/route/response.schema");
+    const { createEndpointLogger } = await import("next-vibe/logger/server");
+    const { CreditRepository } = await import("@/credits/repository");
+    const spending = await import("@/credits/anti-farming/spending");
+    const { VideoGenModelId } = await import("../video-generation/models");
     const { ApiProvider } = await import("../models/models");
-    const { resolveMediaUpstreamCost } = await import("./media-generation");
-
-    expect(
-      resolveMediaUpstreamCost(13, ApiProvider.OPENROUTER, 0.1),
-    ).toEqual({
-      upstreamCostUsd: 0.1,
-      fallbackCostUsd: 0,
-      upstreamProvider: null,
-      billingBasis: "upstream_cost",
-    });
-
-    const veniceFallback = resolveMediaUpstreamCost(
-      1.3,
-      ApiProvider.VENICE_AI,
-      undefined,
+    const { checkMediaBalance, deductMediaCredits } =
+      await import("./media-generation");
+    const logger = createEndpointLogger(false, "en-GLOBAL");
+    const info = spyOn(logger, "info").mockImplementation(() => undefined);
+    const wallet = spyOn(CreditRepository, "getBalance").mockResolvedValue(
+      success({
+        total: 40,
+        free: 0,
+        permanent: 40,
+        expiring: 0,
+        earned: 0,
+        capacity: 7,
+        expiresAt: null,
+      }),
     );
-    expect(veniceFallback?.upstreamCostUsd).toBe(0);
-    expect(veniceFallback?.fallbackCostUsd).toBeCloseTo(0.01, 12);
-    expect(veniceFallback?.billingBasis).toBe("token_price");
-
-    const modelsLabFallback = resolveMediaUpstreamCost(
-      54.6,
-      ApiProvider.MODELSLAB,
-      undefined,
+    const eligible = spyOn(spending, "protectedBalance").mockResolvedValue(
+      success(40),
     );
-    expect(modelsLabFallback?.upstreamCostUsd).toBe(0);
-    expect(modelsLabFallback?.fallbackCostUsd).toBeCloseTo(0.42, 12);
-    expect(modelsLabFallback?.billingBasis).toBe("token_price");
+    const reserve = spyOn(CreditRepository, "reserveModelRequest")
+      .mockResolvedValueOnce(
+        success({
+          holdId: "hold-video-1",
+          granted: 33.7,
+          available: 40,
+          spendable: 40,
+          reserved: 0,
+        }),
+      )
+      .mockResolvedValueOnce(
+        success({
+          holdId: null,
+          granted: 0,
+          available: 6.3,
+          spendable: 40,
+          reserved: 33.7,
+          activeHolderCount: 1,
+        }),
+      );
+    const release = spyOn(
+      CreditRepository,
+      "releaseCreditHolds",
+    ).mockResolvedValue(undefined);
+    const deduct = spyOn(
+      CreditRepository,
+      "deductCreditsForFeature",
+    ).mockResolvedValue(success({ deducted: 33.7, messageId: "tx-1" }));
+    const user = {
+      isPublic: false as const,
+      id: "22222222-2222-4222-8222-222222222222",
+      leadId: "11111111-1111-4111-8111-111111111111",
+      roles: [UserPermissionRole.CUSTOMER],
+    };
 
-    // Self-hosted relay bills remote credits, not direct upstream USD.
-    expect(
-      resolveMediaUpstreamCost(5.2, ApiProvider.UNBOTTLED, undefined),
-    ).toBeUndefined();
+    try {
+      const first = await checkMediaBalance(
+        user,
+        33.7,
+        "en-GLOBAL",
+        logger,
+        VideoGenModelId.KLING_V2_5_TURBO_T2V,
+        { reserve: true },
+      );
+      expect(first.success).toBe(true);
+      if (!first.success) {
+        return;
+      }
+      expect(first.data.holdId).toBe("hold-video-1");
+      expect(reserve).toHaveBeenCalledWith(
+        {
+          user,
+          model: VideoGenModelId.KLING_V2_5_TURBO_T2V,
+          desired: 33.7,
+          minimum: 33.7,
+        },
+        logger,
+        first.data.tCredits,
+        "en-GLOBAL",
+      );
+
+      // Concurrent request sees pool credits held and is refused before dispatch.
+      const second = await checkMediaBalance(
+        user,
+        33.7,
+        "en-GLOBAL",
+        logger,
+        VideoGenModelId.KLING_V2_5_TURBO_T2V,
+        { reserve: true },
+      );
+      expect(second).toMatchObject({
+        success: false,
+        errorType: ErrorResponseTypes.PAYMENT_REQUIRED,
+      });
+      expect(info).toHaveBeenCalledWith(
+        "[MediaGen] Pool credits held by another in-flight request",
+        expect.objectContaining({
+          refusalDetail: expect.objectContaining({
+            model: VideoGenModelId.KLING_V2_5_TURBO_T2V,
+            requiredCredits: 33.7,
+            reservedCredits: 33.7,
+            availableCredits: 6.3,
+          }),
+        }),
+      );
+
+      // Settlement forwards holdIds to deductCreditsForFeature so the hold is
+      // cleared inside the debit transaction; settled release skips DELETE.
+      const billed = await deductMediaCredits(
+        user,
+        33.7,
+        "generate_video",
+        "en-GLOBAL",
+        logger,
+        first.data.tCredits,
+        {
+          modelId: VideoGenModelId.KLING_V2_5_TURBO_T2V,
+          apiProvider: ApiProvider.MODELSLAB,
+          providerJobId: "195872463",
+        },
+        undefined,
+        first.data.holdId ? [first.data.holdId] : undefined,
+      );
+      expect(billed.success).toBe(true);
+      expect(deduct.mock.lastCall?.[8]).toEqual(["hold-video-1"]);
+      // No reported cost: the ledger still records the listed provider cost.
+      expect(deduct.mock.lastCall?.[7]).toEqual({
+        upstreamCostUsd: 0,
+        fallbackCostUsd: expect.closeTo(
+          (33.7 / (1 + STANDARD_MARKUP_PERCENTAGE)) * CREDIT_VALUE_USD,
+          9,
+        ),
+        upstreamProvider: null,
+        billingBasis: "token_price",
+      });
+      await first.data.releaseHold?.(true);
+      expect(release).not.toHaveBeenCalled();
+
+      // Unsettled release (failed/cancelled generation) frees the hold once.
+      reserve.mockResolvedValueOnce(
+        success({
+          holdId: "hold-video-2",
+          granted: 33.7,
+          available: 40,
+          spendable: 40,
+          reserved: 0,
+        }),
+      );
+      const cancelled = await checkMediaBalance(
+        user,
+        33.7,
+        "en-GLOBAL",
+        logger,
+        VideoGenModelId.KLING_V2_5_TURBO_T2V,
+        { reserve: true },
+      );
+      expect(cancelled.success).toBe(true);
+      if (cancelled.success) {
+        await cancelled.data.releaseHold?.(false);
+        await cancelled.data.releaseHold?.(false);
+      }
+      expect(release).toHaveBeenCalledTimes(1);
+      expect(release).toHaveBeenCalledWith(["hold-video-2"], logger);
+    } finally {
+      deduct.mockRestore();
+      release.mockRestore();
+      reserve.mockRestore();
+      eligible.mockRestore();
+      wallet.mockRestore();
+      info.mockRestore();
+    }
   });
 });

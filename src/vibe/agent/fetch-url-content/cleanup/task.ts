@@ -5,7 +5,10 @@
 
 import "server-only";
 
-import { CRON_SCHEDULES, TASK_TIMEOUTS } from "next-vibe/tasks/constants";
+import {
+  CRON_SCHEDULE_HELPERS,
+  TASK_TIMEOUTS,
+} from "next-vibe/tasks/constants";
 import { CronTaskPriority, TaskCategory } from "next-vibe/tasks/enum";
 import {
   createCronTask,
@@ -19,7 +22,7 @@ const urlCacheCleanupTask = createCronTask(definitions.POST, tools.POST, {
   id: "url-cache-cleanup",
   name: "cleanup.name",
   description: "cleanup.description",
-  schedule: CRON_SCHEDULES.WEEKLY_SUNDAY_MIDNIGHT,
+  schedule: CRON_SCHEDULE_HELPERS.weeklyAt(0, 0, 47),
   category: TaskCategory.MAINTENANCE,
   enabled: true,
   hidden: true,

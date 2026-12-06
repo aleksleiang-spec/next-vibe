@@ -5,12 +5,12 @@ export const translations: typeof enTranslations = {
     maintenance: "Manutenzione",
   },
   post: {
-    title: "Pulizia dei media degli ospiti",
-    titleShort: "Pulizia dei media degli ospiti",
+    title: "Pulizia dei file in incognito e degli ospiti",
+    titleShort: "Conservazione dei file",
     description:
-      "Eliminare i supporti che gli ospiti generati in chat incognito e strumento standalone viene eseguito una volta che passa la finestra di ritenzione. Solo gli ospiti che non si sono mai iscritti o si sono registrati. I file salvati e i file di account non vengono mai toccati.",
+      "I file delle chat in incognito e degli strumenti usati come ospite vengono eliminati dopo quattro mesi. La scadenza vale anche per i file in incognito creati dopo aver effettuato l’accesso.",
     container: {
-      title: "Pulizia dei media degli ospiti",
+      title: "Pulizia dei file in incognito e degli ospiti",
       description: "Correre o visualizzare in anteprima la pulizia",
     },
     fields: {
@@ -37,7 +37,7 @@ export const translations: typeof enTranslations = {
       skippedTooNew: "Kept: ritenzione interna",
       skippedUserOwned: "Kept: di proprietà del conto",
       skippedUnowned: "Kept: nessun proprietario",
-      skippedAccountLead: "Kept: piombo collegato a un account",
+      skippedAccountLead: "Conservati: file di Studio associati a un account",
       deferred: "Deferito alla prossima corsa",
       failed: "Sfigato",
       rowsDeleted: "Record di Studio eliminati",
@@ -46,21 +46,21 @@ export const translations: typeof enTranslations = {
     },
     success: {
       title: "Pulizia fatta",
-      description: "I supporti ospiti esplosivi rimossi",
+      description: "Controllo dei tempi di conservazione completato",
     },
   },
   errors: {
     scheduledOnly:
-      "Solo il processo pianificato in produzione può eliminare questi file.",
-    failed: "La pulizia dei media degli ospiti non è riuscita: {{error}}",
+      "Solo l’attività pianificata in produzione può eliminare i file.",
+    failed: "Impossibile completare la pulizia dei file: {{error}}",
     server: {
       title: "Errore di pulizia",
-      description: "La pulizia dei media degli ospiti non è riuscita",
+      description: "Impossibile completare la pulizia dei file",
     },
   },
   task: {
-    name: "Pulizia dei file degli ospiti",
+    name: "Pulizia dei file in incognito e degli ospiti",
     description:
-      "Elimina ogni giorno i file scaduti degli ospiti dalle chat in incognito e dalle esecuzioni autonome degli strumenti.",
+      "Ogni giorno elimina i file scaduti delle chat in incognito e degli strumenti usati come ospite.",
   },
 };

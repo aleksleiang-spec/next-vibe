@@ -43,7 +43,7 @@ export const translations: typeof enTranslations = {
     title: "Ce qu'il faut comparer avant de changer",
     intro: "Cinq questions suffisent.",
     models:
-      "Modèles : un modèle maison ou un vrai choix ? Abliterated, vraiment non censuré, et Claude, GPT et Gemini restent-ils accessibles au même endroit ?",
+      "Modèles : un modèle maison ou un vrai choix ? Ablitéré, vraiment non censuré, et Claude, GPT et Gemini restent-ils accessibles au même endroit ?",
     filter:
       "Filtre : qu'est-ce qui est permis en gratuit, qu'est-ce qui demande une offre payante, et y a-t-il une vérification d'âge ?",
     privacy:
@@ -127,7 +127,7 @@ export const translations: typeof enTranslations = {
       a: "Pas sur {{appName}} : le chat en navigation privée fonctionne sans. Un compte gratuit garde vos chats sur tous vos appareils et porte le quota gratuit à {{freeCredits}} crédits par mois.",
     },
     chatgptLink: "Une alternative à ChatGPT sans censure",
-    kindsLink: "Abliterated, affiné ou sa propre vision : les trois types",
+    kindsLink: "Ablitéré, affiné ou sa propre vision : les trois types",
   },
   cta: {
     title: "Choisissez le modèle. Pas seulement le filtre.",

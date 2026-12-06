@@ -2,11 +2,11 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   taskHome: {
-    startView: "शुरुआती व्यू",
+    startView: "काम के क्षेत्र",
     all: "सभी काम",
-    accountant: "अकाउंटिंग",
-    ceo: "प्रबंधन",
-    support: "कैशियर और सपोर्ट",
+    accountant: "लेखा",
+    ceo: "कारोबार के नतीजे",
+    support: "बिक्री और ग्राहक सहायता",
     nextTasks: "काम शुरू करें",
     moreTasks: "और काम",
     noTasks: "इस व्यू में कोई काम उपलब्ध नहीं है।",
@@ -81,8 +81,7 @@ export const translations: typeof enTranslations = {
       recordBill: {
         title: "सप्लायर का बिल दर्ज करें",
         terms: "इनवॉइस बुक करें, खरीद का बिल, वेंडर, बिल एंट्री",
-        description:
-          "सप्लायर का बिल खोलें या मिले हुए दस्तावेज़ से नया बिल बनाएँ।",
+        description: "सप्लायर का बिल खोलें या मिले हुए दस्तावेज़ से नया बिल बनाएँ।",
       },
       refundPayment: {
         title: "पेमेंट खोजें या रिफ़ंड शुरू करें",

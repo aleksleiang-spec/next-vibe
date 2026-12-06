@@ -10,7 +10,7 @@ import {
   type E2ECreditUser,
 } from "next-vibe/agent/ai-stream/testing/e2e-credit-user";
 import { agentEnv } from "next-vibe/agent/env";
-import { listedCostToCredits } from "next-vibe/agent/models/models";
+import { ApiProvider, listedCostToCredits } from "next-vibe/agent/models/models";
 import { rootlessToolExecutionContext } from "next-vibe/core/execution-context";
 import { defaultLocale } from "next-vibe/core/i18n/core/config";
 import { db } from "next-vibe/database";
@@ -171,7 +171,12 @@ describe("POST /v1/embeddings", () => {
   async function chargedSince(
     user: JwtPrivatePayloadType,
     since: Date,
-  ): Promise<{ amount: number; feature: string | null }[]> {
+  ): Promise<
+    Pick<
+      typeof creditTransactions.$inferSelect,
+      "amount" | "feature" | "modelId" | "metadata"
+    >[]
+  > {
     const leadIds = (
       await db
         .select({ leadId: userLeadLinks.leadId })
@@ -182,6 +187,8 @@ describe("POST /v1/embeddings", () => {
       .select({
         amount: creditTransactions.amount,
         feature: creditTransactions.feature,
+        modelId: creditTransactions.modelId,
+        metadata: creditTransactions.metadata,
       })
       .from(creditTransactions)
       .innerJoin(
@@ -342,7 +349,7 @@ describe("POST /v1/embeddings", () => {
     expect(body.data.map((d) => d.index)).toEqual([0, 1]);
     expect(body.data[0]?.embedding).toEqual([0.125, -0.5, 0.25]);
     expect(body.usage.prompt_tokens).toBe(14);
-    const expected = listedCostToCredits(0.0004);
+    const expected = listedCostToCredits(0.0004, ApiProvider.OPENROUTER);
     expect(body.credits_charged).toBe(expected);
     expect(response.headers.get("X-Credits-Charged")).toBe(String(expected));
     const rows = await chargedSince(alice.user, since);
@@ -351,6 +358,28 @@ describe("POST /v1/embeddings", () => {
       .reduce((sum, row) => sum - row.amount, 0);
     expect(Math.round(debited * 100) / 100).toBe(expected);
     expect(rows.every((row) => row.feature === V1_EMBEDDINGS_ALIAS)).toBe(true);
+    expect(
+      rows.every((row) => row.modelId === "openai/text-embedding-3-small"),
+    ).toBe(true);
+    expect(
+      rows.every(
+        (row) =>
+          row.metadata !== null &&
+          "apiProvider" in row.metadata &&
+          row.metadata.apiProvider === ApiProvider.OPENROUTER,
+      ),
+    ).toBe(true);
+    const recordedUsd = rows.reduce(
+      (sum, row) =>
+        sum +
+        (row.metadata !== null &&
+        "upstreamCostUsd" in row.metadata &&
+        typeof row.metadata.upstreamCostUsd === "number"
+          ? row.metadata.upstreamCostUsd
+          : 0),
+      0,
+    );
+    expect(recordedUsd).toBeCloseTo(0.0004, 12);
   });
 
   it("answers base64 when asked", async () => {

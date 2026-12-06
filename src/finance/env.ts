@@ -12,11 +12,40 @@ import { defineEnv } from "next-vibe/env/define-env";
 import { Environment } from "next-vibe/env/env-util";
 import { z } from "zod";
 
+const recipientEmailSchema = z.email();
+
 export const {
   env: financeEnv,
   schema: financeEnvSchema,
   examples: financeEnvExamples,
 } = defineEnv({
+  LOW_BALANCE_ALERT_EXTRA_TO: {
+    schema: z
+      .string()
+      .transform((value) =>
+        value
+          .split(",")
+          .map((address) => address.trim())
+          .filter(Boolean)
+          .join(","),
+      )
+      .refine(
+        (value) =>
+          value === "" ||
+          value
+            .split(",")
+            .every(
+              (address) => recipientEmailSchema.safeParse(address).success,
+            ),
+        "Use a comma-separated list of email addresses.",
+      )
+      .default(""),
+    example: "billing@example.com,operations@example.com",
+    comment:
+      "Optional comma-separated addresses added to the standard recipients for production provider low-balance warnings and critical alerts.",
+    commented: true,
+    sensitive: true,
+  },
   NOWPAYMENTS_EMAIL: {
     schema: z.string().optional(),
     example: "you@example.com",

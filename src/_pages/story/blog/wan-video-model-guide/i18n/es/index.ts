@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Wan 3.0: entradas, coste y límites | {{appName}}",
     description:
-      "Wan 3.0 en {{appName}}: del storyboard al clip, qué entradas funcionan, coste por segundo y por clip, y por qué el filtro depende del proveedor que lo sirve.",
+      "Wan 3.0 en {{appName}}: del storyboard al clip, entradas compatibles, coste por segundo y por clip, y por qué las reglas dependen del proveedor.",
     category: "Guía de modelo",
     imageAlt: "{{appName}}: guía del modelo de vídeo Wan 3.0",
     keywords:
@@ -159,7 +159,7 @@ export const translations: typeof enTranslations = {
     title: "Los límites, sin rodeos",
     intro: "Conócelos antes de gastar.",
     filter:
-      "Nivel abierto: sin filtro nuestro, pero se aplica la moderación del proveedor. El contenido explícito puede rechazarse en origen.",
+      "Nivel abierto: nosotros no añadimos censura, pero se aplica la moderación del proveedor. El contenido explícito puede rechazarse en origen.",
     chat: "En el chat, duración, resolución y relación de aspecto se quedan por defecto. El generador de vídeo te da el control completo.",
     time: "Un clip tarda de un minuto a varios.",
     references:

@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Alternativas sin censura a Chub AI: fichas y precios",
     description:
-      "Chub AI pasó a solo cripto y limitó el chat gratis. Compara alternativas sin censura con lorebooks y fichas: {{appName}}, Janitor AI, SillyTavern y RisuAI.",
+      "Chub AI pasó a solo cripto y limitó el chat gratis. Compara alternativas sin censura con fichas y lorebooks: {{appName}}, Janitor AI y SillyTavern.",
     category: "Comparativa",
     imageAlt: "Alternativas a Chub AI para rol con personajes, comparadas",
     keywords:

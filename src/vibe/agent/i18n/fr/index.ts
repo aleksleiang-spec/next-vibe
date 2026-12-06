@@ -2,6 +2,12 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   category: "Agent",
+  media: {
+    remoteImageMissing:
+      "Ce lien ne donne accès à aucune image. Importez l’image ou indiquez un lien direct vers le fichier.",
+    pdfInImageTool:
+      "Cet outil analyse des images. Joignez le PDF à la conversation pour en lire le texte, ou importez une page sous forme d’image pour l’examiner.",
+  },
   tags: {
     streaming: "Streaming",
     chat: "Chat",
@@ -1468,7 +1474,7 @@ export const translations: typeof enTranslations = {
         qwen36PlusUncensored:
           "Le modèle de raisonnement Qwen 3.6 Plus d'Alibaba, refus retirés, servi par Venice. L'un des meilleurs codeurs et analystes de la gamme non censurée. Lit les images, appelle des outils, contexte de 256K. Il ne refuse plus, mais l'entraînement et la vision du monde de Qwen restent ; pour un autre regard sur la politique, UncensoredLM a le sien. Plus cher que les modèles Flash. GLM 5.3 Uncensored est l'autre poids lourd, avec un contexte de 1M mais texte uniquement.",
         glm47FlashHeretic:
-          "Un GLM 4.7 Flash abliteré : le comportement de refus a été retiré, il répond au lieu de faire la leçon. Quelques centimes par message, rapide, appelle des outils, bien pour le chat sans censure et l'écriture créative. Même entraînement, même vision du monde que le GLM de base : il arrête juste d'esquiver. Faible en analyse approfondie. GLM 5.3 Flash Uncensored est le choix non censuré plus récent et plus intelligent, pour un peu plus cher.",
+          "Un GLM 4.7 Flash ablitéré : le comportement de refus a été retiré, il répond au lieu de faire la leçon. Quelques centimes par message, rapide, appelle des outils, bien pour le chat sans censure et l'écriture créative. Même entraînement, même vision du monde que le GLM de base : il arrête juste d'esquiver. Faible en analyse approfondie. GLM 5.3 Flash Uncensored est le choix non censuré plus récent et plus intelligent, pour un peu plus cher.",
         glm53Abliterated:
           "GLM 5.3 complet, refus retirés directement des poids par Abliteration.ai. Raisonnement de pointe, outils, contexte de 1M. Le poids lourd. Aucun refus, mais l'entraînement et le cadrage du GLM de base demeurent.",
         deepseekV41FlashAbliterated:
@@ -1882,7 +1888,7 @@ export const translations: typeof enTranslations = {
         qwen4Max:
           "Le nouveau modèle phare d'Alibaba, et le premier Qwen 4. Raisonnement, code et analyse de niveau pointe, lit images et vidéos, appelle des outils, contexte de 1M. Filtres plus légers que les laboratoires américains. Il réfléchit avant chaque réponse : les réponses prennent un instant. Un quart moins cher que Qwen 3.8 Max, qu'il remplace.",
         kimiK31ProUncensored:
-          "Le Kimi le plus fort de Moonshot AI, refus retirés (abliteré). Le nouveau sommet de la gamme non censurée : raisonnement, code, écriture longue et outils, contexte de 1M. Refus retirés, vision du monde intacte : en politique, il répond avec le cadrage du Kimi de base. Pour des positions politiques à contre-courant, prenez UncensoredLM. Texte uniquement. Prix premium, plusieurs fois celui de GLM 5.3 Uncensored, le poids lourd moins cher.",
+          "Le Kimi le plus fort de Moonshot AI, refus retirés (ablitéré). Le nouveau sommet de la gamme non censurée : raisonnement, code, écriture longue et outils, contexte de 1M. Refus retirés, vision du monde intacte : en politique, il répond avec le cadrage du Kimi de base. Pour des positions politiques à contre-courant, prenez UncensoredLM. Texte uniquement. Prix premium, plusieurs fois celui de GLM 5.3 Uncensored, le poids lourd moins cher.",
         hy4: "Hy4, le modèle phare de Tencent. Raisonne par défaut, code, lit les images, appelle des outils, contexte de 1M. Filtres grand public, prix bas pour sa catégorie. Un nom encore récent : testez-le sur vos propres prompts. Hy4 Flash est son petit frère rapide et bon marché.",
         hy4Flash:
           "Le petit Hy4 de Tencent. Lit texte et images, code, appelle des outils, contexte de 1M. L'un des modèles les moins chers du catalogue, conçu pour le gros volume. La vitesse avant la profondeur : Hy4 prend les problèmes difficiles.",
@@ -1892,6 +1898,16 @@ export const translations: typeof enTranslations = {
           "Le modèle d'écriture de Hemmingway AI, entraîné pour écrire comme une personne et non comme un chatbot. E-mails, articles, dialogues et fiction. Réfléchit avant de répondre et appelle des outils. Texte seul, contexte de 262K. Filtres grand public : pour de la fiction sans refus, prenez un modèle non censuré.",
         qwen3827bUncensored:
           "Qwen 3.8 27B avec ses refus retirés par entraînement. Taille moyenne et rapide : chat, écriture créative et code, lit les images, appelle des outils, contexte de 1M. Refus retirés, vision du monde intacte. Pour des positions politiques à contre-courant, prenez UncensoredLM.",
+        glm54:
+          "GLM-5.4 de Z.AI, son premier modèle phare qui voit : il lit images et vidéos en plus du texte. Conçu pour les longues sessions de code et d'agent, raisonne, appelle des outils, contexte de 1M. Filtres plus souples que les labos américains. Sa sortie coûte environ trois fois celle de GLM-5.3 : pour du texte seul à prix plancher, GLM-5.3 reste le meilleur choix.",
+        minimaxM4:
+          "M4, le modèle phare à poids ouverts de MiniMax : un mixture-of-experts de 2,74T avec 66B actifs. Réfléchit avant chaque réponse, s'attaque au code difficile et aux longues tâches d'agent, lit images et vidéos, appelle des outils, contexte de 1M. Filtres plus souples que les labos américains. Pour un chat rapide et bon marché, MiniMax M3.1 Flash coûte cinq fois moins, voire moins encore.",
+        amazonErgo1:
+          "Ergo 1.0, le modèle à poids ouverts d'Amazon : un mixture-of-experts de 1,1T avec 55B actifs, conçu pour le code et les longues sessions d'agent. Raisonne toujours, appelle des outils, contexte de 1M. Texte uniquement. Filtres grand public. Un nom récent : testez-le sur vos propres prompts.",
+        qwen435b:
+          "Le petit Qwen 4 d'Alibaba : 35B au total, 3B actifs, construit comme Qwen 4 Max. Lit texte, images et vidéos, code, appelle des outils, contexte de 1M. L'un des modèles les moins chers du catalogue, avec des filtres plus souples. Mise sur la vitesse plutôt que la profondeur : Qwen 4 Max prend les problèmes difficiles.",
+        qwen435bUncensored:
+          "Le petit Qwen 4, refus retirés (ablitéré) : le modèle 35B d'Alibaba, légèrement modifié pour qu'il ne se dérobe plus. Rapide et bon marché pour discuter, écrire de la fiction et coder, appelle des outils. Texte uniquement, contexte de 262K. Refus retirés, vision du monde intacte. Pour des positions politiques à contre-courant, prenez UncensoredLM.",
         deepseekV41Flash:
           "Le modèle rapide de DeepSeek, désormais avec la vision. Du code et de l'analyse sérieux pour presque rien : le modèle le moins cher du catalogue. Appelle des outils, contexte de 1M, filtres plus légers. Pas un raisonneur profond. Passez à DeepSeek V4 Pro pour les problèmes durs, ou prenez DeepSeek V4.1 Flash Uncensored pour zéro refus.",
         qwen38Flash:
@@ -1923,15 +1939,15 @@ export const translations: typeof enTranslations = {
         drummerArtemis31b:
           "Le fine-tune de Gemma 4 31B par TheDrummer pour le jeu de rôle et la fiction. Tient un personnage, écrit du grimdark et des scènes adultes explicites sans refuser, et garde une prose vivante plutôt qu'aseptisée. Lit les images, appelle des outils, contexte de 262K. Faible en code et en analyse difficile : un conteur, pas un raisonneur. Un fine-tune communautaire sur un seul hébergeur NanoGPT, donc il peut être brièvement indisponible. Environ un cinquième du prix de Venice Role Play Uncensored. Quand l'histoire exige une vraie logique, DeepSeek V4.1 Flash Uncensored est le choix plus intelligent.",
         hermes4405b:
-          "Hermes 4 de Nous Research, construit sur Llama 3.1 405B de Meta. Des poids ouverts à l'alignement léger : il suit votre prompt système, tient un personnage et refuse bien moins que les grands labos. Il n'est pas abliteré, il peut donc encore décliner certaines demandes. Son raisonnement hybride avance étape par étape quand la tâche l'exige. Contexte 131K, texte seul, pas d'appels d'outils sur cette route. Fait pour la fiction longue, le jeu de rôle et les échanges francs ; en retrait des modèles de pointe pour le code. Pour zéro refus, prenez GLM 5.3 Uncensored ou DeepSeek V4.1 Flash Uncensored.",
+          "Hermes 4 de Nous Research, construit sur Llama 3.1 405B de Meta. Des poids ouverts à l'alignement léger : il suit votre prompt système, tient un personnage et refuse bien moins que les grands labos. Il n'est pas ablitéré, il peut donc encore décliner certaines demandes. Son raisonnement hybride avance étape par étape quand la tâche l'exige. Contexte 131K, texte seul, pas d'appels d'outils sur cette route. Fait pour la fiction longue, le jeu de rôle et les échanges francs ; en retrait des modèles de pointe pour le code. Pour zéro refus, prenez GLM 5.3 Uncensored ou DeepSeek V4.1 Flash Uncensored.",
         grokImagineImage2:
           "Le modèle d'image Grok Imagine de deuxième génération de xAI. Accepte du texte ou une image de référence : il gère les retouches comme les nouvelles images. Prix intermédiaire. Niveau Ouvert : filtres plus légers que le grand public, pas de contenu explicite. Le cran au-dessus de Grok Imagine T2I quand vous avez besoin de retouches ou d'un suivi de prompt plus serré.",
         recraftV41:
-          "Recraft V4.1. Conçu pour le design : logos, affiches, packaging, publicités et tout ce qui contient du texte. Typographie propre, composition solide, accepte une image de référence. Environ 3,5 crédits par image, à environ 1K. Filtres grand public. Passez à Pro pour une sortie 2K de qualité impression, à Flash pour des brouillons bon marché.",
+          "Recraft V4.1. Conçu pour le design : logos, affiches, packaging, publicités et tout ce qui contient du texte. Typographie propre, composition solide, accepte une image de référence. Rendu en 1K environ, prix par image dans la moyenne. Filtres grand public. Passez à Pro pour une sortie 2K de qualité impression, à Flash pour des brouillons bon marché.",
         recraftV41Pro:
-          "Le Recraft V4.1 premium. Le même sens du design et une typographie nette, à environ 2K avec un détail plus fin. Fait pour l'impression, les photos produit et les visuels de marque utilisables tels quels. Environ 21 crédits par image : faites d'abord vos brouillons avec V4.1 ou Flash. Filtres grand public.",
+          "Le Recraft V4.1 premium. Le même sens du design et une typographie nette, à environ 2K avec un détail plus fin. Fait pour l'impression, les photos produit et les visuels de marque utilisables tels quels. Environ six fois le prix de V4.1 : faites d'abord vos brouillons avec V4.1 ou Flash. Filtres grand public.",
         recraftV41Flash:
-          "Le niveau rapide de Recraft. Environ 1,5 seconde par image, moins de 1 crédit chacune, prompts texte uniquement. Bien pour les planches d'ambiance, les vignettes et les tests d'idées en masse. Moins de détail que Recraft V4.1. Filtres grand public.",
+          "Le niveau rapide de Recraft. Environ 1,5 seconde par image pour un cinquième du prix de V4.1, prompts texte uniquement. Bien pour les planches d'ambiance, les vignettes et les tests d'idées en masse. Moins de détail que Recraft V4.1. Filtres grand public.",
         qwenImage3:
           "Le niveau rapide de Qwen Image 3 d'Alibaba. Génère à partir de texte et retouche à partir d'une image de référence, à petit prix. Bien pour les retouches rapides, les visuels chargés en texte et les itérations. Qwen Image 3 Pro ajoute du détail pour un peu plus ; pour des retouches non censurées, utilisez Qwen Edit Uncensored.",
         qwenImage3Pro:
@@ -1949,31 +1965,39 @@ export const translations: typeof enTranslations = {
         lyria3ClipPreview:
           "Lyria 3 Clip de Google, format court, en préversion. Des extraits musicaux rapides et bon marché pour intros, jingles et posts sociaux. Filtres grand public. Durées courtes uniquement ; pour des morceaux plus longs, utilisez Lyria 3 ou Lyria 3 Pro Preview.",
         geminiNanoBanana21:
-          "Nano Banana 2.1 de Google. Génère et retouche des images directement dans le chat, texte et images dans la même réponse. Environ 3 à 4 crédits par image, moitié prix par rapport au Nano Banana d'origine, qu'il remplace. Fort en retouches précises et en texte lisible dans l'image. Filtres grand public, pas d'appels d'outils. Nano Banana Pro reste meilleur sur les scènes complexes, pour environ quatre fois le prix.",
+          "Nano Banana 2.1 de Google. Génère et retouche des images directement dans le chat, texte et images dans la même réponse. L'image coûte moitié moins que sur le Nano Banana d'origine, qu'il remplace. Fort en retouches précises et en texte lisible dans l'image. Filtres grand public, pas d'appels d'outils. Nano Banana Pro reste meilleur sur les scènes complexes, pour environ quatre fois le prix.",
         seedream55:
-          "Seedream 5.5 de ByteDance. Génère à partir de texte ou retouche à partir de dix images de référence maximum. Fort en portraits, en personnages cohérents et en scènes multi-images. 2 crédits par image, moitié prix de Seedream 4.5, qu'il remplace. Niveau Ouvert : filtres plus légers que le grand public, pas de contenu explicite.",
+          "Seedream 5.5 de ByteDance. Génère à partir de texte ou retouche à partir de dix images de référence maximum. Fort en portraits, en personnages cohérents et en scènes multi-images. Moitié prix de Seedream 4.5, qu'il remplace. Niveau Ouvert : filtres plus légers que le grand public, pas de contenu explicite.",
         flux3Image:
-          "FLUX.3 de Black Forest Labs. Détail plus net, texte plus propre et suivi de prompt plus serré que FLUX.2, à partir de texte ou d'images de référence. Environ 5 crédits par image, moins cher que FLUX.2 Max, qu'il remplace. Niveau Ouvert, pas de contenu explicite. FLUX.2 Pro reste moins cher au quotidien ; FLUX.3 Klein gère le volume.",
+          "FLUX.3 de Black Forest Labs. Détail plus net, texte plus propre et suivi de prompt plus serré que FLUX.2, à partir de texte ou d'images de référence. Moins cher que FLUX.2 Max, qu'il remplace. Niveau Ouvert, pas de contenu explicite. FLUX.2 Pro reste moins cher au quotidien ; FLUX.3 Klein gère le volume.",
         flux3Klein:
-          "Le petit FLUX.3 rapide. Moins de 1 crédit par image, parmi les moins chers du catalogue, et il accepte quand même des images de référence pour les retouches. Fait pour les brouillons, les vignettes et les traitements en masse. Moins de détail que FLUX.3 complet. Niveau Ouvert, pas de contenu explicite.",
+          "Le petit FLUX.3 rapide. L'un des modèles d'image les moins chers du catalogue, et il accepte quand même des images de référence pour les retouches. Fait pour les brouillons, les vignettes et les traitements en masse. Moins de détail que FLUX.3 complet. Niveau Ouvert, pas de contenu explicite.",
+        flux31Image:
+          "FLUX.3.1 de Black Forest Labs. Génère à partir d'un texte ou retouche jusqu'à dix images de référence, avec plus de détail et un texte plus net. Coûte environ un tiers du prix de FLUX.3, qu'il remplace. Niveau ouvert, pas de contenu explicite. Pour des brouillons en série, FLUX.3 Klein reste moins cher.",
         gptImage26Flare:
-          "GPT Image 2.6 d'OpenAI, variante rapide. Texte ou image de référence en entrée, des résultats propres et rapides, bon avec le texte et les mises en page. Environ 4 crédits par image. Grand public : les filtres stricts d'OpenAI s'appliquent. Pour les compositions denses et les retouches riches en détails, utilisez son frère Sunburst.",
+          "GPT Image 2.6 d'OpenAI, variante rapide. Texte ou image de référence en entrée, des résultats propres et rapides, bon avec le texte et les mises en page. Environ deux tiers du prix de Sunburst. Grand public : les filtres stricts d'OpenAI s'appliquent. Pour les compositions denses et les retouches riches en détails, utilisez son frère Sunburst.",
         gptImage26Sunburst:
-          "GPT Image 2.6 d'OpenAI, réglé pour le détail. Compositions denses, affiches chargées en texte et retouches qui préservent les détails passe après passe. Environ 6 crédits par image. Grand public : les filtres stricts d'OpenAI s'appliquent. Flare est plus rapide et moins cher quand le détail fin compte moins.",
+          "GPT Image 2.6 d'OpenAI, réglé pour le détail. Compositions denses, affiches chargées en texte et retouches qui préservent les détails passe après passe. Grand public : les filtres stricts d'OpenAI s'appliquent. Flare est plus rapide et moins cher quand le détail fin compte moins.",
         geminiOmni12Flash:
-          "Le modèle vidéo Gemini Omni 1.2 Flash de Google. Clips de 3 à 15 secondes avec audio natif, du 360p jusqu'à la 4K, avec contrôle de la première et de la dernière image. Environ 7 crédits par seconde en 720p et 10 en 1080p, moins cher que Veo 3.1 Fast à résolution égale. Les filtres de Google s'appliquent.",
+          "Le modèle vidéo Gemini Omni 1.2 Flash de Google. Clips de 3 à 15 secondes avec audio natif, du 360p jusqu'à la 4K, avec contrôle de la première et de la dernière image. Moins cher que Veo 3.1 Fast à résolution égale. Les filtres de Google s'appliquent.",
         grokImagineVideo15Lite:
-          "La version rapide et bon marché de Grok Imagine Video 1.5 de xAI. Clips de 1 à 15 secondes en 480p, 720p ou 1080p, première image optionnelle. 3 crédits par seconde en 720p, moins de la moitié de la vidéo Grok Imagine d'origine, qu'il remplace. Sacrifie un peu de qualité à la vitesse ; Grok Imagine Video 1.5 complet rend mieux. Niveau Ouvert, pas de contenu explicite.",
+          "La version rapide et bon marché de Grok Imagine Video 1.5 de xAI. Clips de 1 à 15 secondes en 480p, 720p ou 1080p, première image optionnelle. En 720p, il coûte moins de la moitié de la vidéo Grok Imagine d'origine, qu'il remplace. Sacrifie un peu de qualité à la vitesse ; Grok Imagine Video 1.5 complet rend mieux. Niveau Ouvert, pas de contenu explicite.",
         wan30:
-          "Wan 3.0 d'Alibaba. Clips de 2 à 30 secondes avec audio natif, de 480p à 1080p, contrôle de la première et de la dernière image. 10 crédits par seconde en 720p, comme Wan 2.7, qu'il remplace, plus un niveau 480p à moitié prix. De longues prises pour un petit budget. Niveau Ouvert, pas de contenu explicite.",
+          "Wan 3.0 d'Alibaba. Clips de 2 à 30 secondes avec audio natif, de 480p à 1080p, contrôle de la première et de la dernière image. Il remplace Wan 2.7. Le niveau 480p coûte moitié moins que le 720p. De longues prises pour un petit budget. Niveau Ouvert, pas de contenu explicite.",
         seedance2Mini:
-          "Le Seedance 2.0 économique. Texte ou image vers vidéo, de 4 à 15 secondes, audio natif, contrôle de la première et de la dernière image, en 480p ou 720p. Environ 7,6 crédits par seconde en 720p, moins que Seedance 2.0 Fast. Bien pour les brouillons et les clips sociaux ; Seedance 2.0 monte jusqu'à la 4K quand il le faut. Niveau Ouvert, pas de contenu explicite.",
+          "Le Seedance 2.0 économique. Texte ou image vers vidéo, de 4 à 15 secondes, audio natif, contrôle de la première et de la dernière image, en 480p ou 720p. Moins cher à la seconde que Seedance 2.0 Fast. Bien pour les brouillons et les clips sociaux ; Seedance 2.0 monte jusqu'à la 4K quand il le faut. Niveau Ouvert, pas de contenu explicite.",
         seedance25Flash:
-          "Seedance 2.5 Flash de ByteDance, la version rapide de Seedance 2.5. Texte ou image vers vidéo, de 4 à 30 secondes, audio natif, en 480p ou 720p. 8,4 crédits par seconde en 480p, 18,9 en 720p, moins cher que Seedance 2.5 complet. De longs plans pour moins cher. Tourne sur Venice.ai, anonymisé. Niveau Ouvert, pas de contenu explicite.",
+          "Seedance 2.5 Flash de ByteDance, la version rapide de Seedance 2.5. Texte ou image vers vidéo, de 4 à 30 secondes, audio natif, en 480p ou 720p. Environ moitié prix de Seedance 2.5 complet, dans les deux résolutions. De longs plans pour moins cher. Tourne sur Venice.ai, anonymisé. Niveau Ouvert, pas de contenu explicite.",
+        seedance25Uncensored:
+          "Seedance 2.5 de ByteDance sans le filtre habituel, servi par AI/ML API. Texte vers vidéo, de 4 à 30 secondes, en 480p ou 720p, sans son. Montre la nudité et les scènes sensuelles que le Seedance 2.5 classique refuse. Les actes sexuels explicites ressortent adoucis, et le contrôle de sortie de ByteDance bloque encore certains clips ; un clip bloqué ne coûte rien. Niveau Non censuré, réservé aux 18 ans et plus.",
+        seedance25FlashUncensored:
+          "Le rapide Seedance 2.5 Flash sans le filtre habituel, servi par AI/ML API. Texte vers vidéo, de 4 à 30 secondes en 480p, sans son. La même nudité et les mêmes scènes sensuelles que Seedance 2.5 Uncensored, avec un mouvement et une anatomie un peu moins aboutis, pour environ un quart de moins. Les actes sexuels explicites ressortent adoucis. Niveau Non censuré, réservé aux 18 ans et plus.",
+        seedream55Uncensored:
+          "Le modèle d'image Seedream 5.5 de ByteDance sans le filtre habituel, servi par AI/ML API. Du texte en entrée, une image de 2 mégapixels en sortie. Produit des scènes explicites pour adultes que le Seedream 5.5 classique refuse. Chaque image porte une mention visible « AI generated » que le fournisseur ne peut pas désactiver. Niveau Non censuré, réservé aux 18 ans et plus.",
         hailuo3Max:
-          "Hailuo 3 Max de MiniMax, un entraînement plus rapide de Hailuo 3. Clips de 5 à 15 secondes en 768p ou 480p, avec contrôle de la première et de la dernière image, sans son. 8 crédits par seconde, bien en dessous de Hailuo 3. À prendre pour les itérations rapides ; Hailuo 3 ajoute la 2K et l'audio natif. Niveau Ouvert, pas de contenu explicite.",
+          "Hailuo 3 Max de MiniMax, un entraînement plus rapide de Hailuo 3. Clips de 5 à 15 secondes en 768p ou 480p, avec contrôle de la première et de la dernière image, sans son. Bien moins cher que Hailuo 3. À prendre pour les itérations rapides ; Hailuo 3 ajoute la 2K et l'audio natif. Niveau Ouvert, pas de contenu explicite.",
         runwayGen45:
-          "Gen-4.5 de Runway. Mouvement cinématographique et suivi de prompt solide, texte ou première image en entrée, clips de 2 à 10 secondes en 720p, sans son. 12 crédits par seconde, haut de la fourchette intermédiaire. Un choix fort pour des plans façon cinéma ; pour du son dans le clip, utilisez Veo 3.1 Fast ou Wan 3.0. Niveau Ouvert, pas de contenu explicite.",
+          "Gen-4.5 de Runway. Mouvement cinématographique et suivi de prompt solide, texte ou première image en entrée, clips de 2 à 10 secondes en 720p, sans son. Prix à la seconde dans le haut de la fourchette intermédiaire. Un choix fort pour des plans façon cinéma ; pour du son dans le clip, utilisez Veo 3.1 Fast ou Wan 3.0. Niveau Ouvert, pas de contenu explicite.",
       },
     },
     modelUtilities: {
@@ -2627,7 +2651,7 @@ export const translations: typeof enTranslations = {
     models: {
       descriptions: {
         openaiAlloy:
-          "La voix Alloy d'OpenAI. Équilibrée et neutre, ni franchement masculine ni féminine, au débit régulier. Pour la narration, les vidéos explicatives et les contenus professionnels où la voix doit rester discrète. Coûte une infime fraction de centime. Moins chaleureuse que Nova, moins grave qu'Onyx.",
+          "La voix Alloy d'OpenAI. Équilibrée et neutre, ni franchement masculine ni féminine, au débit régulier. Pour la narration, les vidéos explicatives et les contenus professionnels où la voix doit rester discrète. Coûte une fraction du prix des voix ElevenLabs. Moins chaleureuse que Nova, moins grave qu'Onyx.",
         openaiNova:
           "La voix Nova d'OpenAI. Lumineuse, chaleureuse et amicale, au timbre féminin. Pour les assistants, les applis conversationnelles et les lectures enjouées. Très bon marché. Moins adaptée aux textes graves ou formels : Onyx s'en charge mieux.",
         openaiOnyx:

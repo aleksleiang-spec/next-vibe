@@ -92,7 +92,7 @@ export const translations: typeof enTranslations = {
       strength:
         "Vlastné kľúče poskytovateľov zadarmo do $25,000 mesačne, smerovanie s nulovým uchovávaním údajov na každú požiadavku, platby v USDC.",
       catch:
-        "17 modelov vyladených na hranie rolí alebo bez cenzúry, ani jedno ID s abliterated či uncensored v názve. V prehľade API chýba koncový bod Anthropic Messages.",
+        "17 modelov vyladených na hranie rolí alebo bez cenzúry, ani jedno ID s „abliterated“ či „uncensored“ v názve. V prehľade API chýba koncový bod Anthropic Messages.",
     },
     venice: {
       what: "Aplikácia na četovanie a API kompatibilné s OpenAI. Vlastné fine-tuny Venice Uncensored 1.2 ($0.20 / $0.90) a Venice Role Play Uncensored popri abliterovaných modeloch GLM, DeepSeek, Gemma a Qwen.",
@@ -118,7 +118,7 @@ export const translations: typeof enTranslations = {
     refuseless: {
       what: "Hosting len cez API pre otvorené váhy bez odmietania: štyri abliterované modely s kontextom 1M a zopár bežných.",
       strength:
-        "DeepSeek V4.1 Flash abliterated za $0.12 / $0.45 a GLM 5.3 Flash abliterated za $0.12 / $0.50. Chat completions, Responses, Anthropic Messages a embeddingy.",
+        "Abliterovaný DeepSeek V4.1 Flash za $0.12 / $0.45 a abliterovaný GLM 5.3 Flash za $0.12 / $0.50. Chat completions, Responses, Anthropic Messages a embeddingy.",
       catch:
         "Žiadne chatové rozhranie. Stránky so zásadami ochrany súkromia a podmienkami zablokovali náš čítací nástroj, takže si ich pred nasadením prečítaj sám.",
     },

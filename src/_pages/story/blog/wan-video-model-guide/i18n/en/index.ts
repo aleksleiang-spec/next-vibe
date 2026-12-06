@@ -26,7 +26,7 @@ export const translations = {
     title: "Is Wan 3.0 uncensored? Depends on the provider",
     intro:
       "A model's weights are one thing. The rules of the service that runs them are another. Checked on 3 December 2026:",
-    ours: "On {{appName}}: Wan 3.0 runs through {{provider}} and sits in our Open tier. We add no filter of our own, but the provider's moderation applies. A refused job costs you nothing.",
+    ours: "On {{appName}}: Wan 3.0 runs through {{provider}} and sits in our Open tier. We add no censorship of our own, but the provider's moderation applies. A refused job costs you nothing.",
     openrouter:
       "OpenRouter: its terms require you to follow the terms of the model and provider you use, and allow it to screen inputs. For Wan 3.0, OpenRouter lists Alibaba as the provider.",
     venice:
@@ -156,7 +156,7 @@ export const translations = {
     title: "The limits, straight",
     intro: "Know the edges before you spend.",
     filter:
-      "Open tier: no filter from us, but the provider's moderation applies. Explicit content can be refused upstream.",
+      "Open tier: we add no censorship of our own, but the provider's moderation applies. Explicit content can be refused upstream.",
     chat: "In chat, length, resolution and aspect ratio stay at defaults. Use the video generator page for full control.",
     time: "A clip takes about a minute up to several minutes.",
     references:

@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "API AI bez cenzury: OpenAI i Anthropic | {{appName}}",
+    title: "API LLM bez cenzury: OpenAI i Anthropic SDK | {{appName}}",
     description:
-      "API AI bez cenzury z endpointami OpenAI i Anthropic. Odblokowuje je dowolny zakup. ID modeli abliterowanych na żywo, ceny, UncensoredLM i działający kod SDK.",
+      "API AI bez cenzury z endpointami OpenAI i Anthropic: aktualne ID modeli abliterowanych, UncensoredLM, jasne ceny za tokeny i gotowy kod SDK.",
     category: "Przewodnik dla deweloperów",
     imageAlt: "API AI bez cenzury z endpointami zgodnymi z OpenAI i Anthropic",
     keywords:
@@ -115,7 +115,7 @@ export const translations: typeof enTranslations = {
     intro:
       "Te same abliterowane wagi stoją u kilku hostów. Oto ile każdy bierze za token, odczytane dziś z ich publicznych list modeli.",
     honest:
-      "Uczciwa ocena: w cenie wygrywają routery. OpenUncensored i Refuseless sprzedają GLM 5.3 Flash i DeepSeek V4.1 Flash abliterated po $0.12 za wejście. Nasza cena z listy zawiera marżę {{markup}}%. Płacisz ją za jeden klucz do modeli bez cenzury, otwartych i z głównego nurtu, za media, format Anthropic i czat, z którego może korzystać twój zespół.",
+      "Uczciwa ocena: w cenie wygrywają routery. OpenUncensored i Refuseless sprzedają abliterowane wersje GLM 5.3 Flash i DeepSeek V4.1 Flash po $0.12 za wejście. Nasza cena z listy zawiera marżę {{markup}}%. Płacisz ją za jeden klucz do modeli bez cenzury, otwartych i z głównego nurtu, za media, format Anthropic i czat, z którego może korzystać twój zespół.",
   },
   noFilter: {
     title:

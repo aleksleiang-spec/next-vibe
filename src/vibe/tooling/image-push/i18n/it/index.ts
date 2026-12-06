@@ -3,253 +3,272 @@ import type { translations as enTranslations } from "../en";
 export const translations: typeof enTranslations = {
   category: "Gestione server",
   tags: {
-    imagePush: "Spinta dell'immagine",
+    imagePush: "Image Push",
   },
   post: {
-    title: "Costruisci &amp; Push Image",
-    titleShort: "Immagine di spinta",
+    title: "Compila e pubblica immagine",
+    titleShort: "Pubblica immagine",
     description:
-      "Costruisci l'immagine Docker di produzione e consegnala al registro o direttamente a un server tramite SSH, quindi il server di distribuzione tira solo (o già lo ha) invece di costruirla",
+      "Compila l'immagine Docker di produzione e la invia al registro o direttamente a un server tramite SSH, così il server di deploy deve solo scaricarla (o ce l'ha già) invece di compilarla",
     form: {
-      title: "Configurazione push immagine",
+      title: "Configurazione Image Push",
       description:
-        "Configurare il nome dell'immagine, tag e piattaforma di destinazione",
-      submit: "Costruire e Spingere",
-      runAgain: "Correre di nuovo",
+        "Configura il nome dell'immagine, il tag e la piattaforma di destinazione",
+      submit: "Compila e pubblica",
+      runAgain: "Esegui di nuovo",
     },
     fields: {
       image: {
         title: "Immagine",
         description:
-          "Registro + nome dell'immagine per costruire e spingere. Predefiniti per DOCKER_IMAGE_NAME dal tuo.env.",
+          "Registro e nome dell'immagine da compilare e pubblicare. Di default usa DOCKER_IMAGE_NAME dal tuo .env.",
       },
       commit: {
         title: "Commit",
         description:
-          "Impedire di costruire: un nome sha, tag o ramo. Predefinisce HEAD del ramo corrente. Solo navi di codice impegnate. Non sono mai inclusi cambiamenti non accettati nell'albero di lavoro.",
+          "Commit da compilare: uno SHA, un tag o il nome di un branch. Di default usa HEAD del branch corrente. Viene distribuito solo codice committato. Le modifiche non committate nella working tree non sono mai incluse.",
       },
       tag: {
         title: "Tag",
         description:
-          "Etichetta d'immagine. Predefinisce la scia corta del commit costruito. La breve scia e' sempre etichettata.",
+          "Tag dell'immagine. Di default usa lo SHA corto del commit compilato. Anche lo SHA corto e 'latest' vengono sempre taggati.",
       },
       push: {
-        title: "Spingi",
+        title: "Pubblica",
         description:
-          "Spingere al registro di sistema (o trasferire al target SSH) dopo l'edificio. Disattivare per costruire solo localmente: nessuna spinta, nessun trasferimento SSH, nessun dispiegamento.",
+          "Pubblica sul registro (o trasferisci al target SSH) dopo la compilazione. Disattiva per compilare solo in locale: nessun push, nessun trasferimento SSH, nessun deploy.",
       },
       platform: {
         title: "Piattaforma",
         description:
-          "Piattaforma di destinazione per la costruzione (docker Buildx --platform). Deve corrispondere all'architettura del server di distribuzione - di solito linux/amd64.",
+          "Piattaforma di destinazione per la build (docker buildx --platform). Deve corrispondere all'architettura del server di deploy, di solito linux/amd64.",
       },
       sshTarget: {
-        title: "Obiettivo SSH",
+        title: "Target SSH",
         description:
-          "user@host per trasferire l'immagine costruita direttamente su SSH invece di un registro (ad esempio root@203.0.113.5) - predefinizioni a SSH_SERVER se impostato. Offre prima la chiave SSH_SERVER_KEY, poi SSH_SERVER_PWD come il failback della password; né impostato = il proprio tasto SSH/config. Lasciare vuoto per spingere al Registro di sistema invece.",
+          "user@host a cui trasferire l'immagine compilata direttamente via SSH invece di usare un registro (es. root@203.0.113.5). Di default usa SSH_SERVER se impostato. Usa prima la chiave SSH_SERVER_KEY, poi SSH_SERVER_PWD come fallback con password; se nessuno dei due è impostato, usa la tua chiave/configurazione SSH. Lascia vuoto per pubblicare sul registro.",
       },
       secondary: {
-        title: "Roll Server 2",
+        title: "Aggiorna Server 2",
         description:
-          "Dopo che Server 1 è live e sano, anche rotolare il secondo nodo HA (SSH_SERVER2): caricare l'immagine sotto SSH_SERVER2_IMAGE_TAG (mai:latest), sincronizzare Server 1's.env, ricreare, controllo sanitario, auto-rollback. Ogni scatola di Caddy serve dall'altra scatola nel frattempo, quindi nessuno vede un gap. Ignorato quando SSH_SERVER2 è unset o -- sshTarget è dato.",
+          "Dopo che il Server 1 è attivo e in salute, aggiorna anche il secondo nodo HA (SSH_SERVER2): carica l'immagine con SSH_SERVER2_IMAGE_TAG (mai :latest), sincronizza il .env del Server 1, ricrea il container, verifica la salute e attiva il rollback automatico in caso di errore. Nel frattempo il Caddy di ciascun server serve il traffico dall'altro, senza interruzioni. Ignorato se SSH_SERVER2 non è impostato o se viene passato --sshTarget.",
       },
       primary: {
-        title: "Server di distribuzione 1",
+        title: "Deploy su Server 1",
         description:
-          "Predefinito. Off = Server 1 è giù o recintato dopo un failover: spedire l'immagine da questa macchina direttamente a Server 2 (SSH_SERVER2) e rotolare solo quel nodo, mantenendo il proprio.env e failover overrides. Slow (home upload, no box-to-box relay).",
+          "Attivo di default. Disattivo = il Server 1 è fermo o isolato dopo un failover: invia l'immagine da questa macchina direttamente al Server 2 (SSH_SERVER2) e aggiorna solo quel nodo, mantenendo il suo .env e gli override di failover. Più lento (upload locale, senza relay tra server).",
       },
       drain: {
-        title: "Scolare prima di riavviare",
+        title: "Drena prima del riavvio",
         description:
-          "Predefinito su (entrambi i nodi HA). Ogni nodo lascia la rotazione prima (Caddy invia nuove richieste al pari, DNS lo rilascia), termina i suoi flussi e le attività AI in volo, sposta i suoi client WebSocket oltre, e solo allora ottiene la nuova immagine. Prima Server 1, poi Server 1 riprende il traffico mentre Server 2 drena. Off = ricreare senza aspettare (vecchio comportamento).",
+          "Attivo di default (su entrambi i nodi HA). Ogni nodo esce prima dalla rotazione (Caddy invia le nuove richieste al nodo peer e il DNS lo rimuove), completa gli stream e i task IA in corso, sposta i client WebSocket e solo dopo riceve la nuova immagine. Prima il Server 1, poi il Server 1 riprende il traffico mentre il Server 2 drena. Disattivo = ricrea senza attendere (comportamento precedente).",
       },
-      drainTimeout: {
-        title: "Tempo di drenaggio (secondi)",
+      drainStall: {
+        title: "Soglia di inattività del drenaggio (secondi)",
         description:
-          "Più a lungo un nodo aspetta il suo lavoro in volo AI prima del riavvio. Qualunque cosa funzioni ancora, ottiene lo scarico di spegnimento (STREAM_DRAIN_TIMEOUT_MS) ed è abortito con contenuti parziali salvati.",
+          "Il nodo aspetta finché il lavoro in corso fa progressi (token IA, passaggi, risposte in streaming). Il lavoro fermo per questo tempo è considerato bloccato: il deploy del nodo fallisce subito, indica gli ID bloccati e lascia l'app in esecuzione.",
+      },
+      drainMaxWait: {
+        title: "Tetto del drenaggio (secondi)",
+        description:
+          "Rete di sicurezza: l'attesa massima di un nodo per lavoro che fa ancora progressi. Raggiunto il tetto, il deploy del nodo fallisce e l'app resta online.",
       },
       cleanup: {
-        title: "Pulire localmente",
+        title: "Pulizia locale",
         description:
-          "Per impostazione predefinita. Dopo una spinta di successo, mantenere l'immagine appena carica e le immagini utilizzate dai contenitori. Rimuovere altri tag ghcr.io /techfreaque/ next-vibe -app locali. Spostare tutte le altre esportazioni di commit e i loro marcatori a.tmp/todelete/image-build/. Prune Docker costruisce la cache inutilizzata per almeno 24 ore e target 30 GB. Sotto i 40 GB liberi sul filesystem Docker, la pulizia viene eseguita anche prima della costruzione. Utilizzare remoteCleanup per i server di produzione.",
+          "Attivo di default. Dopo un push riuscito, conserva l'immagine appena caricata e le immagini in uso dai container. Rimuove gli altri tag locali di ghcr.io/techfreaque/next-vibe-app. Sposta tutte le altre esportazioni di commit e i relativi marcatori in .tmp/todelete/image-build/. Pulisce la cache di build Docker inutilizzata da almeno 24 ore con obiettivo 30 GB. Sotto i 40 GB liberi sul filesystem Docker, la pulizia viene eseguita anche prima della build. Usa remoteCleanup per i server di produzione.",
       },
       remoteCleanup: {
-        title: "Pulire i server prod",
+        title: "Pulizia server di produzione",
         description:
-          "Predefinito. Dopo un nodo distribuito e superato il suo controllo sanitario, tenere su quel server solo: l'immagine qualsiasi contenitore viene eseguito, i suoi tag rollback (Server 1 : più tardi, :rollback, :prod-current-good; Server 2 :unbottled-rollback, :unbottled-prev e il sito co-hosted's :latest) e le più recenti 3 build di ghcr.io/Tecnologia/Consiglio/Consiglionext-vibe- App. I tag più vecchi vanno con docker rmi semplice (mai -f, docker rifiuta immagini in uso), quindi le immagini di abbagliamento sono indiscreti. Prima di ogni carico, meno di 30 GB libera esegue la stessa ritenzione. Solo i server HA configurati, mai un esplicito -- sshTarget. Off = avvertire solo.",
+          "Attivo di default. Dopo che un nodo è stato aggiornato e ha superato il controllo di salute, mantiene su quel server solo: l'immagine usata da ogni container, i suoi tag di rollback (Server 1 :latest, :rollback, :prod-current-good; Server 2 :unbottled, :unbottled-rollback, :unbottled-prev e il :latest del sito co-ospitato) e le 3 build più recenti di ghcr.io/techfreaque/next-vibe-app. I tag più vecchi vengono rimossi con un normale docker rmi (mai -f, Docker rifiuta le immagini in uso), poi vengono eliminate le immagini dangling. Prima di ogni caricamento, se restano meno di 30 GB liberi, applica la stessa policy di conservazione. Vale solo per i server HA configurati, mai per un --sshTarget esplicito. Disattivo = solo avviso.",
       },
       skipCheck: {
         title: "Salta controllo di sicurezza",
         description:
-          "Uscita esplicita per saltare il controllo di sicurezza pre-build (controllo vibe gen e vibe check completo). Richiede un motivo non vuoto che viene registrato nei log. Non scrive il marcatore .checked.",
+          "Opzione esplicita per saltare il controllo di sicurezza pre-build (verifica di allineamento vibe gen e vibe check completo). Richiede un motivo non vuoto che viene registrato nei log. Non scrive il marcatore di cache .checked.",
       },
       checkOnly: {
         title: "Solo controllo",
         description:
-          "Esporta il commit, esegue il controllo di sicurezza pre-build (vibe gen e vibe check completo), scrive il marcatore .checked in caso di successo e si ferma prima di build e push Docker.",
+          "Esporta il commit, esegue il controllo di sicurezza pre-build (verifica di allineamento vibe gen e vibe check completo), scrive il marcatore .checked se superato e si ferma prima di compilare o pubblicare l'immagine Docker.",
       },
       success: {
-        title: "Operazione riuscita",
+        title: "Riuscito",
       },
       output: {
-        title: "Produzione",
+        title: "Output",
       },
       resolvedImage: {
         title: "Immagine",
       },
       tags: {
-        title: "Tags Spinta",
+        title: "Tag pubblicati",
       },
       duration: {
-        title: "Durata (m)",
+        title: "Durata (ms)",
       },
     },
     errors: {
       validation: {
         title: "Convalida non riuscita",
-        description: "Parametri di spinta dell'immagine non valida forniti",
+        description: "Parametri di Image Push non validi",
       },
       network: {
         title: "Errore di rete",
         description:
-          "La connessione di rete non è riuscita durante la spinta dell'immagine",
+          "Connessione di rete non riuscita durante la pubblicazione dell'immagine",
       },
       unauthorized: {
-        title: "Autenticazione richiesta",
-        description: "Devi essere connesso per costruire e spingere l'immagine",
+        title: "Non autorizzato",
+        description:
+          "Devi effettuare l'accesso per compilare e pubblicare l'immagine",
       },
       forbidden: {
         title: "Accesso negato",
-        description: "Non hai il permesso di costruire e spingere l'immagine",
+        description: "Non hai i permessi per compilare e pubblicare l'immagine",
       },
       notFound: {
         title: "Non trovato",
-        description: "Risorse di spinta dell'immagine non trovate",
+        description: "Risorse di Image Push non trovate",
       },
       server: {
         title: "Errore del server",
         // Declared errorTypes label - rendered param-free, so no placeholder.
-        description: "Docker costruire o spingere fallito",
+        description: "Compilazione o pubblicazione Docker non riuscita",
       },
       unknown: {
         title: "Errore sconosciuto",
         description:
-          "Un errore sconosciuto si è verificato durante la spinta dell'immagine",
+          "Si è verificato un errore sconosciuto durante la pubblicazione dell'immagine",
       },
       conflict: {
         title: "Conflitto",
-        description: "Rilevato conflitto di spinta dell'immagine",
+        description: "Rilevato un conflitto in Image Push",
       },
       unsavedChanges: {
         title: "Errore sconosciuto",
         description:
-          "Un errore sconosciuto si è verificato durante la spinta dell'immagine",
+          "Si è verificato un errore sconosciuto durante la pubblicazione dell'immagine",
       },
     },
     success: {
-      title: "Immagine spinta",
-      description: "Immagine Docker costruita e spinta con successo",
+      title: "Immagine pubblicata",
+      description: "Immagine Docker compilata e pubblicata con successo",
     },
     repository: {
       messages: {
-        buildStart: " ⁇  Costruire {{image}}: {{tag}}...",
-        buildSuccess: "✅ Costruito {{refs}} (non spinto)",
-        pushSuccess: "{{refs}} spinta",
+        buildStart: "🐳 Compilazione di {{image}}:{{tag}} ...",
+        buildSuccess: "✅ Compilata {{refs}} (non pubblicata)",
+        pushSuccess: "🚀 Pubblicata {{refs}}",
         buildMemoryExceeded:
           "Build interrotta al raggiungimento del limite di memoria di {{gb}} GB.",
-        buildExitCode: "docker buildx uscito con il codice {{code}}",
-        buildKilled: "docker buildx è stato ucciso dal segnale {{signal}}",
-        dockerBuildFailed: "La costruzione di Docker non è riuscita: {{error}}",
-        commitResolveFailed: "Non si può risolvere commit ' {{ref}}'",
+        buildExitCode: "docker buildx terminato con codice {{code}}",
+        buildKilled: "docker buildx terminato dal segnale {{signal}}",
+        dockerBuildFailed: "Compilazione Docker non riuscita: {{error}}",
+        commitResolveFailed: "Impossibile risolvere il commit '{{ref}}'",
         commitResolveFailedDetail:
-          "Non è possibile risolvere commit ' {{ref}}': {{error}}",
-        commitResolved: " ⁇  Costruire commit {{sha}} ({{ref}}): {{subject}}",
+          "Impossibile risolvere il commit '{{ref}}': {{error}}",
+        commitResolved:
+          "📌 Compilazione del commit {{sha}} ({{ref}}): {{subject}}",
         dirtyTreeWarning:
-          " ⁇  L'albero di lavoro ha {{count}} modifiche non commesse. Sono EXCLUDED dall'immagine. Solo commettere {{sha}} è costruito.",
-        deployedShaRecorded: " ⁇  Registrato impegnato {{sha}} in {{path}}",
+          "⚠️ La working tree ha {{count}} modifica/modifiche non committate. Sono ESCLUSE dall'immagine. Viene compilato solo il commit {{sha}}.",
+        deployedShaRecorded:
+          "📝 Commit distribuito {{sha}} registrato in {{path}}",
         deployedShaRecordFailed:
-          "Deploy è riuscito, ma la scrittura {{path}} ha fallito: {{error}}",
-        exportStart: " ⁇  Esportazione commit {{sha}} a {{dir}}...",
+          "Deploy riuscito, ma scrittura di {{path}} fallita: {{error}}",
+        exportStart: "📦 Esportazione del commit {{sha}} in {{dir}} ...",
         exportReused:
-          " ⁇  Riutilizzare l'albero esportato per {{sha}} a {{dir}}",
-        exportFailed: "L'esportazione di commit {{sha}} ha fallito: {{error}}",
-        sshTransferStart: " ⁇  Trasferire {{refs}} a {{target}} tramite ssh...",
-        sshTransferSuccess: " ⁇  Trasferito {{refs}} a {{target}} tramite ssh",
-        sshTransferFailed: "trasferimento ssh a {{target}} fallito: {{error}}",
-        scriptSynced: " ⁇  Sinced {{script}} su {{target}} dal commit {{sha}}",
+          "📦 Riutilizzo dell'albero esportato per {{sha}} in {{dir}}",
+        exportFailed: "Esportazione del commit {{sha}} fallita: {{error}}",
+        sshTransferStart:
+          "📡 Trasferimento di {{refs}} verso {{target}} via SSH ...",
+        sshTransferSuccess: "🚀 Trasferita {{refs}} verso {{target}} via SSH",
+        sshTransferFailed:
+          "Trasferimento SSH verso {{target}} fallito: {{error}}",
+        scriptSynced:
+          "📜 Sincronizzato {{script}} su {{target}} dal commit {{sha}}",
         scriptSyncFailed:
-          "Sincronizzazione di {{script}} a {{target}} fallita, implementazione abortita: {{error}}",
-        scriptMissing: "{{path}} manca dal commit {{sha}}",
+          "Sincronizzazione di {{script}} su {{target}} fallita, deploy annullato: {{error}}",
+        scriptMissing: "{{path}} manca nel commit {{sha}}",
         scriptSyntaxInvalid:
-          "bash -n ha respinto {{path}} dal commit {{sha}}. Scritto dal vivo intatto.",
+          "bash -n ha rifiutato {{path}} dal commit {{sha}}. Lo script in produzione non è stato modificato.",
         pgGuardFailed:
-          "Il controllo Postgres su {{target}} ha bloccato il deploy, nulla è stato modificato: {{error}}",
+          "Il controllo Postgres su {{target}} ha rifiutato il deploy, nulla è stato modificato: {{error}}",
         pgGuardMissing: "{{path}} manca in questo checkout",
         pgGuardPassed: "🛡️ Controllo Postgres superato su {{target}}",
-        scriptRemoteExit: "comando remoto uscito con codice {{code}}",
-        secondaryStart: " ⁇  Server 1 live. Rolling Server 2 ({{target}})...",
+        scriptRemoteExit: "Il comando remoto è terminato con codice {{code}}",
+        secondaryStart:
+          "🔁 Server 1 attivo. Aggiornamento del Server 2 ({{target}}) ...",
         secondarySuccess:
-          " ⁇  Rolled {{refs}} a {{target}} e Server 2 ({{secondary}})",
+          "🚀 Distribuita {{refs}} su {{target}} e sul Server 2 ({{secondary}})",
         secondaryOnlyMissing:
-          "--primary=false rolls Server 2 solo, ma SSH_SERVER2 non è impostato",
+          "--primary=false aggiorna solo il Server 2, ma SSH_SERVER2 non è impostato",
         secondaryOnlySuccess:
-          " ⁇  Server 1 saltato. Rolled {{refs}} a Server 2 ({{secondary}})",
+          "🚀 Server 1 saltato. Distribuita {{refs}} sul Server 2 ({{secondary}})",
         secondaryOnlyFailed:
-          "Rolling Server 2 ({{secondary}}) da solo fallito: {{error}}. Server 2 ha mantenuto o ripristinato la sua immagine precedente.",
+          "Aggiornamento del solo Server 2 ({{secondary}}) fallito: {{error}}. Il Server 2 ha mantenuto o ripristinato l'immagine precedente.",
         secondaryFailed:
-          "Server 1 ({{target}}) è LIVE sulla nuova immagine, ma il rolling Server 2 ({{secondary}}) non è riuscito: {{error}}. Server 2 ha mantenuto o ripristinato la sua immagine precedente.",
+          "Il Server 1 ({{target}}) è ATTIVO sulla nuova immagine, ma l'aggiornamento del Server 2 ({{secondary}}) è fallito: {{error}}. Il Server 2 ha mantenuto o ripristinato l'immagine precedente.",
         drainStart:
-          " ⁇  Draining {{node}}: il nuovo traffico va al pari, il lavoro in volo AI arriva fino a {{timeout}} s",
+          "🚰 Drenaggio di {{node}}: il nuovo traffico va all'altro nodo. Il lavoro IA in corso finisce finché fa progressi (bloccato dopo {{stall}} s senza progressi, tetto {{maxWait}} s)",
         drainSwap:
-          " ⁇  {{from}} è in diretta sulla nuova immagine e riprende il traffico. Drenaggio {{to}} (fino a {{timeout}} s)",
+          "🔀 {{from}} è attivo con la nuova immagine e riprende il traffico. Drenaggio di {{to}} (bloccato dopo {{stall}} s senza progressi, tetto {{maxWait}} s)",
         drainUndrained:
           "{{node}} è tornato in rotazione sulla sua immagine precedente",
         drainLeftDrained:
-          "{{node}} rimane DRAINED (fuori rotazione, il peer serve tutto): {{error}}. Risolvilo, quindi esegui su entrambe le caselle: script bash/ha-node-drain.sh edge-off {{node}}",
+          "{{node}} resta DRENATO (fuori rotazione, il nodo peer serve tutto): {{error}}. Risolvi il problema, poi esegui su entrambi i server: bash scripts/ha-node-drain.sh edge-off {{node}}",
+        deployScriptFailed:
+          "Lo script di deploy su {{target}} non è riuscito: {{error}}",
+        secondaryOnlyMixedBuild:
+          "Lo stato di rotazione del Server 2 è invariato: il Server 1 serve la build {{primary}}, il Server 2 ora esegue {{secondary}}. Aggiorna il Server 1 a questo commit oppure esegui su entrambi i server: bash scripts/ha-node-drain.sh edge-off s2",
+        secondaryOnlyPrimaryUnreachable:
+          "Server 1 ({{target}}) non raggiungibile: il Server 2 è tornato in rotazione solo sulla propria macchina. Quando il Server 1 torna attivo, esegui lì: bash scripts/ha-node-drain.sh edge-off s2",
         drainPreflightFailed:
-          "Il pre-controllo del drenaggio su {{target}} ha rifiutato il dispiegamento, nulla è stato cambiato: {{error}}",
+          "Il controllo preliminare del drenaggio su {{target}} ha rifiutato il deploy, nulla è stato modificato: {{error}}",
         drainScriptMissing:
-          "scripts/ha-node-drain.sh manca dal commit {{sha}}: schieramento senza scarico",
+          "scripts/ha-node-drain.sh manca nel commit {{sha}}: deploy senza drenaggio",
         drainStepFailed:
           "ha-node-drain.sh {{step}} su {{target}} fallito: {{error}}",
-        envSyncFailed: "Copiare Server 1's.env su Server 2 fallito: {{error}}",
+        envSyncFailed:
+          "Copia del .env del Server 1 sul Server 2 fallita: {{error}}",
         cleanupSkippedImage:
-          " ⁇  Pulizia locale saltata: {{image}} non è {{allowed}}",
+          "🧹 Pulizia locale saltata: {{image}} non è {{allowed}}",
         cleanupListFailed:
-          "Pulizia locale saltata, non poteva elencare le immagini di {{image}}: {{error}}",
+          "Pulizia locale saltata, impossibile elencare le immagini di {{image}}: {{error}}",
         cleanupCurrentMissing:
-          "Ha saltato la pulizia dell'immagine locale perché la costruzione appena caricata per {{image}} non poteva essere trovata.",
-        cleanupTagFailed: "Non è possibile rimuovere {{ref}} locale: {{error}}",
+          "Pulizia locale delle immagini saltata perché la build appena caricata per {{image}} non è stata trovata.",
+        cleanupTagFailed: "Impossibile rimuovere {{ref}} in locale: {{error}}",
         cleanupTagsRemoved:
-          " ⁇  Rimossa {{count}} vecchie ref locali per {{image}} ({{tags}})",
+          "🧹 Rimosse {{count}} vecchie ref locali per {{image}} ({{tags}})",
         cleanupCachePruned:
-          " ⁇  Pruned Docker costruiscono la cache inutilizzata per almeno le ore {{hours}} (reclamato {{reclaimed}})",
+          "🧹 Pulita la cache di build Docker inutilizzata da almeno {{hours}} ore ({{reclaimed}} recuperati)",
         cleanupCacheCapped:
-          " ⁇  Pruned Docker costruiscono la cache per indirizzare {{size}} GB ({{reclaimed}} recuperato)",
-        cleanupCacheFailed: "Pruning the Docker build cache fail: {{error}}",
+          "🧹 Ridotta la cache di build Docker all'obiettivo di {{size}} GB ({{reclaimed}} recuperati)",
+        cleanupCacheFailed:
+          "Pulizia della cache di build Docker fallita: {{error}}",
         cleanupExportsParked:
           "🧹 Eliminate {{count}} vecchie esportazioni di build in {{dir}}",
         cleanupExportFailed:
-          "Spostare l'export di commit {{dir}} ha fallito: {{error}}",
+          "Spostamento della vecchia esportazione di commit {{dir}} fallito: {{error}}",
         diskLow:
-          " ⁇  Solo {{free}} GB gratuitamente su {{path}} (minimo {{min}} GB). Pruning vecchie immagini locali e costruire la cache prima della costruzione...",
+          "⚠️ Solo {{free}} GB liberi su {{path}} (minimo {{min}} GB). Pulizia delle vecchie immagini locali e della cache di build prima della compilazione ...",
         diskLowNoCleanup:
-          " ⁇  Solo {{free}} GB gratuitamente su {{path}} (minimo {{min}} GB). La pulizia e' spenta, non e' niente di indiscreto. La costruzione può riempire il disco.",
-        diskAfterPrune: " ⁇  {{free}} GB libera su {{path}} dopo la potatura",
+          "⚠️ Solo {{free}} GB liberi su {{path}} (minimo {{min}} GB). La pulizia è disattivata, nulla è stato rimosso. La build potrebbe riempire il disco.",
+        diskAfterPrune: "💽 {{free}} GB liberi su {{path}} dopo la pulizia",
         diskCheckFailed:
-          "Non poteva leggere spazio libero su {{path}}: {{error}}",
-        remoteDiskOk: " ⁇  {{target}}: {{free}} GB libero prima del carico",
+          "Impossibile leggere lo spazio libero su {{path}}: {{error}}",
+        remoteDiskOk: "💽 {{target}}: {{free}} GB liberi prima del caricamento",
         remoteDiskLow:
-          " ⁇  {{target}}: solo {{free}} GB libero (minimo {{min}} GB). Gettare vecchie immagini prima del carico...",
+          "⚠️ {{target}}: solo {{free}} GB liberi (minimo {{min}} GB). Rimozione delle vecchie immagini prima del caricamento ...",
         remoteDiskLowNoCleanup:
-          " ⁇  {{target}}: solo {{free}} GB libero (minimo {{min}} GB). remoteCleanup è spento, niente rimosso. Il carico può riempire il disco.",
-        remoteDiskAfter:
-          " ⁇  {{target}}: {{free}} GB libera dopo la ritenzione",
+          "⚠️ {{target}}: solo {{free}} GB liberi (minimo {{min}} GB). remoteCleanup è disattivato, nulla è stato rimosso. Il caricamento potrebbe riempire il disco.",
+        remoteDiskAfter: "💽 {{target}}: {{free}} GB liberi dopo la pulizia",
         remoteListFailed:
-          "Ritenzione dell'immagine su {{target}} saltato, nulla rimosso: {{error}}",
-        remoteTagFailed: "{{target}}: non può rimuovere {{ref}}: {{error}}",
+          "Conservazione delle immagini saltata su {{target}}, nulla è stato rimosso: {{error}}",
+        remoteTagFailed: "{{target}}: impossibile rimuovere {{ref}}: {{error}}",
         remoteRetained:
-          " ⁇  {{target}}: rimosso {{count}} vecchio immagine ref(s), mantenuto il più recente {{keep}} costruisce più tag rollback e immagini in uso: {{tags}}. Prugna dangling: {{pruned}}",
+          "🧹 {{target}}: rimosse {{count}} vecchie ref immagine, conservate le {{keep}} build più recenti più i tag di rollback e le immagini in uso: {{tags}}. Pulizia dangling: {{pruned}}",
         gateSkipped:
           "⚠️ Controllo di sicurezza SALTATO per il commit {{sha}} (--skipCheck): {{reason}}",
         gateCached:
@@ -258,7 +277,7 @@ export const translations: typeof enTranslations = {
           "🔍 Controllo dei file generati nel commit esportato {{sha}} ...",
         gateGenPassed: "✅ File generati aggiornati per il commit {{sha}}",
         gateGenFailed:
-          "Deploy bloccato: vibe gen non riuscito per il commit {{sha}}: {{error}}",
+          "Deploy bloccato: controllo vibe gen non riuscito per il commit {{sha}}: {{error}}",
         gateGenStale:
           "Deploy bloccato: file generati non aggiornati nel commit {{sha}} ({{count}} file modificati da vibe gen): {{files}}",
         gateCheckStart:
@@ -270,11 +289,11 @@ export const translations: typeof enTranslations = {
         gateCheckIncomplete:
           "Deploy bloccato: vibe check non completato per il commit {{sha}}: {{error}}",
         gateSetupFailed:
-          "Deploy bloccato: impossibile preparare il commit {{sha}} per il controllo di sicurezza: {{error}}",
+          "Deploy bloccato: impossibile preparare il commit esportato {{sha}} per il controllo di sicurezza: {{error}}",
         gateCleanupWarn:
           "⚠️ Avviso durante la pulizia del controllo di sicurezza in {{dir}}: {{error}}",
         gateMarkerWarn:
-          "⚠️ Controllo di sicurezza superato per {{sha}}, ma scrittura del marcatore {{path}} fallita: {{error}}",
+          "⚠️ Controllo di sicurezza superato per {{sha}}, ma scrittura del marcatore di cache {{path}} fallita: {{error}}",
         gatePassed: "✅ Controllo di sicurezza superato per il commit {{sha}}",
         checkOnlySuccess:
           "✅ Controllo di sicurezza {{status}} per il commit {{sha}} (build e push Docker saltati con --checkOnly)",

@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "AI modely bez cenzúry a abliterované: na čo je ktorý",
+    title: "Modely AI bez cenzúry: ktorý sa na čo hodí | {{appName}}",
     description:
-      "Všetky AI modely bez cenzúry na unbottled.ai: abliterované bežné modely aj UncensoredLM trénovaný na zakázaných knihách. Najlepšia voľba pre každú úlohu.",
+      "Všetky modely AI bez cenzúry na unbottled.ai porovnané podľa úloh: abliterované verzie a UncensoredLM. Presné silné stránky, reálne limity a test zadarmo.",
     category: "Sprievodca modelmi",
     imageAlt: "Sprievodca modelmi bez cenzúry na {{appName}}",
     keywords:

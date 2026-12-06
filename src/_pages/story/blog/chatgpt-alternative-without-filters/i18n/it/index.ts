@@ -2,30 +2,67 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Alternativa a ChatGPT senza censura online | {{appName}}",
+    title: "L'alternativa a ChatGPT senza censura | {{appName}}",
     description:
-      "Cerchi un'alternativa a ChatGPT senza censura? Confronta modelli abliterati e UncensoredLM su {{appName}} con Venice, NanoGPT e app locali. Crediti gratis.",
+      "Alternativa a ChatGPT senza censura: modelli senza censura accanto a GPT, nella stessa chat. Cosa rispondono dove GPT rifiuta e crediti gratis ogni mese.",
     category: "Guida",
     imageAlt: "{{appName}}: alternative a ChatGPT senza restrizioni",
     keywords:
-      "alternativa a ChatGPT, alternativa a ChatGPT senza filtri, alternativa a ChatGPT senza censura, ChatGPT senza restrizioni, chat IA senza censura, IA senza censura, UncensoredLM, IA senza censura per la politica, {{appName}}, Claude, GPT, Gemini, DeepSeek, Venice",
+      "alternativa a ChatGPT senza censura, alternative a ChatGPT senza censura, alternativa chat GPT senza censura, alternativa a ChatGPT senza restrizioni, alternativa a ChatGPT, alternativa a ChatGPT senza filtri, ChatGPT senza restrizioni, chat IA senza censura, IA senza censura, UncensoredLM, IA senza censura per la politica, {{appName}}, Claude, GPT, Gemini, DeepSeek, Venice",
   },
   hero: {
     backToBlog: "Torna al blog",
     category: "Guida",
     readTime: "7 min di lettura",
-    title: "Esiste un ChatGPT senza restrizioni?",
+    title:
+      "Alternativa a ChatGPT senza censura: modelli che rispondono dove GPT rifiuta",
     subtitle:
-      "No. Ma i modelli senza censura rispondono dove GPT rifiuta, nella stessa chat. Confronta modelli mainstream, aperti e senza censura su {{appName}} e quanto costa ciascuno.",
+      "GPT tiene ovunque le sue misure di sicurezza. I modelli senza censura rispondono, nella stessa chat. Confronta modelli mainstream, aperti e senza censura su {{appName}} e quanto costa ciascuno.",
   },
   intro: {
-    lead: "No. ChatGPT e ogni modello GPT mantengono le misure di sicurezza di OpenAI, nell’app, via API e su {{appName}}, e i prompt di jailbreak smettono di funzionare al prossimo aggiornamento. Per risposte senza quelle restrizioni, passa a un modello della categoria senza censura. Può comunque rifiutare una richiesta o sbagliare.",
+    lead: "L’alternativa a ChatGPT senza censura che funziona è un altro modello nello stesso tipo di chat: su {{appName}} {{uncensored}} modelli senza censura stanno accanto a GPT, e passi dall’uno all’altro con un clic. GPT invece mantiene le misure di sicurezza di OpenAI nell’app, via API e su {{appName}}, e i prompt di jailbreak smettono di funzionare al prossimo aggiornamento.",
     p2: "Su {{appName}} puoi scegliere tra {{modelCount}} modelli di chat in tre categorie. Tutti usano lo stesso saldo di crediti.",
   },
   exists: {
     title: "Perché GPT mantiene ovunque le sue misure di sicurezza",
     p1: "ChatGPT applica le misure di sicurezza di OpenAI. Queste valgono anche quando scegli GPT su {{appName}}.",
     p2: "Per chattare con meno restrizioni, scegli un modello della categoria senza censura su {{appName}}. Puoi iniziare dal browser come ospite.",
+  },
+  versus: {
+    title: "ChatGPT o un’alternativa senza censura",
+    intro: "Cosa cambia davvero quando cambi modello, non app.",
+    colTopic: "Cosa cambia",
+    colChatgpt: "ChatGPT",
+    colUs: "Modelli senza censura su {{appName}}",
+    rows: {
+      rules: {
+        topic: "Chi decide a cosa si risponde",
+        chatgpt: "Le policy d’uso e le misure di sicurezza di OpenAI.",
+        us: "Nessun livello di rifiuto e nessun filtro extra nella categoria senza censura.",
+      },
+      models: {
+        topic: "Modelli tra cui scegliere",
+        chatgpt: "I modelli GPT di OpenAI.",
+        us: "{{modelCount}} modelli, di cui {{uncensored}} senza censura, GPT compreso.",
+      },
+      viewpoint: {
+        topic: "Un’altra visione del mondo",
+        chatgpt:
+          "I dati di addestramento e la taratura di un solo laboratorio.",
+        us: "UncensoredLM, un modello con opinioni politiche controcorrente, accanto ai modelli abliterati.",
+      },
+      switch: {
+        topic: "Cambiare modello a metà chat",
+        chatgpt: "Solo tra versioni di GPT.",
+        us: "Qualsiasi modello per il messaggio successivo; la cronologia ti segue.",
+      },
+      api: {
+        topic: "API",
+        chatgpt: "API di OpenAI, stesse misure di sicurezza.",
+        us: "Endpoint compatibili con OpenAI e Anthropic, chiavi con qualsiasi acquisto.",
+      },
+    },
+    restrictionsLink: "IA senza restrizioni: cosa sparisce, cosa resta",
   },
   tiers: {
     title: 'Cosa significa davvero "senza censura"?',

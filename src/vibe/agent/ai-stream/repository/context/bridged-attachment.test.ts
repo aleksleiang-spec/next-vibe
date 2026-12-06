@@ -16,6 +16,7 @@ import { createEndpointLogger } from "next-vibe/logger/server";
 
 import type { ChatMessage } from "../../../chat/db";
 import { ChatMessageRole } from "../../../chat/enum";
+import { buildStorageFilePath } from "../../../chat/storage/storage-url";
 import type { AgentEnvAvailability } from "../../../env-availability";
 import { chatModelOptionsPool, getChatModelById } from "../../models";
 import { ChatModelId } from "../../models-definitions";
@@ -26,7 +27,7 @@ import {
   cachedAttachmentDescription,
 } from "./bridged-attachment";
 import { supportsAttachmentNatively } from "./attachments";
-import { toAiSdkMessages } from "./convert";
+import { toAiSdkMessage, toAiSdkMessages } from "./convert";
 
 function variant(content: string, attachmentId?: string): MessageVariant {
   return {
@@ -144,14 +145,11 @@ describe("text-only models never get raw images", () => {
     size: 10,
   };
 
-  it("Artemis 31B is text-only on every route", () => {
+  it("retired Artemis 31B has no active route", () => {
     const routes = chatModelOptionsPool.filter(
       (option) => option.id === ChatModelId.DRUMMER_ARTEMIS_31B,
     );
-    expect(routes.length).toBeGreaterThan(0);
-    for (const option of routes) {
-      expect(supportsAttachmentNatively(image, option)).toBe(false);
-    }
+    expect(routes).toHaveLength(0);
   });
 
   it("Artemis 31B is never picked as a vision bridge", async () => {
@@ -199,8 +197,9 @@ describe("text-only models never get raw images", () => {
     );
   });
 
-  it("an earlier image reaches it as the stored vision description", async () => {
-    const textOnly = getChatModelById(ChatModelId.DRUMMER_ARTEMIS_31B);
+  it("an earlier image reaches a text-only model as the stored vision description", async () => {
+    const textOnly = getChatModelById(ChatModelId.UNCENSORED_LM_V1_2);
+    expect(supportsAttachmentNatively(image, textOnly)).toBe(false);
     const visionVariant: MessageVariant = {
       ...variant("a red bicycle against a brick wall"),
       bridgeType: "vision",
@@ -222,3 +221,48 @@ describe("text-only models never get raw images", () => {
     expect(serialized).not.toContain('"type":"file"');
   });
 });
+
+it("supplies the exact stored reference for each attached image on the Qwen tool route", async () => {
+  const threadId = "00000000-0000-4000-8000-0000000000a0";
+  const firstUrl = buildStorageFilePath(threadId, "first.png");
+  const secondUrl = buildStorageFilePath(threadId, "second.png");
+  const png = "iVBORw0KGgo=";
+  const attachments = [
+    { ...imageAttachment("first.png", png), url: `https://storage.invalid${firstUrl}?credential=fixture` },
+    { ...imageAttachment("second.png", png), url: secondUrl },
+    imageAttachment("pending.png", png),
+  ];
+  const model = getChatModelById(ChatModelId.QWEN_3_8_27B_UNCENSORED);
+  const converted = await toAiSdkMessage(
+    userMessage(attachments, []),
+    createEndpointLogger(false, defaultLocale),
+    model,
+  );
+
+  expect(converted).toMatchObject({
+    role: "user",
+    content: [
+      expect.objectContaining({ type: "text" }),
+      { type: "text", text: expect.stringContaining(firstUrl) },
+      { type: "image", image: expect.stringContaining(png) },
+      { type: "text", text: expect.stringContaining(secondUrl) },
+      { type: "image", image: expect.stringContaining(png) },
+      { type: "text", text: expect.stringContaining("Do not construct /uploads/<filename>") },
+      { type: "image", image: expect.stringContaining(png) },
+    ],
+  });
+  const serialized = JSON.stringify(converted);
+  expect(serialized).not.toContain("storage.invalid");
+  expect(serialized).not.toContain("credential=fixture");
+});
+
+function imageAttachment(filename: string, data: string): {
+  id: string;
+  filename: string;
+  url: string;
+  mimeType: string;
+  size: number;
+  data: string;
+} {
+  return { id: filename, filename, url: "", mimeType: "image/png", size: 8, data };
+}

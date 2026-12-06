@@ -13,6 +13,7 @@ import { describeHttpCaller } from "../../logger/http-refusal";
 import {
   httpCallerForLogger,
   httpRefusalForLogger,
+  setHttpRequestBodyEvidence,
 } from "../../logger/security-event";
 import type { EndpointLogger } from "../../logger/types";
 import { isStringQueryField } from "../definition/common.schema";
@@ -533,6 +534,7 @@ export async function parseRequestBody(
 > {
   let bodyStage = "read-body";
   let receivedCharacters: number | null = null;
+  let jsonSource: string | null = null;
   const contentType = request.headers.get("content-type") ?? "";
   const contentTypeFamily = contentType.includes("multipart/form-data")
     ? "multipart"
@@ -552,6 +554,18 @@ export async function parseRequestBody(
     announcedBytes >= 0
       ? announcedBytes
       : null;
+  const recordBody = (
+    parsedShape: Parameters<
+      typeof setHttpRequestBodyEvidence
+    >[1]["parsedShape"],
+  ): void => {
+    setHttpRequestBodyEvidence(logger, {
+      contentTypeFamily,
+      contentLength,
+      receivedCharacters,
+      parsedShape,
+    });
+  };
   try {
     // Handle multipart/form-data (file uploads)
     if (contentTypeFamily === "multipart") {
@@ -564,6 +578,7 @@ export async function parseRequestBody(
       if (dataField && typeof dataField === "string") {
         bodyStage = "decode-multipart-json";
         receivedCharacters = dataField.length;
+        jsonSource = dataField;
         const jsonData = JSON.parse(
           dataField,
           dropUnsafeJsonKeys(onUnsafeKey),
@@ -575,6 +590,7 @@ export async function parseRequestBody(
         const merged = deepMerge(jsonData, fileFields);
 
         detachPrototypes(merged);
+        recordBody("record");
         logger.debug("Parsed mixed FormData + JSON request", {
           jsonFieldCount: Object.keys(jsonData).length,
           multipartFieldCount: Object.keys(fileFields).length,
@@ -597,6 +613,7 @@ export async function parseRequestBody(
       // Standard FormData parsing (dot notation only)
       const fields = parseFormData(formData, onUnsafeKey);
       detachPrototypes(fields);
+      recordBody("record");
       return fields;
     }
 
@@ -604,7 +621,9 @@ export async function parseRequestBody(
     // unsubscribe POST: `List-Unsubscribe=One-Click`)
     if (contentTypeFamily === "urlencoded") {
       bodyStage = "decode-urlencoded";
-      const params = new URLSearchParams(await request.text());
+      const bodyText = await request.text();
+      receivedCharacters = bodyText.length;
+      const params = new URLSearchParams(bodyText);
       const fields: Record<string, string> = {};
       for (const [key, value] of params.entries()) {
         if (key === "__proto__") {
@@ -614,6 +633,7 @@ export async function parseRequestBody(
         fields[key] = value;
       }
       detachPrototypes(fields);
+      recordBody(bodyText.length === 0 ? "empty" : "record");
       return fields;
     }
 
@@ -642,11 +662,13 @@ export async function parseRequestBody(
       }
       const empty = {};
       detachPrototypes(empty);
+      recordBody("empty");
       return empty;
     }
 
     // Parse the JSON body
     bodyStage = "decode-json";
+    jsonSource = bodyText;
     const body = JSON.parse(
       bodyText,
       dropUnsafeJsonKeys(onUnsafeKey),
@@ -659,9 +681,45 @@ export async function parseRequestBody(
       | Record<string, string | number | boolean | null>
     >;
     detachPrototypes(body);
+    recordBody(
+      body === null
+        ? "null"
+        : Array.isArray(body)
+          ? "array"
+          : typeof body === "object"
+            ? "record"
+            : "primitive",
+    );
     return body;
-  } catch {
+  } catch (error) {
     // Decoder exceptions may include raw input, field names or filenames.
+    const firstJsonCharacter = jsonSource?.trimStart()[0];
+    const jsonFailure =
+      (bodyStage === "decode-json" || bodyStage === "decode-multipart-json") &&
+      error instanceof SyntaxError
+        ? {
+            inputShape:
+              firstJsonCharacter === "{"
+                ? "starts-with-object"
+                : firstJsonCharacter === "["
+                  ? "starts-with-array"
+                  : firstJsonCharacter === "<"
+                    ? "starts-with-markup"
+                    : firstJsonCharacter === undefined
+                      ? "blank"
+                      : "other",
+            parserReason:
+              /unexpected (?:end|eof)|end of (?:json )?input|unterminated/i.test(
+                error.message,
+              )
+                ? "premature-end"
+                : /after json|trailing (?:characters|content)/i.test(
+                      error.message,
+                    )
+                  ? "trailing-content"
+                  : "syntax",
+          }
+        : undefined;
     await beforeRejectionLog?.();
     logger.error("[Request Parser] Malformed request body", {
       ...httpRefusalForLogger(logger, "malformed-request-body"),
@@ -673,6 +731,7 @@ export async function parseRequestBody(
         ...describeRequestForLog(request),
         contentLength,
         receivedCharacters,
+        jsonFailure,
       },
     });
     return MALFORMED_REQUEST_BODY;

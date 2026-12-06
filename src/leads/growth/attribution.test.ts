@@ -15,6 +15,7 @@ import {
   isAcquisitionVisit,
   isLikelyBot,
   isSignupPagePath,
+  isWebmailHost,
   localeFromPath,
   normalizeChannelKey,
   normalizeDestinationPath,
@@ -399,5 +400,23 @@ describe("AI assistant attribution", () => {
     ).toBe(ChannelType.ORGANIC);
     const t = deriveChannel(touchFor("/?ref=ABC", "https://chatgpt.com/"));
     expect(t.channelType).toBe(ChannelType.REFERRAL);
+  });
+});
+
+describe("isWebmailHost", () => {
+  it("recognises webmail front ends, not search engines or sites", () => {
+    for (const host of [
+      "mail.google.com",
+      "outlook.live.com",
+      "outlook.office.com",
+      "wx.mail.qq.com",
+      "webmail.example.org",
+      "web.de",
+    ]) {
+      expect(isWebmailHost(host), host).toBe(true);
+    }
+    for (const host of ["google.com", "chatgpt.com", "mailchimp.com", null]) {
+      expect(isWebmailHost(host), String(host)).toBe(false);
+    }
   });
 });

@@ -2,6 +2,525 @@ import { expect, it } from "bun:test";
 
 import { fingerprintFromEvidence } from "./fingerprint-evidence";
 
+it("groups speech provider incidents by provider and failure class while preserving severity", () => {
+  const sample = { provider: "NanoGPT", providerFailureClass: "upstream-timeout" };
+  const upstream = "[TTS] Gateway speech API error";
+  const key = fingerprintFromEvidence("error", null, upstream, [sample]);
+  expect(key).toBeDefined();
+  expect(fingerprintFromEvidence("error", null, "[TTS] Gateway speech API network error", [
+    { ...sample, model: "voice-b", attempts: 2, requestId: "fixture-request" },
+  ])).toBe(key);
+  expect(fingerprintFromEvidence("warn", null, upstream, [sample])).not.toBe(key);
+  expect(fingerprintFromEvidence("error", null, upstream, [
+    { ...sample, providerFailureClass: "daily-quota" },
+  ])).not.toBe(key);
+});
+
+it("keeps provider account spend caps together without folding in other stream failures", () => {
+  const sample = {
+    apiProvider: "nano-gpt",
+    providerModel: "model-a",
+    providerErrorKey: "errors.providerBusy",
+    providerError: 'HTTP 429: {"error":{"code":"api_key_usd_limit"}}',
+  };
+  const key = fingerprintFromEvidence(
+    "error",
+    "AI_NoOutputGeneratedError",
+    "Stream error: no output",
+    [sample],
+  );
+  expect(key).toBeDefined();
+  expect(
+    fingerprintFromEvidence(
+      "error",
+      "AI_APICallError",
+      "Stream error: upstream rejected",
+      [
+        {
+          ...sample,
+          providerModel: "model-b",
+          providerErrorKey: "errors.providerCreditsUnavailable",
+        },
+      ],
+    ),
+  ).toBe(key);
+  expect(
+    fingerprintFromEvidence("error", null, "Stream error", [
+      { ...sample, providerError: "HTTP 429" },
+    ]),
+  ).not.toBe(key);
+  expect(
+    fingerprintFromEvidence("error", null, "Stream error", [
+      { ...sample, databaseFailure: { code: "08006" } },
+    ]),
+  ).toBeUndefined();
+});
+
+it("keeps ModelsLab submit refusals and failed jobs as distinct groups", () => {
+  const message = "[ModelsLab Image] Generation failed after retry";
+  const submit = { stage: "submit", code: "provider_error" };
+  const poll = {
+    stage: "poll",
+    status: "failed",
+    message: "Request failed, try new API call",
+  };
+  const key = fingerprintFromEvidence("error", null, message, [
+    { attempts: [{ ...submit, httpStatus: 400 }], requestId: "one" },
+  ]);
+  expect(key).toBeDefined();
+  expect(
+    fingerprintFromEvidence("error", null, message, [
+      { attempts: [{ ...submit, httpStatus: 422 }], requestId: "two" },
+    ]),
+  ).toBe(key);
+  const pollKey = fingerprintFromEvidence("error", null, message, [
+    { attempts: [poll] },
+  ]);
+  expect(pollKey).toBeDefined();
+  expect(pollKey).not.toBe(key);
+  expect(
+    fingerprintFromEvidence("error", null, message, [
+      {
+        attempts: [{ ...poll, message: "unknown native error" }],
+      },
+    ]),
+  ).toBeUndefined();
+});
+
+it("groups transcription API key cap errors across legacy and typed samples", () => {
+  const key = fingerprintFromEvidence(
+    "error",
+    null,
+    "[STT] Transcription API error",
+    [
+      {
+        target: "nanoGPT",
+        status: 429,
+        upstreamErrorCode: "api_key_usd_limit",
+        fileSize: 64,
+      },
+    ],
+  );
+  expect(key).toBeDefined();
+  expect(
+    fingerprintFromEvidence("error", null, "[STT] Transcription API error", [
+      {
+        target: "nanoGPT",
+        status: 429,
+        error: '{"error":{"code":"api_key_usd_limit"}}',
+      },
+    ]),
+  ).toBe(key);
+  expect(
+    fingerprintFromEvidence("error", null, "[STT] Transcription API error", [
+      {
+        target: "nanoGPT",
+        status: 429,
+        upstreamErrorCode: "rate_limit_exceeded",
+      },
+    ]),
+  ).toBeUndefined();
+});
+
+it("groups content-filter outcomes across provider requests", () => {
+  const message = "[AI Stream] Provider content filter triggered";
+  const sample = {
+    apiProvider: "openrouter",
+    providerModel: "provider/model",
+    providerNativeFinishReason: "content_filter",
+    emptyStream: true,
+    terminalFilterEvidence: { upstreamProvider: "provider", inputTokens: 10 },
+  };
+  const key = fingerprintFromEvidence("warn", null, message, [sample]);
+  expect(key).toBeDefined();
+  expect(
+    fingerprintFromEvidence("warn", null, message, [
+      {
+        ...sample,
+        providerRequestIds: "different-request",
+        terminalFilterEvidence: {
+          ...sample.terminalFilterEvidence,
+          inputTokens: 200,
+        },
+      },
+    ]),
+  ).toBe(key);
+  expect(
+    fingerprintFromEvidence("warn", null, message, [
+      { ...sample, emptyStream: false },
+    ]),
+  ).not.toBe(key);
+  expect(
+    fingerprintFromEvidence("warn", null, message, [
+      { ...sample, terminalFilterEvidence: { upstreamProvider: "other" } },
+    ]),
+  ).not.toBe(key);
+  expect(
+    fingerprintFromEvidence("warn", null, message, [
+      { ...sample, providerError: "Unclassified provider error" },
+    ]),
+  ).toBeUndefined();
+});
+
+it("groups parent recovery by lookup, write phase and fallback outcome", () => {
+  const message =
+    "createTextMessage: parent not found, using last committed message";
+  const sample = {
+    parentLookup: "missing",
+    threadMessageCount: 6,
+    threadRootFolderId: "private",
+    threadStreamingState: "streaming",
+    resolvedParentId: "parent-1",
+    lastCommittedRole: "tool",
+    streamFailureEvidence: {
+      threadRunActive: true,
+      writePhase: "first-content",
+      sequencePresent: true,
+      priorLandedWrites: 4,
+    },
+  };
+  const key = fingerprintFromEvidence("warn", null, message, [sample]);
+  expect(key).toBeDefined();
+  expect(
+    fingerprintFromEvidence("warn", null, message, [
+      {
+        ...sample,
+        threadMessageCount: 50,
+        resolvedParentId: "parent-2",
+        streamFailureEvidence: {
+          ...sample.streamFailureEvidence,
+          priorLandedWrites: 32,
+        },
+      },
+    ]),
+  ).toBe(key);
+  expect(
+    fingerprintFromEvidence("warn", null, message, [
+      { ...sample, parentLookup: "belongs-to-other-thread" },
+    ]),
+  ).not.toBe(key);
+  expect(
+    fingerprintFromEvidence("warn", null, message, [
+      { ...sample, resolvedParentId: null },
+    ]),
+  ).not.toBe(key);
+  expect(
+    fingerprintFromEvidence("warn", null, message, [
+      {
+        ...sample,
+        streamFailureEvidence: {
+          ...sample.streamFailureEvidence,
+          priorLandedWrites: 0,
+        },
+      },
+    ]),
+  ).not.toBe(key);
+});
+
+it("uses the endpoint and native error for a disconnected proxy body read", () => {
+  const message = "[Proxy] Failed to read request body";
+  const sample = {
+    method: "POST",
+    path: "/api/en-US/threads/38516ae7-868b-49da-b2c8-f3692aa1c073/messages",
+    error: "Could not read request body",
+    clientDisconnected: true,
+    contentLength: "3500",
+  };
+  const key = fingerprintFromEvidence("error", null, message, [sample]);
+  expect(key).toBeDefined();
+  expect(
+    fingerprintFromEvidence("error", null, message, [
+      {
+        ...sample,
+        path: "/api/de-DE/threads/623c618c-d9c6-40ea-9710-d4abfc180baf/messages",
+        contentLength: "15",
+      },
+    ]),
+  ).toBe(key);
+  expect(
+    fingerprintFromEvidence("error", null, message, [
+      { ...sample, path: "/api/en-US/threads" },
+    ]),
+  ).not.toBe(key);
+  expect(
+    fingerprintFromEvidence("error", null, message, [
+      { ...sample, clientDisconnected: false },
+    ]),
+  ).toBeUndefined();
+});
+
+it("keeps historical OpenUncensored read stalls with the interrupted stream group", () => {
+  const busy = "[OpenUncensored] Upstream reported busy mid-stream";
+  const interrupted = "[OpenUncensored] Upstream reported an interrupted stream";
+  const retryBlockedBy = "attempt-already-retried";
+  const key = fingerprintFromEvidence("warn", null, interrupted, [
+    { upstreamReason: "errors.upstreamConnectionClosed", retryBlockedBy },
+  ]);
+  expect(key).toBeDefined();
+  expect(
+    fingerprintFromEvidence("warn", null, busy, [
+      { upstreamMessage: "stream stalled (ReadTimeout)", retryBlockedBy },
+    ]),
+  ).toBe(key);
+  expect(
+    fingerprintFromEvidence("warn", null, busy, [
+      { upstreamMessage: "provider overloaded", retryBlockedBy },
+    ]),
+  ).toBeUndefined();
+});
+
+it("groups empty replies by the presented and upstream outcomes", () => {
+  const message = "[AI Stream] Turn ended without answer text";
+  const streamFailureEvidence = {
+    presentedErrorKey: "errors.upstreamConnectionClosed",
+    providerFailureKey: "errors.upstreamConnectionClosed",
+    errorMessageId: "first-message",
+  };
+  const sample = { apiProvider: "openuncensored", finishReason: "error", streamFailureEvidence };
+  const key = fingerprintFromEvidence("warn", null, message, [sample]);
+  expect(key).toBeDefined();
+  expect(
+    fingerprintFromEvidence("warn", null, message, [
+      { ...sample, streamFailureEvidence: { ...streamFailureEvidence, errorMessageId: "another-message" } },
+    ]),
+  ).toBe(key);
+  expect(
+    fingerprintFromEvidence("warn", null, message, [
+      { ...sample, streamFailureEvidence: { ...streamFailureEvidence, presentedErrorKey: "errors.providerBusy" } },
+    ]),
+  ).not.toBe(key);
+});
+
+it("keeps cache repair and an already absent message separate", () => {
+  const message = "[client] Delete message: not found, removing from local cache";
+  const present = {
+    cachedRow: "present",
+    cachedRole: "user",
+    cachedIsLeaf: false,
+    messageSource: "server",
+    errorKey: "errorTypes.not_found",
+  };
+  const key = fingerprintFromEvidence("warn", null, message, [present]);
+  expect(key).toBeDefined();
+  expect(
+    fingerprintFromEvidence("warn", null, message, [
+      { ...present, messageId: "next-message", cachedAgeMs: 48003 },
+    ]),
+  ).toBe(key);
+  expect(
+    fingerprintFromEvidence("warn", null, message, [
+      { ...present, cachedRow: "absent", cachedRole: null, cachedIsLeaf: null },
+    ]),
+  ).not.toBe(key);
+});
+
+it("groups audio chunk failures by playback path, source and media outcome", () => {
+  const message = "[client] TTS: Chunk 1 playback error";
+  const sample = { failureKind: "decode", mediaErrorCode: 3, srcKind: "http" };
+  const key = fingerprintFromEvidence("error", "Error", message, [sample]);
+  expect(key).toBeDefined();
+  expect(
+    fingerprintFromEvidence("error", "e", "[client] TTS: Chunk 3 playback error", [
+      { ...sample, chunkIndex: 2 },
+    ]),
+  ).toBe(key);
+  expect(
+    fingerprintFromEvidence("error", "Error", message, [{ ...sample, srcKind: "data" }]),
+  ).not.toBe(key);
+  expect(
+    fingerprintFromEvidence("error", "Error", "[client] TTS: Failed to play chunk 1", [sample]),
+  ).not.toBe(key);
+});
+
+it("keeps one non-JSON response group per HTTP and proxy outcome", () => {
+  const message = "[client] callApi: non-JSON response";
+  const sample = {
+    endpoint: "vibe/agent/ai-stream/stream/POST",
+    status: 200,
+    contentType: "text/html; charset=utf-8",
+    responseType: "basic",
+    hasVibeCors: false,
+    haUpstreamObserved: false,
+    contentLength: "561",
+  };
+  const key = fingerprintFromEvidence("error", null, message, [sample]);
+  expect(key).toBeDefined();
+  expect(
+    fingerprintFromEvidence("error", null, message, [
+      {
+        ...sample,
+        contentLength: "610",
+        requestId: "another-attempt",
+      },
+    ]),
+  ).toBe(key);
+  expect(
+    fingerprintFromEvidence("error", null, message, [
+      {
+        ...sample,
+        proxyTimingStage: "upstream-timeout",
+        status: 504,
+      },
+    ]),
+  ).not.toBe(key);
+});
+
+it("groups chat rollback reports by failed stage and keeps the response class", () => {
+  const message = "[client] Stream failed - reverting optimistic new thread";
+  const failure = {
+    stage: "non-api-response",
+    errorKey: "errorTypes.http_error",
+  };
+  const key = fingerprintFromEvidence("warn", null, message, [failure]);
+  expect(key).toBeDefined();
+  expect(
+    fingerprintFromEvidence("warn", null, message, [
+      {
+        ...failure,
+        model: "another-model",
+        attachmentCount: 2,
+      },
+    ]),
+  ).toBe(key);
+  expect(
+    fingerprintFromEvidence("warn", null, message, [
+      {
+        ...failure,
+        stage: "server-rejection",
+      },
+    ]),
+  ).not.toBe(key);
+});
+
+it("groups a stream rejection independently of the browser wrapper class", () => {
+  const message = "[client] Stream request rejected by server";
+  const failure = {
+    errorKey: "errorTypes.external_service_error",
+    operation: "send",
+  };
+  const key = fingerprintFromEvidence("error", "ApiError", message, [failure]);
+  expect(key).toBeDefined();
+  expect(
+    fingerprintFromEvidence("error", "e", message, [
+      {
+        ...failure,
+        threadId: "another-thread",
+      },
+    ]),
+  ).toBe(key);
+  expect(
+    fingerprintFromEvidence("error", "ApiError", message, [
+      {
+        ...failure,
+        errorKey: "errorTypes.forbidden",
+      },
+    ]),
+  ).not.toBe(key);
+});
+
+it("keeps remote wait expirations with the tool across calls and instances", () => {
+  const message =
+    "[RouteExecute] Remote inline wait timed out — auto-upgrading to wakeUp";
+  const key = fingerprintFromEvidence("warn", null, message, [
+    {
+      toolName: "system-prompt-debug",
+      callId: "first",
+      instanceId: "first-peer",
+    },
+  ]);
+  expect(key).toBeDefined();
+  expect(
+    fingerprintFromEvidence("warn", null, message, [
+      {
+        toolName: "system-prompt-debug",
+        callId: "another",
+        instanceId: "other-peer",
+      },
+    ]),
+  ).toBe(key);
+  expect(
+    fingerprintFromEvidence("warn", null, message, [
+      {
+        toolName: "cortex-exec",
+      },
+    ]),
+  ).not.toBe(key);
+});
+
+it("groups the NanoGPT key quota across models and keeps API and edge limits distinct", () => {
+  const message = "[NanoGPT] API Error";
+  const quota = {
+    status: 429,
+    upstreamResponseKind: "api",
+    upstreamErrorCode: "api_key_usd_limit",
+    model: "kimi",
+  };
+  const key = fingerprintFromEvidence("error", null, message, [quota]);
+  expect(key).toBeDefined();
+  expect(
+    fingerprintFromEvidence("error", null, message, [
+      { ...quota, model: "deepseek", rateLimitEvidence: { retryDelayMs: 68000 } },
+    ]),
+  ).toBe(key);
+  expect(
+    fingerprintFromEvidence("error", null, message, [
+      { ...quota, upstreamErrorCode: "rate_limit_exceeded" },
+    ]),
+  ).not.toBe(key);
+  expect(
+    fingerprintFromEvidence("error", null, message, [
+      { status: 429, upstreamResponseKind: "edge-html", model: "kimi" },
+    ]),
+  ).not.toBe(key);
+});
+
+it("keeps a leadless WebSocket retry in the first attempt group", () => {
+  const message = "[WS] Rejected upgrade - no lead id (cookie or query)";
+  const initial = {
+    identityMode: "browser",
+    originRelation: "public-app",
+    leadCookieState: "absent",
+    leadQueryState: "absent",
+    sessionCookieState: "absent",
+    hasQueryToken: false,
+    clientRetry: false,
+  };
+  const key = fingerprintFromEvidence("warn", null, message, [initial]);
+  expect(key).toBeDefined();
+  expect(
+    fingerprintFromEvidence("warn", null, message, [
+      { ...initial, clientRetry: true, clientAborted: true },
+    ]),
+  ).toBe(key);
+  expect(
+    fingerprintFromEvidence("warn", null, message, [
+      { ...initial, identityMode: "verified-crawler" },
+    ]),
+  ).not.toBe(key);
+  expect(
+    fingerprintFromEvidence("warn", null, message, [
+      { ...initial, leadCookieState: "malformed" },
+    ]),
+  ).not.toBe(key);
+});
+
+it("groups slow turn samples by the phase that consumed the time", () => {
+  const message = "[AI Stream] Slow turn phase";
+  const first = { slowPhase: "provider-stream", model: "kimi" };
+  const key = fingerprintFromEvidence("warn", null, message, [first]);
+  expect(key).toBeDefined();
+  expect(
+    fingerprintFromEvidence("warn", null, message, [
+      { ...first, model: "glm", slowTurnTiming: { slowPhaseMs: 13000 } },
+    ]),
+  ).toBe(key);
+  expect(
+    fingerprintFromEvidence("warn", null, message, [
+      { ...first, slowPhase: "tool-execution" },
+    ]),
+  ).not.toBe(key);
+});
+
 it("keeps high-volume tool fingerprints stable across samples", () => {
   const scraper = "Fetch URL error";
   const local = { failureStage: "html-conversion", failureKind: "worker-failed" };
@@ -37,21 +556,95 @@ it("keeps high-volume tool fingerprints stable across samples", () => {
   expect(
     fingerprintFromEvidence("error", null, image, [{ failureKind: "outage", status: 429 }]),
   ).not.toBe(outage);
+});
 
-  const args = "[AI Stream] Invalid model tool arguments";
-  const calls = { targetToolName: "cortex-edit", modelFamily: "glm" };
-  const edits = fingerprintFromEvidence("warn", null, args, [
-    { ...calls, issueKind: "missing-path", model: "glm-5.3" },
-  ]);
-  expect(edits).toBeDefined();
+it("groups tool-call JSON parse failures by parser stage, not by offset or markup", () => {
+  const message = "Failed to parse tool calls JSON";
+  const failure = {
+    parserError: "Expected ',' or ']' after array element in JSON at position 206",
+    parserStage: "structural-repair",
+    parserFailureKind: "unexpected-token",
+    parserErrorOffset: 206,
+    startsWithArray: true,
+    endsWithArray: true,
+    rawTail: "first markup",
+  };
+  const hash = fingerprintFromEvidence("error", null, message, [failure]);
+  expect(hash).toBeDefined();
   expect(
-    fingerprintFromEvidence("warn", null, args, [
-      { ...calls, issueKind: "bad-input", model: "glm-5.3-flash" },
+    fingerprintFromEvidence("error", null, message, [
+      {
+        ...failure,
+        parserError: "Expected double-quoted property name in JSON at position 28",
+        parserErrorOffset: 28,
+        rawTail: "second markup",
+      },
     ]),
-  ).toBe(edits);
+  ).toBe(hash);
   expect(
-    fingerprintFromEvidence("warn", null, args, [{ ...calls, modelFamily: "minimax" }]),
-  ).not.toBe(edits);
+    fingerprintFromEvidence("error", null, message, [
+      { ...failure, parserFailureKind: "unterminated-string" },
+    ]),
+  ).not.toBe(hash);
+});
+
+it("groups unparsed tool-call markup by shape, not by model or size", () => {
+  const message = "[Venice.ai] Tool-call markup did not parse";
+  const markup = {
+    model: "venice-uncensored-1-2",
+    parseStage: "incomplete-block",
+    markupBodyKind: "array",
+    finishReason: "stop",
+    hasJsonNameField: true,
+    hasJsonArgumentsField: true,
+    containsNamedCall: false,
+    hasCodeFence: false,
+    markupChars: 231,
+    visibleOutputChars: 13,
+  };
+  const hash = fingerprintFromEvidence("warn", null, message, [markup]);
+  expect(hash).toBeDefined();
+  expect(
+    fingerprintFromEvidence("warn", null, message, [
+      { ...markup, model: "qwen-3-6-plus", markupChars: 257, visibleOutputChars: 0 },
+    ]),
+  ).toBe(hash);
+  expect(
+    fingerprintFromEvidence("warn", null, message, [
+      { ...markup, parseStage: "closed-block-rejected" },
+    ]),
+  ).not.toBe(hash);
+});
+
+it("groups invalid model tool arguments by rejected field class, not by model", () => {
+  const args = "[AI Stream] Invalid model tool arguments";
+  const fingerprint = (fields: Record<string, string>): string | undefined =>
+    fingerprintFromEvidence("warn", null, args, [fields]);
+  const target = {
+    toolName: "execute-tool",
+    targetToolName: "cortex-read",
+    issueKind: "target-input-rejected",
+    validationCause: "unknown-field",
+  };
+  const unknown = fingerprint({ ...target, model: "glm-5.3", modelFamily: "glm" });
+  expect(unknown).toBeDefined();
+  expect(fingerprint({ ...target, model: "kimi-k3", modelFamily: "kimi" })).toBe(unknown);
+  expect(fingerprint({ ...target, targetToolName: "cortex-list" })).not.toBe(unknown);
+  expect(fingerprint({ ...target, validationCause: "missing:path" })).not.toBe(unknown);
+
+  const envelope = {
+    toolName: "execute-tool",
+    issueKind: "wrapper-input-empty",
+    modelFamily: "glm",
+  };
+  const empty = fingerprint({ ...envelope, targetToolName: "generate_image" });
+  expect(empty).toBeDefined();
+  expect(
+    fingerprint({ ...envelope, targetToolName: "thread-messages", modelFamily: "qwen" }),
+  ).toBe(empty);
+  expect(
+    fingerprint({ ...envelope, issueKind: "wrapper-input-not-object" }),
+  ).not.toBe(empty);
 });
 
 it("groups loopback hub errors by signal and failure without splitting on connections", () => {
@@ -393,4 +986,32 @@ it("groups proxy failures only when the upstream identified lead middleware", ()
   expect(fingerprintFromEvidence("error", null, message, [
     { ...evidence, upstreamFailureBoundary: "correlated-upstream-response" },
   ])).toBeUndefined();
+});
+
+it("groups classified upstream failures across models, requests and stream phases", () => {
+  const message = "[AI Stream] Provider emitted error part";
+  const sample = {
+    apiProvider: "openuncensored",
+    errorPartPhase: "before-output",
+    upstreamReason: "errors.upstreamConnectionClosed",
+    model: "glm",
+    providerRequestId: "first",
+  };
+  const key = fingerprintFromEvidence("error", null, message, [sample]);
+  expect(key).toBeDefined();
+  expect(
+    fingerprintFromEvidence("error", null, message, [
+      { ...sample, model: "qwen", providerRequestId: "next" },
+    ]),
+  ).toBe(key);
+  expect(
+    fingerprintFromEvidence("error", null, message, [
+      { ...sample, errorPartPhase: "after-answer-text" },
+    ]),
+  ).toBe(key);
+  expect(
+    fingerprintFromEvidence("error", null, message, [
+      { ...sample, upstreamReason: null },
+    ]),
+  ).toBeUndefined();
 });

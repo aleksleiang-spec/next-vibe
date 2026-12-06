@@ -208,6 +208,13 @@ export const translations = {
           "Top up and you're back in seconds. Pack credits never expire.",
         offersHintPlans: "Pick a plan and you're back in seconds.",
       },
+      packNudge: {
+        title: "Running low: {{count}} credits left",
+        description:
+          "Add a one-time pack of {{packCredits}} permanent credits for {{packPrice}}. Never expire, no auto-buy.",
+        buyTabDescription:
+          "Add a one-time pack below: {{packCredits}} permanent credits for {{packPrice}}. Never expire, no auto-buy.",
+      },
       freePlan: "You're on the free plan",
       guestPlan: "Guest balance",
       signUp: "Sign up free",

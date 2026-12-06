@@ -13,8 +13,12 @@ import { Pool } from "pg";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
+  buildStandardPoolConfig,
+  PG_APP_NAME_ENV,
   processSharedPool,
+  resolvePgApplicationName,
   runDetachedFromAsyncContext,
+  sanitizePgApplicationName,
   setProcessSharedPool,
   takeProcessSharedPool,
 } from "./pool";
@@ -60,6 +64,57 @@ describe("processSharedPool", () => {
     expect(takeProcessSharedPool(KEY)).toBe(replacement);
     expect(takeProcessSharedPool(KEY)).toBeNull();
     await replacement.end();
+  });
+});
+
+describe("PostgreSQL application_name attribution", () => {
+  const prevAppName = process.env[PG_APP_NAME_ENV];
+  const prevPgAppName = process.env["PGAPPNAME"];
+
+  afterEach(() => {
+    if (prevAppName === undefined) {
+      delete process.env[PG_APP_NAME_ENV];
+    } else {
+      process.env[PG_APP_NAME_ENV] = prevAppName;
+    }
+    if (prevPgAppName === undefined) {
+      delete process.env["PGAPPNAME"];
+    } else {
+      process.env["PGAPPNAME"] = prevPgAppName;
+    }
+  });
+
+  it("sets explicit, env-derived, and default application_name on standard pools", () => {
+    delete process.env[PG_APP_NAME_ENV];
+    delete process.env["PGAPPNAME"];
+
+    expect(
+      buildStandardPoolConfig({
+        connectionString: "postgres://u:p@127.0.0.1:5432/db",
+        max: 2,
+        statementTimeoutMs: 5_000,
+      }).application_name,
+    ).toBe("vibe-app");
+
+    process.env[PG_APP_NAME_ENV] = "vibe-tasks";
+    expect(resolvePgApplicationName("vibe-app")).toBe("vibe-tasks");
+    expect(resolvePgApplicationName("vibe-app", undefined, "-long")).toBe(
+      "vibe-tasks-long",
+    );
+    expect(
+      buildStandardPoolConfig({
+        connectionString: "postgres://u:p@127.0.0.1:5432/db",
+        max: 2,
+        statementTimeoutMs: 5_000,
+        applicationName: "vibe-pglite-proxy",
+      }).application_name,
+    ).toBe("vibe-pglite-proxy");
+  });
+
+  it("sanitizes non-ASCII characters and enforces PostgreSQL 63-byte cap", () => {
+    expect(sanitizePgApplicationName("vibe-app\n\t✓")).toBe("vibe-app___");
+    expect(sanitizePgApplicationName("a".repeat(80))).toHaveLength(63);
+    expect(sanitizePgApplicationName("   ")).toBe("vibe-app");
   });
 });
 

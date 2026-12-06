@@ -22,13 +22,10 @@ export const translations: typeof enTranslations = {
       titleMin: "{{model}} chat online",
       titleUncensored: "{{model}} sem censura: chat online | {{appName}}",
       titleUncensoredShort: "{{model}} sem censura: chat online",
-      titleLegacyLab:
-        "{{lab}} {{model}} (substituído por {{successor}}): chat online",
-      titleLegacy:
-        "{{model}} (substituído por {{successor}}): chat online | {{appName}}",
-      titleLegacyShort:
-        "{{model}} (substituído por {{successor}}): chat online",
-      titleLegacyMin: "{{model}}, agora {{successor}}: chat online",
+      titleLegacyLab: "{{lab}} {{model}} (agora {{successor}}): chat online",
+      titleLegacy: "{{model}} (agora {{successor}}): chat online | {{appName}}",
+      titleLegacyShort: "{{model}} (agora {{successor}}): chat online",
+      titleLegacyMin: "{{model}}, agora {{successor}}: chat",
       titleLegacyNoSuccessor:
         "{{model}}: preço, contexto e alternativas | {{appName}}",
       titleLegacyNoSuccessorShort: "{{model}}: preço, contexto e alternativas",
@@ -41,7 +38,7 @@ export const translations: typeof enTranslations = {
       descriptionUncensoredFlat:
         "IA sem censura: {{model}} online, sem instalar, ou via API: ~{{credits}} créditos ({{money}}) por mensagem, contexto de {{context}}. {{hook}}",
       descriptionLegacy:
-        "O {{model}} da {{lab}} é um modelo antigo, substituído pelo {{successor}}. Contexto de {{context}}, ~{{credits}} créditos por mensagem. Specs, preço e sucessor.",
+        "Use o {{successor}} (sucessor do {{lab}} {{model}}) online no {{appName}}: contexto {{context}}, ~{{credits}} créditos/msg e modelos de IA sem censura.",
       descriptionLegacyNoSuccessor:
         "O {{model}} da {{lab}} é um modelo antigo. Contexto de {{context}}, ~{{credits}} créditos por mensagem. Specs, preço e alternativas atuais.",
       titleUncensoredNamed: "{{model}} chat online, teste grátis | {{appName}}",
@@ -61,7 +58,7 @@ export const translations: typeof enTranslations = {
       descriptionUncensoredNamedShort:
         "Converse com o {{model}} online ou via API: ~{{credits}} créditos por mensagem, contexto de {{context}}. {{hook}}",
       descriptionLegacyShort:
-        "O {{model}} da {{lab}} é um modelo antigo, substituído pelo {{successor}}. Contexto de {{context}}, ~{{credits}} créditos por mensagem.",
+        "Use o {{successor}} no lugar do {{model}} no {{appName}}: contexto {{context}}, ~{{credits}} créditos/msg e modelos de IA sem censura.",
       descriptionLegacyNoSuccessorShort:
         "O {{model}} da {{lab}} é um modelo antigo. Contexto de {{context}}, ~{{credits}} créditos por mensagem. Veja as alternativas atuais.",
       imageAlt: "{{model}} no {{appName}}",
@@ -216,7 +213,7 @@ export const translations: typeof enTranslations = {
       line: "Treinado com livros e documentos banidos da internet mainstream, com opiniões políticas contrárias ao mainstream.",
     },
     abliterated: {
-      name: "Abliterated",
+      name: "Abliterado",
       line: "Os pesos do modelo base foram modificados para reduzir recusas.",
     },
     fineTuned: {
@@ -315,11 +312,11 @@ export const translations: typeof enTranslations = {
       uncensoredLm:
         "O modelo sem censura com visão de mundo própria. O UncensoredLM é treinado com livros e documentos banidos da internet mainstream, o que resulta em um modelo com opiniões políticas contrárias. Espere respostas que os grandes laboratórios não dão.",
       glmUncensored:
-        "GLM 5.3 abliterated para raciocínio, código e análise. Suporta chamada de ferramentas.",
+        "GLM 5.3 abliterado para raciocínio, código e análise. Suporta chamada de ferramentas.",
       glmFlashUncensored:
-        "GLM 5.3 Flash abliterated para respostas rápidas e prompts com imagens.",
+        "GLM 5.3 Flash abliterado para respostas rápidas e prompts com imagens.",
       deepseekFlashUncensored:
-        "DeepSeek V4.1 Flash abliterated para código, análise e ficção. Aceita imagens.",
+        "DeepSeek V4.1 Flash abliterado para código, análise e ficção. Aceita imagens.",
       veniceUncensored:
         "O modelo de chat da Venice com ajuste fino para escrita criativa e roleplay.",
     },
@@ -386,6 +383,8 @@ export const translations: typeof enTranslations = {
       yes: "Sim.",
       consent:
         "Modelos de chat sem censura exigem uma confirmação única de 18+.",
+      ownFilter:
+        "O {{appName}} não adiciona nenhuma camada de recusa nem filtro de conteúdo próprio.",
     },
     api: {
       q: "Dá para usar o {{model}} via API?",
@@ -469,7 +468,7 @@ export const translations: typeof enTranslations = {
           "Todos os modelos sem censura em uma lista: contexto, preço por mensagem e link direto para o chat.",
       },
       abliterated: {
-        title: "Modelos de IA abliterated para testar online",
+        title: "Modelos de IA abliterada para testar online",
         excerpt:
           "Modelos populares sem as recusas. Contexto, preço por mensagem e link direto para o chat.",
       },
@@ -601,7 +600,7 @@ export const translations: typeof enTranslations = {
         ownWorldview:
           "Visão de mundo própria: treinado com livros e documentos banidos da internet mainstream.",
         abliterated:
-          "Abliterated: os pesos do modelo base foram alterados para cortar recusas.",
+          "Abliterado: os pesos do modelo base foram alterados para cortar recusas.",
         fineTuned: "Ajuste fino para respostas com menos restrições.",
       },
       smarter: "Nota de inteligência maior: {{level}} vs {{otherLevel}}.",
@@ -700,6 +699,36 @@ export const translations: typeof enTranslations = {
       science: "Ciência",
       fiction: "Ficção",
       satire: "Sátira",
+    },
+  },
+  uncensoredList: {
+    heading: "Lista de modelos de IA sem censura",
+    intro:
+      "{{chatCount}} modelos de chat sem censura e {{imageCount}} modelos de imagem sem censura rodam no navegador após uma única confirmação 18+, sem camada extra de recusa da nossa parte.",
+    kinds:
+      "Dois tipos estão no ar: modelos abliterados ou ajustados (pesos convencionais ou abertos sem recusas, mantendo o mesmo treino e visão de mundo) e o UncensoredLM (treinado com livros e documentos banidos da internet convencional, gerando um modelo com opiniões políticas contrárias).",
+    colModel: "Modelo",
+    colType: "Tipo",
+    colContext: "Contexto",
+    colCredits: "Créditos / msg",
+    colApiId: "ID da API",
+    colTry: "Testar",
+    creditsValue: "~{{credits}} ({{money}})",
+    tryLink: "Testar {{model}}",
+    faqHeading: "Modelos sem censura: respostas diretas",
+    faq: {
+      available: {
+        q: "Quais modelos de IA sem censura estão disponíveis?",
+        a: "Agora mesmo há {{chatCount}} modelos de chat sem censura e {{imageCount}} modelos de imagem sem censura ativos no {{appName}}, incluindo {{sample}}. A lista reúne versões abliteradas ou ajustadas e o UncensoredLM.",
+      },
+      cost: {
+        q: "Quanto custam os modelos sem censura por mensagem?",
+        a: "Os modelos de chat sem censura no ar custam de {{minCredits}} ({{minMoney}}) a {{maxCredits}} ({{maxMoney}}) créditos por mensagem de referência. Visitantes sem conta ganham {{guestCredits}} créditos grátis por mês.",
+      },
+      api: {
+        q: "Esses modelos estão disponíveis via API?",
+        a: "Sim. {{apiCount}} modelos de chat sem censura respondem agora por endpoints compatíveis com OpenAI e Anthropic no {{appName}}. As chaves de API liberam com qualquer plano pago, a partir de {{apiSubPrice}} por mês. Créditos grátis não liberam a API.",
+      },
     },
   },
 };

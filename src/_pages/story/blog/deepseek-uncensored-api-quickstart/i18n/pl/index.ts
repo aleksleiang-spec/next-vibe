@@ -9,7 +9,7 @@ export const translations: typeof enTranslations = {
     imageAlt:
       "Pierwsze zapytanie do API niecenzurowanego DeepSeeka krok po kroku",
     keywords:
-      "DeepSeek uncensored API, DeepSeek bez cenzury API, niecenzurowany DeepSeek API, DeepSeek 4.1 Flash uncensored API, DeepSeek abliterated API, ID modelu DeepSeek, DeepSeek OpenAI SDK, DeepSeek Python, {{appName}}",
+      "DeepSeek uncensored API, DeepSeek bez cenzury API, niecenzurowany DeepSeek API, DeepSeek 4.1 Flash uncensored API, abliterowany DeepSeek API, DeepSeek abliterated API, ID modelu DeepSeek, DeepSeek OpenAI SDK, DeepSeek Python, {{appName}}",
   },
   hero: {
     backToBlog: "Wróć do bloga",

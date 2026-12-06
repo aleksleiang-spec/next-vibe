@@ -39,6 +39,8 @@ const EXACT_ROUTES: Readonly<Record<string, LegacyRoute>> = {
     canonical: true,
   },
   "story/referral": { target: "story/earn", canonical: true },
+  "story/models": { target: "models", canonical: true },
+  "story/login": { target: "user/login", canonical: false },
   "story/docs": { target: "story/framework", canonical: true },
   "story/blog/i-got-fired": { target: "story/blog", canonical: true },
   "story/blog/repository": { target: "story/framework", canonical: true },
@@ -57,6 +59,11 @@ const PREFIX_ROUTES: readonly (readonly [string, LegacyRoute])[] = [
   // API reference paths quoted in docs text (/v1/audio, /v1/media/...).
   ["v1/", { target: "docs/api", canonical: true }],
 ];
+
+const RETIRED_SKILL_PREVIEWS = new Set([
+  "skill/test-skill-high-vote-published",
+  "skill/test-skill-layout-preview-bot",
+]);
 
 /** Next route groups leaked into old links: /user/(account)/referral. */
 const ROUTE_GROUP_SEGMENT = /\/(?:\(|%28)[a-z-]+(?:\)|%29)(?=\/)/gi;
@@ -81,6 +88,8 @@ function findLegacyRoute(rest: string): LegacyRoute | null {
 export interface CanonicalRedirectOptions {
   /** A bare locale root lands on the story page (guests on the web build). */
   storyHome: boolean;
+  /** Production GET/HEAD requests for removed dev-only preview URLs. */
+  retiredSkillPreviews?: boolean;
 }
 
 /**
@@ -91,10 +100,13 @@ export interface CanonicalRedirectOptions {
 export function legacyRedirectPath(
   locale: CountryLanguage,
   rest: string,
-  { storyHome }: CanonicalRedirectOptions,
+  { storyHome, retiredSkillPreviews }: CanonicalRedirectOptions,
 ): string | null {
   if (rest === "") {
     return storyHome ? `/${canonicalSeoLocale(locale)}/story` : null;
+  }
+  if (retiredSkillPreviews && RETIRED_SKILL_PREVIEWS.has(rest)) {
+    return `/${canonicalSeoLocale(locale)}/skills`;
   }
   const route = findLegacyRoute(rest);
   if (!route) {

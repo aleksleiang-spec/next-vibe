@@ -187,14 +187,14 @@ export const translations: typeof enTranslations = {
     },
     video: {
       heading: "C'è un generatore video IA senza censura qui?",
-      lead: "No. Oggi su {{appName}} non gira nessun modello video senza censura. Tutti i {{modelCount}} modelli video passano dai filtri dei rispettivi laboratori e provider, da {{cheapestPrice}} al secondo con {{cheapestName}}, senza filigrana da parte nostra. Per lavori senza censura con lo stesso saldo, usa i modelli di immagini senza censura o la chat senza censura: modelli abliterati e UncensoredLM, addestrato su libri e documenti banditi dall'internet mainstream.",
+      lead: "Sì, per nudità e scene sensuali. Seedance 2.5 Uncensored e la sua versione veloce Flash mostrano quello che i modelli video tradizionali rifiutano, dopo una conferma una tantum della maggiore età. Il sesso esplicito resta attenuato. Tutti gli altri modelli video passano dai filtri dei rispettivi laboratori e provider. Il video parte da {{cheapestPrice}} al secondo con {{cheapestName}}, senza filigrana da parte nostra. Per contenuti pienamente espliciti con lo stesso saldo, usa i modelli di immagini senza censura o la chat senza censura: modelli abliterati e UncensoredLM, addestrato su libri e documenti banditi dall'internet tradizionale.",
       tableTitle: "I {{modelCount}} modelli video attuali a confronto",
       guideLink:
         "Confronto completo dei generatori video IA: durata delle clip, audio e fotogrammi",
       faq: {
         uncensored: {
           q: "Esiste un generatore video IA senza censura su {{appName}}?",
-          a: "Oggi no. Tutti i {{modelCount}} modelli video passano dai filtri dei rispettivi provider, e i lavori falliti non costano nulla. La generazione senza censura è disponibile per immagini e chat.",
+          a: "Sì. Seedance 2.5 Uncensored e Seedance 2.5 Flash Uncensored mostrano nudità e scene sensuali dopo una conferma una tantum della maggiore età. Il sesso esplicito esce attenuato. Ogni altro modello video passa dai filtri del suo provider, e i lavori rifiutati non costano nulla.",
         },
         free: {
           q: "Posso provare la generazione video IA senza account?",

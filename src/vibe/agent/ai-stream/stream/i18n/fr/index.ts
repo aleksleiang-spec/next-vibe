@@ -562,15 +562,25 @@ export const translations: typeof enTranslations = {
   info: {
     streamInterrupted:
       "Génération arrêtée. La réponse partielle a été enregistrée.",
+    repetitionLoop:
+      "Arrêté : le modèle tournait en boucle et répétait la même phrase. La réponse jusqu'à ce point est enregistrée.",
     billingFailed:
       "Arrêté : impossible de débiter les crédits pour cette réponse. Rien n'est perdu, renvoyez votre message dans un instant.",
     budgetExceeded:
       "Arrêté : cette tâche en arrière-plan a atteint son plafond de crédits. Relevez le plafond dans Task Budget Caps pour la laisser continuer.",
     taskWatchdog:
       "Arrêté : le chien de garde des tâches a stoppé cette exécution, qui a dépassé sa limite de durée, de tours ou d'appels d'outils.",
+    turnOutputLimit:
+      "La réponse a atteint sa longueur maximale. Cliquez sur « Continuer » pour reprendre la suite.",
     turnStepLimit:
       "L’IA a fait une pause après {{steps}} étapes. Écrivez « Continue » pour reprendre là où elle en était.",
     raiseTurnStepLimit: "Augmenter la limite dans les paramètres du chat",
+    turnCreditLimit:
+      "L’IA a fait une pause : cette réponse a déjà coûté {{used}} crédits (limite : {{limit}}). Écrivez « Continue » pour reprendre là où elle en était.",
+    raiseTurnCreditLimit:
+      "Modifier la limite de crédits dans les paramètres du chat",
+    repeatedToolCall:
+      "L’IA a fait une pause : elle a appelé « {{tool}} » {{count}} fois avec les mêmes données et obtenu le même résultat. Écrivez « Continue » pour qu’elle essaie autrement, ou dites-lui quoi faire.",
   },
   errors: {
     toolExecutionError:
@@ -619,12 +629,16 @@ export const translations: typeof enTranslations = {
       "Le fournisseur de ce modèle a épuisé ses crédits API. Choisis un autre modèle pour continuer.",
     rateLimitExceeded: "Trop de requêtes. Patientez un instant puis réessayez.",
     insufficientCredits: "Pas assez de crédits pour cette requête.",
+    balanceStoppedBeforeAnswer:
+      "Plus assez de crédits pour écrire la réponse : il en faut {{cost}}, il vous en reste {{balance}}. Rechargez ou choisissez un modèle moins cher, puis renvoyez votre message.",
     connectionFailed:
       "Connexion au service IA impossible. Vérifiez votre connexion et réessayez.",
     upstreamConnectionClosed:
       "La connexion au fournisseur d’IA a été interrompue en cours de réponse. Réessayez ou choisissez un autre modèle.",
     outputLimitBeforeAnswer:
       "Le modèle a atteint sa limite de génération avant de répondre. Aucun frais de plateforme ne s’applique à l’utilisation du modèle. Raccourcissez votre demande ou choisissez un autre modèle.",
+    outputLimitBeforeAnswerBilled:
+      "Le modèle a atteint sa limite de sortie avant de répondre. Cet échange a utilisé des crédits. Raccourcissez votre demande ou changez de modèle.",
     emptyAnswerFree:
       "Le modèle s'est arrêté sans écrire de réponse. Rien ne vous a été facturé. Réessayez ou choisissez un autre modèle.",
     outputLimitBeforeAnswerFree:
@@ -787,6 +801,8 @@ export const translations: typeof enTranslations = {
         "Les crédits gratuits ont une limite quotidienne par appareil et par réseau.",
       whyPool:
         "Tous les visiteurs partagent une limite quotidienne de crédits gratuits, et celle d'aujourd'hui est épuisée.",
+      whyNewcomers:
+        "La réserve gratuite du jour est presque vide. Ce qui reste va aux personnes qui viennent pour la première fois.",
       kept: "Vos {{balance}} crédits gratuits restent à vous et fonctionnent de nouveau à {{time}} ({{relative}}).",
       keptNoBalance:
         "Vos crédits gratuits restent à vous et fonctionnent de nouveau à {{time}} ({{relative}}).",

@@ -163,7 +163,10 @@ export const translations: typeof enTranslations = {
     credentialChanged: "La clé API a changé entre les deux relevés du solde.",
     fundingUnresolved:
       "Les recharges et les ajustements du solde restent à confirmer pour cette période.",
-    missingAttempts: "Les données sur les coûts des tentatives sont manquantes ou incomplètes.",
+    missingAttempts:
+      "Les données sur les coûts des tentatives sont manquantes ou incomplètes.",
+    partialComparison:
+      "Le portefeuille affiche {{actual}} de dépenses. Les tentatives documentées ont coûté {{recorded}} ({{drift}}). Il manque des coûts pour vérifier le seuil de 5 %.",
     withinLimit:
       "Le portefeuille a débité {{actual}}. Le coût enregistré des tentatives est de {{recorded}}. L’écart de {{drift}} reste dans la limite de 5 %.",
     drift:
@@ -274,6 +277,7 @@ export const translations: typeof enTranslations = {
       disputeSpike: "Pic de litiges",
       cancellationSpike: "Pic de résiliations",
       billingGap: "Écart de facturation",
+      checkoutStall: "Paiements qui n’aboutissent pas",
     },
     severity: {
       warning: "Avertissement",
@@ -294,7 +298,10 @@ export const translations: typeof enTranslations = {
         "NanoGPT délai de recharge automatique (heures)",
       veniceAutoTopUpFloorUsd:
         "Venice seuil d’alerte de recharge automatique (USD)",
-      modelsLabLowBalanceUsd: "Seuil de solde ModelsLab (USD)",
+      modelsLabAutoTopUpFloorUsd:
+        "ModelsLab seuil d’alerte de recharge automatique (USD)",
+      modelsLabAutoTopUpGraceHours:
+        "ModelsLab délai de recharge automatique (heures)",
       edenAiLowBalanceUsd: "Seuil de solde Eden AI (USD)",
       mojeekLowBalanceUsd: "Seuil de solde Mojeek (USD)",
       yepLowBalanceUsd: "Seuil de solde Yep (USD)",
@@ -351,6 +358,34 @@ export const translations: typeof enTranslations = {
       paidMarginUsd: "Marge de l’usage payant ($)",
       paidMarginPct: "Marge de l’usage payant (%)",
       alerts: "Alertes déclenchées",
+    },
+  },
+  marginGuard: {
+    title: "Contrôle de marge fournisseurs",
+    titleShort: "Contrôle de marge",
+    description:
+      "Contrôle quotidien des dernières 24 heures : dépenses du portefeuille de chaque fournisseur face à notre registre, et coût enregistré de chaque modèle média face aux crédits facturés. Prévient hi@ et thea@ dès qu'un poste passe sous 30 % de marge nette.",
+    taskName: "Contrôle de marge fournisseurs",
+    taskDescription:
+      "Chaque jour : signale chaque fournisseur et modèle média sous 30 % de marge nette sur les dernières 24 heures.",
+    fields: {
+      dryRun: {
+        label: "Simulation",
+        description: "Calculer et afficher, sans envoyer de mail",
+      },
+    },
+    response: {
+      windowFrom: "Début de période (UTC)",
+      windowTo: "Fin de période (UTC)",
+      providersChecked: "Fournisseurs contrôlés",
+      modelsChecked: "Modèles média contrôlés",
+      belowTarget: "Sous 30 % net",
+      alertsSent: "Alertes envoyées",
+    },
+    success: {
+      title: "Contrôle de marge terminé",
+      description:
+        "Fournisseurs et modèles média contrôlés face à l'objectif de 30 % net",
     },
   },
   ingest: {

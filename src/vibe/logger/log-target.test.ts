@@ -6,9 +6,18 @@
 
 import { afterEach, describe, expect, it } from "bun:test";
 
+import { clientLogFilename } from "./file";
 import { defaultLogTarget, resolveLogTarget } from "./log-target";
 
 const ORIGINAL = process.env["VIBE_LOG_TARGET"];
+
+it("keeps local client reports in a bounded tab or the unattributed file", () => {
+  expect(clientLogFilename("tab-1_AB")).toBe("vibe-client-tab-1_AB.log");
+  expect(clientLogFilename("tab label")).toBe("vibe-client-unattributed.log");
+  expect(clientLogFilename("a".repeat(81))).toBe(
+    "vibe-client-unattributed.log",
+  );
+});
 
 afterEach(() => {
   if (ORIGINAL === undefined) {

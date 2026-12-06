@@ -53,12 +53,15 @@ async function journeyOf(
 beforeAll(async () => {
   ({ GrowthJourneyRepository } = await import("./repository"));
   await pg.exec(`
-    CREATE TABLE leads (id uuid PRIMARY KEY, geo_country text, accept_language text, accept_languages text);
+    CREATE TABLE leads (
+      id uuid PRIMARY KEY, geo_country text, accept_language text, accept_languages text,
+      metadata jsonb NOT NULL DEFAULT '{}'::jsonb, is_bot boolean NOT NULL DEFAULT false
+    );
     CREATE TABLE growth_campaign_links (id uuid PRIMARY KEY, visits integer NOT NULL DEFAULT 0);
     CREATE TABLE growth_visits (
       id uuid PRIMARY KEY DEFAULT gen_random_uuid(), lead_id uuid NOT NULL,
       visited_at timestamp NOT NULL, source text, medium text, campaign text,
-      content text, referrer_host text, ref_code text, geo_country text
+      content text, referrer_host text, ref_code text, landing_path text, geo_country text
     );
     CREATE TABLE growth_journeys (
       id uuid PRIMARY KEY DEFAULT gen_random_uuid(), lead_id uuid NOT NULL UNIQUE,
@@ -73,7 +76,7 @@ beforeAll(async () => {
       last_referrer_host text, last_referrer_url text, last_landing_path text,
       last_ref_code text, last_link_id uuid, last_touch_at timestamp NOT NULL DEFAULT now(),
       signup_path text, signup_flow text, last_checkout_path text, last_checkout_at timestamp,
-      first_chat_at timestamp, signed_up_at timestamp, newsletter_confirmed_at timestamp,
+      first_chat_at timestamp, first_model text, signed_up_at timestamp, newsletter_confirmed_at timestamp,
       first_paid_at timestamp, first_paid_kind text, retained_at timestamp,
       created_at timestamp NOT NULL DEFAULT now(), updated_at timestamp NOT NULL DEFAULT now()
     );

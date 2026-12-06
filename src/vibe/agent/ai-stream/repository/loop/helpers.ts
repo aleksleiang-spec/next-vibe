@@ -98,8 +98,10 @@ function isJSONArray(value: JSONValue): value is readonly JSONValue[] {
 /**
  * Recursively sort object keys for stable serialization (cache-friendly).
  * TWO string semantics exist and they are NOT interchangeable:
- *   - sortObjectKeys: a string containing JSON is parsed and returned as the
- *     PARSED, key-sorted VALUE (loop-side result dedup/hashing semantics).
+ *   - sortObjectKeys: strings are left exactly as they are. Tool results go
+ *     through it before they are stored and shown: a tool field that holds
+ *     JSON text (user-export / thread-export `json`) must stay text, or the
+ *     download widget writes "[object Object]" (prod 2026-12-05).
  *   - sortObjectKeysPreservingStrings: a string containing JSON is parsed,
  *     key-sorted, and RE-STRINGIFIED — the value's TYPE never changes. This is
  *     the wire-normalization semantics: provider payloads require e.g. tool
@@ -113,13 +115,13 @@ function sortWalk(obj: JSONValue, restringify: boolean): JSONValue {
   // Handle strings that might contain JSON
   if (typeof obj === "string") {
     if (
-      (obj.startsWith("{") && obj.endsWith("}")) ||
-      (obj.startsWith("[") && obj.endsWith("]"))
+      restringify &&
+      ((obj.startsWith("{") && obj.endsWith("}")) ||
+        (obj.startsWith("[") && obj.endsWith("]")))
     ) {
       try {
         const parsed = JSON.parse(obj) as JSONValue;
-        const sorted = sortWalk(parsed, restringify);
-        return restringify ? JSON.stringify(sorted) : sorted;
+        return JSON.stringify(sortWalk(parsed, restringify));
       } catch {
         return obj;
       }

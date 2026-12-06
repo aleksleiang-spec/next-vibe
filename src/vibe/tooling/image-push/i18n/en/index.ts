@@ -60,10 +60,15 @@ export const translations = {
         description:
           "Default on (both HA nodes). Each node leaves rotation first (Caddy sends new requests to the peer, DNS drops it), finishes its in-flight AI streams and tasks, moves its WebSocket clients over, and only then gets the new image. Server 1 first, then Server 1 takes the traffic back while Server 2 drains. Off = recreate without waiting (old behaviour).",
       },
-      drainTimeout: {
-        title: "Drain timeout (seconds)",
+      drainStall: {
+        title: "Drain stall limit (seconds)",
         description:
-          "Longest a node waits for its in-flight AI work before the restart. Whatever still runs then gets the shutdown drain (STREAM_DRAIN_TIMEOUT_MS) and is aborted with partial content saved.",
+          "A node keeps waiting as long as its in-flight work makes progress (AI tokens, steps, streamed responses). Work silent for this long counts as stuck: the deploy of that node fails at once, names the stuck ids and leaves the running app in place.",
+      },
+      drainMaxWait: {
+        title: "Drain ceiling (seconds)",
+        description:
+          "Safety net: the longest a node waits for work that still makes progress. When it is reached, the deploy of that node fails and the running app stays up.",
       },
       cleanup: {
         title: "Clean up locally",
@@ -191,12 +196,17 @@ export const translations = {
         secondaryFailed:
           "Server 1 ({{target}}) is LIVE on the new image, but rolling Server 2 ({{secondary}}) failed: {{error}}. Server 2 kept or restored its previous image.",
         drainStart:
-          "🚰 Draining {{node}}: new traffic goes to the peer, in-flight AI work gets up to {{timeout}}s",
+          "🚰 Draining {{node}}: new traffic goes to the peer. In-flight AI work finishes as long as it makes progress (stuck after {{stall}}s of silence, ceiling {{maxWait}}s)",
         drainSwap:
-          "🔀 {{from}} is live on the new image and takes the traffic back. Draining {{to}} (up to {{timeout}}s)",
+          "🔀 {{from}} is live on the new image and takes the traffic back. Draining {{to}} (stuck after {{stall}}s of silence, ceiling {{maxWait}}s)",
         drainUndrained: "{{node}} is back in rotation on its previous image",
         drainLeftDrained:
           "{{node}} stays DRAINED (out of rotation, the peer serves everything): {{error}}. Fix it, then run on both boxes: bash scripts/ha-node-drain.sh edge-off {{node}}",
+        deployScriptFailed: "Deploy script on {{target}} failed: {{error}}",
+        secondaryOnlyMixedBuild:
+          "Server 2's rotation state is unchanged: Server 1 serves build {{primary}}, Server 2 now runs {{secondary}}. Roll Server 1 to this commit, or run on both boxes: bash scripts/ha-node-drain.sh edge-off s2",
+        secondaryOnlyPrimaryUnreachable:
+          "Server 1 ({{target}}) is unreachable: Server 2 is back in rotation on its own box only. Once Server 1 is up again, run there: bash scripts/ha-node-drain.sh edge-off s2",
         drainPreflightFailed:
           "Drain pre-check on {{target}} refused the deploy, nothing was changed: {{error}}",
         drainScriptMissing:

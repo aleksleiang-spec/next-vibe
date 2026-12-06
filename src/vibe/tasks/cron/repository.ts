@@ -23,18 +23,14 @@ import { UserPermissionRole } from "../../identity/roles/enum";
 import type { EndpointLogger } from "../../logger/types";
 import { calculateNextExecutionTime } from "../cron-formatter";
 import { CronTaskStatus, TaskCategory, TaskCategoryDB } from "../enum";
-import type { TasksT } from "../i18n";
 import { scopedTranslation } from "../i18n";
 import type {
   CronTaskDeleteResponseOutput,
   CronTaskGetResponseOutput,
   CronTaskPutResponseOutput,
 } from "./[id]/definition";
-import type {
-  CronTaskExecution,
-  CronTaskRow,
-  NewCronTaskExecution,
-} from "./db";
+import { createCronExecution } from "./create-execution";
+import type { CronTaskRow } from "./db";
 import { cronTaskExecutions, cronTasks, dbUserIdToOwner } from "./db";
 import { createTaskEmitters } from "./emitter";
 import type { CronTaskRecentExecution } from "./history/definition";
@@ -470,33 +466,7 @@ export class CronTasksRepository {
     }
   }
 
-  static async createExecution(
-    execution: NewCronTaskExecution,
-    t: TasksT,
-    logger: EndpointLogger,
-  ): Promise<ResponseType<CronTaskExecution>> {
-    try {
-      logger.debug(`Creating execution for task "${execution.taskId}"`);
-      const [newExecution] = await db
-        .insert(cronTaskExecutions)
-        .values(execution)
-        .returning();
-      return success(newExecution);
-    } catch (error) {
-      const parsedError = parseError(error);
-      logger.error("Failed to create cron execution", {
-        taskId: execution.taskId,
-        error: parsedError.message,
-      });
-      return fail({
-        message: t("common.cronRepositoryExecutionCreateFailed", {
-          taskId: execution.taskId,
-          error: parsedError.message,
-        }),
-        errorType: ErrorResponseTypes.DATABASE_ERROR,
-      });
-    }
-  }
+  static createExecution = createCronExecution;
 
   /**
    * Truncate a string to maxLen, adding "..." if truncated.

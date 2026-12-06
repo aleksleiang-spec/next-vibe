@@ -20,7 +20,7 @@ export const translations: typeof enTranslations = {
   onThisPage: "Di halaman ini",
   printButton: "Cetak",
   title: "Kebijakan Privasi",
-  lastUpdated: "Terakhir diperbarui: 3 Desember 2026",
+  lastUpdated: "Terakhir diperbarui: 5 Desember 2026",
   bindingVersionNotice:
     "Terjemahan ini hanya untuk informasi. Versi bahasa Jerman dari dokumen ini adalah versi yang mengikat secara hukum.",
   introduction:
@@ -41,6 +41,8 @@ export const translations: typeof enTranslations = {
         company: "Nama perusahaan (opsional)",
         billing: "Informasi penagihan dan pembayaran",
         payment: "Metode pembayaran dan detail transaksi",
+        idDocument:
+          "Foto dokumen identitas dan swafoto sambil memegangnya (hanya jika Anda memilih verifikasi identitas untuk API; dihapus segera setelah keputusan)",
       },
     },
     socialMediaData: {
@@ -64,6 +66,8 @@ export const translations: typeof enTranslations = {
         respond: "Menjawab pertanyaan Anda dan memberikan dukungan pelanggan",
         monitor: "Memantau dan menganalisis pola penggunaan",
         personalize: "Menyesuaikan pengalaman Anda",
+        fraud:
+          "Untuk mencegah penipuan pembayaran dan chargeback, termasuk batas API untuk pembayaran kartu baru dan verifikasi identitas sukarela yang diperiksa oleh asisten AI kami",
       },
     },
     hosting: {
@@ -120,12 +124,12 @@ export const translations: typeof enTranslations = {
         hosttech: {
           purpose:
             "Menyewakan server virtual tempat kami menjalankan server email kami sendiri (mailcow). Server ini mengirim kode pendaftaran, tanda terima, dan buletin, serta menerima email yang Anda kirim kepada kami.",
-          data: "Alamat email, nama, isi email.",
+          data: "Alamat email, nama, isi email. Untuk verifikasi identitas untuk API, juga foto dokumen dan swafoto Anda sampai ada keputusan.",
           location: "Swiss (keputusan kecukupan UE)",
         },
         whop: {
           purpose:
-            "Pembayaran kartu untuk langganan dan paket kredit, beserta fakturnya.",
+            "Pembayaran kartu untuk langganan dan paket kredit, beserta fakturnya. Untuk verifikasi identitas untuk API, kami mengambil nama pemegang kartu dan data kartu yang dicatat Whop untuk pembayaran Anda.",
           data: "Nama, alamat email, alamat penagihan, detail pembayaran, jumlah, ID akun Anda. Kami tidak pernah melihat nomor kartu Anda secara lengkap.",
           location: "AS",
         },
@@ -145,6 +149,14 @@ export const translations: typeof enTranslations = {
           purpose: "Pembayaran dengan mata uang kripto.",
           data: "ID akun Anda dalam nomor pesanan, produk dan jumlah, data dompet dan transaksi. Untuk pembayaran kripto berulang, juga alamat email Anda.",
           location: "Saint Vincent dan Grenadine",
+        },
+        anthropic: {
+          purpose:
+            "Asisten AI kami, Thea, berjalan di model Claude dari Anthropic. Thea melakukan verifikasi identitas untuk API dan memutuskannya.",
+          data: "Pada verifikasi: foto dokumen, swafoto, data akun dan data pembayaran kartu, seperti dijelaskan di bagian Verifikasi identitas untuk API.",
+          location: "AS",
+          training:
+            "Anthropic menyatakan tidak melatih model AI dengan data dari API komersialnya dan menghapusnya setelah masa simpan yang terbatas.",
         },
         openrouter: {
           purpose:
@@ -274,6 +286,8 @@ export const translations: typeof enTranslations = {
         logs: "Log kesalahan, yang dapat berisi ID akun Anda: 180 hari. Saat Anda menghapus akun, ID Anda di dalamnya diganti dengan pseudonim acak.",
         billing:
           "Faktur dan catatan pembayaran: disimpan oleh penyedia pembayaran kami dan dalam pembukuan kami selama jangka waktu yang diwajibkan oleh hukum pajak dan hukum dagang. Kami menyimpannya selama 8 tahun, setelah penghapusan akun tanpa keterkaitan apa pun dengan akun Anda.",
+        idCheck:
+          "Verifikasi identitas untuk API: email berisi gambar dokumen Anda dihapus dari kotak email pemeriksaan segera setelah keputusan. Keputusan, tanggalnya, bukti persetujuan, dan hash file disimpan selama akun Anda ada.",
       },
     },
     legal: {
@@ -289,6 +303,8 @@ export const translations: typeof enTranslations = {
           "Kewajiban hukum (Pasal 6 ayat (1) huruf c GDPR): penyimpanan faktur dan catatan pembayaran sesuai hukum pajak dan hukum dagang, serta pengungkapan kepada otoritas jika diwajibkan oleh hukum.",
         legitimateInterests:
           "Kepentingan yang sah (Pasal 6 ayat (1) huruf f GDPR): keamanan platform, pencegahan penyalahgunaan dan penipuan, log kesalahan, peningkatan layanan berdasarkan data penggunaan agregat, dan perhitungan referral saat Anda memasukkan kode referral ketika mendaftar.",
+        idCheck:
+          "Persetujuan eksplisit (Pasal 6 ayat (1) huruf a, Pasal 9 ayat (2) huruf a, dan Pasal 22 ayat (2) huruf c GDPR): verifikasi identitas untuk API, termasuk pemeriksaan otomatis oleh asisten AI kami dan pencocokan wajah. Kepentingan sah (Pasal 6 ayat (1) huruf f GDPR): batas API untuk pembayaran kartu baru serta penyimpanan hasil, bukti persetujuan, dan hash file dari verifikasi.",
       },
     },
     security: {
@@ -343,6 +359,25 @@ export const translations: typeof enTranslations = {
       saved: "Pengukuran kunjungan nonaktif untuk browser ini.",
       error:
         "Penolakan Anda tidak dapat disimpan. Muat ulang halaman dan coba lagi.",
+    },
+    apiIdCheck: {
+      title: "Verifikasi identitas untuk API",
+      details:
+        "Untuk mencegah penipuan kartu dan chargeback, kredit yang dibayar dengan kartu di akun baru hanya bisa dipakai lewat API (/v1) sampai batas harian selama 7 hari pertama setelah pembayaran kartu pertama. Chat tidak terpengaruh, dan kredit yang dibayar dengan kripto atau diberikan oleh kami tidak dibatasi. Setelah pengembalian dana atau chargeback, hitungan 7 hari dimulai lagi dari pembayaran kartu Anda berikutnya. Jika tidak ingin menunggu, Anda dapat membuka API lebih awal dengan verifikasi identitas di halaman kunci API. Verifikasi ini bersifat sukarela.",
+      review:
+        "Untuk verifikasi, Anda mengunggah foto paspor, kartu identitas, atau SIM, serta swafoto saat Anda memegang dokumen di samping kode sekali pakai yang kami tampilkan di layar dan Anda tulis tangan. Swafoto itu membuktikan bahwa Anda sendiri yang memegang dokumen saat ini dan bahwa foto diambil khusus untuk verifikasi ini. Nomor dokumen dan semua data lain selain nama dan foto Anda boleh ditutup. Kami mengirim gambar-gambar tersebut lewat email ke kotak email pemeriksaan milik kami di server email kami di Swiss, bersama alamat email Anda, nama akun, tanggal pembuatan akun dan ID pengguna, kode yang ditampilkan, informasi apakah file dokumen yang sama sudah pernah dikirim dari akun lain, serta data yang dicatat penyedia pembayaran kami Whop untuk pembayaran kartu Anda: tanggal, jumlah, status, nama pemegang kartu, merek kartu, empat digit terakhir, negara penerbit dan negara penagihan, hasil 3-D Secure, dan peringatan sengketa.",
+      aiReview:
+        "Pemeriksaan dilakukan oleh asisten AI kami, Thea, bukan oleh manusia. Thea membaca nama di dokumen dan mencocokkannya dengan nama pemegang kartu dari pembayaran kartu Anda. Thea memeriksa apakah file menunjukkan paspor, kartu identitas, atau SIM yang terbaca dan masih berlaku, mencocokkan wajah di swafoto dengan foto di dokumen, memeriksa kode tulisan tangan, dan mempertimbangkan data pembayaran di atas. Setelah itu Thea menyetujui atau menolak verifikasi secara mandiri. Penolakan selalu menyebut salah satu alasan berikut: nama tidak cocok, foto tidak terbaca, file bukan dokumen identitas, dokumen sudah kedaluwarsa, atau verifikasi tidak dapat dipastikan. Persetujuan langsung membuka API penuh; setelah penolakan, batas harian tetap berlaku. Ini adalah keputusan yang semata-mata didasarkan pada pemrosesan otomatis sebagaimana dimaksud dalam Pasal 22 GDPR. Kami tidak memakai layanan verifikasi identitas pihak ketiga.",
+      provider:
+        "Thea berjalan di model Claude dari penyedia model AI kami, Anthropic, PBC (AS). Untuk pemeriksaan, email berisi gambar Anda dan data di atas dikirim ke Anthropic, secara langsung atau melalui OpenRouter, Inc. (AS). Anthropic memproses konten ini hanya untuk melakukan pemeriksaan dan, menurut ketentuan komersialnya, tidak memakainya untuk melatih model AI. Ketentuan komersial Anthropic mencakup perjanjian pemrosesan data dengan klausul kontrak standar Komisi Eropa (Pasal 46 ayat (2) huruf c GDPR); untuk OpenRouter, lihat daftar penyedia layanan. Otoritas di AS dapat mengakses data berdasarkan hukum setempat. Kami tidak menyimpan gambar di database atau penyimpanan file kami.",
+      purpose:
+        "Dasar hukum untuk pengunggahan, pengiriman ke penyedia model AI kami, dan pemeriksaan dokumen serta data pembayaran Anda adalah persetujuan eksplisit Anda (Pasal 6 ayat (1) huruf a GDPR). Mencocokkan wajah di swafoto dengan foto di dokumen dapat merupakan pemrosesan data biometrik (Pasal 9 ayat (1) GDPR); untuk itu kami meminta persetujuan eksplisit tersendiri (Pasal 9 ayat (2) huruf a GDPR). Keputusan otomatis diperbolehkan karena Anda secara eksplisit menyetujuinya (Pasal 22 ayat (2) huruf c dan ayat (4) GDPR). Anda memberikan kedua persetujuan dengan mencentang dua kotak terpisah yang tidak dicentang sebelumnya; tanpa keduanya kami tidak menerima unggahan. Kami menyimpan versi teks persetujuan yang Anda setujui dan waktunya. Jika Anda tidak memberikan persetujuan, satu-satunya akibatnya adalah Anda menunggu sampai 7 hari berlalu.",
+      rights:
+        'Anda berhak memperoleh campur tangan manusia, menyampaikan pendapat, dan menggugat keputusan (Pasal 22 ayat (3) GDPR). Jika Thea menolak verifikasi Anda, kami memberi tahu alasannya lewat email. Anda lalu dapat meminta peninjauan di halaman kunci API dan menjelaskan mengapa keputusan itu keliru: seorang manusia, yaitu pengelola layanan, meninjau keputusan itu secara langsung dan mengirim hasilnya lewat email. Anda juga dapat meminta peninjauan oleh manusia lewat email. Hak Anda lainnya tercantum di bagian "Hak Perlindungan Data Anda".',
+      withdrawal:
+        "Anda dapat menarik persetujuan kapan saja dengan efek untuk ke depannya, lewat email atau dengan menghapus akun Anda. Jika belum ada keputusan, kami menghapus email berisi gambar Anda tanpa memeriksanya. Jika verifikasi sudah membuka API Anda, pembukaan itu berakhir dan aturan biasa berlaku lagi: API terbuka 7 hari setelah pembayaran kartu pertama Anda. Penarikan persetujuan tidak memengaruhi keabsahan pemrosesan sebelumnya.",
+      retention:
+        "Segera setelah keputusan, disetujui atau ditolak, kami menghapus email berisi gambar Anda dari semua folder kotak email pemeriksaan. Anthropic menghapus permintaan pemeriksaan setelah masa simpan yang ditetapkan dalam ketentuan komersialnya. Kami hanya menyimpan keputusan, alasannya jika ditolak, jenis dokumen, apakah swafoto dilampirkan, tanggal pengiriman, keputusan dan penghapusan, versi dan waktu persetujuan Anda, serta hash SHA-256 dari file dokumen. Hash tidak dapat diubah kembali menjadi gambar; kami memakainya hanya untuk mendeteksi file dokumen yang sama di beberapa akun. Data ini kami simpan selama akun Anda ada dan kami hapus bersama akun tersebut. Dasar hukum untuk menyimpannya, untuk batas harian, dan untuk menyimpan bukti persetujuan Anda (Pasal 7 ayat (1) GDPR) adalah kepentingan sah kami dalam mencegah penipuan pembayaran dan chargeback (Pasal 6 ayat (1) huruf f GDPR). Anda dapat mengajukan keberatan berdasarkan Pasal 21 GDPR.",
     },
     guestMedia: {
       title: "Media yang Dibuat Tanpa Akun",

@@ -1,24 +1,37 @@
 export const translations = {
   meta: {
-    title: "Best Uncensored LLM 2026: Abliterated & NSFW Models",
+    title: "Best Uncensored LLM 2026: Top Picks by Task, Live Prices",
     description:
-      "Compare the best uncensored LLMs online for reasoning, coding, NSFW fiction and contrary views: GLM 5.3, DeepSeek V4.1 Flash and UncensoredLM. Try free.",
+      "Uncensored LLMs ranked by job, not hype: GLM 5.3, DeepSeek V4.1 Flash and UncensoredLM for coding, logic, NSFW fiction and debate. Real prices, try free.",
     category: "Model Guide",
     imageAlt: "The best uncensored LLMs, ranked by job",
     keywords:
-      "best uncensored LLM, best uncensored AI model, best abliterated model, uncensored LLM 2026, GLM uncensored vs DeepSeek uncensored, GLM 5.3 uncensored, DeepSeek V4.1 Flash uncensored, best uncensored model for roleplay, best uncensored model for coding, uncensored LLM ranking, {{appName}}",
+      "best uncensored LLM, best uncensored LLM 2026, best uncensored model, best abliterated models, best abliterated model, uncensored LLM 2026, GLM uncensored vs DeepSeek uncensored, GLM 5.3 uncensored, DeepSeek V4.1 Flash uncensored, best uncensored model for roleplay, best uncensored model for coding, uncensored LLM ranking, {{appName}}",
   },
   hero: {
     backToBlog: "Back to Blog",
     category: "Model Guide",
     readTime: "8 min read",
-    title: "The best uncensored LLM. Picked by job, not by hype.",
+    title: "The best uncensored LLM in 2026: one winner per job",
     subtitle:
       "One winner per job across {{count}} live uncensored models, plus the GLM vs DeepSeek head-to-head. Context and price read live from our model registry.",
   },
   intro: {
-    lead: 'Every "best uncensored LLM" list crowns one model. Then you try it on your work and it is the wrong one. A model that writes dark fiction well is not the one you want for code. The cheapest one is not the one you want for a hard argument.',
-    p2: "So this list names a winner per job. Every pick runs on {{appName}} in a browser tab, every number comes from our registry, and you can switch between them in the same chat.",
+    lead: "The best uncensored LLM in 2026 is {{reasoningModel}} for reasoning and {{everydayModel}} for fast everyday chat. For the rest, pick by job: {{codingModel}} for coding, {{fictionModel}} for roleplay and dark fiction, {{viewpointModel}} for contrary political views, and {{visionModel}} for images. All {{count}} live uncensored models run in one browser chat on {{appName}} with {{guestCredits}} free guest credits a month.",
+    p2: "Every number below is read live from our model registry, and you can switch between models mid-conversation.",
+  },
+  quickPick: {
+    title: "Best uncensored LLM by job",
+    colJob: "Job",
+    colPick: "#1 Pick",
+    jobs: {
+      reasoning: "Reasoning & analysis",
+      everyday: "Everyday chat",
+      coding: "Coding",
+      fiction: "Roleplay & dark fiction",
+      viewpoint: "Contrary views",
+      vision: "Vision & images",
+    },
   },
   method: {
     title: "How we picked",
@@ -75,6 +88,15 @@ export const translations = {
     verdict:
       "Short version: thinking work goes to GLM, volume and roleplay go to DeepSeek. Both answer. Switch mid-chat and compare on your own question.",
     compareLink: "Full comparison: {{a}} vs {{b}}",
+  },
+  abliterated: {
+    title: "Best abliterated models",
+    intro:
+      "{{abliteratedCount}} of the live uncensored models are abliterated: a mainstream or open model with the refusal direction removed from its weights. Same knowledge as the original, no dodging.",
+    footnote:
+      "Cheapest abliterated model right now: {{abliteratedCheapest}} at {{abliteratedCheapestPrice}} a message. Pick an abliterated model when you want the original's skill without its refusals; pick {{ownModel}} when you want a different worldview.",
+    ggufLink: "Abliterated GGUF downloads: which one to run locally",
+    bestAiLink: "Best uncensored AI for images, video and chat",
   },
   all: {
     title: "All {{count}} uncensored models, cheapest first",

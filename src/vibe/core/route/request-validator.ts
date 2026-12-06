@@ -194,6 +194,15 @@ export function validateHandlerRequestData<
       emptyUrlParamKeys: Object.entries(context.urlParameters ?? {})
         .filter(([, value]) => typeof value === "string" && value.trim() === "")
         .map(([key]) => key),
+      missingUrlParamKeys:
+        endpoint.requestUrlPathParamsSchema instanceof z.ZodObject
+          ? Object.keys(endpoint.requestUrlPathParamsSchema.shape).filter(
+              (key) => !Object.hasOwn(context.urlParameters ?? {}, key),
+            )
+          : undefined,
+      nonStringUrlParamKeys: Object.entries(context.urlParameters ?? {})
+        .filter(([, value]) => typeof value !== "string")
+        .map(([key]) => key),
     });
 
     const urlValidation = validateData(
@@ -210,6 +219,7 @@ export function validateHandlerRequestData<
             ...logUrlParams(),
           })
         : undefined,
+      platform === Platform.NEXT_API,
     );
     if (!urlValidation.success) {
       if (refusalReported) {
@@ -226,6 +236,13 @@ export function validateHandlerRequestData<
         locale: validatedLocale,
         error: urlValidation.message,
         ...logUrlParams(),
+        refusalDetail: {
+          expectedPathKeys:
+            endpoint.requestUrlPathParamsSchema instanceof z.ZodObject
+              ? Object.keys(endpoint.requestUrlPathParamsSchema.shape)
+              : [],
+          requestKeyCount: Object.keys(context.requestData ?? {}).length,
+        },
         ...logEvidence?.(),
       });
       return urlValidation;
@@ -280,6 +297,7 @@ export function validateHandlerRequestData<
             receivedKeys: logReceivedKeys(),
           })
         : undefined,
+      platform === Platform.NEXT_API,
     );
     if (!requestValidation.success) {
       if (refusalReported) {

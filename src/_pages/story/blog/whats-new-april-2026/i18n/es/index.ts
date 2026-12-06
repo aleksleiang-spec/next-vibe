@@ -2,20 +2,20 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "123 modelos. Ojos, oídos, manos. Un compañero.",
+    title: "Conversaciones, imágenes, vídeo y música en el mismo chat",
     description:
-      "unbottled rehízo lo que fallaba: 123 modelos que ven, oyen, hablan y crean imagen, vídeo y música, con compañeros que sí te llevan la contraria.",
+      "En abril, unbottled incorporó nuevos modelos y compañeros de IA con personalidad. Puedes crear imágenes, vídeos y música sin salir del chat.",
     category: "Novedades del producto",
     imageAlt: "unbottled.ai: novedades de abril de 2026",
     keywords:
-      "unbottled ai, IA multimodal, 123 modelos, compañeros de IA, economía de habilidades, generación de imágenes, IA y libertad de expresión, Thea, Hermes",
+      "unbottled ai, IA multimodal, catálogo de modelos de IA, compañeros de IA, economía de habilidades, generación de imágenes, IA y libertad de expresión, Thea, Hermes",
   },
 
   hero: {
     backToBlog: "Volver al blog",
     category: "Novedades del producto",
     readTime: "7 min de lectura",
-    title: "123 modelos. Ojos, oídos, manos. Un compañero.",
+    title: "Conversaciones, imágenes, vídeo y música en el mismo chat",
     subtitle:
       "Rehicimos lo que estaba roto y lanzamos algo en lo que llevábamos tiempo trabajando sin hacer ruido. Esto es lo que ha cambiado de verdad.",
     quote:
@@ -30,7 +30,7 @@ export const translations: typeof enTranslations = {
 
   whatsNew: {
     label: "Qué ha cambiado",
-    item1: "123 modelos: convencionales, abiertos y sin censura",
+    item1: "Modelos de uso general, abiertos y sin censura",
     item2: "Cada modelo puede ver, oír, entender vídeo y crear",
     item3: "Generación de imágenes, vídeo y música (beta)",
     item4:
@@ -131,7 +131,7 @@ export const translations: typeof enTranslations = {
 
   selfHost: {
     title: "Lanza tu propia plataforma de IA. Desde el primer día.",
-    p1: "{{appName}} es de código abierto y puedes alojarlo tú mismo. Los 123 modelos, los compañeros, las habilidades, la generación de medios, la monitorización de errores y la economía de habilidades, todo en tu propio servidor.",
+    p1: "El código de {{appName}} es abierto. Puedes instalar la plataforma en tu servidor y usar el catálogo de modelos, los compañeros de IA, las habilidades, la creación de contenido multimedia, la monitorización de errores y el mercado de habilidades.",
     p2: "Si estás creando un producto o una startup basada en IA, no tienes que empezar de cero. Aloja next-vibe y tendrás el nivel de unbottled desde el primer día. Tu marca, tus modelos, tus reglas.",
     note: "La versión autoalojada se mantiene activamente. Incluye documentación, guías de despliegue y soporte de la comunidad.",
   },
@@ -171,7 +171,7 @@ export const translations: typeof enTranslations = {
   },
 
   cta: {
-    title: "123 modelos. Un chat. Intenta romperlo.",
+    title: "Elige un modelo y empieza a chatear",
     subtitle:
       "Elige un compañero, pásale cualquier archivo y cuéntanos qué sigue sin ir fino.",
   },

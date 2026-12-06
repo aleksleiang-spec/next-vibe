@@ -145,6 +145,10 @@ export const translations: typeof enTranslations = {
       jobFailedStatus: "Video-Auftrag endete mit Status: {{status}}",
       requestAborted: "Videogenerierung abgebrochen",
       requestTimedOut: "Zeitüberschreitung bei der Videogenerierung",
+      providerPolicyRefused:
+        "Der Videoanbieter hat die Anfrage wegen seiner Inhaltsrichtlinien abgelehnt. Es wurden keine Credits abgebucht.",
+      providerPolicyRefusedTool:
+        "Der Videoanbieter hat die Anfrage wegen seiner Inhaltsrichtlinien abgelehnt. Es wurden keine Credits abgebucht. Nenne den Grund für die Ablehnung. Frag, was geändert werden soll, bevor du es erneut versuchst.",
       contentRejected:
         "Vom Inhaltsfilter des Videoanbieters abgelehnt: {{error}}. Das ist eine Ablehnung, keine Störung. Formuliere den Prompt um oder wähle ein weniger gefiltertes Modell. Es wurden keine Credits berechnet.",
       providerOutage:

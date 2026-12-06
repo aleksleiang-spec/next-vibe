@@ -14,6 +14,7 @@ const connection = {
   password: "fixture-password",
 };
 let uidValidity = 7;
+let openError: Error | null = null;
 
 class FixtureImap extends EventEmitter {
   connect(): void {
@@ -28,13 +29,13 @@ class FixtureImap extends EventEmitter {
     name: string,
     readOnly: boolean,
     done: (
-      error: null,
+      error: Error | null,
       box: { uidvalidity: number; persistentUIDs: boolean },
     ) => void,
   ): void {
     expect(name).toBe("INBOX");
-    expect(readOnly).toBe(false);
-    done(null, { uidvalidity: uidValidity, persistentUIDs: true });
+    expect(readOnly).toBe(openError !== null);
+    done(openError, { uidvalidity: uidValidity, persistentUIDs: true });
   }
 
   search(
@@ -66,6 +67,7 @@ afterEach(() => {
   writes.length = 0;
   searches.length = 0;
   uidValidity = 7;
+  openError = null;
 });
 
 it("stores Seen by exact UID list and confirms which messages still exist", async () => {
@@ -81,4 +83,26 @@ it("rejects a stale UIDVALIDITY before searching or mutating", async () => {
   expect(await markInboxSeen(connection, 7, [42, 44])).toBeNull();
   expect(searches).toEqual([]);
   expect(writes).toEqual([]);
+});
+
+it("reports where a single-message read failed without exposing server text", async () => {
+  const { describeInboxFailure, readInboxMessage } = await import("./imap-ops");
+  openError = Object.assign(
+    new Error("Mailbox server returned fixture-password"),
+    {
+      type: "NO",
+      textCode: "UNAVAILABLE",
+    },
+  );
+  const result = await readInboxMessage(connection, 42).catch((error: Error) =>
+    describeInboxFailure(connection, error),
+  );
+  expect(result).toEqual({
+    phase: "open",
+    kind: "imap-error",
+    source: null,
+    status: "NO",
+    responseCode: "UNAVAILABLE",
+    socketCodes: [],
+  });
 });

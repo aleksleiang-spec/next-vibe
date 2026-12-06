@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "अनसेंसर्ड और abliterated AI मॉडल: कौन किस काम का",
+    title: "अनसेंसर्ड AI मॉडल गाइड: किस काम के लिए कौन सा?",
     description:
-      "unbottled.ai के सभी अनसेंसर्ड AI मॉडल की तुलना: abliterated मुख्यधारा मॉडल और प्रतिबंधित किताबों पर ट्रेन हुआ UncensoredLM। हर काम के लिए सही मॉडल।",
+      "unbottled.ai के हर अनसेंसर्ड AI मॉडल की काम के हिसाब से तुलना: abliterated मॉडल और प्रतिबंधित किताबों पर ट्रेन UncensoredLM। खूबियाँ, सीमाएँ और फ़्री ट्रायल।",
     category: "मॉडल गाइड",
     imageAlt: "{{appName}} अनसेंसर्ड मॉडल गाइड",
     keywords:

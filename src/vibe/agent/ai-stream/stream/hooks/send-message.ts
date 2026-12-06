@@ -72,6 +72,18 @@ export interface SendMessageResult {
   failure?: StreamFailure;
 }
 
+/**
+ * `startStream` already logs the canonical client row under `failure.requestId`
+ * for transport, non-API, and server-rejection failures (including 402 credit
+ * refusals). Rolling back the provisional optimistic thread after a reported
+ * failure is the designed recovery, not a second warning.
+ */
+export function shouldWarnOnThreadRollback(
+  failure: StreamFailure | undefined,
+): boolean {
+  return !failure?.requestId;
+}
+
 export async function sendMessage(
   params: SendMessageParams,
   deps: SendMessageDeps,
@@ -405,14 +417,14 @@ export async function sendMessage(
         model: settings.selectedModel,
         attachmentCount: params.attachments?.length ?? 0,
       };
-      if (failure?.errorCode === 402) {
-        // The designed recovery from a credit refusal: the server logged the
-        // refusal and startStream wrote the one client row for it ("Stream
-        // request rejected by server", same requestId). A second warn row per
-        // refusal is the same event again (2026-11-27).
-        logger.debug("Credit refusal - reverting optimistic new thread", {
+      if (!shouldWarnOnThreadRollback(failure)) {
+        // Designed recovery from a stream failure that startStream already
+        // logged under failure.requestId (402 credit refusal, transport loss,
+        // non-API proxy response, or server rejection). Avoid emitting a
+        // duplicate warning row for the same send attempt.
+        logger.debug("Stream failed - reverting optimistic new thread", {
           ...rollback,
-          requestId: failure.requestId,
+          requestId: failure?.requestId,
         });
       } else {
         logger.warn(

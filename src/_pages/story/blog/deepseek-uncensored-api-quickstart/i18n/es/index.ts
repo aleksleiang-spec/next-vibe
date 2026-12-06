@@ -8,7 +8,7 @@ export const translations: typeof enTranslations = {
     category: "Guía para desarrolladores",
     imageAlt: "Primera petición a la API de DeepSeek sin censura, paso a paso",
     keywords:
-      "DeepSeek uncensored API, API DeepSeek sin censura, DeepSeek sin censura API, DeepSeek 4.1 Flash uncensored API, DeepSeek abliterated API, ID de modelo DeepSeek, DeepSeek OpenAI SDK, DeepSeek Python, {{appName}}",
+      "DeepSeek uncensored API, API DeepSeek sin censura, DeepSeek sin censura API, DeepSeek 4.1 Flash uncensored API, DeepSeek abliterated API, API de DeepSeek abliterado, ID de modelo DeepSeek, DeepSeek OpenAI SDK, DeepSeek Python, {{appName}}",
   },
   hero: {
     backToBlog: "Volver al blog",

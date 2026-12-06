@@ -186,6 +186,7 @@ export function TextToSpeechContainer({
     });
 
     const userActivation = getUserActivation();
+    const autoplayStartedAt = performance.now();
     void audio
       .play()
       .then(() => {
@@ -205,6 +206,12 @@ export function TextToSpeechContainer({
           phase: "autoplay",
           userActivationActive: userActivation.isActive,
           userActivationHasBeenActive: userActivation.hasBeenActive,
+          playbackReplaced: audioRef.current !== audio,
+          refusalDetail: {
+            elapsedMs: Math.round(performance.now() - autoplayStartedAt),
+            pausedAtRejection: audio.paused,
+            activationAtRejection: getUserActivation().isActive,
+          },
         };
         // Autoplay blocked is expected (user clicks play) - still recorded
         if (

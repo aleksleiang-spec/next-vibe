@@ -7,7 +7,10 @@ import { Div } from "next-vibe/ui/components/div";
 import { FilePlus } from "next-vibe/ui/components/icons/FilePlus";
 import { Span } from "next-vibe/ui/components/span";
 import { StatusPill } from "next-vibe/ui/components/status-pill";
-import { formatDocDate, formatMoney } from "next-vibe/unified-ui/_shared/format-money";
+import {
+  formatDocDate,
+  formatMoney,
+} from "next-vibe/unified-ui/_shared/format-money";
 import { usePickerCallback } from "next-vibe/unified-ui/_shared/picker-context";
 import { useRelatedEntityNavigation } from "next-vibe/unified-ui/_shared/related-entities";
 import {
@@ -34,7 +37,10 @@ import {
 import type { JSX } from "react";
 import { useController } from "react-hook-form";
 
-import { useDocumentListCopy, useDocumentListHistory } from "@/finance/document-list-hooks";
+import {
+  useDocumentListCopy,
+  useDocumentListHistory,
+} from "@/finance/document-list-hooks";
 import {
   DocumentList,
   DocumentPageSize,
@@ -45,7 +51,11 @@ import {
 import { documentStatusVariant } from "@/finance/document-status";
 
 import { BillStatusDB } from "../../enum";
-import { billCollectionDestination, billCollectionRow, billCollectionScope } from "./collection";
+import {
+  billCollectionDestination,
+  billCollectionRow,
+  billCollectionScope,
+} from "./collection";
 import definition from "./definition";
 
 type Row = (typeof definition.GET.types.ResponseOutput)["bills"][number];
@@ -64,7 +74,8 @@ export function BillListWidget(): JSX.Element {
   const tDocument = useDocumentListCopy();
   const locale = useWidgetLocale();
   const user = useWidgetUser();
-  const canOpenMailBills = !user.isPublic && user.roles.includes(UserPermissionRole.ADMIN);
+  const canOpenMailBills =
+    !user.isPublic && user.roles.includes(UserPermissionRole.ADMIN);
   const onPick = usePickerCallback<Row>();
   const responseOnly = useWidgetResponseOnly();
   const isInteractive = useWidgetIsInteractive() && !responseOnly;
@@ -75,7 +86,10 @@ export function BillListWidget(): JSX.Element {
     const values = form.getValues();
     return {
       ...values,
-      collection: { sort: values.collection?.sort, columns: values.collection?.columns },
+      collection: {
+        sort: values.collection?.sort,
+        columns: values.collection?.columns,
+      },
     };
   });
   const { field: searchField } = useController({
@@ -126,7 +140,9 @@ export function BillListWidget(): JSX.Element {
       ]);
       push(createDef.default.POST, {
         renderInModal: false,
-        data: data?.selectedCompanyId ? { companyId: data.selectedCompanyId } : undefined,
+        data: data?.selectedCompanyId
+          ? { companyId: data.selectedCompanyId }
+          : undefined,
         replaceOnSuccess: {
           endpoint: getDef.default.GET,
           getUrlPathParams: (responseData) => ({ billId: responseData.id }),
@@ -139,7 +155,9 @@ export function BillListWidget(): JSX.Element {
     rememberFilters(data?.currentPage ?? 1);
     openRelated(
       () =>
-        import("@/messenger/system-mailbox/bills/definition").then((module) => module.default.GET),
+        import("@/messenger/system-mailbox/bills/definition").then(
+          (module) => module.default.GET,
+        ),
       { data: { companyId: data?.selectedCompanyId ?? companyId } },
     );
   };
@@ -154,9 +172,15 @@ export function BillListWidget(): JSX.Element {
     } else {
       rememberFilters(data?.currentPage ?? 1);
     }
-    openRelated(() => import("../[billId]/get/definition").then((module) => module.default.GET), {
-      urlPathParams: billCollectionDestination(row),
-    });
+    openRelated(
+      () =>
+        import("../[billId]/get/definition").then(
+          (module) => module.default.GET,
+        ),
+      {
+        urlPathParams: billCollectionDestination(row),
+      },
+    );
   };
 
   const companyPicker = (
@@ -186,7 +210,12 @@ export function BillListWidget(): JSX.Element {
     isInteractive && !onPick ? (
       <Div className="flex flex-wrap gap-2">
         {canOpenMailBills && (
-          <Button type="button" variant="outline" size="sm" onClick={reviewIncoming}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={reviewIncoming}
+          >
             {t("widget.incomingBills")}
           </Button>
         )}
@@ -203,7 +232,14 @@ export function BillListWidget(): JSX.Element {
     ) : undefined;
 
   const parsedInput = definition.GET.requestSchema.safeParse(form.getValues());
-  if (collectionPage && isInteractive && onSubmit && !onPick && data && parsedInput.success) {
+  if (
+    collectionPage &&
+    isInteractive &&
+    onSubmit &&
+    !onPick &&
+    data &&
+    parsedInput.success
+  ) {
     const { t: copy } = collectionTranslation.scopedT(locale);
     const numbers = new Intl.NumberFormat(toIntlLocale(locale));
     const input = parsedInput.data;
@@ -223,11 +259,18 @@ export function BillListWidget(): JSX.Element {
           dueInSevenDays ? t("collection.dueWeek") : copy("allDates"),
           "UTC",
         ]}
-        totals={data.collectionTotals && { label: copy("billed"), values: data.collectionTotals }}
+        totals={
+          data.collectionTotals && {
+            label: copy("billed"),
+            values: data.collectionTotals,
+          }
+        }
         views={(definition.GET.ui?.savedViews ?? []).map((preset) => {
           const filter = preset.filters[0];
           const value =
-            filter?.column === "status" && filter.operator === "equals" ? filter.value : undefined;
+            filter?.column === "status" && filter.operator === "equals"
+              ? filter.value
+              : undefined;
           const state = BillStatusDB.find((option) => option === value);
           const due = preset.id === "due-week";
           const active = due
@@ -239,7 +282,9 @@ export function BillListWidget(): JSX.Element {
             active,
             count: active ? data.totalCount : undefined,
             apply: () => {
-              form.setValue("dueInSevenDays", due || undefined, { shouldDirty: true });
+              form.setValue("dueInSevenDays", due || undefined, {
+                shouldDirty: true,
+              });
               statusField.onChange(state);
               form.setValue(
                 "collection",
@@ -252,7 +297,10 @@ export function BillListWidget(): JSX.Element {
         })}
         rows={data.bills.map((row) => {
           const table = billCollectionRow(row);
-          const amount = { currency: row.currency, amount: row.billTotal.toFixed(4) };
+          const amount = {
+            currency: row.currency,
+            amount: row.billTotal.toFixed(4),
+          };
           const shownAmount = formatCollectionAmount(amount, locale);
           const reference = row.billNumber ?? row.supplierName;
           const status = t(row.status);
@@ -262,7 +310,9 @@ export function BillListWidget(): JSX.Element {
             <StatusPill
               label={status}
               status={row.status}
-              variant={documentStatusVariant(row.status, { overdue: row.isOverdue })}
+              variant={documentStatusVariant(row.status, {
+                overdue: row.isOverdue,
+              })}
             />
           );
           return {
@@ -289,7 +339,9 @@ export function BillListWidget(): JSX.Element {
                 value: statusPill,
               },
               { label: t("get.response.billDate"), value: billDate },
-              ...(dueDate ? [{ label: t("get.response.dueDate"), value: dueDate }] : []),
+              ...(dueDate
+                ? [{ label: t("get.response.dueDate"), value: dueDate }]
+                : []),
             ],
             open: () => openDocument(row),
           };
@@ -297,20 +349,37 @@ export function BillListWidget(): JSX.Element {
         columns={[
           { id: "reference", label: t("get.response.billNumber") },
           { id: "supplier", label: t("get.response.supplierName") },
-          { id: "company", label: t("companyId.label"), sortable: false },
-          { id: "billed", label: t("get.response.billDate") },
-          { id: "due", label: t("get.response.dueDate") },
-          { id: "status", label: t("get.response.status") },
-          { id: "amount", label: t("get.response.billTotal") },
-          { id: "currency", label: t("get.response.currency") },
-          { id: "id", label: t("get.response.id") },
+          {
+            id: "company",
+            label: t("companyId.label"),
+            sortable: false,
+            defaultHidden: true,
+          },
+          { id: "billed", label: t("get.response.billDate"), nowrap: true },
+          { id: "due", label: t("get.response.dueDate"), nowrap: true },
+          { id: "status", label: t("get.response.status"), nowrap: true },
+          { id: "amount", label: t("get.response.billTotal"), numeric: true },
+          {
+            id: "currency",
+            label: t("get.response.currency"),
+            defaultHidden: true,
+          },
+          { id: "id", label: t("get.response.id"), defaultHidden: true },
         ]}
         result={{
           total: data.totalCount,
-          ...currentCollectionExport(data.collectionExport, collection, sourceScope),
+          ...currentCollectionExport(
+            data.collectionExport,
+            collection,
+            sourceScope,
+          ),
         }}
         pageSize={data.pageSizeApplied}
-        query={{ ...collection, search: searchField.value ?? "", page: data.currentPage }}
+        query={{
+          ...collection,
+          search: searchField.value ?? "",
+          page: data.currentPage,
+        }}
         onQueryChange={(next) => {
           searchField.onChange(next.search || undefined);
           form.setValue(
@@ -331,11 +400,16 @@ export function BillListWidget(): JSX.Element {
             <DocumentStatusTabs
               allLabel={t("status.placeholder")}
               selected={statusField.value}
-              options={BillStatusDB.map((status) => ({ status, label: t(status) }))}
+              options={BillStatusDB.map((status) => ({
+                status,
+                label: t(status),
+              }))}
               onSelect={(value) => {
                 statusField.onChange(value);
                 if (dueInSevenDays) {
-                  form.setValue("dueInSevenDays", undefined, { shouldDirty: true });
+                  form.setValue("dueInSevenDays", undefined, {
+                    shouldDirty: true,
+                  });
                 }
                 setPage(1);
               }}
@@ -355,7 +429,8 @@ export function BillListWidget(): JSX.Element {
         }
         buttons={createButtons}
         loading={
-          isFetching || Boolean(data.collectionScope && data.collectionScope !== sourceScope)
+          isFetching ||
+          Boolean(data.collectionScope && data.collectionScope !== sourceScope)
         }
         exportError={response?.success === false}
         selectionMode="multiple"
@@ -439,21 +514,31 @@ export function BillListWidget(): JSX.Element {
         );
         const meta = (
           <>
-            <Span className="font-semibold">{money(row.billTotal, row.currency)}</Span>
+            <Span className="font-semibold">
+              {money(row.billTotal, row.currency)}
+            </Span>
             {row.companyName && <Span>{row.companyName}</Span>}
             {row.dueDate && (
               <Span>
                 {t("widget.due")} {formatDocDate(row.dueDate, locale)}
               </Span>
             )}
-            {row.isOverdue && <Span className="text-destructive">{t("widget.overdue")}</Span>}
+            {row.isOverdue && (
+              <Span className="text-destructive">{t("widget.overdue")}</Span>
+            )}
           </>
         );
 
-        const referenceCell = <Span className="font-semibold whitespace-nowrap">{reference}</Span>;
+        const referenceCell = (
+          <Span className="font-semibold whitespace-nowrap">{reference}</Span>
+        );
         const dueDateCell = row.dueDate ? (
           <Span
-            className={row.isOverdue ? "text-destructive whitespace-nowrap" : "whitespace-nowrap"}
+            className={
+              row.isOverdue
+                ? "text-destructive whitespace-nowrap"
+                : "whitespace-nowrap"
+            }
           >
             {formatDocDate(row.dueDate, locale)}
           </Span>
@@ -476,7 +561,10 @@ export function BillListWidget(): JSX.Element {
           },
           action: isInteractive
             ? {
-                label: tDocument(onPick ? "documents.select" : "documents.open", { reference }),
+                label: tDocument(
+                  onPick ? "documents.select" : "documents.open",
+                  { reference },
+                ),
                 onClick: () => openDocument(row),
               }
             : undefined,

@@ -52,8 +52,8 @@ describe("worst-case input price", () => {
     );
   });
 
-  it("1M input tokens at $4.50/M = 585 credits with the 30% markup", () => {
-    expect(worstCaseInputCredits(kimi, 1_000_000)).toBe(585);
+  it("charges the funded worst-case input price", () => {
+    expect(worstCaseInputCredits(kimi, 1_000_000)).toBe(818.3);
     expect(worstCaseInputCredits(kimi, 0)).toBe(0);
   });
 });
@@ -105,7 +105,7 @@ describe("prompt token estimate", () => {
 });
 
 describe("checkInputCost", () => {
-  it("refuses a 20-credit guest whose ~300k-token prompt costs ~176 credits of input", () => {
+  it("refuses a 20-credit guest whose ~300k-token prompt requires more than the wallet balance of input", () => {
     const result = checkInputCost({
       model: kimi,
       modelCost: 2.5,
@@ -117,7 +117,7 @@ describe("checkInputCost", () => {
     });
     expect(result.allowed).toBe(false);
     expect(result.inputTokens).toBe(300_000);
-    expect(result.inputCredits).toBe(175.5);
+    expect(result.inputCredits).toBe(245.5);
   });
 
   it("lets a normal prompt through on the same wallet", () => {
@@ -135,7 +135,7 @@ describe("checkInputCost", () => {
   });
 
   it("refuses when input alone exceeds the balance, even by a little", () => {
-    // 10k tokens at $4.50/M = $0.045 -> 5.9 credits
+    // 10k tokens at $4.50/M = $0.045 before funding and markup
     const base = {
       model: kimi,
       modelCost: 2.5,
@@ -144,8 +144,8 @@ describe("checkInputCost", () => {
       tools: undefined,
       compactTrigger: NO_COMPACT,
     };
-    expect(checkInputCost({ ...base, balance: 5.8 }).allowed).toBe(false);
-    expect(checkInputCost({ ...base, balance: 5.9 }).allowed).toBe(true);
+    expect(checkInputCost({ ...base, balance: 8.1 }).allowed).toBe(false);
+    expect(checkInputCost({ ...base, balance: 8.2 }).allowed).toBe(true);
   });
 
   it("free models (flat cost 0) always pass", () => {

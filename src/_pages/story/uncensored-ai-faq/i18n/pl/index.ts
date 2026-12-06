@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "AI bez cenzury: pytania i odpowiedzi | {{appName}}",
+    title: "AI bez cenzury FAQ: modele, limity i API | {{appName}}",
     description:
-      "Najlepsze AI bez cenzury, ChatGPT bez ograniczeń, abliteracja a brak cenzury, darmowe kredyty, ceny, API i własny hosting. Krótko, z liczbami na żywo.",
+      "AI bez cenzury bez owijania w bawełnę: najlepsze modele, abliteracja vs fine-tuning, darmowe kredyty, realne ceny, prywatność, klucze API i self-hosting.",
     category: "FAQ",
     imageAlt: "Pytania o AI bez cenzury z konkretnymi odpowiedziami",
     keywords:
@@ -115,6 +115,10 @@ export const translations: typeof enTranslations = {
     link: "Darmowe AI bez cenzury: co naprawdę daje każda platforma",
     noSignUpLink: "Czat AI bez cenzury i bez rejestracji: kredyty gościa",
   },
+  noSignUp: {
+    q: "Czy mogę korzystać z AI bez cenzury bez rejestracji?",
+    a: "Tak. Otwórz {{appName}} w przeglądarce jako gość: dostajesz {{guestCredits}} darmowych kredytów miesięcznie, bez konta, e-maila i karty. Raz potwierdzasz ukończenie 18 lat, wybierasz model bez cenzury i od razu piszesz.",
+  },
   price: {
     q: "Ile kosztuje czat AI bez cenzury?",
     a: "Plany zaczynają się od {{subPrice}} miesięcznie: {{planList}}. 1 kredyt jest wart 0,01 $, a każda strona modelu podaje cenę za wiadomość. Subskrybenci mogą dokupić pakiety kredytów ({{packPrice}} za {{packCredits}} kredytów), które nigdy nie wygasają.",
@@ -155,6 +159,7 @@ export const translations: typeof enTranslations = {
     link: "AI do pisania bez cenzury: modele i sposób pracy nad fikcją",
     roleplayLink: "Roleplay AI na modelach bez cenzury",
     imageLink: "Generator obrazów AI bez cenzury: modele i ceny",
+    videoLink: "Generator wideo AI bez cenzury? Porównanie wszystkich modeli",
   },
   gpu: {
     q: "Czy potrzebuję GPU, żeby używać modeli bez cenzury?",

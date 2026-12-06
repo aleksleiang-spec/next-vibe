@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Affiliation IA : ce qui change avec les abonnements",
     description:
-      "Pour les affiliés aguerris : pourquoi parrainer des abonnements IA rapporte plus sur la durée que la plupart des programmes d'affiliation que vous connaissez.",
+      "Affiliés aguerris : pourquoi recommander des abonnements IA rapporte plus sur la durée que la plupart des programmes d'affiliation classiques.",
     category: "Programme d'affiliation",
     imageAlt:
       "Un graphique montrant la croissance des revenus récurrents dans le temps",

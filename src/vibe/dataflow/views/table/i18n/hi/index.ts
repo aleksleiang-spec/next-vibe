@@ -27,4 +27,8 @@ export const translations: typeof enTranslations = {
   yes: "हाँ",
   no: "नहीं",
   missing: "मान उपलब्ध नहीं है",
+  clearSearch: "खोज मिटाएँ",
+  peek: "झलक",
+  loading: "नतीजे लोड हो रहे हैं…",
+  exportMatchingCsv: "मिले हुए नतीजे CSV में एक्सपोर्ट करें",
 };

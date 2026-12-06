@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "API de IA sem censura, MCP e self-hosting | next-vibe",
+    title: "Framework IA sem censura: API, MCP, self-host | next-vibe",
     description:
-      "Crie com uma API de IA sem censura compatível com OpenAI e Anthropic, servidor MCP nativo e stack TypeScript self-hosted: um endpoint para todas as superfícies.",
+      "Stack de IA sem censura para auto-hospedar: API compatível com OpenAI e Anthropic, servidor MCP nativo e um endpoint TypeScript para web, CLI, mobile e IA.",
     category: "Desenvolvedores",
     imageAlt: "unbottled.ai para desenvolvedores: API, MCP e self-hosting",
     keywords:

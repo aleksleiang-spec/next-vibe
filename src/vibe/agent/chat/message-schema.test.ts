@@ -29,6 +29,33 @@ const validMessage = {
 };
 
 describe("messageMetadataSchema", () => {
+  it("keeps transport request tokens in local stream failure evidence", () => {
+    const event = { key: "errorTypes.external_service_error", status: 500 };
+    expect(
+      messageMetadataSchema.parse({
+        clientStreamFailure: {
+          ...event,
+          requestId: "r12345678-fixturetoken",
+          reportedByTransport: true,
+        },
+      }).clientStreamFailure,
+    ).toEqual({
+      ...event,
+      requestId: "r12345678-fixturetoken",
+      reportedByTransport: true,
+    });
+    const malformed = messageMetadataSchema.parse({
+      clientStreamFailure: {
+        ...event,
+        requestId: "a malformed token",
+        reportedByTransport: "yes",
+      },
+    }).clientStreamFailure;
+    expect(malformed?.requestId).toBeUndefined();
+    expect(malformed?.reportedByTransport).toBeUndefined();
+    expect(malformed?.status).toBe(500);
+  });
+
   it("parses valid metadata into specific types", () => {
     const result = messageMetadataSchema.parse({
       totalTokens: 42,
@@ -104,6 +131,20 @@ describe("messageMetadataSchema", () => {
       status: 402,
       allowance: undefined,
     });
+  });
+
+  it("preserves a stream-error run ID and tolerates malformed legacy values", () => {
+    const runId = "2bab9c2c-f919-4d96-8bc0-863b90d99e91";
+    const streamError = { key: "errorTypes.external_service_error", status: 500 };
+
+    expect(
+      messageMetadataSchema.parse({ streamError: { ...streamError, runId } })
+        .streamError?.runId,
+    ).toBe(runId);
+    expect(
+      messageMetadataSchema.parse({ streamError: { ...streamError, runId: 7 } })
+        .streamError,
+    ).toMatchObject(streamError);
   });
 
   it("keeps tool calls referencing removed model ids in pipelineSteps", () => {

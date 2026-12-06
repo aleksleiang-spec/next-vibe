@@ -22,12 +22,10 @@ export const translations: typeof enTranslations = {
       titleMin: "{{model}}: čet online",
       titleUncensored: "{{model}} bez cenzúry: čet online | {{appName}}",
       titleUncensoredShort: "{{model}} bez cenzúry: čet online",
-      titleLegacyLab:
-        "{{lab}} {{model}} (nahradil ho {{successor}}): čet online",
-      titleLegacy:
-        "{{model}} (nahradil ho {{successor}}): čet online | {{appName}}",
-      titleLegacyShort: "{{model}} (nahradil ho {{successor}}): čet online",
-      titleLegacyMin: "{{model}}, teraz {{successor}}: čet online",
+      titleLegacyLab: "{{lab}} {{model}} (teraz {{successor}}): chat online",
+      titleLegacy: "{{model}} (teraz {{successor}}): chat online | {{appName}}",
+      titleLegacyShort: "{{model}} (teraz {{successor}}): chat online",
+      titleLegacyMin: "{{model}}, teraz {{successor}}: chat",
       titleLegacyNoSuccessor:
         "{{model}}: cena, kontext a alternatívy | {{appName}}",
       titleLegacyNoSuccessorShort: "{{model}}: cena, kontext a alternatívy",
@@ -40,7 +38,7 @@ export const translations: typeof enTranslations = {
       descriptionUncensoredFlat:
         "AI čet bez cenzúry s {{model}} online, bez inštalácie, alebo cez API: asi {{credits}} kreditov ({{money}}) za správu, kontext {{context}}. {{hook}}",
       descriptionLegacy:
-        "{{model}} od {{lab}} je v archíve, nahradil ho {{successor}}. Kontext {{context}}, asi {{credits}} kreditov za správu. Parametre, cena a nástupca na jednom mieste.",
+        "Použi {{successor}} (nástupca {{lab}} {{model}}) online na {{appName}}: kontext {{context}}, ~{{credits}} kreditov/správa plus modely AI bez cenzúry.",
       descriptionLegacyNoSuccessor:
         "{{model}} od {{lab}} je v archíve. Kontext {{context}}, asi {{credits}} kreditov za správu. Parametre, cena a aktuálne alternatívy na jednom mieste.",
       titleUncensoredNamed:
@@ -61,7 +59,7 @@ export const translations: typeof enTranslations = {
       descriptionUncensoredNamedShort:
         "Četujte s {{model}} online alebo cez API: asi {{credits}} kreditov za správu, kontext {{context}}. {{hook}}",
       descriptionLegacyShort:
-        "{{model}} od {{lab}} je v archíve, nahradil ho {{successor}}. Kontext {{context}}, asi {{credits}} kreditov za správu. Pozri ceny.",
+        "Použi {{successor}} namiesto {{model}} na {{appName}}: kontext {{context}}, ~{{credits}} kreditov/správa a modely AI bez cenzúry.",
       descriptionLegacyNoSuccessorShort:
         "{{model}} od {{lab}} je v archíve. Kontext {{context}}, asi {{credits}} kreditov za správu. Aktuálne alternatívy.",
       imageAlt: "{{model}} na {{appName}}",
@@ -385,6 +383,8 @@ export const translations: typeof enTranslations = {
       yes: "Áno.",
       consent:
         "Modely na chat bez cenzúry vyžadujú jednorazové potvrdenie veku 18+.",
+      ownFilter:
+        "{{appName}} nepridáva žiadnu vlastnú vrstvu odmietania ani filter obsahu.",
     },
     api: {
       q: "Môžem používať {{model}} cez API?",
@@ -701,6 +701,36 @@ export const translations: typeof enTranslations = {
       science: "Veda",
       fiction: "Fikcia",
       satire: "Satira",
+    },
+  },
+  uncensoredList: {
+    heading: "Zoznam modelov AI bez cenzúry",
+    intro:
+      "{{chatCount}} živých četovacích modelov bez cenzúry a {{imageCount}} obrazových modelov bez cenzúry beží v prehliadači po jednorazovom potvrdení 18+, bez ďalšej vrstvy odmietania.",
+    kinds:
+      "Živé sú dva druhy: abliterované alebo doladené modely (mainstreamové a otvorené váhy zbavené odmietaní, rovnaký tréning aj pohľad na svet) a UncensoredLM (trénovaný na knihách a dokumentoch zakázaných na mainstreamovom internete, s opačnými politickými názormi).",
+    colModel: "Model",
+    colType: "Typ",
+    colContext: "Kontext",
+    colCredits: "Kredity / správa",
+    colApiId: "API ID",
+    colTry: "Vyskúšať",
+    creditsValue: "~{{credits}} ({{money}})",
+    tryLink: "Vyskúšať {{model}}",
+    faqHeading: "Modely bez cenzúry: rýchle odpovede",
+    faq: {
+      available: {
+        q: "Ktoré modely AI bez cenzúry sú dostupné?",
+        a: "Na {{appName}} teraz beží {{chatCount}} četovacích modelov bez cenzúry a {{imageCount}} obrazových modelov bez cenzúry, vrátane {{sample}}. Zahŕňajú abliterované a doladené verzie aj UncensoredLM.",
+      },
+      cost: {
+        q: "Koľko stoja modely bez cenzúry za správu?",
+        a: "Živé četovacie modely bez cenzúry stoja od {{minCredits}} ({{minMoney}}) do {{maxCredits}} ({{maxMoney}}) kreditov za referenčnú správu. Hostia bez účtu dostanú {{guestCredits}} kreditov mesačne zadarmo.",
+      },
+      api: {
+        q: "Sú tieto modely dostupné cez API?",
+        a: "Áno. {{apiCount}} četovacích modelov bez cenzúry je teraz dostupných cez endpointy kompatibilné s OpenAI a Anthropic na {{appName}}. API kľúče sa odomknú s akýmkoľvek plateným programom od {{apiSubPrice}} mesačne. Bezplatné kredity API neodomknú.",
+      },
     },
   },
 };

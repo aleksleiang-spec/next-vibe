@@ -15,8 +15,10 @@ import {
   fail,
   type ResponseType,
 } from "next-vibe/core/route/response.schema";
+import { parseError } from "next-vibe/core/utils/parse-error";
 import { db } from "next-vibe/database";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
+import { withHttpFailureSource } from "next-vibe/logger/security-event";
 import type { EndpointLogger } from "next-vibe/logger/types";
 import type { CoreTool } from "next-vibe/platforms/ai/tools-loader";
 import { Platform } from "next-vibe/platforms/platforms";
@@ -40,6 +42,10 @@ import type { ChatMessageRole } from "../../../chat/enum";
 import { ThreadStreamingState } from "../../../chat/enum";
 import { chatSettings } from "../../../chat/settings/db";
 import { isSkillVariantId, isUuid, parseSkillId } from "../../../chat/slugify";
+import {
+  purgeDeletedThreadFiles,
+  recordThreadDeletion,
+} from "../../../chat/storage/storage-purge/thread-deletion";
 import { ThreadsRepository } from "../../../chat/threads/repository";
 import { getEnvAvailability } from "../../../env-availability";
 import {
@@ -102,6 +108,7 @@ import { AbortControllerSetup } from "../core/stream";
 import { StreamControl } from "../core/stream-control";
 import { transitionStreamingState } from "../core/streaming-state";
 import { ToolsSetupHandler } from "../core/tools-setup-handler";
+import type { TurnTiming } from "../core/turn-timing";
 import {
   createUserMessageWithAttachments,
   processOperation,
@@ -411,6 +418,23 @@ async function resolveRemoteFolderPrompt(params: {
 
   logger.error("[Setup] Remote-folder local loop: remote prompt fetch failed", {
     remoteFolderInstance,
+    remotePromptOutcome: remotePromptResult.success
+      ? "empty-prompt"
+      : "request-failed",
+    remotePromptErrorKey: remotePromptResult.success
+      ? null
+      : remotePromptResult.errorType.errorKey,
+    remotePromptCauseKey: remotePromptResult.success
+      ? null
+      : (remotePromptResult.cause?.errorType.errorKey ?? null),
+    refusalDetail: {
+      remotePromptStatus: remotePromptResult.success
+        ? null
+        : remotePromptResult.errorType.errorCode,
+      hasExplicitSkill: Boolean(data.skill),
+      inputExceededExcerptLimit: effectiveContent.length > 800,
+      payloadHasPrompt: typeof remotePrompt === "string",
+    },
   });
   return fail({
     message: aiStreamT("post.errors.serviceUnavailable.title"),
@@ -427,6 +451,8 @@ export interface HeadlessAiStreamResult {
   lastAiMessageContent: string | null;
   /** False when lastAiMessageId is only a continuation ID from prior writes. */
   assistantMessageWritten?: boolean;
+  /** The parent stopped an incognito child before it produced any billable output. */
+  cancelledBeforeOutput?: boolean;
   /** URL of the last generated media (image/audio/video) - set when native file parts are emitted */
   lastGeneratedMediaUrl?: string | null;
   /**
@@ -436,6 +462,8 @@ export interface HeadlessAiStreamResult {
    * instead of a generic "nothing was produced" message.
    */
   providerErrorText?: string | null;
+  /** Provider-declared terminal outcome when the stream ended in a failure. */
+  providerFailureFinishReason?: "error" | "content-filter" | null;
   /** Total credits deducted during this stream (model + tools) - for cost display in callers */
   totalCreditsDeducted?: number;
   /**
@@ -660,6 +688,7 @@ interface AiStreamSetupParams {
   cronTaskId?: string;
   resolvedRelayContext?: ResolvedRelayContext;
   onCreditRefusal: (evidence: SetupCreditRefusal) => void;
+  timing: TurnTiming;
 }
 
 export async function setupAiStream(
@@ -691,6 +720,7 @@ async function prepareAiStream(
 ): Promise<ResponseType<StreamSetupResult>> {
   const {
     data: requestData,
+    timing,
     locale,
     logger,
     user,
@@ -701,6 +731,7 @@ async function prepareAiStream(
     mediaModelOverrides,
     resolvedRelayContext,
   } = params;
+  const endSkillAndPreferences = timing.phase("skillAndPreferences");
   const data = await withResolvableSkill(
     requestData,
     user,
@@ -710,6 +741,31 @@ async function prepareAiStream(
   );
   const availability = await getEnvAvailability();
   const isIncognito = data.rootFolderId === "incognito";
+
+  // Server threads read their history from the database; only incognito
+  // chats carry it in the request. The real client never sends it for a
+  // server thread, so this is a crafted request (prod 2026-12-03: one
+  // signed-in prober). Answer it as a typed 400 instead of a thrown 500.
+  if (!isIncognito && (data.messageHistory?.length ?? 0) > 0) {
+    logger.warn("[Setup] Message history refused for a server thread", {
+      operation: data.operation,
+      rootFolderId: data.rootFolderId,
+      refusalDetail: {
+        messageHistoryLength: data.messageHistory?.length ?? 0,
+      },
+    });
+    return withHttpFailureSource(
+      logger,
+      fail({
+        message: aiStreamT("route.errors.invalidRequestData", {
+          issue: "messageHistory",
+        }),
+        errorType: ErrorResponseTypes.VALIDATION_ERROR,
+      }),
+      "handler-result",
+      "stream-history-for-server-thread",
+    );
+  }
 
   // The fixture chain is keyed by threadId (dedicated `fixtures` table, written
   // by the harness on every instance). Early phases (tool confirmations, STT
@@ -809,6 +865,7 @@ async function prepareAiStream(
   };
 
   // Handle tool confirmations if present - execute tools and update messages.
+  endSkillAndPreferences();
   const confirmationsResult = await runConfirmationsPhase({
     data,
     isIncognito,
@@ -832,6 +889,7 @@ async function prepareAiStream(
   const { toolConfirmationResults, confirmationSetWaitingForRemote } =
     confirmationsResult.data;
 
+  const endModelAndCredits = timing.phase("modelAndCredits");
   const modelCreditResult = await runModelCreditPhase({
     data,
     user,
@@ -845,7 +903,9 @@ async function prepareAiStream(
     aiStreamT,
     availability,
     onCreditRefusal: params.onCreditRefusal,
+    toolExecutionContext: threadFixtureContext,
   });
+  endModelAndCredits();
   if (!modelCreditResult.success) {
     return modelCreditResult;
   }
@@ -859,6 +919,7 @@ async function prepareAiStream(
   onFreeTierReservation(modelCreditResult.data.freeTierReservationId);
 
   // Process operation and handle audio transcription
+  const endThreadAndUserMessage = timing.phase("threadAndUserMessage");
   const operationResult = await processOperation({
     operation: data.operation,
     data,
@@ -962,6 +1023,14 @@ async function prepareAiStream(
       isRevival: params.isRevival,
       headless: params.headless,
       threadId: data.threadId,
+      refusalDetail: {
+        hasHttpRequest: params.request !== undefined,
+        isRelayReceiver: params.relayReceiver === true,
+        hasParentThread: params.parentThreadId !== undefined,
+        hasParentMessage: Boolean(requestedParentMessageId),
+        threadWasCreated: threadResult.data.isNew,
+        confirmationCount: data.toolConfirmations?.length ?? 0,
+      },
     });
     return fail({
       message: aiStreamT("route.errors.invalidJson"),
@@ -1001,6 +1070,7 @@ async function prepareAiStream(
     toolExecutionContext: threadFixtureContext,
   });
 
+  endThreadAndUserMessage();
   if (!userMessageResult.success) {
     return userMessageResult;
   }
@@ -1048,6 +1118,7 @@ async function prepareAiStream(
   // Resolve the tool cascade via THE central resolver (favorite → skill →
   // NO_SKILL/role defaults). Reuses skillFavoriteContext so nothing is
   // re-queried. Folder denies are already folded in by the resolver.
+  const endSystemPrompt = timing.phase("systemPrompt");
   const resolvedToolConfig = await resolveAgentContext({
     skillId: data.skill,
     favoriteConfig: resolvedFavoriteConfig,
@@ -1145,6 +1216,7 @@ async function prepareAiStream(
     logger,
     aiStreamT,
   });
+  endSystemPrompt();
   if (!remotePromptResult.success) {
     return remotePromptResult;
   }
@@ -1248,6 +1320,7 @@ async function prepareAiStream(
           ?.messageId ?? data.parentMessageId)
       : data.parentMessageId;
 
+  const endHistory = timing.phase("history");
   const messages = await buildMessageContext({
     operation: data.operation,
     threadId: effectiveThreadId,
@@ -1273,6 +1346,7 @@ async function prepareAiStream(
     toolExecutionContext: toolExecutionContext,
   });
 
+  endHistory();
   // Apply deniedTools filter: strip blocked tools from both visible and active sets.
   // This is a hard block - denied tools cannot be seen or executed regardless of cascade.
   const applyDeniedFilter = <T extends { toolId: string }>(
@@ -1338,6 +1412,7 @@ async function prepareAiStream(
   // When toolsOverride is provided (API provider mode), skip server-side tool loading
   // entirely and use only the client-provided tools. This ensures zero server tools
   // leak to API consumers.
+  const endToolCatalog = timing.phase("toolCatalog");
   const {
     tools,
     toolsConfig,
@@ -1389,6 +1464,7 @@ async function prepareAiStream(
         toolExecutionContext,
       });
 
+  endToolCatalog();
   // Pre-flight: the wallet must cover the INPUT of this prompt at the most
   // expensive endpoint the router may pick. The flat check above prices a
   // fixed 16k-token turn at the cheapest listed price; a huge prompt routed
@@ -1440,10 +1516,27 @@ async function prepareAiStream(
     // thread it created.
     if (!isIncognito) {
       if (threadResult.data.isNew) {
+        // Attachments of this request may already sit in the thread's
+        // namespace: queue them with the delete.
+        const deletedThreadId = threadResult.data.threadId;
         await db
-          .delete(chatThreads)
-          .where(eq(chatThreads.id, threadResult.data.threadId))
-          .catch(() => undefined);
+          .transaction(async (tx) => {
+            const deleted = await tx
+              .delete(chatThreads)
+              .where(eq(chatThreads.id, deletedThreadId))
+              .returning({ id: chatThreads.id });
+            return recordThreadDeletion(
+              tx,
+              deleted.map((row) => row.id),
+            );
+          })
+          .then((purgeJobId) => purgeDeletedThreadFiles(purgeJobId, logger))
+          .catch((error: Error) => {
+            logger.error("[Setup] Refused turn could not drop its new thread", {
+              threadId: deletedThreadId,
+              ...parseError(error),
+            });
+          });
       } else if (
         !hasToolConfirmations &&
         userMessageResult.data.userMessageId
@@ -1471,6 +1564,7 @@ async function prepareAiStream(
     toolExecutionContext,
     undefined,
     "chat-stream",
+    timing,
     // A native turn is one SDK request with many hidden model requests: the
     // CLI's own budget flag caps it at what the wallet can pay.
     modelConfig.apiProvider === ApiProvider.NATIVE_AGENT

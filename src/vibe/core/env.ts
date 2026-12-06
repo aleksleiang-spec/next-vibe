@@ -418,6 +418,22 @@ export const {
       "Absolute path to the project root. Mainly needed for MCP servers which often run in a different working directory.",
     commented: true,
   },
+  VIBE_INSTANCE_ID: {
+    schema: z
+      .string()
+      .trim()
+      .min(1)
+      .max(32)
+      .regex(
+        /^[a-z0-9-]+$/,
+        "Must be 1-32 lowercase letters, digits, or hyphens.",
+      )
+      .optional(),
+    example: "atlas",
+    comment:
+      "Optional explicit instance ID for this installation (e.g. set to 'atlas' on the primary dev copy). When unset, local installs generate and persist a unique id (atlas-<hex>) on first start so multiple local copies do not collide on a shared remote account. Ignored in preview/Hermes mode so Atlas and Hermes sharing .env never collide.",
+    commented: true,
+  },
   GOOGLE_SITE_VERIFICATION: {
     schema: z.string().optional(),
     example: "abc123-token-from-search-console",

@@ -41,7 +41,7 @@ export const translations: typeof enTranslations = {
     title: "बदलने से पहले क्या तुलना करें",
     intro: "पाँच सवाल तय कर देते हैं।",
     models:
-      "मॉडल: एक हाउस मॉडल या चुनाव? abliterated, सच में अनसेंसर्ड, और क्या उसी जगह Claude, GPT और Gemini भी मिलते हैं?",
+      "मॉडल: एक हाउस मॉडल या चुनाव? Abliterated, सच में अनसेंसर्ड, और क्या उसी जगह Claude, GPT और Gemini भी मिलते हैं?",
     filter:
       "फ़िल्टर: फ़्री प्लान में क्या चलता है, क्या पेड प्लान माँगता है, और क्या उम्र की जाँच है?",
     privacy:

@@ -13,6 +13,12 @@ export const translations: typeof enTranslations = {
       "Návrh z banky alebo dodávateľský doklad má podobné údaje. Priraďte doklad alebo potvrďte, že ide o samostatný výdavok.",
   },
   reverseCharge: {
+    automatic:
+      "Pre tohto dodávateľa je nastavená nemecká DPH 19 %. Overte dátum vykázania a prípadne aj základ v EUR.",
+    eurBase: "Základ dane v EUR podľa kurzu v § 16 ods. 6 UStG",
+    taxDate: "Dátum vykázania DPH podľa § 13b, ak sa líši od dátumu faktúry",
+    review:
+      "Skontrolujte krajinu dodávateľa. Ak faktúra obsahuje daň, zadajte overený základ dane a sadzbu.",
     title: "Prenesenie daňovej povinnosti (voliteľné)",
     base: "Základ dane v mene faktúry",
     rate: "Sadzba DPH (%)",

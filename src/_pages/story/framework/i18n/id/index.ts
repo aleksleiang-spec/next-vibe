@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "API AI tanpa sensor, MCP & framework self-host | next-vibe",
+    title: "Framework AI Tanpa Sensor: API, MCP, Self-Host | next-vibe",
     description:
-      "Bangun dengan satu API AI tanpa sensor kompatibel OpenAI/Anthropic, server MCP bawaan, dan stack TypeScript self-host: satu endpoint untuk semua tampilan.",
+      "Stack AI tanpa sensor untuk self-host: satu API kompatibel OpenAI dan Anthropic, server MCP bawaan, dan endpoint TypeScript untuk web, CLI, mobile, dan AI.",
     category: "Developer",
     imageAlt: "unbottled.ai untuk developer: API, MCP dan self-hosting",
     keywords:

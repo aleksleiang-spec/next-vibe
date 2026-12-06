@@ -15,7 +15,7 @@ import { db } from "next-vibe/database";
 import type { JwtPrivatePayloadType } from "next-vibe/identity/auth/types";
 import { createEndpointLogger } from "next-vibe/logger/server";
 import { resolveTestAdminUser } from "next-vibe/tooling/testing/testing-suite/resolve-test-user";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { chatMessages, chatThreads } from "../../chat/db";
 import { ChatMessageRole, ThreadStreamingState } from "../../chat/enum";
@@ -272,14 +272,25 @@ describe("stale-run reaper", () => {
     if (!candidate) {
       return;
     }
+    const warn = vi.fn<typeof logger.warn>();
     const result = await StaleRunReaperRepository.reapThread(
       candidate,
       cutoffs(),
       defaultLocale,
-      logger,
+      { ...logger, warn },
       noQueue,
     );
     expect(result.outcome).toBe("reaped");
+    expect(warn).toHaveBeenCalledWith(
+      "[StaleRuns] Reaped stale streaming run",
+      expect.objectContaining({
+        streamFailureEvidence: expect.objectContaining({
+          latestTurnMessageRole: ChatMessageRole.ASSISTANT,
+          latestTurnMessageUpdatedAt: expect.any(String),
+          previousClaimPresent: true,
+        }),
+      }),
+    );
 
     const row = await threadRow(ids.stale);
     expect(row.state).toBe(ThreadStreamingState.IDLE);

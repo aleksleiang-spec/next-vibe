@@ -1,4 +1,6 @@
 export const translations = {
+  reverseChargeServices:
+    "Apply German reverse charge to standard-rated services from this supplier",
   category: "Purchasing",
   orderAction: {
     backToOrder: "Back to order",

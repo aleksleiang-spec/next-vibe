@@ -45,7 +45,11 @@ import { parseError } from "next-vibe/core/utils/parse-error";
 import type { EndpointLogger } from "next-vibe/logger/types";
 import type { z } from "zod";
 
-import { extractUpstreamRateLimit, type UpstreamRateLimit } from "./errors";
+import {
+  extractUpstreamRateLimit,
+  upstreamErrorClass,
+  type UpstreamRateLimit,
+} from "./errors";
 
 /** A client-defined function tool: the model may call it, the CLIENT runs it. */
 export interface InferenceTool {
@@ -141,7 +145,13 @@ export type InferenceStreamEvent =
   | { type: "tool-call-delta"; id: string; argumentsDelta: string }
   /** the call's arguments are complete */
   | { type: "tool-call-end"; id: string }
-  | { type: "error"; message: string; upstreamRateLimit?: UpstreamRateLimit }
+  | {
+      type: "error";
+      message: string;
+      upstreamRateLimit?: UpstreamRateLimit;
+      /** content-free failure class for the outcome log (upstreamErrorClass) */
+      errorClass?: string;
+    }
   | {
       type: "finish";
       finishReason: OpenAiFinishReason;
@@ -472,12 +482,12 @@ export const aiSdkRunner: InferenceRunner = {
       } else if (part.type === "error") {
         // Surface provider errors to the caller (becomes an HTTP 429 on
         // immediate rate limits, or an SSE error + billing of what ran).
-        const upstreamRateLimit = extractUpstreamRateLimit(
-          part.error instanceof Error ? part.error : undefined,
-        );
+        const partError = part.error instanceof Error ? part.error : undefined;
+        const upstreamRateLimit = extractUpstreamRateLimit(partError);
         yield {
           type: "error",
           message: parseError(part.error).message,
+          errorClass: upstreamErrorClass(partError),
           ...(upstreamRateLimit ? { upstreamRateLimit } : {}),
         };
         // The provider can still emit its terminal usage after an error part.

@@ -189,6 +189,8 @@ export const translations: typeof enTranslations = {
         "La carga es demasiado grande. Quita o reduce algunos archivos y vuelve a intentarlo.",
       netFreeBlocked:
         "NetFree bloqueó esta solicitud. Contacta con el administrador de tu red.",
+      networkPortalBlocked:
+        "Tu red o una página de inicio de sesión Wi-Fi interceptó esta solicitud. Inicia sesión en la red o cambia de conexión y vuelve a intentarlo.",
       // Bare labels - kept placeholder-free for generic rendering.
       http_error: "Error HTTP",
       validation_error: "Error de validación",

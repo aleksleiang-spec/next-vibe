@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Modele AI bez cenzury i abliterowane: który do czego",
+    title: "Modele AI bez cenzury: który wybrać do czego? | {{appName}}",
     description:
-      "Wszystkie modele AI bez cenzury na unbottled.ai: abliterowane modele mainstreamowe i UncensoredLM, trenowany na zakazanych książkach. Co wybrać do czego.",
+      "Modele AI bez cenzury na unbottled.ai porównane według zadań: wersje abliterowane i UncensoredLM. Konkretne zalety, uczciwe ograniczenia i test za darmo.",
     category: "Przewodnik po modelach",
     imageAlt: "{{appName}} przewodnik po modelach niecenzurowanych",
     keywords:

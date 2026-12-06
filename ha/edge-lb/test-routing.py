@@ -8,6 +8,8 @@ import http.client
 import json
 import os
 import socket
+import ssl
+import struct
 import subprocess
 import sys
 import tempfile
@@ -113,8 +115,71 @@ def free_port():
 
 def run(caddy, work):
     own, peer, warm = backend("own"), backend("peer"), backend("warm")
-    origin, ingress, s1_ingress, peer_ingress, peer_lane = [free_port() for _ in range(5)]
+    origin, ingress, s1_ingress, peer_ingress, peer_lane, h2_ingress = [free_port() for _ in range(6)]
     local_app = address(own.server_port)
+    subprocess.run([
+        "openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1",
+        "-keyout", str(work / "h2.key"), "-out", str(work / "h2.crt"),
+        "-days", "1", "-nodes", "-subj", "/CN=localhost",
+    ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    rst_stop = threading.Event()
+    rst_srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    rst_srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    rst_srv.bind(("127.0.0.1", 0))
+    rst_srv.listen(16)
+    rst_srv.settimeout(0.2)
+    rst_port = rst_srv.getsockname()[1]
+
+    def serve_rst():
+        while not rst_stop.is_set():
+            try:
+                conn, _ = rst_srv.accept()
+            except socket.timeout:
+                continue
+            except OSError:
+                break
+            try:
+                conn.settimeout(1.0)
+                conn.recv(4096)
+                time.sleep(0.03)
+                conn.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+            except OSError:
+                pass
+            finally:
+                conn.close()
+
+    threading.Thread(target=serve_rst, daemon=True).start()
+    hang_srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    hang_srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    hang_srv.bind(("127.0.0.1", 0))
+    hang_srv.listen(32)
+    hang_srv.settimeout(0.2)
+    hang_port = hang_srv.getsockname()[1]
+    hang_conns = []
+
+    def serve_hang():
+        while not rst_stop.is_set():
+            try:
+                conn, _ = hang_srv.accept()
+            except socket.timeout:
+                continue
+            except OSError:
+                break
+            hang_conns.append(conn)
+
+            def drain_body(c):
+                c.settimeout(3.0)
+                try:
+                    while c.recv(4096):
+                        pass
+                except OSError:
+                    pass
+                finally:
+                    c.close()
+
+            threading.Thread(target=drain_body, args=(conn,), daemon=True).start()
+
+    threading.Thread(target=serve_hang, daemon=True).start()
     (work / "accept.caddy").write_text('header Proxy-Authorization "Bearer fixture"\n')
     (work / "send.caddy").write_text('header_up Proxy-Authorization "Bearer fixture"\n')
     for source in (Path(__file__).parent / "routing").glob("*.caddy"):
@@ -172,6 +237,21 @@ http://:{peer_lane} {{
             import {work}/send.caddy
         }}
         reverse_proxy {address(peer.server_port)}
+    }}
+}}
+https://:{h2_ingress} {{
+    bind 127.0.0.1
+    tls {work}/h2.crt {work}/h2.key
+    log
+    handle_errors 502 503 504 {{
+        log_append edge_error_status {{err.status_code}}
+        import {work}/unavailable.caddy
+    }}
+    handle /api/en-US/upstream-rst {{
+        reverse_proxy 127.0.0.1:{rst_port}
+    }}
+    handle /api/en-US/stalled-body {{
+        reverse_proxy 127.0.0.1:{hang_port}
     }}
 }}
 """)
@@ -256,6 +336,21 @@ http://:{peer_lane} {{
             response, body = request("/checkout?cpu-steal", "POST", "signed-once")
             assert response.status == 200 and json.loads(body) == ["POST", "/checkout?cpu-steal", "signed-once", "fixture=1"]
             assert not own.calls and peer.calls == [("POST", "/checkout?cpu-steal")]
+            # A drained or unready peer cannot take the request: the stalled
+            # origin admits it instead of answering 503. The peer's own check
+            # never asks back.
+            response, _ = request("/_ha/admit", port=origin, headers={"X-HA-Steal-Check": "1"})
+            assert response.status == 503 and response.getheader("X-HA-Readiness") == "v1-renderer-cpu-steal"
+            peer.ready = False
+            response, _ = request("/_ha/admit", port=origin)
+            assert response.status == 200 and response.getheader("X-HA-Readiness") == "v1-renderer-cpu-steal-peer-closed"
+            time.sleep(2.2)
+            peer.calls.clear()
+            own.calls.clear()
+            response, body = request("/checkout?cpu-steal-peer-drained", "POST", "local-once")
+            assert response.status == 200 and json.loads(body)[2] == "local-once", (response.status, body)
+            assert own.calls == [("POST", "/checkout?cpu-steal-peer-drained")] and not peer.calls
+            peer.ready = True
             own.ready = True
             peer.calls.clear()
             # Allow the active health check to clear the deliberate rejection.
@@ -449,6 +544,69 @@ http://:{peer_lane} {{
             })
             assert response.status == 403
             peer_drain.rename(work / "peer-drain-finished")
+            def h2_connect():
+                ctx = ssl.create_default_context()
+                ctx.check_hostname = False
+                ctx.verify_mode = ssl.CERT_NONE
+                ctx.set_alpn_protocols(["h2"])
+                raw = socket.create_connection(("127.0.0.1", h2_ingress), timeout=3)
+                raw.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+                tls = ctx.wrap_socket(raw, server_hostname="localhost")
+                assert tls.selected_alpn_protocol() == "h2"
+                tls.sendall(b"PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n")
+                tls.sendall(b"\x00\x00\x00\x04\x00\x00\x00\x00\x00")
+                tls.settimeout(0.2)
+                try:
+                    tls.recv(4096)
+                except OSError:
+                    pass
+                tls.sendall(b"\x00\x00\x00\x04\x01\x00\x00\x00\x00")
+                return raw, tls
+
+            def hpack_lit(name, value):
+                nb, vb = name.encode(), value.encode()
+                return bytes([0x00, len(nb)]) + nb + bytes([len(vb)]) + vb
+
+            def send_h2_post(tls, sid, path, content_length):
+                hpack = (
+                    b"\x83\x87"
+                    + hpack_lit(":path", path)
+                    + hpack_lit(":authority", "localhost")
+                    + hpack_lit("content-length", str(content_length))
+                    + hpack_lit("content-type", "application/json")
+                )
+                tls.sendall(struct.pack("!I", len(hpack))[1:] + bytes([0x01, 0x04]) + struct.pack("!I", sid) + hpack)
+
+            # Abrupt HTTP/2 client disconnect with pending request bodies must
+            # not be reported as 502/503 edge failures (reclassified to 499).
+            raw, tls = h2_connect()
+            for idx in range(12):
+                send_h2_post(tls, 1 + idx * 2, "/api/en-US/stalled-body", 1029)
+            time.sleep(0.25)
+            tls.close()
+            raw.close()
+            time.sleep(0.25)
+
+            # A real upstream TCP reset mid-upload must still return 503 with
+            # edge_error_status 502.
+            raw, tls = h2_connect()
+            send_h2_post(tls, 1, "/api/en-US/upstream-rst", 1048576)
+            chunk = b"y" * 16384
+            for _ in range(10):
+                try:
+                    tls.sendall(struct.pack("!I", len(chunk))[1:] + bytes([0x00, 0x00]) + struct.pack("!I", 1) + chunk)
+                    time.sleep(0.02)
+                except OSError:
+                    break
+            tls.settimeout(0.5)
+            try:
+                tls.recv(4096)
+            except OSError:
+                pass
+            tls.close()
+            raw.close()
+            time.sleep(0.25)
+
             access = [
                 event for event in map(json.loads, (work / "caddy.log").read_text().splitlines())
                 if event.get("logger", "").startswith("http.log.access")
@@ -515,6 +673,23 @@ http://:{peer_lane} {{
                 "/payment?fixture=other-path": None,
                 "/_ha/admit?fixture=forged": None,
             }, classified
+            stalled_body_events = [
+                (event.get("status"), event.get("level"), event.get("edge_error_status"))
+                for event in access
+                if event.get("request", {}).get("uri") == "/api/en-US/stalled-body"
+            ]
+            assert len(stalled_body_events) == 12, stalled_body_events
+            assert all(status in (0, 499) and level != "error" for status, level, _ in stalled_body_events), stalled_body_events
+            upstream_rst_events = [
+                (event.get("status"), event.get("level"), str(event.get("edge_error_status")))
+                for event in access
+                if event.get("request", {}).get("uri") == "/api/en-US/upstream-rst"
+            ]
+            assert any(
+                status == 503 and level == "error" and err_status == "502"
+                for status, level, err_status in upstream_rst_events
+            ), upstream_rst_events
+            print("PASS: client mid-body disconnects return 499 instead of 502/503 while upstream resets mid-upload remain 503.")
             print("PASS: paused POST waits across the origin switch and reaches the warm instance exactly once; readiness bypasses the pause; a missing gate returns retryable 503.")
             print("PASS: S1 forwards to the selected S2, released public document and immutable asset remain readable; RSC and writes keep admission.")
             print("PASS: original POST body, cookie and URI; local 503 GET replay; ambiguous POST delivered once; pre-dispatch 503 is JSON; drained ingress sends writes only to the peer.")
@@ -523,6 +698,14 @@ http://:{peer_lane} {{
             print("PASS: only a tagged admission GET from the authenticated peer is marked as a scheduled health check.")
             print("PASS: completed and rejected WebSocket upgrades log a validated ID with request, response and upstream addresses redacted.")
         finally:
+            rst_stop.set()
+            rst_srv.close()
+            hang_srv.close()
+            for conn in hang_conns:
+                try:
+                    conn.close()
+                except OSError:
+                    pass
             gate.terminate()
             gate.wait(timeout=3)
             process.terminate()

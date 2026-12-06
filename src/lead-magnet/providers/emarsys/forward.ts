@@ -6,6 +6,7 @@ import {
   success,
 } from "next-vibe/core/route/response.schema";
 
+import { fetchProviderUrl } from "../provider-host";
 import type { ForwardLeadFn } from "../types";
 
 const apiContactsUrl = "https://{subDomain}.emarsys.net/api/v2/contact";
@@ -25,8 +26,7 @@ export const forwardLead: ForwardLeadFn = async (credentials, lead, t) => {
   const { emarsysUserName, emarsysApiKey, emarsysSubDomain } = credentials;
   const { firstName, email, listId } = lead;
 
-  // oxlint-disable-next-line restricted/no-raw-fetch
-  const response = await fetch(
+  const response = await fetchProviderUrl(
     apiContactsUrl.replace("{subDomain}", emarsysSubDomain),
     {
       method: "post",
@@ -46,6 +46,13 @@ export const forwardLead: ForwardLeadFn = async (credentials, lead, t) => {
       }),
     },
   );
+
+  if (!response) {
+    return fail({
+      message: t("errors.providerError"),
+      errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
+    });
+  }
 
   const data = await response.json();
 

@@ -11,6 +11,8 @@ import { and, asc, eq, isNull } from "drizzle-orm";
 import { getPreferredToolName } from "next-vibe/core/core-utils/path";
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
 import {
+  ErrorResponseTypes,
+  fail,
   type ResponseType,
   success,
 } from "next-vibe/core/route/response.schema";
@@ -106,7 +108,10 @@ export interface RelayBranchParams {
   leadId: string;
   ipAddress: string | undefined;
   headless: boolean;
+  requestSignal?: AbortSignal;
+  parentAbortSignal?: AbortSignal;
   turnStepLimit: number;
+  turnCreditLimit: number;
   maxToolCalls?: number;
   aiStreamT: AiStreamT;
   subAgentDepth: number;
@@ -141,7 +146,10 @@ export async function runRelayBranch(
     leadId,
     ipAddress,
     headless,
+    requestSignal,
+    parentAbortSignal,
     turnStepLimit,
+    turnCreditLimit,
     maxToolCalls,
     aiStreamT,
     subAgentDepth,
@@ -154,7 +162,7 @@ export async function runRelayBranch(
   const { makeHeadlessContext } =
     await import("../../../../core/execution-context");
   const toolExecutionContext = makeHeadlessContext(
-    undefined,
+    parentAbortSignal,
     data.threadId,
     data.timezone,
   );
@@ -313,6 +321,20 @@ export async function runRelayBranch(
   // inference-provider mode (a pure model pipe acting with the CALLER's
   // identity and the caller's tool belt).
   const isRemoteFolderRelay = viaLoopRouting && threadMirrorMode === "both";
+  // The remote folder's executor owns the turn, its billing and the mirror
+  // events. Its result need not hold a dead browser POST open. An inference
+  // relay still needs the receipt here to settle the calling wallet.
+  if (isRemoteFolderRelay && requestSignal) {
+    toolExecutionContext.abortSignal = parentAbortSignal
+      ? AbortSignal.any([parentAbortSignal, requestSignal])
+      : requestSignal;
+  }
+  if (toolExecutionContext.abortSignal.aborted) {
+    return fail({
+      message: aiStreamT("post.errors.serviceUnavailable.title"),
+      errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
+    });
+  }
   const shipClientPromptAndTools = !isRemoteFolderRelay;
   let relaySystemPrompt: string | undefined;
   let relayToolSchemas:
@@ -541,6 +563,7 @@ export async function runRelayBranch(
     locale,
     logger,
     platform: Platform.NEXT_API,
+    toolExecutionContext,
     input: {
       operation: data.operation,
       role: data.role,
@@ -571,6 +594,7 @@ export async function runRelayBranch(
       executionContext: {
         ...relayExecutionContext,
         turnStepLimit,
+        turnCreditLimit,
         maxToolCalls,
       },
     },
@@ -585,25 +609,32 @@ export async function runRelayBranch(
       !skipLocalWrites &&
       relayResult.message.includes(RELAY_RECEIVER_NO_PROVIDER_KEY)
     ) {
-      logger.warn(
-        "[Relay] remote host has no provider key — running the loop locally",
-        {
-          instanceId: remoteTarget.instanceId,
-          model: data.model,
-        },
-      );
-      await db
+      const localUserDeleteCompleted = await db
         .delete(chatMessages)
         .where(eq(chatMessages.id, localUserMessageId))
-        .catch(() => undefined);
-      await db
+        .then(() => true, () => false);
+      const localThreadResetCompleted = await db
         .update(chatThreads)
         .set({
           loopInstanceId: null,
           streamingState: ThreadStreamingState.IDLE,
         })
         .where(eq(chatThreads.id, localThreadId))
-        .catch(() => undefined);
+        .then(() => true, () => false);
+      logger.warn(
+        "[Relay] remote host has no provider key — running the loop locally",
+        {
+          instanceId: remoteTarget.instanceId,
+          model: data.model,
+          apiProvider: relayModelInfo?.apiProvider ?? null,
+          streamFailureEvidence: {
+            threadId: localThreadId,
+            relayErrorKey: relayResult.errorType.errorKey,
+            localUserDeleteCompleted,
+            localThreadResetCompleted,
+          },
+        },
+      );
       return null;
     }
     return relayResult;
@@ -677,6 +708,11 @@ export async function runRelayBranch(
     // PUSH-PUSH: the receiver's synchronous response IS the turn summary —
     // no local pull/poll. The local mirror converges from the receiver's
     // pushed events on its own clock.
+    const finishReason = relayResult.data.finishReason;
+    const providerFailureFinishReason =
+      finishReason === "content-filter" || finishReason === "error"
+        ? finishReason
+        : null;
     return {
       success: true,
       data: {
@@ -684,10 +720,11 @@ export async function runRelayBranch(
         lastAiMessageId: relayResult.data.messageId || localUserMessageId,
         lastAiMessageContent: relayResult.data.lastAiMessageContent ?? null,
         lastGeneratedMediaUrl: relayResult.data.lastGeneratedMediaUrl ?? null,
+        providerFailureFinishReason,
         providerErrorText:
-          relayResult.data.finishReason === "error"
+          providerFailureFinishReason === "error"
             ? "Remote provider returned finishReason=error"
-            : null,
+            : providerFailureFinishReason,
         totalCreditsDeducted: billedCredits,
         pinnedToolCount: 0,
       },

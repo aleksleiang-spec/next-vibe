@@ -18,7 +18,7 @@ export const translations = {
     improvements:
       "Since you canceled, we've shipped several significant improvements that may address what wasn't working for you.",
     specificChange:
-      "Response times are now 3x faster. We added 12 new models. And we redesigned the interface based on subscriber feedback.",
+      "Replies are now three times faster. We’ve added models and rebuilt the interface based on subscriber feedback.",
     openDoor:
       "If any of that sounds relevant, we have a 14-day free trial for returning subscribers. No strings.",
     signature: "The unbottled.ai team",

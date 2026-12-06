@@ -1,6 +1,8 @@
 import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
+  reverseChargeServices:
+    "Preniesť nemeckú DPH pri službách od tohto dodávateľa v základnej sadzbe",
   category: "Nákup",
   orderAction: {
     backToOrder: "Späť na objednávku",

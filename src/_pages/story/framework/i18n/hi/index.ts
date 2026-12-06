@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "अनसेंसर्ड AI API, MCP और सेल्फ़-होस्ट फ़्रेमवर्क | next-vibe",
+    title: "अनसेंसर्ड AI फ़्रेमवर्क: API, MCP, सेल्फ़-होस्ट | next-vibe",
     description:
-      "OpenAI और Anthropic-संगत अनसेंसर्ड AI API, नेटिव MCP सर्वर और सेल्फ़-होस्टेड TypeScript स्टैक से बनाएँ जहाँ एक एंडपॉइंट हर प्लेटफ़ॉर्म पर चले।",
+      "सेल्फ़-होस्ट करने लायक अनसेंसर्ड AI स्टैक: OpenAI/Anthropic संगत API, नेटिव MCP सर्वर और एक TypeScript एंडपॉइंट जो वेब, CLI और मोबाइल पर चलता है।",
     category: "डेवलपर्स",
     imageAlt: "डेवलपर्स के लिए unbottled.ai: API, MCP और सेल्फ़-होस्टिंग",
     keywords:

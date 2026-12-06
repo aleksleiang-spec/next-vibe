@@ -24,7 +24,7 @@ import { fixtures } from "next-vibe/agent/ai-stream/testing/fixtures.db";
 import { getStorageAdapter } from "next-vibe/agent/chat/storage/index";
 import { agentEnv } from "next-vibe/agent/env";
 import { ImageGenModelId } from "next-vibe/agent/image-generation/models";
-import { resolveMediaCharge } from "next-vibe/agent/models/models";
+import { ApiProvider, resolveMediaCharge } from "next-vibe/agent/models/models";
 import { scopedTranslation as consentScopedTranslation } from "next-vibe/agent/models/uncensored-consent/i18n";
 import { UncensoredConsentRepository } from "next-vibe/agent/models/uncensored-consent/repository";
 import { MusicGenModelId } from "next-vibe/agent/music-generation/models";
@@ -762,7 +762,7 @@ describe("OpenAI-compatible media API", () => {
       expect(first && "url" in first ? first.url : "").toContain("/v1/media/");
       const cost = recordedUpstreamCost(prefix);
       expect(cost).toBeGreaterThan(0);
-      expect(body.credits_charged).toBe(resolveMediaCharge(cost, 0).credits);
+      expect(body.credits_charged).toBe(resolveMediaCharge(cost, 0, ApiProvider.OPENROUTER).credits);
       expect(await chargedSince(alice.user, since)).toBe(body.credits_charged);
 
       // The signed URL serves the stored image.
@@ -798,7 +798,7 @@ describe("OpenAI-compatible media API", () => {
       expect(first && "b64_json" in first ? first.b64_json.length : 0).toBeGreaterThan(1000);
       const cost = recordedUpstreamCost(prefix);
       expect(cost).toBeGreaterThan(0);
-      expect(body.credits_charged).toBe(resolveMediaCharge(cost, 0).credits);
+      expect(body.credits_charged).toBe(resolveMediaCharge(cost, 0, ApiProvider.OPENROUTER).credits);
       expect(await chargedSince(alice.user, since)).toBe(body.credits_charged);
     }, 180_000);
 

@@ -57,6 +57,7 @@ const { POST } = createEndpoint({
   aliases: [TEXT_TO_SPEECH_ALIAS],
   icon: "volume-2",
   category: "ai",
+  ui: { scope: "self", webPage: { path: "create/speech" } },
   subCategory: "Generation",
   tags: ["tags.speech", "tags.tts", "tags.ai"],
   dynamicCredits: ({ response }) => response?.creditCost,

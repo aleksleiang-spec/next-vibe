@@ -96,12 +96,21 @@ export async function orchestrateNonLocal(params: {
     }
   }
 
-  // APPROVE: return immediately - the stream-part-handler already set
-  // stepHasToolsAwaitingConfirmation=true which aborts at finish-step.
-  // This result is a placeholder; the real result is injected by resume-stream
-  // after the user confirms/cancels (which could be days later).
-  // The stream fully ends after finish-step abort - no lingering state.
+  // APPROVE: validate target input before parking so a broken call (e.g.
+  // wrong field type on a wrapped tool) returns VALIDATION_ERROR to the model
+  // now instead of failing after the user approves the confirmation dialog.
+  // Valid calls return the waiting_for_confirmation placeholder, which
+  // onToolResult promotes to waitingForConfirmation=true + finish-step abort.
   if (callbackMode === CallbackMode.APPROVE) {
+    const { validateBeforeConfirmation } = await import("./confirm-validate");
+    const invalid = await validateBeforeConfirmation({ ctx, input });
+    if (invalid) {
+      logger.debug(
+        "[RouteExecute] APPROVE call failed validation - not parked for confirmation",
+        { toolName },
+      );
+      return invalid;
+    }
     logger.debug(
       "[RouteExecute] APPROVE mode - returning placeholder (stream aborts at finish-step)",
       { toolName },

@@ -3,10 +3,10 @@ import type { translations as enTranslations } from "../en";
 export const translations: typeof enTranslations = {
   breadcrumbs: { home: "Beranda" },
   meta: {
-    defaultTitle: "unbottled.ai: Chat AI tanpa sensor",
+    defaultTitle: "Chat AI Tanpa Sensor | unbottled.ai",
     category: "Platform chat AI",
     description:
-      "Chat dengan {{modelCount}} model AI populer, open source, dan tanpa sensor di unbottled.ai. Anda yang atur level filter di setiap chat. Mulai dengan kredit gratis.",
+      "Chat AI tanpa sensor dengan {{modelCount}} model populer, open source, dan abliterated di unbottled.ai. Anda atur level filter tiap chat. Kredit gratis di awal.",
     imageAlt: "unbottled.ai: platform chat AI tanpa sensor",
     keywords:
       "AI tanpa sensor, chat AI, chat AI bahasa Indonesia, uncensored AI, GPT-4, Claude, Gemini, model AI, AI jujur, percakapan AI",
@@ -17,7 +17,7 @@ export const translations: typeof enTranslations = {
         "Chat AI dengan {{modelCount}} model dari {{providerCount}} lab: populer, open source, dan tanpa sensor. Anda pilih level filter di setiap chat. Bayar sesuai pemakaian dengan kredit. Open source dan bisa di-host sendiri.",
       freeOffer:
         "{{guest}} kredit gratis per bulan tanpa akun, {{signedIn}} dengan akun gratis, {{max}} dengan akun gratis dan newsletter. Tanpa kartu.",
-      yearlyName: "Langganan tahunan",
+      yearlyName: "{{plan}} tahunan",
       yearlyDescription: "{{subCredits}} kredit per bulan, ditagih tahunan",
       features: {
         models:

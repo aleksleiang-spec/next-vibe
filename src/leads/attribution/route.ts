@@ -14,7 +14,13 @@ export const { POST, tools } = endpointsHandler({
   endpoint: definitions,
   [Methods.POST]: {
     email: undefined,
-    handler: ({ data, logger, locale, t }) =>
-      IpMatchLinkingRepository.run(data, logger, t, locale),
+    handler: ({ data, logger, locale, t, toolExecutionContext }) =>
+      IpMatchLinkingRepository.run(
+        data,
+        logger,
+        t,
+        locale,
+        toolExecutionContext.abortSignal,
+      ),
   },
 });

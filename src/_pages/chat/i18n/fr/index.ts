@@ -494,15 +494,6 @@ export const translations: typeof enTranslations = {
       create: "Créer le skill",
     },
   },
-  searchToggle: {
-    search: "Recherche",
-    enabledTitle: "Brave Search activé (+0,65 crédit par recherche)",
-    disabledTitle: "Brave Search désactivé (+0,65 crédit par recherche)",
-    creditIndicator: "+0,65",
-    unconfiguredTitle: "Recherche web non configurée",
-    unconfiguredBrave: "Pour Brave Search, ajoutez à votre .env :",
-    unconfiguredKagi: "Pour Kagi Search, ajoutez à votre .env :",
-  },
   toolsButton: {
     title: "Configurer les outils IA",
     tools: "Outils",

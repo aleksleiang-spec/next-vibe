@@ -217,6 +217,13 @@ export const translations: typeof enTranslations = {
           "Ricarica e riparti in pochi secondi. I crediti dei pacchetti non scadono mai.",
         offersHintPlans: "Scegli un piano e riparti in pochi secondi.",
       },
+      packNudge: {
+        title: "Saldo basso: ti restano {{count}} crediti",
+        description:
+          "Aggiungi un pacchetto una tantum da {{packCredits}} crediti permanenti a {{packPrice}}. Non scadono mai, nessun acquisto automatico.",
+        buyTabDescription:
+          "Aggiungi un pacchetto una tantum qui sotto: {{packCredits}} crediti permanenti a {{packPrice}}. Non scadono mai, nessun acquisto automatico.",
+      },
       freePlan: "Hai il piano gratuito",
       guestPlan: "Saldo senza account",
       signUp: "Iscriviti gratis",

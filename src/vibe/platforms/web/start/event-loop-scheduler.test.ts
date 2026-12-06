@@ -8,6 +8,7 @@ import {
   describeSchedulerEvidence,
   hostCpuStealPercent,
   hostCpuWindow,
+  isHostCpuStealLag,
   parseCgroupCpuStat,
   parseHostCpuSample,
   readSchedulerAfterStall,
@@ -96,6 +97,17 @@ describe("describeHostCpuSteal", () => {
     );
     expect(describeHostCpuSteal(29, 49)).toBeUndefined();
     expect(describeHostCpuSteal(undefined, undefined)).toBeUndefined();
+  });
+});
+
+describe("host CPU steal attribution", () => {
+  it("keeps a stall dominated by application CPU in the application path", () => {
+    const steal = describeHostCpuSteal(38, 58);
+    expect(isHostCpuStealLag(steal, "main-thread-cpu")).toBe(false);
+    expect(isHostCpuStealLag(undefined, "no-timer-sample")).toBe(false);
+    expect(isHostCpuStealLag(steal, "mostly-off-cpu-with-runnable-wait")).toBe(
+      true,
+    );
   });
 });
 

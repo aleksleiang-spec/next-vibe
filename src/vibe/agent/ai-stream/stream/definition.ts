@@ -28,7 +28,10 @@ import { DefaultFolderId } from "../../../core/execution-context";
 import { rootFolderIdOptions } from "../../chat/config";
 import { ChatMessageRole } from "../../chat/enum";
 import { messageHistoryTolerantSchema } from "../../chat/message-schema";
-import { turnStepLimitSchema } from "../../chat/settings/constants";
+import {
+  turnCreditLimitSchema,
+  turnStepLimitSchema,
+} from "../../chat/settings/constants";
 import { imageGenModelSelectionSchema } from "../../image-generation/models";
 import { musicGenModelSelectionSchema } from "../../music-generation/models";
 import {
@@ -497,6 +500,7 @@ const { POST } = createEndpoint({
               mode: z.literal("inference-provider"),
               instanceId: z.string(),
               turnStepLimit: turnStepLimitSchema.optional(),
+              turnCreditLimit: turnCreditLimitSchema.optional(),
               maxToolCalls: z.number().int().positive().optional(),
               tools: z
                 .array(
@@ -521,6 +525,7 @@ const { POST } = createEndpoint({
               mode: z.literal("relay"),
               instanceId: z.string(),
               turnStepLimit: turnStepLimitSchema.optional(),
+              turnCreditLimit: turnCreditLimitSchema.optional(),
               maxToolCalls: z.number().int().positive().optional(),
               /** The CONNECTION's thread mirroring policy — 'off' keeps the
                *  executor's landing transient (no persisted copy). */

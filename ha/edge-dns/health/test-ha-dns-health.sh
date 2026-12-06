@@ -47,6 +47,7 @@ setup(){ # setup <self_ip> [extra env assignments...]
   rm -rf "$W/run"; mkdir -p $W/run/zones $W/run/state "$SCEN"; : > "$SCEN/calls"
   export NODES="s1=$S1 s2=$S2" HEALTH_PATH=/api/en-US/credits HEALTH_EXPECT='"success":true' \
     ZONE_FILE=$W/run/zones/z ZONE_TMPL=$W/tmpl STATE_DIR=$W/run/state CHECK_INTERVAL=0 \
+    FAIL_THRESHOLD=2 RISE_THRESHOLD=2 APEX_TTL=30 \
     SERVED_BY="s1=next-vibe-app:3000 s2=unbottled-app:3000" \
     DIRECT_URLS="s1=http://10.88.0.1:3000 s2=http://10.88.0.2:3100" DIRECT_SCOPE=self \
     SELF_IP="$1" SELF_NODE="" HA_DNS_HEALTH_LIB=1 PROBE_COOKIE_FILE=""
@@ -101,6 +102,15 @@ rm $W/run/zones/drain.s2; sweeps 2; expect "undrained after rise" "$S2 $S1 "
 resp $S1 000 - ""; resp $S2 200 10.88.0.1:3000 "$good"; sweeps 2; expect "never-dark" "$S2 $S1 "
 
 touch "$W/run/zones/drain.s2"; sweeps 1; expect "never-dark respects a drained node" "$S1 "
+grep -q 'keeping administratively eligible addresses; origins: s1=probe-failed(3 consecutive) s2=drained' "$W/run/log" &&
+  ok "fallback records probe failure and manual drain" || bad "missing fallback origin states"
+resp $S1 200 next-vibe-app:3000 "$good"; sweeps 1
+grep -q 'keeping administratively eligible addresses; origins: s1=awaiting-rise(1/2) s2=drained' "$W/run/log" &&
+  ok "fallback records a passing origin awaiting restoration" || bad "missing fallback rise state"
+touch "$W/run/zones/drain.s1"; sweeps 1; expect "both drained preserve the previous zone" "$S1 "
+grep -q 'preserving last published zone; origins: s1=drained s2=drained' "$W/run/log" &&
+  ok "both drained logs the actual fallback" || bad "missing retained-zone log"
+rm "$W/run/zones/drain.s1"
 APEX_TTL=10; sweeps 1
 awk '$1=="@" && $3=="IN" && $4=="A" && $2==10 {found=1} END{exit !found}' "$ZONE_FILE" && ok "TTL-only update" || bad "TTL unchanged"
 
@@ -137,5 +147,30 @@ grep -q 'public http 200 (curl_exit=18 phase=response-transfer)' "$W/run/log" &&
   ok "partial body classified" || bad "missing partial body failure"
 resp "$S2" 200 unbottled-app:3000 "$good"
 sweeps 2; expect "complete response restores S2" "$S2 $S1 "
+
+echo "== M: script defaults match the 2 s /_ha/ready HA design"
+rm -rf "$W/run"; mkdir -p "$W/run/zones" "$W/run/state" "$SCEN"; : > "$SCEN/calls"
+unset HEALTH_PATH HEALTH_EXPECT CHECK_INTERVAL PROBE_TIMEOUT FAIL_THRESHOLD RISE_THRESHOLD APEX_TTL DIRECT_SCOPE
+export NODES="s1=$S1 s2=$S2" ZONE_FILE="$W/run/zones/z" ZONE_TMPL="$W/tmpl" \
+  STATE_DIR="$W/run/state" SERVED_BY="s1=next-vibe-app:3000 s2=unbottled-app:3000" \
+  SELF_IP="$S1" SELF_NODE="" HA_DNS_HEALTH_LIB=1
+. "$T/ha-dns-health.sh"
+[ "$HEALTH_PATH" = "/_ha/ready" ] && [ "$HEALTH_EXPECT" = "ready" ] &&
+  [ "$CHECK_INTERVAL" = "2" ] && [ "$PROBE_TIMEOUT" = "2" ] &&
+  [ "$FAIL_THRESHOLD" = "2" ] && [ "$RISE_THRESHOLD" = "2" ] &&
+  [ "$APEX_TTL" = "10" ] && [ "$DIRECT_SCOPE" = "off" ] &&
+  ok "defaults match 2 s /_ha/ready config" ||
+  bad "defaults mismatch: path=$HEALTH_PATH expect=$HEALTH_EXPECT interval=$CHECK_INTERVAL timeout=$PROBE_TIMEOUT fail=$FAIL_THRESHOLD rise=$RISE_THRESHOLD ttl=$APEX_TTL direct=$DIRECT_SCOPE"
+for n in $(node_names); do join "$n"; done
+resp "$S1" 200 next-vibe-app:3000 "ready"; resp "$S2" 200 unbottled-app:3000 "ready"
+sweeps 1; expect "default baseline" "$S2 $S1 "
+awk '$1=="@" && $3=="IN" && $4=="A" && $2==10 {found=1} END{exit !found}' "$ZONE_FILE" &&
+  ok "default apex TTL is 10" || bad "default apex TTL not 10"
+resp "$S2" 503 unbottled-app:3000 "unavailable"
+sweeps 1; expect "1 failure keeps S2 under default fail=2 (single blip)" "$S2 $S1 "
+sweeps 1; expect "2 failures drop S2 under default fail=2" "$S1 "
+resp "$S2" 200 unbottled-app:3000 "ready"
+sweeps 1; expect "1 pass keeps S2 out under default rise=2" "$S1 "
+sweeps 1; expect "2 passes restore S2" "$S2 $S1 "
 
 echo; [ $fails = 0 ] && echo "ALL PASSED" || { echo "$fails FAILED"; exit 1; }

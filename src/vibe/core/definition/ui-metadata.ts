@@ -67,6 +67,11 @@ const emptyActionSchema = z.strictObject({
   title: keySchema,
 });
 
+const webPageSchema = z.strictObject({
+  path: z.string().regex(/^(?!tools(?:\/|$))[a-z0-9-]+(?:\/[a-z0-9-]+)*$/u),
+  openToolView: z.literal(true).optional(),
+});
+
 export const endpointUiMetaSchema = z
   .strictObject({
     kind: uiKindSchema.optional(),
@@ -74,6 +79,7 @@ export const endpointUiMetaSchema = z
     space: uiIdSchema.optional(),
     recordOf: uiIdSchema.optional(),
     scope: uiScopeSchema.optional(),
+    webPage: webPageSchema.optional(),
     savedViews: z.array(savedViewSchema).optional(),
     attention: attentionSchema.optional(),
     primaryMetric: metricSchema.optional(),
@@ -81,6 +87,7 @@ export const endpointUiMetaSchema = z
     preview: previewSchema.optional(),
     eligibility: z.strictObject({ endpoint: uiReadRefSchema }).optional(),
     emptyAction: emptyActionSchema.optional(),
+    canvas: z.literal("workspace").optional(),
     explain: z.record(uiIdSchema, keySchema).optional(),
   })
   .refine(({ preview, eligibility }) => !preview || Boolean(eligibility));

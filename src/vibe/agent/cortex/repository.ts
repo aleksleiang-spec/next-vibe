@@ -4,12 +4,12 @@ import "server-only";
  * Cortex Shared Repository
  * Path utilities and common operations for the virtual filesystem
  */
-import { and, eq, like, sql } from "drizzle-orm";
+import { and, eq, inArray, like, sql } from "drizzle-orm";
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
 import { db } from "next-vibe/database";
 
 import { type CortexNode, cortexNodes } from "./db";
-import { CortexNodeType } from "./enum";
+import { CortexNodeType, type CortexNodeTypeValue } from "./enum";
 import { scopedTranslation } from "./i18n";
 
 /** Maximum path length */
@@ -505,4 +505,145 @@ export async function ensureParentDirs(
     }
   }
   return created;
+}
+
+/**
+ * Paths whose platform template the user removed. Deleting a virtual template
+ * (memory scaffold, document template, default document dir) leaves a
+ * tombstone row at its path; every template overlay skips those paths.
+ */
+export async function getRemovedTemplatePaths(
+  userId: string,
+): Promise<Set<string>> {
+  const rows = await db
+    .select({ path: cortexNodes.path })
+    .from(cortexNodes)
+    .where(
+      and(
+        eq(cortexNodes.userId, userId),
+        eq(cortexNodes.isDeleted, true),
+        sql`(${cortexNodes.path} LIKE ${`${MEMORIES_PREFIX}/%`} OR ${cortexNodes.path} LIKE ${`${DOCUMENTS_PREFIX}/%`})`,
+      ),
+    );
+  return new Set(rows.map((row) => row.path));
+}
+
+/** A platform template entry that is shown to the user but has no row yet. */
+export interface VirtualTemplateEntry {
+  path: string;
+  nodeType: CortexNodeTypeValue;
+  content: string | null;
+}
+
+/**
+ * Platform template entries at or under `path` that are still virtual for this
+ * user: neither written (live row) nor removed (tombstone). These are what
+ * list/read/tree show from templates, so delete and move act on the same set.
+ * Accepts canonical paths only.
+ */
+export async function getVirtualTemplateEntries(
+  userId: string,
+  locale: CountryLanguage,
+  path: string,
+): Promise<VirtualTemplateEntry[]> {
+  if (
+    !path.startsWith(`${MEMORIES_PREFIX}/`) &&
+    !path.startsWith(`${DOCUMENTS_PREFIX}/`)
+  ) {
+    return [];
+  }
+  const { getAllTemplates, getDefaultDocumentDirs } =
+    await import("./seeds/templates");
+  const covers = (candidate: string): boolean =>
+    candidate === path || candidate.startsWith(`${path}/`);
+  const candidates: VirtualTemplateEntry[] = [
+    ...getDefaultDocumentDirs(locale)
+      .filter((dir) => covers(dir.path))
+      .map((dir) => ({
+        path: dir.path,
+        nodeType: CortexNodeType.DIR,
+        content: null,
+      })),
+    ...getAllTemplates(locale)
+      .filter((item) => covers(item.path))
+      .map((item) => ({
+        path: item.path,
+        nodeType: CortexNodeType.FILE,
+        content: item.content,
+      })),
+  ];
+  if (candidates.length === 0) {
+    return [];
+  }
+  const stored = await db
+    .select({ path: cortexNodes.path })
+    .from(cortexNodes)
+    .where(
+      and(
+        eq(cortexNodes.userId, userId),
+        inArray(
+          cortexNodes.path,
+          candidates.map((entry) => entry.path),
+        ),
+      ),
+    );
+  const storedPaths = new Set(stored.map((row) => row.path));
+  return candidates.filter((entry) => !storedPaths.has(entry.path));
+}
+
+/**
+ * Hide platform template entries by writing tombstones at their paths.
+ * Returns the number of entries hidden.
+ */
+export async function tombstoneTemplateEntries(
+  userId: string,
+  entries: VirtualTemplateEntry[],
+): Promise<number> {
+  if (entries.length === 0) {
+    return 0;
+  }
+  const now = new Date();
+  const rows = await db
+    .insert(cortexNodes)
+    .values(
+      entries.map((entry) => ({
+        userId,
+        path: entry.path,
+        nodeType: entry.nodeType,
+        content: null,
+        size: 0,
+        isDeleted: true,
+        createdAt: now,
+        updatedAt: now,
+      })),
+    )
+    .onConflictDoNothing({ target: [cortexNodes.userId, cortexNodes.path] })
+    .returning({ id: cortexNodes.id });
+  return rows.length;
+}
+
+/**
+ * Turn virtual template entries into real rows with their template content,
+ * so a move can carry them like any stored node.
+ */
+export async function materializeTemplateEntries(
+  userId: string,
+  entries: VirtualTemplateEntry[],
+): Promise<void> {
+  for (const entry of entries) {
+    await ensureParentDirs(userId, entry.path);
+    const content = entry.content;
+    await db
+      .insert(cortexNodes)
+      .values({
+        userId,
+        path: entry.path,
+        nodeType: entry.nodeType,
+        content,
+        size: content === null ? 0 : Buffer.byteLength(content, "utf8"),
+        frontmatter:
+          content === null ? {} : parseFrontmatter(content).frontmatter,
+      })
+      .onConflictDoNothing({ target: [cortexNodes.userId, cortexNodes.path] });
+  }
 }

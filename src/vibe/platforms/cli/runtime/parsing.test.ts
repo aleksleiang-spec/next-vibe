@@ -7,6 +7,7 @@ import { Command } from "commander";
 
 import creditsHistory from "@/credits/history/definition";
 import { pathToAliasMap } from "@/generated/endpoints/alias-map-dev";
+import messengerSend from "@/messenger/send/definition";
 import createReferral from "@/referral/definition";
 import referrals from "@/subscription/admin/referrals/definition";
 
@@ -29,10 +30,9 @@ function parseRemoteFlag(
     .argument("[command]")
     .argument("[args...]")
     .allowUnknownOption();
-  program.parse(
-    CliInputParser.normalizeRemoteFlag(args, isCommand),
-    { from: "user" },
-  );
+  program.parse(CliInputParser.normalizeRemoteFlag(args, isCommand), {
+    from: "user",
+  });
   return {
     remote: program.opts<{ remote: string }>().remote,
     command: program.args[0],
@@ -52,9 +52,10 @@ function collect(
 
 describe("CliInputParser.resolveCommandFromPath", () => {
   it("preserves a bare referral command for remote mode and resolves it before request parsing", async () => {
-    const resolve = (command: string): ReturnType<
-      typeof CliInputParser.resolveCommandFromPath
-    > => CliInputParser.resolveCommandFromPath(command, pathToAliasMap);
+    const resolve = (
+      command: string,
+    ): ReturnType<typeof CliInputParser.resolveCommandFromPath> =>
+      CliInputParser.resolveCommandFromPath(command, pathToAliasMap);
     const { remote, command } = parseRemoteFlag(
       ["--hermes", "--remote", "referral", "--fields-grid.code=FRIEND2024"],
       (arg) => resolve(arg) !== null,
@@ -69,7 +70,9 @@ describe("CliInputParser.resolveCommandFromPath", () => {
       ["--fields-grid.code=FRIEND2024"],
       createReferral.POST,
     );
-    expect(createReferral.POST.requestSchema.safeParse(data).success).toBe(true);
+    expect(createReferral.POST.requestSchema.safeParse(data).success).toBe(
+      true,
+    );
   });
 
   it("leaves known commands, ambiguous paths and remote-only names alone", () => {
@@ -83,6 +86,44 @@ describe("CliInputParser.resolveCommandFromPath", () => {
         CliInputParser.resolveCommandFromPath(command, pathToAliasMap),
       ).toBeNull();
     }
+  });
+
+  it("resolves the hyphenated Messenger route before parsing remote send arguments", async () => {
+    const args = [
+      "--account-id=00000000-0000-4000-8000-000000000001",
+      "--to=recipient@example.com",
+      "--text=Saved message",
+    ];
+    const resolve = (
+      command: string,
+    ): ReturnType<typeof CliInputParser.resolveCommandFromPath> =>
+      CliInputParser.resolveCommandFromPath(command, pathToAliasMap);
+    const { remote, command } = parseRemoteFlag(
+      ["--hermes", "--remote", "messenger-send", ...args],
+      (arg) => resolve(arg) !== null,
+    );
+    expect(remote).toBe("thea");
+    expect(resolve(command ?? "")).toEqual({
+      canonical: "messenger_send_POST",
+      alias: "messenger_send_POST",
+    });
+    const { data } = await collect(args, messengerSend.POST);
+    expect(messengerSend.POST.requestSchema.safeParse(data).success).toBe(true);
+  });
+
+  it("leaves a hyphenated name unresolved when methods or path segments collide", () => {
+    expect(
+      CliInputParser.resolveCommandFromPath("sample-item", {
+        sample_item_GET: "sample_item_GET",
+        sample_item_POST: "sample_item_POST",
+      }),
+    ).toBeNull();
+    expect(
+      CliInputParser.resolveCommandFromPath("sample-item", {
+        sample_item_GET: "sample_item_GET",
+        "sample-item_POST": "sample-item_POST",
+      }),
+    ).toBeNull();
   });
 });
 

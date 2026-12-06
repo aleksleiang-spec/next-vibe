@@ -52,11 +52,11 @@ export const translations: typeof enTranslations = {
       "Tutte girano nella stessa chat di Grok. Prezzi per messaggio di riferimento, in tempo reale dal nostro catalogo.",
     edge: {
       title: "Più mordente, stessa intelligenza: {{model}}",
-      body: "Un modello mainstream leggermente modificato per non schivare più le domande: abliterated. Forte nel ragionamento e nel codice, risponde dove Grok rifiuta. {{price}} a messaggio.",
+      body: "Un modello mainstream leggermente modificato per non schivare più le domande: abliterato. Forte nel ragionamento e nel codice, risponde dove Grok rifiuta. {{price}} a messaggio.",
     },
     reasoning: {
       title: "Ragionamento pesante, niente prediche: {{model}}",
-      body: "Il Kimi di punta di Moonshot AI, abliterated. Risposte lunghe e accurate su problemi difficili, rifiuti rimossi. {{price}} a messaggio.",
+      body: "Il Kimi di punta di Moonshot AI, abliterato. Risposte lunghe e accurate su problemi difficili, rifiuti rimossi. {{price}} a messaggio.",
     },
     cheap: {
       title: "Veloce ed economico: {{model}}",
@@ -71,7 +71,7 @@ export const translations: typeof enTranslations = {
       body: "Affinato per il gioco di ruolo. Resta nel personaggio, regge le scene cupe e non rompe la quarta parete per metterti in guardia. {{price}} a messaggio.",
     },
     chatLink: "Chatta con {{model}}",
-    directoryLink: "Tutti i modelli abliterated, con contesto e prezzo",
+    directoryLink: "Tutti i modelli abliterati, con contesto e prezzo",
   },
   models: {
     title: "Grok e le alternative a confronto",
@@ -120,7 +120,7 @@ export const translations: typeof enTranslations = {
     },
     best: {
       q: "Qual è la migliore alternativa a Grok?",
-      a: "Dipende dal compito. Stessa intelligenza con meno rifiuti: un modello abliterated come {{firstName}}. Opinioni contro il mainstream: {{ownModel}}. Gioco di ruolo: un modello affinato per il roleplay. Su {{appName}} girano tutti accanto a Grok nella stessa chat.",
+      a: "Dipende dal compito. Stessa intelligenza con meno rifiuti: un modello abliterato come {{firstName}}. Opinioni contro il mainstream: {{ownModel}}. Gioco di ruolo: un modello affinato per il roleplay. Su {{appName}} girano tutti accanto a Grok nella stessa chat.",
     },
     account: {
       q: "Posso usare Grok senza un account X?",

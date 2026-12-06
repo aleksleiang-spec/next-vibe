@@ -16,6 +16,7 @@ import {
 import { parseError } from "next-vibe/core/utils/parse-error";
 import { db } from "next-vibe/database";
 import type { JwtPrivatePayloadType } from "next-vibe/identity/auth/types";
+import { withHttpFailureSource } from "next-vibe/logger/security-event";
 import type { EndpointLogger } from "next-vibe/logger/types";
 import { createEndpointEmitter } from "next-vibe/realtime/core/emitter";
 
@@ -24,11 +25,13 @@ import { CortexNodeType } from "../enum";
 import {
   getMountPrefix,
   getNode,
+  getVirtualTemplateEntries,
   isValidPath,
   isVirtualWritable,
   isWritablePath,
   normalizePath,
   normalizeToCanonicalPath,
+  tombstoneTemplateEntries,
 } from "../repository";
 import deleteDefinitions from "./definition";
 import { type CortexDeleteT, scopedTranslation } from "./i18n";
@@ -101,10 +104,15 @@ export class CortexDeleteRepository {
             mountPrefix,
             refusalDetail: { recursive, relayed },
           });
-          return fail({
-            message: t("delete.errors.notFound.title"),
-            errorType: ErrorResponseTypes.NOT_FOUND,
-          });
+          return withHttpFailureSource(
+            logger,
+            fail({
+              message: t("delete.errors.notFound.title"),
+              errorType: ErrorResponseTypes.NOT_FOUND,
+            }),
+            "handler-result",
+            "cortex-delete-virtual-target-missing",
+          );
         }
         return success({ responsePath: result.path, nodesDeleted: 1 });
       } catch (error) {
@@ -133,20 +141,58 @@ export class CortexDeleteRepository {
     }
 
     const node = await getNode(userId, path);
-    if (!node) {
+    // Platform templates (memory scaffolds, document templates, default dirs)
+    // are virtual: list/read show them without a row. Delete hides them with
+    // tombstones so it agrees with what the user sees.
+    const virtualEntries = await getVirtualTemplateEntries(
+      userId,
+      locale,
+      path,
+    );
+    if (!node && virtualEntries.length === 0) {
+      const tombstoneFound = await db
+        .select({ id: cortexNodes.id })
+        .from(cortexNodes)
+        .where(
+          and(
+            eq(cortexNodes.userId, userId),
+            eq(cortexNodes.path, path),
+            eq(cortexNodes.isDeleted, true),
+          ),
+        )
+        .limit(1)
+        .then(
+          (rows) => rows.length > 0,
+          () => null,
+        );
       logger.warn("Cortex delete target not found", {
         lookup: "native-node",
         mountPrefix: getMountPrefix(path, locale),
-        refusalDetail: { recursive, relayed },
+        refusalDetail: {
+          recursive,
+          relayed,
+          tombstoneFound,
+          pathDepth: path.split("/").length - 1,
+          pathNormalized: path !== rawPath,
+        },
       });
-      return fail({
-        message: t("delete.errors.notFound.title"),
-        errorType: ErrorResponseTypes.NOT_FOUND,
-      });
+      return withHttpFailureSource(
+        logger,
+        fail({
+          message: t("delete.errors.notFound.title"),
+          errorType: ErrorResponseTypes.NOT_FOUND,
+        }),
+        "handler-result",
+        "cortex-delete-native-target-missing",
+      );
     }
 
     // Directories require recursive=true
-    if (node.nodeType === CortexNodeType.DIR && !recursive) {
+    const isDir = node
+      ? node.nodeType === CortexNodeType.DIR
+      : virtualEntries.find((entry) => entry.path === path)?.nodeType !==
+        CortexNodeType.FILE;
+    if (isDir && !recursive) {
       return fail({
         message: t("delete.errors.validation.title"),
         errorType: ErrorResponseTypes.VALIDATION_ERROR,
@@ -159,9 +205,20 @@ export class CortexDeleteRepository {
       // peers that missed the single-shot `node-deleted` relay. A hard delete
       // would leave offline peers holding the node forever. Reads filter
       // tombstones (getNode/pathExists/listChildren); writes revive them.
+      // The tombstone keeps only its path: content, embedding and hash go with
+      // the file, so no relevance search or prompt block can surface it again
+      // (prod 2026-12-05: deleted memories kept showing with scores and
+      // snippets in the Cortex prompt tree). A revived path re-embeds.
       const deletedRows = await db
         .update(cortexNodes)
-        .set({ isDeleted: true, updatedAt: new Date() })
+        .set({
+          isDeleted: true,
+          content: null,
+          size: 0,
+          embedding: null,
+          contentHash: null,
+          updatedAt: new Date(),
+        })
         .where(
           and(
             eq(cortexNodes.userId, userId),
@@ -171,7 +228,11 @@ export class CortexDeleteRepository {
         )
         .returning({ path: cortexNodes.path });
 
-      const nodesDeleted = deletedRows.length;
+      const templatesHidden = await tombstoneTemplateEntries(
+        userId,
+        virtualEntries,
+      );
+      const nodesDeleted = deletedRows.length + templatesHidden;
       logger.info(`Cortex delete: ${path} (${nodesDeleted} nodes)`);
 
       // This op owns its `node-deleted` event: the delete the user submitted

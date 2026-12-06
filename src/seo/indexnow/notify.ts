@@ -41,6 +41,12 @@ export interface IndexNowBatchResult {
   ok: boolean;
   status: number | null;
   body: string;
+  transportFailure?: {
+    method: "GET" | "POST";
+    phase: "response-headers" | "response-body";
+    errorName: string;
+    nativeCode: string | null;
+  };
 }
 
 export function isIndexNowProductionInstance(): boolean {
@@ -85,37 +91,55 @@ export async function submitIndexNowUrls(
     return { ok: true, status: 200, body: "" };
   }
   const keyLocation = indexNowKeyUrl(baseUrl);
+  const method = batch.length === 1 ? "GET" : "POST";
+  let phase: "response-headers" | "response-body" = "response-headers";
+  let responseStatus: number | null = null;
   try {
-    if (batch.length === 1 && batch[0]) {
+    let response: Response;
+    if (method === "GET" && batch[0]) {
       const target = new URL(endpoint);
       target.searchParams.set("url", batch[0].url);
       target.searchParams.set("key", INDEXNOW_KEY);
       target.searchParams.set("keyLocation", keyLocation);
       // oxlint-disable-next-line restricted/no-raw-fetch -- external API
-      const response = await fetch(target.toString(), {
+      response = await fetch(target.toString(), {
         method: "GET",
         signal: AbortSignal.timeout(INDEXNOW_REQUEST_TIMEOUT_MS),
       });
-      const body = (await response.text()).slice(0, 500);
-      return { ok: response.ok, status: response.status, body };
+    } else {
+      // oxlint-disable-next-line restricted/no-raw-fetch -- external API
+      response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json; charset=utf-8" },
+        body: JSON.stringify({
+          host,
+          key: INDEXNOW_KEY,
+          keyLocation,
+          urlList: batch.map(({ url }) => url),
+        }),
+        signal: AbortSignal.timeout(INDEXNOW_REQUEST_TIMEOUT_MS),
+      });
     }
-    // oxlint-disable-next-line restricted/no-raw-fetch -- external API
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json; charset=utf-8" },
-      body: JSON.stringify({
-        host,
-        key: INDEXNOW_KEY,
-        keyLocation,
-        urlList: batch.map(({ url }) => url),
-      }),
-      signal: AbortSignal.timeout(INDEXNOW_REQUEST_TIMEOUT_MS),
-    });
+    phase = "response-body";
+    responseStatus = response.status;
     // 200 = accepted, 202 = accepted while the key file is being verified.
     const body = (await response.text()).slice(0, 500);
     return { ok: response.ok, status: response.status, body };
   } catch (error) {
-    return { ok: false, status: null, body: parseError(error).message };
+    const parsed = error instanceof Error ? error : parseError(error);
+    const native = parsed.cause instanceof Error ? parsed.cause : parsed;
+    const nativeCode =
+      "code" in native &&
+      typeof native.code === "string" &&
+      /^[A-Z][A-Z0-9_]{1,39}$/.test(native.code)
+        ? native.code
+        : null;
+    return {
+      ok: false,
+      status: responseStatus,
+      body: "",
+      transportFailure: { method, phase, errorName: native.name, nativeCode },
+    };
   }
 }
 
@@ -157,6 +181,7 @@ export function notifyIndexNowPaths(
             urls: batch.length,
             httpStatus: result.status,
             response: result.body,
+            transportFailure: result.transportFailure,
           });
           break;
         }

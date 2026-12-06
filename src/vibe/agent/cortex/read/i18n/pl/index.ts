@@ -19,14 +19,26 @@ export const translations: typeof enTranslations = {
         description:
           "Który plik. Polskie korzenie: /wspomnienia/, /dokumenty/. Przykład: /dokumenty/notatki/pomysly.md",
       },
+      startLine: {
+        label: "Wiersz początkowy",
+        description:
+          "Od tego wiersza rozpocznie się odczyt. Wiersze liczymy od 1.",
+      },
       maxLines: {
         label: "Max linii",
         description: "Pokaż tylko tyle linii",
+      },
+      download: {
+        label: "Pobierz",
+        description: "Zwraca sam plik zamiast go wyświetlać",
       },
     },
     submitButton: {
       label: "Czytaj",
       loadingText: "Czytanie...",
+    },
+    download: {
+      label: "Pobierz plik",
     },
     emptyFile: "Ten plik jest pusty.",
     response: {
@@ -37,6 +49,7 @@ export const translations: typeof enTranslations = {
       readonly: { text: "Tylko odczyt" },
       nodeType: { text: "Typ" },
       updatedAt: { content: "Zaktualizowano" },
+      downloadUrl: { content: "Link do pobrania" },
     },
     errors: {
       validation: { title: "Błędne dane", description: "Sprawdź ścieżkę" },

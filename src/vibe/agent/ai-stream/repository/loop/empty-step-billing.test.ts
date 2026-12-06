@@ -196,10 +196,13 @@ describe("stepProducedOutput", () => {
 });
 
 describe("turn completion (models without tools)", () => {
-  it("settles an accepted OpenUncensored request without answer text", async () => {
+  it.each([
+    ["stop", "errors.noResponse"],
+    ["length", "errors.outputLimitBeforeAnswerBilled"],
+  ] as const)("settles and explains an OpenUncensored request ending with %s and no answer", async (finishReason, errorKey) => {
     const { loop, run, charges, billed, errorContents } = setup(
       ChatModelId.GLM_5_3_UNCENSORED,
-      chunkStream({ finishReason: "stop" }),
+      chunkStream({ finishReason }),
     );
     spyOn(loop, "takeWireCharge").mockResolvedValue({
       credits: 1.3,
@@ -219,7 +222,7 @@ describe("turn completion (models without tools)", () => {
     expect(charges()).toBe(1);
     expect(billed()).toBe(1.3);
     const { t } = scopedTranslation.scopedT(defaultLocale);
-    expect(errorContents()).toEqual([t("errors.noResponse")]);
+    expect(errorContents()).toEqual([t(errorKey)]);
   });
 
   it("bills nothing for an empty stream that still reported usage", async () => {

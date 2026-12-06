@@ -159,7 +159,7 @@ export const translations: typeof enTranslations = {
     title: "Obmedzenia na rovinu",
     intro: "Poznajte ich skôr, než minete kredity.",
     filter:
-      "Otvorená úroveň: žiadny filter od nás, ale platí moderácia poskytovateľa. Explicitný obsah môže byť odmietnutý už u zdroja.",
+      "Otvorená úroveň: my sami necenzurujeme, ale platí moderácia poskytovateľa. Explicitný obsah môže byť odmietnutý už u zdroja.",
     chat: "V chate ostáva dĺžka, rozlíšenie a pomer strán predvolené. Plnú kontrolu dáva videogenerátor.",
     time: "Klip trvá približne minútu až niekoľko minút.",
     references:

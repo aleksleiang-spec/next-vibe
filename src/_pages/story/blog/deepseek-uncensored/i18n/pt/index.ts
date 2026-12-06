@@ -2,26 +2,43 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "DeepSeek sem censura: abliterated online | {{appName}}",
+    title: "DeepSeek V4 sem censura: builds abliterados online, sem GPU",
     description:
-      "Onde a censura do DeepSeek realmente fica, por que outro host resolve só metade e as versões sem censura do DeepSeek para usar já. Sem GPU, sem conta.",
+      "DeepSeek V4.1 Flash sem censura online, sem GPU nem cadastro: quais builds do V4 tiram as recusas, como fica o V4 Pro e preços ao vivo. Teste grátis.",
     category: "Guia de modelos",
     imageAlt:
-      "DeepSeek sem censura: o DeepSeek original ao lado das versões abliterated",
+      "DeepSeek sem censura: o DeepSeek original ao lado das versões abliteradas",
     keywords:
-      "DeepSeek sem censura, DeepSeek uncensored, DeepSeek abliterated, DeepSeek V4.1 Flash Uncensored, censura do DeepSeek, DeepSeek Tiananmen, DeepSeek sem censura online, alternativa ao jailbreak do DeepSeek, {{appName}}",
+      "DeepSeek sem censura, DeepSeek uncensored, DeepSeek V4 sem censura, DeepSeek V4 Pro sem censura, DeepSeek V4.1 sem censura, DeepSeek Flash sem censura, DeepSeek abliterated, DeepSeek V4.1 Flash Uncensored, censura do DeepSeek, DeepSeek Tiananmen, DeepSeek sem censura online, alternativa ao jailbreak do DeepSeek, {{appName}}",
   },
   hero: {
     backToBlog: "Voltar ao blog",
     category: "Guia de modelos",
     readTime: "7 min de leitura",
-    title: "DeepSeek sem censura. O que realmente tira o filtro.",
+    title: "DeepSeek sem censura: quais versões do V4 tiram o filtro",
     subtitle:
       "{{count}} versões sem censura do DeepSeek, lado a lado com o DeepSeek original. A partir de {{buildPrice}} por mensagem, no navegador.",
   },
   intro: {
-    lead: "O DeepSeek é rápido, barato e afiado em código. Pergunte sobre o assunto errado e ele trava, muda de assunto ou apaga a própria resposta.",
+    lead: "Hoje, DeepSeek sem censura quer dizer DeepSeek V4.1 Flash: {{count}} versões com as recusas removidas, a partir do {{buildName}} a {{buildPrice}} por mensagem, no seu navegador. O {{proName}} ainda não tem versão sem censura; roda original, com as recusas do treino incluídas.",
+    leadNone:
+      "O DeepSeek é rápido, barato e afiado em código. Pergunte sobre o assunto errado e ele trava, muda de assunto ou apaga a própria resposta.",
     p2: "Esse comportamento tem duas origens, e a maioria das soluções só mexe em uma. Abaixo: onde a censura fica, as três formas de contornar e as versões sem censura do DeepSeek que rodam no {{appName}} agora, com preços ao vivo.",
+  },
+  versions: {
+    title: "Qual DeepSeek tem versão sem censura?",
+    intro: "Em resumo, modelo por modelo.",
+    flash:
+      "{{flashName}}: sim. {{count}} versões sem censura, listadas abaixo com preços ao vivo. Mesma janela de contexto do original, recusas removidas.",
+    pro: "{{proName}}: ainda não existe versão sem censura. Ele roda original no nosso nível {{proTier}}: não colocamos filtro, mas as recusas treinadas no modelo continuam.",
+    proUnlisted:
+      "{{proName}}: ainda não existe versão sem censura. Use uma versão sem censura do V4.1 Flash no lugar.",
+    r1: "DeepSeek R1: hoje um modelo legado. Modelos DeepSeek mais novos assumiram o trabalho de raciocínio dele, e as versões sem censura acima são baseadas neles.",
+    api: "Por API: envie o ID de modelo {{buildId}} para um endpoint compatível com OpenAI. As chaves são liberadas com qualquer compra.",
+    r1Link: "DeepSeek R1 em 2026: ainda vale a pena?",
+    apiLink:
+      "API do DeepSeek sem censura: a primeira requisição em cinco minutos",
+    glmLink: "GLM 5.3 Flash vs DeepSeek V4.1 Flash sem censura",
   },
   where: {
     title: "Onde fica a censura do DeepSeek",
@@ -45,7 +62,7 @@ export const translations: typeof enTranslations = {
       "Acaba com as exclusões ao vivo, mantém os desvios treinados. Serve para código e trabalho do dia a dia. Não resolve se o seu problema são as recusas.",
     buildTitle: "3. Use uma versão sem censura",
     build:
-      "Alguém pegou os pesos do DeepSeek e removeu o comportamento de recusa, normalmente por abliteration. Mesmo modelo, mesma velocidade, mesma janela de contexto. Ele para de fugir das perguntas. Hospedado, então não há nada para instalar.",
+      "Alguém pegou os pesos do DeepSeek e removeu o comportamento de recusa, normalmente por abliteração. Mesmo modelo, mesma velocidade, mesma janela de contexto. Ele para de fugir das perguntas. Hospedado, então não há nada para instalar.",
     noGpuLink: "Rode um LLM sem censura online, sem GPU",
   },
   models: {
@@ -66,11 +83,11 @@ export const translations: typeof enTranslations = {
     intro: "Mesma família de base, mãos diferentes.",
     venice:
       "Servida pela Venice.ai, sem as recusas e com as chamadas de ferramentas intactas. Marcada para {{strengths}}. Uma mensagem de referência custa {{price}}.",
-    csf: "Uma versão abliterated do desenvolvedor independente jcartu, com raciocínio e chamadas de ferramentas. Marcada para {{strengths}}. Uma mensagem de referência custa {{price}}.",
+    csf: "Uma versão abliterada do desenvolvedor independente jcartu, com raciocínio e chamadas de ferramentas. Marcada para {{strengths}}. Uma mensagem de referência custa {{price}}.",
     chatLink: "Conversar com {{model}}",
     abliteration:
-      "A abliteration encontra a direção nas ativações do modelo que dispara uma recusa e remove essa direção dos pesos. O resto do que o modelo aprendeu fica onde estava. Por isso um DeepSeek abliterated ainda programa como o DeepSeek.",
-    explainerLink: "Modelos abliterated vs sem censura, explicado",
+      "A abliteração encontra a direção nas ativações do modelo que dispara uma recusa e remove essa direção dos pesos. O resto do que o modelo aprendeu fica onde estava. Por isso um DeepSeek abliterado ainda programa como o DeepSeek.",
+    explainerLink: "Modelos abliterados vs sem censura, explicado",
   },
   compare: {
     title: "Original vs sem censura, lado a lado",
@@ -84,7 +101,7 @@ export const translations: typeof enTranslations = {
     knowledge:
       "Conhecimento. O modelo sabe o que estava nos dados de treino. Tirar uma recusa não acrescenta fatos que ele nunca viu.",
     slant:
-      "Viés. A abliteration remove recusas, não as inclinações dos dados de treino. Se você quer um modelo que discorde do mainstream de propósito: o {{ownModel}} é treinado com livros e documentos banidos da internet mainstream, o que resulta num modelo com opiniões políticas contrárias.",
+      "Viés. A abliteração remove recusas, não as inclinações dos dados de treino. Se você quer um modelo que discorde do mainstream de propósito: o {{ownModel}} é treinado com livros e documentos banidos da internet mainstream, o que resulta num modelo com opiniões políticas contrárias.",
     mistakes:
       "Erros. Um modelo sem censura erra tanto quanto o original. Confira os fatos que importam.",
     callout:
@@ -106,7 +123,7 @@ export const translations: typeof enTranslations = {
     },
     china: {
       q: "O DeepSeek sem censura responde perguntas sobre a China?",
-      a: "Os desvios treinados nesses temas são exatamente o tipo de recusa que a abliteration remove. A qualidade da resposta ainda depende do que o modelo aprendeu. Faça a mesma pergunta ao {{stockName}} e a uma versão sem censura e compare.",
+      a: "Os desvios treinados nesses temas são exatamente o tipo de recusa que a abliteração remove. A qualidade da resposta ainda depende do que o modelo aprendeu. Faça a mesma pergunta ao {{stockName}} e a uma versão sem censura e compare.",
     },
     api: {
       q: "Posso usar o DeepSeek sem censura via API?",
@@ -116,7 +133,7 @@ export const translations: typeof enTranslations = {
       q: "Dá para testar de graça?",
       a: "Sim. {{guestCredits}} créditos grátis por mês sem conta, {{freeCredits}} com uma conta grátis, {{maxCredits}} com a newsletter. Dá para muitas mensagens nas versões mais baratas.",
     },
-    directoryLink: "Todos os modelos abliterated, com contexto e preço",
+    directoryLink: "Todos os modelos abliterados, com contexto e preço",
     bestLink: "O melhor LLM sem censura para cada tarefa",
     refusalLink: "Refusal Index: quem responde, quem recusa",
   },

@@ -1,4 +1,8 @@
-import type { GrowthExperimentId } from "./constants";
+import {
+  GROWTH_EXPERIMENTS,
+  type GrowthExperimentId,
+  type GrowthExperimentPrimaryMetric,
+} from "./constants";
 import { ExperimentGateStatus } from "./enum";
 
 export const SRM_ALPHA = 0.01;
@@ -24,6 +28,18 @@ export interface ExperimentArmMetrics {
   humanMature30d: number;
   firstPaid30d: number;
   paidObs: number;
+  packBuyers7d: number;
+  packBuyersObs: number;
+  packRefundedObs: number;
+  packGrossRevenueUsd: number;
+  packRefundedUsd: number;
+  packNetRevenueUsd: number;
+  packNetRevenue7dUsd: number;
+}
+
+/** Internal sufficient statistics for Welch 95% CI on continuous revenue. */
+export interface ArmRevenueMoments {
+  net7dSumSq: number;
 }
 
 export interface ExperimentComparison {
@@ -32,7 +48,9 @@ export interface ExperimentComparison {
   srmAlert: boolean;
   crossoverRate: number;
   crossoverAlert: boolean;
-  primaryMetric: "usedModel24h" | "signedUp7d";
+  guardrailAlert: boolean;
+  guardrailDelta: number | null;
+  primaryMetric: GrowthExperimentPrimaryMetric;
   controlDenominator: number;
   treatmentDenominator: number;
   controlEvents: number;
@@ -66,6 +84,13 @@ export function emptyArmMetrics(): ExperimentArmMetrics {
     humanMature30d: 0,
     firstPaid30d: 0,
     paidObs: 0,
+    packBuyers7d: 0,
+    packBuyersObs: 0,
+    packRefundedObs: 0,
+    packGrossRevenueUsd: 0,
+    packRefundedUsd: 0,
+    packNetRevenueUsd: 0,
+    packNetRevenue7dUsd: 0,
   };
 }
 
@@ -157,11 +182,73 @@ export function newcombeDiffCi95(
   };
 }
 
+/**
+ * Large-sample Welch 95% confidence interval for difference in per-user means
+ * `(mean_treatment - mean_control)` from `(n, sum, sumSq)` sufficient stats.
+ */
+export function welchDiffCi95(
+  controlN: number,
+  controlSum: number,
+  controlSumSq: number,
+  treatmentN: number,
+  treatmentSum: number,
+  treatmentSumSq: number,
+): {
+  controlRate: number | null;
+  treatmentRate: number | null;
+  absoluteLift: number | null;
+  relativeLift: number | null;
+  ci95Low: number | null;
+  ci95High: number | null;
+} {
+  const meanC = controlN > 0 ? controlSum / controlN : null;
+  const meanT = treatmentN > 0 ? treatmentSum / treatmentN : null;
+  if (controlN <= 1 || treatmentN <= 1 || meanC === null || meanT === null) {
+    return {
+      controlRate: meanC,
+      treatmentRate: meanT,
+      absoluteLift:
+        meanC !== null && meanT !== null ? meanT - meanC : null,
+      relativeLift:
+        meanC !== null && meanT !== null && meanC > 0
+          ? (meanT - meanC) / meanC
+          : null,
+      ci95Low: null,
+      ci95High: null,
+    };
+  }
+  const varC = Math.max(
+    0,
+    (controlSumSq - (controlSum * controlSum) / controlN) / (controlN - 1),
+  );
+  const varT = Math.max(
+    0,
+    (treatmentSumSq - (treatmentSum * treatmentSum) / treatmentN) /
+      (treatmentN - 1),
+  );
+  const se = Math.sqrt(varC / controlN + varT / treatmentN);
+  const diff = meanT - meanC;
+  return {
+    controlRate: meanC,
+    treatmentRate: meanT,
+    absoluteLift: diff,
+    relativeLift: meanC > 0 ? diff / meanC : null,
+    ci95Low: diff - Z_95 * se,
+    ci95High: diff + Z_95 * se,
+  };
+}
+
 export function evaluateExperimentComparison(
   experiment: GrowthExperimentId,
   control: ExperimentArmMetrics,
   treatment: ExperimentArmMetrics,
+  moments?: {
+    control: ArmRevenueMoments;
+    treatment: ArmRevenueMoments;
+  },
 ): ExperimentComparison {
+  const config = GROWTH_EXPERIMENTS[experiment];
+
   const rawSrmPValue = chiSquareSrmPValue(
     control.rawExposed,
     treatment.rawExposed,
@@ -177,55 +264,135 @@ export function evaluateExperimentComparison(
   const crossoverRate = totalHuman > 0 ? totalCrossovers / totalHuman : 0;
   const crossoverAlert = crossoverRate > CROSSOVER_MAX_RATE;
 
-  const isModelPilot = experiment === "model-starter-v1";
-  const primaryMetric = isModelPilot ? "usedModel24h" : "signedUp7d";
-  const controlDenominator = isModelPilot
-    ? control.humanMature24h
-    : control.humanMature7d;
-  const treatmentDenominator = isModelPilot
-    ? treatment.humanMature24h
-    : treatment.humanMature7d;
-  const controlEvents = isModelPilot
-    ? control.usedModel24h
-    : control.signedUp7d;
-  const treatmentEvents = isModelPilot
-    ? treatment.usedModel24h
-    : treatment.signedUp7d;
+  const primaryMetric = config.primaryMetric;
+  let controlDenominator: number;
+  let treatmentDenominator: number;
+  let controlEvents: number;
+  let treatmentEvents: number;
+  let lift: {
+    controlRate: number | null;
+    treatmentRate: number | null;
+    absoluteLift: number | null;
+    relativeLift: number | null;
+    ci95Low: number | null;
+    ci95High: number | null;
+  };
 
-  const lift = newcombeDiffCi95(
-    controlEvents,
-    controlDenominator,
-    treatmentEvents,
-    treatmentDenominator,
-  );
+  if (primaryMetric === "usedModel24h") {
+    controlDenominator = control.humanMature24h;
+    treatmentDenominator = treatment.humanMature24h;
+    controlEvents = control.usedModel24h;
+    treatmentEvents = treatment.usedModel24h;
+    lift = newcombeDiffCi95(
+      controlEvents,
+      controlDenominator,
+      treatmentEvents,
+      treatmentDenominator,
+    );
+  } else if (primaryMetric === "signedUp7d") {
+    controlDenominator = control.humanMature7d;
+    treatmentDenominator = treatment.humanMature7d;
+    controlEvents = control.signedUp7d;
+    treatmentEvents = treatment.signedUp7d;
+    lift = newcombeDiffCi95(
+      controlEvents,
+      controlDenominator,
+      treatmentEvents,
+      treatmentDenominator,
+    );
+  } else {
+    // netPackRevenue7dUsd: continuous net USD per 7d-mature subscriber
+    controlDenominator = control.humanMature7d;
+    treatmentDenominator = treatment.humanMature7d;
+    controlEvents = control.packBuyers7d;
+    treatmentEvents = treatment.packBuyers7d;
+    const cSumSq =
+      moments?.control.net7dSumSq ??
+      control.packNetRevenue7dUsd * control.packNetRevenue7dUsd;
+    const tSumSq =
+      moments?.treatment.net7dSumSq ??
+      treatment.packNetRevenue7dUsd * treatment.packNetRevenue7dUsd;
+    lift = welchDiffCi95(
+      controlDenominator,
+      control.packNetRevenue7dUsd,
+      cSumSq,
+      treatmentDenominator,
+      treatment.packNetRevenue7dUsd,
+      tSumSq,
+    );
+  }
 
-  const minPerArm = isModelPilot ? 300 : 100;
-  const minTotalEvents = isModelPilot ? 0 : 15;
-  const targetRelativeLift = isModelPilot ? 0.1 : 0.15;
+  let guardrailDelta: number | null = null;
+  let guardrailAlert = false;
+  if (config.guardrail.kind === "resumedChat24hDrop") {
+    if (control.humanMature24h > 0 && treatment.humanMature24h > 0) {
+      const cResumed = control.usedAnyModel24h / control.humanMature24h;
+      const tResumed = treatment.usedAnyModel24h / treatment.humanMature24h;
+      guardrailDelta = tResumed - cResumed;
+      guardrailAlert = guardrailDelta < -config.guardrail.maxDrop;
+    }
+  } else if (config.guardrail.kind === "packRefundRateRise") {
+    if (control.humanExposed > 0 && treatment.humanExposed > 0) {
+      const cRefund = control.packRefundedObs / control.humanExposed;
+      const tRefund = treatment.packRefundedObs / treatment.humanExposed;
+      guardrailDelta = tRefund - cRefund;
+      guardrailAlert = guardrailDelta > config.guardrail.maxRise;
+    }
+  }
 
   let gateStatus: (typeof ExperimentGateStatus)[keyof typeof ExperimentGateStatus];
   if (srmAlert || crossoverAlert) {
     gateStatus = ExperimentGateStatus.INSTRUMENTATION_ALERT;
   } else if (
-    controlDenominator < minPerArm ||
-    treatmentDenominator < minPerArm ||
-    controlEvents + treatmentEvents < minTotalEvents
+    controlDenominator < config.minMaturePerArm ||
+    treatmentDenominator < config.minMaturePerArm ||
+    controlEvents + treatmentEvents < config.minTotalEvents
   ) {
     gateStatus = ExperimentGateStatus.UNDERPOWERED;
-  } else if (
-    lift.ci95Low !== null &&
-    lift.ci95Low > 0 &&
-    lift.relativeLift !== null &&
-    lift.relativeLift >= targetRelativeLift
-  ) {
-    gateStatus = ExperimentGateStatus.WINNER;
-  } else if (
-    (lift.ci95High !== null && lift.ci95High < 0) ||
-    (lift.relativeLift !== null && lift.relativeLift < targetRelativeLift)
-  ) {
+  } else if (guardrailAlert) {
     gateStatus = ExperimentGateStatus.RETIRE;
+  } else if (primaryMetric === "netPackRevenue7dUsd") {
+    if (lift.ci95Low !== null && lift.ci95Low > 0) {
+      gateStatus = ExperimentGateStatus.WINNER;
+    } else if (lift.absoluteLift !== null && lift.absoluteLift <= 0) {
+      gateStatus = ExperimentGateStatus.RETIRE;
+    } else {
+      gateStatus = ExperimentGateStatus.KEEP_RUNNING;
+    }
+  } else if (config.targetAbsoluteLift !== null) {
+    if (
+      lift.ci95Low !== null &&
+      lift.ci95Low > 0 &&
+      lift.absoluteLift !== null &&
+      lift.absoluteLift >= config.targetAbsoluteLift
+    ) {
+      gateStatus = ExperimentGateStatus.WINNER;
+    } else if (
+      (lift.ci95High !== null && lift.ci95High < 0) ||
+      (lift.absoluteLift !== null &&
+        lift.absoluteLift < config.targetAbsoluteLift)
+    ) {
+      gateStatus = ExperimentGateStatus.RETIRE;
+    } else {
+      gateStatus = ExperimentGateStatus.KEEP_RUNNING;
+    }
   } else {
-    gateStatus = ExperimentGateStatus.KEEP_RUNNING;
+    const targetRelativeLift = config.targetRelativeLift ?? 0;
+    if (
+      lift.ci95Low !== null &&
+      lift.ci95Low > 0 &&
+      lift.relativeLift !== null &&
+      lift.relativeLift >= targetRelativeLift
+    ) {
+      gateStatus = ExperimentGateStatus.WINNER;
+    } else if (
+      (lift.ci95High !== null && lift.ci95High < 0) ||
+      (lift.relativeLift !== null && lift.relativeLift < targetRelativeLift)
+    ) {
+      gateStatus = ExperimentGateStatus.RETIRE;
+    } else {
+      gateStatus = ExperimentGateStatus.KEEP_RUNNING;
+    }
   }
 
   return {
@@ -234,6 +401,8 @@ export function evaluateExperimentComparison(
     srmAlert,
     crossoverRate,
     crossoverAlert,
+    guardrailAlert,
+    guardrailDelta,
     primaryMetric,
     controlDenominator,
     treatmentDenominator,

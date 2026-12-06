@@ -18,6 +18,7 @@ import {
   type ResponseType,
   success,
 } from "next-vibe/core/route/response.schema";
+import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
 import { createFixtureFetch } from "../ai-stream/testing/fetch-cache";
@@ -26,11 +27,13 @@ import { agentEnv } from "../env";
 import { PROVIDER_SETUP_INSTRUCTIONS } from "../env-availability";
 import { selectFetchUrlContent } from "./content-preview";
 import type { FetchUrlContentGetResponseOutput } from "./definition";
+import type { FetchWorkerEvidence } from "./fetch-worker";
 import { convertHtmlInWorker } from "./html-conversion";
 import type { FetchUrlContentT } from "./i18n";
 import { stripInlineImageData } from "./inline-image-data";
 import { fetchUrlRejection, PUBLIC_FETCH_URL_HINT } from "./public-url";
 import {
+  describeSupplierError,
   type TargetNetworkFailure,
   targetNetworkFailure,
 } from "./scrappey-envelope";
@@ -51,12 +54,15 @@ interface ScrappeyResponse {
 /** Scrappey render mode: a full browser (default) or a plain HTTP request. */
 type ScrapeMode = "browser" | "request";
 
+const SCRAPPEY_REQUEST_COMMAND = "request.get";
+
 interface ScrapeResponseEvidence {
   headersMs?: number;
   bodyMs?: number;
   bodyChars?: number;
   decodeMs?: number;
   decodeMode?: "inline" | "worker";
+  decodeWorkerEvidence?: FetchWorkerEvidence;
   proxyBodyRead?:
     | "complete"
     | "deadline"
@@ -77,6 +83,8 @@ interface ScrapeResponseEvidence {
   proxyEdgeRequestId?: string;
   proxySessionId?: string;
   proxyErrorCode?: string;
+  supplierError?: ReturnType<typeof describeSupplierError>;
+  supplierRedirected?: boolean;
   proxyReportedElapsedMs?: number;
   proxyBodyStatus?: string;
   transportCode?: string;
@@ -93,6 +101,7 @@ interface ScrapeResponseEvidence {
     | "proxy-status"
     | "proxy-result"
     | "target-network"
+    | "target-no-content"
     | "target-status";
   upstreamStatus?: number;
   targetStatusCode?: number;
@@ -144,6 +153,13 @@ export interface ScrapeAttempt extends ScrapeResponseEvidence {
   deadlineAbortMs?: number;
   otherAttemptsAtStart?: number;
   otherAttemptsAtFinish?: number;
+  providerStepEvidence?: {
+    peerHeadersDuringAttempt?: Record<ScrapeMode, number>;
+    supplierError?: ReturnType<typeof describeSupplierError>;
+    command: typeof SCRAPPEY_REQUEST_COMMAND;
+    requestTypeField: "request" | "omitted";
+    supplierRedirected?: boolean;
+  };
   error?: string;
 }
 
@@ -164,6 +180,7 @@ type FetchResult<T> =
         status: "parser-failed" | "worker-failed" | "deadline";
         elapsedMs: number;
         inputChars: number;
+        workerEvidence?: FetchWorkerEvidence;
       };
     });
 
@@ -174,16 +191,21 @@ interface CacheLookupEvidence {
   elapsedMs: number;
   outcome: "hit" | "miss" | "deadline" | "read-failed";
   source: "memory" | "storage";
-  phase?: "prefix-list" | "legacy-list" | "content";
+  phase?: "prefix-list" | "content";
 }
 
 type RequestModePreferenceEvidence = {
   prior: "absent" | "active" | "expired";
   saved: boolean;
+  remainingMsAtStart: number | null;
+  trackedUrlsAtStart: number;
+  retiredBy: "expired" | "preferred-request-failed" | null;
+  evictionCount: number;
 };
 
 type FetchUrlOutcome = FetchResult<FetchUrlResult> & {
   cacheLookup?: CacheLookupEvidence;
+  htmlConversionMs?: number;
   requestModePreference?: RequestModePreferenceEvidence;
 };
 
@@ -191,7 +213,6 @@ type FetchUrlOutcome = FetchResult<FetchUrlResult> & {
 
 /** Cache TTL in milliseconds (5 minutes) */
 const CACHE_TTL_MS = 5 * 60 * 1000;
-const LEGACY_CACHE_READ_UNTIL_MS = Date.now() + CACHE_TTL_MS;
 
 /** Keep the optional cache lookup within the 90 s route budget. */
 const CACHE_LOOKUP_DEADLINE_MS = 2_000;
@@ -227,25 +248,12 @@ async function readFromCache(
     const adapter = getStorageAdapter();
     const filename = cacheFilename(url);
     const now = Date.now();
-    const options = {
+    const files = await adapter.listFilesByThread(CACHE_THREAD_ID, {
       signal,
       strict: true,
       uploadedAfter: new Date(now - CACHE_TTL_MS),
-    };
-    let files = await adapter.listFilesByThread(CACHE_THREAD_ID, {
-      ...options,
       fileIdPrefix: cacheFileIdPrefix(url),
     });
-    // Keep serving old entries during their remaining cache lifetime. The
-    // prefix avoids listing the whole namespace on cold requests thereafter.
-    if (
-      !signal.aborted &&
-      now < LEGACY_CACHE_READ_UNTIL_MS &&
-      !files.some((file) => file.originalFilename === filename)
-    ) {
-      setPhase("legacy-list");
-      files = await adapter.listFilesByThread(CACHE_THREAD_ID, options);
-    }
     const metadata = files
       .filter((file) => file.originalFilename === filename)
       .toSorted((a, b) => b.uploadedAt.getTime() - a.uploadedAt.getTime())[0];
@@ -266,9 +274,7 @@ async function readFromCache(
 }
 
 /** Undefined means the cache deadline expired and the scrape can start. */
-async function readFromCacheWithinBudget(
-  url: string,
-): Promise<{
+async function readFromCacheWithinBudget(url: string): Promise<{
   cached: string | null | typeof CACHE_READ_FAILED | undefined;
   phase: NonNullable<CacheLookupEvidence["phase"]>;
 }> {
@@ -313,12 +319,13 @@ async function writeToCache(url: string, content: string): Promise<void> {
 
 /** Whether trying the other Scrappey mode could recover this failure. */
 export function shouldRetryScrapeMode(failure: {
+  failureStage?: ScrapeResponseEvidence["failureStage"];
   isCallerError?: boolean;
   solutionVerified?: boolean;
   upstreamStatus?: number;
   targetStatusCode?: number;
 }): boolean {
-  if (failure.isCallerError) {
+  if (failure.isCallerError || failure.failureStage === "target-no-content") {
     return false;
   }
   const target = failure.targetStatusCode;
@@ -355,7 +362,9 @@ function describeScraperTransportError(
       transportCode === undefined &&
       "code" in source &&
       typeof source.code === "string" &&
-      /^(?:E[A-Z0-9_]{2,32}|UND_ERR_[A-Z_]{1,32}|CERT_HAS_EXPIRED|CERT_NOT_YET_VALID|DEPTH_ZERO_SELF_SIGNED_CERT|SELF_SIGNED_CERT_IN_CHAIN|UNABLE_TO_VERIFY_LEAF_SIGNATURE|UNABLE_TO_GET_ISSUER_CERT_LOCALLY)$/.test(source.code)
+      /^(?:E[A-Z0-9_]{2,32}|UND_ERR_[A-Z_]{1,32}|CERT_HAS_EXPIRED|CERT_NOT_YET_VALID|DEPTH_ZERO_SELF_SIGNED_CERT|SELF_SIGNED_CERT_IN_CHAIN|UNABLE_TO_VERIFY_LEAF_SIGNATURE|UNABLE_TO_GET_ISSUER_CERT_LOCALLY)$/.test(
+        source.code,
+      )
     ) {
       transportCode = source.code;
     }
@@ -445,8 +454,13 @@ class FetchUrlService {
   private readonly SCRAPPEY_API_URL = "https://publisher.scrappey.com/api/v1";
   private readonly REQUEST_MODE_PREFERENCE_MS = 30 * 60 * 1000;
   private readonly MAX_REQUEST_MODE_PREFERENCES = 256;
+  private requestModeEvictionCount = 0;
   private readonly requestModeUntil = new Map<string, number>();
   private activeScrappeyAttempts = 0;
+  private readonly scraperHeadersReceived: Record<ScrapeMode, number> = {
+    browser: 0,
+    request: 0,
+  };
   private readonly hotCache = new Map<
     string,
     { content: string; byteLength: number; expiresAt: number }
@@ -503,19 +517,69 @@ class FetchUrlService {
     };
   }
 
-  private isVerifiedRequestNotFound(
+  private isReusableRequestOutcome(
+    attempt: ScrapeAttempt | undefined,
+    allowRedirectedNotFound = false,
+  ): boolean {
+    const url = attempt?.targetUrlEvidence;
+    return (
+      attempt?.mode === "request" &&
+      (attempt.failureStage === "target-no-content" ||
+        (attempt.failureStage === "target-status" &&
+          (attempt.targetStatusCode === 401 ||
+            attempt.targetStatusCode === 403 ||
+            attempt.targetStatusCode === 404 ||
+            attempt.targetStatusCode === 429))) &&
+      attempt.solutionVerified === true &&
+      (url?.reportedRelation === "same-url" ||
+        (allowRedirectedNotFound &&
+          attempt.targetStatusCode === 404 &&
+          url?.reportedRelation === "different-path" &&
+          !url.requestedHasQuery))
+    );
+  }
+
+  private isBrowserTransportDeadline(
     attempt: ScrapeAttempt | undefined,
   ): boolean {
     return (
-      attempt?.mode === "request" &&
-      attempt.failureStage === "target-status" &&
-      attempt.targetStatusCode === 404 &&
-      attempt.solutionVerified === true &&
-      attempt.targetUrlEvidence?.reportedRelation === "same-url"
+      attempt?.mode === "browser" &&
+      attempt.deadlineFired &&
+      (attempt.failureStage === "proxy-headers" ||
+        (attempt.failureStage === "proxy-body" &&
+          attempt.proxyBodyRead === "deadline"))
+    );
+  }
+
+  private isBrowserProxyAuthenticationFailure(
+    attempt: ScrapeAttempt | undefined,
+  ): boolean {
+    return (
+      attempt?.mode === "browser" &&
+      attempt.targetStatusCode === 407 &&
+      (attempt.failureStage === "proxy-result" ||
+        (attempt.failureStage === "proxy-status" &&
+          attempt.upstreamStatus === 500 &&
+          (attempt.proxyErrorCode === "CODE-0050" ||
+            attempt.proxyErrorCode === "CODE-0053" ||
+            attempt.proxyErrorCode === "CODE-0059")))
+    );
+  }
+
+  private isBrowserCode0021Failure(
+    attempt: ScrapeAttempt | undefined,
+  ): boolean {
+    return (
+      attempt?.mode === "browser" &&
+      attempt.failureStage === "proxy-status" &&
+      attempt.upstreamStatus === 500 &&
+      attempt.proxyErrorCode === "CODE-0021" &&
+      attempt.solutionVerified === false
     );
   }
 
   private rememberRequestMode(urlKey: string): void {
+    this.requestModeUntil.delete(urlKey);
     this.requestModeUntil.set(
       urlKey,
       Date.now() + this.REQUEST_MODE_PREFERENCE_MS,
@@ -524,6 +588,7 @@ class FetchUrlService {
       const oldest = this.requestModeUntil.keys().next().value;
       if (oldest !== undefined) {
         this.requestModeUntil.delete(oldest);
+        this.requestModeEvictionCount++;
       }
     }
   }
@@ -570,11 +635,20 @@ class FetchUrlService {
     }
 
     const preference = this.requestModeUntil.get(urlKey);
-    const preferRequest = preference !== undefined && preference > Date.now();
+    const remaining = preference === undefined ? null : preference - Date.now();
+    const preferRequest = remaining !== null && remaining > 0;
     const requestModePreference: RequestModePreferenceEvidence = {
       prior:
-        preference === undefined ? "absent" : preferRequest ? "active" : "expired",
+        preference === undefined
+          ? "absent"
+          : preferRequest
+            ? "active"
+            : "expired",
       saved: false,
+      remainingMsAtStart: remaining,
+      trackedUrlsAtStart: this.requestModeUntil.size,
+      retiredBy: null,
+      evictionCount: this.requestModeEvictionCount,
     };
     const scrappeyResult = await this.fetchFromScrappey(
       url,
@@ -587,20 +661,33 @@ class FetchUrlService {
       preference !== undefined &&
       (!preferRequest ||
         (firstAttempt?.ok === false &&
-          !this.isVerifiedRequestNotFound(firstAttempt))) &&
+          !this.isReusableRequestOutcome(firstAttempt, true))) &&
       this.requestModeUntil.get(urlKey) === preference
     ) {
       this.requestModeUntil.delete(urlKey);
+      requestModePreference.retiredBy = preferRequest
+        ? "preferred-request-failed"
+        : "expired";
     }
 
     if (!scrappeyResult.ok) {
-      // The origin answered for the exact URL. Retry requests still read the
-      // origin status, while skipping the browser lane that timed out.
+      // Reuse the lane that answered for this input URL. After a browser
+      // deadline, this includes a verified same-origin redirect to a 404
+      // for a queryless URL. The next request still follows redirects live.
+      const requestStatus = secondAttempt?.targetStatusCode;
+      const browserDeadline = this.isBrowserTransportDeadline(firstAttempt);
       if (
-        firstAttempt?.mode === "browser" &&
-        firstAttempt.failureStage === "proxy-headers" &&
-        firstAttempt.deadlineFired &&
-        this.isVerifiedRequestNotFound(secondAttempt)
+        this.isReusableRequestOutcome(secondAttempt, browserDeadline) &&
+        (browserDeadline ||
+          (requestStatus === 204 &&
+            this.isBrowserCode0021Failure(firstAttempt) &&
+            firstAttempt?.targetStatusCode === 204) ||
+          ((requestStatus === 401 ||
+            requestStatus === 403 ||
+            requestStatus === 404) &&
+            (this.isBrowserProxyAuthenticationFailure(firstAttempt) ||
+              (this.isBrowserCode0021Failure(firstAttempt) &&
+                firstAttempt?.targetStatusCode === undefined))))
       ) {
         this.rememberRequestMode(urlKey);
         requestModePreference.saved = true;
@@ -615,6 +702,9 @@ class FetchUrlService {
       scrappeyResponse.solution.response,
       scrappeyResponse.solution.currentUrl,
     );
+    const htmlConversionMs = Math.round(
+      performance.now() - conversionStartedAt,
+    );
     if (!markdownResult.ok) {
       return {
         ok: false,
@@ -624,8 +714,9 @@ class FetchUrlService {
         scraperAttempts: scrappeyResult.scraperAttempts,
         htmlConversionDetail: {
           status: markdownResult.conversionStatus,
-          elapsedMs: Math.round(performance.now() - conversionStartedAt),
+          elapsedMs: htmlConversionMs,
           inputChars: scrappeyResponse.solution.response.length,
+          workerEvidence: markdownResult.workerEvidence,
         },
       };
     }
@@ -638,13 +729,11 @@ class FetchUrlService {
     // Other URLs on the host still start with their usual mode.
     if (
       browserAttempt?.mode === "browser" &&
-      ((browserAttempt.failureStage === "proxy-headers" &&
-        browserAttempt.deadlineFired) ||
+      (this.isBrowserTransportDeadline(browserAttempt) ||
         (browserAttempt.failureStage === "proxy-body" &&
           browserAttempt.invalidTargetStatusShape === "missing" &&
           browserAttempt.solutionVerified === true) ||
-        (browserAttempt.failureStage === "proxy-result" &&
-          browserAttempt.targetStatusCode === 407) ||
+        this.isBrowserProxyAuthenticationFailure(browserAttempt) ||
         (browserAttempt.failureStage === "proxy-result" &&
           browserAttempt.upstreamStatus === 200 &&
           browserAttempt.proxyErrorCode === "CODE-0002" &&
@@ -652,7 +741,8 @@ class FetchUrlService {
           browserAttempt.invalidTargetStatusShape === "missing") ||
         (browserAttempt.failureStage === "proxy-status" &&
           browserAttempt.upstreamStatus === 500 &&
-          browserAttempt.proxyErrorCode === "CODE-0019")) &&
+          browserAttempt.proxyErrorCode === "CODE-0019") ||
+        this.isBrowserCode0021Failure(browserAttempt)) &&
       requestAttempt?.mode === "request" &&
       requestAttempt.solutionVerified === true &&
       scrappeyResponse.solution.statusCode === 200 &&
@@ -672,6 +762,7 @@ class FetchUrlService {
     return {
       ok: true,
       cacheLookup,
+      htmlConversionMs,
       requestModePreference,
       scraperAttempts: scrappeyResult.scraperAttempts,
       data: {
@@ -760,6 +851,7 @@ class FetchUrlService {
     const startedAt = performance.now();
     const startedAtUtc = new Date().toISOString();
     const signal = AbortSignal.timeout(deadlineMs);
+    const headersAtStart = { ...this.scraperHeadersReceived };
     // Measure callback delivery separately from when the fetch settles.
     let deadlineAbortMs: number | undefined;
     const recordAbortTime = (): void => {
@@ -780,6 +872,17 @@ class FetchUrlService {
       this.activeScrappeyAttempts--;
       signal.removeEventListener("abort", recordAbortTime);
     }
+    // Other responses show whether this process received scraper headers
+    // during the gap. A response here cannot establish this attempt's phase.
+    const peerHeadersDuringAttempt =
+      result.failureStage === "proxy-headers"
+        ? {
+            browser:
+              this.scraperHeadersReceived.browser - headersAtStart.browser,
+            request:
+              this.scraperHeadersReceived.request - headersAtStart.request,
+          }
+        : undefined;
     attempts.push({
       mode,
       ok: result.ok,
@@ -790,12 +893,22 @@ class FetchUrlService {
       deadlineAbortMs,
       otherAttemptsAtStart,
       otherAttemptsAtFinish: this.activeScrappeyAttempts,
+      providerStepEvidence: result.ok
+        ? undefined
+        : {
+            peerHeadersDuringAttempt,
+            supplierError: result.supplierError,
+            command: SCRAPPEY_REQUEST_COMMAND,
+            requestTypeField: mode === "request" ? "request" : "omitted",
+            supplierRedirected: result.supplierRedirected,
+          },
       failureStage: result.failureStage,
       headersMs: result.headersMs,
       bodyMs: result.bodyMs,
       bodyChars: result.bodyChars,
       decodeMs: result.decodeMs,
       decodeMode: result.decodeMode,
+      decodeWorkerEvidence: result.decodeWorkerEvidence,
       transportCode: result.transportCode,
       transportErrorName: result.transportErrorName,
       transportSyscall: result.transportSyscall,
@@ -838,16 +951,18 @@ class FetchUrlService {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          cmd: "request.get",
+          cmd: SCRAPPEY_REQUEST_COMMAND,
           url: url,
           // "browser" is Scrappey's default; only the fallback names a mode.
           ...(mode === "request" ? { requestType: "request" } : {}),
         }),
         signal,
       });
+      this.scraperHeadersReceived[mode]++;
       const headersAt = performance.now();
       evidence.headersMs = Math.round(headersAt - proxyStartedAt);
       evidence.upstreamStatus = response.status;
+      evidence.supplierRedirected = response.redirected;
       evidence.proxyRequestId = response.headers
         .get("x-request-id")
         ?.match(/^[a-zA-Z0-9._:-]{1,128}$/)?.[0];
@@ -867,9 +982,8 @@ class FetchUrlService {
         if (contentLength && /^\d{1,15}$/.test(contentLength)) {
           evidence.proxyBodyDeclaredBytes = Number(contentLength);
         }
-        const encoding = response.headers
-          .get("content-encoding")
-          ?.toLowerCase() || "identity";
+        const encoding =
+          response.headers.get("content-encoding")?.toLowerCase() || "identity";
         evidence.proxyBodyEncoding =
           encoding === "identity" ||
           encoding === "gzip" ||
@@ -894,6 +1008,7 @@ class FetchUrlService {
       if (decoded) {
         evidence.decodeMs = decoded.elapsedMs;
         evidence.decodeMode = decoded.mode;
+        evidence.decodeWorkerEvidence = decoded.workerEvidence;
         evidence.proxyBodyRead =
           envelope?.outcome === "decoded"
             ? "complete"
@@ -907,6 +1022,9 @@ class FetchUrlService {
         evidence.proxySessionId = status?.session;
         evidence.proxyReportedElapsedMs = status?.timeElapsed;
         evidence.proxyErrorCode = status?.error?.match(/\bCODE-\d{4}\b/)?.[0];
+        evidence.supplierError = status?.error
+          ? describeSupplierError(status.error)
+          : undefined;
         evidence.targetStatusCode = status?.solution?.statusCode;
         evidence.solutionVerified = status?.solution?.verified;
         evidence.targetNetworkFailure = targetNetworkFailure(status?.error);
@@ -952,10 +1070,28 @@ class FetchUrlService {
       }
 
       const targetStatusCode = evidence.targetStatusCode;
+      if (
+        !allowTargetErrorHtml &&
+        targetStatusCode === 204 &&
+        evidence.solutionVerified === true &&
+        evidence.proxyBodyStatus === "success"
+      ) {
+        return {
+          ...failure,
+          ok: false,
+          // eslint-disable-next-line i18next/no-literal-string
+          error: "Target HTTP 204.",
+          failureStage: "target-no-content",
+        };
+      }
+
       const targetRejected =
         targetStatusCode !== undefined && targetStatusCode >= 400;
       const rawTargetPage =
-        targetRejected && targetStatusCode !== 407 && allowTargetErrorHtml && page !== undefined;
+        targetRejected &&
+        targetStatusCode !== 407 &&
+        allowTargetErrorHtml &&
+        page !== undefined;
       if (
         targetRejected &&
         targetStatusCode !== 407 &&
@@ -972,7 +1108,8 @@ class FetchUrlService {
       }
 
       const reportedFailure =
-        evidence.proxyBodyStatus !== undefined && evidence.proxyBodyStatus !== "success";
+        evidence.proxyBodyStatus !== undefined &&
+        evidence.proxyBodyStatus !== "success";
       if (targetStatusCode === 407) {
         return {
           ...failure,
@@ -992,7 +1129,10 @@ class FetchUrlService {
           failureStage: "target-network",
         };
       }
-      if (!rawTargetPage && (reportedFailure || evidence.solutionVerified === false)) {
+      if (
+        !rawTargetPage &&
+        (reportedFailure || evidence.solutionVerified === false)
+      ) {
         return {
           ...failure,
           ok: false,
@@ -1035,9 +1175,7 @@ class FetchUrlService {
           (error.name === "AbortError" || error.name === "TimeoutError"));
       return {
         ...evidence,
-        ...(error instanceof Error
-          ? describeScraperTransportError(error)
-          : {}),
+        ...(error instanceof Error ? describeScraperTransportError(error) : {}),
         ok: false,
         error: isTimeout
           ? "Scrappey request timed out"
@@ -1144,6 +1282,7 @@ export class FetchUrlContentRepository {
     if (!result.ok) {
       const firstAttempt = phases[0];
       const firstStatus = firstAttempt?.targetStatusCode;
+      const targetNoContent = result.failureStage === "target-no-content";
       // The fallback may fail at the proxy after the preferred mode received
       // a verified site response. Keep that status for the caller.
       // A failure of our scraper key or quota still takes precedence.
@@ -1162,14 +1301,15 @@ export class FetchUrlContentRepository {
           ? firstStatus
           : undefined;
       const targetStatusCode =
-        result.failureStage === "target-status" &&
+        (targetNoContent || result.failureStage === "target-status") &&
         result.solutionVerified === true
           ? result.targetStatusCode
           : priorVerifiedStatus;
       const networkFailure =
         result.failureStage === "target-network"
           ? result.targetNetworkFailure
-          : proxyFallbackFailed && firstAttempt?.failureStage === "target-network"
+          : proxyFallbackFailed &&
+              firstAttempt?.failureStage === "target-network"
             ? firstAttempt.targetNetworkFailure
             : undefined;
       const targetMessage = networkFailure
@@ -1190,6 +1330,13 @@ export class FetchUrlContentRepository {
         targetHost: result.urlRejection ? undefined : targetHost,
         requestedPathTag: result.urlRejection ? undefined : requestedPathTag,
         requestedUrlTag,
+        refusalDetail: {
+          firstAttemptMode: firstAttempt?.mode ?? null,
+          finalAttemptMode: phases.at(-1)?.mode ?? null,
+          verifiedTargetStatus: targetStatusCode ?? null,
+          targetNetworkFailure: networkFailure ?? null,
+          targetRefusalPresented: Boolean(targetMessage) && !targetNoContent,
+        },
       };
       const evidence = {
         ...requestEvidence,
@@ -1206,6 +1353,7 @@ export class FetchUrlContentRepository {
         bodyChars: result.bodyChars,
         decodeMs: result.decodeMs,
         decodeMode: result.decodeMode,
+        decodeWorkerEvidence: result.decodeWorkerEvidence,
         htmlConversionDetail: result.htmlConversionDetail,
         proxyPageIssues: result.proxyPageIssues,
         invalidTargetStatusShape: result.invalidTargetStatusShape,
@@ -1225,6 +1373,7 @@ export class FetchUrlContentRepository {
           networkFailure,
         };
         if (
+          !targetNoContent &&
           result.failureStage !== "target-status" &&
           result.failureStage !== "target-network"
         ) {
@@ -1245,12 +1394,17 @@ export class FetchUrlContentRepository {
             failureKind: scraperFailureKind(firstAttempt, timedOut),
           });
         }
-        logger.info("[Fetch URL] Site returned a refusal", {
-          ...evidence,
-          failureStage: networkFailure ? "target-network" : "target-status",
-          failureKind: networkFailure ?? `http-${targetStatusCode ?? "unknown"}`,
-          targetStatusCode,
-        });
+        if (targetNoContent) {
+          logger.info(OperationalOutcome.FETCH_NO_CONTENT, requestEvidence);
+        } else {
+          logger.info("[Fetch URL] Site returned a refusal", {
+            ...evidence,
+            failureStage: networkFailure ? "target-network" : "target-status",
+            failureKind:
+              networkFailure ?? `http-${targetStatusCode ?? "unknown"}`,
+            targetStatusCode,
+          });
+        }
         return success(
           {
             message: targetMessage,
@@ -1297,13 +1451,23 @@ export class FetchUrlContentRepository {
     }
 
     const recoveredFrom = result.scraperAttempts?.find((a) => !a.ok);
+    const {
+      content: rawContent,
+      url: fetchedUrl,
+      statusCode,
+      timeElapsed,
+    } = result.data;
+    const selectionStartedAt = performance.now();
+    const processed = selectFetchUrlContent(rawContent, query);
+    const selectionMs = Math.round(performance.now() - selectionStartedAt);
+
     if (recoveredFrom) {
       // Keep the failed attempt visible even when the fallback delivered the page.
       const browserFailed = recoveredFrom.mode === "browser";
-      logger.warn(
+      logger.info(
         browserFailed
-          ? "Fetch URL recovered via scraper request mode"
-          : "Fetch URL recovered via scraper browser mode",
+          ? OperationalOutcome.FETCH_REQUEST
+          : OperationalOutcome.FETCH_BROWSER,
         {
           provider: "scrappey",
           targetHost,
@@ -1329,19 +1493,34 @@ export class FetchUrlContentRepository {
           cacheLookup: result.cacheLookup && { ...result.cacheLookup },
           requestModePreference: result.requestModePreference,
           scrapeCallerContext,
+          htmlConversionMs: result.htmlConversionMs,
+          selectionMs,
           elapsedMs: Date.now() - startedAt,
         },
       );
+    } else if (statusCode === 200 && scrapeCallerContext.hasAssistantTurn) {
+      // The AI warning knows the total tool time. Record the source phases
+      // for successful scrapes as well, including ephemeral turns.
+      logger.info("[Fetch URL] AI tool returned page content", {
+        requestedUrlTag,
+        scrapeCallerContext,
+        elapsedMs: Date.now() - startedAt,
+        cacheLookup: result.cacheLookup && { ...result.cacheLookup },
+        htmlConversionMs: result.htmlConversionMs,
+        selectionMs,
+        scraperAttempts: phases.map((attempt) => ({
+          mode: attempt.mode,
+          elapsedMs: attempt.elapsedMs,
+          headersMs: attempt.headersMs,
+          bodyMs: attempt.bodyMs,
+          decodeMs: attempt.decodeMs,
+          supplierElapsedMs: attempt.proxyReportedElapsedMs,
+          supplierRequestId: attempt.proxyRequestId,
+          supplierEdgeId: attempt.proxyEdgeRequestId,
+        })),
+        returnedContentChars: processed.content.length,
+      });
     }
-
-    const {
-      content: rawContent,
-      url: fetchedUrl,
-      statusCode,
-      timeElapsed,
-    } = result.data;
-
-    const processed = selectFetchUrlContent(rawContent, query);
 
     return success({
       success: true,
@@ -1361,6 +1540,8 @@ export class FetchUrlContentRepository {
     t: FetchUrlContentT,
   ): string | undefined {
     switch (statusCode) {
+      case 204:
+        return t("get.errors.target.noContent");
       case 400:
         return t("get.errors.target.badRequest");
       case 401:

@@ -12,7 +12,7 @@ export const translations: typeof enTranslations = {
     container: {
       title: "Lembrete de cadastro",
       description:
-        "Cadastros pendentes com último e-mail enviado entre 2 e 24 horas atrás, nunca confirmados",
+        "Cadastros pendentes com último e-mail enviado entre 40 minutos e 24 horas atrás, nunca confirmados",
     },
     fields: {
       batchSize: {
@@ -61,6 +61,6 @@ export const translations: typeof enTranslations = {
   task: {
     name: "Lembrete de cadastro",
     description:
-      "A cada 30 minutos: envia um lembrete para cadastros ainda não confirmados 2 horas após o último e-mail",
+      "A cada 30 minutos: envia um lembrete para cadastros ainda não confirmados 40 minutos após o último e-mail",
   },
 };

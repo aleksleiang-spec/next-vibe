@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Alternative a uncensored.ai (2026): modelli, prezzi e API",
     description:
-      "Confronta le alternative a uncensored.ai: {{appName}} (con UncensoredLM), Venice, NanoGPT, FreedomGPT, Gab AI e LM Studio su modelli, API, media e privacy.",
+      "Alternative a uncensored.ai: {{appName}} (con UncensoredLM), Venice, NanoGPT, FreedomGPT, Gab AI e LM Studio su modelli, API, media e privacy.",
     category: "Confronto",
     imageAlt: "Le alternative a uncensored.ai a confronto",
     keywords:

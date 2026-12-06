@@ -5,12 +5,12 @@ export const translations: typeof enTranslations = {
     maintenance: "Údržba",
   },
   post: {
-    title: "Čistenie médií hostí",
-    titleShort: "Čistenie médií hostí",
+    title: "Čistenie súborov z režimu inkognito a od hostí",
+    titleShort: "Uchovávanie súborov",
     description:
-      "Odstráni médiá vytvorené v rozhovoroch inkognito a pri samostatnom spustení nástrojov po uplynutí lehoty uchovávania. Platí iba pre hostí, ktorí sa nikdy nezaregistrovali ani neprihlásili. Uložené vlákna a súbory účtov zostávajú bez zmeny.",
+      "Súbory z rozhovorov inkognito a z nástrojov použitých v režime hosťa sa odstránia po štyroch mesiacoch. Rovnaká lehota platí pre súbory vytvorené v režime inkognito po prihlásení.",
     container: {
-      title: "Čistenie médií hostí",
+      title: "Čistenie súborov z režimu inkognito a od hostí",
       description: "Zobraziť náhľad plánovaného čistenia",
     },
     fields: {
@@ -37,7 +37,7 @@ export const translations: typeof enTranslations = {
       skippedTooNew: "Ponechané: lehota ešte neuplynula",
       skippedUserOwned: "Ponechané: patria účtu",
       skippedUnowned: "Ponechané: bez vlastníka",
-      skippedAccountLead: "Ponechané: kontakt prepojený s účtom",
+      skippedAccountLead: "Ponechané: súbory zo Štúdia prepojené s účtom",
       deferred: "Odložené na ďalšie spustenie",
       failed: "Zlyhalo",
       rowsDeleted: "Odstránené záznamy štúdia",
@@ -46,21 +46,21 @@ export const translations: typeof enTranslations = {
     },
     success: {
       title: "Čistenie dokončené",
-      description: "Kontrola médií hostí je hotová",
+      description: "Kontrola lehôt uchovávania je hotová",
     },
   },
   errors: {
     scheduledOnly:
-      "Súbory môže odstrániť iba produkčná úloha cron na čistenie médií hostí.",
-    failed: "Čistenie médií hostí zlyhalo: {{error}}",
+      "Súbory môže odstrániť iba naplánovaná úloha v produkčnom prostredí.",
+    failed: "Čistenie súborov zlyhalo: {{error}}",
     server: {
       title: "Chyba čistenia",
-      description: "Čistenie médií hostí zlyhalo",
+      description: "Čistenie súborov zlyhalo",
     },
   },
   task: {
-    name: "Čistenie médií hostí",
+    name: "Čistenie súborov z režimu inkognito a od hostí",
     description:
-      "Denné odstraňovanie médií hostí z rozhovorov inkognito a samostatných spustení nástrojov po uplynutí lehoty uchovávania",
+      "Každý deň odstráni súbory z rozhovorov inkognito a z nástrojov použitých v režime hosťa, ktorým uplynula lehota.",
   },
 };

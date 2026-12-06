@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "FAQ AI tanpa sensor: jawaban lugas | {{appName}}",
+    title: "FAQ AI Tanpa Sensor: Model, Gratis & API | {{appName}}",
     description:
-      "Chat AI tanpa sensor terbaik, ChatGPT tanpa batasan, abliterated vs tanpa sensor, tier gratis, harga, API, dan self-hosting. Jawaban singkat, angka terkini.",
+      "Jawaban langsung soal AI tanpa sensor: model terbaik, abliterated vs fine-tune, kredit gratis, harga nyata, privasi, kunci API, dan self-hosting.",
     category: "FAQ",
     imageAlt: "Pertanyaan seputar AI tanpa sensor, terjawab",
     keywords:
@@ -116,6 +116,10 @@ export const translations: typeof enTranslations = {
     link: "AI tanpa sensor gratis: apa yang sebenarnya diberikan tiap platform",
     noSignUpLink: "Chat AI tanpa sensor tanpa daftar: kredit tamu",
   },
+  noSignUp: {
+    q: "Bisakah saya memakai AI tanpa sensor tanpa mendaftar?",
+    a: "Bisa. Buka {{appName}} di browser sebagai tamu: Anda dapat {{guestCredits}} kredit gratis per bulan tanpa akun, tanpa email, dan tanpa kartu. Konfirmasi sekali bahwa Anda berusia 18 tahun ke atas, pilih model tanpa sensor, lalu langsung mulai chat.",
+  },
   price: {
     q: "Berapa biaya chat AI tanpa sensor?",
     a: "Paket mulai {{subPrice}} per bulan: {{planList}}. 1 kredit bernilai $0.01, dan setiap halaman model menampilkan harganya per pesan. Pelanggan bisa isi ulang dengan paket kredit ({{packPrice}} untuk {{packCredits}} kredit) yang tidak pernah kedaluwarsa.",
@@ -156,6 +160,7 @@ export const translations: typeof enTranslations = {
     link: "AI penulis tanpa sensor: model dan alur kerja untuk fiksi",
     roleplayLink: "Roleplay AI dengan model tanpa sensor",
     imageLink: "Generator gambar AI tanpa sensor: model aktif dan harga",
+    videoLink: "Generator video AI tanpa sensor? Bandingkan semua model video",
   },
   gpu: {
     q: "Apakah saya butuh GPU untuk menjalankan model tanpa sensor?",

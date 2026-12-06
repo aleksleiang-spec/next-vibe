@@ -11,6 +11,8 @@ export const translations: typeof enTranslations = {
       all: "Wszystkie eksperymenty",
       modelStarterV1: "Startowe prompty modeli (v1)",
       pricingGuestSignupV1: "Karta gościa na cenniku (v1)",
+      lowCreditPackNudgeV1: "Podpowiedź pakietu przy niskim saldzie (v1)",
+      guestCreditWallV1: "Pomoc przy limicie kredytów gościa (v1)",
     },
     gateStatus: {
       underpowered: "Za mała próba",
@@ -104,6 +106,9 @@ export const translations: typeof enTranslations = {
     colMature7d: "Dojrzałe 7d",
     colSignups7d: "Rejestracje (7d / obs.)",
     colPaidObs: "Płatności (obs.)",
+    colPackBuyers: "Kupujący pakiety (7d / obs.)",
+    colPackNetUsd: "Pakiety netto USD",
+    colPackRefunds: "Zwroty pakietów",
     srmLabel: "SRM p={{p}}",
     liftLabel: "Zmiana {{lift}} (95% PU {{low}} do {{high}})",
     noLiftYet: "Brak dojrzałej próby",

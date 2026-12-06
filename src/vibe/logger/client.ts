@@ -9,6 +9,7 @@ import type { ModuleNamespace, ViteHotContext } from "vite/types/hot.d.ts";
 import { z } from "zod";
 
 import { type CountryLanguage, defaultLocale } from "../core/i18n/core/config";
+import { type WidgetData, WidgetDataSchema } from "../core/utils/json";
 import { UserPermissionRole } from "../identity/roles/enum";
 import { VERIFIED_CRAWLER_META_NAME } from "../platforms/web/middleware/public-document";
 import { currentBuildId } from "./chunk-reload";
@@ -16,6 +17,12 @@ import { getClientReportContext } from "./client-context";
 import { createLogger } from "./create-logger";
 import { CLIENT_LOG_OCCURRENCES_KEY } from "./error-monitor/client-log/constants";
 import { CLIENT_LOG_FINGERPRINT_IGNORE_KEYS } from "./error-monitor/client-log/fingerprint-keys";
+import {
+  boundedOutcomeCount,
+  isClientOperationalOutcome,
+  type OperationalOutcomeName,
+  OUTCOME_REPORT_PREFIX,
+} from "./operational-outcomes";
 import { serializeLogValue } from "./serialize";
 import { sanitizeLogString, sanitizeLogText } from "./telemetry-privacy";
 import type { EndpointLogger, LoggerMetadata } from "./types";
@@ -45,12 +52,31 @@ function toPrimitive(v: LoggerMetadata): string | number | boolean | null {
   }
 }
 
-/** Flatten a metadata record so all values are primitives accepted by the server schema */
-function sanitizeMetadata(
-  record: Record<string, LoggerMetadata>,
-): Record<string, string | number | boolean | null> {
-  const out: Record<string, string | number | boolean | null> = {};
+const STRUCTURED_TRANSPORT_EVIDENCE: ReadonlySet<string> = new Set([
+  "browserTransportDetail",
+  "closeObservation",
+  "firstFailedRetry",
+  "handshakeContext",
+  "lastFailedHandshakeContext",
+  "retryHandshakes",
+  "slowestFailedHandshake",
+]);
+
+/** Transport reports retain structured evidence for the edge and origin join. */
+function sanitizeMetadata(record: Record<string, LoggerMetadata>): ReportMeta {
+  const out: ReportMeta = {};
   for (const [k, v] of Object.entries(record)) {
+    if (
+      STRUCTURED_TRANSPORT_EVIDENCE.has(k) &&
+      v !== null &&
+      typeof v === "object"
+    ) {
+      const evidence = WidgetDataSchema.safeParse(serializeLogValue(v));
+      if (evidence.success) {
+        out[k] = evidence.data;
+        continue;
+      }
+    }
     const value = toPrimitive(v);
     out[k] = typeof value === "string" ? sanitizeLogString(k, value) : value;
   }
@@ -58,13 +84,14 @@ function sanitizeMetadata(
 }
 
 type ReportLevel = "error" | "warn";
-type ReportMeta = Record<string, string | number | boolean | null>;
+type ReportMeta = Record<string, WidgetData>;
 
 interface ReportPayload {
   level: ReportLevel;
   message: string;
   metadata: ReportMeta[];
   locale: CountryLanguage;
+  outcome?: true;
 }
 
 /**
@@ -222,13 +249,17 @@ function armMinuteTimer(): void {
 }
 
 function transmit(payload: ReportPayload): void {
-  // Use the typed executeMutation transport - handles CSRF, auth, and response parsing.
-  // Import lazily so this file stays tree-shakeable in non-browser bundles.
+  // Keep the typed transport and definition behind call-time imports. Package
+  // both with their caller so reporting a failed asset needs no extra chunk.
   void (async (): Promise<void> => {
     try {
       const [{ executeMutation }, { POST }] = await Promise.all([
-        import("../unified-ui/hooks/mutation-executor"),
-        import("./error-monitor/client-log/definition"),
+        import(
+          /* webpackMode: "eager" */ "../unified-ui/hooks/mutation-executor"
+        ),
+        import(
+          /* webpackMode: "eager" */ "./error-monitor/client-log/definition"
+        ),
       ]);
 
       // Minimal public-user stub - server re-auths from the JWT cookie.
@@ -258,6 +289,10 @@ function transmit(payload: ReportPayload): void {
 }
 
 function send(payload: ReportPayload): void {
+  if (payload.outcome) {
+    transmit(payload);
+    return;
+  }
   if (reportState.sendsThisMinute >= MAX_SENDS_PER_MINUTE) {
     reportState.suppressedCount++;
     if (reportState.suppressedSamples.length < SUPPRESSED_SAMPLE_LIMIT) {
@@ -280,7 +315,9 @@ function flushDedupEntry(fingerprint: string): void {
     reportState.dedupEntries.delete(fingerprint);
     return;
   }
-  const repeats = entry.repeats;
+  const repeats = entry.payload.outcome
+    ? boundedOutcomeCount(entry.repeats)
+    : entry.repeats;
   entry.repeats = 0;
   send({
     ...entry.payload,
@@ -294,6 +331,37 @@ function flushDedupEntry(fingerprint: string): void {
   });
   // Keep the window open while the storm continues: next flush (or expiry).
   schedule(() => flushDedupEntry(fingerprint), DEDUP_WINDOW_MS);
+}
+
+function reportClientOutcome(
+  outcome: OperationalOutcomeName,
+  count: number,
+  locale: CountryLanguage,
+): void {
+  if (
+    typeof window === "undefined" ||
+    typeof document === "undefined" ||
+    !isClientOperationalOutcome(outcome) ||
+    querySelector(`meta[name="${VERIFIED_CRAWLER_META_NAME}"][content="1"]`)
+  ) {
+    return;
+  }
+  const message = `${OUTCOME_REPORT_PREFIX}${outcome}`;
+  const existing = reportState.dedupEntries.get(message);
+  if (existing) {
+    existing.repeats += count;
+    return;
+  }
+  const payload: ReportPayload = {
+    level: "warn",
+    message,
+    metadata: [],
+    locale,
+    outcome: true,
+  };
+  reportState.dedupEntries.set(message, { payload, repeats: 0 });
+  schedule(() => flushDedupEntry(message), DEDUP_WINDOW_MS);
+  send({ ...payload, metadata: [{ [CLIENT_LOG_OCCURRENCES_KEY]: count }] });
 }
 
 function reportToServer(
@@ -378,6 +446,8 @@ function createClientLoggerImpl(
     (level, message, error, metadata) => {
       reportState.report(level, message, error, metadata, locale, tabId);
     },
+    undefined,
+    (outcome, count) => reportClientOutcome(outcome, count, locale),
   );
 }
 

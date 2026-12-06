@@ -2,24 +2,26 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "IA sans censure gratuite : ce qu'offrent les plans (2026)",
+    title: "Chat IA gratuit sans censure 2026 : ce que vaut chaque offre",
     description:
-      "IA sans censure gratuite : Venice, uncensored.ai, FreedomGPT, Gab AI, NanoGPT, OpenRouter, LM Studio, Ollama et {{appName}} vérifiés. Limites, filtres, pièges.",
+      "IA sans censure gratuite : Venice, uncensored.ai, FreedomGPT, Gab AI, NanoGPT, OpenRouter, LM Studio, Ollama et {{appName}}. Limites et pièges.",
     category: "Guide",
     imageAlt: "Les IA sans censure gratuites comparées",
     keywords:
-      "IA sans censure gratuite, IA non censurée gratuite, IA sans censure gratuit, chat IA sans filtre gratuit, IA sans filtre gratuite, IA sans censure sans inscription, IA sans limite gratuite, IA sans censure en français, {{appName}}",
+      "IA sans censure gratuite, chat IA sans censure gratuit, chat IA gratuit sans censure, IA non censurée gratuite, IA sans censure gratuit, chat IA sans filtre gratuit, IA sans filtre gratuite, IA sans censure sans inscription, IA sans limite gratuite, IA sans censure en français, {{appName}}",
   },
   hero: {
     backToBlog: "Retour au blog",
     category: "Guide",
     readTime: "8 min de lecture",
-    title: "IA sans censure gratuite. Ce que gratuit veut vraiment dire.",
+    title: "Chat IA sans censure gratuit. Ce que gratuit veut vraiment dire.",
     subtitle:
       "{{count}} offres gratuites et {{appName}}, vérifiées sur leurs propres pages de tarifs, de filtres et de confidentialité. Avec toutes les limites que la page d'accueil oublie.",
   },
   intro: {
-    lead: "Gratuit et sans censure : beaucoup le promettent. Puis arrivent le quota du jour après trois réponses, le modèle de base au lieu du bon, la vérification de l'e-mail avant le moindre crédit, ou un téléchargement de 40 Go.",
+    lead: "Oui, vous pouvez discuter gratuitement avec une IA sans censure : {{appName}} vous donne {{guestCredits}} crédits par mois sans compte, soit environ {{cheapMessages}} messages sur {{cheapName}}. Beaucoup d'autres sites promettent aussi gratuit et sans censure ; puis arrivent le quota du jour, le modèle de base au lieu du bon, ou un téléchargement de 40 Go.",
+    leadNone:
+      "Gratuit et sans censure : beaucoup le promettent. Puis arrivent le quota du jour après trois réponses, le modèle de base au lieu du bon, la vérification de l'e-mail avant le moindre crédit, ou un téléchargement de 40 Go.",
     p2: "Voici ce que chaque offre donne vraiment gratuitement, d'après ses propres pages (dernière vérification le {{date}}). Transparence totale : nous achetons des modèles chez certains de ces fournisseurs et les proposons dans notre chat. Quand ils offrent plus en gratuit, nous le disons.",
   },
   short: {
@@ -45,6 +47,20 @@ export const translations: typeof enTranslations = {
       "Le matériel : en local, un message ne coûte rien, mais un bon modèle demande beaucoup de mémoire et une carte graphique solide.",
     callout:
       "Tout modèle hébergé voit votre prompt, gratuit ou payant. Seule une application locale le garde sur votre appareil.",
+  },
+  budget: {
+    title: "Jusqu'où vont les crédits gratuits",
+    intro:
+      "Les trois modèles sans censure les moins chers, prix en direct. Un message de référence chacun ; les longues conversations et les longues réponses coûtent plus.",
+    colModel: "Modèle",
+    colPrice: "Par message",
+    colGuest: "Avec {{guestCredits}} crédits invité",
+    colAccount: "Avec {{freeCredits}} crédits de compte",
+    messages: "environ {{count}} messages",
+    footnote:
+      "Les crédits gratuits se renouvellent chaque mois. À court en milieu de mois ? Attendez le renouvellement, créez un compte gratuit ou choisissez un abonnement.",
+    restrictionsLink: "IA sans restrictions : ce qui disparaît, ce qui reste",
+    bestLink: "La meilleure IA sans censure pour chaque tâche",
   },
   table: {
     title: "Toutes les offres gratuites côte à côte",
@@ -121,7 +137,7 @@ export const translations: typeof enTranslations = {
     },
     noSignUpLink: "Chat IA gratuit sans inscription : comment ça marche",
     kindsLink:
-      "Abliterated, affiné ou vision du monde propre : les trois types",
+      "Ablitéré, affiné ou vision du monde propre : les trois types",
   },
   cta: {
     title: "Essayez gratuitement. Sans compte.",

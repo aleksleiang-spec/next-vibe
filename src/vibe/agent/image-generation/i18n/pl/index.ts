@@ -44,7 +44,7 @@ export const translations: typeof enTranslations = {
     aspectRatio: {
       label: "Proporcje obrazu",
       description:
-        "Proporcje obrazu: 16:9 lub 21:9 poziomo, 9:16 pionowo, 4:3, 3:4, 3:2, 2:3, 1:1. Zostaw puste dla kwadratu. Każdy model dostaje najbliższe proporcje, jakie obsługuje; wynik podaje prawdziwą szerokość, wysokość i proporcje.",
+        "Proporcje obrazu: 16:9 lub 21:9 poziomo, 9:16 pionowo, 4:3, 3:4, 3:2, 2:3, 1:1. Zostaw puste dla kwadratu. Każdy model dostaje najbliższe proporcje, jakie obsługuje; wynik podaje prawdziwą szerokość, wysokość i proporcje. Qwen Edit przy edycji obrazu referencyjnego zawsze zachowuje jego proporcje i pomija to pole, więc zostaw je wtedy puste.",
     },
     inputMediaUrl: {
       label: "URL obrazu referencyjnego",
@@ -137,12 +137,16 @@ export const translations: typeof enTranslations = {
         "Generowanie obrazu nie powiodło się: {{error}}",
       contentRejected:
         "Filtr treści dostawcy odrzucił ten prompt: {{error}}. To odmowa, nie awaria. Przeredaguj prompt albo wybierz model bez cenzury. Nie pobrano kredytów.",
+      providerPromptRejected:
+        "Dostawca obrazów odrzucił ten opis. Zmień go lub wybierz inny model. Nie pobraliśmy kredytów.",
       providerOutage:
         "Dostawca obrazów ma teraz awarię lub jest przeciążony: {{error}}. To awaria, nie odmowa. Spróbuj ponownie za minutę albo wybierz inny model. Nie pobrano kredytów.",
       providerError: "Błąd dostawcy: {{error}}",
       noImageUrl: "Dostawca nie zwrócił URL obrazu",
       noImageGenerated:
         "Model nie zwrócił żadnego obrazu. Zwykle oznacza to, że prompt został odrzucony (na przykład broń, prawdziwe osoby lub chronione postacie) albo żądanie nie jest obsługiwane przez ten model. Przeformułuj prompt lub wybierz inny model graficzny. Uwaga: modele text-to-image, takie jak ten, nie korzystają z obrazów referencyjnych. Za tę próbę nie pobrano kredytów.",
+      blankImage:
+        "Model zwrócił całkowicie czarny obraz, więc go odrzuciliśmy. Nie pobraliśmy za to kredytów. Spróbuj ponownie albo wybierz inny model graficzny.",
       creditsFailed: "Nie udało się odjąć kredytów za generowanie obrazu",
       apiKeyNotConfigured: "Klucz API nie jest skonfigurowany",
       externalServiceError: "Błąd zewnętrznej usługi: {{message}}",

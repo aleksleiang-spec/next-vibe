@@ -30,6 +30,10 @@ import type { EndpointLogger } from "../../logger/types";
 import { realtimeEnv } from "../../realtime/server/env";
 import { serverSystemEnv } from "./env";
 import { NEXT_PORT_OFFSET } from "./pid";
+import {
+  startStartupPhase,
+  trackStartupPhase,
+} from "./start/startup-phases";
 
 /**
  * Offset of the WebSocket sidecar in direct mode, where the app server already
@@ -99,6 +103,7 @@ export const IOREDIS_WARM_STEPS = [
   "ioredis/built/resp/decoder.js",
   "ioredis/built/DataHandler.js",
   "ioredis/built/redis/event_handler.js",
+  "node:net",
   "node:tls",
   "node:dns",
   "denque",
@@ -162,19 +167,32 @@ export function warmRealtimeModules(logger: EndpointLogger): Promise<void> {
       const skipped: string[] = [];
       for (const step of IOREDIS_WARM_STEPS) {
         const cpuStarted = process.cpuUsage();
+        const threadCpuStarted = process.threadCpuUsage?.();
         const startedAt = performance.now();
+        const endPhase = startStartupPhase(`redis-import:${step}`);
         try {
           requireRedisDependency(step);
         } catch {
           skipped.push(step);
+        } finally {
+          endPhase();
         }
         const elapsedMs = Math.round(performance.now() - startedAt);
         if (elapsedMs >= SLOW_WARM_STEP_MS) {
           const cpu = process.cpuUsage(cpuStarted);
+          const threadCpu = threadCpuStarted
+            ? process.threadCpuUsage?.(threadCpuStarted)
+            : undefined;
           logger.warn("[Proxy] Redis warm-up step held the event loop", {
             step,
             elapsedMs,
             processCpuMs: Math.round((cpu.user + cpu.system) / 1000),
+            refusalDetail: {
+              threadCpuMs: threadCpu
+                ? Math.round((threadCpu.user + threadCpu.system) / 1000)
+                : null,
+              skippedDependencies: skipped.length,
+            },
             uptimeSec: Math.round(process.uptime()),
           });
         }
@@ -187,7 +205,9 @@ export function warmRealtimeModules(logger: EndpointLogger): Promise<void> {
         );
       }
     }
-    await import("../../realtime/server/server");
+    await trackStartupPhase("realtime-server-import", () =>
+      import("../../realtime/server/server"),
+    );
     await yieldToLoop();
   })();
   return realtimeWarmup;
@@ -216,12 +236,17 @@ export async function startWebProxy({
 }): Promise<WebProxyHandle | undefined> {
   await warmRealtimeModules(logger);
   const { startWebSocketServer } = await import("../../realtime/server/server");
-  return startWebSocketServer({
-    port,
-    appPort,
-    isRendererReady,
-    isDevSsrPriming,
-    reusePort,
-    logger,
-  });
+  const endBind = startStartupPhase("realtime-listener-start");
+  try {
+    return startWebSocketServer({
+      port,
+      appPort,
+      isRendererReady,
+      isDevSsrPriming,
+      reusePort,
+      logger,
+    });
+  } finally {
+    endBind();
+  }
 }

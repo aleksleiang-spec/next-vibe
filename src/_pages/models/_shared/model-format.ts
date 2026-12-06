@@ -7,7 +7,7 @@ import type { ChatModelId } from "next-vibe/agent/ai-stream/models";
 import type { Modality } from "next-vibe/agent/models/enum";
 import {
   CHAT_MESSAGE_PRICE_REFERENCE,
-  providerUsdToCredits,
+  listedTokenRateToCredits,
 } from "next-vibe/agent/models/models";
 import {
   ContentLevel,
@@ -262,7 +262,10 @@ export function tierPriceText(
             ? []
             : [
                 t(key, {
-                  price: formatMoney(providerUsdToCredits(usd), locale),
+                  price: formatMoney(
+                    listedTokenRateToCredits(usd, facts.priceApiProvider),
+                    locale,
+                  ),
                 }),
               ],
         )
@@ -560,4 +563,3 @@ export function chatHref(
   });
   return `/${locale}/threads/private/new?${query.toString()}`;
 }
-

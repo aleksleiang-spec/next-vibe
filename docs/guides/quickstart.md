@@ -339,7 +339,7 @@ vibe hello_world --name="John"
 
 ### Explore the Example
 
-- **[Unbottled.ai](https://unbottled.ai)** - Full commercial AI platform (<!-- model-count -->125+<!-- /model-count --> chat models) built with NextVibe
+- **[Unbottled.ai](https://unbottled.ai)** - Full commercial AI platform (<!-- model-count -->130+<!-- /model-count --> chat models) built with NextVibe
 
 ### Build Your Feature
 

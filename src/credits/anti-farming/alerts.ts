@@ -2,6 +2,12 @@
  * Burst alert: mail the ops inboxes when enforced subnet/ASN limit events
  * pile up (thresholds in ./config.ts). Rate limited by a `burst_alert` marker
  * row in anti_farming_events claimed under a shared PostgreSQL lock.
+ *
+ * Scoring: an enforced limit counts once per event (each one is a refusal),
+ * a `related_pool_link` counts once per network. One busy network linking
+ * hundreds of guests is one signal, not hundreds. Crawler user agents record
+ * `crawler_pool_link` instead (related-pool.ts): listed in the mail as
+ * context, never scored.
  */
 
 import "server-only";
@@ -10,6 +16,7 @@ import { and, count, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { defaultLocale } from "next-vibe/core/i18n/core/config";
 import { parseError } from "next-vibe/core/utils/parse-error";
 import { db } from "next-vibe/database";
+import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
 import {
@@ -18,6 +25,9 @@ import {
   BURST_ALERT_WINDOW_MINUTES,
 } from "./config";
 import { type AntiFarmingEventKind, antiFarmingEvents } from "./db";
+
+/** Crawler cohorts listed in the mail (context only) */
+const CRAWLER_COHORT_LINES = 10;
 
 /** Ops inboxes only (platform system mail). Never a personal address. */
 export const BURST_ALERT_RECIPIENTS = [
@@ -34,8 +44,31 @@ export const BURST_EVENT_KINDS = [
   "related_pool_link",
 ] as const satisfies readonly AntiFarmingEventKind[];
 
+/** Burst kinds scored once per network instead of once per event */
+export const PER_NETWORK_BURST_KINDS = [
+  "related_pool_link",
+] as const satisfies readonly AntiFarmingEventKind[];
+
 export function isBurstEventKind(kind: AntiFarmingEventKind): boolean {
   return BURST_EVENT_KINDS.some((k) => k === kind);
+}
+
+/** Pure scoring of grouped (kind, network) rows, see the file header */
+export function burstScore(
+  rows: readonly {
+    kind: AntiFarmingEventKind;
+    subnet: string | null;
+    events: number;
+  }[],
+): number {
+  return rows.reduce(
+    (sum, row) =>
+      sum +
+      (PER_NETWORK_BURST_KINDS.some((k) => k === row.kind)
+        ? 1
+        : Number(row.events)),
+    0,
+  );
 }
 
 /** Pure decision: enough events, and no alert inside the cooldown */
@@ -84,7 +117,7 @@ export async function maybeSendBurstAlert(
       )
       .groupBy(antiFarmingEvents.kind, antiFarmingEvents.subnet)
       .orderBy(desc(count()));
-    const eventsInWindow = rows.reduce((sum, r) => sum + Number(r.events), 0);
+    const eventsInWindow = burstScore(rows);
     if (eventsInWindow < BURST_ALERT_THRESHOLD) {
       return false;
     }
@@ -127,17 +160,42 @@ export async function maybeSendBurstAlert(
       return false;
     }
 
+    const crawlerRows = await db
+      .select({ subnet: antiFarmingEvents.subnet, events: count() })
+      .from(antiFarmingEvents)
+      .where(
+        and(
+          eq(antiFarmingEvents.kind, "crawler_pool_link"),
+          gte(antiFarmingEvents.createdAt, windowStart),
+        ),
+      )
+      .groupBy(antiFarmingEvents.subnet)
+      .orderBy(desc(count()))
+      .limit(CRAWLER_COHORT_LINES);
+
     const subject = `[unbottled anti-farming] ${String(eventsInWindow)} free-credit signals in ${String(BURST_ALERT_WINDOW_MINUTES)} min`;
     const lines = rows.map(
       (r) =>
         `${String(r.events).padStart(4)}  ${r.kind.padEnd(22)} ${r.subnet ?? "-"}`,
     );
+    const crawlerLines = crawlerRows.map(
+      (r) => `${String(r.events).padStart(4)}  ${r.subnet ?? "-"}`,
+    );
     const body = [
       `${String(eventsInWindow)} free-credit signals since ${windowStart.toISOString()} (threshold ${String(BURST_ALERT_THRESHOLD)}).`,
+      "Scoring: each enforced limit counts once, related_pool_link counts once per network.",
       "Related signups and visits share free credits. Accounts can sign up, use the product and buy credits.",
       "",
       "count  kind                   network",
       ...lines,
+      ...(crawlerLines.length > 0
+        ? [
+            "",
+            "Crawler user agents linked into hosting pools (not scored):",
+            "count  network",
+            ...crawlerLines,
+          ]
+        : []),
       "",
       "Admin report: vibe --hermes --thea anti-farming-report",
       `Next alert at the earliest in ${String(BURST_ALERT_COOLDOWN_HOURS)} h.`,
@@ -147,7 +205,7 @@ export async function maybeSendBurstAlert(
       await import("@/messenger/providers/email/smtp-client/email-sending/repository");
     const { CampaignType } = await import("@/messenger/accounts/enum");
     const { BurstAlertMail } = await import("./burst-alert-mail");
-    let sent = false;
+    let sentCount = 0;
     for (const to of BURST_ALERT_RECIPIENTS) {
       const result = await EmailSendingRepository.sendEmail(
         {
@@ -164,7 +222,7 @@ export async function maybeSendBurstAlert(
         defaultLocale,
       );
       if (result.success) {
-        sent = true;
+        sentCount++;
       } else {
         logger.error("Anti-farming burst alert mail failed", {
           to,
@@ -172,7 +230,13 @@ export async function maybeSendBurstAlert(
         });
       }
     }
-    logger.warn("Anti-farming burst alert", {
+    const linkedPoolRows = rows.filter(
+      ({ kind }) => kind === "related_pool_link",
+    );
+    const linkedPoolScore = burstScore(linkedPoolRows);
+    const enforcedLimitScore = eventsInWindow - linkedPoolScore;
+    const sent = sentCount > 0;
+    const evidence = {
       eventsInWindow,
       threshold: BURST_ALERT_THRESHOLD,
       windowMinutes: BURST_ALERT_WINDOW_MINUTES,
@@ -180,8 +244,26 @@ export async function maybeSendBurstAlert(
         .size,
       dominantKind: rows[0]?.kind,
       dominantBucketEvents: Number(rows[0]?.events ?? 0),
+      crawlerNetworks: crawlerRows.length,
       sent,
-    });
+      refusalDetail: {
+        linkedPoolScore,
+        linkedPoolEvents: linkedPoolRows.reduce(
+          (total, { events }) => total + Number(events),
+          0,
+        ),
+        enforcedLimitScore,
+        sentCount,
+      },
+    };
+    if (
+      enforcedLimitScore === 0 &&
+      sentCount === BURST_ALERT_RECIPIENTS.length
+    ) {
+      logger.info(OperationalOutcome.RELATED_POOL_BURST_NOTIFIED, evidence);
+    } else {
+      logger.warn("Anti-farming burst alert", evidence);
+    }
     return sent;
   } catch (error) {
     logger.error("Anti-farming burst alert check failed", parseError(error));

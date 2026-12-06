@@ -54,6 +54,7 @@ import {
 import { LINK_CLASS } from "../../compare/_shared/compare-data";
 import { requireBlogPostLocale } from "../post-locale";
 import { blogPostSeoLocales } from "../posts-meta";
+import type { RelatedModelLink } from "../related-models-data";
 import { scopedTranslation } from "./i18n";
 
 export const revalidate = 3600;
@@ -196,13 +197,15 @@ interface Props {
 
 export interface OllamaPostPageData {
   locale: CountryLanguage;
+  relatedModels: RelatedModelLink[];
 }
 
 export async function tanstackLoader({
   params,
 }: Props): Promise<OllamaPostPageData> {
   const locale = requireBlogPostLocale(SLUG, (await params).locale);
-  return { locale };
+  const { loadRelatedModels } = await import("../related-models-data");
+  return { locale, relatedModels: await loadRelatedModels(SLUG) };
 }
 
 export const generateMetadata = async ({
@@ -251,7 +254,10 @@ function CodeStep({
   );
 }
 
-export function TanstackPage({ locale }: OllamaPostPageData): JSX.Element {
+export function TanstackPage({
+  locale,
+  relatedModels,
+}: OllamaPostPageData): JSX.Element {
   const { t } = scopedTranslation.scopedT(locale);
   const { t: configT } = configScopedTranslation.scopedT(locale);
   const appName = configT("appName");
@@ -504,6 +510,7 @@ export function TanstackPage({ locale }: OllamaPostPageData): JSX.Element {
 
         <ArticleEnd
           post={{ slug: SLUG, locale }}
+          relatedModels={relatedModels}
           back={back}
           title={t("cta.title")}
           subtitle={t("cta.subtitle", { appName })}

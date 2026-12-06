@@ -13,6 +13,8 @@ export const translations: typeof enTranslations = {
     leadCap: "Limite visiteur atteinte",
     ipCap: "Limite IP atteinte",
     singleRequest: "Requête trop coûteuse",
+    taper: "Plafond du soir : modèle plus léger proposé",
+    newcomerOnly: "Réservé aux nouveaux",
     failClosed: "Bloqué, contrôle du plafond en échec",
     poolReserved: "Crédits réservés",
     threshold80: "80 % du plafond utilisés",
@@ -177,6 +179,8 @@ export const translations: typeof enTranslations = {
       "Le quota gratuit restant aujourd’hui ne suffit pas pour cette demande. Réessayez demain ou utilisez des crédits payants.",
     leadCapExceeded:
       "Limite gratuite du jour atteinte sur cet appareil ou ce réseau. Vos crédits gratuits restent sur votre compte et fonctionneront de nouveau demain. Les crédits payants marchent tout de suite.",
+    newcomersOnly:
+      "Les crédits gratuits du jour sont presque épuisés, le reste va aux personnes qui viennent pour la première fois. Vos crédits gratuits reviennent après la remise à zéro quotidienne. Les crédits payants marchent tout de suite.",
     reservedByRunningReply:
       "Vos crédits gratuits couvrent encore une réponse en cours. Attendez qu'elle se termine, puis renvoyez.",
     heldByRunningReply:

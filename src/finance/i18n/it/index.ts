@@ -10,8 +10,7 @@ export const translations: typeof enTranslations = {
     back: "Indietro",
     openFullPl: "Conto economico completo",
     loading: "Caricamento del risultato mensile…",
-    selectCompany:
-      "Scegli un’azienda per consultare il risultato mensile.",
+    selectCompany: "Scegli un’azienda per consultare il risultato mensile.",
     unallocatedRevenue:
       "Ricavi contabilizzati senza attribuzione ai modelli: {{amount}}",
     estimatedCosts: "Costi stimati dei modelli: {{amount}}",
@@ -162,16 +161,21 @@ export const translations: typeof enTranslations = {
   openUncensoredReconciliation: {
     window: "OpenUncensored del {{day}} (UTC). {{outcome}}",
     balanceGap: "Manca una rilevazione del saldo a mezzanotte UTC.",
-    invalidBalance: "Non è stato possibile convalidare una rilevazione del saldo a mezzanotte UTC.",
+    invalidBalance:
+      "Non è stato possibile convalidare una rilevazione del saldo a mezzanotte UTC.",
     credentialChanged: "La chiave API è cambiata tra le due rilevazioni.",
     fundingUnresolved:
       "Per questo intervallo mancano conferme su ricariche e rettifiche del saldo.",
-    missingAttempts: "I dati sui costi dei tentativi mancano o sono incompleti.",
+    missingAttempts:
+      "I dati sui costi dei tentativi mancano o sono incompleti.",
+    partialComparison:
+      "Il portafoglio ha addebitato {{actual}}. I tentativi registrati sono costati {{recorded}} ({{drift}}). Mancano alcuni costi per verificare la soglia del 5%.",
     withinLimit:
       "Dal saldo sono stati scalati {{actual}}. I tentativi registrati sono costati {{recorded}}. Lo scostamento del {{drift}} rientra nella soglia del 5%.",
     drift:
       "Dal saldo sono stati scalati {{actual}}. I tentativi registrati sono costati {{recorded}}. Lo scostamento del {{drift}} supera la soglia del 5% in valore assoluto.",
-    zeroSpend: "Nessun addebito sul saldo. I tentativi risultano costati {{recorded}}.",
+    zeroSpend:
+      "Nessun addebito sul saldo. I tentativi risultano costati {{recorded}}.",
     readFailed: "Non è stato possibile leggere i dati per la riconciliazione.",
   },
   spendAlert: {
@@ -275,7 +279,8 @@ export const translations: typeof enTranslations = {
       refundSpike: "Spicca di rimborso",
       disputeSpike: "Spicca di dispersione",
       cancellationSpike: "Spicca di cancellazione",
-      billingGap: "Spazzola di fatturazione",
+      billingGap: "Scostamento di fatturazione",
+      checkoutStall: "Pagamenti non completati",
     },
     severity: {
       warning: "Avvertenza",
@@ -294,7 +299,10 @@ export const translations: typeof enTranslations = {
       nanoGptAutoTopUpFloorUsd: "NanoGPT auto piano di allarme superiore (USD)",
       nanoGptAutoTopUpGraceHours: "NanoGPT auto top-up periodo di grazia (ore)",
       veniceAutoTopUpFloorUsd: "Venice auto piano di allarme superiore (USD)",
-      modelsLabLowBalanceUsd: "Soglia saldo ModelsLab (USD)",
+      modelsLabAutoTopUpFloorUsd:
+        "Soglia di allarme ricarica automatica ModelsLab (USD)",
+      modelsLabAutoTopUpGraceHours:
+        "Tolleranza ricarica automatica ModelsLab (ore)",
       edenAiLowBalanceUsd: "Soglia saldo Eden AI (USD)",
       mojeekLowBalanceUsd: "Soglia saldo Mojeek (USD)",
       yepLowBalanceUsd: "Soglia saldo Yep (USD)",
@@ -350,6 +358,34 @@ export const translations: typeof enTranslations = {
       paidMarginUsd: "Margine dell’uso a pagamento ($)",
       paidMarginPct: "Margine dell’uso a pagamento (%)",
       alerts: "Avvisi sollevati",
+    },
+  },
+  marginGuard: {
+    title: "Controllo margine fornitori",
+    titleShort: "Controllo margine",
+    description:
+      "Verifica giornaliera delle ultime 24 ore: spesa del wallet di ogni fornitore rispetto al nostro registro, e costo registrato di ogni modello media rispetto ai crediti addebitati. Avvisa hi@ e thea@ quando qualcosa scende sotto il 30% di margine netto.",
+    taskName: "Controllo margine fornitori",
+    taskDescription:
+      "Ogni giorno: segnala ogni fornitore e modello media sotto il 30% di margine netto nelle ultime 24 ore.",
+    fields: {
+      dryRun: {
+        label: "Prova",
+        description: "Calcola e mostra, senza inviare email",
+      },
+    },
+    response: {
+      windowFrom: "Inizio periodo (UTC)",
+      windowTo: "Fine periodo (UTC)",
+      providersChecked: "Fornitori verificati",
+      modelsChecked: "Modelli media verificati",
+      belowTarget: "Sotto il 30% netto",
+      alertsSent: "Avvisi inviati",
+    },
+    success: {
+      title: "Verifica margine completata",
+      description:
+        "Fornitori e modelli media verificati rispetto all'obiettivo del 30% netto",
     },
   },
   ingest: {

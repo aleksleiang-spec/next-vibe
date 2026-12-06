@@ -32,6 +32,8 @@ import type { JSX } from "react";
 import { NotificationType } from "@/notifications/enum";
 import { useNotificationBell } from "@/notifications/hooks";
 import { scopedTranslation } from "@/notifications/i18n";
+import { authPageHref } from "@/user/public/login/callback-url";
+import { scopedTranslation as loginTranslation } from "@/user/public/login/i18n";
 
 function TypeIcon({ type }: { type: string }): JSX.Element {
   switch (type) {
@@ -123,7 +125,20 @@ export function Notifications({
             )}
           </Div>
           <DropdownMenuSeparator />
-          {bell.items.length === 0 ? (
+          {bell.needsSignIn ? (
+            <Link
+              href={authPageHref(
+                locale,
+                "login",
+                `/${locale}/user/notifications`,
+              )}
+              className="w-full"
+            >
+              <DropdownMenuItem className="justify-center text-sm cursor-pointer">
+                {loginTranslation.scopedT(locale).t("titleShort")}
+              </DropdownMenuItem>
+            </Link>
+          ) : bell.items.length === 0 ? (
             <Div className="px-3 py-6 text-center">
               <P className="text-sm text-gray-500 dark:text-gray-400">
                 {bell.isLoading ? t("bell.loading") : t("bell.empty")}
@@ -175,12 +190,16 @@ export function Notifications({
               );
             })
           )}
-          <DropdownMenuSeparator />
-          <Link href={`/${locale}/user/notifications`} className="w-full">
-            <DropdownMenuItem className="justify-center text-sm cursor-pointer">
-              {t("bell.viewAll")}
-            </DropdownMenuItem>
-          </Link>
+          {!bell.needsSignIn && (
+            <>
+              <DropdownMenuSeparator />
+              <Link href={`/${locale}/user/notifications`} className="w-full">
+                <DropdownMenuItem className="justify-center text-sm cursor-pointer">
+                  {t("bell.viewAll")}
+                </DropdownMenuItem>
+              </Link>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     </TooltipProvider>

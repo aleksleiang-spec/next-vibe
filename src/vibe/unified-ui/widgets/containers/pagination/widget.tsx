@@ -27,6 +27,7 @@ import {
   getTextSizeClassName,
 } from "../../../_shared/widget-helpers";
 import { scopedTranslation as reactScopedTranslation } from "../../../hooks/i18n";
+import { computePaginationBounds } from "./range";
 import type { PaginationWidgetConfig } from "./types";
 
 /**
@@ -80,15 +81,21 @@ export function PaginationWidget<
 
   const pagination = field.value;
 
-  const page = form.watch(`${fieldName}.page`) || 1;
-  const limit = form.watch(`${fieldName}.limit`) || 50;
-  const total =
-    typeof pagination.totalCount === "number" ? pagination.totalCount : 0;
-  const totalPages =
-    typeof pagination.pageCount === "number" ? pagination.pageCount : 1;
-
-  const canGoPrevious = page > 1;
-  const canGoNext = page < totalPages;
+  const {
+    page,
+    limit,
+    total,
+    totalPages,
+    startItem,
+    endItem,
+    canGoPrevious,
+    canGoNext,
+  } = computePaginationBounds({
+    page: form.watch(`${fieldName}.page`),
+    limit: form.watch(`${fieldName}.limit`),
+    totalCount: pagination.totalCount,
+    pageCount: pagination.pageCount,
+  });
 
   const handlePageChange = (newPage: number): void => {
     // Pagination is auto-refreshed via onChange action in field definition
@@ -105,9 +112,6 @@ export function PaginationWidget<
       form.setValue(`${fieldName}.page` as string, 1); // Reset to page 1
     }
   };
-
-  const startItem = total === 0 ? 0 : (page - 1) * limit + 1;
-  const endItem = Math.min(page * limit, total);
 
   return (
     <Div

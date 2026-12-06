@@ -20,6 +20,9 @@ import { JsonLd, type JsonLdNode } from "next-vibe/ui/components/json-ld";
 import { notFound } from "next-vibe/ui/lib/not-found";
 import type { JSX } from "react";
 
+import { ModelSearchTopics } from "@/_pages/story/_shared/search-topics/content";
+import { searchTopicCopy } from "@/_pages/story/_shared/search-topics/copy";
+import { isSearchTopicPath } from "@/_pages/story/_shared/search-topics/paths";
 import { configScopedTranslation } from "@/env/i18n";
 
 import type { ModelHistoryView } from "../_shared/model-changelog";
@@ -71,9 +74,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       tier: tierName(media.content, locale),
       type: t(`catalog.types.${media.type}`),
     };
-    const mediaMeta = mediaModelMeta(media, locale);
+    const path = `/models/${media.slug}`;
+    const mediaMeta = isSearchTopicPath(path)
+      ? searchTopicCopy(path, locale)
+      : mediaModelMeta(media, locale);
     return metadataGenerator(locale, {
-      path: `models/${media.slug}`,
+      path: path.slice(1),
       title: mediaMeta.title,
       category: t("meta.category"),
       description: mediaMeta.description,
@@ -86,9 +92,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     model: facts.name,
     lab: facts.labName,
   };
-  const meta = chatModelMeta(facts, locale);
+  const path = `/models/${facts.slug}`;
+  const meta = isSearchTopicPath(path)
+    ? searchTopicCopy(path, locale)
+    : chatModelMeta(facts, locale);
   return metadataGenerator(locale, {
-    path: `models/${facts.slug}`,
+    path: path.slice(1),
     title: meta.title,
     category: t("meta.category"),
     description: meta.description,
@@ -173,6 +182,10 @@ export function TanstackPage(data: ModelPageData): JSX.Element {
         hasPlanPricing={seo.plans !== null}
         sections={
           <>
+            <ModelSearchTopics
+              path={`/models/${data.facts.slug}`}
+              locale={data.locale}
+            />
             <ModelSeoSections
               locale={data.locale}
               model={data.facts.name}

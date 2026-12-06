@@ -75,6 +75,7 @@ import {
 } from "../../compare/_shared/compare-data";
 import { requireBlogPostLocale } from "../post-locale";
 import { blogPostSeoLocales } from "../posts-meta";
+import type { RelatedModelLink } from "../related-models-data";
 import {
   pickRow,
   UncensoredModelTable,
@@ -159,19 +160,25 @@ export interface DeepseekApiQuickstartPageData {
   subPrice: string;
   rows: UncensoredRow[];
   stockId: string;
+  relatedModels: RelatedModelLink[];
 }
 
 export async function tanstackLoader({
   params,
 }: Props): Promise<DeepseekApiQuickstartPageData> {
   const locale = requireBlogPostLocale(SLUG, (await params).locale);
-  const rows = await loadModelRowsByIds([...BUILD_IDS, STOCK_ID], locale);
+  const { loadRelatedModels } = await import("../related-models-data");
+  const [rows, relatedModels] = await Promise.all([
+    loadModelRowsByIds([...BUILD_IDS, STOCK_ID], locale),
+    loadRelatedModels(SLUG),
+  ]);
   return {
     locale,
     baseUrl: buildPublicApiBaseUrl(envClient.NEXT_PUBLIC_APP_URL, locale),
     subPrice: getApiAccessPrices(locale).subPrice,
     rows,
     stockId: pickRow(rows, [STOCK_ID])?.id ?? STOCK_ID,
+    relatedModels,
   };
 }
 
@@ -243,6 +250,7 @@ export function TanstackPage({
   subPrice,
   rows,
   stockId,
+  relatedModels,
 }: DeepseekApiQuickstartPageData): JSX.Element {
   const { t } = scopedTranslation.scopedT(locale);
   const { t: configT } = configScopedTranslation.scopedT(locale);
@@ -567,6 +575,7 @@ export function TanstackPage({
 
         <ArticleEnd
           post={{ slug: SLUG, locale }}
+          relatedModels={relatedModels}
           back={back}
           title={t("cta.title")}
           subtitle={t("cta.subtitle", stats)}

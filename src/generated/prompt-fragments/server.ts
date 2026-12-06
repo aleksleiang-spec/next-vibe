@@ -51,17 +51,10 @@ import { CortexNodeType } from "next-vibe/agent/cortex/enum";
 import { MEMORIES_PREFIX } from "next-vibe/agent/cortex/repository";
 import { scopedTranslation as chatScopedTranslation } from "next-vibe/agent/chat/i18n";
 
-/**
- * Combined server loader - pre-fetches shared data, then runs all fragment
- * build() calls in parallel. Returns leading/trailing arrays and byId map.
- */
-export async function loadAllPromptFragments(
+// These shared reads feed leading fragments only.
+async function enrichPromptParams(
   params: SystemPromptServerParams,
-): Promise<{
-  leading: Array<{ id: string; priority: number; str: string }>;
-  trailing: Array<{ id: string; priority: number; str: string }>;
-  byId: Record<string, string | null>;
-}> {
+): Promise<SystemPromptServerParams> {
   const userId = params.user.isPublic ? undefined : params.user.id;
 
   // Pre-fetch shared data used by multiple fragments in parallel
@@ -102,7 +95,7 @@ export async function loadAllPromptFragments(
       ),
     ]);
 
-  const enrichedParams: SystemPromptServerParams = {
+  return {
     ...params,
     isFreshUser:
       isFreshUserResult.status === "fulfilled"
@@ -116,35 +109,51 @@ export async function loadAllPromptFragments(
       appNameResult.status === "fulfilled" ? appNameResult.value : undefined,
   };
 
+}
+
+/**
+ * Combined server loader - pre-fetches shared data, then runs all fragment
+ * build() calls in parallel. Returns leading/trailing arrays and byId map.
+ */
+export async function loadAllPromptFragments(
+  params: SystemPromptServerParams,
+  trailingOnly = false,
+): Promise<{
+  leading: Array<{ id: string; priority: number; str: string }>;
+  trailing: Array<{ id: string; priority: number; str: string }>;
+  byId: Record<string, string | null>;
+}> {
+  const enrichedParams = trailingOnly ? params : await enrichPromptParams(params);
+
   // Run all fragment builds in parallel
   const settled = await Promise.allSettled([
-    autonomyStatusFragment.build(enrichedParams),
-    bootstrapFragment.build(enrichedParams),
-    codingAgentSettingFragment.build(enrichedParams),
-    contactFragment.build(enrichedParams),
+    trailingOnly ? null : autonomyStatusFragment.build(enrichedParams),
+    trailingOnly ? null : bootstrapFragment.build(enrichedParams),
+    trailingOnly ? null : codingAgentSettingFragment.build(enrichedParams),
+    trailingOnly ? null : contactFragment.build(enrichedParams),
     cortexFragment.build(enrichedParams),
-    desktopFragment.build(enrichedParams),
-    extraInstructionsFragment.build(enrichedParams),
+    trailingOnly ? null : desktopFragment.build(enrichedParams),
+    trailingOnly ? null : extraInstructionsFragment.build(enrichedParams),
     favoritesFragment.build(enrichedParams),
-    folderContextFragment.build(enrichedParams),
-    folderProjectFragment.build(enrichedParams),
-    formattingFragment.build(enrichedParams),
-    guestContextFragment.build(enrichedParams),
-    headlessContextFragment.build(enrichedParams),
-    identityFragment.build(enrichedParams),
-    languageFragment.build(enrichedParams),
-    mediaCapabilitiesFragment.build(enrichedParams),
-    messageMetadataFragment.build(enrichedParams),
-    platformOverviewFragment.build(enrichedParams),
-    remoteInstancesFragment.build(enrichedParams),
-    skillFragment.build(enrichedParams),
-    sshConnectionsFragment.build(enrichedParams),
-    subAgentGuardFragment.build(enrichedParams),
-    systemContextFragment.build(enrichedParams),
+    trailingOnly ? null : folderContextFragment.build(enrichedParams),
+    trailingOnly ? null : folderProjectFragment.build(enrichedParams),
+    trailingOnly ? null : formattingFragment.build(enrichedParams),
+    trailingOnly ? null : guestContextFragment.build(enrichedParams),
+    trailingOnly ? null : headlessContextFragment.build(enrichedParams),
+    trailingOnly ? null : identityFragment.build(enrichedParams),
+    trailingOnly ? null : languageFragment.build(enrichedParams),
+    trailingOnly ? null : mediaCapabilitiesFragment.build(enrichedParams),
+    trailingOnly ? null : messageMetadataFragment.build(enrichedParams),
+    trailingOnly ? null : platformOverviewFragment.build(enrichedParams),
+    trailingOnly ? null : remoteInstancesFragment.build(enrichedParams),
+    trailingOnly ? null : skillFragment.build(enrichedParams),
+    trailingOnly ? null : sshConnectionsFragment.build(enrichedParams),
+    trailingOnly ? null : subAgentGuardFragment.build(enrichedParams),
+    trailingOnly ? null : systemContextFragment.build(enrichedParams),
     threadRenameFragment.build(enrichedParams),
-    toolExecutionControlFragment.build(enrichedParams),
-    userNameFragment.build(enrichedParams),
-    webFragment.build(enrichedParams),
+    trailingOnly ? null : toolExecutionControlFragment.build(enrichedParams),
+    trailingOnly ? null : userNameFragment.build(enrichedParams),
+    trailingOnly ? null : webFragment.build(enrichedParams),
   ]);
   const results = settled.map((r) =>
     r.status === "fulfilled" ? r.value : null,

@@ -200,6 +200,28 @@ describe("IndexNow key preflight", () => {
 });
 
 describe("IndexNow streaming mode", () => {
+  it("reports a pre-response transport failure without retaining the request URL", async () => {
+    const server = serve(() => new Response(null, { status: 204 }));
+    const endpoint = `${server.url.origin}/indexnow`;
+    await server.stop(true);
+
+    const result = await submitIndexNowUrls(
+      "unbottled.ai",
+      "https://unbottled.ai",
+      urls.slice(0, 1),
+      endpoint,
+    );
+
+    expect(result).toMatchObject({
+      ok: false,
+      status: null,
+      body: "",
+      transportFailure: { method: "GET", phase: "response-headers" },
+    });
+    expect(result.transportFailure?.errorName.length).toBeGreaterThan(0);
+    expect(JSON.stringify(result)).not.toContain(INDEXNOW_KEY);
+  });
+
   it("prioritizes dated content before core pages and compare pairs last", () => {
     const input = [
       { url: "https://unbottled.ai/en-GLOBAL/models/compare/a/b", lastmod: null },

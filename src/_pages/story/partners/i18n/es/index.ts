@@ -5,15 +5,14 @@ export const translations: typeof enTranslations = {
     title: "Programa de socios {{appName}}: {{directPct}} recurrente",
     category: "Socios",
     description:
-      "Creadores, newsletters y directorios: gana el {{directPct}} de cada compra de quien envíes a {{appName}}. Recurrente, sin tope, medido por enlace. Créditos o BTC/USDC.",
+      "Creadores, newsletters y directorios: gana el {{directPct}} por cada compra que traigas a {{appName}}. Recurrente, sin tope. Cobro en créditos o BTC/USDC.",
     imageAlt: "Programa de socios de {{appName}}",
     keywords:
       "{{appName}}, programa de afiliados, programa de socios, afiliado de IA sin censura, comisión recurrente, programa para creadores, patrocinio de newsletter",
   },
   hero: {
     eyebrow: "Programa de socios",
-    title:
-      "Tu público quiere una IA sin sermones. Cobra por mandársela.",
+    title: "Tu público quiere una IA sin sermones. Cobra por mandársela.",
     subtitle:
       "El {{directPct}} de cada compra que hagan, mientras sigan pagando. Sin límite. Un enlace con seguimiento por vídeo, número o ficha, para ver exactamente qué convierte.",
     ctaPrimary: "Consigue tu enlace de socio",
@@ -116,7 +115,8 @@ export const translations: typeof enTranslations = {
   product: {
     label: "A dónde los mandas",
     title: "Una plataforma de IA que tu público puede recomendar de verdad",
-    intro: "Fácil de presentar porque arregla justo aquello de lo que la gente se queja.",
+    intro:
+      "Fácil de presentar porque arregla justo aquello de lo que la gente se queja.",
     choice: {
       title: "Modelos convencionales, abiertos y sin censura",
       body: "Los modelos más conocidos junto a modelos abiertos y sin censura, en un solo chat. Lo sin censura viene en dos tipos: modelos convencionales a los que se les han quitado las negativas, y UncensoredLM, entrenado con libros y documentos prohibidos en el internet convencional. Cada usuario cambia cuando quiere.",

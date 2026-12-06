@@ -1,7 +1,7 @@
 import { expect, it, spyOn } from "bun:test";
 import { rootlessToolExecutionContext } from "next-vibe/core/execution-context";
 import { wrapErrorResponse } from "next-vibe/core/route/next-response";
-import { ErrorResponseTypes, fail } from "next-vibe/core/route/response.schema";
+import { ErrorResponseTypes, fail, success } from "next-vibe/core/route/response.schema";
 import { UserPermissionRole } from "next-vibe/identity/roles/enum";
 import { createEndpointLogger } from "next-vibe/logger/server";
 import { Platform } from "next-vibe/platforms/platforms";
@@ -9,13 +9,14 @@ import { Platform } from "next-vibe/platforms/platforms";
 import { scopedTranslation as allowanceTranslation } from "@/credits/public-cap/i18n";
 
 import { AiStreamRepository } from "../ai-stream/repository";
+import { scopedTranslation as aiStreamTranslation } from "../ai-stream/stream/i18n";
 import endpoints from "./definition";
 import { ImageQuality, ImageSize } from "./enum";
 import { scopedTranslation } from "./i18n";
 import { ImageGenModelId } from "./models";
 import { ImageGenerationRepository } from "./repository";
 
-it("keeps the headless credit refusal on the image endpoint's HTTP 402 path", async () => {
+it("preserves credit refusals, stops and policy decisions on the headless image endpoint", async () => {
   const locale = "en-US";
   const { t } = scopedTranslation.scopedT(locale);
   const { t: allowanceT } = allowanceTranslation.scopedT(locale);
@@ -37,7 +38,39 @@ it("keeps the headless credit refusal on the image endpoint's HTTP 402 path", as
   });
   const stream = spyOn(AiStreamRepository, "createAiStream")
     .mockResolvedValueOnce(refusal)
-    .mockResolvedValueOnce(streamFailure);
+    .mockResolvedValueOnce(streamFailure)
+    .mockResolvedValueOnce(success({
+      success: true,
+      messageId: "fixture",
+      lastAiMessageId: "fixture",
+      lastAiMessageContent: null,
+      assistantMessageWritten: false,
+      cancelledBeforeOutput: true,
+      totalCreditsDeducted: 0,
+      pinnedToolCount: 0,
+    }))
+    .mockResolvedValueOnce(success({
+      success: true,
+      messageId: "fixture",
+      lastAiMessageId: "fixture",
+      lastAiMessageContent: null,
+      assistantMessageWritten: false,
+      providerFailureFinishReason: "content-filter",
+      totalCreditsDeducted: 0,
+      pinnedToolCount: 0,
+    }))
+    .mockResolvedValueOnce(success({
+      success: true,
+      messageId: "fixture",
+      lastAiMessageId: "fixture",
+      lastAiMessageContent: null,
+      assistantMessageWritten: false,
+      providerFailureFinishReason: "content-filter",
+      providerErrorText: "content-filter",
+      totalCreditsDeducted: 0.1,
+      pinnedToolCount: 0,
+    }));
+  const error = spyOn(logger, "error").mockImplementation(() => undefined);
   const submit = () =>
     ImageGenerationRepository.submit(
       {
@@ -79,7 +112,38 @@ it("keeps the headless credit refusal on the image endpoint's HTTP 402 path", as
       errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
     });
     expect(stream).toHaveBeenCalledTimes(2);
+
+    const { t: aiStreamT } = aiStreamTranslation.scopedT(locale);
+    expect(await submit()).toMatchObject({
+      success: false,
+      message: aiStreamT("errors.userDeclinedTool"),
+      errorType: ErrorResponseTypes.VALIDATION_ERROR,
+    });
+    expect(stream).toHaveBeenCalledTimes(3);
+
+    const filter = await submit();
+    expect(filter).toEqual(success({
+      imageUrl: "",
+      creditCost: 0,
+      refusal: {
+        kind: "contentPolicy",
+        message: t("post.errors.providerPromptRejected"),
+      },
+    }, { isErrorResponse: true }));
+    expect(stream).toHaveBeenCalledTimes(4);
+
+    expect(await submit()).toEqual(fail({
+      message: aiStreamT("errors.contentFiltered"),
+      errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
+    }));
+    expect(stream).toHaveBeenCalledTimes(5);
+    expect(stream).toHaveBeenLastCalledWith(expect.objectContaining({ awaitResult: true }));
+    expect(error).not.toHaveBeenCalledWith(
+      "[ImageGen] Headless model produced no image",
+      expect.anything(),
+    );
   } finally {
+    error.mockRestore();
     stream.mockRestore();
     warn.mockRestore();
   }

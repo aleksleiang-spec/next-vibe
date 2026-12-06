@@ -132,7 +132,7 @@ export const translations = {
   faq: {
     title: "FAQ",
     best: {
-      q: "What is the best AI fanfic writer with no filter?",
+      q: "What is the best uncensored AI fanfic writer?",
       a: "For long fics, the one that holds your bible and recent chapters at once: on {{appName}} that is {{longestName}}, about {{longestPages}} pages. For drafts and checks, a cheaper model like {{cheapestName}} works. All {{fictionCount}} fiction models are uncensored and run in the same chat.",
     },
     canon: {
@@ -156,7 +156,7 @@ export const translations = {
       a: "Yes, after a one-time 18+ confirmation. Uncensored models write dark canon without trimming it. Illegal content stays banned by our terms, whatever the fandom.",
     },
     writerLink: "Uncensored AI story writer: models and prices",
-    roleplayLink: "AI roleplay without a filter",
+    roleplayLink: "Uncensored AI roleplay",
     bestLink: "The best uncensored LLM, picked by job",
   },
   sources: {

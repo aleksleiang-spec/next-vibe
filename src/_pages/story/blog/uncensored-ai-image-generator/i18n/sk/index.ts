@@ -20,7 +20,7 @@ export const translations: typeof enTranslations = {
       "Modely na obrázky ({{modelCount}}) od vývojárov ({{labCount}}). Z toho bez cenzúry ({{uncensoredCount}}). Jeden zostatok, prehľad možností, cien aj slabých stránok každého modelu.",
   },
   intro: {
-    lead: "{{appName}} má obrazové modely AI bez cenzúry ({{uncensoredCount}}) popri otvorených ({{openCount}}) a bežných ({{mainstreamCount}}), od {{uncensoredPrice}} za obrázok bez cenzúry. Bez rozmazania. Vyskúšaj ich v prehliadači s {{guestCredits}} kreditmi zadarmo mesačne, bez registrácie, alebo používaj tie isté modely cez obrázkové API /v1 s akýmkoľvek plánom od {{subPrice}} mesačne. V čete ten istý zostatok pokrýva abliterated modely a UncensoredLM, trénovaný na knihách a dokumentoch zakázaných na mainstreamovom internete.",
+    lead: "{{appName}} má obrazové modely AI bez cenzúry ({{uncensoredCount}}) popri otvorených ({{openCount}}) a bežných ({{mainstreamCount}}), od {{uncensoredPrice}} za obrázok bez cenzúry. Bez rozmazania. Vyskúšaj ich v prehliadači s {{guestCredits}} kreditmi zadarmo mesačne, bez registrácie, alebo používaj tie isté modely cez obrázkové API /v1 s akýmkoľvek plánom od {{subPrice}} mesačne. V čete ten istý zostatok pokrýva abliterované modely a UncensoredLM, trénovaný na knihách a dokumentoch zakázaných na mainstreamovom internete.",
     p2: "Nižšie: ktoré obrazové modely sú naozaj bez cenzúry, všetky modely vedľa seba s úrovňou filtra a skutočnou cenou za obrázok, výber podľa úlohy a ako vytvoríš alebo upravíš obrázok v čete či na stránke generátora obrázkov.",
   },
   exists: {
@@ -187,7 +187,7 @@ export const translations: typeof enTranslations = {
       a: "Áno. API kompatibilné s OpenAI ponúka tie isté obrazové modely cez POST /v1/images/generations a POST /v1/images/edits, vrátane modelov bez cenzúry po jednorazovom potvrdení 18+. Kľúče API odomkne akýkoľvek nákup, plány od {{subPrice}} mesačne.",
     },
     videoLink: "Generátor videa AI bez cenzúry? Porovnanie všetkých modelov",
-    abliteratedLink: "Abliterated modely online: vyskúšaj ich v prehliadači",
+    abliteratedLink: "Abliterované modely online: vyskúšaj ich v prehliadači",
     noSignUpLink: "AI čet bez cenzúry a bez registrácie: kredity hostí",
     apiLink: "AI API bez cenzúry: kompatibilné s OpenAI a Anthropic",
     faqLink: "FAQ o AI bez cenzúry: priame odpovede",

@@ -30,6 +30,7 @@ import type { JwtPayloadType } from "../../../identity/auth/types";
 import type { EndpointLogger } from "../../../logger/types";
 import { VibeCheckRepository } from "../../../tooling/check/repository/repository";
 import { Platform } from "../../platforms";
+import { resolveBuildNodeOptions } from "../node-options";
 import { readPidFilePort, VIBE_START_PID_FILE } from "../pid";
 import type {
   RebuildRequestOutput,
@@ -178,7 +179,9 @@ export class RebuildRepository {
             ...process.env,
             NODE_ENV: "production",
             NEXT_DIST_DIR: stagingDir,
-            NODE_OPTIONS: "--max-old-space-size=16144",
+            // Caller's NODE_OPTIONS --max-old-space-size wins; otherwise use
+            // a cgroup-aware default (capped at 16384 MB).
+            NODE_OPTIONS: resolveBuildNodeOptions(process.env.NODE_OPTIONS),
           },
         });
         if (buildResult.status !== 0) {

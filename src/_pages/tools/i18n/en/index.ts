@@ -22,6 +22,11 @@ export const translations = {
     requiresConfirmation: "requires confirmation",
     loadingTools: "Loading tools...",
   },
+  guest: {
+    description: "Manage your account, check your credits and create with AI.",
+    signIn: "Sign in to see your tools",
+    publicTools: "Explore without signing in",
+  },
   loadError: {
     title: "The admin could not load",
     message:

@@ -29,6 +29,7 @@ import { coreClientEnv } from "../../core/env-client";
 import { defaultLocale } from "../../core/i18n/core/config";
 import { trackBackgroundWork } from "../../core/utils/background-work";
 import { db } from "../../database";
+import { databaseFailureDiagnostics } from "../../database/error-diagnostics";
 import { VibeMode } from "../../env/env-util";
 import { userLeadLinks } from "../../identity/lead/db";
 import { createEndpointLogger } from "../../logger/server";
@@ -115,6 +116,7 @@ class WsConnection {
   private stopped = false;
   private reconnectAttempt = 0;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  private firstDropRequestId: string | null = null;
   private releasePullSlot: (() => void) | null = null;
 
   /** Extra channel handlers registered by callers */
@@ -281,12 +283,16 @@ class WsConnection {
 
     const { remoteUrl, token, leadId } = this.config;
     const requestId = mintRequestId();
+    const firstDropRequestId = this.firstDropRequestId;
+    const retryParams = firstDropRequestId
+      ? `&retry=1&firstDropRequestId=${encodeURIComponent(firstDropRequestId)}`
+      : "";
 
     const wsBase = remoteUrl
       .replace(/^https:\/\//, "wss://")
       .replace(/^http:\/\//, "ws://")
       .replace(/\/$/, "");
-    const wsUrl = `${wsBase}/ws?token=${encodeURIComponent(token)}&leadId=${encodeURIComponent(leadId)}&connectorInstanceId=${encodeURIComponent(this.instanceId)}&requestId=${requestId}`;
+    const wsUrl = `${wsBase}/ws?token=${encodeURIComponent(token)}&leadId=${encodeURIComponent(leadId)}&connectorInstanceId=${encodeURIComponent(this.instanceId)}&requestId=${requestId}${retryParams}`;
 
     // Subscribe to the bridge endpoint's user-scoped channel on the peer —
     // the bridge transport is a regular scope:"user" event, so the peer's
@@ -334,8 +340,18 @@ class WsConnection {
 
     let everOpened = false;
     ws.addEventListener("open", () => {
+      if (this.ws !== ws) {
+        return;
+      }
       everOpened = true;
       this.onOpen(ws, remoteEventChannel);
+      if (firstDropRequestId) {
+        this.logger.info("[WsConnection] Replacement socket opened", {
+          instanceId: this.instanceId,
+          requestId,
+          firstDropRequestId,
+        });
+      }
     });
     ws.addEventListener("message", (event: MessageEvent) => {
       this.onMessage(event);
@@ -354,7 +370,7 @@ class WsConnection {
           },
         );
       }
-      this.onClose(ws);
+      this.onClose(ws, everOpened ? requestId : null);
     });
     ws.addEventListener("error", (event) => {
       const message =
@@ -371,6 +387,7 @@ class WsConnection {
         instanceId: this.instanceId,
         peer: remoteUrl,
         requestId,
+        firstDropRequestId,
         error: message,
         duringHandshake: !everOpened,
         attempt: this.reconnectAttempt,
@@ -388,7 +405,7 @@ class WsConnection {
       // A failed handshake (peer restarting) may never emit a close event in
       // every runtime — without this the retry loop would die silently.
       if (ws.readyState !== WebSocket.OPEN) {
-        this.onClose(ws);
+        this.onClose(ws, everOpened ? requestId : null);
       }
     });
   }
@@ -483,11 +500,12 @@ class WsConnection {
   }
 
   /** Socket closed: clear liveness and schedule a reconnect unless stopped. */
-  private onClose(closed: WebSocket): void {
+  private onClose(closed: WebSocket, openedRequestId: string | null): void {
     // A stale socket's late close must not tear down its replacement.
-    if (this.ws !== null && this.ws !== closed) {
+    if (this.ws !== closed) {
       return;
     }
+    this.firstDropRequestId = openedRequestId ?? this.firstDropRequestId;
     this.clearConnectedAt();
     if (this.stopped) {
       return;
@@ -523,13 +541,32 @@ class WsConnection {
       return;
     }
     if (this.reconnectAttempt >= 2) {
-      const fresh = await loadRowByInstanceId(this.currentInstanceId).catch(
-        (): null => null,
-      );
+      let fresh: Awaited<ReturnType<typeof loadRowByInstanceId>>;
+      try {
+        fresh = await loadRowByInstanceId(
+          this.currentInstanceId,
+          this.config.userId,
+        );
+      } catch (error) {
+        if (this.stopped) {
+          return;
+        }
+        this.logger.warn(
+          "[WsConnection] Reconnect could not reload credentials",
+          {
+            instanceId: this.currentInstanceId,
+            firstDropRequestId: this.firstDropRequestId,
+            attempt: this.reconnectAttempt,
+            ...(error instanceof Error && databaseFailureDiagnostics(error)),
+          },
+        );
+        this.scheduleReconnect();
+        return;
+      }
       if (this.stopped) {
         return;
       }
-      if (!fresh || fresh === "undialable") {
+      if (!fresh || fresh === "undialable" || fresh.id !== this.config.id) {
         this.logger.info(
           fresh === "undialable"
             ? "[WsConnection] Peer is reverse-ws only (never dialed) — stopping reconnect"

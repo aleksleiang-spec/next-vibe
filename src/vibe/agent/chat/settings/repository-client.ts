@@ -10,6 +10,7 @@ import { success } from "next-vibe/core/route/response.schema";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
 import type { EndpointLogger } from "next-vibe/logger/types";
 import { storage } from "next-vibe/ui/lib/storage";
+import { z } from "zod";
 
 import { DEFAULT_CHAT_MODEL_SELECTION } from "../../ai-stream/constants";
 import {
@@ -28,11 +29,15 @@ import { normalizeSelectedSkill } from "../../skills/constants";
 import { pickSkillVariant } from "../../skills/pick-variant";
 import { ViewMode } from "../enum";
 import { isSkillVariantId, parseSkillId } from "../slugify";
-import { DEFAULT_TURN_STEP_LIMIT } from "./constants";
+import {
+  DEFAULT_TURN_CREDIT_LIMIT,
+  DEFAULT_TURN_STEP_LIMIT,
+} from "./constants";
 import type {
   ChatSettingsGetResponseOutput,
   ChatSettingsUpdateRequestOutput,
 } from "./definition";
+import { DetailsDisplay, DetailsDisplayDB } from "./enum";
 import {
   AUTOPILOT_DEFAULT_SCHEDULE,
   DREAM_DEFAULT_SCHEDULE,
@@ -43,6 +48,8 @@ import {
  * Storage key for chat settings
  */
 const STORAGE_KEY = "chat-settings-v5";
+
+const detailsDisplaySchema = z.enum(DetailsDisplayDB);
 
 /**
  * Chat Settings Repository Client
@@ -110,9 +117,11 @@ export class ChatSettingsRepositoryClient {
       activeFavoriteId: null,
       ttsAutoplay: false,
       viewMode: ViewMode.LINEAR,
+      detailsDisplay: DetailsDisplay.AUTO,
       searchProvider: null,
       codingAgent: null,
       turnStepLimit: DEFAULT_TURN_STEP_LIMIT,
+      turnCreditLimit: DEFAULT_TURN_CREDIT_LIMIT,
       dreamerEnabled: false,
       dreamerFavoriteId: null,
       dreamerSchedule: DREAM_DEFAULT_SCHEDULE,
@@ -173,6 +182,9 @@ export class ChatSettingsRepositoryClient {
         ttsLanguage: ttsLanguageSchema.safeParse(overrides.ttsLanguage).data,
         sttLanguage: sttLanguageSchema.safeParse(overrides.sttLanguage).data,
         viewMode: overrides.viewMode ?? defaults.viewMode,
+        detailsDisplay:
+          detailsDisplaySchema.safeParse(overrides.detailsDisplay).data ??
+          defaults.detailsDisplay,
         searchProvider:
           "searchProvider" in overrides
             ? overrides.searchProvider
@@ -182,6 +194,7 @@ export class ChatSettingsRepositoryClient {
             ? overrides.codingAgent
             : defaults.codingAgent,
         turnStepLimit: defaults.turnStepLimit,
+        turnCreditLimit: defaults.turnCreditLimit,
         dreamerEnabled: overrides.dreamerEnabled ?? defaults.dreamerEnabled,
         dreamerFavoriteId:
           "dreamerFavoriteId" in overrides
@@ -273,6 +286,9 @@ export class ChatSettingsRepositoryClient {
     if (settings.viewMode !== defaults.viewMode) {
       overrides.viewMode = settings.viewMode;
     }
+    if (settings.detailsDisplay !== defaults.detailsDisplay) {
+      overrides.detailsDisplay = settings.detailsDisplay;
+    }
     if (settings.searchProvider !== defaults.searchProvider) {
       overrides.searchProvider = settings.searchProvider;
     }
@@ -347,6 +363,7 @@ export class ChatSettingsRepositoryClient {
       ttsLanguage: updates.ttsLanguage ?? current.ttsLanguage,
       sttLanguage: updates.sttLanguage ?? current.sttLanguage,
       viewMode: updates.viewMode ?? current.viewMode,
+      detailsDisplay: updates.detailsDisplay ?? current.detailsDisplay,
       searchProvider:
         updates.searchProvider !== undefined
           ? updates.searchProvider
@@ -356,6 +373,7 @@ export class ChatSettingsRepositoryClient {
           ? updates.codingAgent
           : current.codingAgent,
       turnStepLimit: current.turnStepLimit,
+      turnCreditLimit: current.turnCreditLimit,
       dreamerEnabled:
         updates.dreamerEnabled !== undefined
           ? updates.dreamerEnabled

@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Censura dei pagamenti: via le carte, ma non abbiamo ceduto",
     description:
-      "Il nostro processore di carte ha bollato un'IA per la libertà di parola come contenuto per adulti. Non abbiamo castrato nulla. Carte tornate in 4 ore e mezza.",
+      "Il nostro processore ha bollato un'IA per la libertà di parola come contenuto adulto. Non abbiamo censurato nulla. Carte attive in 4,5 ore.",
     category: "Dietro le quinte",
     imageAlt:
       "Censura dei pagamenti: come {{appName}} ha tenuto i suoi modelli senza censura dopo il blocco dei pagamenti con carta",

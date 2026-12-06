@@ -26,7 +26,7 @@ import { cn } from "next-vibe/unified-ui/_shared/cn";
 import type { JSX } from "react";
 import { useRef, useState } from "react";
 
-import { STANDARD_MARKUP_PERCENTAGE } from "@/products/constants";
+import { CREDIT_VALUE_USD } from "@/products/constants";
 import {
   formatCreditsAsMoney,
   formatCreditUnitPrice,
@@ -56,6 +56,7 @@ import {
   type ModelOptionTokenBased,
   PRICE_REFERENCE_STT_SECONDS,
   PRICE_REFERENCE_TTS_CHARS,
+  providerUsdToCredits,
 } from "../models";
 
 /**
@@ -305,7 +306,10 @@ export function ModelCreditDisplay({
     const totalCost = getModelPrice(model);
     const displayCostPerSecond =
       Math.round(
-        model.creditCostPerSecond * (1 + STANDARD_MARKUP_PERCENTAGE) * 10000,
+        providerUsdToCredits(
+          model.creditCostPerSecond * CREDIT_VALUE_USD,
+          model.apiProvider,
+        ) * 10000,
       ) / 10000;
     costText = t("creditDisplay.badge.perClip", {
       cost: formatNumber(totalCost),
@@ -350,8 +354,10 @@ export function ModelCreditDisplay({
   } else if (model.creditCostPerCharacter !== undefined) {
     // TTS (cost per character) - badge shows average cost like LLMs
     const avgCost = getModelPrice(model); // average for ~600 chars
-    const costPerCharWithMarkup =
-      model.creditCostPerCharacter * (1 + STANDARD_MARKUP_PERCENTAGE);
+    const costPerCharWithMarkup = providerUsdToCredits(
+      model.creditCostPerCharacter * CREDIT_VALUE_USD,
+      model.apiProvider,
+    );
     const ttsScenarios = [
       { name: "creditDisplay.media.ttsScenarios.short" as const, chars: 200 },
       {
@@ -432,8 +438,10 @@ export function ModelCreditDisplay({
   ) {
     // STT (cost per second - no defaultDurationSeconds) - badge shows average cost
     const avgCost = getModelPrice(model); // average for ~30s
-    const costPerSecWithMarkup =
-      model.creditCostPerSecond * (1 + STANDARD_MARKUP_PERCENTAGE);
+    const costPerSecWithMarkup = providerUsdToCredits(
+      model.creditCostPerSecond * CREDIT_VALUE_USD,
+      model.apiProvider,
+    );
     const sttScenarios = [
       { name: "creditDisplay.media.sttScenarios.short" as const, seconds: 15 },
       {

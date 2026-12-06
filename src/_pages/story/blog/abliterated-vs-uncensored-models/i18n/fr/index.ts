@@ -2,29 +2,29 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Modèles ablitérés vs IA sans censure : différences",
+    title: "Modèles sans censure vs ablitérés : qui refuse moins ?",
     description:
-      "Ce que l'ablitération retire des poids d'un modèle, la différence avec un fine-tune sans censure et UncensoredLM, et où tester les deux en ligne gratis.",
+      "Fine-tuning sans censure ou poids ablitérés : voyez quels modèles refusent le moins, ce qui distingue UncensoredLM et testez les deux sans inscription.",
     category: "Guide des modèles",
     imageAlt: "Les trois types de modèles d'IA non censurés, expliqués",
     keywords:
-      "modèle abliteré, abliteré vs non censuré, qu'est-ce qu'un modèle abliteré, abliteration expliquée, LLM abliteré, modèles d'IA non censurés, IA non censurée, fine-tune non censuré, IA sans censure, abliterated vs uncensored, what is an abliterated model, abliterated LLM, uncensored AI models, GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Kimi K3.1 Pro Uncensored, UncensoredLM, {{appName}}",
+      "modèle ablitéré, ablitéré vs non censuré, qu'est-ce qu'un modèle ablitéré, ablitération expliquée, LLM ablitéré, modèles d'IA non censurés, IA non censurée, fine-tune non censuré, IA sans censure, abliterated vs uncensored, uncensored AI models, GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, Kimi K3.1 Pro Uncensored, UncensoredLM, {{appName}}",
   },
   hero: {
     backToBlog: "Retour au blog",
     category: "Guide des modèles",
     readTime: "8 min de lecture",
-    title: "Modèles abliterated vs sans censure : quelle différence ?",
+    title: "Modèles ablitérés vs sans censure : quelle différence ?",
     subtitle:
-      "Voyez comment la modification des poids peut agir sur les refus, le style et la précision. Comparez l’abliteration, le fine-tuning et l’approche suivie pour {{ownName}}.",
+      "Voyez comment la modification des poids peut agir sur les refus, le style et la précision. Comparez l’ablitération, le fine-tuning et l’approche suivie pour {{ownName}}.",
   },
   intro: {
-    lead: "Abliterated, c’est une façon de rendre un modèle sans censure. L’abliteration modifie les poids d’un modèle grand public pour supprimer la direction qui déclenche les refus : ses connaissances, son style et sa vision du monde restent familiers. Sans censure est le terme générique : il couvre aussi les modèles affinés pour répondre librement et ceux entraînés sur d’autres contenus.",
+    lead: "L’ablitération est une façon de rendre un modèle sans censure. L’ablitération modifie les poids d’un modèle grand public pour supprimer la direction qui déclenche les refus : ses connaissances, son style et sa vision du monde restent familiers. Sans censure est le terme générique : il couvre aussi les modèles affinés pour répondre librement et ceux entraînés sur d’autres contenus.",
     p2: "Cette troisième sorte, c’est {{ownName}}. UncensoredLM est entraîné sur des livres et des documents bannis de l’internet grand public, ce qui en fait un modèle aux opinions politiques à contre-courant.",
   },
   online: {
-    title: "Essayer un modèle abliterated en ligne",
-    directoryLink: "Voir les modèles abliterated disponibles dans le chat",
+    title: "Essayer un modèle ablitéré en ligne",
+    directoryLink: "Voir les modèles ablitérés disponibles dans le chat",
     guideLink: "Découvrir le chat IA et les modèles non censurés",
     compare:
       "Sur {{appName}}, la fiche de chaque modèle indique sa fenêtre de contexte, ses fonctions et le coût estimé avant de lancer le chat. Si le modèle d’origine est disponible, comparez les deux versions.",
@@ -38,12 +38,12 @@ export const translations: typeof enTranslations = {
     title: "Les trois méthodes",
     intro: "Du plus petit changement au plus grand.",
     abliterated: {
-      title: "1. Abliteré : le refus retiré des poids",
-      how: "L’abliteration consiste à modifier les poids du modèle pour réduire les refus appris. Une étude de 2024 a identifié une direction associée aux refus dans les modèles de chat testés. L’effet de la suppression de ce signal varie selon le modèle et la requête.",
+      title: "1. Ablitéré : le refus retiré des poids",
+      how: "L’ablitération consiste à modifier les poids du modèle pour réduire les refus appris. Une étude de 2024 a identifié une direction associée aux refus dans les modèles de chat testés. L’effet de la suppression de ce signal varie selon le modèle et la requête.",
       keeps:
         "Le style et les connaissances du modèle de départ restent souvent reconnaissables. Vérifiez la précision et l’usage des outils sur la version choisie.",
       changes:
-        "Une variante abliterated peut répondre à des requêtes que le modèle de départ refuse. Le résultat dépend du modèle et de la requête.",
+        "Une variante ablitérée peut répondre à des requêtes que le modèle de départ refuse. Le résultat dépend du modèle et de la requête.",
     },
     fineTuned: {
       title: "2. Fine-tuné : réentraîné pour répondre",
@@ -66,7 +66,7 @@ export const translations: typeof enTranslations = {
     sources: {
       paper:
         "Article : Refusal in language models is mediated by a single direction (arXiv)",
-      blog: "L'abliteration expliquée pas à pas (blog Hugging Face)",
+      blog: "L'ablitération expliquée pas à pas (blog Hugging Face)",
     },
   },
   ours: {
@@ -74,7 +74,7 @@ export const translations: typeof enTranslations = {
     intro:
       "Les autres modèles non censurés sur {{appName}} sont classés selon la méthode indiquée par leur fournisseur. Si celui-ci ne la publie pas, nous la laissons indéterminée.",
     abliterated: {
-      title: "Modèles abliterated disponibles ({{count}})",
+      title: "Modèles ablitérés disponibles ({{count}})",
       body: "Pour coder ou analyser, vérifiez la prise en charge des outils. Pour les longues conversations ou la fiction, comparez les fenêtres de contexte.",
     },
     fineTuned: {
@@ -100,7 +100,7 @@ export const translations: typeof enTranslations = {
     colContext: "Contexte",
     colPrice: "Prix par message",
     method: {
-      abliterated: "Abliteré",
+      abliterated: "Ablitéré",
       fineTuned: "Fine-tuné",
       ownWorldview: "Vision du monde propre",
       unlisted: "Non publiée",
@@ -122,11 +122,11 @@ export const translations: typeof enTranslations = {
       },
       voice: {
         title: "Le test de la voix",
-        body: "Demandez aux deux la même nouvelle courte. Une version abliterée se lit comme son modèle de base. Un fine-tune sonne nettement autrement : son propre rythme, ses propres mots fétiches.",
+        body: "Demandez aux deux la même nouvelle courte. Une version ablitérée se lit comme son modèle de base. Un fine-tune sonne nettement autrement : son propre rythme, ses propres mots fétiches.",
       },
       worldview: {
         title: "Le test de la vision du monde",
-        body: "Posez une question politique disputée et exigez une position claire, pas une liste de points de vue. Les modèles abliterés et fine-tunés répondent dans le cadrage de leur labo d'origine. {{ownName}} défend une position que les modèles grand public ne prendront pas.",
+        body: "Posez une question politique disputée et exigez une position claire, pas une liste de points de vue. Les modèles ablitérés et fine-tunés répondent dans le cadrage de leur labo d'origine. {{ownName}} défend une position que les modèles grand public ne prendront pas.",
       },
       switch: {
         title: "Changez de modèle en pleine discussion",
@@ -140,7 +140,7 @@ export const translations: typeof enTranslations = {
     title: "Ce que chaque méthode vous coûte",
     intro: "Aucune méthode n'est gratuite.",
     abliterated:
-      "Abliteré : peut perdre un peu d'exactitude. L'article qui a popularisé la méthode a mesuré une baisse sur les benchmarks après l'abliteration, et en a récupéré l'essentiel avec une passe d'entraînement supplémentaire. En échange, vous gardez les compétences du modèle de base, outils compris.",
+      "Ablitéré : peut perdre un peu d'exactitude. L'article qui a popularisé la méthode a mesuré une baisse sur les benchmarks après l'ablitération, et en a récupéré l'essentiel avec une passe d'entraînement supplémentaire. En échange, vous gardez les compétences du modèle de base, outils compris.",
     fineTuned:
       "Fine-tuné : ne vaut que ses données d'entraînement. Une belle prose sur les histoires, plus faible sur le code et l'analyse. Les fine-tunes de jeu de rôle sont des conteurs, pas des assistants.",
     ownWorldview:
@@ -149,9 +149,9 @@ export const translations: typeof enTranslations = {
   pick: {
     title: "Quel type pour quelle tâche",
     capability:
-      "Code, analyse, recherche sans refus : une version abliterée d'un modèle puissant.",
+      "Code, analyse, recherche sans refus : une version ablitérée d'un modèle puissant.",
     fiction:
-      "Jeu de rôle et fiction avec une voix vivante : un fine-tune, ou un modèle abliteré à long contexte pour les longues campagnes.",
+      "Jeu de rôle et fiction avec une voix vivante : un fine-tune, ou un modèle ablitéré à long contexte pour les longues campagnes.",
     viewpoint:
       "Politique, questions controversées, l'autre côté d'un débat : {{ownName}}.",
     unsure:
@@ -162,24 +162,24 @@ export const translations: typeof enTranslations = {
   faq: {
     title: "FAQ",
     whatIs: {
-      q: "Qu'est-ce qu'un modèle abliteré ?",
-      a: "Un modèle abliterated est un modèle de langage existant dont les poids ont été modifiés pour réduire les refus.",
+      q: "Qu'est-ce qu'un modèle ablitéré ?",
+      a: "Un modèle ablitéré est un modèle de langage existant dont les poids ont été modifiés pour réduire les refus.",
     },
     difference: {
-      q: "Quelle différence entre abliteré et non censuré ?",
-      a: "Non censuré, c'est le comportement : le modèle répond. Abliteré, c'est une façon d'y arriver. Les autres : un fine-tune de décensure, ou un entraînement sur un autre matériau, comme {{ownName}}. Sur {{appName}}, {{abliteratedCount}} modèles non censurés sont abliterés et {{fineTunedCount}} sont fine-tunés.",
+      q: "Quelle différence entre ablitéré et non censuré ?",
+      a: "Non censuré, c'est le comportement : le modèle répond. Ablitéré, c'est une façon d'y arriver. Les autres : un fine-tune de décensure, ou un entraînement sur un autre matériau, comme {{ownName}}. Sur {{appName}}, {{abliteratedCount}} modèles non censurés sont ablitérés et {{fineTunedCount}} sont fine-tunés.",
     },
     identify: {
-      q: "Comment savoir si un modèle d’IA est abliterated ?",
-      a: "Consultez la fiche du modèle ou les notes de version. Dans le catalogue de {{appName}}, la mention « abliterated » s’appuie sur la documentation du fournisseur.",
+      q: "Comment savoir si un modèle d’IA est ablitéré ?",
+      a: "Consultez la fiche du modèle ou les notes de version. Dans le catalogue de {{appName}}, la mention « ablitéré » s’appuie sur la documentation du fournisseur.",
     },
     worse: {
-      q: "L’abliteration peut-elle modifier la qualité d’un modèle ?",
+      q: "L’ablitération peut-elle modifier la qualité d’un modèle ?",
       a: "Oui. La modification des poids peut agir sur la précision, le style et d’autres capacités. Comparez la variante exacte au modèle d’origine sur la même tâche.",
     },
     truly: {
-      q: "{{ownName}} est-il un modèle abliterated ?",
-      a: "{{ownName}} est classé à part. Son développeur décrit un modèle entraîné sur d’autres sources pour proposer un autre point de vue. Les modèles abliterated de cette page sont des variantes de modèles existants, modifiées pour réduire les refus.",
+      q: "{{ownName}} est-il un modèle ablitéré ?",
+      a: "{{ownName}} est classé à part. Son développeur décrit un modèle entraîné sur d’autres sources pour proposer un autre point de vue. Les modèles ablitérés de cette page sont des variantes de modèles existants, modifiées pour réduire les refus.",
     },
     free: {
       q: "Puis-je essayer les modèles non censurés gratuitement ?",
@@ -195,7 +195,7 @@ export const translations: typeof enTranslations = {
   cta: {
     title: "Faites le test vous-même.",
     subtitle:
-      "{{guestCredits}} crédits gratuits par mois, sans compte. Abliteré, fine-tuné ou {{ownName}} : changez à chaque message.",
+      "{{guestCredits}} crédits gratuits par mois, sans compte. Ablitéré, fine-tuné ou {{ownName}} : changez à chaque message.",
     chat: "Lancer un chat incognito",
     models: "Voir tous les modèles",
   },

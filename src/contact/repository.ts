@@ -30,6 +30,10 @@ import type { ContactT } from "./i18n";
 import { isContactMessageEmpty } from "./message";
 import { sendContactNotifications } from "./notifications";
 import { sendAdminNotificationSms } from "./sms";
+import {
+  ContactThreadAttachmentRepository,
+  type ContactThreadAttachmentSummary,
+} from "./thread-attachment/repository";
 
 /**
  * Contact Repository Implementation
@@ -47,7 +51,9 @@ export class ContactRepository {
     t: ContactT,
     request?: Pick<NextRequest, "headers" | "nextUrl">,
   ): Promise<ResponseType<ContactResponse>> {
-    if (isContactMessageEmpty(data.message)) {
+    const attachThread = Boolean(data.shareThread && data.threadId);
+    // An attached thread speaks for itself: the message is optional then.
+    if (isContactMessageEmpty(data.message) && !attachThread) {
       logger.warn("Rejected contact form submission with an empty message", {
         leadId: user.leadId,
         subject: data.subject,
@@ -125,10 +131,44 @@ export class ContactRepository {
         status: [ContactStatus.NEW],
       };
 
+      // Attach the shared thread before notifying: the mail references it.
+      let threadAttachment: ContactThreadAttachmentSummary | undefined;
+      let threadAttachmentError: string | undefined;
+      if (attachThread && data.threadId) {
+        const attached = await ContactThreadAttachmentRepository.attach({
+          contactId: contact.id,
+          threadId: data.threadId,
+          rootFolderId: data.threadRootFolderId,
+          threadExport: data.threadExport,
+          user,
+          locale,
+          logger,
+          t,
+        });
+        if (attached.success) {
+          threadAttachment = attached.data;
+        } else {
+          // The request itself is saved; support sees why the thread is missing.
+          threadAttachmentError = attached.message;
+          logger.warn("Contact saved without its thread attachment", {
+            contactId: contact.id,
+            rootFolderId: data.threadRootFolderId ?? null,
+            error: attached.message,
+          });
+        }
+      }
+
       // Save first. All customer responses go through inbox review.
-      const smsData = { ...data, email };
+      // The incognito upload is stored above; it never rides along further.
+      const smsData = { ...data, email, threadExport: undefined };
       await sendContactNotifications(
-        { ...smsData, page },
+        {
+          ...smsData,
+          page,
+          contactId: contact.id,
+          threadAttachment,
+          threadAttachmentError,
+        },
         response,
         contact.id,
         user,

@@ -114,7 +114,8 @@ async function findStoredFavorite(
 }
 
 /**
- * Create one favorite per given variant of a skill. A create that never got
+ * Create one favorite per given variant. A null variant creates a base-skill
+ * favorite, inheriting its selections. A create that never got
  * an answer is retried once after a short pause (after checking the first
  * one did not land). One failed create never aborts the rest: it is logged
  * with context and skipped.
@@ -127,13 +128,13 @@ export async function addSkillFavorites({
 }: {
   skillId: string;
   icon: IconKey | null;
-  variants: readonly SeedVariant[];
+  variants: readonly (SeedVariant | null)[];
   deps: SeedDeps;
 }): Promise<SeededFavorite[]> {
   const { user, logger, locale } = deps;
   const created: SeededFavorite[] = [];
   for (const variant of variants) {
-    const merged = formatSkillId(skillId, variant.id);
+    const merged = formatSkillId(skillId, variant?.id);
     const createOnce = (): ReturnType<
       typeof apiClient.mutate<typeof favoriteCreateDefinitions.POST>
     > =>
@@ -144,14 +145,14 @@ export async function addSkillFavorites({
         {
           skillId: merged,
           icon: icon ?? undefined,
-          modelSelection: variant.modelSelection,
+          modelSelection: variant?.modelSelection,
 
           imageVisionModelSelection:
-            variant.imageVisionModelSelection ?? undefined,
+            variant?.imageVisionModelSelection ?? undefined,
           videoVisionModelSelection:
-            variant.videoVisionModelSelection ?? undefined,
+            variant?.videoVisionModelSelection ?? undefined,
           audioVisionModelSelection:
-            variant.audioVisionModelSelection ?? undefined,
+            variant?.audioVisionModelSelection ?? undefined,
         },
         undefined,
         locale,
@@ -319,7 +320,7 @@ export function parseArrivalSkillParam(raw: string | null): string | null {
   return raw !== null && ARRIVAL_SKILL_PATTERN.test(raw) ? raw : null;
 }
 
-/** The skill a visitor arrived with, resolved to the variant to add. */
+/** The skill a visitor arrived with and the variant to add, if it has one. */
 export interface ArrivalSkill {
   /** The raw `?skill=` value */
   param: string;
@@ -329,7 +330,7 @@ export interface ArrivalSkill {
   internalId: string | null;
   name: string;
   icon: IconKey | null;
-  variant: SeedVariant;
+  variant: SeedVariant | null;
   isCompanion: boolean;
 }
 
@@ -377,7 +378,7 @@ export async function resolveArrivalSkill(
       (variantId
         ? skill.variants.find((v) => v.id === variantId)
         : undefined) ?? defaultVariantOf(skill.variants);
-    if (!variant) {
+    if (!variant && variantId !== null) {
       logger.warn("Onboarding: arrival skill has no variant", {
         skillId: param,
       });
@@ -406,10 +407,10 @@ export function findArrivalFavorite(
   arrival: ArrivalSkill,
   favorites: readonly FavoriteRef[],
 ): FavoriteRef | null {
-  const composite = formatSkillId(arrival.baseId, arrival.variant.id);
+  const composite = formatSkillId(arrival.baseId, arrival.variant?.id);
   const internalComposite =
     arrival.internalId !== null
-      ? formatSkillId(arrival.internalId, arrival.variant.id)
+      ? formatSkillId(arrival.internalId, arrival.variant?.id)
       : null;
   return (
     favorites.find(
@@ -445,9 +446,13 @@ export async function addAndActivateArrival(
   }
   const modelId =
     existing?.modelId ??
-    getBestChatModel(arrival.variant.modelSelection, deps.user, availability)
-      ?.id ??
-    null;
+    (arrival.variant
+      ? (getBestChatModel(
+          arrival.variant.modelSelection,
+          deps.user,
+          availability,
+        )?.id ?? null)
+      : null);
   await activateFavorite(favorite, deps, modelId);
   return favorite;
 }

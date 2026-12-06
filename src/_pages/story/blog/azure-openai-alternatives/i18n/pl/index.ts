@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Azure OpenAI bez cenzury: alternatywy | {{appName}}",
     description:
-      "Azure domyślnie filtruje każdy model i zakazuje chatbotów erotycznych i romantycznych nawet bez filtrów. Porównaj {{appName}}, Venice i API abliterowane.",
+      "Azure domyślnie filtruje każdy model i zakazuje chatbotów erotycznych nawet po wyłączeniu filtrów. Porównaj {{appName}}, Venice i API abliterowane.",
     category: "Przewodnik dla deweloperów",
     imageAlt: "Alternatywy dla Azure OpenAI bez cenzury, w porównaniu",
     keywords:
@@ -105,7 +105,7 @@ export const translations: typeof enTranslations = {
       a: "Tylko za zgodą. Klienci mogą sami poluzować filtry do High only. No filters i Annotate only wymagają zatwierdzonego wniosku o modyfikowane filtrowanie treści, dostępnego dla klientów obsługiwanych przez zespół konta Microsoft lub w kwalifikowanym programie.",
     },
     nsfw: {
-      q: "Czy Azure OpenAI pozwala na aplikacje NSFW lub z towarzyszami bez filtrów?",
+      q: "Czy Azure OpenAI pozwala na aplikacje NSFW lub z towarzyszami po wyłączeniu filtrów?",
       a: "Nie. Microsoft Code of Conduct zakazuje treści jednoznacznie seksualnych oraz erotycznych i romantycznych chatbotów. Ustawienia filtra nie zmieniają Code of Conduct.",
     },
     monitoring: {

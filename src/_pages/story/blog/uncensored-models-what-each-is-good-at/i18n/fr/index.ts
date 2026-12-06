@@ -2,13 +2,13 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Modèles d'IA non censurés et abliterated : lequel choisir",
+    title: "Modèles IA sans censure : lequel choisir ? | {{appName}}",
     description:
-      "Tous les modèles d'IA non censurés d'unbottled.ai : modèles grand public abliterated et UncensoredLM, entraîné sur des livres bannis. Le bon choix par tâche.",
+      "Modèles IA sans censure sur unbottled.ai comparés par usage : variantes ablitérées et UncensoredLM. Points forts, vraies limites et essai gratuit en ligne.",
     category: "Guide des modèles",
     imageAlt: "Guide des modèles non censurés de {{appName}}",
     keywords:
-      "{{appName}}, modèles d'IA non censurés, modèles abliterés, abliteré vs non censuré, Venice, GLM non censuré, DeepSeek non censuré, Gab Arya, FreedomGPT, UncensoredLM, jeu de rôle non censuré, IA de jeu de rôle sombre, IA non censurée pour la politique, IA liberté d'expression",
+      "{{appName}}, modèles d'IA non censurés, modèles ablitérés, ablitéré vs non censuré, Venice, GLM non censuré, DeepSeek non censuré, Gab Arya, FreedomGPT, UncensoredLM, jeu de rôle non censuré, IA de jeu de rôle sombre, IA non censurée pour la politique, IA liberté d'expression",
   },
   hero: {
     backToBlog: "Retour au blog",
@@ -24,9 +24,9 @@ export const translations: typeof enTranslations = {
   },
   whatItMeans: {
     title: "Ce que « non censuré » veut vraiment dire ici",
-    p1: "Chaque modèle de la plateforme porte un niveau de contenu : grand public, ouvert ou non censuré. Les modèles non censurés répondent sans le théâtre des refus ni le préambule moralisateur. Ils y arrivent de deux façons. La plupart sont des modèles grand public dont on a supprimé le réflexe de refus, par abliteration (la direction du refus est retirée des poids) ou par un fine-tuning de décensure. Même intelligence, mêmes données d'entraînement, même vision du monde. Ils arrêtent juste de dire non. L'autre voie, c'est une vision du monde différente. UncensoredLM vient d'uncensored.ai et il est entraîné sur des livres et des documents bannis de l'internet grand public. Interrogez-le sur la politique et vous obtiendrez des positions que les modèles grand public ne vous donneront pas, débridés ou non.",
+    p1: "Chaque modèle de la plateforme porte un niveau de contenu : grand public, ouvert ou non censuré. Les modèles non censurés répondent sans le théâtre des refus ni le préambule moralisateur. Ils y arrivent de deux façons. La plupart sont des modèles grand public dont on a supprimé le réflexe de refus, par ablitération (la direction du refus est retirée des poids) ou par un fine-tuning de décensure. Même intelligence, mêmes données d'entraînement, même vision du monde. Ils arrêtent juste de dire non. L'autre voie, c'est une vision du monde différente. UncensoredLM vient d'uncensored.ai et il est entraîné sur des livres et des documents bannis de l'internet grand public. Interrogez-le sur la politique et vous obtiendrez des positions que les modèles grand public ne vous donneront pas, débridés ou non.",
     callout:
-      "Débridé ou vision du monde différente. Un modèle abliteré est un modèle grand public qui répond à tout : interrogez-le sur la politique et il répondra comme son labo d'origine, l'esquive en moins. UncensoredLM voit le monde autrement, attendez-vous donc à des positions politiques à contre-courant. Prenez le premier pour la puissance sans les refus. Prenez le second pour l'autre côté du débat.",
+      "Débridé ou vision du monde différente. Un modèle ablitéré est un modèle grand public qui répond à tout : interrogez-le sur la politique et il répondra comme son labo d'origine, l'esquive en moins. UncensoredLM voit le monde autrement, attendez-vous donc à des positions politiques à contre-courant. Prenez le premier pour la puissance sans les refus. Prenez le second pour l'autre côté du débat.",
     p2: "C'est vous qui choisissez le niveau. Personne ne le choisit à votre place. Un modèle non censuré ne répond ainsi que parce que vous l'avez sélectionné, et vous pouvez revenir à un modèle grand public dans la même discussion, sur le même compte.",
   },
   groups: {
@@ -129,7 +129,7 @@ export const translations: typeof enTranslations = {
       maker: "Z.AI (via NanoGPT)",
       basis:
         "Modèle de raisonnement GLM 5.3 complet, non censuré. 1M de contexte.",
-      good: "Code, écriture et outils au niveau des modèles de pointe, non censurés, pour une fraction du prix d'un modèle phare abliteré. Le poids lourd.",
+      good: "Code, écriture et outils au niveau des modèles de pointe, non censurés, pour une fraction du prix d'un modèle phare ablitéré. Le poids lourd.",
       weak: "La vitesse. C'est un gros modèle, encore marqué expérimental. Il ne refuse plus, mais sur les questions politiques il peut encore tergiverser comme le GLM d'origine.",
     },
     glm53Flash: {

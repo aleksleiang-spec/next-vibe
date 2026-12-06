@@ -28,6 +28,7 @@ import {
 } from "../models/selection";
 import { ModelSelectionType } from "../skills/enum";
 import {
+  ChatModelId,
   chatModelOptionsIndex,
   chatModelOptionsPool,
   filterRoleModelsWithSuccessor,
@@ -337,6 +338,15 @@ const imageVisionModelOptionsIndex: Record<
   [ImageVisionModelId.QWEN_3_8_27B_UNCENSORED]: makeImageVisionOption(
     ImageVisionModelId.QWEN_3_8_27B_UNCENSORED,
   ),
+  [ImageVisionModelId.GLM_5_4]: makeImageVisionOption(
+    ImageVisionModelId.GLM_5_4,
+  ),
+  [ImageVisionModelId.MINIMAX_M4]: makeImageVisionOption(
+    ImageVisionModelId.MINIMAX_M4,
+  ),
+  [ImageVisionModelId.QWEN_4_35B]: makeImageVisionOption(
+    ImageVisionModelId.QWEN_4_35B,
+  ),
   [ImageVisionModelId.GPT_6_ASTRA]: makeImageVisionOption(
     ImageVisionModelId.GPT_6_ASTRA,
   ),
@@ -429,9 +439,6 @@ const videoVisionModelOptionsIndex: Record<
   [VideoVisionModelId.GEMINI_2_5_FLASH_LITE]: makeVideoVisionOption(
     VideoVisionModelId.GEMINI_2_5_FLASH_LITE,
   ),
-  [VideoVisionModelId.GAB_AI_ARYA]: makeVideoVisionOption(
-    VideoVisionModelId.GAB_AI_ARYA,
-  ),
   [VideoVisionModelId.GEMINI_3_6_FLASH]: makeVideoVisionOption(
     VideoVisionModelId.GEMINI_3_6_FLASH,
   ),
@@ -457,6 +464,15 @@ const videoVisionModelOptionsIndex: Record<
     VideoVisionModelId.QWEN_4_MAX,
   ),
   [VideoVisionModelId.STEP_5]: makeVideoVisionOption(VideoVisionModelId.STEP_5),
+  [VideoVisionModelId.GLM_5_4]: makeVideoVisionOption(
+    VideoVisionModelId.GLM_5_4,
+  ),
+  [VideoVisionModelId.MINIMAX_M4]: makeVideoVisionOption(
+    VideoVisionModelId.MINIMAX_M4,
+  ),
+  [VideoVisionModelId.QWEN_4_35B]: makeVideoVisionOption(
+    VideoVisionModelId.QWEN_4_35B,
+  ),
   [VideoVisionModelId.META_MUSE_SPARK_1_2]: makeVideoVisionOption(
     VideoVisionModelId.META_MUSE_SPARK_1_2,
   ),
@@ -627,7 +643,14 @@ export const imageVisionModelSelectionSchema: z.ZodType<ImageVisionModelSelectio
 const videoVisionManualModelSelectionSchema = z
   .object({
     selectionType: z.literal(ModelSelectionType.MANUAL),
-    manualModelId: z.enum(VideoVisionModelId),
+    // Older skills and favorites can still contain the former Arya option.
+    manualModelId: z.preprocess(
+      (id: string) =>
+        id === ChatModelId.GAB_AI_ARYA
+          ? VideoVisionModelId.GEMINI_3_5_FLASH_LITE
+          : id,
+      z.enum(VideoVisionModelId),
+    ),
   })
   .merge(sharedFilterPropsSchema);
 export type VideoVisionManualModelSelection = z.infer<

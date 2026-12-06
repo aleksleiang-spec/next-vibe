@@ -22,6 +22,7 @@ import { REQUEST_ID_HEADER_NAME } from "@/env/constants";
 
 import { PaymentProvider } from "../../../enum";
 import { PaymentRepository } from "../../../repository";
+import { webhookRequestEvidence } from "../../webhook-request-evidence";
 
 // Constants
 const ERROR_MISSING_SIGNATURE = "Missing signature";
@@ -61,7 +62,10 @@ export async function POST(
     const signature = headersList.get("x-nowpayments-sig");
 
     if (!signature) {
-      logger.error("payment.webhook.nowpayments.signature.missing", { httpCaller });
+      logger.error("payment.webhook.nowpayments.signature.missing", {
+        httpCaller,
+        refusalDetail: webhookRequestEvidence(request.headers, body),
+      });
       return NextResponse.json(
         { error: ERROR_MISSING_SIGNATURE },
         { status: 400 },
@@ -81,6 +85,7 @@ export async function POST(
       logger.error("payment.webhook.nowpayments.processing.failed", {
         errorKey: result.errorType.errorKey,
         httpCaller,
+        refusalDetail: webhookRequestEvidence(request.headers, body),
       });
       return NextResponse.json(
         { error: ERROR_WEBHOOK_PROCESSING_FAILED },

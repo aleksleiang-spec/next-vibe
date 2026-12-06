@@ -160,7 +160,7 @@ export const translations: typeof enTranslations = {
     title: "Ograniczenia, bez owijania",
     intro: "Poznaj je, zanim wydasz kredyty.",
     filter:
-      "Poziom otwarty: bez filtra z naszej strony, ale obowiązuje moderacja dostawcy. Treści explicit mogą zostać odrzucone u źródła.",
+      "Poziom otwarty: sami nie wprowadzamy cenzury, ale obowiązuje moderacja dostawcy. Treści explicit mogą zostać odrzucone u źródła.",
     chat: "W czacie długość, rozdzielczość i proporcje zostają domyślne. Pełną kontrolę daje generator wideo.",
     time: "Klip powstaje od około minuty do kilku minut.",
     references:

@@ -94,38 +94,38 @@ export const translations: typeof enTranslations = {
       strength:
         "Apportez vos propres clés de fournisseurs, gratuit jusqu'à $25,000 par mois, routage zero data retention par requête, paiements en USDC.",
       catch:
-        "17 modèles de jeu de rôle ou ajustés pour le non censuré, aucun identifiant avec abliterated ou uncensored dans le nom. Pas d'endpoint Anthropic Messages dans son aperçu d'API.",
+        "17 modèles de jeu de rôle ou ajustés pour le non censuré, aucun identifiant avec « abliterated » ou « uncensored » dans le nom. Pas d'endpoint Anthropic Messages dans son aperçu d'API.",
     },
     venice: {
-      what: "Application de chat et API compatible OpenAI. Ses propres fine-tunes Venice Uncensored 1.2 ($0.20 / $0.90) et Venice Role Play Uncensored, à côté de modèles GLM, DeepSeek, Gemma et Qwen abliterated.",
+      what: "Application de chat et API compatible OpenAI. Ses propres fine-tunes Venice Uncensored 1.2 ($0.20 / $0.90) et Venice Role Play Uncensored, à côté de modèles GLM, DeepSeek, Gemma et Qwen ablitérés.",
       strength:
         "Image, vidéo, voix et musique dans la même API. Options de modèles chiffrés et en TEE. Paiement par requête depuis un portefeuille USDC avec x402, sans compte.",
       catch:
         "Pas d'endpoint Anthropic Messages natif, Claude Code a besoin d'un proxy local. Les conditions interdisent de revendre l'accès. Le palier gratuit : 10 prompts texte par jour.",
     },
     nanoGpt: {
-      what: "Passerelle à l'usage avec 610 modèles, dont environ 54 d'identifiants abliterated ou non censurés.",
+      what: "Passerelle à l'usage avec 610 modèles, dont environ 54 d'identifiants ablitérés ou non censurés.",
       strength:
         "Chat completions OpenAI, Responses et Anthropic Messages. Bitcoin et Monero, sans compte, revente à l'usage autorisée.",
       catch:
         "Un catalogue bruyant, avec beaucoup d'identifiants non censurés quasi identiques. Le produit est pensé passerelle d'abord.",
     },
     openUncensored: {
-      what: "Routeur d'API pour poids abliterated : 58 modèles texte, 20 image et 3 vidéo avec une clé prépayée. Votre clé est votre compte.",
+      what: "Routeur d'API pour poids ablitérés : 58 modèles texte, 20 image et 3 vidéo avec une clé prépayée. Votre clé est votre compte.",
       strength:
         "Aucune commission sur les prix des fournisseurs. GLM 5.3 Flash Uncensored à partir de $0.12 / $0.50. Formats OpenAI, Responses et Anthropic sur une seule base URL.",
       catch:
         "Pas de palier gratuit, crypto non mentionnée, métadonnées des requêtes conservées jusqu'à deux ans. Pas de chat web, seulement une application de bureau.",
     },
     refuseless: {
-      what: "Hébergeur d'API uniquement pour poids ouverts sans refus : quatre modèles abliterated avec 1M de contexte, plus quelques modèles standard.",
+      what: "Hébergeur d'API uniquement pour poids ouverts sans refus : quatre modèles ablitérés avec 1M de contexte, plus quelques modèles standard.",
       strength:
-        "DeepSeek V4.1 Flash abliterated à $0.12 / $0.45 et GLM 5.3 Flash abliterated à $0.12 / $0.50. Chat completions, Responses, Anthropic Messages et embeddings.",
+        "DeepSeek V4.1 Flash ablitéré à $0.12 / $0.45 et GLM 5.3 Flash ablitéré à $0.12 / $0.50. Chat completions, Responses, Anthropic Messages et embeddings.",
       catch:
         "Pas d'interface de chat. Ses pages de confidentialité et de conditions ont bloqué notre lecteur : lisez-les vous-même avant de livrer.",
     },
     abliterationHosts: {
-      what: "Deux autres API abliterated. NEAR AI Cloud fait tourner les modèles dans des enclaves matérielles : Qwen 3.8 27B Abliterated à $0.04 / $1.35. abliteration.ai vend ses propres marques abliterated à partir de $1 / $2.",
+      what: "Deux autres API de modèles ablitérés. NEAR AI Cloud fait tourner les modèles dans des enclaves matérielles : Qwen 3.8 27B Abliterated à $0.04 / $1.35. abliteration.ai vend ses propres marques ablitérées à partir de $1 / $2.",
       strength:
         "NEAR : pas de demande d'accès, pas de contrôle d'identité, attestation vérifiable. abliteration.ai : prompts traités en mémoire et non stockés par défaut, région UE, formats OpenAI et Anthropic.",
       catch:
@@ -139,9 +139,9 @@ export const translations: typeof enTranslations = {
         "Les conditions de Together interdisent les contenus obscènes et la pornographie. Fireworks exige que vous garantissiez que vos entrées ne contiennent ni nudité ni contenu sexuellement suggestif.",
     },
     selfHost: {
-      what: "Faites tourner vous-même des poids abliterated. Ollama et LM Studio sur un poste de travail, vLLM ou TGI sur vos propres GPU. Tous parlent le format OpenAI chat completions.",
+      what: "Faites tourner vous-même des poids ablitérés. Ollama et LM Studio sur un poste de travail, vLLM ou TGI sur vos propres GPU. Tous parlent le format OpenAI chat completions.",
       strength:
-        "Vos prompts ne quittent jamais vos machines. N'importe quel modèle abliterated en GGUF ou safetensors que vous pouvez télécharger. L'usage local ne coûte rien de plus que le matériel.",
+        "Vos prompts ne quittent jamais vos machines. N'importe quel modèle ablitéré en GGUF ou safetensors que vous pouvez télécharger. L'usage local ne coûte rien de plus que le matériel.",
       catch:
         "Vous gérez les GPU, les mises à jour et la disponibilité. Les modèles de taille frontier exigent du matériel de datacenter.",
     },

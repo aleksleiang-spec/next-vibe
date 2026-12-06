@@ -2,25 +2,45 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Alternatívy k OpenRouter bez cenzúry | {{appName}}",
+    title: "OpenRouter: modely bez cenzúry a API | {{appName}}",
     description:
-      "OpenRouter neuvádza abliterované modely. Porovnaj OpenUncensored, Refuseless, NEAR AI Cloud, NanoGPT, Venice a {{appName}}: poplatky, súkromie a API.",
+      "Ktoré modely v OpenRouter sú bez cenzúry? 17 roleplay tunov, 0 abliterovaných. Porovnaj OpenRouter s abliterovanými API, NanoGPT, Venice a {{appName}}.",
     category: "Pre vývojárov",
-    imageAlt: "Alternatívy k OpenRouter bez cenzúry pre vývojárov v porovnaní",
+    imageAlt:
+      "Modely bez cenzúry na OpenRouter a alternatívne abliterované API",
     keywords:
-      "alternatíva k OpenRouter bez cenzúry, alternatíva k OpenRouter, alternatívy k OpenRouter, necenzurované modely OpenRouter, API abliterovaných modelov, API LLM bez cenzúry, OpenUncensored, Refuseless, NEAR AI Cloud, UncensoredLLM.ai, abliteration.ai, Featherless, OpenRouter a NanoGPT, stránky ako OpenRouter, brána API pre LLM, API kompatibilné s OpenAI, API kompatibilné s Anthropic, {{appName}}",
+      "necenzurované modely OpenRouter, alternatíva k OpenRouter bez cenzúry, alternatíva k OpenRouter, alternatívy k OpenRouter, API abliterovaných modelov, API LLM bez cenzúry, OpenUncensored, Refuseless, NEAR AI Cloud, UncensoredLLM.ai, abliteration.ai, Featherless, OpenRouter a NanoGPT, stránky ako OpenRouter, brána API pre LLM, API kompatibilné s OpenAI, API kompatibilné s Anthropic, {{appName}}",
   },
   hero: {
     backToBlog: "Späť na blog",
     category: "Pre vývojárov",
     readTime: "11 min čítania",
-    title: "Alternatívy k OpenRouter bez cenzúry",
+    title:
+      "Modely bez cenzúry na OpenRouter: čo nájdeš na OpenRouter a kde získať abliterované modely",
     subtitle:
-      "{{count}} alternatív a {{appName}} v porovnaní podľa pokrytia modelov bez cenzúry, formátov API a poplatkov. Overené {{date}}.",
+      "OpenRouter má 17 roleplay tunov a 0 abliterovaných modelov. Porovnaj {{count}} API bez cenzúry a {{appName}} podľa pokrytia, formátov a poplatkov. Overené {{date}}.",
   },
   intro: {
-    lead: "OpenRouter dáva 477 modelov na jeden kľúč. Na prácu bez cenzúry je ponuka chudobná: 17 roleplayových alebo necenzurovaných tunov a ani jeden abliterovaný model.",
-    p2: "Preto sme podľa ich vlastnej dokumentácie, cenníkov a zoznamov modelov preverili API hostiteľov bez cenzúry, paušálnych hostiteľov na roleplay, brány a aplikácie. Aj my kupujeme prístup k modelom od OpenRouter: {{openRouterModels}} našich modelov ide cez neho.",
+    lead: "Spomedzi 477 modelov ponúka OpenRouter 17 doladených modelov na roleplay alebo bez cenzúry (vrátane Venice Uncensored, Hermes 4 405B a Magnum v4 72B) a nula abliterovaných modelov. Ak cez API potrebuješ abliterované váhy ako {{abliteratedSample}} alebo model s vlastným pohľadom na svet, potrebuješ druhého poskytovateľa.",
+    p2: "Preverili sme verejný katalóg OpenRouter spolu s API hostiteľmi bez cenzúry, paušálnymi službami na roleplay, bránami a aplikáciami podľa ich dokumentácie a cenníkov. Aj my smerujeme {{openRouterModels}} našich modelov cez OpenRouter.",
+  },
+  summaryTable: {
+    colOpenRouter: "OpenRouter (17 tunov, 0 abliterovaných)",
+    colUs: "{{appName}} (abliterované a bez cenzúry)",
+    row1Left:
+      "17 doladených modelov na roleplay alebo bez cenzúry zo 477 modelov: Venice Uncensored, Hermes 4 405B, Cydonia, Skyfall, Magnum v4 72B, Euryale, MythoMax.",
+    row1Right:
+      "{{abliteratedCount}} živých abliterovaných modelov cez API, vrátane {{abliteratedSample}}.",
+    row2Left:
+      "0 abliterovaných modelov. Bežné vlajkové modely si nechávajú bezpečnostné filtre svojich tvorcov.",
+    row2RightOwn:
+      "{{ownModel}}: trénovaný na knihách a dokumentoch zakázaných na mainstreamovom internete, s opačnými politickými názormi.",
+    row2RightAlt:
+      "Celkovo {{apiUncensored}} živých modelov bez cenzúry v API, bez pridanej vrstvy odmietania.",
+    row3Left:
+      "Len API (5,5 % poplatok pri nákupe kreditov, bez prirážky na tokeny). Formát OpenAI.",
+    row3Right:
+      "OpenAI, Responses a Anthropic Messages API plus webový čet na jednom zostatku. API sa odomkne s každým programom od {{apiSubPrice}}/mes.",
   },
   shelf: {
     title: "Čo ponúka OpenRouter na prácu bez cenzúry",
@@ -29,7 +49,7 @@ export const translations: typeof enTranslations = {
     tunes:
       "17 zo 477 modelov sa názvom alebo popisom hlási k roleplayu alebo necenzúre: Venice Uncensored (tune Dolphin Mistral 24B), Hermes 4 405B, Cydonia, Skyfall, Magnum v4 72B, Euryale, MythoMax a hŕstka modelov Aion RP.",
     abliterated:
-      "Žiadne ID modelu neobsahuje abliterated ani uncensored. Abliterované verzie GLM 5.3, DeepSeek V4.1 Flash a Kimi K3.1 Pro, ktoré predávajú necenzurované routery, tu nenájdeš.",
+      "Žiadne ID modelu neobsahuje „abliterated“ ani „uncensored“. Abliterované verzie GLM 5.3, DeepSeek V4.1 Flash a Kimi K3.1 Pro, ktoré predávajú necenzurované routery, tu nenájdeš.",
     rules:
       "Pravidlá: 18+, automatická kontrola CSAM a inak platia podmienky každého modelu. Bežné modely naďalej odmietajú to, čo odmietajú ich výrobcovia.",
     callout:
@@ -72,7 +92,7 @@ export const translations: typeof enTranslations = {
     flatRate: {
       heading:
         "Featherless, Infermatic, Arli AI: paušál na intenzívny roleplay",
-      body: "Featherless uvádza viac než 50 000 modelov z Hugging Face, 1 398 označených ako abliterated, s paušálnym plánom Chat za 25 USD. Infermatic predáva vybrané roleplayové tuny 70B od 9 USD mesačne. Arli AI má plány s neobmedzenými tokenmi od 15 USD s derestricted fine-tunmi. Všetci traja tvrdia, že neukladajú logy promptov.",
+      body: "Featherless uvádza viac než 50 000 modelov z Hugging Face, 1 398 označených ako „abliterated“, s paušálnym plánom Chat za 25 USD. Infermatic predáva vybrané roleplayové tuny 70B od 9 USD mesačne. Arli AI má plány s neobmedzenými tokenmi od 15 USD s derestricted fine-tunmi. Všetci traja tvrdia, že neukladajú logy promptov.",
       catch:
         "Háčik: osobné plány nesmú poháňať aplikácie a dostaneš 1 až 6 paralelných požiadaviek.",
     },

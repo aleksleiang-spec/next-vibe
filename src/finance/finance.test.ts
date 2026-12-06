@@ -17,6 +17,7 @@ import {
   describe,
   expect,
   it,
+  mock,
 } from "bun:test";
 import { and, eq, gte, inArray, like, sql } from "drizzle-orm";
 import { defaultLocale } from "next-vibe/core/i18n/core/config";
@@ -25,6 +26,7 @@ import { db } from "next-vibe/database";
 import { pgliteReady } from "next-vibe/database/client";
 import { users } from "next-vibe/identity/user/db";
 import { createEndpointLogger } from "next-vibe/logger/server";
+import type { EndpointLogger } from "next-vibe/logger/types";
 
 import { creditTransactions, creditWallets, type UsageProviderRequest } from "@/credits/db";
 import { CreditTransactionType } from "@/credits/enum";
@@ -43,6 +45,7 @@ import { ApiProvider } from "@/vibe/agent/models/models";
 import { VideoGenModelId } from "@/vibe/agent/video-generation/models";
 
 import { FINANCE_CONFIG } from "./config";
+import { listedCreditsToProviderCostUsd } from "./cost-providers";
 import {
   financeAlerts,
   financeDailyRollups,
@@ -64,7 +67,7 @@ import {
   SourceRunStatus,
   ThresholdKey,
 } from "./enum";
-import { isFinanceProductionInstance } from "./env";
+import { financeEnvSchema, isFinanceProductionInstance } from "./env";
 import { scopedTranslation } from "./i18n";
 import type { FinanceIngestResponseOutput } from "./ingest/definition";
 import { tasks as financeTasks } from "./ingest/task";
@@ -99,6 +102,24 @@ type TestCurrency = "USD" | "EUR" | "PLN";
 
 const logger = createEndpointLogger(false, defaultLocale);
 const { t } = scopedTranslation.scopedT(defaultLocale);
+
+describe("LOW_BALANCE_ALERT_EXTRA_TO", () => {
+  const schema = financeEnvSchema.shape.LOW_BALANCE_ALERT_EXTRA_TO;
+
+  it("defaults to an empty list and normalizes comma-separated addresses", () => {
+    expect(schema.parse(undefined)).toBe("");
+    expect(schema.parse(" , ")).toBe("");
+    expect(schema.parse(" billing@example.com, , ops@example.com ")).toBe(
+      "billing@example.com,ops@example.com",
+    );
+  });
+
+  it("rejects an invalid address", () => {
+    expect(
+      schema.safeParse("billing@example.com,invalid-address").success,
+    ).toBe(false);
+  });
+});
 
 // ─── Pure logic ──────────────────────────────────────────────────────────────
 
@@ -893,6 +914,7 @@ const testDeps: FinanceDeps = {
     },
   },
   recipients: () => ["ops@example.com"],
+  lowBalanceExtraRecipients: (): string[] => [],
   async sendMail(input) {
     mails.push(input);
     return { ok: true, detail: "sent" };
@@ -1064,6 +1086,23 @@ async function checkOpenRouterBalance(
   );
 }
 
+const balanceDrainTitleCandidate = (
+  dedupKey: string,
+  message: string,
+  ledgerExplained: boolean,
+): Parameters<typeof FinanceRepository.raiseAlerts>[0][number] => ({
+  type: FinanceAlertType.BALANCE_DRAIN,
+  severity: AlertSeverity.WARNING,
+  subject: FinanceSource.OPENROUTER,
+  dedupKey,
+  message,
+  metadata: {
+    spendBasis: "provider-api",
+    ledgerExplained,
+    ledgerUnderRecorded: false,
+  },
+});
+
 describe("finance ingest (mocked externals)", () => {
   let savedStatus: (typeof financeSourceStatus.$inferSelect)[] = [];
   let savedThresholds: (typeof financeThresholds.$inferSelect)[] = [];
@@ -1222,6 +1261,12 @@ describe("finance ingest (mocked externals)", () => {
         allocated: 200,
       })),
       recipients: (): string[] => [...FINANCE_CONFIG.alertRecipients],
+      lowBalanceExtraRecipients: (): string[] => [
+        "owner@example.com",
+        "HI@unbottled.ai",
+        "OWNER@example.com",
+        "backup@example.com",
+      ],
     };
 
     expect((await ingest(IngestScope.BALANCES)).alerts).toEqual([]);
@@ -1241,10 +1286,13 @@ describe("finance ingest (mocked externals)", () => {
         delivery: "sent",
       }),
     ]);
-    expect(mails.map((mail) => mail.to)).toEqual([
+    const expectedRecipients = [
       "hi@unbottled.ai",
       "thea@unbottled.ai",
-    ]);
+      "owner@example.com",
+      "backup@example.com",
+    ];
+    expect(mails.map((mail) => mail.to)).toEqual(expectedRecipients);
     for (const mail of mails) {
       expect(mail.subject).toStartWith("[finance] WARNING:");
       expect(mail.text).toContain(
@@ -1266,8 +1314,9 @@ describe("finance ingest (mocked externals)", () => {
         delivery: "sent",
       }),
     ]);
-    expect(mails).toHaveLength(4);
-    for (const mail of mails.slice(2)) {
+    const criticalMails = mails.slice(expectedRecipients.length);
+    expect(criticalMails.map((mail) => mail.to)).toEqual(expectedRecipients);
+    for (const mail of criticalMails) {
       expect(mail.subject).toStartWith("[finance] CRITICAL:");
       expect(mail.text).toContain(
         "59 credits ($2.95) remaining on active API keys, below $3.00",
@@ -1276,7 +1325,7 @@ describe("finance ingest (mocked externals)", () => {
     expect((await ingest(IngestScope.BALANCES)).alerts).toEqual([
       expect.objectContaining({ delivery: "suppressed" }),
     ]);
-    expect(mails).toHaveLength(4);
+    expect(mails).toHaveLength(expectedRecipients.length * 2);
   });
 
   it("uses uncensored.ai's credit counter and falls back across a counter reset", async () => {
@@ -2015,6 +2064,11 @@ describe("finance ingest (mocked externals)", () => {
     veniceBalance = 100;
     const walletId = crypto.randomUUID();
     const start = new Date(Date.UTC(2031, 2, 4, 11, 30));
+    const recordedCostUsd = 3.54;
+    const recordedFallbackUsd = 0.5;
+    const estimatedCostUsd =
+      recordedFallbackUsd + listedCreditsToProviderCostUsd(260);
+    const providerSpendUsd = recordedCostUsd + estimatedCostUsd;
     await db.insert(creditWallets).values({ id: walletId });
     try {
       const debit = {
@@ -2031,8 +2085,8 @@ describe("finance ingest (mocked externals)", () => {
           metadata: {
             cost: 500,
             apiProvider: ApiProvider.OPENROUTER,
-            upstreamCostUsd: 3.54,
-            fallbackCostUsd: 0.5,
+            upstreamCostUsd: recordedCostUsd,
+            fallbackCostUsd: recordedFallbackUsd,
           },
         },
         {
@@ -2066,11 +2120,11 @@ describe("finance ingest (mocked externals)", () => {
         NOW,
       );
       expect(ledger).toMatchObject({
-        upstreamCostUsd: expect.closeTo(6.04),
-        estimatedUpstreamCostUsd: expect.closeTo(2.5),
+        upstreamCostUsd: expect.closeTo(providerSpendUsd),
+        estimatedUpstreamCostUsd: expect.closeTo(estimatedCostUsd),
       });
       await seedPreviousReading(100);
-      openRouterUsage = 106.04;
+      openRouterUsage = 100 + providerSpendUsd;
 
       const result = await ingest(IngestScope.BALANCES);
       const drain = result.alerts.find(
@@ -2083,7 +2137,9 @@ describe("finance ingest (mocked externals)", () => {
       expect(drain?.message).toContain(
         "Usage spike explained by ledger: OpenRouter",
       );
-      expect(drain?.message).toContain("$6.04 in provider costs");
+      expect(drain?.message).toContain(
+        `$${providerSpendUsd.toFixed(2)} in provider costs`,
+      );
       expect(drain?.message).toContain(`wallet ${walletId} 100%`);
       expect(ledgerWindows).toContainEqual({ from: start, to: NOW });
 
@@ -2662,6 +2718,31 @@ describe("finance ingest (mocked externals)", () => {
         to: "2031-03-05T00:30:00Z",
         adjustments: [{ id: "ou-funding-receipt", at: fundingAt, usd: 10 }],
       });
+      const missingReceiptDebitId = crypto.randomUUID();
+      await db.insert(creditTransactions).values({
+        ...debit,
+        id: missingReceiptDebitId,
+        metadata: {
+          ...metadata,
+          providerRequests: [
+            {
+              ...attempt,
+              id: null,
+              status: null,
+              endedBy: "transport-error",
+              billingBasis: "no-charge-evidence",
+              usd: 0,
+            },
+          ],
+        },
+      });
+      const partial = await ingest(IngestScope.ALL, true);
+      expect(providerAlert(partial)).toBeUndefined();
+      expect(partial.sources.find(({ source }) => source === provider)?.reason).toContain(
+        "against $7.0000 in wallet spend (-14.29%)",
+      );
+      await db.delete(creditTransactions).where(eq(creditTransactions.id, missingReceiptDebitId));
+
       const dry = await ingest(IngestScope.ALL, true);
       expect(dry.dryRunResult).toBe(true);
       expect(providerAlert(dry)?.delivery).toBe("dry-run");
@@ -2777,7 +2858,11 @@ describe("finance ingest (mocked externals)", () => {
   });
 
   it("does not send low balance mail from a non-production instance", async () => {
-    FinanceRepository.deps = { ...testDeps, isProduction: false };
+    FinanceRepository.deps = {
+      ...testDeps,
+      isProduction: false,
+      lowBalanceExtraRecipients: (): string[] => ["owner@example.com"],
+    };
     try {
       nanoGptBalance = 0.74;
       expect((await ingest(IngestScope.BALANCES)).alerts).toEqual([]);
@@ -2793,10 +2878,217 @@ describe("finance ingest (mocked externals)", () => {
     }
   });
 
-  // Regression 2026-12-02: alerts were sent over the THEA_MAIL_* SMTP login and
-  // arrived From thea@. Recipients are fixed (hi@ + thea@) and the sender is the
-  // platform SYSTEM mailer, independent of any THEA_MAIL_* env.
-  it("alert recipients are the fixed ops inboxes, not THEA_MAIL_* env", () => {
+  it("sends balance-read failures and other critical alerts only to the standard recipients", async () => {
+    FinanceRepository.deps = {
+      ...testDeps,
+      recipients: (): string[] => [...FINANCE_CONFIG.alertRecipients],
+      lowBalanceExtraRecipients: (): string[] => ["owner@example.com"],
+    };
+    const stale = detectStaleReading({
+      provider: FinanceSource.VENICE,
+      providerLabel: "Venice",
+      reason: "HTTP 500",
+      lastOkAt: null,
+      now: NOW,
+    });
+    if (!stale) {
+      return expect.unreachable("Expected an alert for the missing balance");
+    }
+
+    const alerts = await FinanceRepository.raiseAlerts(
+      [
+        stale,
+        {
+          type: FinanceAlertType.BALANCE_DRAIN,
+          severity: AlertSeverity.CRITICAL,
+          subject: FinanceSource.OPENROUTER,
+          dedupKey: "test-balance-drain",
+          message: "OpenRouter spend rose above the hourly cap",
+          metadata: {},
+        },
+        {
+          type: FinanceAlertType.CANCELLATION_SPIKE,
+          severity: AlertSeverity.CRITICAL,
+          subject: "subscriptions",
+          dedupKey: "test-cancellation-spike",
+          message: "Subscription cancellations rose above the threshold",
+          metadata: {},
+        },
+      ],
+      DEFAULT_THRESHOLDS,
+      false,
+      NOW,
+      undefined,
+      logger,
+      defaultLocale,
+    );
+    expect(alerts.map(({ delivery }) => delivery)).toEqual([
+      "sent",
+      "sent",
+      "sent",
+    ]);
+    expect(mails.map(({ to }) => to)).toEqual([
+      "hi@unbottled.ai",
+      "thea@unbottled.ai",
+      "hi@unbottled.ai",
+      "thea@unbottled.ai",
+      "hi@unbottled.ai",
+      "thea@unbottled.ai",
+    ]);
+  });
+
+  it("logs alerts under a stable title per type, severity, subject and ledger state", async () => {
+    const infoTitles: string[] = [];
+    const errorTitles: string[] = [];
+    const alertLogger = {
+      ...logger,
+      info: (message: string): void => {
+        infoTitles.push(message);
+      },
+      error: (message: string): void => {
+        errorTitles.push(message);
+      },
+    };
+    const delivered = await FinanceRepository.raiseAlerts(
+      [
+        balanceDrainTitleCandidate("test-drain-title-a", "Spending $4.80/h is 6.2x the trailing average", true),
+        balanceDrainTitleCandidate("test-drain-title-b", "Spending $5.52/h is 10.9x the trailing average", true),
+        balanceDrainTitleCandidate("test-drain-title-c", "Spending $2.44/h is 59.6x the trailing average", false),
+      ],
+      DEFAULT_THRESHOLDS,
+      false,
+      NOW,
+      undefined,
+      alertLogger,
+      defaultLocale,
+    );
+    const infoAlerts = infoTitles.filter((title) => title.startsWith("[Finance] ALERT"));
+    const errorAlerts = errorTitles.filter((title) => title.startsWith("[Finance] ALERT"));
+    expect(infoAlerts).toHaveLength(2);
+    expect(infoAlerts[0]).toBe(infoAlerts[1]);
+    expect(infoAlerts[0]).toContain("(explained by ledger)");
+    expect(errorAlerts).toHaveLength(1);
+    expect(errorAlerts[0]).toContain("(unexplained)");
+    expect([...infoAlerts, ...errorAlerts].join(" ")).not.toContain("$");
+    expect(delivered.map(({ delivery }) => delivery)).toEqual(["sent", "sent", "sent"]);
+    expect(mails).toHaveLength(3);
+    const stored = await db.select({ delivery: financeAlerts.delivery })
+      .from(financeAlerts)
+      .where(eq(financeAlerts.dedupKey, "test-drain-title-a"));
+    expect(stored).toEqual([{ delivery: "sent" }]);
+  });
+
+  it.each([
+    { billedUsd: 6.55, critical: false, accepted: true, isObservation: true },
+    { billedUsd: null, critical: false, accepted: true, isObservation: false },
+    { billedUsd: 2, critical: true, accepted: true, isObservation: false },
+    { billedUsd: 6.55, critical: false, accepted: false, isObservation: false },
+  ])(
+    "keeps a ledger-estimated drain in the error monitor when coverage or delivery is missing ($billedUsd, $accepted)",
+    async ({ billedUsd, critical, accepted, isObservation }) => {
+      if (!accepted) {
+        FinanceRepository.deps = {
+          ...testDeps,
+          sendMail: async () => ({ ok: false, detail: "SMTP test refusal" }),
+        };
+      }
+
+      const infoTitles: string[] = [];
+      const errorTitles: string[] = [];
+      const dedupKey = "test-ledger-estimated-drain";
+      const expectedTitle =
+        `[Finance] ALERT ${FinanceAlertType.BALANCE_DRAIN} ${critical ? AlertSeverity.CRITICAL : AlertSeverity.WARNING}: ${FinanceSource.NANO_GPT} (ledger estimate)`;
+      const [report] = await FinanceRepository.raiseAlerts(
+        [
+          {
+            type: FinanceAlertType.BALANCE_DRAIN,
+            severity: critical ? AlertSeverity.CRITICAL : AlertSeverity.WARNING,
+            subject: FinanceSource.NANO_GPT,
+            dedupKey,
+            message: "NanoGPT usage increased above the trailing average",
+            metadata: {
+              spendBasis: "usage-ledger",
+              spendUsd: 4.07,
+              billedUsd,
+              ledgerCalls: billedUsd === null ? null : 36,
+            },
+          },
+        ],
+        DEFAULT_THRESHOLDS,
+        false,
+        NOW,
+        undefined,
+        {
+          ...logger,
+          info: (message: string): void => {
+            infoTitles.push(message);
+          },
+          error: (message: string): void => {
+            errorTitles.push(message);
+          },
+        },
+        defaultLocale,
+      );
+      expect(infoTitles).toEqual(isObservation ? [expectedTitle] : []);
+      expect(errorTitles).toEqual(isObservation ? [] : [expectedTitle]);
+      expect(report?.delivery).toStartWith(accepted ? "sent" : "failed:");
+      const stored = await db
+        .select({ delivery: financeAlerts.delivery })
+        .from(financeAlerts)
+        .where(eq(financeAlerts.dedupKey, dedupKey));
+      expect(stored).toEqual([{ delivery: report?.delivery }]);
+    },
+  );
+
+  it("keeps calendar-day alert subjects out of the error-log title and fingerprint", async () => {
+    const error = mock<EndpointLogger["error"]>();
+    await FinanceRepository.raiseAlerts(
+      [
+        {
+          type: FinanceAlertType.REFUND_SPIKE,
+          severity: AlertSeverity.WARNING,
+          subject: "2026-12-04",
+          dedupKey: "test-refund-day-1",
+          message: "Refund spike on 2026-12-04: $45.00 refunded of $271.00 charged",
+          metadata: { day: "2026-12-04", refundRatePct: 16.6 },
+        },
+        {
+          type: FinanceAlertType.REFUND_SPIKE,
+          severity: AlertSeverity.WARNING,
+          subject: "2026-12-05",
+          dedupKey: "test-refund-day-2",
+          message: "Refund spike on 2026-12-05: $30.00 refunded of $200.00 charged",
+          metadata: { day: "2026-12-05", refundRatePct: 15.0 },
+        },
+      ],
+      DEFAULT_THRESHOLDS,
+      false,
+      NOW,
+      undefined,
+      { ...logger, error },
+      defaultLocale,
+    );
+    const expectedTitle = `[Finance] ALERT ${FinanceAlertType.REFUND_SPIKE} ${AlertSeverity.WARNING}: daily`;
+    expect(error).toHaveBeenCalledTimes(2);
+    expect(error).toHaveBeenNthCalledWith(
+      1,
+      expectedTitle,
+      expect.objectContaining({
+        subject: "daily",
+        refusalDetail: expect.objectContaining({ alertDay: "2026-12-04" }),
+      }),
+    );
+    expect(error).toHaveBeenNthCalledWith(
+      2,
+      expectedTitle,
+      expect.objectContaining({
+        subject: "daily",
+        refusalDetail: expect.objectContaining({ alertDay: "2026-12-05" }),
+      }),
+    );
+  });
+
+  it("uses the fixed ops inboxes as the standard recipients", () => {
     expect([...FINANCE_CONFIG.alertRecipients]).toEqual([
       "hi@unbottled.ai",
       "thea@unbottled.ai",

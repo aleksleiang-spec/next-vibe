@@ -19,6 +19,7 @@ import { createFixtureFetch } from "../../ai-stream/testing/fetch-cache";
 import { agentEnv } from "../../env";
 import { PROVIDER_SETUP_INSTRUCTIONS } from "../../env-availability";
 import { SearchProvider } from "../enum";
+import type { WebSearchOptions } from "../provider";
 import { type RawSearchResultAge, readSearchResultAge } from "../result-age";
 import type { MojeekSearchGetResponseOutput } from "./definition";
 import type { MojeekT } from "./i18n";
@@ -47,6 +48,7 @@ interface MojeekSearchConfig {
   freshness?: "past_day" | "past_week" | "past_month" | "past_year";
   /** Mojeek `safe`: false = adult content allowed (our default) */
   safe?: boolean;
+  observeSupplier?: WebSearchOptions["observeSupplier"];
 }
 
 /**
@@ -72,6 +74,7 @@ export class MojeekSearchRepository {
     options: {
       maxResults?: number;
       freshness?: "past_day" | "past_week" | "past_month" | "past_year";
+      observeSupplier?: WebSearchOptions["observeSupplier"];
     },
     logger: EndpointLogger,
     t: MojeekT,
@@ -107,6 +110,7 @@ export class MojeekSearchRepository {
     const config: MojeekSearchConfig = {
       maxResults: options.maxResults,
       freshness: options.freshness,
+      observeSupplier: options.observeSupplier,
     };
 
     const fetchResult = await this.fetchResults(
@@ -244,7 +248,14 @@ export class MojeekSearchRepository {
           errorType: ErrorResponseTypes.INTERNAL_ERROR,
         });
       }
-      return success({ results: this.parseResults(data, logger) });
+      const results = this.parseResults(data, logger);
+      config.observeSupplier?.({
+        status: response.status,
+        resultSectionPresent: Array.isArray(data.response?.results),
+        suppliedCount: data.response?.results?.length ?? 0,
+        acceptedCount: results.length,
+      });
+      return success({ results });
     } catch (error) {
       clearTimeout(timeoutId);
       const isTimeout = error instanceof Error && error.name === "AbortError";

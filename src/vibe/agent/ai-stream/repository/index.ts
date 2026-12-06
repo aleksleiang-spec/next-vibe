@@ -26,6 +26,7 @@ import { db } from "next-vibe/database";
 import { CallbackMode } from "next-vibe/execute-tool/constants";
 import { runEndpointByName } from "next-vibe/execute-tool/repository/run-endpoint-by-name";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
+import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
 import type { EndpointLogger } from "next-vibe/logger/types";
 import type { CoreTool } from "next-vibe/platforms/ai/tools-loader";
 import { Platform } from "next-vibe/platforms/platforms";
@@ -48,7 +49,10 @@ import {
 } from "../../chat/enum";
 import { createFolderContentsEmitter } from "../../chat/folder-contents/[rootFolderId]/emitter";
 import { scopedTranslation as chatScopedTranslation } from "../../chat/i18n";
-import { DEFAULT_TURN_STEP_LIMIT } from "../../chat/settings/constants";
+import {
+  DEFAULT_TURN_CREDIT_LIMIT,
+  DEFAULT_TURN_STEP_LIMIT,
+} from "../../chat/settings/constants";
 import { chatSettings } from "../../chat/settings/db";
 import { isSkillVariantId, isUuid, parseSkillId } from "../../chat/slugify";
 import {
@@ -108,6 +112,7 @@ import {
 } from "./core/stream";
 import { estimateModelMessageTokens } from "./core/token-estimator";
 import { findLatestThreadMessage, walkToLeafMessage } from "./core/tree-walk";
+import { TurnTiming } from "./core/turn-timing";
 import {
   emitSetupError,
   emitStreamCreationError,
@@ -117,7 +122,7 @@ import { GapFillExecutor } from "./handlers/gap-fill-executor";
 import { InitialEventsHandler } from "./handlers/initial-events-handler";
 import { StreamStartHandler } from "./handlers/stream-start-handler";
 import { runAutoQueueBranch } from "./intake/queue";
-import { trackActiveRun } from "./loop/active-loops";
+import { type ActiveRunPhase, trackActiveRun } from "./loop/active-loops";
 import { StreamLoop } from "./loop/loop";
 import { runRelayBranch } from "./relay/caller";
 import {
@@ -126,7 +131,7 @@ import {
   subscribeWakeUpSignal,
   type WakeUpPayload,
 } from "./revival/revival";
-import { shapeRunResult } from "./run-result";
+import { logHeadlessMissingAssistant, shapeRunResult } from "./run-result";
 import {
   type HeadlessIntake,
   type HeadlessPreCall,
@@ -150,6 +155,7 @@ export interface CreateAiStreamParams {
   logger: EndpointLogger;
   user: JwtPayloadType;
   request: NextRequest | undefined;
+  httpReceivedAt?: number;
   /** Revival stream (resume-stream after a wakeUp task completed). */
   isRevival?: boolean;
   /**
@@ -222,6 +228,8 @@ export interface CreateAiStreamParams {
   maxToolCalls?: number;
   /** Caller preference forwarded by the relay receiver. */
   turnStepLimitOverride?: number;
+  /** Relay receiver: the caller's per-turn credit limit (0 = no limit). */
+  turnCreditLimitOverride?: number;
   /**
    * Headless-adapter intake: inject preCalls as thread messages and derive
    * the effective operation/parent/userMessageId from thread state before
@@ -853,6 +861,7 @@ export class AiStreamRepository {
     logger,
     user,
     request,
+    httpReceivedAt,
     awaitResult = false,
     isRevival,
     relayReceiver,
@@ -875,6 +884,7 @@ export class AiStreamRepository {
     confirmationOverridesOverride,
     maxToolCalls,
     turnStepLimitOverride,
+    turnCreditLimitOverride,
     headlessIntake,
     onThreadCreated,
     deferredWakeUpPayload,
@@ -889,6 +899,8 @@ export class AiStreamRepository {
     | ResponseType<AiStreamPostResponseOutput>
     | ResponseType<HeadlessAiStreamResult>
   > {
+    const timing = new TurnTiming(performance.now(), httpReceivedAt);
+    const endAccess = timing.phase("access");
     const { userId, leadId, ipAddress } =
       AiStreamRepository.extractUserIdentifiers(user, request, awaitResult);
 
@@ -899,24 +911,6 @@ export class AiStreamRepository {
       !relayReceiver &&
       !headlessIntake &&
       !subAgentDepth;
-    // Growth funnel: a person's first sent chat message (write-once per journey).
-    if (
-      data.operation === "send" &&
-      data.role === ChatMessageRole.USER &&
-      isPersonTurn
-    ) {
-      void (async (): Promise<void> => {
-        const { GrowthJourneyRepository } =
-          await import("@/leads/growth/repository");
-        const { FunnelStep } = await import("@/leads/growth/enum");
-        await GrowthJourneyRepository.markStep(
-          { userId: userId ?? null, leadId: leadId ?? null },
-          FunnelStep.CHAT,
-          logger,
-        );
-      })();
-    }
-
     // Notify the caller of the thread ID before any work starts (ai-run emits
     // a partial tool result so the parent UI can render the sub-thread live).
     if (onThreadCreated) {
@@ -956,6 +950,26 @@ export class AiStreamRepository {
         skill: resolved.data.skill,
         favoriteConfig: resolved.data.favoriteConfig,
       };
+    }
+
+    // Growth funnel: a person's first sent chat message and the model it went
+    // to (write-once per journey). Stamped on the RESOLVED model, so a skill
+    // or favorite send records the model that actually answers.
+    if (
+      data.operation === "send" &&
+      data.role === ChatMessageRole.USER &&
+      isPersonTurn
+    ) {
+      const firstModel = data.model;
+      void (async (): Promise<void> => {
+        const { GrowthJourneyRepository } =
+          await import("@/leads/growth/repository");
+        await GrowthJourneyRepository.markFirstChat(
+          { userId: userId ?? null, leadId: leadId ?? null },
+          firstModel,
+          logger,
+        );
+      })();
     }
 
     // ================================================================
@@ -1091,10 +1105,14 @@ export class AiStreamRepository {
     // ================================================================
     const [turnSettings] =
       userId &&
-      turnStepLimitOverride === undefined &&
+      (turnStepLimitOverride === undefined ||
+        turnCreditLimitOverride === undefined) &&
       maxToolCalls === undefined
         ? await db
-            .select({ turnStepLimit: chatSettings.turnStepLimit })
+            .select({
+              turnStepLimit: chatSettings.turnStepLimit,
+              turnCreditLimit: chatSettings.turnCreditLimit,
+            })
             .from(chatSettings)
             .where(eq(chatSettings.userId, userId))
             .limit(1)
@@ -1103,6 +1121,10 @@ export class AiStreamRepository {
       turnStepLimitOverride ??
       turnSettings?.turnStepLimit ??
       DEFAULT_TURN_STEP_LIMIT;
+    const turnCreditLimit =
+      turnCreditLimitOverride ??
+      turnSettings?.turnCreditLimit ??
+      DEFAULT_TURN_CREDIT_LIMIT;
 
     if (!relayReceiver) {
       const relayResult = await runRelayBranch({
@@ -1114,8 +1136,11 @@ export class AiStreamRepository {
         leadId,
         ipAddress,
         headless: awaitResult,
+        requestSignal: request?.signal,
+        parentAbortSignal,
         maxToolCalls,
         turnStepLimit,
+        turnCreditLimit,
         aiStreamT,
         subAgentDepth,
         availableToolsOverride,
@@ -1151,7 +1176,9 @@ export class AiStreamRepository {
       : undefined;
 
     let creditRefusal: SetupCreditRefusal | undefined;
+    endAccess();
     const setupResult = await setupAiStream({
+      timing,
       data,
       locale,
       logger,
@@ -1188,6 +1215,7 @@ export class AiStreamRepository {
     });
 
     if (!setupResult.success) {
+      timing.log(logger, data.model, "setup", undefined);
       // Auth/billing failures (4xx) are expected user-facing outcomes - the
       // client gets the error event; warn keeps them visible. A scheduled
       // task on an empty wallet is reported once by the pulse scheduler
@@ -1199,12 +1227,23 @@ export class AiStreamRepository {
           ErrorResponseTypes.PAYMENT_REQUIRED.errorKey;
       const isCreditRefusal =
         errorCode === ErrorResponseTypes.PAYMENT_REQUIRED.errorCode;
+      // Direct ai-run renders HTTP 402 in its alert UI, and sub-agent runs
+      // return the 402 error as the parent tool result with zero provider
+      // calls and zero credits debited. Keep revival, relay-receiver,
+      // non-402 failures and 5xx errors at warn/error.
+      const isHeadlessCreditRefusal =
+        isCreditRefusal &&
+        Boolean(awaitResult) &&
+        !cronTaskId &&
+        !relayReceiver &&
+        !isRevival;
       const logFn =
         errorCode >= 500
           ? logger.error
           : isCronCreditSkip
             ? logger.debug
-            : isCreditRefusal && isPersonTurn && !cronTaskId
+            : (isCreditRefusal && isPersonTurn && !cronTaskId) ||
+                isHeadlessCreditRefusal
               ? logger.info
               : logger.warn;
       const occurrence = {
@@ -1222,19 +1261,34 @@ export class AiStreamRepository {
         userId: user.isPublic ? null : user.id,
         leadId: leadId ?? null,
         creditRefusal: creditRefusal && { ...creditRefusal },
+        setupFailureDetail: {
+          causeErrorKey: setupResult.cause?.errorType.errorKey ?? null,
+          hasRequest: request !== undefined,
+          hasParentThread: parentThreadId !== undefined,
+          hasResolvedRelay: resolvedRelayContext !== undefined,
+        },
       };
       // A credit refusal is one class per error key + actor: the model,
       // thread and translated amounts go under refusalDetail (outside the
       // fingerprint). 2026-11-27: 47 rows for one refusal class. The gate's
       // own row ("[PublicCap] <kind>", same requestId) carries the pool math.
-      logFn("[AiStream] Setup failed", {
-        errorType: errorCode,
-        errorKey: setupResult.errorType.errorKey,
-        operation: data.operation,
-        userKind: user.isPublic ? "public" : "user",
-        isCron: Boolean(cronTaskId),
-        ...(isCreditRefusal ? { refusalDetail: occurrence } : occurrence),
-      });
+      logFn(
+        isHeadlessCreditRefusal
+          ? OperationalOutcome.AI_STREAM_HEADLESS_CREDIT_REFUSED
+          : "[AiStream] Setup failed",
+        {
+          errorType: errorCode,
+          errorKey: setupResult.errorType.errorKey,
+          operation: data.operation,
+          userKind: user.isPublic ? "public" : "user",
+          isCron: Boolean(cronTaskId),
+          refusalDetail: {
+            ...(isCreditRefusal ? occurrence : {}),
+            setupPhases: timing.snapshot().phases,
+          },
+          ...(isCreditRefusal ? {} : occurrence),
+        },
+      );
       // Conversion wall (admin funnel): a person was refused for credits.
       // The client's own guard reports the refusals it catches before
       // sending; this is the rest (stale balance). Fire-and-forget.
@@ -1366,8 +1420,11 @@ export class AiStreamRepository {
     let capturedLastAiMessageId: string = aiMessageId;
     let capturedLastAiMessageContent: string | null = null;
     let capturedAssistantMessageWritten = false;
+    let cancelledBeforeOutput = false;
     let capturedLastGeneratedMediaUrl: string | null = null;
     let capturedProviderErrorText: string | null = null;
+    let capturedProviderFailureFinishReason: HeadlessAiStreamResult["providerFailureFinishReason"] =
+      null;
     const preparedRequest: { refusal?: ErrorResponseType } = {};
     let capturedTotalCreditsDeducted = 0;
     const capturedPinnedToolCount = tools ? Object.keys(tools).length : 0;
@@ -1387,7 +1444,10 @@ export class AiStreamRepository {
         rootFolderId: data.rootFolderId,
         resolvedRelayContext,
       },
-      { relayToCaller: relayReceiver === true && isIncognito },
+      {
+        relayToCaller: relayReceiver === true && isIncognito,
+        observePublish: (event) => timing.observePublish(event),
+      },
     );
     const emitTitle = (threadId: string, title: string): void => {
       createThreadsGetEmitter(logger, user, {
@@ -1471,6 +1531,7 @@ export class AiStreamRepository {
             streamRunId: toolExecutionContext.streamRunId,
             confirmationParentLeafId,
           });
+        ctx.turnTiming = timing;
 
         // Tear down the stream-control pub/sub subscription when the stream ends
         // (normal completion). A cancel signal auto-settles the subscription; this
@@ -1652,6 +1713,7 @@ export class AiStreamRepository {
           // Revival streams (wakeUp/wait acknowledgment) never compact: they are short
           // one-line responses confirming async task results. Compacting before "your
           // image is ready" is wasteful. The next user-initiated turn compacts if needed.
+          const endDecision = timing.phase("compactionDecision");
           const compactingCheck = await shouldTriggerCompacting({
             threadId: threadResultThreadId,
             currentUserMessageId: userMessageId,
@@ -1674,6 +1736,7 @@ export class AiStreamRepository {
               : effectiveCompactTrigger,
             toolExecutionContext: toolExecutionContext,
           });
+          endDecision();
           // Compacting can shorten older turns, never the protected newest
           // user input. Skip the provider compaction call if that input alone
           // will still trigger the hard refusal below.
@@ -1801,6 +1864,7 @@ export class AiStreamRepository {
             const compactingMessageCreatedAt = new Date(
               userMessageCreatedAt.getTime() - 1,
             );
+            const endCompaction = timing.phase("compaction");
             const compactingModel = resolveCompactingModel({
               modelConfig,
               threadProviderModel: () =>
@@ -1841,10 +1905,25 @@ export class AiStreamRepository {
               capturedProviderErrorText = aiStreamT(
                 "errors.compactingStreamError",
               );
+              const abortCause = streamAbortController.signal.reason;
               logger.error("[AI Stream] Compacting failed, stopping stream", {
+                failureCause: compactingResult.failureCause,
+                apiProvider: modelConfig.apiProvider,
                 compactingMessageId: compactingResult.compactingMessageId,
                 threadId: threadResultThreadId,
                 model: data.model,
+                streamFailureEvidence: {
+                  parentAborted: streamAbortController.signal.aborted,
+                  parentAbortReason:
+                    abortCause instanceof Error && isStreamAbort(abortCause)
+                      ? abortCause.reason
+                      : null,
+                  mainModelDispatched: false,
+                  modelContextWindow: compactingCheck.modelContextWindow,
+                  inputMessageCount: preFilledHistoryMessages?.length ?? null,
+                  latestUserTokens,
+                  availableCredits: creditBalance,
+                },
               });
 
               // STOP - don't continue with broken state
@@ -1896,6 +1975,7 @@ export class AiStreamRepository {
               locale,
               toolExecutionContext: toolExecutionContext,
             });
+            endCompaction();
 
             // Check if rebuilding failed
             if (!rebuiltHistory) {
@@ -1940,6 +2020,7 @@ export class AiStreamRepository {
           // Hard-truncate safety net: drop oldest non-system messages if we are
           // still over the model's context window (e.g. compacting wasn't enough,
           // or a single message is enormous).
+          const messagesBeforeTruncation = messages.length;
           const truncated = truncateToContextWindow(
             messages,
             compactingCheck.modelContextWindow,
@@ -1979,6 +2060,15 @@ export class AiStreamRepository {
                   userMessageMetadata?.attachments?.length ?? 0,
                 skippedCompactionForProtectedInput:
                   compactingCheck.shouldCompact && currentUserCannotFit,
+                streamFailureEvidence: {
+                  configuredContextWindow: compactingCheck.modelContextWindow,
+                  refusalAtTokens:
+                    compactingCheck.modelContextWindow * CONTEXT_REFUSAL_FACTOR,
+                  systemPromptChars: systemPrompt.length,
+                  messagesBeforeTruncation,
+                  offeredToolCount: Object.keys(tools ?? {}).length,
+                  latestUserFarOverBudget,
+                },
                 refusalFactor: CONTEXT_REFUSAL_FACTOR,
                 messageCount: messages.length,
               },
@@ -2022,6 +2112,7 @@ export class AiStreamRepository {
                 ? [compactingCheck.currentUserMessage]
                 : []),
             ];
+            const endBridge = timing.phase("attachmentBridge");
             const gapFilledMessages = await GapFillExecutor.runGapFill({
               messages,
               chatHistory,
@@ -2038,6 +2129,7 @@ export class AiStreamRepository {
             });
             messages.length = 0;
             messages.push(...gapFilledMessages);
+            endBridge();
           }
 
           logger.debug("[AI Stream] Starting StreamLoop", {
@@ -2056,6 +2148,7 @@ export class AiStreamRepository {
             tools,
             toolsConfig,
             activeToolNames,
+            timing,
             ctx,
             threadId: threadResultThreadId,
             model: data.model,
@@ -2075,6 +2168,7 @@ export class AiStreamRepository {
             modelCost,
             maxToolCalls,
             turnStepLimit,
+            turnCreditLimit,
             imageSize: data.imageSize ?? undefined,
             imageQuality: data.imageQuality ?? undefined,
             musicDuration: data.musicDuration ?? undefined,
@@ -2119,51 +2213,57 @@ export class AiStreamRepository {
             const streamAbort =
               reason instanceof Error && isStreamAbort(reason) ? reason : null;
             const abortReason = streamAbort?.reason ?? null;
-            logger.warn(
-              "[AI Stream] Headless stream completed with no assistant message written",
-              {
-                aiMessageId,
-                resolvedLastAiMessageId: lastCommitted?.id ?? null,
-                threadId: threadResultThreadId,
-                missingAssistantCause:
-                  abortReason ??
-                  (ctx.lastProviderErrorText || ctx.providerFailureFinishReason
-                    ? "provider-failure"
-                    : ctx.dbWriter.threadGoneWrites > 0
-                      ? "thread-gone"
-                      : ctx.turnHasAnswerText
-                        ? "answer-streamed-without-write"
-                        : "no-answer"),
-                // Why nothing was written: the upstream error part (if any)
-                // plus which model/provider produced it, and the caller chain
-                // (parentThreadId = the thread whose tool spawned this run).
-                providerError:
-                  ctx.lastProviderErrorText ?? ctx.providerFailureFinishReason,
-                model: data.model,
-                apiProvider: modelConfig.apiProvider,
-                providerModel: modelConfig.providerModel,
-                isIncognito,
-                parentThreadId: parentThreadId ?? null,
-                streamFailureEvidence: {
-                  finishReason: ctx.providerFinishReason,
-                  aborted: streamAbortController.signal.aborted,
-                  abortHandled: ctx.abortHandled,
-                  abortReason,
-                  cancelSource: streamAbort?.cancelSource,
-                  providerRequestIds: [
-                    ...new Set([
-                      ...ctx.providerJobIds,
-                      ctx.activeProviderRequestId,
-                    ]),
-                  ].filter(
-                    (id) => id !== null && /^[a-z0-9_.:-]{1,128}$/i.test(id),
-                  ),
-                  answerTextStreamed: ctx.turnHasAnswerText,
-                  completedSteps: ctx.tokenStepCount,
-                  threadGoneWrites: ctx.dbWriter.threadGoneWrites,
-                },
+            const providerCause =
+              ctx.providerFailureFinishReason === "content-filter"
+                ? "provider-content-filter"
+                : ctx.lastProviderErrorText || ctx.providerFailureFinishReason
+                  ? "provider-failure"
+                  : "no-answer";
+            cancelledBeforeOutput = logHeadlessMissingAssistant(logger, {
+              aiMessageId,
+              resolvedLastAiMessageId: lastCommitted?.id ?? null,
+              threadId: threadResultThreadId,
+              missingAssistantCause:
+                abortReason ??
+                (ctx.dbWriter.threadGoneWrites > 0
+                  ? "thread-gone"
+                  : ctx.turnHasAnswerText
+                    ? "answer-streamed-without-write"
+                    : providerCause),
+              // Why nothing was written: the upstream error part (if any)
+              // plus which model/provider produced it, and the caller chain
+              // (parentThreadId = the thread whose tool spawned this run).
+              providerError:
+                ctx.lastProviderErrorText ?? ctx.providerFailureFinishReason,
+              model: data.model,
+              apiProvider: modelConfig.apiProvider,
+              providerModel: modelConfig.providerModel,
+              isIncognito,
+              parentThreadId: parentThreadId ?? null,
+              streamFailureEvidence: {
+                finishReason: ctx.providerFinishReason,
+                aborted: streamAbortController.signal.aborted,
+                abortHandled: ctx.abortHandled,
+                abortReason,
+                cancelSource: streamAbort?.cancelSource,
+                providerRequestIds: [
+                  ...new Set([
+                    ...ctx.providerJobIds,
+                    ctx.activeProviderRequestId,
+                  ]),
+                ].filter(
+                  (id) => id !== null && /^[a-z0-9_.:-]{1,128}$/i.test(id),
+                ),
+                answerTextStreamed: ctx.turnHasAnswerText,
+                completedSteps: ctx.tokenStepCount,
+                threadGoneWrites: ctx.dbWriter.threadGoneWrites,
+                creditsDeducted: ctx.dbWriter.totalCreditsDeducted,
+                terminalProviderFailure: ctx.providerFailureFinishReason,
+                recoveredFrom: lastCommitted ? "stored-thread-tip" : null,
+                lastWriterParentId: ctx.lastParentId,
+                pendingToolCount: ctx.pendingToolMessages.size,
               },
-            );
+            });
           }
         } catch (error) {
           // Cancel TTS to avoid wasting API calls + credits after error/disconnect
@@ -2195,13 +2295,22 @@ export class AiStreamRepository {
             });
           }
         } finally {
+          timing.log(
+            logger,
+            data.model,
+            modelConfig.apiProvider,
+            toolExecutionContext.streamRunId,
+          );
           // Compaction, tool steps and finalization all charge this run's writer.
           // Capture even when the provider returned before an assistant row existed.
           capturedTotalCreditsDeducted = ctx.dbWriter.totalCreditsDeducted;
+          capturedProviderFailureFinishReason = ctx.providerFailureFinishReason;
           capturedProviderErrorText =
-            ctx.lastProviderErrorText ??
-            capturedProviderErrorText ??
-            ctx.providerFailureFinishReason;
+            ctx.providerFailureFinishReason === "content-filter"
+              ? ctx.providerFailureFinishReason
+              : (ctx.lastProviderErrorText ??
+                capturedProviderErrorText ??
+                ctx.providerFailureFinishReason);
           if (ctx.dbWriter.lastAssistantMessageId) {
             capturedAssistantMessageWritten = true;
             capturedLastAiMessageId = ctx.dbWriter.lastAssistantMessageId;
@@ -2233,7 +2342,10 @@ export class AiStreamRepository {
           controller: streamAbortController,
         });
 
-      const finalizeStream = async (): Promise<void> => {
+      const finalizeStream = async (
+        setPhase: (phase: ActiveRunPhase) => void,
+      ): Promise<void> => {
+        setPhase("finalizing");
         // Cancel any pending stream timeout timer (e.g. wakeUp mode where AI
         // writes a "task fired" response and the loop ends naturally before the
         // 90s escalation timeout fires). Without this, the timer would fire
@@ -2311,6 +2423,7 @@ export class AiStreamRepository {
             },
           );
         } else if (pendingWakeUps.length > 0 && !wasAborted) {
+          setPhase("reviving");
           await handleWakeUpRevivalBatch({
             payloads: pendingWakeUps,
             threadId: threadResultThreadId,
@@ -2341,6 +2454,7 @@ export class AiStreamRepository {
         // mid-stream (a new stream would double-process it), or if a newer
         // stream superseded this one's claim (the owner drains the queue).
         if (!wasAborted && !capturedQueueInjected && !clearResult.superseded) {
+          setPhase("queued-message");
           const { processNextQueuedMessage } = await import("./intake/queue");
           await processNextQueuedMessage(
             threadResultThreadId,
@@ -2364,6 +2478,7 @@ export class AiStreamRepository {
         // peers mirroring this thread still show the call without an outcome.
         // One sync exchange per forward connection ships the finished state.
         if (isRevival && !user.isPublic && !isIncognito) {
+          setPhase("syncing");
           const peers = await db
             .select({ instanceId: remoteConnections.instanceId })
             .from(remoteConnections)
@@ -2387,25 +2502,52 @@ export class AiStreamRepository {
         }
       };
 
-      if (awaitResult) {
-        // Headless path: await the full loop AND finalization — the caller
-        // (relay receiver, cron, ai-run) treats the return as "thread settled".
-        // Tracked for the deploy drain (loop/active-loops.ts): a cron or relay
-        // run is a run in flight until it has finalized, same as interactive.
-        const deregisterLocalRun = registerLocalRun();
-        const headlessRun = (async (): Promise<void> => {
+      const drainRunId = toolExecutionContext.streamRunId ?? aiMessageId;
+      const executeRun = (kind: "headless" | "interactive"): Promise<void> =>
+        trackActiveRun({ id: drainRunId, kind }, async (setPhase) => {
+          const deregisterLocalRun = registerLocalRun();
           try {
-            await runStream();
+            if (kind === "interactive") {
+              await runStream().catch((error: Error) => {
+                logger.error("[AI Stream] Background stream failed", {
+                  error: error instanceof Error ? error.message : String(error),
+                  threadId: threadResultThreadId,
+                });
+              });
+            } else {
+              await runStream();
+            }
           } finally {
             try {
-              await finalizeStream();
+              if (kind === "interactive") {
+                await finalizeStream(setPhase).catch(async (error: Error) => {
+                  logger.error("[AI Stream] Stream finalization failed", {
+                    error:
+                      error instanceof Error ? error.message : String(error),
+                    threadId: threadResultThreadId,
+                  });
+                  // Keep clients from staying in streaming/aborting if DB cleanup failed.
+                  await emitStreamFinished({
+                    threadId: threadResultThreadId,
+                    state: ThreadStreamingState.IDLE,
+                    updatedAt: new Date(),
+                    rootFolderId: data.rootFolderId,
+                    logger,
+                    user,
+                  });
+                });
+              } else {
+                await finalizeStream(setPhase);
+              }
             } finally {
               deregisterLocalRun();
             }
           }
-        })();
-        trackActiveRun(headlessRun);
-        await headlessRun;
+        });
+
+      if (awaitResult) {
+        // Relay, cron and ai-run callers treat this return as "thread settled".
+        await executeRun("headless");
         if (preparedRequest.refusal) {
           return preparedRequest.refusal;
         }
@@ -2422,8 +2564,10 @@ export class AiStreamRepository {
             lastAiMessageId: capturedLastAiMessageId,
             lastAiMessageContent: capturedLastAiMessageContent,
             assistantMessageWritten: capturedAssistantMessageWritten,
+            cancelledBeforeOutput,
             lastGeneratedMediaUrl: capturedLastGeneratedMediaUrl,
             providerErrorText: capturedProviderErrorText,
+            providerFailureFinishReason: capturedProviderFailureFinishReason,
             totalCreditsDeducted: capturedTotalCreditsDeducted,
             pinnedToolCount: capturedPinnedToolCount,
           },
@@ -2435,35 +2579,13 @@ export class AiStreamRepository {
       // with threadId. The finally guarantees finalization even on crashes.
       // The whole chain (loop + finalization) is tracked so a deploy drain
       // waits for the turn to settle, not just for the loop to end.
-      const deregisterLocalRun = registerLocalRun();
-      const interactiveRun = runStream()
-        .catch((error) => {
-          const msg = error instanceof Error ? error.message : String(error);
-          logger.error("[AI Stream] Background stream failed", {
-            error: msg,
-            threadId: threadResultThreadId,
-          });
-        })
-        .finally(() =>
-          finalizeStream().catch(async (err) => {
-            logger.error("[AI Stream] Stream finalization failed", {
-              error: err instanceof Error ? err.message : String(err),
-              threadId: threadResultThreadId,
-            });
-            // Still emit STREAM_FINISHED so the client doesn't stay stuck in
-            // streaming/aborting state if the DB update failed.
-            await emitStreamFinished({
-              threadId: threadResultThreadId,
-              state: ThreadStreamingState.IDLE,
-              updatedAt: new Date(),
-              rootFolderId: data.rootFolderId,
-              logger,
-              user,
-            });
-          }),
-        )
-        .finally(deregisterLocalRun);
-      trackActiveRun(interactiveRun);
+      void executeRun("interactive").catch((error: Error) => {
+        logger.error("[AI Stream] Stream failure notification failed", {
+          error: error instanceof Error ? error.message : String(error),
+          threadId: threadResultThreadId,
+          runId: drainRunId,
+        });
+      });
 
       logger.debug("[AI Stream] Interactive stream started (fire-and-forget)", {
         threadId: threadResultThreadId,

@@ -133,6 +133,11 @@ export const translations = {
       a: "Yes. {{appName}} serves {{gabAiExamples}} through Gab's own API, so you can ask Arya and check its answer against {{ownModel}} or a mainstream model in the same thread.",
       aOff: "Arya is Gab's own model. On {{appName}} you get {{ownModel}}, trained on books and documents banned from the mainstream internet, plus abliterated and mainstream models in one chat.",
     },
+    gabApi: {
+      q: "Does Gab AI have an API?",
+      a: "Yes, but only with an active Plus plan at {{plusMonth}} a month. On {{appName}}, any plan from {{apiSubPrice}} a month opens an OpenAI-compatible API, and {{gabAiExamples}} answers there under the model ID gab-ai-arya.",
+      aOff: "Yes, but only with an active Plus plan at {{plusMonth}} a month. {{appName}} does not serve Arya right now. Any plan from {{apiSubPrice}} a month opens an OpenAI-compatible API for {{ownModel}} and the rest of the catalog.",
+    },
     adult: {
       q: "Does Gab AI allow adult or NSFW content?",
       a: "No. Its terms ban obscene, sexually explicit or pornographic content, and automated systems may analyze content for compliance. NanoGPT has no blanket NSFW ban for adults, Venice lets Pro subscribers switch its mature filter off, and {{appName}} opens uncensored models after a one-time 18+ confirmation.",

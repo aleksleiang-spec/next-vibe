@@ -57,6 +57,7 @@ export async function emitMessageCreated(
   w: DbWriterState,
   params: {
     messageId: string;
+    onEmitted?: () => void;
     threadId: string;
     content: string;
     parentId: string | null;
@@ -102,6 +103,7 @@ export async function emitMessageCreated(
   // Emit initial CONTENT_DELTA
   if (content) {
     emitDelta(w, messageId, content);
+    params.onEmitted?.();
   }
 
   // Persist to DB

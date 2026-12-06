@@ -5,11 +5,11 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { scopedTranslation } from "../i18n";
-import type {
-  FOLDER_ACCESS_CONTENT as FolderAccessContentType,
-  FolderAccessModal as FolderAccessModalType,
-  getFolderAccessContent as GetFolderAccessContentType,
-} from "./folder-access-modal";
+import {
+  FOLDER_ACCESS_CONTENT,
+  getFolderAccessContent,
+} from "./folder-access-content";
+import type { FolderAccessModal as FolderAccessModalType } from "./folder-access-modal";
 
 const ALL_LOCALES: readonly CountryLanguage[] = [
   "en-US",
@@ -25,8 +25,6 @@ const ALL_ROOT_FOLDERS: readonly DefaultFolderId[] =
   Object.values(DefaultFolderId);
 
 let FolderAccessModal: typeof FolderAccessModalType;
-let FOLDER_ACCESS_CONTENT: typeof FolderAccessContentType;
-let getFolderAccessContent: typeof GetFolderAccessContentType;
 
 beforeAll(async () => {
   // Radix Dialog renders into a browser portal, which produces empty SSR markup
@@ -58,8 +56,7 @@ beforeAll(async () => {
     ),
   }));
 
-  ({ FolderAccessModal, FOLDER_ACCESS_CONTENT, getFolderAccessContent } =
-    await import("./folder-access-modal"));
+  ({ FolderAccessModal } = await import("./folder-access-modal"));
 });
 
 function decodeHtmlEntities(text: string): string {

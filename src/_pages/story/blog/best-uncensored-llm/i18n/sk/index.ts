@@ -2,25 +2,38 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Najlepšie LLM bez cenzúry 2026: abliterované a NSFW",
+    title: "Najlepší LLM bez cenzúry 2026: víťazi podľa úloh a ceny",
     description:
-      "Porovnaj najlepšie LLM bez cenzúry online na kód, analýzu, NSFW fikciu a diskusiu: GLM 5.3, DeepSeek V4.1 Flash a UncensoredLM. Vyskúšaj zadarmo.",
+      "LLM bez cenzúry zoradené podľa úloh: GLM 5.3, DeepSeek V4.1 Flash a UncensoredLM na kód, uvažovanie, NSFW príbehy a debatu. Reálne ceny, test zadarmo.",
     category: "Sprievodca modelmi",
     imageAlt: "Najlepšie jazykové modely bez cenzúry podľa úlohy",
     keywords:
-      "najlepší LLM bez cenzúry, najlepší model AI bez cenzúry, najlepší abliterovaný model, LLM bez cenzúry 2026, porovnanie GLM a DeepSeek bez cenzúry, GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, model bez cenzúry na hranie rolí, model bez cenzúry na programovanie, rebríček LLM bez cenzúry, {{appName}}",
+      "najlepší LLM bez cenzúry, najlepší LLM bez cenzúry 2026, najlepší model bez cenzúry, najlepšie abliterované modely, najlepší abliterovaný model, LLM bez cenzúry 2026, porovnanie GLM a DeepSeek bez cenzúry, GLM 5.3 Uncensored, DeepSeek V4.1 Flash Uncensored, model bez cenzúry na hranie rolí, model bez cenzúry na programovanie, rebríček LLM bez cenzúry, {{appName}}",
   },
   hero: {
     backToBlog: "Späť na blog",
     category: "Sprievodca modelmi",
     readTime: "8 min čítania",
-    title: "Najlepší jazykový model bez cenzúry podľa úlohy",
+    title: "Najlepší LLM bez cenzúry 2026: jeden víťaz na každú úlohu",
     subtitle:
       "Na každú úlohu vyberáme jeden model z aktuálnej ponuky ({{count}}). Porovnávame aj GLM s DeepSeek. Kontext a ceny čítame priamo z registra modelov.",
   },
   intro: {
-    lead: "Rebríčky najlepších LLM bez cenzúry zvyknú vybrať jediného víťaza. Pri vlastnej práci však rýchlo zistíš, že každá úloha potrebuje iný model. Na temnú prózu sa hodí iný než na kód. Náročný argument si žiada viac než len nízku cenu.",
-    p2: "Preto vyberáme jeden model na každú úlohu. Všetky sú dostupné na {{appName}} priamo v prehliadači. Každé číslo pochádza z nášho registra a modely môžeš striedať v tom istom čete.",
+    lead: "Najlepší LLM bez cenzúry v roku 2026 je {{reasoningModel}} na uvažovanie a {{everydayModel}} na rýchly každodenný čet. Na ostatné vyber podľa úlohy: {{codingModel}} na kód, {{fictionModel}} na roleplay a temnú fikciu, {{viewpointModel}} na opačné politické názory a {{visionModel}} na obrázky. Všetkých {{count}} živých modelov bez cenzúry beží v jednom čete na {{appName}} s {{guestCredits}} bezplatnými kreditmi mesačne pre hostí.",
+    p2: "Každé číslo nižšie čítame priamo z nášho registra modelov a medzi modelmi môžeš prepínať uprostred rozhovoru.",
+  },
+  quickPick: {
+    title: "Najlepší LLM bez cenzúry podľa úlohy",
+    colJob: "Úloha",
+    colPick: "Voľba č. 1",
+    jobs: {
+      reasoning: "Uvažovanie a analýza",
+      everyday: "Každodenný čet",
+      coding: "Programovanie",
+      fiction: "Roleplay a temná fikcia",
+      viewpoint: "Opačné názory",
+      vision: "Vízia a obrázky",
+    },
   },
   method: {
     title: "Ako sme vyberali",
@@ -78,6 +91,15 @@ export const translations: typeof enTranslations = {
     verdict:
       "GLM vyniká pri náročnom uvažovaní, DeepSeek pri veľkom objeme práce a hraní rolí. Oba odpovedajú priamo. Prepni medzi nimi počas četu a porovnaj ich na svojej otázke.",
     compareLink: "Úplné porovnanie {{a}} a {{b}}",
+  },
+  abliterated: {
+    title: "Najlepšie abliterované modely",
+    intro:
+      "Zo živých modelov bez cenzúry je abliterovaných {{abliteratedCount}}: ide o bežný alebo otvorený model, z ktorého váh je odstránený smer odmietania. Vie to isté ako originál, len sa nevykrúca.",
+    footnote:
+      "Najlacnejší abliterovaný model momentálne: {{abliteratedCheapest}} za {{abliteratedCheapestPrice}} za správu. Abliterovaný model vyber, keď chceš schopnosti originálu bez jeho odmietania; {{ownModel}}, keď chceš iný pohľad na svet.",
+    ggufLink: "Abliterované GGUF na stiahnutie: ktorý spustiť lokálne",
+    bestAiLink: "Najlepšia AI bez cenzúry na obrázky, video a čet",
   },
   all: {
     title: "Modely bez cenzúry ({{count}}) od najlacnejšieho",

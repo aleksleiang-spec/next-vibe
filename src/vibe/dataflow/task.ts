@@ -12,7 +12,7 @@
 import "server-only";
 
 import {
-  CRON_SCHEDULES,
+  CRON_SCHEDULE_HELPERS,
   HISTORY_INTERVALS,
   TASK_TIMEOUTS,
 } from "../tasks/constants";
@@ -28,7 +28,7 @@ const vibeSenseCleanupTask = createCronTask(
     id: "vibe-sense-cleanup",
     name: "cleanup.name",
     description: "cleanup.description",
-    schedule: CRON_SCHEDULES.DAILY_6AM,
+    schedule: CRON_SCHEDULE_HELPERS.dailyAt(6, 54),
     category: TaskCategory.MAINTENANCE,
     enabled: true,
     hidden: true,
@@ -46,7 +46,7 @@ const vibeSenseGraphRunnerTask = createCronTask(
     id: "vibe-sense-graph-runner",
     name: "graphRunner.name",
     description: "graphRunner.description",
-    schedule: CRON_SCHEDULES.EVERY_5_MINUTES,
+    schedule: CRON_SCHEDULE_HELPERS.everyMinutesFrom(5, 4),
     category: TaskCategory.MONITORING,
     enabled: true,
     hidden: true,

@@ -14,6 +14,12 @@ export const prefixes: Record<Exclude<SearchMode, "all">, string> = {
   actions: ">",
 };
 
+export function paletteQueryForRoute(route: string): string | undefined {
+  return routeKey(route) === routeKey(paletteRoutes.customerSearch)
+    ? prefixes.people
+    : undefined;
+}
+
 export function parseSearch(value: string): SearchQuery {
   const text = value.trim();
   if (text.startsWith(prefixes.people)) {
@@ -55,6 +61,14 @@ export function textRank(value: string, search: string): number {
   }
   if (haystack.includes(needle)) {
     return 3;
+  }
+  if (
+    needle.length > 3 &&
+    needle.endsWith("s") &&
+    !needle.includes(" ") &&
+    haystack.split(" ").includes(needle.slice(0, -1))
+  ) {
+    return 2;
   }
   return needle.split(" ").every((word) => haystack.includes(word)) ? 2 : 0;
 }
@@ -126,6 +140,9 @@ export function rankTools(
         textRank(entry.title, query.text) * 10,
         ...(entry.aliases ?? []).map(
           (alias) => textRank(alias, query.text) * 13,
+        ),
+        ...(entry.keywords ?? []).map(
+          (keyword) => textRank(keyword, query.text) * 9,
         ),
         textRank(entry.description, query.text) * 4,
         textRank(entry.categoryLabel, query.text) * 3,

@@ -147,7 +147,7 @@ export const translations: typeof enTranslations = {
     thinking:
       "Il ragionamento non si può disattivare. Anche le domande brevi passano prima da una pausa di riflessione.",
     worldview:
-      "La visione del mondo resta. L'abliteration toglie i rifiuti, non le inclinazioni dei dati di addestramento. Per uno sguardo diverso: {{ownModel}} è addestrato su libri e documenti banditi dall'internet mainstream, e per questo ha opinioni politiche controcorrente.",
+      "La visione del mondo resta. L'abliterazione toglie i rifiuti, non le inclinazioni dei dati di addestramento. Per uno sguardo diverso: {{ownModel}} è addestrato su libri e documenti banditi dall'internet mainstream, e per questo ha opinioni politiche controcorrente.",
     facts:
       "Può sbagliare. Togliere i rifiuti non aggiunge conoscenza. Verifica ciò che conta.",
     callout:

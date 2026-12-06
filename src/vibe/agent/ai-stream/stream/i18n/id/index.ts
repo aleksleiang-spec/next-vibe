@@ -562,15 +562,24 @@ export const translations: typeof enTranslations = {
   info: {
     streamInterrupted:
       "Pembuatan respons dihentikan. Bagian yang sudah dihasilkan tersimpan.",
+    repetitionLoop:
+      "Dihentikan: model macet dan terus mengulang hal yang sama. Jawaban sampai titik itu tersimpan.",
     billingFailed:
       "Respons terhenti karena kami gagal memotong kredit. Data tetap tersimpan. Tunggu sebentar, lalu kirim ulang pesan.",
     budgetExceeded:
       "Tugas latar belakang terhenti karena mencapai batas kredit. Naikkan batas di menu Batas anggaran tugas untuk melanjutkan.",
     taskWatchdog:
       "Pemantau tugas menghentikan eksekusi ini karena melampaui batas waktu, langkah, atau jumlah panggilan alat.",
+    turnOutputLimit:
+      "Jawaban mencapai batas panjang. Pilih Lanjutkan untuk menyambung dari bagian terakhir.",
     turnStepLimit:
       "AI berhenti setelah {{steps}} langkah. Ketik “lanjutkan” untuk menyambung dari langkah terakhir.",
     raiseTurnStepLimit: "Naikkan batas langkah di Pengaturan obrolan",
+    turnCreditLimit:
+      "AI berhenti sementara: jawaban ini sudah memakai {{used}} kredit (batas: {{limit}}). Ketik “lanjutkan” untuk menyambung dari langkah terakhir.",
+    raiseTurnCreditLimit: "Ubah batas kredit di Pengaturan obrolan",
+    repeatedToolCall:
+      "AI berhenti sementara: ia memanggil “{{tool}}” {{count}} kali dengan input yang sama dan selalu mendapat hasil yang sama. Ketik “lanjutkan” agar ia mencoba cara lain, atau beri tahu apa yang harus dilakukan.",
   },
   errors: {
     toolExecutionError: "Alat gagal berjalan dengan semestinya. Coba lagi.",
@@ -596,6 +605,8 @@ export const translations: typeof enTranslations = {
       "Model selesai tanpa menulis jawaban. Anda hanya membayar biaya dari penyedia, tanpa biaya platform. Coba lagi atau pilih model lain.",
     outputLimitBeforeAnswer:
       "Model mencapai batas output sebelum menulis jawaban. Pemakaian model ini bebas biaya platform. Persingkat prompt atau pilih model lain.",
+    outputLimitBeforeAnswerBilled:
+      "Model mencapai batas keluaran sebelum sempat menjawab. Percobaan ini memakai kredit. Persingkat pesan atau pilih model lain.",
     emptyAnswerFree:
       "Model selesai tanpa menulis jawaban. Anda tidak dikenai biaya. Coba lagi atau pilih model lain.",
     outputLimitBeforeAnswerFree:
@@ -624,6 +635,8 @@ export const translations: typeof enTranslations = {
       "Terlalu banyak permintaan. Tunggu sebentar, lalu coba lagi.",
     insufficientCredits:
       "Kredit tidak cukup untuk menyelesaikan permintaan ini.",
+    balanceStoppedBeforeAnswer:
+      "Kredit habis sebelum jawaban ditulis. Jawabannya butuh {{cost}} kredit, sisa kreditmu {{balance}}. Isi ulang atau pilih model yang lebih murah, lalu kirim lagi.",
     connectionFailed:
       "Gagal terhubung ke layanan AI. Periksa koneksi Anda dan coba lagi.",
     upstreamConnectionClosed:
@@ -785,6 +798,8 @@ export const translations: typeof enTranslations = {
         "Kredit gratis memiliki batas harian per perangkat dan jaringan.",
       whyPool:
         "Semua pengunjung berbagi satu batas kredit gratis harian. Jatah hari ini sudah habis.",
+      whyNewcomers:
+        "Jatah gratis hari ini hampir habis. Sisanya untuk orang yang baru pertama kali datang.",
       kept: "{{balance}} kredit gratis tetap milik Anda dan bisa dipakai lagi pukul {{time}} ({{relative}}).",
       keptNoBalance:
         "Kredit gratis tetap milik Anda dan bisa dipakai lagi pukul {{time}} ({{relative}}).",

@@ -47,7 +47,15 @@ export const translations: typeof enTranslations = {
       week: "Týždeň",
       month: "Mesiac",
     },
+    answer: {
+      current: "V ukazovateli „{{label}}“ je za obdobie {{count}}.",
+      steady: "Ukazovateľ „{{label}}“ zostal na hodnote {{count}}.",
+      up: "Ukazovateľ „{{label}}“ stúpol o {{change}} na {{count}}.",
+      down: "Ukazovateľ „{{label}}“ klesol o {{change}} na {{count}}.",
+    },
     chart: {
+      viewData: "Zobraziť údaje grafu",
+      dataUnavailable: "Nedostupné",
       points: "{{value}} p. b.",
       vsValue: "oproti {{value}}",
       comparedTo: "porovnanie s obdobím {{period}}",
@@ -72,6 +80,7 @@ export const translations: typeof enTranslations = {
       value: "Hodnota",
       apply: "Použiť",
       clearFilters: "Vymazať filtre",
+      restoreRange: "Obnoviť predchádzajúce obdobie",
       filters: "Filtre",
       refresh: "Obnoviť",
       byGranularity: "zoskupenie podľa položky {{granularity}}",

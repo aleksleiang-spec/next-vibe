@@ -110,6 +110,59 @@ const executeTool = tool({
   }),
 });
 
+describe("OpenUncensored structured stream interruption", () => {
+  const interrupted = data({
+    error: { message: "Model stopped responding" },
+  });
+
+  it("uses the existing replacement protocol when a partial answer can be replaced", async () => {
+    const resend = mock(async () => sse([text("Recovered."), finish("stop")]));
+    const result = await withBufferedToolCalls(
+      sse([text("Partial."), interrupted]),
+      {
+        provider: "OpenUncensored",
+        logger,
+        retry: { resend, replaceVisible: true },
+      },
+    ).text();
+    expect(resend).toHaveBeenCalledTimes(1);
+    expect(result).toContain('"rule":"upstream-body-read"');
+    expect(result).toContain("Recovered.");
+    expect(result).not.toContain("Model stopped responding");
+  });
+
+  it("leaves a second interruption visible and does not issue another retry", async () => {
+    const resend = mock(async () => sse([interrupted]));
+    const result = await withBufferedToolCalls(sse([interrupted]), {
+      provider: "OpenUncensored",
+      logger,
+      retry: { resend, replaceVisible: true },
+    }).text();
+    expect(resend).toHaveBeenCalledTimes(1);
+    expect(result).toBe(interrupted);
+  });
+
+  it("protects a terminal tool call or text without replacement permission", async () => {
+    const resend = mock(async () => sse([text("Unexpected retry.")]));
+    const retry = { resend, replaceVisible: false };
+    const options = { provider: "OpenUncensored", logger, retry };
+    const terminal = finish("tool_calls").replace("data: [DONE]\n\n", "");
+    const finishedResult = await withBufferedToolCalls(
+      sse([terminal, interrupted]),
+      { ...options, retry: { ...retry, replaceVisible: true } },
+    ).text();
+    const partialResult = await withBufferedToolCalls(
+      sse([text("Keep this."), interrupted]),
+      options,
+    ).text();
+    expect(finishedResult).toContain(terminal);
+    expect(finishedResult).toContain(interrupted);
+    expect(partialResult).toContain("Keep this.");
+    expect(partialResult).toContain(interrupted);
+    expect(resend).not.toHaveBeenCalled();
+  });
+});
+
 function openRouterReplayModel(
   upstream: Response,
 ): ReturnType<typeof preserveMalformedOpenRouterToolInput> {
@@ -542,12 +595,138 @@ describe("malformed tool call retry (NanoGPT shape)", () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
+  it("cancels a pending SSE read even when the provider cancel hook has not settled", async () => {
+    const reading = Promise.withResolvers<void>();
+    const pendingCancel = Promise.withResolvers<void>();
+    let activeUpstream: ReadableStreamDefaultController<Uint8Array> | undefined;
+    const cancel = mock((): Promise<void> => pendingCancel.promise);
+    const upstream = new ReadableStream<Uint8Array>(
+      {
+        start(controller): void {
+          activeUpstream = controller;
+        },
+        pull: (): void => reading.resolve(),
+        cancel,
+      },
+      { highWaterMark: 0 },
+    );
+    const buffered = withBufferedToolCalls(
+      new Response(upstream, {
+        headers: { "content-type": "text/event-stream" },
+      }),
+      { provider: "OpenUncensored", logger, requiresTerminalEvent: true },
+    );
+    const reader = buffered.body?.getReader();
+    expect(reader).toBeDefined();
+    const read = reader?.read();
+    await reading.promise;
+    const cancelled = reader?.cancel();
+    try {
+      expect(
+        await Promise.race([
+          cancelled?.then(() => "cancelled"),
+          Bun.sleep(200).then(() => "pending"),
+        ]),
+      ).toBe("cancelled");
+      expect(await read).toEqual({ done: true, value: undefined });
+      expect(cancel).toHaveBeenCalledTimes(1);
+      expect(upstream.locked).toBe(false);
+    } finally {
+      if (cancel.mock.calls.length === 0) {
+        activeUpstream?.close();
+      }
+      pendingCancel.resolve();
+      await cancelled;
+      reader?.releaseLock();
+    }
+  });
+
+  it("reports native socket evidence and wire output before a nonterminal failure", async () => {
+    const warn = mock<typeof logger.warn>(() => undefined);
+    const cause = Object.assign(new Error("fixture socket detail"), {
+      code: "UND_ERR_SOCKET",
+    });
+    const failure = new TypeError("terminated", { cause });
+    const reasoning = data({
+      choices: [{ index: 0, delta: { reasoning_content: "Think" } }],
+    });
+    const usage = data({ choices: [], usage: { prompt_tokens: 10 } });
+    const resend = mock(async () => sse([text("Unexpected retry.")]));
+    const body = new ReadableStream<Uint8Array>(
+      {
+        start(controller): void {
+          controller.enqueue(
+            encoder.encode(reasoning + text("Answer") + usage),
+          );
+        },
+        pull(controller): void {
+          controller.error(failure);
+        },
+      },
+      { highWaterMark: 0 },
+    );
+    const buffered = withBufferedToolCalls(
+      new Response(body, {
+        headers: {
+          "content-type": "text/event-stream",
+          "x-request-id": "req_partial",
+          "cf-ray": "0123456789abcdef-FRA",
+        },
+      }),
+      {
+        provider: "OpenUncensored",
+        logger: { ...logger, warn },
+        retry: { resend, replaceVisible: true, bodyReadBeforeFirstByteOnly: true },
+      },
+    );
+
+    await expect(buffered.text()).rejects.toBe(failure);
+    expect(resend).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith(
+      "[OpenUncensored] Upstream response body read failed",
+      expect.objectContaining({
+        providerRequestId: "req_partial",
+        retryBlockedBy: "response-bytes-received",
+        streamFailureEvidence: expect.objectContaining({
+          providerEdgeId: "0123456789abcdef-FRA",
+          nativeErrorCode: null,
+          nativeCauseCode: "UND_ERR_SOCKET",
+          nativeCauseName: "Error",
+          finishBoundary: null,
+          answerChars: 6,
+          reasoningChars: 5,
+          usageEvents: 1,
+        }),
+      }),
+    );
+    expect(JSON.stringify(warn.mock.calls)).not.toContain(
+      "fixture socket detail",
+    );
+  });
+
   it.each([
-    [AbortReason.USER_CANCELLED, true],
-    [AbortReason.PROVIDER_STALL_TIMEOUT, false],
-  ])(
-    "attributes an aborted body read to %s",
-    async (abortReason, userCancelled) => {
+    {
+      abortReason: AbortReason.USER_CANCELLED,
+      source: "cancel-request",
+      message: "User cancelled upstream response body read",
+    },
+    {
+      abortReason: AbortReason.CLIENT_DISCONNECTED,
+      source: "request-signal",
+      message: "Client disconnected during upstream response body read",
+    },
+    {
+      abortReason: AbortReason.PROVIDER_STALL_TIMEOUT,
+      source: undefined,
+      message: "Upstream response body read failed",
+    },
+  ] satisfies {
+    abortReason: AbortReason;
+    source: ConstructorParameters<typeof StreamAbortError>[2];
+    message: string;
+  }[])(
+    "attributes an aborted body read to $abortReason",
+    async ({ abortReason, source, message }) => {
       const abort = new AbortController();
       const failure = new DOMException(
         "The operation was aborted",
@@ -586,7 +765,7 @@ describe("malformed tool call retry (NanoGPT shape)", () => {
         value: encoder.encode(text("Partial answer.")),
         done: false,
       });
-      const timeout: StreamTimeoutDetail | undefined = userCancelled
+      const timeout: StreamTimeoutDetail | undefined = source
         ? undefined
         : {
             kind: "stall",
@@ -599,30 +778,31 @@ describe("malformed tool call retry (NanoGPT shape)", () => {
         new StreamAbortError(
           abortReason,
           timeout,
-          userCancelled ? "cancel-request" : undefined,
+          source,
         ),
       );
       await expect(reader?.read()).rejects.toBe(failure);
       expect(resend).not.toHaveBeenCalled();
-      expect(userCancelled ? info : warn).toHaveBeenCalledWith(
-        userCancelled
-          ? "[OpenUncensored] User cancelled upstream response body read"
-          : "[OpenUncensored] Upstream response body read failed",
+      expect(source ? info : warn).toHaveBeenCalledWith(
+        "[OpenUncensored] " + message,
         expect.objectContaining({
           providerRequestId: "req_partial",
           visibleForwarded: true,
           retrying: false,
-          streamFailureEvidence: {
+          streamFailureEvidence: expect.objectContaining({
             enabled: true,
             upstreamAborted: true,
             abortReason,
             mayReplaceVisible: true,
             timeout: timeout ?? null,
-            cancelSource: userCancelled ? "cancel-request" : null,
+            cancelSource: source ?? null,
             parsedEvents: 1,
             finishBoundary: null,
+            answerChars: 15,
+            reasoningChars: 0,
+            usageEvents: 0,
             lastEventAgeMs: expect.any(Number),
-          },
+          }),
         }),
       );
     },

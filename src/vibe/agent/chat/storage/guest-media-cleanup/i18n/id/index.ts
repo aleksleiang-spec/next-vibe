@@ -5,12 +5,12 @@ export const translations: typeof enTranslations = {
     maintenance: "Pemeliharaan",
   },
   post: {
-    title: "Pembersihan media tamu",
-    titleShort: "Pembersihan media tamu",
+    title: "Pembersihan media samaran dan tamu",
+    titleShort: "Masa simpan media",
     description:
-      "Hapus media buatan tamu dari obrolan samaran dan penggunaan alat secara terpisah setelah masa penyimpanannya habis. Hanya berlaku untuk tamu yang belum pernah mendaftar atau masuk. Percakapan tersimpan dan file akun tetap utuh.",
+      "Media dari obrolan samaran dan alat yang digunakan sebagai tamu dihapus setelah empat bulan. Batas ini juga berlaku untuk file samaran yang dibuat saat masuk ke akun.",
     container: {
-      title: "Pembersihan media tamu",
+      title: "Pembersihan media samaran dan tamu",
       description: "Tinjau pembersihan terjadwal",
     },
     fields: {
@@ -37,7 +37,7 @@ export const translations: typeof enTranslations = {
       skippedTooNew: "Disimpan: masa penyimpanan belum habis",
       skippedUserOwned: "Disimpan: milik akun",
       skippedUnowned: "Disimpan: tidak ada pemilik",
-      skippedAccountLead: "Disimpan: prospek tertaut ke akun",
+      skippedAccountLead: "Dipertahankan: media Studio yang tertaut ke akun",
       deferred: "Ditunda hingga pembersihan berikutnya",
       failed: "Gagal",
       rowsDeleted: "Baris Studio yang dihapus",
@@ -46,21 +46,21 @@ export const translations: typeof enTranslations = {
     },
     success: {
       title: "Pembersihan selesai",
-      description: "Pemeriksaan media tamu selesai",
+      description: "Pemeriksaan masa simpan media selesai",
     },
   },
   errors: {
     scheduledOnly:
-      "Hanya tugas cron pembersihan media tamu di produksi yang bisa menghapus file.",
-    failed: "Gagal membersihkan media tamu: {{error}}",
+      "Hanya tugas terjadwal di produksi yang dapat menghapus file.",
+    failed: "Pembersihan media gagal: {{error}}",
     server: {
       title: "Kesalahan pembersihan",
-      description: "Gagal membersihkan media tamu",
+      description: "Pembersihan media gagal",
     },
   },
   task: {
-    name: "Pembersihan media tamu",
+    name: "Pembersihan media samaran dan tamu",
     description:
-      "Hapus setiap hari media tamu yang masa simpannya habis dari obrolan samaran dan penggunaan alat secara terpisah",
+      "Setiap hari, hapus media dari obrolan samaran dan alat yang digunakan sebagai tamu jika masa simpannya sudah habis.",
   },
 };

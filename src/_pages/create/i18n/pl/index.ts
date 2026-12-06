@@ -182,14 +182,14 @@ export const translations: typeof enTranslations = {
     },
     video: {
       heading: "Czy jest tu generator wideo AI bez cenzury?",
-      lead: "Nie. Na {{appName}} nie działa dziś żaden model wideo bez cenzury. Wszystkie {{modelCount}} modeli wideo działają za filtrami swoich laboratoriów i dostawców, od {{cheapestPrice}} za sekundę na {{cheapestName}}, bez znaku wodnego od nas. Bez cenzury na tym samym saldzie działają modele obrazów i czat: modele abliterowane i UncensoredLM, trenowany na książkach i dokumentach zakazanych w mainstreamowym internecie.",
+      lead: "Tak, jeśli chodzi o nagość i zmysłowe sceny. Seedance 2.5 Uncensored i jego szybsza wersja Flash pokazują to, czego popularne modele wideo odmawiają, po jednorazowym potwierdzeniu, że masz 18 lat. Dosadny seks nadal wychodzi złagodzony. Wszystkie pozostałe modele wideo działają za filtrami swoich laboratoriów i dostawców. Wideo kosztuje od {{cheapestPrice}} za sekundę w {{cheapestName}}, bez naszego znaku wodnego. Do w pełni dosadnych treści na tym samym saldzie użyj modeli obrazów bez cenzury albo czatu bez cenzury: modeli abliterowanych i UncensoredLM, wytrenowanego na książkach i dokumentach usuniętych z głównego nurtu internetu.",
       tableTitle: "Wszystkie {{modelCount}} modeli wideo na żywo",
       guideLink:
         "Pełne porównanie generatorów wideo AI: długość klipów, dźwięk i klatki",
       faq: {
         uncensored: {
           q: "Czy na {{appName}} jest generator wideo AI bez cenzury?",
-          a: "Dziś nie. Wszystkie {{modelCount}} modeli wideo działają za filtrami swoich dostawców, a nieudane zadania nic nie kosztują. Bez cenzury generujesz obrazy i rozmawiasz na czacie.",
+          a: "Tak. Seedance 2.5 Uncensored i Seedance 2.5 Flash Uncensored pokazują nagość i zmysłowe sceny po jednorazowym potwierdzeniu, że masz 18 lat. Dosadny seks wychodzi złagodzony. Każdy inny model wideo działa za filtrami swojego dostawcy, a odrzucone zadania nic nie kosztują.",
         },
         free: {
           q: "Czy mogę przetestować generowanie wideo AI bez konta?",

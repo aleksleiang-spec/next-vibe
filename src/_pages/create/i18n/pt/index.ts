@@ -158,7 +158,7 @@ export const translations: typeof enTranslations = {
       textOrImage: "Prompt de texto",
     },
     links: {
-      abliterated: "Modelos abliterated online: teste no navegador",
+      abliterated: "Modelos abliterados online: teste no navegador",
       noSignUp: "Chat de IA sem censura e sem cadastro: créditos de visitante",
       api: "API de IA sem censura: compatível com OpenAI e Anthropic",
       faq: "FAQ de IA sem censura: respostas diretas",
@@ -166,7 +166,7 @@ export const translations: typeof enTranslations = {
     image: {
       heading:
         "Gerador de imagens com IA sem censura: modelos, níveis e preços",
-      lead: "O {{appName}} roda {{uncensoredCount}} modelos de imagem com IA sem censura ao lado de modelos abertos e populares, {{modelCount}} no total, a partir de {{uncensoredPrice}} por imagem sem censura. Sem desfoque. Comece com {{guestCredits}} créditos grátis de visitante por mês, sem cadastro, ou use os mesmos modelos pela API de imagens /v1 com qualquer plano a partir de {{subPrice}} por mês. O chat, no mesmo saldo, roda modelos abliterated e o UncensoredLM, treinado com livros e documentos banidos da internet mainstream.",
+      lead: "O {{appName}} roda {{uncensoredCount}} modelos de imagem com IA sem censura ao lado de modelos abertos e populares, {{modelCount}} no total, a partir de {{uncensoredPrice}} por imagem sem censura. Sem desfoque. Comece com {{guestCredits}} créditos grátis de visitante por mês, sem cadastro, ou use os mesmos modelos pela API de imagens /v1 com qualquer plano a partir de {{subPrice}} por mês. O chat, no mesmo saldo, roda modelos abliterados e o UncensoredLM, treinado com livros e documentos banidos da internet mainstream.",
       tableTitle: "Os {{modelCount}} modelos de imagem ativos comparados",
       guideLink:
         "Guia completo do gerador de imagens com IA sem censura e melhores escolhas por tarefa",
@@ -187,14 +187,14 @@ export const translations: typeof enTranslations = {
     },
     video: {
       heading: "Existe um gerador de vídeo com IA sem censura aqui?",
-      lead: "Não. Hoje nenhum modelo de vídeo sem censura roda no {{appName}}. Os {{modelCount}} modelos de vídeo rodam com os filtros dos seus laboratórios e provedores, a partir de {{cheapestPrice}} por segundo no {{cheapestName}}, sem marca d'água nossa. Para trabalho sem censura no mesmo saldo, use os modelos de imagem sem censura ou o chat sem censura: modelos abliterated e o UncensoredLM, treinado com livros e documentos banidos da internet mainstream.",
+      lead: "Sim, para nudez e cenas sensuais. O Seedance 2.5 Uncensored e sua versão rápida Flash geram o que os modelos de vídeo comuns recusam, depois de você confirmar uma única vez que tem 18 anos. Sexo explícito ainda sai suavizado. Todos os outros modelos de vídeo rodam com os filtros dos seus laboratórios e provedores. Vídeo a partir de {{cheapestPrice}} por segundo no {{cheapestName}}, sem marca d'água nossa. Para conteúdo totalmente explícito com o mesmo saldo, use os modelos de imagem sem censura ou o chat sem censura: modelos abliterados e o UncensoredLM, treinado com livros e documentos banidos da internet convencional.",
       tableTitle: "Os {{modelCount}} modelos de vídeo ativos comparados",
       guideLink:
         "Comparativo completo de geradores de vídeo com IA: duração, áudio e quadros",
       faq: {
         uncensored: {
           q: "Existe um gerador de vídeo com IA sem censura no {{appName}}?",
-          a: "Hoje não. Os {{modelCount}} modelos de vídeo rodam com os filtros dos seus provedores, e gerações que falham não custam nada. A geração sem censura está disponível para imagens e chat.",
+          a: "Sim. O Seedance 2.5 Uncensored e o Seedance 2.5 Flash Uncensored mostram nudez e cenas sensuais depois de você confirmar uma única vez que tem 18 anos. Sexo explícito sai suavizado. Todo outro modelo de vídeo roda com os filtros do seu provedor, e trabalho recusado não custa nada.",
         },
         free: {
           q: "Posso testar a geração de vídeo com IA sem conta?",

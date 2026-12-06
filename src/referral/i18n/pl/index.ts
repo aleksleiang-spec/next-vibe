@@ -445,11 +445,11 @@ export const translations: typeof enTranslations = {
         destinationLabel: "Metoda wypłaty",
         actionSaved: "Zapisano akcję dotyczącą wypłaty.",
         approveDetail:
-          "Po zatwierdzeniu zarobione kredyty pozostaną zarezerwowane na tę wypłatę.",
+          "Zatwierdzenie od razu odejmuje zarobione kredyty za tę wypłatę. Najpierw zatwierdź, potem wyślij przelew.",
         rejectDetail:
           "Po odrzuceniu wniosku zarezerwowane kredyty wrócą do dostępnego salda.",
         completeDetail:
-          "Po wykonaniu przelewu oznacz wypłatę jako zakończoną. Odpowiednia liczba zarobionych kredytów zostanie odjęta.",
+          "Oznacz wypłatę jako zakończoną, gdy przelew już wyszedł.",
         approve: "Zatwierdź",
         reject: "Odrzuć",
         complete: "Zakończ",

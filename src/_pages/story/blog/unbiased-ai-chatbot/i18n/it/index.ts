@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "IA senza pregiudizi politici? Non esiste | {{appName}}",
     description:
-      "L'IA senza pregiudizi politici non esiste. Perché nessun chatbot è neutrale e come modelli mainstream, abliterated e controcorrente leggono la stessa domanda.",
+      "L'IA senza bias politici non esiste. Perché nessun chatbot è neutrale e come modelli mainstream, abliterati e controcorrente leggono la domanda.",
     category: "Guida",
     imageAlt: "Una bilancia che pesa le risposte di diversi chatbot IA",
     keywords:
@@ -20,7 +20,7 @@ export const translations: typeof enTranslations = {
   },
   intro: {
     lead: "Ogni chatbot si dice equilibrato. Poi risponde alla domanda di una parte e fa la predica all'altra. Te ne accorgi. Se ne accorgono tutti. Quasi tutti ne concludono che serve l'unica IA imparziale.",
-    p2: "Non esiste. Esistono invece modelli con prospettive diverse, uno accanto all'altro. Su {{appName}} puoi fare la stessa domanda a un modello mainstream, a uno abliterated e a un modello con opinioni politiche controcorrente, in un'unica chat, e giudicare da te.",
+    p2: "Non esiste. Esistono invece modelli con prospettive diverse, uno accanto all'altro. Su {{appName}} puoi fare la stessa domanda a un modello mainstream, a uno abliterato e a un modello con opinioni politiche controcorrente, in un'unica chat, e giudicare da te.",
   },
   neutral: {
     title: "Perché nessuna IA è neutrale",
@@ -46,16 +46,16 @@ export const translations: typeof enTranslations = {
     mainstream:
       "Modelli mainstream: gli assistenti dei grandi laboratori. Capaci e prudenti, plasmati dalle regole di sicurezza del loro laboratorio. Sui temi controversi tergiversano, o si rifiutano.",
     abliterated:
-      "Modelli abliterated: modelli mainstream o aperti, leggermente modificati per non schivare più le domande. Rispondono a tutto, ma con lo stesso addestramento e la stessa visione del mondo del modello di base.",
+      "Modelli abliterati: modelli mainstream o aperti, leggermente modificati per non schivare più le domande. Rispondono a tutto, ma con lo stesso addestramento e la stessa visione del mondo del modello di base.",
     own: "{{ownModel}}: addestrato su libri e documenti banditi dall'internet mainstream. Il risultato è un modello con opinioni politiche controcorrente. L'altra faccia del dibattito, detta chiaramente.",
     gab: "{{gabModel}}: Gab lo descrive come costruito attorno a valori cristiani e principi conservatori. Un orientamento dichiarato apertamente, cosa che la maggior parte dei modelli non fa.",
     kindsLink:
-      "In cosa differiscono i modelli abliterated e quelli senza censura",
+      "In cosa differiscono i modelli abliterati e quelli senza censura",
   },
   lineup: {
     title: "{{count}} modelli, {{count}} prospettive",
     intro:
-      "Una selezione per le domande controverse: modelli di punta mainstream, un modello di punta abliterated, il modello controcorrente e uno con un orientamento dichiarato. Contesto e prezzo in tempo reale dal nostro registro.",
+      "Una selezione per le domande controverse: modelli di punta mainstream, un modello di punta abliterato, il modello controcorrente e uno con un orientamento dichiarato. Contesto e prezzo in tempo reale dal nostro registro.",
     footnote:
       "Per messaggio indica uno scambio di riferimento sulla rotta più economica. I modelli senza censura chiedono una sola volta la conferma 18+.",
   },

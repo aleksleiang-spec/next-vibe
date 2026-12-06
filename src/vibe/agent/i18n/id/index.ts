@@ -2,6 +2,12 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   category: "Agen",
+  media: {
+    remoteImageMissing:
+      "Gambar tidak ditemukan di tautan itu. Unggah gambarnya atau berikan tautan langsung ke file gambar.",
+    pdfInImageTool:
+      "Alat ini memerlukan gambar. Lampirkan PDF ke chat untuk membaca teksnya, atau unggah halaman sebagai gambar untuk memeriksanya.",
+  },
   tags: {
     streaming: "Streaming",
     chat: "Obrolan",
@@ -1896,6 +1902,16 @@ export const translations: typeof enTranslations = {
           "Model penulisan dari Hemmingway AI disetel agar tulisannya terasa seperti karya manusia. Cocok untuk email, artikel, dialog, dan fiksi. Melakukan penalaran sebelum menjawab dan bisa memanggil alat. Khusus teks, dengan konteks 262K. Penyaringan konten arus utama berlaku. Untuk menulis fiksi tanpa penolakan, pilih model tanpa sensor.",
         qwen3827bUncensored:
           "Qwen 3.8 27B yang disetel agar tidak menolak permintaan. Ukuran menengah dan respons cepat, cocok untuk obrolan, penulisan kreatif, dan pemrograman. Bisa membaca gambar dan memanggil alat, dengan konteks 1M. Sudut pandang model dasar tetap berlaku. Untuk pandangan politik di luar arus utama, pilih UncensoredLM.",
+        glm54:
+          "GLM-5.4 dari Z.AI, model unggulan pertama mereka yang bisa melihat: membaca gambar dan video di samping teks. Dirancang untuk sesi pemrograman dan kerja agen yang panjang, bernalar, memanggil alat, dengan konteks 1M. Penyaringan konten lebih ringan daripada lab AS. Harga output sekitar tiga kali GLM-5.3, jadi untuk pekerjaan teks saja dengan biaya serendah mungkin, GLM-5.3 tetap pilihan terbaik.",
+        minimaxM4:
+          "M4, model unggulan MiniMax dengan bobot terbuka: mixture-of-experts 2,74T dengan 66B parameter aktif. Berpikir sebelum setiap jawaban, sanggup menangani kode sulit dan tugas agen yang panjang, membaca gambar dan video, memanggil alat, dengan konteks 1M. Penyaringan konten lebih ringan daripada lab AS. Untuk obrolan cepat dan murah, MiniMax M3.1 Flash hanya seperlima harganya atau kurang.",
+        amazonErgo1:
+          "Ergo 1.0, model Amazon dengan bobot terbuka: mixture-of-experts 1,1T dengan 55B parameter aktif, dirancang untuk pemrograman dan kerja agen yang panjang. Selalu bernalar, memanggil alat, dengan konteks 1M. Khusus teks. Penyaringan konten standar. Namanya masih baru, jadi uji dengan prompt Anda sendiri.",
+        qwen435b:
+          "Qwen 4 versi kecil dari Alibaba: total 35B, 3B aktif, dengan arsitektur yang sama seperti Qwen 4 Max. Membaca teks, gambar, dan video, menulis kode, memanggil alat, dengan konteks 1M. Salah satu model termurah di katalog, dengan penyaringan konten lebih ringan. Mengutamakan kecepatan daripada kedalaman. Untuk masalah sulit, pilih Qwen 4 Max.",
+        qwen435bUncensored:
+          "Qwen 4 versi kecil yang penolakannya dihapus lewat ablasi: model 35B dari Alibaba, sedikit diubah agar tidak menghindari pertanyaan. Cepat dan murah untuk obrolan, penulisan kreatif, dan pemrograman, serta bisa memanggil alat. Khusus teks, konteks 262K. Sudut pandang model dasar tetap berlaku. Untuk pandangan politik di luar arus utama, pilih UncensoredLM.",
         deepseekV41Flash:
           "Model cepat DeepSeek kini bisa membaca gambar. Andal untuk pemrograman dan analisis dengan biaya nyaris nol, paling murah di katalog. Bisa memanggil alat, dengan konteks 1M dan penyaringan konten yang lebih ringan. Penalarannya terbatas untuk masalah rumit. Pilih DeepSeek V4 Pro untuk masalah sulit, atau DeepSeek V4.1 Flash Uncensored untuk jawaban tanpa penolakan.",
         qwen38Flash:
@@ -1931,11 +1947,11 @@ export const translations: typeof enTranslations = {
         grokImagineImage2:
           "Model gambar Grok Imagine generasi kedua dari xAI. Menerima teks atau gambar referensi untuk membuat gambar baru maupun mengeditnya. Harganya menengah. Penyaringan lebih ringan dari model arus utama dan tetap membatasi konten eksplisit. Pilih versi ini jika perlu menyunting gambar atau mendapat hasil yang lebih sesuai dengan prompt daripada Grok Imagine T2I.",
         recraftV41:
-          "Recraft V4.1 dirancang untuk desain logo, poster, kemasan, iklan, dan karya yang memuat teks. Tipografi rapi, komposisi kuat, dan mendukung satu gambar referensi. Sekitar 3.5 kredit per gambar pada resolusi sekitar 1K. Penyaringan konten arus utama berlaku. Pilih Pro untuk hasil 2K siap cetak atau Flash untuk draf murah.",
+          "Recraft V4.1 dirancang untuk desain logo, poster, kemasan, iklan, dan karya yang memuat teks. Tipografi rapi, komposisi kuat, dan mendukung satu gambar referensi. Resolusi sekitar 1K dengan harga per gambar di kelas menengah. Penyaringan konten arus utama berlaku. Pilih Pro untuk hasil 2K siap cetak atau Flash untuk draf murah.",
         recraftV41Pro:
-          "Recraft V4.1 versi premium. Kemampuan desain dan tipografinya sama tajamnya, dengan detail lebih halus dan resolusi sekitar 2K. Cocok untuk materi cetak, foto produk, dan aset merek yang siap digunakan. Biaya sekitar 21 kredit per gambar. Buat draf dulu dengan V4.1 atau Flash. Penyaringan konten arus utama berlaku.",
+          "Recraft V4.1 versi premium. Kemampuan desain dan tipografinya sama tajamnya, dengan detail lebih halus dan resolusi sekitar 2K. Cocok untuk materi cetak, foto produk, dan aset merek yang siap digunakan. Biayanya sekitar enam kali lipat V4.1. Buat draf dulu dengan V4.1 atau Flash. Penyaringan konten arus utama berlaku.",
         recraftV41Flash:
-          "Varian Recraft yang mengutamakan kecepatan. Sekitar 1.5 detik per gambar, dengan biaya di bawah 1 kredit per gambar dan masukan prompt teks saja. Cocok untuk papan inspirasi, gambar mini, dan menguji banyak ide. Detailnya di bawah Recraft V4.1. Penyaringan konten arus utama berlaku.",
+          "Varian Recraft yang mengutamakan kecepatan. Sekitar 1.5 detik per gambar dengan biaya seperlima V4.1 dan masukan prompt teks saja. Cocok untuk papan inspirasi, gambar mini, dan menguji banyak ide. Detailnya di bawah Recraft V4.1. Penyaringan konten arus utama berlaku.",
         qwenImage3:
           "Varian cepat Qwen Image 3 dari Alibaba. Membuat gambar dari teks dan menyunting dari gambar referensi dengan harga rendah. Cocok untuk edit cepat, grafis dengan banyak teks, dan mencoba variasi. Qwen Image 3 Pro menambah detail dengan biaya sedikit lebih tinggi. Untuk penyuntingan tanpa sensor, gunakan Qwen Edit Uncensored.",
         qwenImage3Pro:
@@ -1953,31 +1969,39 @@ export const translations: typeof enTranslations = {
         lyria3ClipPreview:
           "Lyria 3 Clip dari Google adalah model pratinjau untuk membuat klip musik pendek secara cepat dan murah. Cocok untuk intro, efek musik singkat, dan unggahan media sosial. Penyaringan konten arus utama berlaku. Untuk musik berdurasi lebih panjang, gunakan Lyria 3 atau Lyria 3 Pro Preview.",
         geminiNanoBanana21:
-          "Nano Banana 2.1 dari Google. Membuat dan mengedit gambar langsung di obrolan dengan teks dan gambar dalam satu jawaban. Sekitar 3 sampai 4 kredit per gambar, separuh harga Nano Banana versi awal yang digantikannya. Andal untuk edit yang presisi dan membuat teks terbaca jelas di gambar. Penyaringan konten arus utama berlaku, tanpa panggilan alat. Nano Banana Pro masih unggul untuk adegan rumit dengan biaya sekitar empat kali lipat.",
+          "Nano Banana 2.1 dari Google. Membuat dan mengedit gambar langsung di obrolan dengan teks dan gambar dalam satu jawaban. Harga per gambarnya separuh Nano Banana versi awal yang digantikannya. Andal untuk edit yang presisi dan membuat teks terbaca jelas di gambar. Penyaringan konten arus utama berlaku, tanpa panggilan alat. Nano Banana Pro masih unggul untuk adegan rumit dengan biaya sekitar empat kali lipat.",
         seedream55:
-          "Seedream 5.5 dari ByteDance membuat gambar dari teks atau mengedit dengan hingga sepuluh gambar referensi. Andal untuk potret, konsistensi karakter, dan adegan yang menggabungkan beberapa gambar. 2 kredit per gambar, separuh harga Seedream 4.5 yang digantikannya. Penyaringan kontennya lebih ringan dari model arus utama, dengan pembatasan pada konten eksplisit.",
+          "Seedream 5.5 dari ByteDance membuat gambar dari teks atau mengedit dengan hingga sepuluh gambar referensi. Andal untuk potret, konsistensi karakter, dan adegan yang menggabungkan beberapa gambar. Harganya separuh Seedream 4.5 yang digantikannya. Penyaringan kontennya lebih ringan dari model arus utama, dengan pembatasan pada konten eksplisit.",
         flux3Image:
-          "FLUX.3 dari Black Forest Labs membuat gambar dari teks atau gambar referensi dengan detail lebih tajam, teks lebih jelas, dan hasil yang lebih sesuai dengan prompt daripada FLUX.2. Sekitar 5 kredit per gambar, lebih murah dari FLUX.2 Max yang digantikannya. Kebijakan kontennya longgar, dengan pembatasan pada konten eksplisit. FLUX.2 Pro masih lebih murah untuk pemakaian sehari-hari, sedangkan FLUX.3 Klein cocok untuk volume tinggi.",
+          "FLUX.3 dari Black Forest Labs membuat gambar dari teks atau gambar referensi dengan detail lebih tajam, teks lebih jelas, dan hasil yang lebih sesuai dengan prompt daripada FLUX.2. Lebih murah dari FLUX.2 Max yang digantikannya. Kebijakan kontennya longgar, dengan pembatasan pada konten eksplisit. FLUX.2 Pro masih lebih murah untuk pemakaian sehari-hari, sedangkan FLUX.3 Klein cocok untuk volume tinggi.",
         flux3Klein:
-          "FLUX.3 versi kecil dan cepat. Biaya di bawah 1 kredit per gambar, termasuk yang termurah di katalog, dan masih menerima gambar referensi untuk edit. Cocok untuk draf, gambar mini, dan pemrosesan massal. Detailnya di bawah FLUX.3 versi penuh. Penyaringan kontennya longgar, dengan pembatasan pada konten eksplisit.",
+          "FLUX.3 versi kecil dan cepat. Termasuk model gambar termurah di katalog dan masih menerima gambar referensi untuk edit. Cocok untuk draf, gambar mini, dan pemrosesan massal. Detailnya di bawah FLUX.3 versi penuh. Penyaringan kontennya longgar, dengan pembatasan pada konten eksplisit.",
+        flux31Image:
+          "FLUX.3.1 dari Black Forest Labs. Membuat gambar dari teks atau mengedit dari hingga sepuluh gambar referensi, dengan detail lebih tajam dan teks lebih rapi. Harganya sekitar sepertiga FLUX.3 yang digantikannya. Penyaringan kontennya longgar, dengan pembatasan pada konten eksplisit. Untuk draf massal, FLUX.3 Klein tetap lebih murah.",
         gptImage26Flare:
-          "GPT Image 2.6 varian cepat dari OpenAI. Menerima teks atau gambar referensi dan memberi hasil rapi dengan cepat, termasuk teks dan tata letak. Sekitar 4 kredit per gambar. Penyaringan konten ketat OpenAI berlaku. Untuk komposisi yang padat dan edit dengan banyak detail, gunakan varian Sunburst.",
+          "GPT Image 2.6 varian cepat dari OpenAI. Menerima teks atau gambar referensi dan memberi hasil rapi dengan cepat, termasuk teks dan tata letak. Harganya sekitar dua pertiga Sunburst. Penyaringan konten ketat OpenAI berlaku. Untuk komposisi yang padat dan edit dengan banyak detail, gunakan varian Sunburst.",
         gptImage26Sunburst:
-          "GPT Image 2.6 dari OpenAI yang disetel untuk menjaga detail. Cocok untuk komposisi padat, poster dengan banyak teks, dan penyuntingan bertahap tanpa kehilangan detail. Sekitar 6 kredit per gambar. Penyaringan konten ketat OpenAI berlaku. Flare lebih cepat dan murah jika detail halus kurang penting.",
+          "GPT Image 2.6 dari OpenAI yang disetel untuk menjaga detail. Cocok untuk komposisi padat, poster dengan banyak teks, dan penyuntingan bertahap tanpa kehilangan detail. Penyaringan konten ketat OpenAI berlaku. Flare lebih cepat dan murah jika detail halus kurang penting.",
         geminiOmni12Flash:
-          "Gemini Omni 1.2 Flash adalah model video Google. Klip 3 sampai 15 detik dengan audio bawaan, resolusi 360p hingga 4K, dan kontrol bingkai awal serta akhir. Biaya sekitar 7 kredit per detik pada 720p dan 10 pada 1080p, lebih murah dari Veo 3.1 Fast pada resolusi yang sama. Penyaringan konten Google berlaku.",
+          "Gemini Omni 1.2 Flash adalah model video Google. Klip 3 sampai 15 detik dengan audio bawaan, resolusi 360p hingga 4K, dan kontrol bingkai awal serta akhir. Lebih murah dari Veo 3.1 Fast pada resolusi yang sama. Penyaringan konten Google berlaku.",
         grokImagineVideo15Lite:
-          "Varian cepat dan murah Grok Imagine Video 1.5 dari xAI. Klip 1 sampai 15 detik pada 480p, 720p, atau 1080p, dengan bingkai awal opsional. 3 kredit per detik pada 720p, kurang dari separuh harga Grok Imagine versi awal yang digantikannya. Varian ini mengutamakan kecepatan. Untuk kualitas lebih tinggi, pilih Grok Imagine Video 1.5 versi penuh. Penyaringan kontennya longgar, dengan pembatasan pada konten eksplisit.",
+          "Varian cepat dan murah Grok Imagine Video 1.5 dari xAI. Klip 1 sampai 15 detik pada 480p, 720p, atau 1080p, dengan bingkai awal opsional. Pada 720p, harganya kurang dari separuh Grok Imagine versi awal yang digantikannya. Varian ini mengutamakan kecepatan. Untuk kualitas lebih tinggi, pilih Grok Imagine Video 1.5 versi penuh. Penyaringan kontennya longgar, dengan pembatasan pada konten eksplisit.",
         wan30:
-          "Wan 3.0 dari Alibaba membuat klip 2 sampai 30 detik dengan audio bawaan, resolusi 480p hingga 1080p, dan kontrol bingkai awal serta akhir. Biaya 10 kredit per detik pada 720p, sama seperti Wan 2.7 yang digantikannya, atau separuhnya pada 480p. Cocok untuk klip panjang berbiaya hemat. Penyaringan kontennya longgar, dengan pembatasan pada konten eksplisit.",
+          "Wan 3.0 dari Alibaba membuat klip 2 sampai 30 detik dengan audio bawaan, resolusi 480p hingga 1080p, dan kontrol bingkai awal serta akhir. Menggantikan Wan 2.7. Pada 480p, biayanya separuh dari 720p. Cocok untuk klip panjang berbiaya hemat. Penyaringan kontennya longgar, dengan pembatasan pada konten eksplisit.",
         seedance2Mini:
-          "Seedance 2.0 versi hemat. Membuat video dari teks atau gambar, dengan durasi 4 sampai 15 detik pada 480p atau 720p. Mendukung audio bawaan dan kontrol bingkai awal serta akhir. Sekitar 7.6 kredit per detik pada 720p, lebih murah dari Seedance 2.0 Fast. Cocok untuk draf dan klip media sosial. Pilih Seedance 2.0 jika perlu 4K. Penyaringan kontennya longgar, dengan pembatasan pada konten eksplisit.",
+          "Seedance 2.0 versi hemat. Membuat video dari teks atau gambar, dengan durasi 4 sampai 15 detik pada 480p atau 720p. Mendukung audio bawaan dan kontrol bingkai awal serta akhir. Per detiknya lebih murah dari Seedance 2.0 Fast. Cocok untuk draf dan klip media sosial. Pilih Seedance 2.0 jika perlu 4K. Penyaringan kontennya longgar, dengan pembatasan pada konten eksplisit.",
         seedance25Flash:
-          "Seedance 2.5 Flash adalah varian cepat Seedance 2.5 dari ByteDance. Membuat video dari teks atau gambar, dengan durasi 4 sampai 30 detik pada 480p atau 720p dan audio bawaan. Biaya 8.4 kredit per detik pada 480p dan 18.9 pada 720p, lebih murah dari Seedance 2.5 versi penuh. Cocok untuk klip panjang berbiaya hemat. Berjalan secara anonim lewat Venice.ai. Penyaringan kontennya longgar, dengan pembatasan pada konten eksplisit.",
+          "Seedance 2.5 Flash adalah varian cepat Seedance 2.5 dari ByteDance. Membuat video dari teks atau gambar, dengan durasi 4 sampai 30 detik pada 480p atau 720p dan audio bawaan. Harganya sekitar separuh Seedance 2.5 versi penuh pada kedua resolusi. Cocok untuk klip panjang berbiaya hemat. Berjalan secara anonim lewat Venice.ai. Penyaringan kontennya longgar, dengan pembatasan pada konten eksplisit.",
+        seedance25Uncensored:
+          "Seedance 2.5 dari ByteDance tanpa filter yang biasa, disediakan lewat AI/ML API. Video dari teks, 4 sampai 30 detik, 480p atau 720p, tanpa suara. Menampilkan ketelanjangan dan adegan sensual yang ditolak Seedance 2.5 biasa. Adegan seks eksplisit keluar dalam versi yang diperhalus, dan pemeriksaan output milik ByteDance masih menghentikan sebagian klip; klip yang dihentikan tidak ditagih. Kelas tanpa sensor, khusus 18+.",
+        seedance25FlashUncensored:
+          "Seedance 2.5 Flash yang cepat, tanpa filter yang biasa, disediakan lewat AI/ML API. Video dari teks, 4 sampai 30 detik pada 480p, tanpa suara. Ketelanjangan dan adegan sensual yang sama dengan Seedance 2.5 Uncensored, dengan gerakan dan anatomi sedikit lebih lemah, tetapi sekitar seperempat lebih murah. Adegan seks eksplisit keluar dalam versi yang diperhalus. Kelas tanpa sensor, khusus 18+.",
+        seedream55Uncensored:
+          "Model gambar Seedream 5.5 dari ByteDance tanpa filter yang biasa, disediakan lewat AI/ML API. Masukkan teks, dapatkan gambar 2 megapiksel. Membuat adegan dewasa eksplisit yang ditolak Seedream 5.5 biasa. Setiap gambar membawa tanda “AI generated” yang terlihat dan tidak bisa dimatikan oleh penyedia. Kelas tanpa sensor, khusus 18+.",
         hailuo3Max:
-          "Hailuo 3 Max dari MiniMax adalah varian Hailuo 3 yang dilatih agar lebih cepat. Klip 5 sampai 15 detik pada 768p atau 480p, dengan kontrol bingkai awal dan akhir, tanpa suara. Biayanya 8 kredit per detik, jauh di bawah Hailuo 3. Cocok untuk mencoba variasi dengan cepat. Hailuo 3 mendukung resolusi 2K dan audio bawaan. Penyaringan kontennya longgar, dengan pembatasan pada konten eksplisit.",
+          "Hailuo 3 Max dari MiniMax adalah varian Hailuo 3 yang dilatih agar lebih cepat. Klip 5 sampai 15 detik pada 768p atau 480p, dengan kontrol bingkai awal dan akhir, tanpa suara. Biayanya jauh di bawah Hailuo 3. Cocok untuk mencoba variasi dengan cepat. Hailuo 3 mendukung resolusi 2K dan audio bawaan. Penyaringan kontennya longgar, dengan pembatasan pada konten eksplisit.",
         runwayGen45:
-          "Gen-4.5 dari Runway memberi gerakan bergaya sinema dan hasil yang mengikuti prompt dengan baik. Menerima teks atau bingkai awal. Klip 2 sampai 10 detik pada 720p, tanpa suara. Biaya 12 kredit per detik, di kelas menengah atas. Cocok untuk adegan bergaya film. Jika memerlukan suara, gunakan Veo 3.1 Fast atau Wan 3.0. Penyaringan kontennya longgar, dengan pembatasan pada konten eksplisit.",
+          "Gen-4.5 dari Runway memberi gerakan bergaya sinema dan hasil yang mengikuti prompt dengan baik. Menerima teks atau bingkai awal. Klip 2 sampai 10 detik pada 720p, tanpa suara. Harga per detiknya di kelas menengah atas. Cocok untuk adegan bergaya film. Jika memerlukan suara, gunakan Veo 3.1 Fast atau Wan 3.0. Penyaringan kontennya longgar, dengan pembatasan pada konten eksplisit.",
       },
     },
     modelUtilities: {
@@ -2628,7 +2652,7 @@ export const translations: typeof enTranslations = {
     models: {
       descriptions: {
         openaiAlloy:
-          "Alloy adalah suara OpenAI dengan nada netral, tanpa kesan jelas maskulin atau feminin, dan tempo stabil. Cocok untuk narasi, penjelasan, dan materi profesional yang membutuhkan suara yang tidak mencolok. Biayanya jauh di bawah satu sen. Nadanya kurang hangat dari Nova dan kurang berat dari Onyx.",
+          "Alloy adalah suara OpenAI dengan nada netral, tanpa kesan jelas maskulin atau feminin, dan tempo stabil. Cocok untuk narasi, penjelasan, dan materi profesional yang membutuhkan suara yang tidak mencolok. Biayanya hanya sebagian kecil dari suara ElevenLabs. Nadanya kurang hangat dari Nova dan kurang berat dari Onyx.",
         openaiNova:
           "Nova adalah suara OpenAI bernada feminin yang cerah, hangat, dan ramah. Cocok untuk asisten, aplikasi percakapan, dan bacaan bernuansa ceria. Biayanya rendah. Untuk materi serius atau formal, Onyx lebih cocok.",
         openaiOnyx:

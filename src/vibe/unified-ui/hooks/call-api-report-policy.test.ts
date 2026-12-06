@@ -3,6 +3,7 @@ import { describe, expect, it } from "bun:test";
 import { ErrorResponseTypes } from "../../core/route/response.schema";
 import {
   callApiReportsFailure,
+  isContentBlockedWebVitalsResponse,
   serverLoggedPublicRefusal,
 } from "./call-api-report-policy";
 
@@ -54,6 +55,75 @@ describe("client failure report policy", () => {
         ...base,
         errorKey: ErrorResponseTypes.VALIDATION_ERROR.errorKey,
         errorCode: 400,
+      }),
+    ).toBe(false);
+  });
+
+  it("identifies content-blocked synthetic 200 {} responses only on analytics/web-vitals/POST", () => {
+    const blocked = {
+      endpointPath: "analytics/web-vitals",
+      method: "POST",
+      status: 200,
+      phase: "response-body",
+      hasThrown: false,
+      responseRequestId: null,
+      edgeRequestId: null,
+      edgeTimingNode: null,
+      malformedResponseShape: {
+        bodyKind: "object",
+        bodyFieldCount: 0,
+        hasAppCors: false,
+        hasHaUpstream: false,
+        workerStartObserved: false,
+      },
+    };
+    expect(isContentBlockedWebVitalsResponse(blocked)).toBe(true);
+
+    // Real origin/edge responses or non-empty bodies stay errors.
+    expect(
+      isContentBlockedWebVitalsResponse({
+        ...blocked,
+        edgeRequestId: "edge-123",
+      }),
+    ).toBe(false);
+    expect(
+      isContentBlockedWebVitalsResponse({
+        ...blocked,
+        responseRequestId: "req-123",
+      }),
+    ).toBe(false);
+    expect(
+      isContentBlockedWebVitalsResponse({
+        ...blocked,
+        malformedResponseShape: {
+          ...blocked.malformedResponseShape,
+          hasHaUpstream: true,
+        },
+      }),
+    ).toBe(false);
+    expect(
+      isContentBlockedWebVitalsResponse({
+        ...blocked,
+        malformedResponseShape: {
+          ...blocked.malformedResponseShape,
+          hasAppCors: true,
+        },
+      }),
+    ).toBe(false);
+    expect(
+      isContentBlockedWebVitalsResponse({
+        ...blocked,
+        malformedResponseShape: {
+          ...blocked.malformedResponseShape,
+          bodyFieldCount: 1,
+        },
+      }),
+    ).toBe(false);
+    // Any other endpoint receiving a synthetic 200 {} stays an error.
+    expect(
+      isContentBlockedWebVitalsResponse({
+        ...blocked,
+        endpointPath: "vibe/agent/ai-stream/stream",
       }),
     ).toBe(false);
   });

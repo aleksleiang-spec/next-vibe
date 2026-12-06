@@ -100,6 +100,7 @@ export function createMessagesEmitter(
   routing: MessagesChannelRouting,
   options?: {
     fanOut?: boolean;
+    observePublish?: (event: string) => (() => void) | undefined;
     /**
      * Inference-provider receiver loops run incognito here but the thread
      * lives on the CALLER, which persists the transcript from these events -
@@ -112,5 +113,6 @@ export function createMessagesEmitter(
     ...messagesChannelBinding(routing),
     fanOut: messagesFanOut(routing, options?.fanOut, options?.relayToCaller),
     resolvedRelayContext: routing.resolvedRelayContext,
+    observePublish: options?.observePublish,
   });
 }

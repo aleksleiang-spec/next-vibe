@@ -8,10 +8,10 @@
 import { getEnvAvailability } from "next-vibe/agent/env-availability";
 import {
   getAvailableChatModelCount,
-  getAvailableChatModelCountsByContentLevel,
   getAvailableChatProviderCount,
   getCurrentChatModelCountsByContentLevel,
 } from "next-vibe/agent/models/all-models";
+import { formatModelCountClaim } from "next-vibe/agent/models/model-count-claim";
 import {
   type CountryLanguage,
   defaultLocale,
@@ -67,6 +67,21 @@ import { loadUncensoredFaqData } from "../../story/uncensored-ai-faq/faq-loader"
 import { scopedTranslation as faqTranslation } from "../../story/uncensored-ai-faq/i18n";
 import { sitemapLocales } from "../sitemap.xml/build-sitemap";
 import { scopedTranslation } from "./i18n";
+
+const SITE_LANGUAGE_CODES = [
+  "en",
+  "de",
+  "pl",
+  "fr",
+  "it",
+  "es",
+  "sk",
+  "hi",
+  "pt",
+  "id",
+] as const;
+
+type SiteLanguageCode = (typeof SITE_LANGUAGE_CODES)[number];
 
 export type LlmsTxtVariant = "short" | "full";
 
@@ -128,12 +143,13 @@ export async function buildLlmsTxt(
 
   const availability = await getEnvAvailability();
   const modelCount = getAvailableChatModelCount(false, availability);
+  const modelCountClaim = formatModelCountClaim(modelCount);
   const providerCount = getAvailableChatProviderCount(false, availability);
-  // Tiers cover every offered model, so they sum to modelCount (the figure
-  // the /models page shows). Legacy is a subset note, not a separate bucket.
-  const tiers = getAvailableChatModelCountsByContentLevel(false, availability);
-  const current = getCurrentChatModelCountsByContentLevel(false, availability);
-  const currentCount = current.mainstream + current.open + current.uncensored;
+  // modelCount is the whole catalog (the /models page figure, legacy
+  // included). Tier counts use current (non-legacy) models only, the same
+  // rule as the uncensored hub and FAQ lineups, so they sum to currentCount.
+  const tiers = getCurrentChatModelCountsByContentLevel(false, availability);
+  const currentCount = tiers.mainstream + tiers.open + tiers.uncensored;
   const legacyCount = Math.max(0, modelCount - currentCount);
   const mediaModels = listMediaFacts(availability).filter(
     (model) => !model.isLegacy,
@@ -200,6 +216,7 @@ export async function buildLlmsTxt(
       subPrice: price(subscription.price, subscription.currency),
     }),
     t("facts.uncensored"),
+    t("facts.consent", { appName }),
     ...(faqData.models.length > 0
       ? [
           t("facts.uncensoredLineup", {
@@ -366,9 +383,22 @@ export async function buildLlmsTxt(
     link(t("optional.imprint"), page("/story/imprint")),
   ];
 
+  const localizedHubs = SITE_LANGUAGE_CODES.map((code: SiteLanguageCode) => {
+    const targetLocale = resolveLlmsLocale(code);
+    return t("languages.row", {
+      name: t(`languages.names.${code}`),
+      locale: targetLocale,
+      homeLabel: t("pages.home"),
+      homeUrl: page("/story", targetLocale),
+      hubLabel: t("languages.uncensoredHub"),
+      hubUrl: page("/story/uncensored-ai", targetLocale),
+      llmsUrl: `${base}/llms.txt?locale=${targetLocale}`,
+    });
+  });
+
   const sections: string[] = [
     `# ${appName}`,
-    `> ${t("summary", { appName, modelCount, providerCount })}`,
+    `> ${t("summary", { appName, modelCountClaim, providerCount })}`,
     t("intro"),
     `## ${keyFactsT("heading", { appName, count: keyFacts.length })}`,
     keyFacts
@@ -381,6 +411,8 @@ export async function buildLlmsTxt(
       .join("\n"),
     `## ${t("facts.heading")}`,
     facts.map((fact) => `- ${fact}`).join("\n"),
+    `## ${t("languages.heading")}`,
+    localizedHubs.map((row) => `- ${row}`).join("\n"),
     `## ${t("answers.heading")}`,
     t("answers.intro"),
     ...answers,

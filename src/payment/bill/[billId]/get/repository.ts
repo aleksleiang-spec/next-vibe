@@ -47,6 +47,7 @@ import {
   hasBillSourceEvidence,
 } from "../../create/amounts";
 import type { BillGetResponseOutput, BillGetUrlPathParams } from "./definition";
+import { getBillReverseChargeSupplier } from "../../reverse-charge";
 import { scopedTranslation } from "./i18n";
 
 export class BillGetRepository {
@@ -156,6 +157,8 @@ export class BillGetRepository {
               base: z.number(),
               ratePercent: z.number(),
               amount: z.number(),
+              eurBase: z.number().optional(),
+              eurAmount: z.number().optional(),
             })
             .nullish(),
         })
@@ -213,6 +216,9 @@ export class BillGetRepository {
         companyName: company.name,
         canManage,
         canRecordReverseCharge,
+        automaticReverseCharge:
+          canRecordReverseCharge &&
+          (await getBillReverseChargeSupplier(db, bill)).automatic,
         bankSupplierDocument,
         bankBookedDate: bankStatement?.bookedDate,
         possibleBankDuplicate,

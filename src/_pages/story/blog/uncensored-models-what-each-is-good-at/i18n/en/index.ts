@@ -1,8 +1,8 @@
 export const translations = {
   meta: {
-    title: "Uncensored and Abliterated AI Models: What Each Does Best",
+    title: "Uncensored AI Models: Pick the Right One | {{appName}}",
     description:
-      "Every uncensored AI model on unbottled.ai compared: abliterated mainstream models and UncensoredLM, trained on banned books. Best pick per task, plus limits.",
+      "Uncensored AI models on unbottled.ai compared by task: abliterated builds and UncensoredLM, trained on banned books. Exact strengths, limits and free test.",
     category: "Model Guide",
     imageAlt: "{{appName}} uncensored model guide",
     keywords:

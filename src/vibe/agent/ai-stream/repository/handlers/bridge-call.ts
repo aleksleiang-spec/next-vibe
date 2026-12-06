@@ -3,10 +3,17 @@
 import "server-only";
 
 import type { FilePart, ImagePart } from "ai";
-import { APICallError, generateText as aiGenerateText, RetryError } from "ai";
+import {
+  APICallError,
+  generateText as aiGenerateText,
+  JSONParseError,
+  RetryError,
+  TypeValidationError,
+} from "ai";
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
 import { parseError } from "next-vibe/core/utils/parse-error";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
+import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
 import type { ToolExecutionContext } from "../../../../core/execution-context";
@@ -37,6 +44,7 @@ import {
   type VideoVisionModelId,
 } from "../../vision-models";
 import { attachmentIdOfPart } from "../context/bridged-attachment";
+import { AbortReason } from "../core/constants";
 import { ProviderFactory } from "../core/infra";
 import type { MessageDbWriter } from "../core/message-db-writer";
 import {
@@ -224,11 +232,55 @@ export interface BridgeAttemptRecord {
   abortReason?: string;
   upstreamStatus?: number;
   upstreamRetryable?: boolean;
+  upstreamResponse?: ReturnType<typeof describeBridgeResponse>;
   sdkRetryCount?: number;
   errorName?: string;
   localStackFrames?: string[];
   finishReason?: string;
   error?: string;
+}
+
+/** Record the wire shape without retaining a provider body or header value. */
+export function describeBridgeResponse(error: APICallError): {
+  contentType: "json" | "html" | "sse" | "other" | "missing";
+  bodyShape: "missing" | "blank" | "markup" | "structured" | "sse" | "other";
+  bodyCharacters: number | null;
+  decoder: "json" | "schema" | null;
+} {
+  const contentType = error.responseHeaders?.["content-type"]
+    ?.split(";", 1)[0]
+    ?.trim()
+    .toLowerCase();
+  const body = error.responseBody;
+  const payload = body?.trimStart();
+  return {
+    contentType: !contentType
+      ? "missing"
+      : contentType === "application/json" || contentType.endsWith("+json")
+        ? "json"
+        : contentType === "text/html"
+          ? "html"
+          : contentType === "text/event-stream"
+            ? "sse"
+            : "other",
+    bodyShape: payload === undefined
+      ? "missing"
+      : payload === ""
+        ? "blank"
+        : payload.startsWith("<")
+          ? "markup"
+          : payload.startsWith("{") || payload.startsWith("[")
+            ? "structured"
+            : /^(?:data|event):/.test(payload)
+              ? "sse"
+              : "other",
+    bodyCharacters: body?.length ?? null,
+    decoder: JSONParseError.isInstance(error.cause)
+      ? "json"
+      : TypeValidationError.isInstance(error.cause)
+        ? "schema"
+        : null,
+  };
 }
 
 /** Outcome of running ONE model (with its single provider-error retry). */
@@ -301,13 +353,23 @@ async function attemptBridgeModel(params: {
   const BRIDGE_ATTEMPT_TIMEOUT_MS = 150_000;
   for (let attempt = 0; attempt < 2; attempt++) {
     const requestStartedAt = Date.now();
-    const attemptDeadline = AbortSignal.timeout(BRIDGE_ATTEMPT_TIMEOUT_MS);
     const base = {
       modelId: model.id,
       apiProvider: model.apiProvider,
       attempt: attempt + 1,
       deadlineMs: BRIDGE_ATTEMPT_TIMEOUT_MS,
     };
+    if (abortSignal.aborted) {
+      attempts.push({
+        ...base,
+        stage: "aborted",
+        durationMs: 0,
+        endedBy: "parent-stream",
+        abortReason: abortReasonOf(abortSignal),
+      });
+      return { kind: "aborted" };
+    }
+    const attemptDeadline = AbortSignal.timeout(BRIDGE_ATTEMPT_TIMEOUT_MS);
     const languageModel = provider.chat(model.providerModel);
     let settlement: Promise<OpenUncensoredCharge | null> | undefined;
     const settle = (): Promise<OpenUncensoredCharge | null> => {
@@ -398,6 +460,7 @@ async function attemptBridgeModel(params: {
         endedBy,
         upstreamStatus: apiError?.statusCode,
         upstreamRetryable: apiError?.isRetryable,
+        upstreamResponse: apiError ? describeBridgeResponse(apiError) : undefined,
         sdkRetryCount: sdkRetryError?.errors.length,
         errorName: localError?.name ?? apiError?.name,
         localStackFrames,
@@ -539,7 +602,11 @@ export async function runBridgeChain(params: {
 
   const chainContext = (): Record<
     string,
-    string | number | string[] | undefined | { attempts: BridgeAttemptRecord[] }
+    | string
+    | number
+    | string[]
+    | undefined
+    | { attempts: BridgeAttemptRecord[]; failureClasses: BridgeFailureClass[] }
   > => ({
     ...params.inputContext,
     bridgeType,
@@ -547,24 +614,42 @@ export async function runBridgeChain(params: {
     requestedModelId: model.id,
     modelsTried: tried.length,
     attemptStages: attemptStages(attempts),
-    visionAttempt: { attempts },
+    visionAttempt: { attempts, failureClasses: [...failureClasses] },
   });
 
   while (current) {
     tried.push(current);
     const outcome = await params.attempt(current, attempts);
     if (outcome.kind === "aborted") {
-      logger.warn(`[GapFill] ${errorLabel} bridge call aborted`, {
+      const lastAttempt = attempts.at(-1);
+      const abortReason = lastAttempt?.abortReason ?? "unknown";
+      const abortMeta = {
         ...chainContext(),
         aborted: true,
-        abortReason: attempts.at(-1)?.abortReason ?? "unknown",
+        abortReason,
         cancelledModelId: current.id,
         cancelledProvider: current.apiProvider,
         durationMs: attempts.reduce(
           (total, attempt) => total + attempt.durationMs,
           0,
         ),
-      });
+      };
+      // Parent-stream user stop with zero prior provider failures: the stream
+      // exits through StreamErrorType.STREAM_INTERRUPTED with zero credits
+      // deducted and zero further provider calls. Keep non-user aborts
+      // (server shutdown, unknown) and aborts after earlier failures at warn.
+      if (
+        lastAttempt?.endedBy === "parent-stream" &&
+        abortReason === AbortReason.USER_CANCELLED &&
+        failureClasses.length === 0
+      ) {
+        logger.info(
+          OperationalOutcome.GAP_FILL_BRIDGE_USER_CANCELLED,
+          abortMeta,
+        );
+      } else {
+        logger.warn(`[GapFill] ${errorLabel} bridge call aborted`, abortMeta);
+      }
       return { kind: "aborted" };
     }
     if (outcome.kind === "ok") {

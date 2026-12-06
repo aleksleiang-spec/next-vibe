@@ -60,3 +60,15 @@ export const storagePurgeJobs = pgTable(
 );
 
 export type StoragePurgeJob = typeof storagePurgeJobs.$inferSelect;
+
+/**
+ * Thread namespaces whose thread was deleted on this instance. Written in the
+ * same transaction as the thread delete (with its purge job), never removed.
+ * The file route refuses every file in a tombstoned namespace, even one a
+ * still-running tool wrote after the delete, and the orphan sweep deletes such
+ * late files. Only random thread ids, no personal data.
+ */
+export const deletedThreadNamespaces = pgTable("deleted_thread_namespaces", {
+  threadId: uuid("thread_id").primaryKey(),
+  deletedAt: timestamp("deleted_at").defaultNow().notNull(),
+});

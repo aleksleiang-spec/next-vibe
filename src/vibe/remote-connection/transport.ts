@@ -22,6 +22,17 @@ import type { WidgetData } from "../core/utils/json";
 import type { RemoteCallParams, RemoteCallResult } from "./types";
 
 export class RemoteTransport {
+  static isLoginCredentialsRejected(
+    status: number,
+    errorKey: string | undefined,
+  ): boolean {
+    // Next-vibe maps ErrorResponseTypes.UNAUTHORIZED to HTTP 403 with
+    // errorTypes.unauthorized, while other peers may use HTTP 401.
+    return (
+      status === 401 || errorKey === ErrorResponseTypes.UNAUTHORIZED.errorKey
+    );
+  }
+
   static isSessionRejected(
     status: number,
     message: string | undefined,
@@ -72,15 +83,14 @@ export class RemoteTransport {
       // deterministic. See execute-tool/repository/remote.ts callToolDirect.
       headers["Connection"] = "close";
     }
-    if (token !== undefined) {
+    if (token) {
       // Authenticated call: Bearer carries the lead-id suffix when present, else
       // the bare token (matches the pre-refactor behaviour for tokens without a
       // stored lead-id).
-      headers["Authorization"] =
-        leadId !== undefined
-          ? `Bearer ${token}${BEARER_LEAD_ID_SEPARATOR}${leadId}`
-          : `Bearer ${token}`;
-    } else if (leadId !== undefined) {
+      headers["Authorization"] = leadId
+        ? `Bearer ${token}${BEARER_LEAD_ID_SEPARATOR}${leadId}`
+        : `Bearer ${token}`;
+    } else if (leadId) {
       // Pre-login call: no token yet, forward the lead-id cookie obtained from
       // the bootstrap ping so the login request keeps the same lead identity.
       headers["Cookie"] = `${LEAD_ID_COOKIE_NAME}=${leadId}`;
@@ -171,7 +181,7 @@ export class RemoteTransport {
    */
   static async callEndpointDirect<TDef extends CreateApiEndpointAny>(
     params: {
-      connection: { remoteUrl: string; token: string; leadId?: string };
+      connection: { remoteUrl: string; token?: string; leadId?: string };
       definition: TDef;
       locale: CountryLanguage;
       timeoutMs?: number;

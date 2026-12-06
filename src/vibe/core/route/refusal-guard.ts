@@ -271,6 +271,12 @@ export async function recordHttpRefusal(
       distinctRouteThreshold: ROUTE_LIMIT,
       windowSeconds: WINDOW_MS / 1000,
       retryAfterSeconds: BLOCK_MS / 1000,
+      refusalDetail: {
+        locallyObservedRoutes: source.routes.size,
+        localThresholdReached: localBlock,
+        sharedDecisionReceived: shared !== null,
+        localWindowAgeMs: Math.max(0, now - (source.expiresAt - WINDOW_MS)),
+      },
     });
   }
 }

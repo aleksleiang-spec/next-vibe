@@ -36,6 +36,10 @@ export function getDocumentBody(): null {
   return null;
 }
 
+export function getCurrentScript(): null {
+  return null;
+}
+
 export function getElementById(id: string): null {
   void id;
   return null;

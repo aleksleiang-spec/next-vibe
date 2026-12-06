@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "IA sans biais politique ? Aucune n'est neutre | {{appName}}",
     description:
-      "L'IA sans biais politique n'existe pas. Pourquoi aucun chatbot n'est neutre, et comment modèles grand public, abliterated et contraires cadrent une question.",
+      "L'IA sans biais politique n'existe pas. Pourquoi aucun chatbot n'est neutre et comment modèles majeurs, ablitérés et contraires répondent.",
     category: "Guide",
     imageAlt: "Une balance qui pèse les réponses de plusieurs chatbots IA",
     keywords:
@@ -20,7 +20,7 @@ export const translations: typeof enTranslations = {
   },
   intro: {
     lead: "Chaque chatbot se dit équilibré. Puis il répond à la question d'un camp et fait la leçon à l'autre. Vous le remarquez. Tout le monde le remarque. La plupart en concluent qu'il leur faut l'IA neutre, la seule, la vraie.",
-    p2: "Elle n'existe pas. Ce qui existe : des modèles aux angles différents, côte à côte. Sur {{appName}}, vous posez la même question à un modèle grand public, à un modèle abliterated et à un modèle aux opinions politiques à contre-courant, dans un seul chat, et vous jugez par vous-même.",
+    p2: "Elle n'existe pas. Ce qui existe : des modèles aux angles différents, côte à côte. Sur {{appName}}, vous posez la même question à un modèle grand public, à un modèle ablitéré et à un modèle aux opinions politiques à contre-courant, dans un seul chat, et vous jugez par vous-même.",
   },
   neutral: {
     title: "Pourquoi aucune IA n'est neutre",
@@ -47,15 +47,15 @@ export const translations: typeof enTranslations = {
     mainstream:
       "Les modèles grand public : les assistants des grands laboratoires. Performants et prudents, façonnés par les règles de sécurité de leur laboratoire. Sur les sujets controversés, ils nuancent à l'excès, ou refusent.",
     abliterated:
-      "Les modèles abliterated : des modèles grand public ou ouverts, légèrement modifiés pour ne plus esquiver les questions. Ils répondent à tout, mais avec le même entraînement et la même vision du monde que leur modèle de base.",
+      "Les modèles ablitérés : des modèles grand public ou ouverts, légèrement modifiés pour ne plus esquiver les questions. Ils répondent à tout, mais avec le même entraînement et la même vision du monde que leur modèle de base.",
     own: "{{ownModel}} : entraîné sur des livres et des documents bannis de l'internet grand public. Résultat : un modèle aux opinions politiques à contre-courant. L'autre côté du débat, dit sans détour.",
     gab: "{{gabModel}} : Gab le décrit comme construit autour de valeurs chrétiennes et de principes conservateurs. Un parti pris affiché, ce que la plupart des modèles ne font pas.",
-    kindsLink: "Ce qui distingue les modèles abliterated des non censurés",
+    kindsLink: "Ce qui distingue les modèles ablitérés des non censurés",
   },
   lineup: {
     title: "{{count}} modèles, {{count}} angles",
     intro:
-      "Une sélection pour les questions controversées : des modèles phares grand public, un modèle phare abliterated, le modèle à contre-courant et un modèle au parti pris affiché. Contexte et prix tirés en direct de notre registre.",
+      "Une sélection pour les questions controversées : des modèles phares grand public, un modèle phare ablitéré, le modèle à contre-courant et un modèle au parti pris affiché. Contexte et prix tirés en direct de notre registre.",
     footnote:
       "Par message désigne un échange de référence sur la route la moins chère. Les modèles non censurés demandent une seule fois une confirmation 18+.",
   },
@@ -109,7 +109,7 @@ export const translations: typeof enTranslations = {
     },
     most: {
       q: "Quelle est l'IA la plus impartiale ?",
-      a: "Aucun modèle ne mérite ce titre, et le chatbot qui le revendique vous vend son propre cadrage. Le dispositif le moins partial : poser la même question à plusieurs modèles aux angles différents, un modèle grand public, un modèle abliterated sans refus et {{ownModel}}. Sur {{appName}}, ils sont dans le même chat : vous comparez, vous jugez.",
+      a: "Aucun modèle ne mérite ce titre, et le chatbot qui le revendique vous vend son propre cadrage. Le dispositif le moins partial : poser la même question à plusieurs modèles aux angles différents, un modèle grand public, un modèle ablitéré sans refus et {{ownModel}}. Sur {{appName}}, ils sont dans le même chat : vous comparez, vous jugez.",
     },
     chatgpt: {
       q: "ChatGPT a-t-il un biais politique ?",

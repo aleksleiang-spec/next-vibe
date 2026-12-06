@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Unzensierte KI: Fragen und klare Antworten | {{appName}}",
+    title: "Unzensierte KI FAQ: Modelle, Preise & API | {{appName}}",
     description:
-      "Beste unzensierte KI, ChatGPT ohne Einschränkungen, abliteriert oder unzensiert, Gratis-Credits, Preise, API und Self-Hosting. Kurz und live beantwortet.",
+      "Unzensierte KI klar erklärt: beste Modelle, abliteriert vs. feingetunt, Gratis-Credits ohne Anmeldung, echte Preise, Privatsphäre, API und Self-Hosting.",
     category: "FAQ",
     imageAlt: "Fragen zu unzensierter KI, klar beantwortet",
     keywords:
@@ -115,6 +115,10 @@ export const translations: typeof enTranslations = {
     link: "Kostenlose unzensierte KI: was jede Plattform wirklich bietet",
     noSignUpLink: "Unzensierter KI-Chat ohne Anmeldung: Gast-Credits",
   },
+  noSignUp: {
+    q: "Kann ich unzensierte KI ohne Anmeldung nutzen?",
+    a: "Ja. Öffne {{appName}} als Gast im Browser: Du bekommst {{guestCredits}} Gratis-Credits im Monat, ganz ohne Konto, E-Mail oder Karte. Bestätige einmalig, dass du mindestens 18 bist, wähl ein unzensiertes Modell und schreib direkt los.",
+  },
   price: {
     q: "Was kostet unzensierter KI-Chat?",
     a: "Tarife starten bei {{subPrice}} im Monat: {{planList}}. 1 Credit ist 0,01 $ wert, und jede Modellseite zeigt ihren Preis pro Nachricht. Abonnenten stocken mit Credit-Paketen auf ({{packPrice}} für {{packCredits}} Credits), die nie verfallen.",
@@ -155,6 +159,7 @@ export const translations: typeof enTranslations = {
     link: "Unzensierte KI zum Schreiben: Modelle und Workflow für Fiktion",
     roleplayLink: "KI-Rollenspiel mit unzensierten Modellen",
     imageLink: "Unzensierter KI-Bildgenerator: Live-Modelle und Preise",
+    videoLink: "Unzensierter KI-Videogenerator? Alle Videomodelle im Vergleich",
   },
   gpu: {
     q: "Brauche ich eine GPU für unzensierte Modelle?",

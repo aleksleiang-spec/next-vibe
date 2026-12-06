@@ -9,7 +9,7 @@ export const translations: typeof enTranslations = {
     imageAlt:
       "Première requête vers l'API DeepSeek non censurée, étape par étape",
     keywords:
-      "DeepSeek uncensored API, API DeepSeek non censurée, DeepSeek sans censure API, DeepSeek 4.1 Flash uncensored API, DeepSeek abliterated API, ID de modèle DeepSeek, DeepSeek SDK OpenAI, DeepSeek Python, {{appName}}",
+      "DeepSeek uncensored API, API DeepSeek non censurée, DeepSeek sans censure API, DeepSeek 4.1 Flash uncensored API, API DeepSeek ablitéré, DeepSeek abliterated API, ID de modèle DeepSeek, DeepSeek SDK OpenAI, DeepSeek Python, {{appName}}",
   },
   hero: {
     backToBlog: "Retour au blog",
@@ -74,7 +74,7 @@ export const translations: typeof enTranslations = {
       "Les deux viennent du même modèle de base. Ils diffèrent par leur fabrication et par ce qu'ils acceptent.",
     venice:
       "ID {{id}}. Servi par plusieurs hébergeurs en amont, avec appels d'outils. Certaines de ses routes acceptent les images, d'autres seulement le texte. {{price}} par message de référence.",
-    csf: "ID {{id}}. Un build abliteré de DeepSeek V4.1 Flash 1017 par le développeur jcartu : selon sa fiche modèle, les directions de refus ont été retirées des poids, sans aucun réentraînement. Texte seulement, avec appels d'outils. {{price}} par message de référence.",
+    csf: "ID {{id}}. Un build ablitéré de DeepSeek V4.1 Flash 1017 par le développeur jcartu : selon sa fiche modèle, les directions de refus ont été retirées des poids, sans aucun réentraînement. Texte seulement, avec appels d'outils. {{price}} par message de référence.",
     ruleDefault:
       "Par défaut : commencez par le premier ID du tableau. C'est lui qui a le plus de routes en amont.",
     ruleText:
@@ -155,7 +155,7 @@ export const translations: typeof enTranslations = {
     title: "Les limites, sans détour",
     intro: "Ce que les builds non censurés ne changent pas.",
     refusals:
-      "Moins de refus, pas zéro. Un modèle abliteré peut encore refuser ou se tromper sur les faits. Testez avec vos vrais prompts.",
+      "Moins de refus, pas zéro. Un modèle ablitéré peut encore refuser ou se tromper sur les faits. Testez avec vos vrais prompts.",
     upstream:
       "Votre prompt passe par nous jusqu'à l'hébergeur en amont qui sert le modèle, selon ses conditions. L'API n'enregistre aucun fil de discussion, seulement l'écriture de facturation.",
     knowledge:
@@ -188,11 +188,11 @@ export const translations: typeof enTranslations = {
     },
     refuse: {
       q: "L'API DeepSeek non censurée ne refuse-t-elle jamais ?",
-      a: "Elle refuse beaucoup moins, pas jamais. L'abliteration retire le réflexe de refus appris, pas les erreurs du modèle. Testez avec vos vrais prompts.",
+      a: "Elle refuse beaucoup moins, pas jamais. L'ablitération retire le réflexe de refus appris, pas les erreurs du modèle. Testez avec vos vrais prompts.",
     },
     apiLink: "API LLM non censurée : modèles, abonnements et hébergeurs",
     deepseekLink: "DeepSeek non censuré : ce qui retire vraiment le filtre",
-    abliteratedLink: "Modèles abliterés ou non censurés : les différences",
+    abliteratedLink: "Modèles ablitérés ou non censurés : les différences",
     codingToolsLink: "Utiliser l'API dans vos outils de code",
   },
   sources: {
@@ -204,7 +204,7 @@ export const translations: typeof enTranslations = {
     openaiSdk:
       "SDK Python d'OpenAI : configuration du client avec base_url et api_key.",
     csfCard:
-      "Fiche du build CSF : base DeepSeek-V4.1-Flash-1017, abliteration biprojetée qui préserve la norme, aucun réentraînement.",
+      "Fiche du build CSF : base DeepSeek-V4.1-Flash-1017, ablitération biprojetée qui préserve la norme, aucun réentraînement.",
     veniceModels:
       "Liste des modèles texte de Venice : l'ID propre à Venice pour son DeepSeek V4.1 Flash Uncensored, différent du nôtre.",
     own: "De notre côté : le registre des modèles, la passerelle /v1 et les codes d'erreur, lus en direct au rendu de cette page.",

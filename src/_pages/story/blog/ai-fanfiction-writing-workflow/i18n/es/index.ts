@@ -159,7 +159,7 @@ export const translations: typeof enTranslations = {
       a: "Sí, tras una confirmación única de mayoría de edad. Los modelos sin censura escriben el canon oscuro sin recortarlo. El contenido ilegal sigue prohibido por nuestras condiciones, sea cual sea el fandom.",
     },
     writerLink: "IA sin censura para escribir historias: modelos y precios",
-    roleplayLink: "Rol con IA sin filtro",
+    roleplayLink: "Rol con IA sin censura",
     bestLink: "El mejor LLM sin censura, según la tarea",
   },
   sources: {

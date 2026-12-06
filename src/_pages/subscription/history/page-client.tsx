@@ -13,10 +13,13 @@ import type { JSX } from "react";
 import { useMemo } from "react";
 
 import creditsHistoryDefinition from "@/credits/history/definition";
+import { LowCreditPackNudgeContext } from "@/credits/low-credit-pack-nudge-context";
+import type { LowCreditPackNudgeData } from "@/credits/low-credit-pack-nudge-threshold";
 
 interface Props {
   locale: CountryLanguage;
   user: JwtPayloadType;
+  packNudge: LowCreditPackNudgeData | null;
   platform: Platform;
 }
 
@@ -28,6 +31,7 @@ const PATH_TO_TAB: Record<string, string> = {
 export function HistoryPageClient({
   locale,
   user,
+  packNudge,
   platform,
 }: Props): JSX.Element {
   const logger = useLogger();
@@ -57,30 +61,32 @@ export function HistoryPageClient({
 
   return (
     <Container className="max-w-6xl px-0 py-4 sm:px-2 sm:py-8 lg:px-2">
-      <EndpointsPage
-        urlNavigation
-        logger={logger}
-        endpoint={creditsHistoryDefinition}
-        user={user}
-        locale={locale}
-        platform={platform}
-        endpointOptions={{
-          read: {
-            initialState: {
-              targetUserId: undefined,
-              targetLeadId: undefined,
-              target: undefined,
-              packId: undefined,
-              typeFilter: undefined,
-              from: undefined,
-              to: undefined,
-              paginationInfo: { page: 1, limit: 20 },
+      <LowCreditPackNudgeContext.Provider value={packNudge}>
+        <EndpointsPage
+          urlNavigation
+          logger={logger}
+          endpoint={creditsHistoryDefinition}
+          user={user}
+          locale={locale}
+          platform={platform}
+          endpointOptions={{
+            read: {
+              initialState: {
+                targetUserId: undefined,
+                targetLeadId: undefined,
+                target: undefined,
+                packId: undefined,
+                typeFilter: undefined,
+                from: undefined,
+                to: undefined,
+                paginationInfo: { page: 1, limit: 20 },
+              },
+              queryOptions: { staleTime: 0 },
             },
-            queryOptions: { staleTime: 0 },
-          },
-        }}
-        navigationOverride={navigationOverride}
-      />
+          }}
+          navigationOverride={navigationOverride}
+        />
+      </LowCreditPackNudgeContext.Provider>
     </Container>
   );
 }

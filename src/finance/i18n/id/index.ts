@@ -158,10 +158,14 @@ export const translations: typeof enTranslations = {
   openUncensoredReconciliation: {
     window: "OpenUncensored pada {{day}} UTC. {{outcome}}",
     balanceGap: "Salah satu catatan saldo tengah malam UTC tidak tersedia.",
-    invalidBalance: "Salah satu catatan saldo tengah malam UTC tidak dapat divalidasi.",
+    invalidBalance:
+      "Salah satu catatan saldo tengah malam UTC tidak dapat divalidasi.",
     credentialChanged: "Kunci API berubah di antara dua pencatatan saldo.",
-    fundingUnresolved: "Isi ulang dan penyesuaian saldo untuk periode ini belum dikonfirmasi.",
+    fundingUnresolved:
+      "Isi ulang dan penyesuaian saldo untuk periode ini belum dikonfirmasi.",
     missingAttempts: "Data biaya percobaan tidak tersedia atau belum lengkap.",
+    partialComparison:
+      "Saldo dompet terpakai {{actual}}, sedangkan biaya percobaan yang tercatat {{recorded}} ({{drift}}). Sebagian biaya belum tercatat, sehingga batas 5% belum bisa diperiksa.",
     withinLimit:
       "Saldo berkurang {{actual}} karena pemakaian. Biaya percobaan yang tercatat {{recorded}}. Selisih {{drift}} masih dalam batas 5%.",
     drift:
@@ -273,6 +277,7 @@ export const translations: typeof enTranslations = {
       disputeSpike: "Lonjakan sengketa",
       cancellationSpike: "Lonjakan pembatalan",
       billingGap: "Selisih tagihan",
+      checkoutStall: "Checkout tidak selesai dibayar",
     },
     severity: {
       warning: "Peringatan",
@@ -292,7 +297,10 @@ export const translations: typeof enTranslations = {
         "Masa tenggang isi saldo otomatis NanoGPT (jam)",
       veniceAutoTopUpFloorUsd:
         "Ambang peringatan isi saldo otomatis Venice (USD)",
-      modelsLabLowBalanceUsd: "Ambang saldo ModelsLab (USD)",
+      modelsLabAutoTopUpFloorUsd:
+        "Ambang peringatan isi saldo otomatis ModelsLab (USD)",
+      modelsLabAutoTopUpGraceHours:
+        "Masa tenggang isi saldo otomatis ModelsLab (jam)",
       edenAiLowBalanceUsd: "Ambang saldo Eden AI (USD)",
       mojeekLowBalanceUsd: "Ambang saldo Mojeek (USD)",
       yepLowBalanceUsd: "Ambang saldo Yep (USD)",
@@ -351,6 +359,34 @@ export const translations: typeof enTranslations = {
       paidMarginUsd: "Margin pemakaian berbayar ($)",
       paidMarginPct: "Margin pemakaian berbayar (%)",
       alerts: "Peringatan yang muncul",
+    },
+  },
+  marginGuard: {
+    title: "Penjaga Margin Penyedia",
+    titleShort: "Penjaga Margin",
+    description:
+      "Pemeriksaan harian 24 jam terakhir: belanja dompet tiap penyedia dibanding buku besar kami, dan biaya tercatat tiap model media dibanding kredit yang ditagih. Mengirim email ke hi@ dan thea@ saat ada yang turun di bawah margin bersih 30%.",
+    taskName: "Penjaga Margin Penyedia",
+    taskDescription:
+      "Harian: menandai tiap penyedia dan model media di bawah margin bersih 30% dalam 24 jam terakhir.",
+    fields: {
+      dryRun: {
+        label: "Uji coba",
+        description: "Hitung dan tampilkan, tanpa mengirim email",
+      },
+    },
+    response: {
+      windowFrom: "Awal periode (UTC)",
+      windowTo: "Akhir periode (UTC)",
+      providersChecked: "Penyedia diperiksa",
+      modelsChecked: "Model media diperiksa",
+      belowTarget: "Di bawah 30% bersih",
+      alertsSent: "Peringatan terkirim",
+    },
+    success: {
+      title: "Pemeriksaan margin selesai",
+      description:
+        "Penyedia dan model media diperiksa terhadap target bersih 30%",
     },
   },
   ingest: {

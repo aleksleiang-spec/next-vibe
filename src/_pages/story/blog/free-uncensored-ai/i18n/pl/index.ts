@@ -2,24 +2,26 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "AI bez cenzury za darmo: co naprawdę dostajesz (2026)",
+    title: "Czat AI bez cenzury za darmo: co dają darmowe plany (2026)",
     description:
-      "AI bez cenzury za darmo, sprawdzone: Venice, uncensored.ai, FreedomGPT, Gab AI, NanoGPT, OpenRouter, LM Studio, Ollama i {{appName}}. Limity, filtry, haczyki.",
+      "AI bez cenzury za darmo w teście: Venice, uncensored.ai, FreedomGPT, Gab AI, NanoGPT, OpenRouter, LM Studio, Ollama i {{appName}}. Limity, filtry, haczyk.",
     category: "Poradnik",
     imageAlt: "Darmowe AI bez cenzury w porównaniu",
     keywords:
-      "AI bez cenzury za darmo, darmowe AI bez cenzury, czat AI bez cenzury za darmo, nieocenzurowana AI za darmo, AI bez ograniczeń za darmo, AI bez filtrów za darmo, AI bez cenzury bez rejestracji, AI bez cenzury po polsku, {{appName}}",
+      "AI bez cenzury za darmo, czat AI bez cenzury za darmo, darmowy czat AI bez cenzury, AI bez cenzury czat za darmo, darmowe AI bez cenzury, nieocenzurowana AI za darmo, AI bez ograniczeń za darmo, AI bez filtrów za darmo, AI bez cenzury bez rejestracji, AI bez cenzury po polsku, {{appName}}",
   },
   hero: {
     backToBlog: "Wróć do bloga",
     category: "Poradnik",
     readTime: "8 min czytania",
-    title: "AI bez cenzury za darmo. Co naprawdę znaczy darmowe.",
+    title: "Czat AI bez cenzury za darmo. Co naprawdę znaczy darmowy.",
     subtitle:
       "{{count}} darmowych opcji i {{appName}}, sprawdzonych na ich własnych stronach z cenami, filtrami i prywatnością. Ze wszystkimi limitami, o których strona główna milczy.",
   },
   intro: {
-    lead: "Za darmo i bez cenzury: obiecuje to wielu. Potem przychodzi dzienny limit po trzech odpowiedziach, model podstawowy zamiast dobrego, potwierdzenie maila przed jakimkolwiek kredytem albo pobieranie 40 GB.",
+    lead: "Tak, z AI bez cenzury pogadasz za darmo: {{appName}} daje ci {{guestCredits}} kredytów miesięcznie bez konta, czyli około {{cheapMessages}} wiadomości z {{cheapName}}. Darmowe AI bez cenzury obiecuje też wiele innych stron. Potem przychodzi dzienny limit, model podstawowy zamiast dobrego albo pobieranie 40 GB.",
+    leadNone:
+      "Za darmo i bez cenzury: obiecuje to wielu. Potem przychodzi dzienny limit po trzech odpowiedziach, model podstawowy zamiast dobrego, potwierdzenie maila przed jakimkolwiek kredytem albo pobieranie 40 GB.",
     p2: "Oto co każda opcja naprawdę daje za darmo, według jej własnych stron (ostatnio sprawdzone {{date}}). Mówimy wprost: kupujemy modele od części tych dostawców i udostępniamy je w naszym czacie. Jeśli dają za darmo więcej, piszemy to.",
   },
   short: {
@@ -45,6 +47,20 @@ export const translations: typeof enTranslations = {
       "Sprzęt: lokalnie wiadomość nic nie kosztuje, ale dobry model potrzebuje dużo pamięci i mocnej karty graficznej.",
     callout:
       "Każdy model w chmurze widzi twój prompt, za darmo czy płatnie. Tylko lokalna aplikacja trzyma go na twoim urządzeniu.",
+  },
+  budget: {
+    title: "Na ile starczą darmowe kredyty",
+    intro:
+      "Trzy najtańsze modele bez cenzury z cenami na żywo. Liczymy jedną wiadomość referencyjną. Długie rozmowy i długie odpowiedzi kosztują więcej.",
+    colModel: "Model",
+    colPrice: "Za wiadomość",
+    colGuest: "Z {{guestCredits}} kredytami gościa",
+    colAccount: "Z {{freeCredits}} kredytami z konta",
+    messages: "około {{count}} wiadomości",
+    footnote:
+      "Darmowe kredyty odnawiają się co miesiąc. Skończyły się w połowie miesiąca? Poczekaj na odnowienie, załóż darmowe konto albo wybierz plan.",
+    restrictionsLink: "AI bez ograniczeń: co znika, a co zostaje",
+    bestLink: "Najlepsza AI bez cenzury do każdego zadania",
   },
   table: {
     title: "Wszystkie darmowe opcje obok siebie",

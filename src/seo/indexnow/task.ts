@@ -14,7 +14,10 @@ import "server-only";
 
 import { coreEnv } from "next-vibe/core/env";
 import { Environment } from "next-vibe/env/env-util";
-import { CRON_SCHEDULES, TASK_TIMEOUTS } from "next-vibe/tasks/constants";
+import {
+  CRON_SCHEDULE_HELPERS,
+  TASK_TIMEOUTS,
+} from "next-vibe/tasks/constants";
 import { CronTaskPriority, TaskCategory } from "next-vibe/tasks/enum";
 import {
   createCronTask,
@@ -29,7 +32,7 @@ const indexNowTask = createCronTask(definitions.POST, tools.POST, {
   id: INDEXNOW_CRON_ID,
   name: "post.title",
   description: "task.description",
-  schedule: CRON_SCHEDULES.EVERY_15_MINUTES,
+  schedule: CRON_SCHEDULE_HELPERS.everyMinutesFrom(15, 14),
   category: TaskCategory.MAINTENANCE,
   // Prod (Thea) only: NODE_ENV production without --hermes/--preview.
   enabled:

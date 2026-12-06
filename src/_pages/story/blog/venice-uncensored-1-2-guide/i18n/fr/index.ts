@@ -141,7 +141,7 @@ export const translations: typeof enTranslations = {
       q: "Puis-je l'essayer gratuitement ?",
       a: "Oui. {{guestCredits}} crédits gratuits par mois sans compte, {{freeCredits}} avec un compte gratuit, {{maxCredits}} avec la newsletter.",
     },
-    explainerLink: "Modèles abliterés ou non censurés : l'explication",
+    explainerLink: "Modèles ablitérés ou non censurés : l'explication",
     veniceAltLink: "Alternatives à Venice.ai comparées",
     refusalLink: "Refusal Index : qui répond, qui refuse",
   },

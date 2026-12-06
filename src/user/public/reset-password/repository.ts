@@ -9,6 +9,7 @@ import { randomBytes } from "node:crypto";
 
 import { and, eq, gt } from "drizzle-orm";
 import { jwtVerify, SignJWT } from "jose";
+import { coreEnv } from "next-vibe/core/env";
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
 import type { ResponseType } from "next-vibe/core/route/response.schema";
 import {
@@ -21,7 +22,14 @@ import { db } from "next-vibe/database";
 import { identityEnv } from "next-vibe/identity/env";
 import { UserDetailLevel } from "next-vibe/identity/user/enum";
 import { UserRepository } from "next-vibe/identity/user/repository";
+import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
+import {
+  markHttpRefusalReported,
+  withHttpFailureSource,
+} from "next-vibe/logger/security-event";
 import type { EndpointLogger } from "next-vibe/logger/types";
+import { Platform } from "next-vibe/platforms/platforms";
+import type { NextRequest } from "next-vibe/ui/lib/request";
 
 import { RESET_TOKEN_EXPIRY } from "@/env/constants";
 
@@ -446,6 +454,29 @@ export class PasswordRepository {
     }
   }
 
+  private static isResetConfirmFormRequest(
+    platform: Platform | undefined,
+    request: NextRequest | undefined,
+  ): boolean {
+    if (platform !== Platform.NEXT_API || request?.method !== "POST") {
+      return false;
+    }
+    const referrer = URL.parse(request.headers.get("referer") ?? "");
+    const requestUrl = URL.parse(request.url);
+    const appOrigin = URL.parse(coreEnv.NEXT_PUBLIC_APP_URL)?.origin;
+    const sameOrigin =
+      referrer !== null &&
+      (referrer.origin === requestUrl?.origin || referrer.origin === appOrigin);
+    return (
+      sameOrigin &&
+      /^\/[a-z]{2}(?:-[a-zA-Z]+)?\/user\/reset-password\/.+/.test(
+        referrer.pathname,
+      ) &&
+      request.headers.get("sec-fetch-site") === "same-origin" &&
+      request.headers.get("accept")?.includes("application/json") === true
+    );
+  }
+
   /**
    * Confirm a password reset
    */
@@ -457,15 +488,31 @@ export class PasswordRepository {
     locale: CountryLanguage,
     logger: EndpointLogger,
     t: ResetPasswordT,
+    platform?: Platform,
+    request?: NextRequest,
   ): Promise<ResponseType<ResetPasswordConfirmPostResponseOutput>> {
     try {
       logger.debug("Processing password reset confirmation", { email });
 
       if (password !== confirmPassword) {
-        return fail({
-          message: t("confirm.validation.passwords.mismatch"),
-          errorType: ErrorResponseTypes.VALIDATION_ERROR,
-        });
+        const response = withHttpFailureSource(
+          logger,
+          fail({
+            message: t("confirm.validation.passwords.mismatch"),
+            errorType: ErrorResponseTypes.VALIDATION_ERROR,
+          }),
+          "handler-result",
+          "reset-password-mismatch",
+        );
+        if (PasswordRepository.isResetConfirmFormRequest(platform, request)) {
+          // The confirmation form shows the mismatch inline and in the form
+          // alert while preserving inputs and leaving the token intact.
+          logger.info(OperationalOutcome.PASSWORD_RESET_MISMATCH, {
+            confirmationIsPrefix: password.startsWith(confirmPassword),
+          });
+          markHttpRefusalReported(response);
+        }
+        return response;
       }
 
       const resetPayloadResponse = await this.verifyJwtToken(

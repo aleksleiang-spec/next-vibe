@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Modelli abliterati vs IA senza censura: differenze",
+    title: "Modelli senza censura vs abliterati: chi rifiuta meno?",
     description:
-      "Cosa rimuove l'abliterazione dai pesi di un modello, come differisce dal fine-tuning senza censura e da UncensoredLM, e dove provarli entrambi online gratis.",
+      "Fine-tuning senza censura o pesi abliterati: scopri chi rifiuta meno, come cambia UncensoredLM e provali entrambi gratis nel browser senza account.",
     category: "Guida ai modelli",
     imageAlt: "Tre tipi di modelli IA senza censura a confronto",
     keywords:
@@ -23,11 +23,11 @@ export const translations: typeof enTranslations = {
     p2: "Quel terzo tipo è {{ownName}}. UncensoredLM è addestrato su libri e documenti banditi dall’internet mainstream, e il risultato è un modello con opinioni politiche controcorrente.",
   },
   online: {
-    title: "Prova un modello abliterated online",
+    title: "Prova un modello abliterato online",
     directoryLink: "Vedi i modelli abliterati disponibili in chat",
     guideLink: "Scopri la chat IA e i modelli senza censura",
     compare:
-      "Su {{appName}}, apri la scheda del modello per vedere la finestra di contesto, le funzionalità e il costo stimato prima di iniziare una chat. Se trovi entrambe le varianti, confronta la versione abliterated con il modello di base.",
+      "Su {{appName}}, apri la scheda del modello per vedere la finestra di contesto, le funzionalità e il costo stimato prima di iniziare una chat. Se trovi entrambe le varianti, confronta la versione abliterata con il modello di base.",
   },
   label: {
     title: "Perché «senza censura» da solo dice poco",
@@ -39,11 +39,11 @@ export const translations: typeof enTranslations = {
     intro: "Dall’intervento più leggero al più radicale.",
     abliterated: {
       title: "1. Abliterazione: il rifiuto viene rimosso dai pesi",
-      how: "L’abliteration modifica i pesi del modello per ridurre i rifiuti appresi. Uno studio del 2024 ha individuato una direzione associata ai rifiuti nei modelli di chat esaminati. L’effetto della rimozione di quel segnale varia in base al modello e al prompt.",
+      how: "L’abliterazione modifica i pesi del modello per ridurre i rifiuti appresi. Uno studio del 2024 ha individuato una direzione associata ai rifiuti nei modelli di chat esaminati. L’effetto della rimozione di quel segnale varia in base al modello e al prompt.",
       keeps:
         "Lo stile e le conoscenze del modello di base spesso restano riconoscibili. Verifica la precisione e l’uso degli strumenti nella versione che scegli.",
       changes:
-        "Una variante abliterated può rispondere a richieste che il modello di base rifiuta. L’effetto dipende dal modello e dal prompt.",
+        "Una variante abliterata può rispondere a richieste che il modello di base rifiuta. L’effetto dipende dal modello e dal prompt.",
     },
     fineTuned: {
       title: "2. Fine-tuning: un addestramento aggiuntivo per rispondere",
@@ -75,7 +75,7 @@ export const translations: typeof enTranslations = {
     intro:
       "Gli altri modelli senza censura su {{appName}} sono raggruppati per metodo dichiarato dal fornitore. Se il fornitore non lo specifica, il metodo resta sconosciuto.",
     abliterated: {
-      title: "Modelli abliterated disponibili ({{count}})",
+      title: "Modelli abliterati disponibili ({{count}})",
       body: "Per codice e analisi, verifica che il modello possa usare strumenti. Per chat lunghe e narrativa, confronta le finestre di contesto.",
     },
     fineTuned: {
@@ -164,7 +164,7 @@ export const translations: typeof enTranslations = {
     title: "Domande frequenti",
     whatIs: {
       q: "Cos’è un modello abliterato?",
-      a: "Un modello abliterated è un modello linguistico esistente i cui pesi sono stati modificati per ridurre i rifiuti.",
+      a: "Un modello abliterato è un modello linguistico esistente i cui pesi sono stati modificati per ridurre i rifiuti.",
     },
     difference: {
       q: "Che differenza c’è tra un modello abliterato e uno senza censura?",
@@ -175,12 +175,12 @@ export const translations: typeof enTranslations = {
       a: "Controlla la scheda del modello o le note di rilascio. Nel catalogo di {{appName}}, la dicitura «abliterato» si basa sulla documentazione del fornitore.",
     },
     worse: {
-      q: "L’abliteration può influire sulla qualità del modello?",
+      q: "L’abliterazione può influire sulla qualità del modello?",
       a: "Sì. Modificare i pesi può incidere sulla precisione, sullo stile e su altre capacità. Confronta la variante specifica con il modello di base usando lo stesso compito.",
     },
     truly: {
-      q: "{{ownName}} è un modello abliterated?",
-      a: "{{ownName}} è in una categoria a parte. Lo sviluppatore lo descrive come un modello addestrato su fonti diverse per offrire un’altra prospettiva. I modelli abliterated qui sono varianti di modelli esistenti, modificate per ridurre i rifiuti.",
+      q: "{{ownName}} è un modello abliterato?",
+      a: "{{ownName}} è in una categoria a parte. Lo sviluppatore lo descrive come un modello addestrato su fonti diverse per offrire un’altra prospettiva. I modelli abliterati qui sono varianti di modelli esistenti, modificate per ridurre i rifiuti.",
     },
     free: {
       q: "Posso provare gratis i modelli senza censura?",

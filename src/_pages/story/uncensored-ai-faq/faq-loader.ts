@@ -11,6 +11,7 @@ import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
 
 import { listModelFacts } from "@/_pages/models/_shared/model-facts";
 import { uncensoredKind } from "@/_pages/models/_shared/model-format";
+import { getApiAccessPrices } from "@/api-keys/access";
 import { buildPublicApiBaseUrl } from "@/api-keys/coding-tools";
 import { configScopedTranslation } from "@/env/i18n";
 import { scopedTranslation as productsScopedTranslation } from "@/products/i18n";
@@ -52,5 +53,11 @@ export async function loadUncensoredFaqData(
     configT("websiteUrl").replace(/\/+$/, ""),
     locale,
   );
-  return { locale, params: usParams(facts), models, plans, apiBaseUrl };
+  // Whole prices read cleaner in an answer ("$5", not "$5.00"), the same
+  // format as the key facts.
+  const params = {
+    ...usParams(facts),
+    packPrice: getApiAccessPrices(locale).packPrice,
+  };
+  return { locale, params, models, plans, apiBaseUrl };
 }

@@ -3,7 +3,6 @@
  */
 
 import { Readable } from "node:stream";
-import { setImmediate as yieldToEventLoop } from "node:timers/promises";
 
 import {
   DeleteObjectCommand,
@@ -28,13 +27,23 @@ import type {
   StoredFileContent,
 } from "./index";
 import { streamS3NodeBody } from "./s3-body-stream";
-import { buildStorageFileUrl } from "./url-utils";
+import { buildStorageFileUrl, isSinglePathSegment } from "./url-utils";
 
 // S3 SDK XML parsing runs on the application thread. Keep pages small and
 // yield between pages so guest cleanup never stalls concurrent HTTP traffic.
 const ATTACHMENT_LIST_PAGE_SIZE = 25;
 /** Version listing pages read per permanent delete (1000 entries each). */
 const MAX_VERSION_LIST_PAGES = 10;
+
+/**
+ * Yield a full macrotask timer turn so event-loop lag tickers and HTTP
+ * readiness probes run between consecutive S3 list/metadata operations.
+ */
+function yieldToEventLoop(): Promise<void> {
+  return new Promise<void>((resolve) => {
+    setTimeout(resolve, 0);
+  });
+}
 
 export class S3StorageAdapter implements StorageAdapter {
   private client!: S3Client;
@@ -316,7 +325,11 @@ export class S3StorageAdapter implements StorageAdapter {
     threadId?: string,
     options?: { strict: boolean },
   ): Promise<FileMetadata | null> {
-    if (agentEnv.CHAT_STORAGE_TYPE !== "s3") {
+    if (
+      agentEnv.CHAT_STORAGE_TYPE !== "s3" ||
+      !isSinglePathSegment(fileId) ||
+      (threadId !== undefined && !isSinglePathSegment(threadId))
+    ) {
       return null;
     }
 
@@ -386,14 +399,18 @@ export class S3StorageAdapter implements StorageAdapter {
     fileId: string,
     threadId: string,
   ): Promise<{ bytes: Buffer; metadata: FileMetadata } | null> {
-    if (agentEnv.CHAT_STORAGE_TYPE !== "s3") {
+    if (
+      agentEnv.CHAT_STORAGE_TYPE !== "s3" ||
+      !isSinglePathSegment(fileId) ||
+      !isSinglePathSegment(threadId)
+    ) {
       return null;
     }
 
     const metadata = await this.readMetadataObject(
       `chat-attachments/${threadId}/.metadata/${fileId}.json`,
     );
-    if (!metadata) {
+    if (!metadata || !isSinglePathSegment(metadata.filename)) {
       return null;
     }
 
@@ -427,7 +444,11 @@ export class S3StorageAdapter implements StorageAdapter {
     threadId: string,
     filename: string,
   ): Promise<number | null> {
-    if (agentEnv.CHAT_STORAGE_TYPE !== "s3") {
+    if (
+      agentEnv.CHAT_STORAGE_TYPE !== "s3" ||
+      !isSinglePathSegment(threadId) ||
+      !isSinglePathSegment(filename)
+    ) {
       return null;
     }
     try {
@@ -448,7 +469,11 @@ export class S3StorageAdapter implements StorageAdapter {
     filename: string,
     range?: ByteRange,
   ): Promise<StoredFileContent | null> {
-    if (agentEnv.CHAT_STORAGE_TYPE !== "s3") {
+    if (
+      agentEnv.CHAT_STORAGE_TYPE !== "s3" ||
+      !isSinglePathSegment(threadId) ||
+      !isSinglePathSegment(filename)
+    ) {
       return null;
     }
     try {

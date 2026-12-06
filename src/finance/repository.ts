@@ -47,7 +47,7 @@ import { sendViaPlatformMailer } from "@/messenger/system-mailbox/platform-send"
 import { paymentAccountingEnv } from "@/payment/accounting/env";
 import { PaymentProvider } from "@/payment/enum";
 import { paymentEnv } from "@/payment/env";
-import { agentEnv } from "@/vibe/agent/env";
+import { agentEnv, resolveUncensoredAiApiKey } from "@/vibe/agent/env";
 import { ApiProvider } from "@/vibe/agent/models/models";
 
 import { FINANCE_CONFIG } from "./config";
@@ -173,11 +173,9 @@ export interface FinanceDeps {
   /** Our own usage log, for estimating and reconciling provider spend. */
   usageLedger: UsageLedgerPort;
   openUncensoredFundingEvidence?(): string | undefined;
-  /**
-   * Finance-alert recipients (ops inbox + Thea inbox); empty when none
-   * resolve or on a non-production instance (Atlas/Hermes test data).
-   */
+  /** Standard finance-alert recipients on production. */
   recipients(): string[];
+  lowBalanceExtraRecipients(): string[];
   sendMail(
     input: { to: string; subject: string; text: string },
     userId: string | undefined,
@@ -220,7 +218,7 @@ export const defaultFinanceDeps: FinanceDeps = {
       case FinanceSource.VENICE:
         return nonEmpty(agentEnv.VENICE_AI_API_KEY);
       case FinanceSource.UNCENSORED_AI:
-        return nonEmpty(agentEnv.UNCENSORED_AI_API_KEY);
+        return nonEmpty(resolveUncensoredAiApiKey());
       case FinanceSource.GAB:
         return nonEmpty(agentEnv.GAB_AI_API_KEY);
       case FinanceSource.FREEDOM_GPT:
@@ -363,15 +361,15 @@ export const defaultFinanceDeps: FinanceDeps = {
     },
   },
   recipients() {
-    // Ops inbox + the Thea inbox, deduped. Deliberately NOT
-    // THEA_MAIL_REPORT_TO: that is the founder's personal address for the daily
-    // status report, and finance alerts must not land there.
     // Off production (Atlas dev, Hermes) the data is Stripe test mode: never
     // mail it to the ops inboxes as if it were prod.
     if (!isFinanceProductionInstance) {
       return [];
     }
     return [...new Set(FINANCE_CONFIG.alertRecipients.map((v) => v.trim()))];
+  },
+  lowBalanceExtraRecipients() {
+    return financeEnv.LOW_BALANCE_ALERT_EXTRA_TO.split(",").filter(Boolean);
   },
   async sendMail(input, userId, logger, locale) {
     // Platform SYSTEM mailer (hi@). Never the THEA_MAIL_* ops mailbox.
@@ -1290,9 +1288,9 @@ export class FinanceRepository {
         return describe(t(`openUncensoredReconciliation.${balanceWindow.status}`));
       }
 
-      const funding = parseOpenUncensoredFundingEvidence(
-        FinanceRepository.deps.openUncensoredFundingEvidence?.(),
-      );
+      const fundingInput =
+        FinanceRepository.deps.openUncensoredFundingEvidence?.();
+      const funding = parseOpenUncensoredFundingEvidence(fundingInput);
       const rows = await db
         .select({
           createdAt: creditTransactions.createdAt,
@@ -1328,15 +1326,41 @@ export class FinanceRepository {
         reportedUsd: ledger.reportedUsd,
         attemptCount: ledger.attempts,
       };
-      if (!("actualUsd" in result)) {
+      if (result.status === "fundingUnresolved") {
         logger.info(logMessage, {
           ...observed,
           status: result.status,
+          fundingEvidenceReason:
+            result.reason === "missingOrInvalid"
+              ? fundingInput?.trim()
+                ? "invalid"
+                : "absent"
+              : result.reason,
           missingAttemptEvidence: ledger.missingEvidence || ledger.attempts === 0,
         });
         return describe(t(`openUncensoredReconciliation.${result.status}`));
       }
       const actual = `$${result.actualUsd.toFixed(4)}`;
+      if (result.status === "missingAttempts") {
+        logger.info(logMessage, {
+          ...observed,
+          status: result.status,
+          missingAttemptEvidence: true,
+          actualUsd: result.actualUsd,
+          netFundingUsd: result.fundingUsd,
+          recordedAttemptUsd: result.recordedUsd,
+          recordedDriftPercent: result.recordedDriftPercent,
+        });
+        return describe(
+          result.recordedUsd !== null && result.recordedDriftPercent !== null
+            ? t("openUncensoredReconciliation.partialComparison", {
+                actual,
+                recorded: `$${result.recordedUsd.toFixed(4)}`,
+                drift: `${result.recordedDriftPercent.toFixed(2)}%`,
+              })
+            : t("openUncensoredReconciliation.missingAttempts"),
+        );
+      }
       const recorded = `$${result.ledgerUsd.toFixed(4)}`;
       const message = describe(
         result.driftPercent === null
@@ -2277,6 +2301,7 @@ export class FinanceRepository {
       userId,
       logger,
       locale,
+      "low-balance",
     );
     await db
       .update(financeAlerts)
@@ -2300,10 +2325,22 @@ export class FinanceRepository {
     userId: string | undefined,
     logger: EndpointLogger,
     locale: CountryLanguage,
+    scope?: "low-balance",
   ): Promise<string> {
     const deps = FinanceRepository.deps;
     let delivery: string;
-    const recipients = deps.isProduction ? deps.recipients() : [];
+    const recipients = deps.isProduction ? [...deps.recipients()] : [];
+    const standardRecipientCount = recipients.length;
+    if (deps.isProduction && scope === "low-balance") {
+      const seen = new Set(recipients.map((address) => address.toLowerCase()));
+      for (const address of deps.lowBalanceExtraRecipients()) {
+        const key = address.toLowerCase();
+        if (!seen.has(key)) {
+          recipients.push(address);
+          seen.add(key);
+        }
+      }
+    }
     if (recipients.length === 0) {
       delivery = deps.isProduction
         ? "skipped: no recipient (alertRecipients is empty)"
@@ -2312,7 +2349,9 @@ export class FinanceRepository {
       const subject = `[finance] ${c.severity === AlertSeverity.CRITICAL ? "CRITICAL" : "WARNING"}: ${c.message.slice(0, 120)}`;
       const text = `${c.message}\n\n${JSON.stringify(c.metadata, null, 2)}\n\nOpen Finance in the admin to review balances and thresholds.`;
       const failures: string[] = [];
-      for (const to of recipients) {
+      for (const [index, to] of recipients.entries()) {
+        const label =
+          index < standardRecipientCount ? to : "[extra low-balance recipient]";
         try {
           const mail = await deps.sendMail(
             { to, subject, text },
@@ -2321,48 +2360,107 @@ export class FinanceRepository {
             locale,
           );
           if (!mail.ok) {
-            failures.push(`${to}: ${mail.detail}`);
+            failures.push(`${label}: ${mail.detail.replaceAll(to, label)}`);
           }
         } catch (error) {
-          failures.push(`${to}: ${parseError(error).message}`);
+          failures.push(
+            `${label}: ${parseError(error).message.replaceAll(to, label)}`,
+          );
         }
       }
       delivery =
         failures.length === 0 ? "sent" : `failed: ${failures.join("; ")}`;
     }
-    // Error level on purpose: lands in error_logs and the Thea error monitor.
-    logger.error(`[Finance] ALERT ${c.type}: ${c.message}`, {
-      subject: c.subject,
-      delivery: delivery.startsWith("failed:") ? "failed" : delivery,
-      severity: c.severity,
-      ...(c.type === FinanceAlertType.BALANCE_DRAIN && {
-        spendEvidence: {
-          basis: c.metadata["spendBasis"] ?? null,
-          ledgerExplained: c.metadata["ledgerExplained"] ?? null,
-          ledgerUnderRecorded: c.metadata["ledgerUnderRecorded"] ?? null,
-          spendDay: c.metadata["spendDay"] ?? null,
-          providerSpendUsd: c.metadata["spendUsd"] ?? null,
-          ledgerCostUsd: c.metadata["ledgerUpstreamCostUsd"] ?? null,
-          ledgerShortfallUsd: c.metadata["ledgerShortfallUsd"] ?? null,
-          coveredHours: c.metadata["trailingCoveredHours"] ?? null,
-          drainRatio: c.metadata["drainRatio"] ?? null,
-          drainMultiplier: c.metadata["drainMultiplier"] ?? null,
-        },
-      }),
-      ...(c.type === FinanceAlertType.THIN_MARGIN
-        ? { marginFacts: c.metadata }
-        : {}),
-      ...(c.type === FinanceAlertType.BILLING_GAP && c.subject === FinanceSource.OPEN_UNCENSORED
-        ? { reconciliation: c.metadata }
-        : {}),
+    const {
+      spendBasis,
+      ledgerExplained,
+      ledgerUnderRecorded,
+      ledgerCalls,
+      billedUsd,
+      spendUsd,
+    } = c.metadata;
+    const coveredLedgerEstimate =
+      spendBasis === "usage-ledger" &&
+      typeof ledgerCalls === "number" &&
+      ledgerCalls > 0 &&
+      typeof spendUsd === "number" &&
+      typeof billedUsd === "number" &&
+      billedUsd >= spendUsd;
+    // The finance alert record retains the delivered observation. Provider
+    // discrepancies, missing ledger evidence and failed deliveries still
+    // require the error monitor.
+    const drainObservationDelivered =
+      c.type === FinanceAlertType.BALANCE_DRAIN &&
+      c.severity === AlertSeverity.WARNING &&
+      (coveredLedgerEstimate ||
+        (spendBasis === "provider-api" &&
+          ledgerExplained === true &&
+          ledgerUnderRecorded === false)) &&
+      delivery === "sent";
+    const log = drainObservationDelivered
+      ? logger.info.bind(logger)
+      : logger.error.bind(logger);
+    // Amounts, ratios and spend days belong in per-occurrence details.
+    const ledgerState =
+      c.type === FinanceAlertType.BALANCE_DRAIN && spendBasis === "usage-ledger"
+        ? " (ledger estimate)"
+        : ledgerExplained === true
+          ? " (explained by ledger)"
+          : ledgerUnderRecorded === true
+            ? " (ledger under-recorded)"
+            : c.type === FinanceAlertType.BALANCE_DRAIN ||
+                c.type === FinanceAlertType.SPEND_SPIKE
+              ? " (unexplained)"
+              : "";
+    const isDateSubject = /^\d{4}-\d{2}-\d{2}$/.test(c.subject);
+    const stableSubject = isDateSubject ? "daily" : c.subject;
+    log(
+      `[Finance] ALERT ${c.type} ${c.severity}: ${stableSubject}${ledgerState}`,
+      {
+        subject: stableSubject,
+        delivery: delivery.startsWith("failed:") ? "failed" : delivery,
+        severity: c.severity,
+        refusalDetail: {
+          alertMessage: c.message,
+          ...(isDateSubject ? { alertDay: c.subject } : {}),
+        ...(c.type === FinanceAlertType.BALANCE_DRAIN && {
+          spendEvidence: {
+            basis: c.metadata["spendBasis"] ?? null,
+            ledgerExplained: c.metadata["ledgerExplained"] ?? null,
+            ledgerUnderRecorded: c.metadata["ledgerUnderRecorded"] ?? null,
+            spendDay: c.metadata["spendDay"] ?? null,
+            providerSpendUsd: c.metadata["spendUsd"] ?? null,
+            ledgerCostUsd: c.metadata["ledgerUpstreamCostUsd"] ?? null,
+            ledgerEstimatedCostUsd:
+              c.metadata["ledgerEstimatedUpstreamCostUsd"] ?? null,
+            ledgerShortfallUsd: c.metadata["ledgerShortfallUsd"] ?? null,
+            spendElapsedHours: c.metadata["elapsedHours"] ?? null,
+            spendHourlyUsd: c.metadata["perHourUsd"] ?? null,
+            baselineHourlyUsd: c.metadata["trailingAvgHourlyUsd"] ?? null,
+            baselineCoverage: c.metadata["trailingCoverage"] ?? null,
+            ledgerCalls: c.metadata["ledgerCalls"] ?? null,
+            billedUsd: c.metadata["billedUsd"] ?? null,
+            ledgerMarginPct: c.metadata["ledgerMarginPct"] ?? null,
+            coveredHours: c.metadata["trailingCoveredHours"] ?? null,
+            drainRatio: c.metadata["drainRatio"] ?? null,
+            drainMultiplier: c.metadata["drainMultiplier"] ?? null,
+          },
+        }),
+        ...(c.type === FinanceAlertType.THIN_MARGIN
+          ? { marginFacts: c.metadata }
+          : {}),
+        ...(c.type === FinanceAlertType.BILLING_GAP &&
+        c.subject === FinanceSource.OPEN_UNCENSORED
+          ? { reconciliation: c.metadata }
+          : {}),
+      },
     });
     return delivery;
   }
 
   /**
-   * Dedup each candidate against recent alerts with the same key, then log at
-   * error level (reaches error_logs / the Thea error monitor) and mail the
-   * admin recipient. A dry run reports what would fire and touches nothing.
+   * Dedup each candidate against recent alerts with the same key, then mail
+   * the admin and record the delivery. A dry run reports what would fire.
    */
   static async raiseAlerts(
     candidates: AlertCandidate[],

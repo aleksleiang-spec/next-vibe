@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "FAQ AI senza censura: risposte dirette | {{appName}}",
+    title: "FAQ IA senza censura: modelli, prezzi e API | {{appName}}",
     description:
-      "La migliore chat AI senza censura, ChatGPT senza restrizioni, abliterato o senza censura, piani gratis, prezzi, API e self-hosting. Risposte brevi.",
+      "IA senza censura spiegata chiaro: modelli migliori, abliterati vs fine-tune, crediti gratis senza account, prezzi reali, privacy, API e self-hosting.",
     category: "FAQ",
     imageAlt: "Domande sull'AI senza censura, con le risposte",
     keywords:
@@ -117,6 +117,10 @@ export const translations: typeof enTranslations = {
     link: "AI senza censura gratis: cosa offre davvero ogni piattaforma",
     noSignUpLink: "Chat IA senza censura e senza registrazione: crediti ospite",
   },
+  noSignUp: {
+    q: "Posso usare un'AI senza censura senza registrazione?",
+    a: "Sì. Apri {{appName}} nel browser come ospite: ricevi {{guestCredits}} crediti gratis al mese senza account, senza email e senza carta. Conferma una sola volta di avere almeno 18 anni, scegli un modello senza censura e chatta subito.",
+  },
   price: {
     q: "Quanto costa una chat AI senza censura?",
     a: "I piani partono da {{subPrice}} al mese: {{planList}}. 1 credito vale 0,01 $ e ogni pagina modello mostra il prezzo per messaggio. Gli abbonati possono ricaricare con pacchetti di crediti ({{packPrice}} per {{packCredits}} crediti) che non scadono mai.",
@@ -157,6 +161,7 @@ export const translations: typeof enTranslations = {
     link: "Scrittore AI senza censura: modelli e metodo per la narrativa",
     roleplayLink: "Roleplay AI su modelli senza censura",
     imageLink: "Generatore di immagini IA senza censura: modelli e prezzi",
+    videoLink: "Generatore video IA senza censura? Tutti i modelli a confronto",
   },
   gpu: {
     q: "Serve una GPU per usare modelli senza censura?",

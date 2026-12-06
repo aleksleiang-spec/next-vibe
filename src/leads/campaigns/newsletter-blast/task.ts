@@ -12,7 +12,10 @@
  */
 import "server-only";
 
-import { TASK_TIMEOUTS } from "next-vibe/tasks/constants";
+import {
+  CRON_SCHEDULE_HELPERS,
+  TASK_TIMEOUTS,
+} from "next-vibe/tasks/constants";
 import { CronTaskPriority, TaskCategory } from "next-vibe/tasks/enum";
 import {
   createCronTask,
@@ -29,7 +32,7 @@ const newsletterBlastTask = createCronTask(definitions.POST, tools.POST, {
   description: "post.description",
   // 08:00 UTC = 09:00 Europe/Vienna. runOnce fires at the next occurrence
   // after deploy (tomorrow morning) and then disables.
-  schedule: "0 8 * * *",
+  schedule: CRON_SCHEDULE_HELPERS.dailyAt(8, 19),
   category: TaskCategory.LEAD_MANAGEMENT,
   enabled: true,
   hidden: false,

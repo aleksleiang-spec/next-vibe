@@ -12,7 +12,8 @@ export const translations: typeof enTranslations = {
   },
   period: {
     label: "Zeitraum",
-    description: "Monat oder Quartal der Meldung",
+    description:
+      "Monat oder Quartal der Meldung. Für deutsche Kleinunternehmer auch das Kalenderjahr.",
     month: "{{month}} {{year}}",
     quarter: "Q{{quarter}} {{year}}",
   },
@@ -20,6 +21,7 @@ export const translations: typeof enTranslations = {
     "Prüfen Sie die Beträge und reichen Sie die Meldung über Ihr Steuerportal ein.",
   summary: "{{company}}, {{from}} bis {{to}}",
   formats: {
+    DE_UST_ANNUAL: "Umsatzsteuer-Jahreserklärung (§ 13b)",
     SK_DPH: "Zeilen der DPH-Erklärung (DPHv25)",
     DE_USTVA: "Umsatzsteuer-Voranmeldung (UStVA)",
     DE_EUR_SMALL_BUSINESS: "EÜR-Übersicht (§ 19 UStG Kleinunternehmer)",
@@ -28,6 +30,8 @@ export const translations: typeof enTranslations = {
     GENERIC_VAT: "Umsatzsteuer-Übersicht nach Steuersatz",
   },
   dueByFormat: {
+    DE_UST_ANNUAL:
+      "Reichen Sie die Jahreserklärung in ELSTER ein und gleichen Sie vorher das Vorauszahlungssoll ab.",
     SK_DPH: "Fällig am 25. des Folgemonats, elektronisch.",
     DE_USTVA: "Fällig am 10. des Folgemonats über ELSTER.",
     DE_EUR_SMALL_BUSINESS: "Jährliche EÜR mit der Einkommensteuererklärung.",
@@ -39,10 +43,11 @@ export const translations: typeof enTranslations = {
     title:
       "Keine Umsatzsteuer-Voranmeldung wegen Kleinunternehmerregelung nötig",
     body: {
+      DE_UST_ANNUAL: "",
       SK_DPH: "Dieses Unternehmen ist nicht umsatzsteuerpflichtig.",
       DE_USTVA: "Keine regelmäßige UStVA erforderlich.",
       DE_EUR_SMALL_BUSINESS:
-        "Dieses Unternehmen nutzt die Kleinunternehmerregelung nach § 19 UStG. Eine reguläre UStVA ist nicht erforderlich. Unten sehen Sie Ihre EÜR-Übersicht für den Zeitraum.",
+        "§ 19 befreit Ihre eigenen Umsätze. Melden Sie die nach § 13b geschuldete Steuer für die betroffenen Zeiträume. Unten steht die EÜR-Übersicht.",
       AT_UVA: "Keine regelmäßige UVA erforderlich.",
       AT_EA_SMALL_BUSINESS:
         "Dieses Unternehmen nutzt die Kleinunternehmerregelung nach § 6 Abs. 1 Z 27 UStG. Unten sehen Sie Ihre Einnahmen-Ausgaben-Übersicht.",
@@ -116,6 +121,8 @@ export const translations: typeof enTranslations = {
     D2: "D.2 Sonstige Umsätze (Kunden ohne USt-IdNr.)",
   },
   warnings: {
+    unclassifiedReverseCharge:
+      "Bei {{count}} Reverse-Charge-Buchungen fehlen die Bemessungsgrundlage in EUR oder das bestätigte Lieferantenland. Prüfen Sie die Buchungen vor der Abgabe.",
     noVatId:
       "Das Unternehmen hat keine gültige USt-IdNr. hinterlegt. Ergänzen Sie diese vor der Einreichung.",
     noTaxId:
@@ -128,6 +135,7 @@ export const translations: typeof enTranslations = {
       "Die Vorsteuer aus vereinfachten Rechnungen hat 3.000 EUR erreicht. Melden Sie diese vor der Einreichung je Lieferant in B.3.2.",
   },
   actions: {
+    downloadEur: "EÜR als CSV laden",
     openPortal: "{{portal}} öffnen",
     downloadXml: "XML herunterladen",
     downloadCsv: "CSV herunterladen",

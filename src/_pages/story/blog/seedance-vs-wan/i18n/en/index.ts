@@ -119,7 +119,7 @@ export const translations = {
     title: "“Seedance uncensored”, “Wan 3 uncensored”: the provider rules",
     intro:
       "Filtering is set by the service that runs the job. Checked on 3 December 2026:",
-    ours: "On {{appName}}: all {{count}} models sit in our Open tier. No filter from us, the provider's moderation applies, and a refused job costs nothing.",
+    ours: "On {{appName}}: all {{count}} models sit in our Open tier. We add no censorship of our own, the provider's moderation applies, and a refused job costs nothing.",
     openrouter:
       "OpenRouter (Seedance 2.5 via ByteDance Seed, Wan 3.0 via Alibaba): its terms require you to follow the model and provider terms, and allow it to screen inputs.",
     venice:

@@ -55,7 +55,8 @@ import { SignupEventType } from "../event-type";
 import { bounceDedupeKey, recordExpiredSignups } from "../events";
 import { scopedTranslation, type SignupT } from "../i18n";
 import type { SignupBounceSyncResponse } from "./definition";
-import { type DeliveryReport, parseDeliveryReport } from "./delivery-report";
+import type { DeliveryReport } from "./delivery-report";
+import { DeliveryReportParser } from "./delivery-report-parser";
 import { signupMailboxConfigs } from "./mailbox";
 
 const MINUTE = 60_000;
@@ -392,17 +393,24 @@ export async function syncSignupBounces(
     }
     const now = Date.now();
     let marked = 0;
-    const connectionFailures: ReturnType<typeof describeImapFailure>[] = [];
+    const connectionFailures: Array<
+      ReturnType<typeof describeImapFailure> & {
+        attempt: number;
+        elapsedMs: number;
+        budgetMs: number;
+      }
+    > = [];
+    const parser = new DeliveryReportParser();
     const scanned = await visitDeliveryReports(
       mailbox.configs,
-      (config, error) => {
-        const failure = describeImapFailure(config, error);
+      (config, error, timing) => {
+        const failure = { ...describeImapFailure(config, error), ...timing };
         connectionFailures.push(failure);
         logger.debug("Signup bounce sync could not connect to IMAP", failure);
       },
       new Date(now - LOOKBACK),
       async ({ uid, raw, receivedAt }) => {
-        const report = await parseDeliveryReport(raw).catch((error: Error) => {
+        const report = await parser.parse(raw).catch((error: Error) => {
           logger.warn("Could not parse a delivery report", {
             uid,
             errorType: parseError(error).name,
@@ -424,13 +432,17 @@ export async function syncSignupBounces(
         }
         return { markSeen: true };
       },
-    );
+    ).finally(() => parser.close());
     if (!scanned) {
       logger.error(
         "Signup bounce sync could not connect to any configured mailbox",
         {
           configuredMailboxes: mailbox.configs.length,
           connectionFailures,
+          refusalDetail: {
+            attemptedMailboxes: connectionFailures.length,
+            remainingUntried: mailbox.configs.length - connectionFailures.length,
+          },
         },
       );
       return fail({

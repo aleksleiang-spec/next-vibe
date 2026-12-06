@@ -25,6 +25,12 @@ export const translations: typeof enTranslations = {
     requiresConfirmation: "braucht Bestätigung",
     loadingTools: "Werkzeuge werden geladen...",
   },
+  guest: {
+    description:
+      "Hier verwaltest du dein Konto, prüfst dein Guthaben und erstellst Inhalte mit KI.",
+    signIn: "Melde dich an, um deine Werkzeuge zu sehen",
+    publicTools: "Auch ohne Anmeldung",
+  },
   loadError: {
     title: "Der Admin-Bereich konnte nicht laden",
     message:

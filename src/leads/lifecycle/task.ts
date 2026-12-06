@@ -6,7 +6,10 @@
  */
 import "server-only";
 
-import { CRON_SCHEDULES, TASK_TIMEOUTS } from "next-vibe/tasks/constants";
+import {
+  CRON_SCHEDULE_HELPERS,
+  TASK_TIMEOUTS,
+} from "next-vibe/tasks/constants";
 import { CronTaskPriority, TaskCategory } from "next-vibe/tasks/enum";
 import {
   createCronTask,
@@ -20,7 +23,7 @@ const lifecycleRunTask = createCronTask(definitions.POST, tools.POST, {
   id: "leads-lifecycle-run",
   name: "run.post.title",
   description: "run.post.description",
-  schedule: CRON_SCHEDULES.EVERY_15_MINUTES,
+  schedule: CRON_SCHEDULE_HELPERS.everyMinutesFrom(15, 8),
   category: TaskCategory.MAINTENANCE,
   enabled: false, // off until Max approves the journeys; prod row is user-overridable
   hidden: false,

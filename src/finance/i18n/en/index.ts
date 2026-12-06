@@ -155,8 +155,11 @@ export const translations = {
     balanceGap: "A midnight balance reading is missing.",
     invalidBalance: "A midnight balance reading could not be validated.",
     credentialChanged: "The API credential changed between balance readings.",
-    fundingUnresolved: "Wallet funding and adjustments are unconfirmed for this window.",
+    fundingUnresolved:
+      "Wallet funding and adjustments are unconfirmed for this window.",
     missingAttempts: "Attempt cost evidence is missing or incomplete.",
+    partialComparison:
+      "Recorded attempts cost {{recorded}} against {{actual}} in wallet spend ({{drift}}). Some attempt costs are missing, so the 5% check remains open.",
     withinLimit:
       "Wallet spend was {{actual}} and recorded attempts cost {{recorded}}. Drift of {{drift}} is within 5%.",
     drift:
@@ -265,6 +268,7 @@ export const translations = {
       disputeSpike: "Dispute spike",
       cancellationSpike: "Cancellation spike",
       billingGap: "Billing gap",
+      checkoutStall: "Checkouts not completing",
     },
     severity: {
       warning: "Warning",
@@ -280,7 +284,9 @@ export const translations = {
       nanoGptAutoTopUpFloorUsd: "NanoGPT auto top-up alert floor (USD)",
       nanoGptAutoTopUpGraceHours: "NanoGPT auto top-up grace period (hours)",
       veniceAutoTopUpFloorUsd: "Venice auto top-up alert floor (USD)",
-      modelsLabLowBalanceUsd: "ModelsLab balance floor (USD)",
+      modelsLabAutoTopUpFloorUsd: "ModelsLab auto top-up alert floor (USD)",
+      modelsLabAutoTopUpGraceHours:
+        "ModelsLab auto top-up grace period (hours)",
       edenAiLowBalanceUsd: "Eden AI balance floor (USD)",
       mojeekLowBalanceUsd: "Mojeek balance floor (USD)",
       yepLowBalanceUsd: "Yep balance floor (USD)",
@@ -335,6 +341,34 @@ export const translations = {
       paidMarginUsd: "Paid usage margin ($)",
       paidMarginPct: "Paid usage margin (%)",
       alerts: "Alerts raised",
+    },
+  },
+  marginGuard: {
+    title: "Provider Margin Guard",
+    titleShort: "Margin Guard",
+    description:
+      "Daily check of the last 24 hours: provider wallet spend against our ledger per provider, and recorded cost against charged credits per media model. Mails hi@ and thea@ when any falls below 30% net margin.",
+    taskName: "Provider Margin Guard",
+    taskDescription:
+      "Daily: flag every provider and media model below 30% net margin in the last 24 hours.",
+    fields: {
+      dryRun: {
+        label: "Dry run",
+        description: "Compute and report, send no mail",
+      },
+    },
+    response: {
+      windowFrom: "Window start (UTC)",
+      windowTo: "Window end (UTC)",
+      providersChecked: "Providers checked",
+      modelsChecked: "Media models checked",
+      belowTarget: "Below 30% net",
+      alertsSent: "Alerts sent",
+    },
+    success: {
+      title: "Margin check done",
+      description:
+        "Providers and media models checked against the 30% net target",
     },
   },
   ingest: {

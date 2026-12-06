@@ -5,12 +5,12 @@ export const translations: typeof enTranslations = {
     maintenance: "Manutenção",
   },
   post: {
-    title: "Limpar mídia de visitantes",
-    titleShort: "Limpar mídia de visitantes",
+    title: "Limpeza de mídia anônima e de visitantes",
+    titleShort: "Retenção de mídia",
     description:
-      "Exclui, após o prazo de retenção, mídias geradas em conversas anônimas ou no uso avulso de ferramentas. Vale só para visitantes que nunca criaram conta nem entraram no sistema. Preserva conversas salvas e arquivos de contas.",
+      "Exclui após quatro meses as mídias de conversas anônimas e de ferramentas usadas como visitante. O prazo também vale para arquivos gerados no modo anônimo com a conta conectada.",
     container: {
-      title: "Limpar mídia de visitantes",
+      title: "Limpeza de mídia anônima e de visitantes",
       description: "Confira o que entra na limpeza programada",
     },
     fields: {
@@ -37,7 +37,7 @@ export const translations: typeof enTranslations = {
       skippedUserOwned: "Preservados por pertencerem a uma conta",
       skippedUnowned: "Preservados por não terem proprietário",
       skippedAccountLead:
-        "Preservados por pertencerem a leads vinculados a uma conta",
+        "Preservados por estarem no Studio e vinculados a uma conta",
       deferred: "Adiados para a próxima execução",
       failed: "Com falha",
       rowsDeleted: "Registros excluídos do Studio",
@@ -46,21 +46,20 @@ export const translations: typeof enTranslations = {
     },
     success: {
       title: "Limpeza concluída",
-      description: "Verificação de mídias de visitantes concluída",
+      description: "Verificação do prazo de retenção concluída",
     },
   },
   errors: {
-    scheduledOnly:
-      "Só a tarefa cron de mídia de visitantes em produção pode excluir arquivos.",
-    failed: "Falha na limpeza de mídia de visitantes: {{error}}",
+    scheduledOnly: "Só a tarefa agendada em produção pode excluir arquivos.",
+    failed: "Falha na limpeza de mídia: {{error}}",
     server: {
       title: "Erro na limpeza",
-      description: "Não foi possível limpar as mídias de visitantes",
+      description: "Falha na limpeza de mídia",
     },
   },
   task: {
-    name: "Limpar mídia de visitantes",
+    name: "Limpeza de mídia anônima e de visitantes",
     description:
-      "Exclusão diária de mídias de visitantes cujo prazo de retenção expirou, geradas em conversas anônimas ou no uso avulso de ferramentas",
+      "Exclui diariamente mídias de conversas anônimas e de ferramentas usadas como visitante cujo prazo de retenção terminou.",
   },
 };

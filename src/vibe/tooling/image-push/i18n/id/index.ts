@@ -62,10 +62,15 @@ export const translations: typeof enTranslations = {
         description:
           "Aktif secara bawaan di kedua node HA. Node keluar dari rotasi lebih dulu. Caddy mengirim permintaan baru ke node pasangan dan DNS mengeluarkan node tersebut. Node menyelesaikan stream AI dan tugas yang sedang berjalan, memindahkan klien WebSocket, lalu menerima image baru. Server 1 lebih dulu, lalu menangani kembali trafik saat Server 2 keluar dari rotasi. Nonaktifkan untuk langsung membuat ulang kontainer seperti sebelumnya.",
       },
-      drainTimeout: {
-        title: "Batas waktu pengalihan (detik)",
+      drainStall: {
+        title: "Batas diam saat pengalihan (detik)",
         description:
-          "Waktu tunggu maksimum sebelum node dimulai ulang untuk pekerjaan AI yang masih berjalan. Pekerjaan yang tersisa mendapat waktu penutupan (STREAM_DRAIN_TIMEOUT_MS), lalu dihentikan dengan hasil sementara tetap tersimpan.",
+          "Node terus menunggu selama pekerjaan yang berjalan masih maju (token AI, langkah, respons streaming). Pekerjaan yang diam selama ini dianggap macet: deploy node itu langsung gagal, menyebut ID yang macet, dan aplikasi yang berjalan tetap aktif.",
+      },
+      drainMaxWait: {
+        title: "Batas maksimum pengalihan (detik)",
+        description:
+          "Jaring pengaman: waktu tunggu terlama sebuah node untuk pekerjaan yang masih maju. Setelah itu deploy node tersebut gagal dan aplikasi yang berjalan tetap aktif.",
       },
       cleanup: {
         title: "Bersihkan penyimpanan lokal",
@@ -199,13 +204,18 @@ export const translations: typeof enTranslations = {
         secondaryFailed:
           "Server 1 ({{target}}) aktif dengan image baru, tetapi pembaruan Server 2 ({{secondary}}) gagal: {{error}}. Server 2 tetap memakai image sebelumnya atau sudah memulihkannya.",
         drainStart:
-          "🚰 Mengalihkan trafik dari {{node}} ke node pasangan. Pekerjaan AI yang berjalan diberi waktu hingga {{timeout}} detik.",
+          "🚰 Mengalihkan trafik dari {{node}} ke node pasangan. Pekerjaan AI yang berjalan dibiarkan selesai selama masih maju (macet setelah {{stall}} detik diam, maksimum {{maxWait}} detik).",
         drainSwap:
-          "🔀 {{from}} aktif dengan image baru dan kembali menerima trafik. Mengalihkan trafik dari {{to}} (maksimum {{timeout}} detik).",
+          "🔀 {{from}} aktif dengan image baru dan kembali menerima trafik. Mengalihkan trafik dari {{to}} (macet setelah {{stall}} detik diam, maksimum {{maxWait}} detik).",
         drainUndrained:
           "{{node}} kembali menerima trafik dengan image sebelumnya",
         drainLeftDrained:
           "{{node}} tetap di luar rotasi dan node pasangan menangani semua trafik: {{error}}. Perbaiki masalahnya, lalu jalankan di kedua server: bash scripts/ha-node-drain.sh edge-off {{node}}",
+        deployScriptFailed: "Skrip deploy di {{target}} gagal: {{error}}",
+        secondaryOnlyMixedBuild:
+          "Status rotasi Server 2 tidak diubah: Server 1 melayani build {{primary}}, Server 2 kini menjalankan {{secondary}}. Deploy commit ini ke Server 1, atau jalankan di kedua server: bash scripts/ha-node-drain.sh edge-off s2",
+        secondaryOnlyPrimaryUnreachable:
+          "Server 1 ({{target}}) tidak bisa dijangkau: Server 2 kembali ke rotasi hanya di server sendiri. Setelah Server 1 aktif lagi, jalankan di sana: bash scripts/ha-node-drain.sh edge-off s2",
         drainPreflightFailed:
           "Pemeriksaan awal pengalihan di {{target}} menolak penerapan. Tidak ada perubahan: {{error}}",
         drainScriptMissing:

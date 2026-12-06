@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "AI čet bez cenzúry a bez registrácie | {{appName}}",
     description:
-      "AI čet bez cenzúry a bez registrácie na {{appName}}: mesačné kredity hostí zadarmo, abliterated modely, UncensoredLM a inkognito história v prehliadači.",
+      "AI čet bez cenzúry a bez registrácie na {{appName}}: mesačné kredity hostí zadarmo, abliterované modely, UncensoredLM a inkognito história v prehliadači.",
     category: "Návod",
     imageAlt: "AI čet bez cenzúry, ktorý spustíš bez registrácie",
     keywords:
@@ -163,7 +163,7 @@ export const translations: typeof enTranslations = {
       a: "Počkáš na prídel v ďalšom mesiaci alebo si vytvoríš bezplatný účet a overíš e-mail. Tak získaš až {{freeCredits}} kred. mesačne. Kredity, ktoré si už v danom mesiaci minul bez účtu, sa rátajú do tohto limitu.",
     },
     chatLink: "Modely AI bez cenzúry v prehliadači, s cenou za správu",
-    abliteratedLink: "Abliterated modely online: vyskúšaj ich v prehliadači",
+    abliteratedLink: "Abliterované modely online: vyskúšaj ich v prehliadači",
     apiLink: "AI API bez cenzúry: kompatibilné s OpenAI a Anthropic",
     imageLink: "Generátor obrázkov AI bez cenzúry: modely a ceny",
     faqLink: "FAQ o AI bez cenzúry: priame odpovede",

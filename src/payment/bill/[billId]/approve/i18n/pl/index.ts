@@ -13,6 +13,14 @@ export const translations: typeof enTranslations = {
       "Szkic z banku lub dokument dostawcy ma podobne dane. Powiąż dokument lub potwierdź osobną opłatę.",
   },
   reverseCharge: {
+    automatic:
+      "Dla tego dostawcy ustawiono niemiecki VAT 19%. Sprawdź datę rozliczenia i w razie potrzeby podstawę w EUR.",
+    eurBase:
+      "Podstawa opodatkowania w EUR po przeliczeniu według § 16 ust. 6 UStG",
+    taxDate:
+      "Data rozliczenia VAT według § 13b, jeśli różni się od daty faktury",
+    review:
+      "Sprawdź kraj dostawcy. Jeśli faktura zawiera podatek, wpisz sprawdzoną podstawę i stawkę.",
     title: "Odwrotne obciążenie (opcjonalnie)",
     base: "Podstawa opodatkowania w walucie faktury",
     rate: "Stawka VAT (%)",

@@ -814,7 +814,7 @@ export const translations: typeof enTranslations = {
       credit: {
         question: "Combien vaut un crédit ?",
         answer:
-          "Un crédit vaut {{unitPrice}}. Les modèles légers coûtent moins d’un crédit par message, les meilleurs quelques crédits. Les exemples ci-dessus utilisent les vrais prix des modèles.",
+          "Un crédit vaut {{unitPrice}}. Les modèles légers coûtent moins d’un crédit par message, les modèles de pointe davantage. Les exemples ci-dessus utilisent les vrais prix des modèles.",
       },
       unused: {
         question: "Que deviennent les crédits non utilisés ?",

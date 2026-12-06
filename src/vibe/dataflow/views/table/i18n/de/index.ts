@@ -28,4 +28,8 @@ export const translations: typeof enTranslations = {
   yes: "Ja",
   no: "Nein",
   missing: "Kein Wert",
+  clearSearch: "Suche leeren",
+  peek: "Vorschau",
+  loading: "Einträge werden geladen …",
+  exportMatchingCsv: "Treffer als CSV exportieren",
 };

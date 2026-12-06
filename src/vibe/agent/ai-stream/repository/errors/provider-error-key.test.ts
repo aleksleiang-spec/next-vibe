@@ -5,7 +5,11 @@
 
 import { describe, expect, it } from "vitest";
 
-import { providerErrorTranslationKey } from "./provider-error-key";
+import {
+  explicitUpstreamHttpStatus,
+  providerErrorTranslationKey,
+  upstreamHttpFailureClass,
+} from "./provider-error-key";
 
 describe("providerErrorTranslationKey", () => {
   it("identifies the provider's per-image limit without treating a token limit as an image error", () => {
@@ -50,6 +54,29 @@ describe("providerErrorTranslationKey", () => {
     ).toBe("errors.providerBusy");
   });
 
+  it("reports a provider key spend cap separately from a generic 429", () => {
+    expect(
+      providerErrorTranslationKey(
+        'HTTP 429: {"error":{"code":"api_key_usd_limit","message":"Projected spend exceeds the limit"}}',
+      ),
+    ).toBe("errors.providerCreditsUnavailable");
+    expect(
+      providerErrorTranslationKey(
+        'HTTP 429: {"error":{"code":"rate_limit_exceeded"}}',
+      ),
+    ).toBe("errors.providerBusy");
+  });
+
+  it("a stalled upstream stream reads as a dropped connection, not overload", () => {
+    // OpenUncensored mid-stream error part, prod 2026-12-04 (GLM 5.3 Uncensored)
+    expect(providerErrorTranslationKey("stream stalled (ReadTimeout)")).toBe(
+      "errors.upstreamConnectionClosed",
+    );
+    expect(providerErrorTranslationKey("Gateway timed out (504)")).toBe(
+      "errors.providerBusy",
+    );
+  });
+
   it("provider moderation reads as a content filter", () => {
     expect(
       providerErrorTranslationKey(
@@ -81,6 +108,14 @@ describe("providerErrorTranslationKey", () => {
       ),
     ).toBe("errors.modelUnavailable");
     expect(providerErrorTranslationKey("Request took 546 ms")).toBeNull();
+  });
+
+  it("offers another model when NanoGPT retires a route", () => {
+    expect(
+      providerErrorTranslationKey(
+        'HTTP 410 {"error":{"code":"model_retired"}}',
+      ),
+    ).toBe("errors.modelUnavailable");
   });
 
   it("offers another model when the provider has no route for the attachment", () => {
@@ -123,10 +158,50 @@ describe("providerErrorTranslationKey", () => {
     ).toBe("errors.contextTooLong");
   });
 
+  it("tells the user the response connection was interrupted when the stream stops", () => {
+    expect(
+      providerErrorTranslationKey("The model stopped responding. Please retry."),
+    ).toBe("errors.upstreamConnectionClosed");
+    expect(
+      providerErrorTranslationKey("Stream interrupted: peer closed connection"),
+    ).toBe("errors.upstreamConnectionClosed");
+  });
+
+  it("recognizes incomplete tool frames and missing argument tags", () => {
+    expect(
+      providerErrorTranslationKey("Invalid tool call: missing argument opening tag"),
+    ).toBe("errors.malformedToolCall");
+    expect(
+      providerErrorTranslationKey("Upstream emitted an incomplete Kimi tools frame"),
+    ).toBe("errors.malformedToolCall");
+  });
+
   it("unknown or missing provider errors fall back to the caller's message", () => {
     expect(providerErrorTranslationKey(null)).toBeNull();
     expect(
       providerErrorTranslationKey("Something unexpected happened upstream."),
     ).toBeNull();
+  });
+
+  it("uses the status of an upstream attempt when its text is generic", () => {
+    expect(providerErrorTranslationKey("Internal server error", 500)).toBe(
+      "errors.providerBusy",
+    );
+    const gatewayError = "HTTP 502 Cloudflare";
+    expect(providerErrorTranslationKey(gatewayError)).toBe(
+      "errors.modelUnavailable",
+    );
+    expect(
+      providerErrorTranslationKey(gatewayError, explicitUpstreamHttpStatus(gatewayError)),
+    ).toBe("errors.providerBusy");
+    expect(providerErrorTranslationKey("Upstream refused the request", 403)).toBeNull();
+    expect(providerErrorTranslationKey("The request took 500 ms")).toBeNull();
+    expect(providerErrorTranslationKey("insufficient API credits", 503)).toBe(
+      "errors.providerCreditsUnavailable",
+    );
+    expect(upstreamHttpFailureClass(429)).toBe("rate-limit");
+    expect(upstreamHttpFailureClass(529)).toBe("upstream-overload");
+    expect(upstreamHttpFailureClass(504)).toBe("upstream-timeout");
+    expect(upstreamHttpFailureClass(502)).toBe(upstreamHttpFailureClass(500));
   });
 });

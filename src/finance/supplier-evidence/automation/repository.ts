@@ -31,6 +31,7 @@ import { hasSupplierBillCandidate } from "@/finance/bank/followup/bill-provenanc
 import { getDocumentAccess } from "@/finance/document-company-scope";
 import { BillMailboxRepository } from "@/messenger/system-mailbox/bills/repository";
 import { paymentAccountingEvidence } from "@/payment/accounting/db";
+import { getBillReverseChargeSupplier } from "@/payment/bill/reverse-charge";
 import { BillApproveRepository } from "@/payment/bill/[billId]/approve/repository";
 import { paymentBillLines, paymentBills } from "@/payment/db";
 import { BillStatus, PaymentProvider } from "@/payment/enum";
@@ -175,6 +176,10 @@ export class SupplierCostAutomationRepository {
             ? {
                 reverseChargeBase: reviewed.reverseCharge.base,
                 reverseChargeRatePercent: reviewed.reverseCharge.ratePercent,
+                reverseChargeEurBase: reviewed.reverseCharge.eurBase,
+                reverseChargeTaxDate: reviewed.reverseCharge.taxDate
+                  ? new Date(reviewed.reverseCharge.taxDate)
+                  : undefined,
               }
             : {},
         );
@@ -444,7 +449,12 @@ export class SupplierCostAutomationRepository {
           vendorId: z.uuid(),
           bankStatementLineId: z.string().nullish(),
           reverseCharge: z
-            .object({ base: z.number(), ratePercent: z.number() })
+            .object({
+              base: z.number(),
+              ratePercent: z.number(),
+              eurBase: z.number().optional(),
+              taxDate: z.iso.date().optional(),
+            })
             .nullish(),
         })
         .safeParse(bill.metadata);
@@ -467,6 +477,28 @@ export class SupplierCostAutomationRepository {
         reviewed.reverseCharge?.ratePercent,
         bill.total,
       );
+      const expectedEurBase = reverseCharge
+        ? bill.currency === "EUR"
+          ? reverseCharge.base
+          : reviewed.reverseCharge?.eurBase
+        : undefined;
+      const expectedTaxDate = reverseCharge
+        ? (reviewed.reverseCharge?.taxDate ??
+          bill.billDate.toISOString().slice(0, 10))
+        : undefined;
+      const validEurBase =
+        !reverseCharge ||
+        (expectedEurBase !== undefined &&
+          Boolean(
+            reverseChargeDecision(
+              expectedEurBase,
+              reverseCharge.ratePercent,
+              expectedEurBase,
+            ),
+          ) &&
+          (bill.currency !== "EUR" ||
+            reviewed.reverseCharge?.eurBase === undefined ||
+            reviewed.reverseCharge.eurBase === expectedEurBase));
       if (
         !(providerBill || feeBill) ||
         (feeBill &&
@@ -491,22 +523,41 @@ export class SupplierCostAutomationRepository {
           ? accountType !== AccountType.ASSET ||
             accountSubtype !== AccountSubtype.PREPAID
           : accountType !== AccountType.EXPENSE) ||
-        reverseCharge === false
+        reverseCharge === false ||
+        !validEurBase
       ) {
         return "blocked";
       }
 
       if (bill.journalEntryId) {
+        const posted = metadata.data.reverseCharge;
+        const postedEurBase =
+          posted?.eurBase ??
+          (bill.currency === "EUR" ? posted?.base : undefined);
+        const postedTaxDate = posted
+          ? (posted.taxDate ?? bill.billDate.toISOString().slice(0, 10))
+          : undefined;
         return journalStatus === JournalEntryStatus.POSTED &&
           (bill.status === BillStatus.APPROVED ||
             bill.status === BillStatus.PAID) &&
-          metadata.data.reverseCharge?.base === reviewed.reverseCharge?.base &&
-          metadata.data.reverseCharge?.ratePercent ===
-            reviewed.reverseCharge?.ratePercent
+          posted?.base === reviewed.reverseCharge?.base &&
+          posted?.ratePercent === reviewed.reverseCharge?.ratePercent &&
+          postedEurBase === expectedEurBase &&
+          postedTaxDate === expectedTaxDate
           ? "replayed"
           : "blocked";
       }
       if (bill.status !== BillStatus.RECEIVED) {
+        return "blocked";
+      }
+      const supplier = await getBillReverseChargeSupplier(tx, bill);
+      const usesGermanSmallBusiness =
+        (await getCompanyTaxRegime(tx, companyId, bill.billDate)).code ===
+        CompanyTaxRegime.DE_SMALL_BUSINESS;
+      if (
+        (supplier.automatic && usesGermanSmallBusiness && !reverseCharge) ||
+        (reverseCharge && !supplier.scope)
+      ) {
         return "blocked";
       }
       const [line, extraLine] = await tx
@@ -528,9 +579,7 @@ export class SupplierCostAutomationRepository {
             functionalCurrency,
             bill.billDate,
           ))) ||
-        (reverseCharge &&
-          (await getCompanyTaxRegime(tx, companyId, bill.billDate)).code !==
-            CompanyTaxRegime.DE_SMALL_BUSINESS) ||
+        (reverseCharge && !usesGermanSmallBusiness) ||
         (await hasSupplierBillCandidate(
           tx,
           {

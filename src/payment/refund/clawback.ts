@@ -32,6 +32,7 @@ import type { EndpointLogger } from "next-vibe/logger/types";
 
 import { creditPacks, creditTransactions, creditWallets } from "@/credits/db";
 import { CreditPackType, CreditTransactionType } from "@/credits/enum";
+import { revokeFromPacksInTx, roundCredits } from "@/credits/pack-revocation";
 import { ReferralRepository } from "@/referral/repository";
 import { subscriptions } from "@/subscription/db";
 import {
@@ -92,8 +93,6 @@ interface ReversalTarget {
   grantedCredits: number;
 }
 
-const roundCredits = (value: number): number => Math.round(value * 100) / 100;
-
 export class PaymentClawbackRepository {
   static async reverseCharge(
     reversal: ChargeReversal,
@@ -114,7 +113,7 @@ export class PaymentClawbackRepository {
       const target = await PaymentClawbackRepository.resolveTarget(reversal);
       if (!target) {
         logger.error(
-          "Payment reversal could not be mapped to a payment — review manually",
+          "Payment reversal could not be mapped to a payment: revoke the credits manually with revoke-credits (Credits > Revoke credits)",
           {
             kind: reversal.kind,
             sourceRef: reversal.sourceRef,
@@ -137,7 +136,7 @@ export class PaymentClawbackRepository {
           .for("update")
           .limit(1);
         if (!wallet) {
-          return { revoked: 0, recovered: 0 };
+          return { revoked: 0, recovered: 0, receiptId: null };
         }
 
         const [already] = await tx
@@ -157,58 +156,35 @@ export class PaymentClawbackRepository {
           target.grantedCredits * fraction - alreadyRevoked,
         );
         if (revoke <= 0) {
-          return { revoked: 0, recovered: 0 };
+          return { revoked: 0, recovered: 0, receiptId: null };
         }
 
-        let toRecover = revoke;
-        let firstPackId: string | null = null;
-        for (const packId of target.packIds) {
-          if (toRecover <= 0) {
-            break;
-          }
-          const [pack] = await tx
-            .select()
-            .from(creditPacks)
-            .where(eq(creditPacks.id, packId))
-            .for("update")
-            .limit(1);
-          if (!pack || pack.remaining <= 0) {
-            continue;
-          }
-          const take = Math.min(pack.remaining, toRecover);
-          await tx
-            .update(creditPacks)
-            .set({ remaining: pack.remaining - take, updatedAt: new Date() })
-            .where(eq(creditPacks.id, pack.id));
-          firstPackId = firstPackId ?? pack.id;
-          toRecover = roundCredits(toRecover - take);
-        }
-        const recovered = roundCredits(revoke - toRecover);
+        const revocation = await revokeFromPacksInTx(
+          tx,
+          wallet.id,
+          target.packIds,
+          revoke,
+        );
+        const { recovered, unrecovered: toRecover } = revocation;
 
-        const [updated] = await tx
-          .update(creditWallets)
-          .set({
-            balance: sql`GREATEST(0, ${creditWallets.balance} - ${recovered})`,
-            updatedAt: new Date(),
+        const [receipt] = await tx
+          .insert(creditTransactions)
+          .values({
+            walletId: wallet.id,
+            amount: -recovered,
+            balanceAfter: revocation.balanceAfter,
+            type: CreditTransactionType.REFUND,
+            packId: revocation.takes[0]?.packId ?? null,
+            freePeriodId: wallet.freePeriodId,
+            metadata: {
+              reason: `payment_${reversal.kind}`,
+              originalTransactionId: target.key,
+              revokedCredits: revoke,
+              unrecoveredCredits: toRecover,
+            },
           })
-          .where(eq(creditWallets.id, wallet.id))
-          .returning({ balance: creditWallets.balance });
-
-        await tx.insert(creditTransactions).values({
-          walletId: wallet.id,
-          amount: -recovered,
-          balanceAfter: updated?.balance ?? 0,
-          type: CreditTransactionType.REFUND,
-          packId: firstPackId,
-          freePeriodId: wallet.freePeriodId,
-          metadata: {
-            reason: `payment_${reversal.kind}`,
-            originalTransactionId: target.key,
-            revokedCredits: revoke,
-            unrecoveredCredits: toRecover,
-          },
-        });
-        return { revoked: revoke, recovered };
+          .returning({ id: creditTransactions.id });
+        return { revoked: revoke, recovered, receiptId: receipt?.id ?? null };
       });
 
       if (target.transactionId && fraction >= 1) {
@@ -247,6 +223,14 @@ export class PaymentClawbackRepository {
             transactionId: target.transactionId,
             revokedCredits: credit.revoked,
             unrecoveredCredits: unrecovered,
+            refusalDetail: {
+              ledgerReceiptId: credit.receiptId,
+              recoveredCredits: credit.recovered,
+              grantedCredits: target.grantedCredits,
+              reversedFraction: fraction,
+              matchedPackCount: target.packIds.length,
+              paymentTransactionMatched: target.transactionId !== null,
+            },
           },
         );
       }

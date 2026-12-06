@@ -2,11 +2,11 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   taskHome: {
-    startView: "Tampilan awal",
+    startView: "Bidang tugas",
     all: "Semua tugas",
-    accountant: "Akuntan",
-    ceo: "CEO",
-    support: "Kasir / dukungan",
+    accountant: "Akuntansi",
+    ceo: "Kinerja bisnis",
+    support: "Penjualan dan dukungan",
     nextTasks: "Mulai tugas",
     moreTasks: "Tugas lainnya",
     noTasks: "Tidak ada tugas di tampilan ini.",

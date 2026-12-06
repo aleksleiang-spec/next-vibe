@@ -495,15 +495,6 @@ export const translations: typeof enTranslations = {
       create: "Skill erstellen",
     },
   },
-  searchToggle: {
-    search: "Suche",
-    enabledTitle: "Brave Search aktiviert (+0,65 Credits pro Suche)",
-    disabledTitle: "Brave Search deaktiviert (+0,65 Credits pro Suche)",
-    creditIndicator: "+0,65",
-    unconfiguredTitle: "Websuche nicht konfiguriert",
-    unconfiguredBrave: "Für Brave Search, füge zu deiner .env hinzu:",
-    unconfiguredKagi: "Für Kagi Search, füge zu deiner .env hinzu:",
-  },
   toolsButton: {
     title: "KI-Tools konfigurieren",
     tools: "Tools",

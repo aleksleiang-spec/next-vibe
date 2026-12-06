@@ -80,10 +80,18 @@ describe("system prompt tool availability", () => {
     );
     expect(systemPrompt).toContain('{"prompt":"a description of the image"}');
     expect(systemPrompt).toContain(
+      "For Venice image creation, including Chroma, keep the prompt within 1500 characters.",
+    );
+    expect(systemPrompt).toContain(
       "set `inputMediaUrl` to its exact returned `imageUrl`",
     );
     expect(systemPrompt).toContain('{"prompt":"a description of the video"}');
     expect(systemPrompt).toContain('{"fileUrl":"<image address>"}');
+    expect(systemPrompt).toContain(
+      "Use `context` for what to inspect. This tool uses the session's configured vision model.",
+    );
+    expect(systemPrompt).toContain("only if that tool's schema includes the field");
+    expect(systemPrompt).toContain("Copy the exact attachment path or direct HTTP(S) image URL");
     expect(systemPrompt).toContain('`text-to-speech`');
     expect(systemPrompt).toContain('{"text":"what to say"}');
     expect(systemPrompt).not.toContain("transcribe_audio");

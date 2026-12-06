@@ -805,7 +805,7 @@ export const translations: typeof enTranslations = {
       credit: {
         question: "Berapa harga satu kredit?",
         answer:
-          "Satu kredit seharga {{unitPrice}}. Model ringan memakai kurang dari satu kredit per pesan, sedangkan model teratas memakai beberapa kredit. Contoh di atas memakai tarif tiap model.",
+          "Satu kredit seharga {{unitPrice}}. Model ringan memakai kurang dari satu kredit per pesan, sedangkan model teratas memakai lebih banyak. Contoh di atas memakai tarif tiap model.",
       },
       unused: {
         question: "Bagaimana dengan sisa kredit?",

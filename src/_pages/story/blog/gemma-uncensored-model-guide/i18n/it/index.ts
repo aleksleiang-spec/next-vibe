@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Gemma 4 senza censura: base o modificato | {{appName}}",
     description:
-      "Google non pubblica un Gemma 4 senza censura. Come si distinguono le build abliterate, heretic e fine-tune dai pesi originali, quali girano qui e un compito.",
+      "Google non pubblica un Gemma 4 senza censura. Differenze tra build abliterate, heretic e fine-tune rispetto ai pesi originali e quali girano qui.",
     category: "Guida ai modelli",
     imageAlt:
       "Pesi originali di Gemma 4 accanto a build senza censura modificate da terzi",
@@ -66,7 +66,7 @@ export const translations: typeof enTranslations = {
     checkBase:
       "Campo del modello base: la scheda Hugging Face di un derivato di solito indica da quale checkpoint di Gemma 4 parte. Nessun modello base indicato, nessuna fiducia.",
     checkMethod:
-      "Metodo nel nome o nella scheda: abliterated, heretic o il nome di un fine-tune. «Uncensored» da solo non dice come.",
+      "Metodo nel nome o nella scheda: «abliterated», «heretic» o il nome di un fine-tune. «Uncensored» da solo non dice come.",
     checkHost:
       "Modelli in hosting: la pagina del modello del provider dovrebbe rimandare ai pesi aperti. Senza link non puoi verificare la build.",
     explainerLink: "Modelli abliterati e senza censura: la differenza",

@@ -12,7 +12,7 @@ export const translations: typeof enTranslations = {
     container: {
       title: "Rappel d’inscription",
       description:
-        "Inscriptions en attente, dernier e-mail il y a 2 à 24 heures, jamais confirmées",
+        "Inscriptions en attente, dernier e-mail il y a 40 minutes à 24 heures, jamais confirmées",
     },
     fields: {
       batchSize: {
@@ -60,6 +60,6 @@ export const translations: typeof enTranslations = {
   task: {
     name: "Rappel d’inscription",
     description:
-      "Toutes les 30 minutes : un rappel aux inscriptions encore non confirmées 2 heures après le dernier e-mail",
+      "Toutes les 30 minutes : un rappel aux inscriptions encore non confirmées 40 minutes après le dernier e-mail",
   },
 };

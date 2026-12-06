@@ -4,23 +4,14 @@
 
 "use client";
 
-import { Badge } from "next-vibe/ui/components/badge";
 import { DatePicker } from "next-vibe/ui/components/date-picker";
 import { Div } from "next-vibe/ui/components/div";
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "next-vibe/ui/components/form/form";
-import { AlertCircle } from "next-vibe/ui/components/icons/AlertCircle";
-import { Info } from "next-vibe/ui/components/icons/Info";
+import { FormField } from "next-vibe/ui/components/form/form";
 import { Input } from "next-vibe/ui/components/input";
-import { Span } from "next-vibe/ui/components/span";
 import type { JSX } from "react";
 
 import type { CreateApiEndpointAny } from "../../../../core/definition/endpoint-base";
+import { FieldDataType } from "../../../../core/definition/enums";
 import { cn } from "../../../_shared/cn";
 import type { ReactFormFieldProps } from "../../../_shared/react-types";
 import type { DateWidgetSchema } from "../../../_shared/schema-constraints";
@@ -34,7 +25,12 @@ import {
 import { scopedTranslation as unifiedInterfaceScopedTranslation } from "../../../hooks/i18n";
 import { getTheme } from "../_shared/constants";
 import { parseFormDate } from "../_shared/date-value";
-import { FieldInfoTooltip } from "../_shared/field-info-tooltip";
+import { FieldFrame } from "../_shared/field-frame";
+import {
+  FieldValue,
+  type FieldValueSource,
+  useFieldReadRole,
+} from "../_shared/field-value";
 import { renderPrefillDisplay } from "../_shared/prefill";
 import { getFieldStyleClassName } from "../_shared/styling";
 import { getFieldValidationState } from "../_shared/validation";
@@ -73,7 +69,12 @@ function applyTime(date: Date, time: string): Date | undefined {
 /** The picked day, keeping the time already chosen (midnight when none). */
 function withTime(day: Date, current: Date | undefined): Date {
   const next = new Date(day);
-  next.setHours(current?.getHours() ?? 0, current?.getMinutes() ?? 0, 0, 0);
+  next.setHours(
+    current?.getHours() ?? 0,
+    current?.getMinutes() ?? 0,
+    current?.getSeconds() ?? 0,
+    current?.getMilliseconds() ?? 0,
+  );
   return next;
 }
 
@@ -91,19 +92,32 @@ export function DateTimeFieldWidget<
   TEndpoint,
   TUsage,
   DateTimeFieldWidgetConfig<TKey, TSchema, TUsage>
->): JSX.Element {
+> & { field: FieldValueSource }): JSX.Element {
   const { t: tField } = useWidgetContext();
   const locale = useWidgetLocale();
   const form = useWidgetForm();
   const isDisabled = useWidgetDisabled();
+  const readRole = useFieldReadRole(field.usage);
 
   const { t: widgetT } = unifiedInterfaceScopedTranslation.scopedT(locale);
+
+  const label = field.label ? tField(field.label) : undefined;
+
+  if (readRole) {
+    return (
+      <FieldValue
+        field={field}
+        label={label}
+        className={field.className}
+        fieldType={FieldDataType.DATETIME}
+      />
+    );
+  }
 
   if (!form || !fieldName) {
     return <Div>{widgetT("widgets.formField.requiresContext")}</Div>;
   }
   const theme = getTheme(field.theme);
-  const descriptionStyle = theme.descriptionStyle;
   const isRequired = !field.schema.isOptional();
 
   return (
@@ -117,61 +131,31 @@ export function DateTimeFieldWidget<
           isRequired,
         );
         const styleClassName = getFieldStyleClassName(validationState, theme);
-        const { style } = theme;
 
         return (
-          <FormItem
-            className={cn(styleClassName.containerClassName, field.className)}
+          <FieldFrame
+            label={label}
+            description={
+              field.description ? tField(field.description) : undefined
+            }
+            required={isRequired}
+            theme={theme}
+            styles={styleClassName}
+            className={field.className}
+            t={tField}
           >
-            <Div className="flex flex-col gap-1">
-              <Div className="flex flex-row items-center gap-1.5">
-                <FormLabel
-                  className={cn(
-                    styleClassName.labelClassName,
-                    "flex items-center gap-1.5",
-                  )}
-                >
-                  <Span>{field.label && tField(field.label)}</Span>
-                  {field.label && style === "asterisk" && isRequired && (
-                    <Span className="text-info font-bold">*</Span>
-                  )}
-                </FormLabel>
-                {field.description && descriptionStyle === "tooltip" && (
-                  <FieldInfoTooltip
-                    text={tField(field.description)}
-                    label={field.label ? tField(field.label) : undefined}
-                  />
-                )}
-                {style === "badge" && isRequired && (
-                  <Badge
-                    variant="secondary"
-                    className="text-xs px-2 py-0.5 bg-info/10 text-info border-info/20"
-                  >
-                    {widgetT("widgets.formFields.common.required")}
-                  </Badge>
-                )}
-              </Div>
-              {field.description && descriptionStyle === "inline" && (
-                <Div className={styleClassName.inlineDescriptionClassName}>
-                  <Info className="h-3.5 w-3.5 flex-shrink-0 mt-0.5" />
-                  <Span>{tField(field.description)}</Span>
-                </Div>
-              )}
-            </Div>
-
-            {field.prefillDisplay && formField.value && !fieldState.isDirty ? (
-              <FormControl>
-                {renderPrefillDisplay(
+            {(accessibility) =>
+              field.prefillDisplay && formField.value && !fieldState.isDirty ? (
+                renderPrefillDisplay(
                   formField.value,
                   field.label,
                   field.prefillDisplay,
                   tField,
-                )}
-              </FormControl>
-            ) : (
-              <Div className="flex min-w-0 gap-2">
-                <FormControl>
+                )
+              ) : (
+                <Div className="flex min-w-0 gap-2">
                   <DatePicker
+                    {...accessibility}
                     className="min-w-0 flex-1"
                     value={parseFormDate(formField.value)}
                     onChange={(date) =>
@@ -191,38 +175,33 @@ export function DateTimeFieldWidget<
                     inputClassName={styleClassName.inputClassName}
                     name={formField.name}
                   />
-                </FormControl>
-                <Input
-                  type="time"
-                  aria-label={widgetT("widgets.formFields.common.time")}
-                  value={toTimeValue(parseFormDate(formField.value))}
-                  onChange={(e) => {
-                    const current = parseFormDate(formField.value);
-                    const next = applyTime(
-                      current ?? new Date(new Date().setHours(0, 0, 0, 0)),
-                      e.target.value,
-                    );
-                    if (next) {
-                      formField.onChange(next);
-                    }
-                  }}
-                  onBlur={formField.onBlur}
-                  disabled={isDisabled || field.disabled || field.readonly}
-                  className={cn(
-                    "h-10 w-28 shrink-0",
-                    styleClassName.inputClassName,
-                  )}
-                />
-              </Div>
-            )}
-
-            {fieldState.error && (
-              <Div className={styleClassName.errorClassName}>
-                <AlertCircle className="h-4 w-4" />
-                <FormMessage t={tField} />
-              </Div>
-            )}
-          </FormItem>
+                  <Input
+                    {...accessibility}
+                    id={`${accessibility.id}-secondary`}
+                    type="time"
+                    aria-label={widgetT("widgets.formFields.common.time")}
+                    value={toTimeValue(parseFormDate(formField.value))}
+                    onChange={(e) => {
+                      const current = parseFormDate(formField.value);
+                      const next = applyTime(
+                        current ?? new Date(new Date().setHours(0, 0, 0, 0)),
+                        e.target.value,
+                      );
+                      if (next) {
+                        formField.onChange(next);
+                      }
+                    }}
+                    onBlur={formField.onBlur}
+                    disabled={isDisabled || field.disabled || field.readonly}
+                    className={cn(
+                      "h-10 w-28 shrink-0",
+                      styleClassName.inputClassName,
+                    )}
+                  />
+                </Div>
+              )
+            }
+          </FieldFrame>
         );
       }}
     />

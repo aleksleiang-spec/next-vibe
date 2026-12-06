@@ -16,11 +16,11 @@
  *  - insertBefore: if the reference node was wrapped by a foreign element that
  *    is itself a child of `this`, insert before that wrapper (same visual
  *    position); otherwise append (node stays visible, order may drift).
- *  - removeChild: if the child was re-parented (wrapped or moved), remove it
- *    from its real parent; if it is already detached, no-op.
+ *  - removeChild: remove a verified translator replacement, or remove a
+ *    re-parented child from its real parent.
  *
- * Every time the guard kicks in it reports a warn (node names + translator /
- * extension hints) so the event stays visible in the error log.
+ * The guard counts verified repairs and reports uncertain repairs with
+ * bounded node and translator evidence.
  *
  * Installed once, before hydration (src/instrumentation-client.ts for Next,
  * src/generated/app-tanstack/client.tsx for TanStack). The reporter is wired
@@ -60,6 +60,112 @@ const EXTENSION_MARKERS: readonly (readonly [string, string])[] = [
   ["bitwarden", "[data-bwautofill], bit-notification-bar"],
   ["nordpass", "nordpass-portal"],
 ];
+
+function isTranslatorFont(node: Node | undefined): node is Element {
+  return (
+    node instanceof HTMLElement &&
+    node.localName === "font" &&
+    node.style.verticalAlign === "inherit"
+  );
+}
+
+function isTextReplacementNode(node: Node | undefined): node is Node {
+  return (
+    isTranslatorFont(node) ||
+    (node !== undefined && node.nodeType === Node.TEXT_NODE)
+  );
+}
+
+/**
+ * Translators can substitute a `<font>` wrapper (Chrome/Google Translate) or a
+ * new `#text` node (Safari built-in translation) for a text node React still
+ * owns. Keep the exact replacement and its original parent. A node elsewhere
+ * under the same parent does not establish a match.
+ */
+function observeTextReplacements(): (parent: Node, text: Node) => Node | null {
+  const replacements = new WeakMap<Node, { parent: Node; replacement: Node }>();
+  const pendingInsertions = new WeakMap<Node, MutationRecord>();
+  const pendingRemovals = new WeakMap<Node, MutationRecord>();
+
+  function recordReplacements(records: MutationRecord[]): void {
+    for (const mutation of records) {
+      const { target } = mutation;
+      const insertion = pendingInsertions.get(target);
+      const removal = pendingRemovals.get(target);
+      pendingInsertions.delete(target);
+      pendingRemovals.delete(target);
+      for (const removed of mutation.removedNodes) {
+        replacements.delete(removed);
+      }
+      const text = mutation.removedNodes[0];
+      const inserted = mutation.addedNodes[0];
+      if (
+        text?.nodeType === Node.TEXT_NODE &&
+        mutation.removedNodes.length === 1
+      ) {
+        const earlier = insertion?.addedNodes[0];
+        if (
+          mutation.addedNodes.length === 1 &&
+          isTextReplacementNode(inserted)
+        ) {
+          replacements.set(text, { parent: target, replacement: inserted });
+        } else if (mutation.addedNodes.length === 0) {
+          if (
+            insertion &&
+            isTextReplacementNode(earlier) &&
+            ((insertion.nextSibling === text &&
+              mutation.previousSibling === earlier) ||
+              (insertion.previousSibling === text &&
+                mutation.nextSibling === earlier))
+          ) {
+            replacements.set(text, { parent: target, replacement: earlier });
+          } else {
+            pendingRemovals.set(target, mutation);
+          }
+        }
+      } else if (
+        mutation.removedNodes.length === 0 &&
+        mutation.addedNodes.length === 1 &&
+        isTextReplacementNode(inserted)
+      ) {
+        const earlierText = removal?.removedNodes[0];
+        if (
+          removal &&
+          earlierText &&
+          removal.previousSibling === mutation.previousSibling &&
+          removal.nextSibling === mutation.nextSibling
+        ) {
+          replacements.set(earlierText, {
+            parent: target,
+            replacement: inserted,
+          });
+        } else if (
+          mutation.previousSibling?.nodeType === Node.TEXT_NODE ||
+          mutation.nextSibling?.nodeType === Node.TEXT_NODE
+        ) {
+          // A translator can yield between inserting the replacement and
+          // removing its text sibling. Keep the insertion's exact neighbors
+          // until this parent changes, even if the observer has already run.
+          pendingInsertions.set(target, mutation);
+        }
+      }
+    }
+  }
+
+  const observer = new MutationObserver(recordReplacements);
+  observer.observe(document, { childList: true, subtree: true });
+
+  return (parent, text) => {
+    if (text.nodeType !== Node.TEXT_NODE || text.parentNode !== null) {
+      return null;
+    }
+    recordReplacements(observer.takeRecords());
+    const entry = replacements.get(text);
+    return entry?.parent === parent && entry.replacement.parentNode === parent
+      ? entry.replacement
+      : null;
+  };
+}
 
 function getMutationTargetMarkers(target: Node): string {
   const element = target instanceof Element ? target : target.parentElement;
@@ -128,11 +234,15 @@ export interface DomGuardEvent {
   targetActualParent: string | null;
   appendAnchorEvidence: string | null;
   targetExtensionMarkers: string | null;
+  /** Bounded local structure at mutation time, before the guard changes it. */
+  domGuardStructure: string;
   /** 1-based count of guard hits on this page load (summary: total so far) */
   occurrence: number;
   path: string;
   /** Summary of the hits after the first one on this page load */
   summary: boolean;
+  outcomeCount: number;
+  uncertainCount: number;
   /** Summary only: "operation:resolution=count" list */
   operations: string | null;
   /** Summary only: tags of the expected parent, target, and actual parent. */
@@ -161,11 +271,15 @@ let summaryPath: string | undefined;
 let firstSummaryMutation:
   | Pick<DomGuardEvent, "operation" | "resolution">
   | undefined;
+let confirmedInSummary = 0;
+let uncertainInSummary = 0;
 const laterOperations = new Map<string, number>();
 const laterSamples: string[] = [];
 const laterMutationSamples: string[] = [];
 const laterTargetMarkers = new Set<string>();
 const laterAppendEvidence = new Set<string>();
+const laterVerifiedStructures = new Set<string>();
+const laterUnverifiedStructures = new Set<string>();
 let reporter: DomGuardReporter | null = null;
 const buffered: DomGuardEvent[] = [];
 
@@ -206,68 +320,132 @@ export function describeAppendAnchor(
   return `${location}/${children}/${wrapper ? "direct-font-wrapper" : "no-direct-font-wrapper"}`;
 }
 
-function record(
+/** Local evidence stays useful when the original node has lost all ancestors. */
+function mutationStructure(parent: Node, target: Node): string {
+  const children = parent.childNodes.length;
+  const wrappers: string[] = [];
+  if (parent instanceof Element) {
+    for (const child of parent.children) {
+      const wrapper = child.matches('font[style*="vertical-align"]')
+        ? "fontWrappers"
+        : EXTENSION_MARKERS.find(([, selector]) =>
+            child.matches(selector),
+          )?.[0];
+      if (wrapper) {
+        wrappers.push(wrapper);
+        if (wrappers.length === 2) {
+          break;
+        }
+      }
+    }
+  }
+  const targetLocation = target.isConnected
+    ? "connected-target"
+    : target.parentNode
+      ? "detached-tree"
+      : "parentless-target";
+  return [
+    parent.isConnected ? "connected-parent" : "detached-parent",
+    target.nodeType === Node.TEXT_NODE ? "text" : "non-text",
+    targetLocation,
+    children === 0 ? "no-children" : children === 1 ? "one-child" : "siblings",
+    wrappers.length === 0
+      ? "no-direct-wrapper"
+      : wrappers.length === 1
+        ? "one-direct-wrapper"
+        : "multiple-direct-wrappers",
+    wrappers.join("+"),
+  ].join("/");
+}
+
+function beforeRepair(
   operation: DomGuardEvent["operation"],
   resolution: DomGuardEvent["resolution"],
   parent: Node,
   target: Node,
-): void {
-  occurrences += 1;
+): () => void {
+  // Capture the original tree before touching it. Only a native operation
+  // that returned can count as a repair.
   const appendAnchorEvidence =
-    resolution === "appended"
+    resolution === "appended" ||
+    resolution === "insertedBeforePossibleReplacement"
       ? describeAppendAnchor(parent, target.parentNode !== null)
       : null;
-  if (occurrences > 1) {
-    const path = sanitizeTelemetryUrl(window.location.pathname) ?? "/";
-    summaryPath ??= path;
-    firstSummaryMutation ??= { operation, resolution };
-    if (appendAnchorEvidence) {
-      laterAppendEvidence.add(appendAnchorEvidence);
-    }
-    const kind = `${operation}:${resolution}`;
-    laterOperations.set(kind, (laterOperations.get(kind) ?? 0) + 1);
-    if (laterSamples.length < SUMMARY_SAMPLE_LIMIT) {
-      laterSamples.push(describeNode(target));
-      laterMutationSamples.push(
-        `${kind}: ${parent.nodeName} > ${target.nodeName} > ${target.parentNode?.nodeName ?? "detached"} @ ${path}`,
-      );
-      const markers = getMutationTargetMarkers(target);
-      if (markers) {
-        for (const marker of markers.split(",")) {
-          laterTargetMarkers.add(marker);
+  const path = sanitizeTelemetryUrl(window.location.pathname) ?? "/";
+  const parentNode = describeNode(parent);
+  const targetNode = describeNode(target);
+  const targetActualParent = target.parentNode
+    ? describeNode(target.parentNode)
+    : null;
+  const targetExtensionMarkers = getMutationTargetMarkers(target);
+  const structure = mutationStructure(parent, target);
+  const mutation = `${parent.nodeName} > ${target.nodeName} > ${target.parentNode?.nodeName ?? "detached"} @ ${path}`;
+  // Fallbacks leave either the reference position or the replacement unknown.
+  const confirmed =
+    resolution !== "appended" &&
+    resolution !== "insertedBeforePossibleReplacement" &&
+    resolution !== "alreadyDetached";
+
+  return (): void => {
+    occurrences += 1;
+    if (occurrences > 1) {
+      summaryPath ??= path;
+      firstSummaryMutation ??= { operation, resolution };
+      if (confirmed) {
+        confirmedInSummary += 1;
+      } else {
+        uncertainInSummary += 1;
+      }
+      if (appendAnchorEvidence) {
+        laterAppendEvidence.add(appendAnchorEvidence);
+      }
+      const kind = `${operation}:${resolution}`;
+      laterOperations.set(kind, (laterOperations.get(kind) ?? 0) + 1);
+      const structures = confirmed
+        ? laterVerifiedStructures
+        : laterUnverifiedStructures;
+      if (structures.size < SUMMARY_SAMPLE_LIMIT) {
+        structures.add(`${kind}/${structure}`);
+      }
+      if (laterSamples.length < SUMMARY_SAMPLE_LIMIT) {
+        laterSamples.push(targetNode);
+        laterMutationSamples.push(`${kind}: ${mutation}`);
+        if (targetExtensionMarkers) {
+          for (const marker of targetExtensionMarkers.split(",")) {
+            laterTargetMarkers.add(marker);
+          }
         }
       }
+      armSummary();
+      return;
     }
-    armSummary();
-    return;
-  }
-  const event: DomGuardEvent = {
-    operation,
-    resolution,
-    parentNode: describeNode(parent),
-    targetNode: describeNode(target),
-    targetActualParent: target.parentNode
-      ? describeNode(target.parentNode)
-      : null,
-    appendAnchorEvidence,
-    targetExtensionMarkers: getMutationTargetMarkers(target),
-    occurrence: occurrences,
-    path: sanitizeTelemetryUrl(window.location.pathname) ?? "/",
-    summary: false,
-    operations: null,
-    mutationSamples: null,
+    const event: DomGuardEvent = {
+      operation,
+      resolution,
+      parentNode,
+      targetNode,
+      targetActualParent,
+      appendAnchorEvidence,
+      targetExtensionMarkers,
+      domGuardStructure: structure,
+      occurrence: occurrences,
+      path,
+      summary: false,
+      outcomeCount: confirmed ? 1 : 0,
+      uncertainCount: confirmed ? 0 : 1,
+      operations: null,
+      mutationSamples: null,
+    };
+    if (reporter) {
+      reporter(event, getDomEnvironmentHints());
+      return;
+    }
+    // oxlint-disable-next-line no-console -- the client logger is not mounted yet
+    console.warn("[dom-guard] foreign DOM mutation handled", event);
+    if (buffered.length < MAX_BUFFERED) {
+      buffered.push(event);
+    }
   };
-  if (reporter) {
-    reporter(event, getDomEnvironmentHints());
-    return;
-  }
-  // No logger yet (pre-hydration): keep it for LoggerProvider, and surface it
-  // in the console so it is never silent.
-  // oxlint-disable-next-line no-console
-  console.warn("[dom-guard] foreign DOM mutation tolerated", event);
-  if (buffered.length < MAX_BUFFERED) {
-    buffered.push(event);
-  }
 }
 
 /** Send one summary of the hits after the first on this page load. */
@@ -289,21 +467,35 @@ function armSummary(): void {
       appendAnchorEvidence:
         [...laterAppendEvidence].toSorted().join(",") || null,
       targetExtensionMarkers: [...laterTargetMarkers].join(","),
+      // A warning needs the evidence for the unverified operations even
+      // when the page first filled the sample with successful repairs.
+      domGuardStructure: [
+        ...laterUnverifiedStructures,
+        ...laterVerifiedStructures,
+      ]
+        .slice(0, SUMMARY_SAMPLE_LIMIT)
+        .join(","),
       occurrence: occurrences,
       path: summaryPath ?? "/",
       summary: true,
+      outcomeCount: confirmedInSummary,
+      uncertainCount: uncertainInSummary,
       operations: [...laterOperations.entries()]
         .map(([kind, count]) => `${kind}=${count}`)
         .join(", "),
       mutationSamples: laterMutationSamples.join(" | ").slice(0, 450),
     };
     laterOperations.clear();
+    confirmedInSummary = 0;
+    uncertainInSummary = 0;
     summaryPath = undefined;
     firstSummaryMutation = undefined;
     laterSamples.length = 0;
     laterMutationSamples.length = 0;
     laterTargetMarkers.clear();
     laterAppendEvidence.clear();
+    laterVerifiedStructures.clear();
+    laterUnverifiedStructures.clear();
     if (reporter) {
       reporter(event, getDomEnvironmentHints());
       return;
@@ -333,6 +525,7 @@ export interface InsertPlan<N> {
   resolution:
     | "insertedBeforeWrapper"
     | "insertedBeforeReplacement"
+    | "insertedBeforePossibleReplacement"
     | "appended"
     | null;
   reference: N | null;
@@ -343,6 +536,7 @@ export function planInsertBefore<N extends GuardTreeNode<N>>(
   parent: N,
   reference: N | null,
   detachedReplacement: NoInfer<N> | null = null,
+  possibleReplacement: NoInfer<N> | null = null,
 ): InsertPlan<N> {
   if (!reference || reference.parentNode === parent) {
     return { resolution: null, reference };
@@ -360,6 +554,15 @@ export function planInsertBefore<N extends GuardTreeNode<N>>(
       reference: detachedReplacement,
     };
   }
+  if (
+    reference.parentNode === null &&
+    possibleReplacement?.parentNode === parent
+  ) {
+    return {
+      resolution: "insertedBeforePossibleReplacement",
+      reference: possibleReplacement,
+    };
+  }
   return { resolution: "appended", reference: null };
 }
 
@@ -368,23 +571,32 @@ export interface RemovePlan<N> {
   resolution:
     | "removedFromWrapper"
     | "removedFromForeignParent"
+    | "removedReplacement"
     | "alreadyDetached"
     | null;
   /** Node to call the native removeChild on; null = nothing to remove */
   removeFrom: N | null;
+  replacement?: N;
 }
 
 /** Decide which parent `parent.removeChild(child)` should really remove from. */
 export function planRemoveChild<N extends GuardTreeNode<N>>(
   parent: N,
   child: N,
+  detachedReplacement: NoInfer<N> | null = null,
 ): RemovePlan<N> {
   const realParent = child.parentNode;
   if (realParent === parent) {
     return { resolution: null, removeFrom: parent };
   }
   if (!realParent) {
-    // Already detached by the foreign script - nothing left to remove.
+    if (detachedReplacement?.parentNode === parent) {
+      return {
+        resolution: "removedReplacement",
+        removeFrom: parent,
+        replacement: detachedReplacement,
+      };
+    }
     return { resolution: "alreadyDetached", removeFrom: null };
   }
   // Re-parented (wrapped inside `parent`, or moved elsewhere): React wants the
@@ -398,7 +610,7 @@ export function planRemoveChild<N extends GuardTreeNode<N>>(
 }
 
 /**
- * Wire the warn reporter (LoggerProvider). Flushes events buffered before the
+ * Wire the reporter (LoggerProvider). Flushes events buffered before the
  * logger existed. Returns an unregister function.
  */
 export function setDomGuardReporter(next: DomGuardReporter): () => void {
@@ -424,26 +636,35 @@ export function installDomMutationGuard(): void {
 
   const originalInsertBefore = Node.prototype.insertBefore;
   const originalRemoveChild = Node.prototype.removeChild;
+  const textReplacement =
+    typeof MutationObserver === "undefined" ? null : observeTextReplacements();
 
   Node.prototype.insertBefore = function insertBefore<T extends Node>(
     this: Node,
     node: T,
     child: Node | null,
   ): T {
-    // Translate can replace the original text entirely. The sole direct
-    // translator wrapper then occupies the missing reference's position.
-    const replacement =
+    const replacement = child ? textReplacement?.(this, child) : null;
+    const possibleReplacement =
+      !replacement &&
       child?.nodeType === Node.TEXT_NODE &&
       child.parentNode === null &&
       this instanceof Element &&
       this.childNodes.length === 1
         ? this.querySelector(':scope > font[style*="vertical-align"]')
         : null;
-    const plan = planInsertBefore<Node>(this, child, replacement);
-    if (plan.resolution && child) {
-      record("insertBefore", plan.resolution, this, child);
-    }
+    const plan = planInsertBefore<Node>(
+      this,
+      child,
+      replacement,
+      possibleReplacement,
+    );
+    const report =
+      plan.resolution && child
+        ? beforeRepair("insertBefore", plan.resolution, this, child)
+        : undefined;
     originalInsertBefore.call(this, node, plan.reference);
+    report?.();
     return node;
   };
 
@@ -451,13 +672,18 @@ export function installDomMutationGuard(): void {
     this: Node,
     child: T,
   ): T {
-    const plan = planRemoveChild<Node>(this, child);
-    if (plan.resolution) {
-      record("removeChild", plan.resolution, this, child);
-    }
+    const plan = planRemoveChild<Node>(
+      this,
+      child,
+      textReplacement?.(this, child),
+    );
+    const report = plan.resolution
+      ? beforeRepair("removeChild", plan.resolution, this, child)
+      : undefined;
     if (plan.removeFrom) {
-      originalRemoveChild.call(plan.removeFrom, child);
+      originalRemoveChild.call(plan.removeFrom, plan.replacement ?? child);
     }
+    report?.();
     return child;
   };
 }

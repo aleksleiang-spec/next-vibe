@@ -93,7 +93,7 @@ export const translations: typeof enTranslations = {
       strength:
         "Trae tus propias claves de proveedor, gratis hasta $25,000 al mes, enrutamiento zero data retention por petición, pagos en USDC.",
       catch:
-        "17 modelos de roleplay o ajustados sin censura, ningún id con abliterated o uncensored en el nombre. Ningún endpoint Anthropic Messages en el resumen de su API.",
+        "17 modelos de roleplay o ajustados sin censura, ningún id con «abliterated» o «uncensored» en el nombre. Ningún endpoint Anthropic Messages en el resumen de su API.",
     },
     venice: {
       what: "App de chat más una API compatible con OpenAI. Fine-tunes propios Venice Uncensored 1.2 ($0.20 / $0.90) y Venice Role Play Uncensored, junto a modelos GLM, DeepSeek, Gemma y Qwen abliterados.",
@@ -103,7 +103,7 @@ export const translations: typeof enTranslations = {
         "Sin endpoint Anthropic Messages nativo, Claude Code necesita un proxy local. Los términos prohíben revender el acceso. El plan gratuito: 10 prompts de texto al día.",
     },
     nanoGpt: {
-      what: "Pasarela de pago por uso con 610 modelos, unos 54 de ellos ids abliterated o sin censura.",
+      what: "Pasarela de pago por uso con 610 modelos, unos 54 de ellos abliterados o sin censura.",
       strength:
         "Chat completions de OpenAI, Responses y Anthropic Messages. Bitcoin y Monero, sin cuenta, reventa de pago por uso permitida.",
       catch:
@@ -119,7 +119,7 @@ export const translations: typeof enTranslations = {
     refuseless: {
       what: "Host solo de API de pesos abiertos sin rechazos: cuatro modelos abliterados con 1M de contexto, más algunos estándar.",
       strength:
-        "DeepSeek V4.1 Flash abliterated a $0.12 / $0.45 y GLM 5.3 Flash abliterated a $0.12 / $0.50. Chat completions, Responses, Anthropic Messages y embeddings.",
+        "DeepSeek V4.1 Flash abliterado a $0.12 / $0.45 y GLM 5.3 Flash abliterado a $0.12 / $0.50. Chat completions, Responses, Anthropic Messages y embeddings.",
       catch:
         "Sin interfaz de chat. Sus páginas de privacidad y términos bloquearon nuestro lector, así que léelas tú antes de lanzar.",
     },

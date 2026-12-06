@@ -259,7 +259,11 @@ async function main(): Promise<number> {
     );
     return 1;
   }
-  const db = new Client({ connectionString, connectionTimeoutMillis: 10_000 });
+  const db = new Client({
+    connectionString,
+    application_name: "vibe-scrub-urls",
+    connectionTimeoutMillis: 10_000,
+  });
   try {
     await db.connect();
     await db.query("SET lock_timeout = '2s'");

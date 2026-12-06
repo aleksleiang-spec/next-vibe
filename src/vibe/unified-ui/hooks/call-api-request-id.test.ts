@@ -33,14 +33,21 @@ import {
   REQUEST_ID_HEADER_NAME,
 } from "@/env/constants";
 import trackingDefinition from "@/leads/tracking/definition";
+import notificationCountDefinition from "@/notifications/unread-count/definition";
 import signupDefinition from "@/user/public/signup/definition";
 
 import type { CreateApiEndpointAny } from "../../core/definition/endpoint-base";
 import { coreClientEnv, platform } from "../../core/env-client";
-import { recordBrowserTransportFailure } from "../../logger/browser-transport-evidence";
+import {
+  recordBrowserEdgeResponse,
+  recordBrowserTransportFailure,
+} from "../../logger/browser-transport-evidence";
 import * as chunkReload from "../../logger/chunk-reload";
+import { DOCUMENT_LEAD_HEADER } from "../../logger/document-lead-timing";
 import { PAGE_BUILD_HEADER_NAME } from "../../logger/page-build-header";
+import * as resourceDiagnostics from "../../logger/resource-diagnostics";
 import type { EndpointLogger, LoggerMetadata } from "../../logger/types";
+import { DOCUMENT_EDGE_REQUEST_HEADER } from "../../realtime/core/proxy-timing";
 
 interface LogRow {
   level: "error" | "warn" | "info" | "debug" | "vibe";
@@ -203,11 +210,23 @@ describe("request id propagation", () => {
   it("reports a verified NetFree block without exposing the block URL", async () => {
     const { callApi } = await import("./call-api");
     const rows: LogRow[] = [];
+    const encoder = new TextEncoder();
+    const prefix = new ReadableStream<Uint8Array>({
+      start(controller): void {
+        controller.enqueue(encoder.encode('{"blockBy'));
+        controller.enqueue(
+          encoder.encode(
+            'NetFree":true,"blockUrl":"https://filter.example/blocked/fixture"}',
+          ),
+        );
+        // A filtering response can keep streaming after its identifying fields.
+      },
+    });
     queuedResponses.push(
-      new Response(
-        '{"blockByNetFree":true,"blockUrl":"https://filter.example/blocked/fixture"}',
-        { status: 418, headers: { "content-type": "text/html" } },
-      ),
+      new Response(prefix, {
+        status: 418,
+        headers: { "content-type": "text/html" },
+      }),
     );
 
     try {
@@ -238,6 +257,140 @@ describe("request id propagation", () => {
         }),
       );
       expect(JSON.stringify(rows)).not.toContain("filter.example");
+    } finally {
+      queuedResponses.length = 0;
+    }
+  });
+
+  it("distinguishes empty, script-only and unreadable HTML responses", async () => {
+    const { callApi } = await import("./call-api");
+    const headers = { "content-type": "text/html", "content-length": "561" };
+    const cases = [
+      {
+        body: null,
+        evidence: { outcome: "empty", responseBodyPresent: false },
+      },
+      {
+        body: "<html><script>window.fixturePrivateValue=1</script></html>",
+        evidence: { outcome: "no-visible-text", containsScript: true },
+      },
+      {
+        body: new ReadableStream({
+          start(controller): void {
+            controller.error(new TypeError("fixturePrivateValue"));
+          },
+        }),
+        evidence: {
+          outcome: "unreadable",
+          errorName: "TypeError",
+          responseBodyPresent: true,
+        },
+      },
+    ];
+    try {
+      for (const { body, evidence } of cases) {
+        const rows: LogRow[] = [];
+        queuedResponses.push(new Response(body, { headers }));
+        const result = await callApi<CreateApiEndpointAny>(
+          creditsDefinition.GET,
+          recordingLogger(rows),
+          {
+            isPublic: true,
+            leadId: "00000000-0000-4000-8000-000000000002",
+            roles: [],
+          },
+          "en-GLOBAL",
+          undefined,
+          undefined,
+        );
+        expect(result.success).toBe(false);
+        expect(rows).toContainEqual(
+          expect.objectContaining({
+            level: "error",
+            message: "callApi: non-JSON response",
+            metadata: expect.arrayContaining([
+              expect.objectContaining({
+                status: 200,
+                bodyReadEvidence: expect.objectContaining(evidence),
+              }),
+            ]),
+          }),
+        );
+        expect(JSON.stringify(rows)).not.toContain("fixturePrivateValue");
+      }
+    } finally {
+      queuedResponses.length = 0;
+    }
+  });
+
+  it("reports a non-API HTTP status while a foreign body is still open", async () => {
+    const { callApi } = await import("./call-api");
+    const rows: LogRow[] = [];
+    let cancelled = false;
+    const body = new ReadableStream<Uint8Array>({
+      start(controller): void {
+        controller.enqueue(
+          new TextEncoder().encode(
+            `<html><title>fixturePrivateValue</title>${" ".repeat(20_000)}`,
+          ),
+        );
+      },
+      cancel(): void {
+        cancelled = true;
+      },
+    });
+    const responseRequestId = "e591ed87-f9b3-4f4f-b16f-992ad06ec725";
+    const response = new Response(body, {
+      status: 200,
+      headers: {
+        "content-type": "text/html",
+        [REQUEST_ID_HEADER_NAME]: responseRequestId,
+      },
+    });
+    Object.defineProperty(response, "url", {
+      value: "https://filter.example/private/fixturePrivateValue",
+    });
+    queuedResponses.push(response);
+
+    try {
+      const result = await callApi<CreateApiEndpointAny>(
+        creditsDefinition.GET,
+        recordingLogger(rows),
+        {
+          isPublic: true,
+          leadId: "00000000-0000-4000-8000-000000000002",
+          roles: [],
+        },
+        "en-GLOBAL",
+        undefined,
+        undefined,
+      );
+      expect(result.success).toBe(false);
+      expect(cancelled).toBe(true);
+      const failure = rows.find(
+        (row) => row.message === "callApi: non-JSON response",
+      );
+      expect(failure && requestIdsOf(failure)).toContain(
+        sentHeaders.at(-1)?.[REQUEST_ID_HEADER_NAME],
+      );
+      expect(JSON.stringify(rows)).not.toContain("fixturePrivateValue");
+      expect(JSON.stringify(rows)).not.toContain("filter.example");
+      expect(failure).toMatchObject({
+        level: "error",
+        metadata: expect.arrayContaining([
+          expect.objectContaining({
+            status: 200,
+            responseRequestId,
+            responseUrl: "different-origin",
+            bodyReadEvidence: expect.objectContaining({
+              outcome: "preview",
+              containsTitle: true,
+              sampledBytes: 20_000,
+              reachedEnd: false,
+            }),
+          }),
+        ]),
+      });
     } finally {
       queuedResponses.length = 0;
     }
@@ -398,6 +551,21 @@ describe("request id propagation", () => {
     const build = spyOn(chunkReload, "currentBuildId").mockReturnValue(
       "33xwzN6MC7WA7joTPPxPw",
     );
+    const documentEdgeRequestId = "00000000-0000-4000-8000-000000000005";
+    const navigation = spyOn(
+      resourceDiagnostics,
+      "navigationTimingEvidence",
+    ).mockReturnValue({
+      documentEdgeTimingNode: "s1",
+      documentEdgeRequestId,
+      documentProxyTimingStage: null,
+      documentNavigationType: "navigate",
+      documentNavigationPath: "/en-US/story",
+    });
+    const documentLead = spyOn(
+      resourceDiagnostics,
+      "documentLeadTimingEvidence",
+    ).mockReturnValue("cookie-set");
     const user = {
       isPublic: true,
       leadId: "00000000-0000-4000-8000-000000000003",
@@ -433,8 +601,20 @@ describe("request id propagation", () => {
       );
       expect(sentKeepalive.slice(before)).toEqual([true, true, undefined]);
       expect(
-        sentHeaders.slice(before).map((headers) => headers[PAGE_BUILD_HEADER_NAME]),
+        sentHeaders
+          .slice(before)
+          .map((headers) => headers[PAGE_BUILD_HEADER_NAME]),
       ).toEqual(Array<string>(3).fill("33xwzN6MC7WA7joTPPxPw"));
+      expect(
+        sentHeaders
+          .slice(before)
+          .map((headers) => headers[DOCUMENT_EDGE_REQUEST_HEADER]),
+      ).toEqual(Array<string>(3).fill(documentEdgeRequestId));
+      expect(
+        sentHeaders
+          .slice(before)
+          .map((headers) => headers[DOCUMENT_LEAD_HEADER]),
+      ).toEqual(["cookie-set", "cookie-set", undefined]);
 
       const failures: LogRow[] = [];
       fetchFailures = 1;
@@ -460,8 +640,114 @@ describe("request id propagation", () => {
       currentPath.mockRestore();
       currentOrigin.mockRestore();
       build.mockRestore();
+      navigation.mockRestore();
+      documentLead.mockRestore();
       fetchFailures = 0;
       queuedResponses.length = 0;
+    }
+  });
+
+  it("reports overlapping keepalive POST dispatches without the body", async () => {
+    const { callApi } = await import("./call-api");
+    const dom = await import("next-vibe/ui/lib/dom");
+    const visibility = spyOn(dom, "getVisibilityState").mockReturnValue(
+      "visible",
+    );
+    const origin = spyOn(location, "getCurrentOrigin").mockReturnValue(
+      new URL(coreClientEnv.NEXT_PUBLIC_APP_URL).origin,
+    );
+    const path = spyOn(location, "getCurrentPathname").mockReturnValue(
+      "/en-US/story",
+    );
+    const originalIsBrowser = platform.isBrowser;
+    platform.isBrowser = true;
+    const firstSent = Promise.withResolvers<void>();
+    const secondSent = Promise.withResolvers<void>();
+    const firstResponse = Promise.withResolvers<Response>();
+    const secondResponse = Promise.withResolvers<Response>();
+    const transport = spyOn(globalThis, "fetch")
+      .mockImplementationOnce(
+        Object.assign(
+          () => {
+            firstSent.resolve();
+            return firstResponse.promise;
+          },
+          { preconnect: originalFetch.preconnect },
+        ),
+      )
+      .mockImplementationOnce(
+        Object.assign(
+          () => {
+            secondSent.resolve();
+            return secondResponse.promise;
+          },
+          { preconnect: originalFetch.preconnect },
+        ),
+      );
+    const user = {
+      isPublic: true,
+      leadId: "00000000-0000-4000-8000-000000000003",
+      roles: [],
+    } satisfies JWTPublicPayloadType;
+    const source = "Résumé non-ASCII";
+    const data = {
+      engagementType: EngagementTypes.FORM_SUBMIT,
+      metadata: { source },
+    };
+    const bodyBytes = new TextEncoder().encode(JSON.stringify(data)).byteLength;
+    const send = (
+      rows: LogRow[],
+    ): ReturnType<typeof callApi<CreateApiEndpointAny>> =>
+      callApi<CreateApiEndpointAny>(
+        trackingDefinition.POST,
+        recordingLogger(rows),
+        user,
+        "en-US",
+        data,
+        undefined,
+      );
+    const firstRows: LogRow[] = [];
+    const secondRows: LogRow[] = [];
+    try {
+      const firstCall = send(firstRows);
+      await firstSent.promise;
+      const secondCall = send(secondRows);
+      await secondSent.promise;
+
+      firstResponse.reject(new TypeError("Failed to fetch"));
+      expect((await firstCall).success).toBe(false);
+      secondResponse.reject(new TypeError("Failed to fetch"));
+      expect((await secondCall).success).toBe(false);
+      expect(transport).toHaveBeenCalledTimes(2);
+      for (const { rows, otherBytes } of [
+        { rows: firstRows, otherBytes: 0 },
+        { rows: secondRows, otherBytes: bodyBytes },
+      ]) {
+        const failure = rows.find(
+          ({ message }) =>
+            message === "Endpoint transport failed: POST request",
+        );
+        expect(failure?.metadata).toContainEqual(
+          expect.objectContaining({
+            fetchTimingCandidate: expect.objectContaining({
+              dispatch: {
+                overlappingSameResourceFetch: true,
+                keepaliveBodyBytes: bodyBytes,
+                otherPendingKeepaliveBodyBytes: otherBytes,
+              },
+            }),
+          }),
+        );
+        expect(JSON.stringify(failure?.metadata)).not.toContain(source);
+      }
+    } finally {
+      firstResponse.resolve(recordedResponse());
+      secondResponse.resolve(recordedResponse());
+      transport.mockRestore();
+      origin.mockRestore();
+      path.mockRestore();
+      visibility.mockRestore();
+      platform.isBrowser = originalIsBrowser;
     }
   });
 
@@ -485,7 +771,10 @@ describe("request id propagation", () => {
           {
             success: false,
             message: "Service temporarily unavailable",
-            errorType: { errorKey: "errorTypes.internal_error", errorCode: 503 },
+            errorType: {
+              errorKey: "errorTypes.internal_error",
+              errorCode: 503,
+            },
           },
           {
             status: 503,
@@ -740,7 +1029,11 @@ describe("request id propagation", () => {
     const result = await callApi<CreateApiEndpointAny>(
       webVitalsDefinition.POST,
       recordingLogger(rows),
-      { isPublic: true, leadId: "00000000-0000-4000-8000-000000000003", roles: [] },
+      {
+        isPublic: true,
+        leadId: "00000000-0000-4000-8000-000000000003",
+        roles: [],
+      },
       "en-US",
       webVitalsDefinition.POST.examples.requests?.default,
       undefined,
@@ -755,6 +1048,7 @@ describe("request id propagation", () => {
             status: 200,
             malformedResponseShape: {
               bodyKind: "object",
+              bodyFieldCount: 3,
               successField: "non-boolean",
               hasData: true,
               hasError: false,
@@ -762,6 +1056,12 @@ describe("request id propagation", () => {
               hasMessage: true,
               hasAppCors: false,
               hasHaUpstream: false,
+              responseType: "default",
+              responseUrl: "missing",
+              timingPhase: "unavailable",
+              timingStatus: null,
+              timingSource: null,
+              workerStartObserved: null,
             },
           }),
         ],
@@ -770,14 +1070,91 @@ describe("request id propagation", () => {
     expect(JSON.stringify(rows)).not.toContain("fixture-private");
   });
 
-  it("correlates an unconfirmed onboarding write with the transport error", async () => {
+  it("skips the lead-bound onboarding write on a crawler document", async () => {
     const { trackOnboarding } =
       await import("../../agent/ai-stream/stream/widget/selector/selector-onboarding/track");
-    const locationModule = await import("next-vibe/ui/lib/location");
-    const dom = await import("next-vibe/ui/lib/dom");
-    const url = spyOn(locationModule, "getCurrentUrl").mockReturnValue(
+    const querySelector = mock(() => ({ content: "1" }));
+    const locationRead = spyOn(location, "getCurrentUrl");
+    const rows: LogRow[] = [];
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      value: { querySelector },
+    });
+    try {
+      trackOnboarding(recordingLogger(rows), "shown", { mode: "full" });
+      expect(querySelector).toHaveBeenCalledWith(
+        'meta[name="vibe-verified-crawler"][content="1"]',
+      );
+      expect(locationRead).not.toHaveBeenCalled();
+      expect(rows).toEqual([]);
+    } finally {
+      Reflect.deleteProperty(globalThis, "document");
+      locationRead.mockRestore();
+    }
+  });
+
+  it("records the onboarding step on its one no-response transport error", async () => {
+    const { trackOnboarding } =
+      await import("../../agent/ai-stream/stream/widget/selector/selector-onboarding/track");
+    const url = spyOn(location, "getCurrentUrl").mockReturnValue(
       "https://app.example/en-US",
     );
+    const rows: LogRow[] = [];
+    const logger = recordingLogger(rows);
+    const report = Promise.withResolvers<void>();
+    try {
+      fetchFailures = 1;
+      trackOnboarding(
+        {
+          ...logger,
+          error: (message, ...metadata): void => {
+            logger.error(message, ...metadata);
+            if (message === "Endpoint transport failed: POST request") {
+              report.resolve();
+            }
+          },
+        },
+        "dismissed",
+        { mode: "full" },
+      );
+      await report.promise;
+      await new Promise<void>((resolve) => {
+        setTimeout(resolve, 0);
+      });
+      const failures = rows.filter(
+        ({ level }) => level === "error" || level === "warn",
+      );
+      expect(failures).toEqual([
+        expect.objectContaining({
+          level: "error",
+          message: "Endpoint transport failed: POST request",
+          metadata: expect.arrayContaining([
+            expect.objectContaining({
+              trackingEngagementType: EngagementTypes.FORM_SUBMIT,
+              requestId: sentHeaders.at(-1)?.[REQUEST_ID_HEADER_NAME],
+              status: null,
+            }),
+            { onboardingEvent: "dismissed", onboardingMode: "full" },
+          ]),
+        }),
+      ]);
+      expect(sentHeaders.at(-1)?.[REQUEST_ID_HEADER_NAME]).toBeDefined();
+      expect(JSON.stringify(failures)).not.toContain(
+        "https://app.example/en-US",
+      );
+    } finally {
+      fetchFailures = 0;
+      url.mockRestore();
+    }
+  });
+
+  it("keeps the onboarding warning when the endpoint responded with a refusal", async () => {
+    const { trackOnboarding } =
+      await import("../../agent/ai-stream/stream/widget/selector/selector-onboarding/track");
+    const url = spyOn(location, "getCurrentUrl").mockReturnValue(
+      "https://app.example/en-US",
+    );
+    const dom = await import("next-vibe/ui/lib/dom");
     const visibility = spyOn(dom, "getVisibilityState").mockReturnValue(
       "visible",
     );
@@ -785,7 +1162,7 @@ describe("request id propagation", () => {
     const logger = recordingLogger(rows);
     const report = Promise.withResolvers<void>();
     try {
-      fetchFailures = 1;
+      refusalStatus = 409;
       trackOnboarding(
         {
           ...logger,
@@ -797,33 +1174,19 @@ describe("request id propagation", () => {
           },
         },
         "shown",
-        { mode: "full" },
+        { mode: "arrival" },
       );
       await report.promise;
-      const transport = rows.find(
-        (row) => row.message === "Endpoint transport failed: POST request",
-      );
-      const id = transport ? requestIdsOf(transport)[0] : undefined;
-      expect(id).toBeDefined();
-      expect(transport?.metadata).toContainEqual(
-        expect.objectContaining({
-          trackingEngagementType: EngagementTypes.FORM_SUBMIT,
-        }),
-      );
-      expect(JSON.stringify(transport?.metadata)).not.toContain(
-        "https://app.example/en-US",
-      );
       expect(rows.at(-1)?.metadata).toContainEqual(
         expect.objectContaining({
-          requestId: id,
-          firstRequestId: id,
-          attempts: 1,
-          errorCodeSource: "endpoint-error-envelope",
-          errorCode: 500,
+          requestId: sentHeaders.at(-1)?.[REQUEST_ID_HEADER_NAME],
+          event: "shown",
+          mode: "arrival",
+          errorCode: 409,
         }),
       );
     } finally {
-      fetchFailures = 0;
+      refusalStatus = null;
       url.mockRestore();
       visibility.mockRestore();
     }
@@ -999,6 +1362,13 @@ describe("request id propagation", () => {
         "browser-socket-request",
         Date.now() - 7_000,
       );
+      recordBrowserEdgeResponse({
+        at: Date.now() - 500,
+        requestId: "other-api-request",
+        edgeRequestId: "edge-request",
+        node: "s1",
+        status: 200,
+      });
       const rows: LogRow[] = [];
       const before = sentHeaders.length;
       fetchFailures = 2;
@@ -1038,6 +1408,13 @@ describe("request id propagation", () => {
             transport: "websocket",
             requestId: "browser-socket-request",
             offsetMs: -7_000,
+            edgeResponse: {
+              requestId: "other-api-request",
+              edgeRequestId: "edge-request",
+              node: "s1",
+              status: 200,
+              offsetMs: -500,
+            },
           },
         }),
       );
@@ -1068,6 +1445,8 @@ describe("request id propagation", () => {
           {
             headers: {
               "content-type": "application/json",
+              "content-length": "320",
+              "content-encoding": "gzip",
               [REQUEST_ID_HEADER_NAME]: "4b0c1d7e-8f1a-4c2b-9d3e-5f6a7b8c9d0e",
             },
           },
@@ -1099,13 +1478,69 @@ describe("request id propagation", () => {
       expect(rows).toContainEqual(
         expect.objectContaining({
           level: "error",
-          message: "Endpoint call failed: credits/GET",
+          message: "Endpoint transport failed: GET request",
           metadata: expect.arrayContaining([
             expect.objectContaining({
+              endpoint: "credits/GET",
               failurePhase: "response-body",
               status: 200,
               responseReceived: true,
               responseRequestId: "4b0c1d7e-8f1a-4c2b-9d3e-5f6a7b8c9d0e",
+              bodyReadEvidence: {
+                declaredLengthBytes: 320,
+                hasContentEncoding: true,
+                responseBodyPresent: true,
+                responseBodyUsed: true,
+                appDeadline: null,
+                pagehideDuringRead: false,
+                visibilityAtReadFailure: "visible",
+                timingCandidateCount: null,
+                timingPhase: "unavailable",
+                encodedBodySize: null,
+                decodedBodySize: null,
+              },
+            }),
+          ]),
+        }),
+      );
+
+      const beforeNotification = sentHeaders.length;
+      queuedResponses.push(
+        new Response(
+          new ReadableStream({
+            start(controller): void {
+              controller.error(new DOMException("Aborted", "AbortError"));
+            },
+          }),
+          { status: 403, headers: { "content-type": "application/json" } },
+        ),
+        Response.json({ success: true, data: { unreadCount: 3 } }),
+      );
+      const count = await callApi<CreateApiEndpointAny>(
+        notificationCountDefinition.GET,
+        recordingLogger(rows),
+        {
+          isPublic: true,
+          leadId: "00000000-0000-4000-8000-000000000002",
+          roles: [],
+        },
+        "en-GLOBAL",
+        undefined,
+        undefined,
+      );
+      expect(count).toEqual({ success: true, data: { unreadCount: 3 } });
+      expect(sentHeaders.length - beforeNotification).toBe(2);
+      expect(rows).toContainEqual(
+        expect.objectContaining({
+          level: "info",
+          message: "Endpoint request completed on retry",
+          metadata: expect.arrayContaining([
+            expect.objectContaining({
+              endpoint: "notifications/unread-count/GET",
+              failurePhase: "response-body",
+              status: 403,
+              retryOutcome: "succeeded",
+              retryStatus: 200,
             }),
           ]),
         }),
@@ -1238,8 +1673,8 @@ describe("request id propagation", () => {
       expect(ids[0]).not.toBe(ids[1]);
       expect(rows).toContainEqual(
         expect.objectContaining({
-          level: "error",
-          message: "Endpoint transport failed: PATCH request",
+          level: "info",
+          message: "Endpoint request completed on retry",
           metadata: expect.arrayContaining([
             expect.objectContaining({
               requestId: ids[0],
@@ -1282,7 +1717,16 @@ describe("request id propagation", () => {
     }
   });
 
-  it("reports a first failure once when the retry stalls", async () => {
+  it("waits for a slow read retry to succeed instead of reporting a premature pending error, and reports pending on pagehide", async () => {
+    const originalWindow = Object.getOwnPropertyDescriptor(
+      globalThis,
+      "window",
+    );
+    const page = new EventTarget();
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: page,
+    });
     const { callApi } = await import("./call-api");
     const dom = await import("next-vibe/ui/lib/dom");
     const media = await import("next-vibe/ui/lib/media");
@@ -1290,59 +1734,103 @@ describe("request id propagation", () => {
       "visible",
     );
     const online = spyOn(media, "isOnline").mockReturnValue(true);
-    const retry = Promise.withResolvers<Response>();
-    const reported = Promise.withResolvers<void>();
+    const slowRetry = Promise.withResolvers<Response>();
+    const pagehideRetry = Promise.withResolvers<Response>();
     const rows: LogRow[] = [];
     const logger = recordingLogger(rows);
     const message = "Endpoint transport failed: GET request";
-    const finishRetry = (): void => {
-      retry.resolve(
+    const finishSlowRetry = (): void => {
+      slowRetry.resolve(
         Response.json({
           success: true,
           data: creditsDefinition.GET.examples.responses?.default,
         }),
       );
     };
-    fetchFailures = 1;
-    queuedResponses.push(retry.promise);
-    const result = callApi<CreateApiEndpointAny>(
-      creditsDefinition.GET,
-      {
-        ...logger,
-        error: (text, error, ...metadata): void => {
-          logger.error(text, error, ...metadata);
-          if (text === message) {
-            reported.resolve();
-          }
-        },
-      },
-      {
-        isPublic: true,
-        leadId: "00000000-0000-4000-8000-000000000002",
-        roles: [],
-      },
-      "en-GLOBAL",
-      undefined,
-      undefined,
-    );
+    const finishPagehideRetry = (): void => {
+      pagehideRetry.resolve(
+        Response.json({
+          success: true,
+          data: creditsDefinition.GET.examples.responses?.default,
+        }),
+      );
+    };
     try {
-      await reported.promise;
+      // 1. Slow retry that eventually succeeds counts as HTTP_RETRY with zero errors
+      fetchFailures = 1;
+      queuedResponses.push(slowRetry.promise);
+      const slowResult = callApi<CreateApiEndpointAny>(
+        creditsDefinition.GET,
+        logger,
+        {
+          isPublic: true,
+          leadId: "00000000-0000-4000-8000-000000000002",
+          roles: [],
+        },
+        "en-GLOBAL",
+        undefined,
+        undefined,
+      );
+      await new Promise((resolve) => setTimeout(resolve, 25));
+      expect(rows.filter((row) => row.message === message)).toHaveLength(0);
+      finishSlowRetry();
+      expect((await slowResult).success).toBe(true);
+      expect(rows.filter((row) => row.message === message)).toHaveLength(0);
+      expect(rows).toContainEqual(
+        expect.objectContaining({
+          level: "info",
+          message: "Endpoint request completed on retry",
+          metadata: expect.arrayContaining([
+            expect.objectContaining({
+              retryOutcome: "succeeded",
+              retryStatus: 200,
+            }),
+          ]),
+        }),
+      );
+
+      // 2. Pagehide while retry is in flight reports the first failure once with retryOutcome: "pending"
+      rows.length = 0;
+      fetchFailures = 1;
+      queuedResponses.push(pagehideRetry.promise);
+      const interruptedResult = callApi<CreateApiEndpointAny>(
+        creditsDefinition.GET,
+        logger,
+        {
+          isPublic: true,
+          leadId: "00000000-0000-4000-8000-000000000002",
+          roles: [],
+        },
+        "en-GLOBAL",
+        undefined,
+        undefined,
+      );
+      await new Promise((resolve) => setTimeout(resolve, 25));
+      page.dispatchEvent(
+        Object.assign(new Event("pagehide"), { persisted: false }),
+      );
       const reports = rows.filter((row) => row.message === message);
       expect(reports).toHaveLength(1);
       expect(reports[0]?.metadata).toContainEqual(
         expect.objectContaining({ retryOutcome: "pending", retryStatus: null }),
       );
-      finishRetry();
-      expect((await result).success).toBe(true);
+      finishPagehideRetry();
+      expect((await interruptedResult).success).toBe(true);
       expect(rows.filter((row) => row.message === message)).toHaveLength(1);
     } finally {
-      finishRetry();
+      finishSlowRetry();
+      finishPagehideRetry();
       fetchFailures = 0;
       queuedResponses.length = 0;
       visibility.mockRestore();
       online.mockRestore();
+      Object.defineProperty(
+        globalThis,
+        "window",
+        originalWindow ?? { configurable: true, value: undefined },
+      );
     }
-  }, 8000);
+  });
 
   it.each([true, false])(
     "preserves the original hidden failure when recovery succeeds=%s",
@@ -1413,8 +1901,13 @@ describe("request id propagation", () => {
         const failures = rows.filter(
           (row) => row.message === "Endpoint transport failed: GET request",
         );
-        expect(failures).toHaveLength(recovers ? 1 : 2);
-        expect(failures[0]?.metadata).toContainEqual(
+        expect(failures).toHaveLength(recovers ? 0 : 2);
+        const firstReport = recovers
+          ? rows.find(
+              (row) => row.message === "Endpoint request completed on retry",
+            )
+          : failures[0];
+        expect(firstReport?.metadata).toContainEqual(
           expect.objectContaining({
             requestId: ids[0],
             retryRequestId: ids[1],
@@ -1444,6 +1937,128 @@ describe("request id propagation", () => {
           globalThis,
           "document",
           originalDocument ?? { configurable: true, value: undefined },
+        );
+        Object.defineProperty(
+          navigator,
+          "onLine",
+          originalOnline ?? { configurable: true, value: undefined },
+        );
+      }
+    },
+  );
+
+  it.each([true, false])(
+    "keeps a hidden read pending until its document can retry, or is discarded (%s)",
+    async (discarded) => {
+      const originalDocument = Object.getOwnPropertyDescriptor(
+        globalThis,
+        "document",
+      );
+      const originalWindow = Object.getOwnPropertyDescriptor(
+        globalThis,
+        "window",
+      );
+      const originalOnline = Object.getOwnPropertyDescriptor(
+        navigator,
+        "onLine",
+      );
+      const waiting = Promise.withResolvers<void>();
+      const events = new EventTarget();
+      const page = new EventTarget();
+      const doc = {
+        visibilityState: "hidden",
+        addEventListener(type: string, fn: EventListener): void {
+          events.addEventListener(type, fn);
+          waiting.resolve();
+        },
+        removeEventListener: events.removeEventListener.bind(events),
+      };
+      Object.defineProperty(globalThis, "document", {
+        configurable: true,
+        value: doc,
+      });
+      Object.defineProperty(globalThis, "window", {
+        configurable: true,
+        value: page,
+      });
+      Object.defineProperty(navigator, "onLine", {
+        configurable: true,
+        value: false,
+      });
+      try {
+        const { callApi } = await import("./call-api");
+        const timeout = spyOn(globalThis, "setTimeout");
+        const rows: LogRow[] = [];
+        const before = sentHeaders.length;
+        fetchFailures = 1;
+        queuedResponses.push(
+          Response.json({
+            success: true,
+            data: creditsDefinition.GET.examples.responses?.default,
+          }),
+        );
+        try {
+          const pending = callApi<CreateApiEndpointAny>(
+            creditsDefinition.GET,
+            recordingLogger(rows),
+            {
+              isPublic: true,
+              leadId: "00000000-0000-4000-8000-000000000002",
+              roles: [],
+            },
+            "en-GLOBAL",
+            undefined,
+            undefined,
+          );
+          await waiting.promise;
+          expect(timeout.mock.calls.map(([, delay]) => delay)).not.toContain(
+            10 * 60 * 1000,
+          );
+          page.dispatchEvent(
+            Object.assign(new Event("pagehide"), { persisted: true }),
+          );
+          doc.visibilityState = "visible";
+          events.dispatchEvent(new Event("visibilitychange"));
+          await Promise.resolve();
+          expect(sentHeaders.length - before).toBe(1);
+          if (discarded) {
+            page.dispatchEvent(
+              Object.assign(new Event("pagehide"), { persisted: false }),
+            );
+          } else {
+            Object.defineProperty(navigator, "onLine", {
+              configurable: true,
+              value: true,
+            });
+            page.dispatchEvent(new Event("online"));
+          }
+          expect((await pending).success).toBe(!discarded);
+          expect(sentHeaders.length - before).toBe(discarded ? 1 : 2);
+          expect(
+            rows.filter(
+              (row) => row.message === "Endpoint transport failed: GET request",
+            ),
+          ).toHaveLength(discarded ? 1 : 0);
+          expect(
+            rows.filter(
+              (row) => row.message === "Endpoint request completed on retry",
+            ),
+          ).toHaveLength(discarded ? 0 : 1);
+        } finally {
+          timeout.mockRestore();
+        }
+      } finally {
+        fetchFailures = 0;
+        queuedResponses.length = 0;
+        Object.defineProperty(
+          globalThis,
+          "document",
+          originalDocument ?? { configurable: true, value: undefined },
+        );
+        Object.defineProperty(
+          globalThis,
+          "window",
+          originalWindow ?? { configurable: true, value: undefined },
         );
         Object.defineProperty(
           navigator,
@@ -1519,8 +2134,12 @@ describe("request id propagation", () => {
       const failures = rows.filter((row) =>
         row.message.startsWith("Endpoint transport failed"),
       );
-      expect(failures).toHaveLength(1);
-      expect(failures[0]?.metadata).toContainEqual(
+      expect(failures).toHaveLength(0);
+      const recovery = rows.find(
+        (row) => row.message === "Endpoint request completed on retry",
+      );
+      expect(recovery?.level).toBe("info");
+      expect(recovery?.metadata).toContainEqual(
         expect.objectContaining({
           endpoint: "user/public/signup/PATCH",
           requestId: ids[0],
@@ -1544,6 +2163,548 @@ describe("request id propagation", () => {
         "onLine",
         originalOnline ?? { configurable: true, value: undefined },
       );
+    }
+  });
+
+  it("counts online idempotent read aborts during pagehide teardown without suppressing writes or prolonged hidden drops", async () => {
+    const { isIdempotentReadUnloadedDuringTeardown } =
+      await import("./call-api-report-policy");
+    const { OperationalOutcome, isClientOperationalOutcome } =
+      await import("../../logger/operational-outcomes");
+
+    expect(
+      isClientOperationalOutcome(
+        OperationalOutcome.HTTP_READ_ABORTED_ON_PAGEHIDE,
+      ),
+    ).toBe(true);
+    expect(
+      isIdempotentReadUnloadedDuringTeardown({
+        isIdempotentRead: true,
+        isBrowserNetworkLoss: true,
+        onlineAtFailure: true,
+        pageUnloaded: true,
+        sawVisibleBeforeUnload: false,
+        waitedForVisibleMs: 5,
+      }),
+    ).toBe(true);
+    expect(
+      isIdempotentReadUnloadedDuringTeardown({
+        isIdempotentRead: false,
+        isBrowserNetworkLoss: true,
+        onlineAtFailure: true,
+        pageUnloaded: true,
+        sawVisibleBeforeUnload: false,
+        waitedForVisibleMs: 5,
+      }),
+    ).toBe(false);
+    expect(
+      isIdempotentReadUnloadedDuringTeardown({
+        isIdempotentRead: true,
+        isBrowserNetworkLoss: true,
+        onlineAtFailure: false,
+        pageUnloaded: true,
+        sawVisibleBeforeUnload: false,
+        waitedForVisibleMs: 5,
+      }),
+    ).toBe(false);
+    expect(
+      isIdempotentReadUnloadedDuringTeardown({
+        isIdempotentRead: true,
+        isBrowserNetworkLoss: true,
+        onlineAtFailure: true,
+        pageUnloaded: true,
+        sawVisibleBeforeUnload: true,
+        waitedForVisibleMs: 5,
+      }),
+    ).toBe(false);
+    expect(
+      isIdempotentReadUnloadedDuringTeardown({
+        isIdempotentRead: true,
+        isBrowserNetworkLoss: true,
+        onlineAtFailure: true,
+        pageUnloaded: true,
+        sawVisibleBeforeUnload: false,
+        waitedForVisibleMs: 5_000,
+      }),
+    ).toBe(false);
+
+    const originalDocument = Object.getOwnPropertyDescriptor(
+      globalThis,
+      "document",
+    );
+    const originalWindow = Object.getOwnPropertyDescriptor(
+      globalThis,
+      "window",
+    );
+    const originalOnline = Object.getOwnPropertyDescriptor(navigator, "onLine");
+    const docEvents = new EventTarget();
+    const pageEvents = new EventTarget();
+    let waiting = Promise.withResolvers<void>();
+    const doc = {
+      visibilityState: "hidden",
+      addEventListener: (type: string, listener: EventListener): void => {
+        docEvents.addEventListener(type, listener);
+        if (type === "visibilitychange") {
+          waiting.resolve();
+        }
+      },
+      removeEventListener: (type: string, listener: EventListener): void => {
+        docEvents.removeEventListener(type, listener);
+      },
+    };
+    const page = {
+      addEventListener: (type: string, listener: EventListener): void => {
+        pageEvents.addEventListener(type, listener);
+      },
+      removeEventListener: (type: string, listener: EventListener): void => {
+        pageEvents.removeEventListener(type, listener);
+      },
+      dispatchEvent: (event: Event): boolean => pageEvents.dispatchEvent(event),
+    };
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      value: doc,
+    });
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: page,
+    });
+    Object.defineProperty(navigator, "onLine", {
+      configurable: true,
+      value: true,
+    });
+    try {
+      const { callApi } = await import("./call-api");
+
+      // 1. Online GET aborted right before pagehide (3o-uGXOeL5Iwts0q)
+      const getRows: LogRow[] = [];
+      fetchFailures = 1;
+      const pendingGet = callApi<CreateApiEndpointAny>(
+        creditsDefinition.GET,
+        recordingLogger(getRows),
+        {
+          isPublic: true,
+          leadId: "00000000-0000-4000-8000-000000000002",
+          roles: [],
+        },
+        "en-GLOBAL",
+        undefined,
+        undefined,
+      );
+      await waiting.promise;
+      page.dispatchEvent(
+        Object.assign(new Event("pagehide"), { persisted: false }),
+      );
+      expect((await pendingGet).success).toBe(false);
+      expect(
+        getRows.filter((row) =>
+          row.message.startsWith("Endpoint transport failed"),
+        ),
+      ).toHaveLength(0);
+      expect(
+        getRows.filter(
+          (row) =>
+            row.level === "info" &&
+            row.message === OperationalOutcome.HTTP_READ_ABORTED_ON_PAGEHIDE,
+        ),
+      ).toHaveLength(1);
+
+      // 2. Online signup-confirm read-only PATCH poll aborted on pagehide (RLuIkiTysK3RUqY7)
+      waiting = Promise.withResolvers<void>();
+      const patchRows: LogRow[] = [];
+      fetchFailures = 1;
+      const pendingPatch = callApi<CreateApiEndpointAny>(
+        signupDefinition.PATCH,
+        recordingLogger(patchRows),
+        {
+          isPublic: true,
+          leadId: "00000000-0000-4000-8000-000000000002",
+          roles: [],
+        },
+        "en-GLOBAL",
+        { token: "fixture-token" },
+        undefined,
+        undefined,
+        { retryReadOnlyTransport: true },
+      );
+      await waiting.promise;
+      page.dispatchEvent(
+        Object.assign(new Event("pagehide"), { persisted: false }),
+      );
+      expect((await pendingPatch).success).toBe(false);
+      expect(
+        patchRows.filter((row) =>
+          row.message.startsWith("Endpoint transport failed"),
+        ),
+      ).toHaveLength(0);
+      expect(
+        patchRows.filter(
+          (row) =>
+            row.level === "info" &&
+            row.message === OperationalOutcome.HTTP_READ_ABORTED_ON_PAGEHIDE,
+        ),
+      ).toHaveLength(1);
+
+      // 3. Visible read retry interrupted when the tab hides waits once and recovers to HTTP_RETRY (YhzBprLC0KsBJl8u)
+      waiting = Promise.withResolvers<void>();
+      doc.visibilityState = "visible";
+      const retryRows: LogRow[] = [];
+      const secondAttempt = Promise.withResolvers<Response>();
+      const before = sentHeaders.length;
+      fetchFailures = 1;
+      queuedResponses.push(
+        secondAttempt.promise,
+        Response.json({
+          success: true,
+          data: creditsDefinition.GET.examples.responses?.default,
+        }),
+      );
+      const pendingRetryRecovery = callApi<CreateApiEndpointAny>(
+        creditsDefinition.GET,
+        recordingLogger(retryRows),
+        {
+          isPublic: true,
+          leadId: "00000000-0000-4000-8000-000000000002",
+          roles: [],
+        },
+        "en-GLOBAL",
+        undefined,
+        undefined,
+      );
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      doc.visibilityState = "hidden";
+      secondAttempt.reject(new TypeError("Failed to fetch"));
+      await waiting.promise;
+      doc.visibilityState = "visible";
+      docEvents.dispatchEvent(new Event("visibilitychange"));
+      expect((await pendingRetryRecovery).success).toBe(true);
+      expect(sentHeaders.length - before).toBe(3);
+      expect(
+        retryRows.filter((row) =>
+          row.message.startsWith("Endpoint transport failed"),
+        ),
+      ).toHaveLength(0);
+      expect(
+        retryRows.filter(
+          (row) =>
+            row.level === "info" &&
+            row.message === OperationalOutcome.HTTP_RETRY,
+        ),
+      ).toHaveLength(1);
+    } finally {
+      fetchFailures = 0;
+      queuedResponses.length = 0;
+      Object.defineProperty(
+        globalThis,
+        "document",
+        originalDocument ?? { configurable: true, value: undefined },
+      );
+      Object.defineProperty(
+        globalThis,
+        "window",
+        originalWindow ?? { configurable: true, value: undefined },
+      );
+      Object.defineProperty(
+        navigator,
+        "onLine",
+        originalOnline ?? { configurable: true, value: undefined },
+      );
+    }
+  });
+
+  it("counts verified third-party HTML-200 captive-portal intercepts and returns localized guidance while keeping edge HTML responses at error", async () => {
+    const { isThirdPartyHtmlPortalResponse } =
+      await import("./call-api-report-policy");
+    const { OperationalOutcome, isClientOperationalOutcome } =
+      await import("../../logger/operational-outcomes");
+    const { callApi } = await import("./call-api");
+
+    const portalBase: Parameters<typeof isThirdPartyHtmlPortalResponse>[0] = {
+      status: 200,
+      contentType: "text/html",
+      responseType: "basic",
+      hasVibeCors: false,
+      haUpstreamObserved: false,
+      edgeRequestId: null,
+      edgeTimingNode: null,
+      proxyTimingStage: null,
+      responseRequestId: null,
+      via: null,
+      poweredBy: null,
+      servedBy: null,
+    };
+    expect(
+      isClientOperationalOutcome(OperationalOutcome.NETWORK_PORTAL_INTERCEPTED),
+    ).toBe(true);
+    expect(isThirdPartyHtmlPortalResponse(portalBase)).toBe(true);
+    expect(
+      isThirdPartyHtmlPortalResponse({ ...portalBase, via: "1.1 Caddy" }),
+    ).toBe(false);
+    expect(
+      isThirdPartyHtmlPortalResponse({
+        ...portalBase,
+        edgeTimingNode: "s1",
+      }),
+    ).toBe(false);
+    expect(
+      isThirdPartyHtmlPortalResponse({ ...portalBase, hasVibeCors: true }),
+    ).toBe(false);
+    expect(
+      isThirdPartyHtmlPortalResponse({ ...portalBase, poweredBy: "Next.js" }),
+    ).toBe(false);
+    expect(
+      isThirdPartyHtmlPortalResponse({ ...portalBase, status: 502 }),
+    ).toBe(false);
+    expect(
+      isThirdPartyHtmlPortalResponse({
+        ...portalBase,
+        contentType: "text/plain",
+      }),
+    ).toBe(false);
+
+    // Full callApi round-trip for captive-portal lighttpd HTML-200 (ja7BM0n7-PWgkDgT)
+    const portalRows: LogRow[] = [];
+    const portalResponse = new Response(
+      "<html><script>location='http://portal.local/'</script></html>",
+      {
+        status: 200,
+        headers: {
+          "content-type": "text/html",
+          server: "lighttpd/1.4.19",
+        },
+      },
+    );
+    Object.defineProperty(portalResponse, "type", { value: "basic" });
+    queuedResponses.push(portalResponse);
+    const portalResult = await callApi<CreateApiEndpointAny>(
+      creditsDefinition.GET,
+      recordingLogger(portalRows),
+      {
+        isPublic: true,
+        leadId: "00000000-0000-4000-8000-000000000002",
+        roles: [],
+      },
+      "de-DE",
+      undefined,
+      undefined,
+    );
+    expect(portalResult.success).toBe(false);
+    if (!portalResult.success) {
+      expect(portalResult.expected).toBe(true);
+      expect(portalResult.message).toContain("WLAN");
+      expect(portalResult.message).not.toContain("status 200");
+    }
+    expect(
+      portalRows.filter((row) => row.level === "error"),
+    ).toHaveLength(0);
+    expect(
+      portalRows.filter(
+        (row) =>
+          row.level === "info" &&
+          row.message === OperationalOutcome.NETWORK_PORTAL_INTERCEPTED,
+      ),
+    ).toHaveLength(1);
+
+    // An HTML-200 carrying our edge `via: 1.1 Caddy` header remains an error
+    const edgeRows: LogRow[] = [];
+    const edgeHtmlResponse = new Response("<html><body>edge</body></html>", {
+      status: 200,
+      headers: {
+        "content-type": "text/html",
+        via: "1.1 Caddy",
+      },
+    });
+    Object.defineProperty(edgeHtmlResponse, "type", { value: "basic" });
+    queuedResponses.push(edgeHtmlResponse);
+    const edgeResult = await callApi<CreateApiEndpointAny>(
+      creditsDefinition.GET,
+      recordingLogger(edgeRows),
+      {
+        isPublic: true,
+        leadId: "00000000-0000-4000-8000-000000000002",
+        roles: [],
+      },
+      "en-GLOBAL",
+      undefined,
+      undefined,
+    );
+    expect(edgeResult.success).toBe(false);
+    if (!edgeResult.success) {
+      expect(edgeResult.expected).toBeUndefined();
+    }
+    expect(
+      edgeRows.filter(
+        (row) =>
+          row.level === "error" && row.message === "callApi: non-JSON response",
+      ),
+    ).toHaveLength(1);
+  });
+
+  it("backs off and grants a second retry for idempotent GET reads during a concurrent WebSocket transport drop", async () => {
+    const documentDescriptor = Object.getOwnPropertyDescriptor(
+      globalThis,
+      "document",
+    );
+    const windowDescriptor = Object.getOwnPropertyDescriptor(
+      globalThis,
+      "window",
+    );
+    const navigatorDescriptor = Object.getOwnPropertyDescriptor(
+      navigator,
+      "onLine",
+    );
+    const pageEvents = new EventTarget();
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      value: {
+        visibilityState: "visible",
+        addEventListener: pageEvents.addEventListener.bind(pageEvents),
+        removeEventListener: pageEvents.removeEventListener.bind(pageEvents),
+      },
+    });
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: {
+        location: {
+          origin: "http://localhost",
+          href: "http://localhost/en-GLOBAL/threads/private/abc",
+          pathname: "/en-GLOBAL/threads/private/abc",
+        },
+        addEventListener: pageEvents.addEventListener.bind(pageEvents),
+        removeEventListener: pageEvents.removeEventListener.bind(pageEvents),
+        dispatchEvent: pageEvents.dispatchEvent.bind(pageEvents),
+      },
+    });
+    Object.defineProperty(navigator, "onLine", {
+      configurable: true,
+      value: true,
+    });
+    const { callApi, setConcurrentDropRetryDelaysForTests } =
+      await import("./call-api");
+    const { OperationalOutcome } =
+      await import("../../logger/operational-outcomes");
+    setConcurrentDropRetryDelaysForTests([15, 25]);
+    try {
+      // 1. Concurrent WS drop (-232 ms, _YWar9kTzQ1n649w): retry 1 also drops,
+      // retry 2 succeeds after backoff -> single HTTP_RETRY, zero errors.
+      const recoveredRows: LogRow[] = [];
+      const beforeRecovered = sentHeaders.length;
+      recordBrowserTransportFailure(
+        "websocket",
+        "ws-concurrent-drop-1",
+        Date.now() - 232,
+      );
+      fetchFailures = 2;
+      queuedResponses.push(
+        Response.json({
+          success: true,
+          data: creditsDefinition.GET.examples.responses?.default,
+        }),
+      );
+      const startedAt = Date.now();
+      const recoveredResult = await callApi<CreateApiEndpointAny>(
+        creditsDefinition.GET,
+        recordingLogger(recoveredRows),
+        {
+          isPublic: true,
+          leadId: "00000000-0000-4000-8000-000000000002",
+          roles: [],
+        },
+        "en-GLOBAL",
+        undefined,
+        undefined,
+      );
+      expect(Date.now() - startedAt).toBeGreaterThanOrEqual(30);
+      expect(recoveredResult.success).toBe(true);
+      expect(sentHeaders.length - beforeRecovered).toBe(3);
+      expect(
+        recoveredRows.filter((row) => row.level === "error"),
+      ).toHaveLength(0);
+      expect(
+        recoveredRows.filter(
+          (row) =>
+            row.level === "info" &&
+            row.message === OperationalOutcome.HTTP_RETRY,
+        ),
+      ).toHaveLength(1);
+
+      // 2. Sustained outage: all 3 attempts fail -> still reports error.
+      const outageRows: LogRow[] = [];
+      const beforeOutage = sentHeaders.length;
+      recordBrowserTransportFailure(
+        "websocket",
+        "ws-concurrent-drop-2",
+        Date.now() - 100,
+      );
+      fetchFailures = 3;
+      const outageResult = await callApi<CreateApiEndpointAny>(
+        creditsDefinition.GET,
+        recordingLogger(outageRows),
+        {
+          isPublic: true,
+          leadId: "00000000-0000-4000-8000-000000000002",
+          roles: [],
+        },
+        "en-GLOBAL",
+        undefined,
+        undefined,
+      );
+      expect(outageResult.success).toBe(false);
+      expect(sentHeaders.length - beforeOutage).toBe(3);
+      expect(
+        outageRows.filter(
+          (row) =>
+            row.level === "error" &&
+            row.message === "Endpoint transport failed: GET request",
+        ).length,
+      ).toBeGreaterThanOrEqual(1);
+
+      // 3. Pagehide during backoff aborts immediately without sending retry 2.
+      setConcurrentDropRetryDelaysForTests([5_000, 5_000]);
+      const unloadRows: LogRow[] = [];
+      const beforeUnload = sentHeaders.length;
+      recordBrowserTransportFailure(
+        "websocket",
+        "ws-concurrent-drop-3",
+        Date.now() - 50,
+      );
+      fetchFailures = 1;
+      const unloadPromise = callApi<CreateApiEndpointAny>(
+        creditsDefinition.GET,
+        recordingLogger(unloadRows),
+        {
+          isPublic: true,
+          leadId: "00000000-0000-4000-8000-000000000002",
+          roles: [],
+        },
+        "en-GLOBAL",
+        undefined,
+        undefined,
+      );
+      await new Promise((resolve) => {
+        setTimeout(resolve, 10);
+      });
+      pageEvents.dispatchEvent(
+        Object.assign(new Event("pagehide"), { persisted: false }),
+      );
+      const unloadResult = await unloadPromise;
+      expect(unloadResult.success).toBe(false);
+      expect(sentHeaders.length - beforeUnload).toBe(1);
+    } finally {
+      setConcurrentDropRetryDelaysForTests();
+      if (documentDescriptor) {
+        Object.defineProperty(globalThis, "document", documentDescriptor);
+      } else {
+        Reflect.deleteProperty(globalThis, "document");
+      }
+      if (windowDescriptor) {
+        Object.defineProperty(globalThis, "window", windowDescriptor);
+      } else {
+        Reflect.deleteProperty(globalThis, "window");
+      }
+      if (navigatorDescriptor) {
+        Object.defineProperty(navigator, "onLine", navigatorDescriptor);
+      }
     }
   });
 

@@ -5,12 +5,12 @@ export const translations: typeof enTranslations = {
     maintenance: "Maintenance",
   },
   post: {
-    title: "Nettoyage des médias invités",
-    titleShort: "Nettoyage des médias invités",
+    title: "Nettoyage des fichiers incognito et invités",
+    titleShort: "Conservation des fichiers",
     description:
-      "Supprime les médias générés par des invités dans les discussions incognito et les exécutions d'outils autonomes, une fois la durée de conservation dépassée. Uniquement pour les invités qui ne se sont jamais inscrits ni connectés. Les fils enregistrés et les fichiers des comptes ne sont jamais touchés.",
+      "Les fichiers des chats incognito et des outils utilisés en mode invité sont supprimés au bout de quatre mois. Le même délai s’applique aux fichiers incognito créés avec une session ouverte.",
     container: {
-      title: "Nettoyage des médias invités",
+      title: "Nettoyage des fichiers incognito et invités",
       description: "Lancer ou prévisualiser le nettoyage",
     },
     fields: {
@@ -37,7 +37,7 @@ export const translations: typeof enTranslations = {
       skippedTooNew: "Conservés : dans la durée de conservation",
       skippedUserOwned: "Conservés : appartiennent à un compte",
       skippedUnowned: "Conservés : sans propriétaire",
-      skippedAccountLead: "Conservés : lead lié à un compte",
+      skippedAccountLead: "Conservés : fichiers Studio liés à un compte",
       deferred: "Reportés à la prochaine exécution",
       failed: "Échecs",
       rowsDeleted: "Entrées Studio supprimées",
@@ -46,21 +46,21 @@ export const translations: typeof enTranslations = {
     },
     success: {
       title: "Nettoyage terminé",
-      description: "Médias invités expirés supprimés",
+      description: "Vérification de la durée de conservation terminée",
     },
   },
   errors: {
     scheduledOnly:
-      "Seule la tâche planifiée de production peut supprimer ces fichiers.",
-    failed: "Échec du nettoyage des médias invités : {{error}}",
+      "Seule la tâche planifiée en production peut supprimer ces fichiers.",
+    failed: "Le nettoyage des fichiers a échoué: {{error}}",
     server: {
       title: "Erreur de nettoyage",
-      description: "Échec du nettoyage des médias invités",
+      description: "Le nettoyage des fichiers a échoué",
     },
   },
   task: {
-    name: "Nettoyage des médias invités",
+    name: "Nettoyage des fichiers incognito et invités",
     description:
-      "Suppression quotidienne des médias invités expirés des discussions incognito et des exécutions d'outils autonomes",
+      "Supprime chaque jour les fichiers dont le délai de conservation est écoulé, dans les chats incognito et les outils utilisés en mode invité.",
   },
 };

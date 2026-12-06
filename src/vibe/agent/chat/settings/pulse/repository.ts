@@ -21,6 +21,8 @@ import type { ChatSettings } from "../db";
 import {
   AUTOPILOT_DEFAULT_SCHEDULE,
   AUTOPILOT_MAX_TURNS,
+  defaultAutopilotScheduleForUser,
+  defaultDreamerScheduleForUser,
   DREAM_DEFAULT_SCHEDULE,
   DREAM_MAX_TURNS,
   MAMA_DEFAULT_SCHEDULE,
@@ -178,7 +180,8 @@ export async function ensureDreamTask(
   const existing = await findExistingPulseTask(userId, "Dreaming");
   const id = existing?.id ?? dreamTaskId(userId);
   const enabled = settings.dreamerEnabled ?? false;
-  const schedule = settings.dreamerSchedule ?? DREAM_DEFAULT_SCHEDULE;
+  const schedule =
+    settings.dreamerSchedule ?? defaultDreamerScheduleForUser(userId);
   const lastExecutedAt = pulseEnableWatermark(existing, enabled, schedule);
   const rawFavoriteId = settings.dreamerFavoriteId ?? undefined;
   // Never store the bare skill slug as a favoriteId (legacy tasks did this
@@ -258,7 +261,8 @@ export async function ensureAutopilotTask(
   const existing = await findExistingPulseTask(userId, "Autopilot");
   const id = existing?.id ?? autopilotTaskId(userId);
   const enabled = settings.autopilotEnabled ?? false;
-  const schedule = settings.autopilotSchedule ?? AUTOPILOT_DEFAULT_SCHEDULE;
+  const schedule =
+    settings.autopilotSchedule ?? defaultAutopilotScheduleForUser(userId);
   const lastExecutedAt = pulseEnableWatermark(existing, enabled, schedule);
   const rawFavoriteId = settings.autopilotFavoriteId ?? undefined;
   const favoriteId =

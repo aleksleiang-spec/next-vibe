@@ -570,6 +570,19 @@ export const apiClient = {
     await queryClient.invalidateQueries({ queryKey });
   },
 
+  /** Refresh each cached request for an endpoint after changing its records. */
+  refetchEndpointVariants: async (
+    endpoint: CreateApiEndpointAny,
+    logger: EndpointLogger,
+  ): Promise<void> => {
+    const key = buildKey("query", endpoint, undefined, logger, undefined);
+    await queryClient.invalidateQueries({
+      predicate: ({ queryKey: [candidate] }) =>
+        typeof candidate === "string" &&
+        (candidate === key || candidate.startsWith(`${key}-`)),
+    });
+  },
+
   /**
    * Get current query state from React Query cache
    */

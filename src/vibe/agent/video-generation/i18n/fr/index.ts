@@ -151,6 +151,10 @@ export const translations: typeof enTranslations = {
         "La tâche vidéo s'est terminée avec le statut : {{status}}",
       requestAborted: "La génération vidéo a été interrompue",
       requestTimedOut: "Délai dépassé en attendant la génération vidéo",
+      providerPolicyRefused:
+        "Le fournisseur vidéo a refusé la demande en vertu de ses règles de contenu. Aucun crédit n’a été débité.",
+      providerPolicyRefusedTool:
+        "Le fournisseur vidéo a refusé la demande en vertu de ses règles de contenu. Aucun crédit n’a été débité. Explique le refus à la personne. Attends qu’elle indique quoi changer avant de réessayer.",
       contentRejected:
         "Refusé par le filtre de contenu du fournisseur vidéo : {{error}}. C'est un refus, pas une panne. Reformulez le prompt ou choisissez un modèle moins filtré. Rien ne vous a été facturé.",
       providerOutage:

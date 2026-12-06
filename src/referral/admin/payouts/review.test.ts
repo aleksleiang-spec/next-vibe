@@ -5,6 +5,7 @@ import { UserRole } from "next-vibe/identity/roles/enum";
 import { Platform } from "next-vibe/platforms/platforms";
 
 import grant from "@/credits/admin-add/definition";
+import { CreditGrantReason } from "@/credits/enum";
 import ledger from "@/credits/history/definition";
 
 import { PayoutCurrency, PayoutStatus } from "../../enum";
@@ -37,13 +38,21 @@ describe("credit grants and partner payout review", () => {
   test("uses the verified account ID and preserves an exact whole-credit grant", () => {
     const recipient = grant.GET.responseSchema.parse(grant.GET.examples.responses?.default);
     expect(recipient).toMatchObject({ id: customer.id, email: "customer@example.test" });
-    expect(grant.POST.requestSchema.parse({ targetUserId: recipient.id, amount: "137" })).toEqual({
+    const reason = CreditGrantReason.COMPENSATION;
+    expect(
+      grant.POST.requestSchema.parse({ targetUserId: recipient.id, amount: "137", reason }),
+    ).toEqual({
       targetUserId: recipient.id,
       amount: 137,
+      reason,
     });
+    // Every admin grant is audited: a grant without a reason is rejected.
+    expect(
+      grant.POST.requestSchema.safeParse({ targetUserId: recipient.id, amount: "137" }).success,
+    ).toBe(false);
     for (const amount of ["", "137.5", "-137"]) {
       expect(
-        grant.POST.requestSchema.safeParse({ targetUserId: recipient.id, amount }).success,
+        grant.POST.requestSchema.safeParse({ targetUserId: recipient.id, amount, reason }).success,
       ).toBe(false);
     }
     const history = ledger.GET.responseSchema.parse(ledger.GET.examples.responses?.adminLedger);

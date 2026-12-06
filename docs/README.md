@@ -6,7 +6,7 @@ Complete documentation for the NextVibe framework.
 
 - **[Quick Start](guides/quickstart.md)** - Get up and running in 5 minutes
 - **[Main README](../README.md)** - Framework overview, all interfaces, key concepts
-- **[Unbottled.ai](https://unbottled.ai)** - The flagship: a full commercial AI chat platform (<!-- model-count -->125+<!-- /model-count --> chat models) built with NextVibe
+- **[Unbottled.ai](https://unbottled.ai)** - The flagship: a full commercial AI chat platform (<!-- model-count -->130+<!-- /model-count --> chat models) built with NextVibe
 
 ---
 

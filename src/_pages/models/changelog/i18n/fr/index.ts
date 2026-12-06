@@ -5,7 +5,7 @@ export const translations: typeof enTranslations = {
     category: "Modèles d'IA",
     title: "Changelog modèles IA : ajouts et prix | {{appName}}",
     description:
-      "Chaque changement de modèle sur {{appName}}, daté : nouveaux modèles, modèles retirés et remplaçants, prix et niveaux. Tiré de notre registre. Flux RSS inclus.",
+      "Chaque changement de modèle sur {{appName}}, daté : ajouts, retraits, remplaçants, prix et niveaux. Issu de notre registre, avec flux RSS.",
     imageAlt: "Changelog des modèles sur {{appName}}",
     keywords:
       "changelog modèles IA, nouveaux modèles IA, prix LLM, modèles IA retirés, mises à jour modèles non censurés, {{appName}}",

@@ -205,9 +205,11 @@ export class ChatSettingsRepository {
         ttsLanguage: setting.ttsLanguage ?? undefined,
         sttLanguage: setting.sttLanguage ?? undefined,
         viewMode: setting.viewMode ?? defaults.viewMode,
+        detailsDisplay: setting.detailsDisplay ?? defaults.detailsDisplay,
         searchProvider: setting.searchProvider ?? defaults.searchProvider,
         codingAgent: setting.codingAgent ?? defaults.codingAgent,
         turnStepLimit: setting.turnStepLimit ?? defaults.turnStepLimit,
+        turnCreditLimit: setting.turnCreditLimit ?? defaults.turnCreditLimit,
         dreamerEnabled: setting.dreamerEnabled ?? false,
         dreamerFavoriteId: setting.dreamerFavoriteId ?? null,
         dreamerSchedule: setting.dreamerSchedule ?? DREAM_DEFAULT_SCHEDULE,
@@ -343,6 +345,12 @@ export class ChatSettingsRepository {
                 : data.viewMode === defaults.viewMode
                   ? null
                   : undefined,
+            detailsDisplay:
+              data.detailsDisplay === undefined
+                ? undefined
+                : data.detailsDisplay === defaults.detailsDisplay
+                  ? null
+                  : data.detailsDisplay,
             searchProvider:
               data.searchProvider !== undefined
                 ? data.searchProvider
@@ -350,6 +358,7 @@ export class ChatSettingsRepository {
             codingAgent:
               data.codingAgent !== undefined ? data.codingAgent : undefined,
             turnStepLimit: data.turnStepLimit,
+            turnCreditLimit: data.turnCreditLimit,
             dreamerEnabled:
               data.dreamerEnabled !== undefined
                 ? data.dreamerEnabled
@@ -432,11 +441,17 @@ export class ChatSettingsRepository {
               data.viewMode && data.viewMode !== defaults.viewMode
                 ? data.viewMode
                 : null,
+            detailsDisplay:
+              data.detailsDisplay &&
+              data.detailsDisplay !== defaults.detailsDisplay
+                ? data.detailsDisplay
+                : null,
             searchProvider:
               data.searchProvider !== undefined ? data.searchProvider : null,
             codingAgent:
               data.codingAgent !== undefined ? data.codingAgent : null,
             turnStepLimit: data.turnStepLimit ?? null,
+            turnCreditLimit: data.turnCreditLimit ?? null,
             dreamerEnabled:
               data.dreamerEnabled !== undefined ? data.dreamerEnabled : null,
             dreamerFavoriteId:

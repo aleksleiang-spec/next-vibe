@@ -4,16 +4,21 @@ import { render } from "@react-email/render";
 import { expect, spyOn, test } from "bun:test";
 import { coreClientEnv } from "next-vibe/core/env-client";
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
-import { success } from "next-vibe/core/route/response.schema";
+import {
+  ErrorResponseTypes,
+  fail,
+  success,
+} from "next-vibe/core/route/response.schema";
 import { createEndpointLogger } from "next-vibe/logger/server";
 
 import { getTemplate } from "@/generated/email";
 import { buildListUnsubscribeHeaders } from "@/messenger/providers/email/list-unsubscribe";
 import { createTrackingContext } from "@/messenger/providers/email/smtp-client/components/tracking_context.email";
+import { scopedTranslation as smtpTranslation } from "@/messenger/providers/email/smtp-client/i18n";
 import { SmtpSendingRepository } from "@/messenger/providers/email/smtp-client/sending/repository";
 import { getTemplateSubject } from "@/messenger/registry/template";
 
-import { sendSignupChallenge } from "./confirmation-mail";
+import { sendSignupChallenge, sendSignupReminder } from "./confirmation-mail";
 import { signupWelcomeEmailTemplate } from "./email";
 import { scopedTranslation as signupScopedTranslation } from "./i18n";
 
@@ -29,6 +34,37 @@ const locales: CountryLanguage[] = [
   "en-IN",
   "hi-IN",
 ];
+
+test("signup reminder returns bounded evidence of a permanent SMTP failure", async () => {
+  const locale = "en-US";
+  const { t } = smtpTranslation.scopedT(locale);
+  const send = spyOn(SmtpSendingRepository, "sendEmail").mockResolvedValue(
+    fail({
+      message: t("sending.errors.server.detail", { error: "550 5.1.1" }),
+      errorType: ErrorResponseTypes.EMAIL_ERROR,
+    }),
+  );
+  try {
+    const result = await sendSignupReminder(
+      {
+        email: recipientEmail,
+        privateName: "Test Creator",
+        leadId: "test-lead",
+        subscribeToNewsletter: false,
+      },
+      { code: "123456", token: "test-token" },
+      locale,
+      createEndpointLogger(false, locale),
+    );
+    expect(result).toEqual({
+      messageId: null,
+      bounced: true,
+      errorKey: ErrorResponseTypes.EMAIL_ERROR.errorKey,
+    });
+  } finally {
+    send.mockRestore();
+  }
+});
 
 function expectUnclippedEmail(html: string): void {
   expect(html).toContain('src="cid:logo@unbottled.ai"');

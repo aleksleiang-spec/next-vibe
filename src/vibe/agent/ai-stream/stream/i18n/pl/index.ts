@@ -590,12 +590,16 @@ export const translations: typeof enTranslations = {
     rateLimitExceeded: "Zbyt wiele żądań. Poczekaj chwilę i spróbuj ponownie.",
     insufficientCredits:
       "Niewystarczająca liczba kredytów do wykonania tego żądania.",
+    balanceStoppedBeforeAnswer:
+      "Kredyty skończyły się przed odpowiedzią. Potrzeba {{cost}} kredytów, a masz {{balance}}. Doładuj konto albo wybierz tańszy model i wyślij jeszcze raz.",
     connectionFailed:
       "Nie udało się połączyć z usługą AI. Sprawdź połączenie i spróbuj ponownie.",
     upstreamConnectionClosed:
       "Połączenie z dostawcą AI zerwało się w trakcie odpowiedzi. Spróbuj ponownie lub wybierz inny model.",
     outputLimitBeforeAnswer:
       "Model osiągnął limit generowania, zanim napisał odpowiedź. Nie pobieramy opłaty platformowej za użycie modelu. Skróć wiadomość lub wybierz inny model.",
+    outputLimitBeforeAnswerBilled:
+      "Model wyczerpał limit odpowiedzi, zanim zdążył ją napisać. Za tę próbę zostały pobrane kredyty. Skróć polecenie albo wybierz inny model.",
     emptyAnswerFree:
       "Model zakończył bez odpowiedzi. Nic nie zapłaciłeś. Spróbuj ponownie albo wybierz inny model.",
     outputLimitBeforeAnswerFree:
@@ -616,15 +620,24 @@ export const translations: typeof enTranslations = {
   info: {
     streamInterrupted:
       "Generowanie zostało zatrzymane. Częściowa odpowiedź została zapisana.",
+    repetitionLoop:
+      "Zatrzymano: model utknął i powtarzał w kółko to samo. Odpowiedź do tego miejsca jest zapisana.",
     billingFailed:
       "Zatrzymano: nie udało się pobrać kredytów za tę odpowiedź. Nic nie przepadło - wyślij wiadomość ponownie za chwilę.",
     budgetExceeded:
       "Zatrzymano: to zadanie w tle osiągnęło limit kredytów. Podnieś limit w Limitach budżetu zadań, aby mogło działać dalej.",
     taskWatchdog:
       "Zatrzymano: strażnik zadań zakończył to uruchomienie, bo przekroczyło limit czasu, tur lub wywołań narzędzi.",
+    turnOutputLimit:
+      "Odpowiedź osiągnęła limit długości. Wybierz „Kontynuuj”, aby dokończyć ją od miejsca przerwania.",
     turnStepLimit:
       "AI zrobiła przerwę po {{steps}} krokach. Wpisz „Kontynuuj”, by wrócić do tego miejsca.",
     raiseTurnStepLimit: "Zwiększ limit kroków w ustawieniach czatu",
+    turnCreditLimit:
+      "AI zrobiła przerwę: ta odpowiedź zużyła {{used}} kredytów (limit: {{limit}}). Wpisz „Kontynuuj”, by wrócić do tego miejsca.",
+    raiseTurnCreditLimit: "Zmień limit kredytów w ustawieniach czatu",
+    repeatedToolCall:
+      "AI zrobiła przerwę: wywołała „{{tool}}” {{count}} razy z tymi samymi danymi i za każdym razem dostała ten sam wynik. Wpisz „Kontynuuj”, by spróbowała inaczej, albo napisz, co ma zrobić.",
   },
   modelRetiredNotice:
     "Model {{model}} został wycofany. Zastąpił go {{successor}}. Historia rozmowy pozostaje dostępna.",
@@ -769,6 +782,8 @@ export const translations: typeof enTranslations = {
       whyCaller: "Darmowe kredyty mają dzienny limit na urządzenie i sieć.",
       whyPool:
         "Wszyscy odwiedzający dzielą jeden dzienny limit darmowych kredytów, a dzisiejszy już się skończył.",
+      whyNewcomers:
+        "Dzisiejsza pula darmowych kredytów jest prawie pusta. Resztę dostają osoby, które są u nas pierwszy raz.",
       kept: "Twoje darmowe kredyty ({{balance}}) zostają na koncie i znów działają od {{time}} ({{relative}}).",
       keptNoBalance:
         "Twoje darmowe kredyty zostają na koncie i znów działają od {{time}} ({{relative}}).",

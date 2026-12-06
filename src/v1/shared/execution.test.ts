@@ -16,6 +16,7 @@ import { rootlessToolExecutionContext } from "next-vibe/core/execution-context";
 import { defaultLocale } from "next-vibe/core/i18n/core/config";
 import { ErrorResponseTypes, fail } from "next-vibe/core/route/response.schema";
 import { UserRole } from "next-vibe/identity/roles/enum";
+import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
 import { createEndpointLogger } from "next-vibe/logger/server";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
@@ -28,7 +29,11 @@ import {
   type V1CallInput,
   type V1StreamEncoder,
 } from "./execution";
-import { aiSdkRunner, type InferenceRunner } from "./inference";
+import {
+  aiSdkRunner,
+  type InferenceRunner,
+  type InferenceStreamEvent,
+} from "./inference";
 import { openAiErrorResponse } from "./openai";
 
 it.each([false, true])(
@@ -400,3 +405,102 @@ it.each(["already-aborted", "request-signal", "response-body"])(
     );
   },
 );
+
+it("counts pre-output upstream content-filter refusals on /v1 streams without logging an error", async () => {
+  const model = chatModelOptionsPool.find(
+    (route) => route.apiProvider === ApiProvider.OPENROUTER,
+  );
+  if (!model) {
+    expect.unreachable("missing OpenRouter chat model route");
+  }
+  const error = mock<EndpointLogger["error"]>();
+  const info = mock<EndpointLogger["info"]>();
+  const logger = {
+    ...createEndpointLogger(false, defaultLocale),
+    error,
+    info,
+  };
+  const bill = mock<V1Call["bill"]>().mockResolvedValue({
+    inputTokens: 50,
+    outputTokens: 0,
+    cachedInputTokens: 0,
+    reasoningTokens: 0,
+    credits: 0.05,
+  });
+  const renderFailure = mock<V1StreamEncoder["fail"]>().mockImplementation(
+    (message) => `error:${message}`,
+  );
+  const encoder: V1StreamEncoder = {
+    start: () => "",
+    heartbeat: () => "",
+    event: (event) => (event.type === "text" ? event.text : ""),
+    finish: () => "done",
+    fail: renderFailure,
+  };
+  const refusalMessage =
+    "This content was flagged for possible cybersecurity risk.";
+  const runner: InferenceRunner = {
+    generate: () => Promise.reject(new Error("unused")),
+    stream: async function* (): AsyncGenerator<InferenceStreamEvent> {
+      yield {
+        type: "error",
+        message: refusalMessage,
+        errorClass: "upstream_AIStreamProviderError",
+      };
+      yield {
+        type: "finish",
+        finishReason: "stop",
+        providerJobId: "gen-content-filter-fixture",
+        providerMetadata: undefined,
+        usage: {
+          inputTokens: 50,
+          outputTokens: 0,
+          cachedInputTokens: 0,
+          reasoningTokens: 0,
+        },
+      };
+    },
+  };
+  const output = await runV1Stream(
+    {
+      model,
+      inference: {
+        model,
+        messages: [{ role: "user", content: "fixture" }],
+        logger,
+        toolExecutionContext: rootlessToolExecutionContext(),
+        temperature: undefined,
+        topP: undefined,
+        maxOutputTokens: 128,
+        stopSequences: undefined,
+        abortSignal: undefined,
+        tools: undefined,
+        toolChoice: undefined,
+      },
+      estimatedInputTokens: 50,
+      logger,
+      logTag: "v1/chat/completions",
+      bill,
+    },
+    runner,
+    encoder,
+    {
+      renderError: openAiErrorResponse,
+      t: scopedTranslation.scopedT(defaultLocale).t,
+    },
+  );
+
+  expect(await output.response.text()).toBe(`error:${refusalMessage}`);
+  expect(bill).toHaveBeenCalledTimes(1);
+  expect(error).not.toHaveBeenCalled();
+  expect(info).toHaveBeenCalledWith(
+    OperationalOutcome.V1_CONTENT_FILTER_REFUSED,
+    expect.objectContaining({
+      logTag: "v1/chat/completions",
+      model: model.id,
+      apiProvider: ApiProvider.OPENROUTER,
+      usageReported: true,
+      providerRequestId: "gen-content-filter-fixture",
+    }),
+  );
+});

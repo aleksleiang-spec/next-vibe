@@ -486,7 +486,12 @@ export class LeadTrackingRepository {
         });
       }
 
-      void linkHostingGuestPool(createdLead.id, createdLead.ipAddress, logger);
+      void linkHostingGuestPool(
+        createdLead.id,
+        createdLead.ipAddress,
+        createdLead.userAgent,
+        logger,
+      );
       logger.debug(`Created anonymous lead ${createdLead.id}`);
 
       return success({

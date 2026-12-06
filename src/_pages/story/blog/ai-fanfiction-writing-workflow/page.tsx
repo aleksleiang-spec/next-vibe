@@ -52,6 +52,7 @@ import {
 import type { UsParams } from "../../compare/_shared/us-facts";
 import { requireBlogPostLocale } from "../post-locale";
 import { blogPostSeoLocales } from "../posts-meta";
+import type { RelatedModelLink } from "../related-models-data";
 import type { UncensoredRow } from "../uncensored-rows";
 import { loadUncensoredRows } from "../uncensored-rows-data";
 import { scopedTranslation } from "./i18n";
@@ -121,6 +122,7 @@ export interface FanfictionWorkflowPageData {
   fictionCount: number;
   longest: FanfictionPick | null;
   cheapest: FanfictionPick | null;
+  relatedModels: RelatedModelLink[];
 }
 
 function toPick(
@@ -144,9 +146,11 @@ export async function tanstackLoader({
   const locale = requireBlogPostLocale(SLUG, (await params).locale);
   const { loadUsFacts, usParams } =
     await import("../../compare/_shared/us-facts");
-  const [facts, rows] = await Promise.all([
+  const { loadRelatedModels } = await import("../related-models-data");
+  const [facts, rows, relatedModels] = await Promise.all([
     loadUsFacts(locale),
     loadUncensoredRows(locale),
+    loadRelatedModels(SLUG),
   ]);
   // Rows arrive cheapest first.
   const fiction = rows.filter(isFictionRow);
@@ -162,6 +166,7 @@ export async function tanstackLoader({
     fictionCount: fiction.length,
     longest: toPick(longest, locale),
     cheapest: toPick(cheapest, locale),
+    relatedModels,
   };
 }
 
@@ -193,6 +198,7 @@ export function TanstackPage({
   fictionCount,
   longest,
   cheapest,
+  relatedModels,
 }: FanfictionWorkflowPageData): JSX.Element {
   const { t } = scopedTranslation.scopedT(locale);
   const back = { href: `/${locale}/story/blog`, label: t("hero.backToBlog") };
@@ -454,6 +460,7 @@ export function TanstackPage({
 
         <ArticleEnd
           post={{ slug: SLUG, locale }}
+          relatedModels={relatedModels}
           back={back}
           title={t("cta.title")}
           subtitle={t("cta.subtitle", stats)}

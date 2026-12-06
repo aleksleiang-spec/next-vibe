@@ -17,6 +17,7 @@ import type { AgentEnvAvailability } from "../env-availability";
 import {
   ApiProvider,
   calculateCreditCost,
+  getProviderFundingFactor,
   getProviderPrice,
   isApiProviderAvailable,
   type ModelDefinition,
@@ -222,37 +223,36 @@ describe("cheapest route per model", () => {
     expect(mimo.apiProvider).toBe(ApiProvider.NANO_GPT);
   });
 
-  it("with both OpenUncensored and Refuseless: effective price picks OU for GLM 5.3 and direct Refuseless for Flash/DeepSeek/Kimi", () => {
-    expect(
-      getChatModelForUser(
-        ChatModelId.GLM_5_3_UNCENSORED,
-        publicUser,
-        withOpenUncensoredAndRefuseless,
-      ).apiProvider,
-    ).toBe(ApiProvider.OPENUNCENSORED);
-    for (const id of [
-      ChatModelId.GLM_5_3_FLASH_UNCENSORED,
-      ChatModelId.VENICE_DEEPSEEK_V4_1_FLASH_UNCENSORED,
-      ChatModelId.KIMI_K3_1_PRO_UNCENSORED,
-    ]) {
-      expect(
-        getChatModelForUser(id, publicUser, withOpenUncensoredAndRefuseless)
-          .apiProvider,
-      ).toBe(ApiProvider.REFUSELESS);
+  it("picks the cheapest settled route when both alternate providers are configured", () => {
+    const expected = [
+      { id: ChatModelId.GLM_5_3_UNCENSORED, provider: ApiProvider.OPENUNCENSORED },
+      { id: ChatModelId.GLM_5_3_FLASH_UNCENSORED, provider: ApiProvider.REFUSELESS },
+      { id: ChatModelId.VENICE_DEEPSEEK_V4_1_FLASH_UNCENSORED, provider: ApiProvider.REFUSELESS },
+      // NanoGPT's YetaLabs route dropped to $1.40 / $2.80 (2026-12-06), under Refuseless's $1.50 / $3.
+      { id: ChatModelId.KIMI_K3_1_PRO_UNCENSORED, provider: ApiProvider.NANO_GPT },
+    ];
+    for (const { id, provider } of expected) {
+      expect(getChatModelForUser(id, publicUser, withOpenUncensoredAndRefuseless).apiProvider).toBe(provider);
     }
   });
 });
 
 describe("route comparators", () => {
   const nano = route(ApiProvider.NANO_GPT, 1.25, 2.25);
-  const veniceSame = route(ApiProvider.VENICE_AI, 1.25, 2.25);
+  const openRouter = route(ApiProvider.OPENROUTER, 1.2, 2.16);
+  // Same effective price as nano once Venice's 1.005 funding factor applies.
+  const veniceSame = route(
+    ApiProvider.VENICE_AI,
+    1.25 / getProviderFundingFactor(ApiProvider.VENICE_AI),
+    2.25 / getProviderFundingFactor(ApiProvider.VENICE_AI),
+  );
   const ouCheaper = route(ApiProvider.OPENUNCENSORED, 0.39, 1.32);
   const ouPricier = route(ApiProvider.OPENUNCENSORED, 2, 4);
   const ouSame = route(ApiProvider.OPENUNCENSORED, 1.25, 2.25);
-  // Listed cheaper than NanoGPT (1.5/3 vs 1.54/3.08), but pricier after x1.2 settlement.
+  // Listed cheaper than NanoGPT (1.5/3 vs 1.54/3.08), but pricier after settlement.
   const kimiNano = route(ApiProvider.NANO_GPT, 1.54, 3.08);
   const kimiOu = route(ApiProvider.OPENUNCENSORED, 1.5, 3);
-  // Effective price matches nano (1.25/2.25) after x1.2 settlement.
+  // Effective price matches nano (1.25/2.25) after settlement.
   const ouEffectiveTie = route(
     ApiProvider.OPENUNCENSORED,
     1.25 / OPENUNCENSORED_SETTLEMENT_MULTIPLIER,
@@ -272,6 +272,11 @@ describe("route comparators", () => {
       10,
     );
     expect(getEffectiveRoutePrice(kimiNano)).toBe(getProviderPrice(kimiNano));
+  });
+
+  it("compares OpenRouter after its top-up fee", () => {
+    expect(getProviderPrice(openRouter)).toBeLessThan(getProviderPrice(nano));
+    expect(compareRoutesByPrice(openRouter, nano)).toBeGreaterThan(0);
   });
 
   it("routing: cheaper effective aggregator first, pricier aggregator last", () => {

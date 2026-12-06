@@ -723,6 +723,9 @@ const { DELETE } = createEndpoint({
       urlPathParamsFields: ["threadId"] as const,
       onEvent: async ({ requestData, urlPathParams, logger }) => {
         const threadId = urlPathParams.threadId;
+        const { getAudioQueue } =
+          await import("../../../ai-stream/stream/hooks/audio-queue");
+        getAudioQueue(logger).discardThread(threadId);
         const { useAIStreamStore } =
           await import("../../../ai-stream/stream/hooks/store");
         useAIStreamStore.getState().clearThread(threadId);

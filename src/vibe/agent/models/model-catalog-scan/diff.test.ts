@@ -2,6 +2,7 @@
  * Model catalog scan diff - pure tests (no network, no DB).
  */
 
+import { STANDARD_MARKUP_PERCENTAGE } from "@/products/constants";
 import { describe, expect, it } from "vitest";
 
 import { ChatModelId } from "../../ai-stream/models";
@@ -320,8 +321,7 @@ describe("findObservedCostGaps", () => {
       completionTokens: 50_000,
       cachedInputTokens: 0,
       cacheWriteTokens: 0,
-      // observed USD = (credits - 0.1) * 0.01 / 1.3
-      creditCost: (listedUsd * ratio * 1.3) / 0.01 + 0.1,
+      creditCost: (listedUsd * ratio * 1.134 * (1 + STANDARD_MARKUP_PERCENTAGE)) / 0.01 + 0.1,
       ...overrides,
     };
   }

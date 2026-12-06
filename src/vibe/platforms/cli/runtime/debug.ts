@@ -444,6 +444,7 @@ class CliResourceManager {
     logger: EndpointLogger,
     verbose = false,
     result: RouteExecutionResult,
+    jsonOutput = false,
   ): Promise<void> {
     try {
       // Mark end timing
@@ -467,8 +468,8 @@ class CliResourceManager {
           );
         }
         if (!mcpSilentMode) {
-          // oxlint-disable-next-line no-console
-          console.log(formatExecutionSummary(breakdown, result));
+          const stream = jsonOutput ? process.stderr : process.stdout;
+          stream.write(`${formatExecutionSummary(breakdown, result)}\n`);
         }
       }
 

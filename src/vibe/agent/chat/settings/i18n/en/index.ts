@@ -17,6 +17,13 @@ export const translations = {
       flat: "Flat",
       debug: "Debug",
     },
+    detailsDisplay: {
+      auto: "Automatic (open while the AI works)",
+      compact: "Compact (Beta)",
+      expanded: "Always expanded",
+      collapsed: "Always collapsed",
+      hidden: "Hidden (questions and answers only)",
+    },
     provider: {
       AUTO: "Auto",
       BRAVE: "Brave",
@@ -126,11 +133,25 @@ export const translations = {
       tools: "Tools",
       toolsInherited: "inherited",
     },
+    detailsDisplay: {
+      label: "Thinking and tool calls",
+      description:
+        "How reasoning and tool calls show in the chat. Compact folds each run of steps into one line above the answer.",
+      compactName: "Compact",
+      beta: "Beta",
+    },
     turnStepLimit: {
       save: "Save",
       label: "Steps per turn",
       description:
         "How many tool-call rounds the AI can run before it pauses. Choose from 5 to 500.",
+    },
+    turnCreditLimit: {
+      label: "Credits per turn",
+      description:
+        "How many credits one answer may spend, tool calls included, before the AI pauses. 0 means no limit.",
+      save: "Save",
+      noLimit: "No limit",
     },
     searchProvider: {
       label: "Search Provider",

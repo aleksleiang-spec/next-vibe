@@ -17,6 +17,7 @@ import {
   chargeForProviderCredits,
   defaultFeatures,
   filterRoleModels,
+  getProviderFundingFactor,
   getProviderPrice,
   isProviderSellable,
   type ModelDefinition,
@@ -107,7 +108,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.OPENAI_ALLOY,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "openai-alloy",
-        creditCostPerCharacter: 0.002, // updated: 2026-11-09 from unbottled.ai
+        creditCostPerCharacter: 0.0025, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -148,7 +149,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.OPENAI_NOVA,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "openai-nova",
-        creditCostPerCharacter: 0.002, // updated: 2026-11-09 from unbottled.ai
+        creditCostPerCharacter: 0.0025, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -189,7 +190,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.OPENAI_ONYX,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "openai-onyx",
-        creditCostPerCharacter: 0.002, // updated: 2026-11-09 from unbottled.ai
+        creditCostPerCharacter: 0.0025, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -224,7 +225,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.OPENAI_ECHO,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "openai-echo",
-        creditCostPerCharacter: 0.002, // updated: 2026-11-09 from unbottled.ai
+        creditCostPerCharacter: 0.0025, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -259,7 +260,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.OPENAI_SHIMMER,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "openai-shimmer",
-        creditCostPerCharacter: 0.002, // updated: 2026-11-09 from unbottled.ai
+        creditCostPerCharacter: 0.0025, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -294,7 +295,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.OPENAI_FABLE,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "openai-fable",
-        creditCostPerCharacter: 0.002, // updated: 2026-11-09 from unbottled.ai
+        creditCostPerCharacter: 0.0025, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -329,7 +330,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.ELEVENLABS_RACHEL,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "elevenlabs-rachel",
-        creditCostPerCharacter: 0.0104, // updated: 2026-11-17 from unbottled.ai
+        creditCostPerCharacter: 0.0129, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -364,7 +365,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.ELEVENLABS_JOSH,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "elevenlabs-josh",
-        creditCostPerCharacter: 0.0104, // updated: 2026-11-17 from unbottled.ai
+        creditCostPerCharacter: 0.0129, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -399,7 +400,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.ELEVENLABS_BELLA,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "elevenlabs-bella",
-        creditCostPerCharacter: 0.0104, // updated: 2026-11-17 from unbottled.ai
+        creditCostPerCharacter: 0.0129, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -434,7 +435,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.ELEVENLABS_ADAM,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "elevenlabs-adam",
-        creditCostPerCharacter: 0.0104, // updated: 2026-11-17 from unbottled.ai
+        creditCostPerCharacter: 0.0129, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -469,7 +470,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.ELEVENLABS_RACHEL_TURBO,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "elevenlabs-rachel-turbo",
-        creditCostPerCharacter: 0.0052, // updated: 2026-11-17 from unbottled.ai
+        creditCostPerCharacter: 0.0065, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -504,7 +505,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.ELEVENLABS_JOSH_TURBO,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "elevenlabs-josh-turbo",
-        creditCostPerCharacter: 0.0052, // updated: 2026-11-17 from unbottled.ai
+        creditCostPerCharacter: 0.0065, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -539,7 +540,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.ELEVENLABS_BELLA_TURBO,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "elevenlabs-bella-turbo",
-        creditCostPerCharacter: 0.0052, // updated: 2026-11-17 from unbottled.ai
+        creditCostPerCharacter: 0.0065, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -574,7 +575,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.ELEVENLABS_ADAM_TURBO,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "elevenlabs-adam-turbo",
-        creditCostPerCharacter: 0.0052, // updated: 2026-11-17 from unbottled.ai
+        creditCostPerCharacter: 0.0065, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -609,7 +610,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.KOKORO_BELLA,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "kokoro-bella",
-        creditCostPerCharacter: 0.0002, // updated: 2026-11-09 from unbottled.ai
+        creditCostPerCharacter: 0.0003, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -644,7 +645,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.KOKORO_SARAH,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "kokoro-sarah",
-        creditCostPerCharacter: 0.0002, // updated: 2026-11-09 from unbottled.ai
+        creditCostPerCharacter: 0.0003, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -679,7 +680,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.KOKORO_NICOLE,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "kokoro-nicole",
-        creditCostPerCharacter: 0.0002, // updated: 2026-11-09 from unbottled.ai
+        creditCostPerCharacter: 0.0003, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -714,7 +715,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.KOKORO_ADAM,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "kokoro-adam",
-        creditCostPerCharacter: 0.0002, // updated: 2026-11-09 from unbottled.ai
+        creditCostPerCharacter: 0.0003, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -749,7 +750,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.KOKORO_MICHAEL,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "kokoro-michael",
-        creditCostPerCharacter: 0.0002, // updated: 2026-11-09 from unbottled.ai
+        creditCostPerCharacter: 0.0003, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -784,7 +785,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.KOKORO_EMMA,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "kokoro-emma",
-        creditCostPerCharacter: 0.0002, // updated: 2026-11-09 from unbottled.ai
+        creditCostPerCharacter: 0.0003, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -819,7 +820,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.KOKORO_GEORGE,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "kokoro-george",
-        creditCostPerCharacter: 0.0002, // updated: 2026-11-09 from unbottled.ai
+        creditCostPerCharacter: 0.0003, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -885,7 +886,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.INWORLD_MINI_ASHLEY,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "inworld-mini-ashley",
-        creditCostPerCharacter: 0.0013, // updated: 2026-11-09 from unbottled.ai
+        creditCostPerCharacter: 0.0017, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -914,7 +915,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.POLLY_CAMILA,
         apiProvider: ApiProvider.EDEN_AI_TTS,
         providerModel: "amazon/neural:Camila",
-        creditCostPerCharacter: 0.0016, // Eden AI catalog: $0.016 per 1,000 characters
+        creditCostPerCharacter: 0.0017, // updated: 2026-12-06 from eden-ai (Eden AI catalog $0.016 per 1,000 characters + 5.5% platform fee)
       },
     ],
   },
@@ -943,7 +944,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.POLLY_INES,
         apiProvider: ApiProvider.EDEN_AI_TTS,
         providerModel: "amazon/neural:Ines",
-        creditCostPerCharacter: 0.0016, // Eden AI catalog: $0.016 per 1,000 characters
+        creditCostPerCharacter: 0.0017, // updated: 2026-12-06 from eden-ai (Eden AI catalog $0.016 per 1,000 characters + 5.5% platform fee)
       },
     ],
   },
@@ -1007,7 +1008,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.INWORLD_MINI_CRAIG,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "inworld-mini-craig",
-        creditCostPerCharacter: 0.0013, // updated: 2026-11-09 from unbottled.ai
+        creditCostPerCharacter: 0.0017, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -1042,7 +1043,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.XAI_EVE,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "xai-eve",
-        creditCostPerCharacter: 0.0021, // updated: 2026-11-09 from unbottled.ai
+        creditCostPerCharacter: 0.0027, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -1077,7 +1078,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.GEMINI_ZEPHYR,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gemini-zephyr",
-        creditCostPerCharacter: 0.0039, // updated: 2026-11-09 from unbottled.ai
+        creditCostPerCharacter: 0.0049, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -1112,7 +1113,7 @@ export const ttsModelDefinitions: Record<TtsModelId, ModelDefinition> = {
         id: TtsModelId.GEMINI_PUCK,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gemini-puck",
-        creditCostPerCharacter: 0.0039, // updated: 2026-11-09 from unbottled.ai
+        creditCostPerCharacter: 0.0049, // updated: 2026-12-04 from unbottled.ai
       },
     ],
   },
@@ -1240,12 +1241,15 @@ export function getTtsModelById(
  * markup, rounded up to 0.1 credit.
  */
 export function calculateTtsCharge(
-  option: Pick<ModelOptionTtsBased, "creditCostPerCharacter">,
+  option: Pick<ModelOptionTtsBased, "apiProvider" | "creditCostPerCharacter">,
   characterCount: number,
   providerCostUsd: number | undefined,
 ): number {
   return providerCostUsd !== undefined && providerCostUsd > 0
-    ? chargeForProviderCredits(providerCostUsd / CREDIT_VALUE_USD)
+    ? chargeForProviderCredits(
+        providerCostUsd / CREDIT_VALUE_USD,
+        option.apiProvider,
+      )
     : calculateTtsCreditCost(option, characterCount);
 }
 
@@ -1292,31 +1296,33 @@ export function calculateTtsUpstreamCost(
  * of the same length instead of 20 separate 0.1-credit round-ups.
  */
 export class TtsChargeMeter {
-  private providerCredits = 0;
+  private fundedProviderCredits = 0;
   private billed = 0;
   private pendingUpstreamCostUsd = 0;
   private pendingFallbackCostUsd = 0;
 
   /** Credits to deduct now for this chunk (0 while the total stays put). */
   addChunk(
-    option: Pick<ModelOptionTtsBased, "creditCostPerCharacter">,
+    option: Pick<ModelOptionTtsBased, "apiProvider" | "creditCostPerCharacter">,
     characterCount: number,
     providerCostUsd: number | undefined,
   ): number {
+    const fundingFactor = getProviderFundingFactor(option.apiProvider);
     if (
       providerCostUsd !== undefined &&
       Number.isFinite(providerCostUsd) &&
       providerCostUsd > 0
     ) {
-      this.providerCredits += providerCostUsd / CREDIT_VALUE_USD;
+      this.fundedProviderCredits +=
+        (providerCostUsd / CREDIT_VALUE_USD) * fundingFactor;
       this.pendingUpstreamCostUsd += providerCostUsd;
     } else {
       const listedProviderCredits =
         option.creditCostPerCharacter * Math.max(0, characterCount);
-      this.providerCredits += listedProviderCredits;
+      this.fundedProviderCredits += listedProviderCredits * fundingFactor;
       this.pendingFallbackCostUsd += listedProviderCredits * CREDIT_VALUE_USD;
     }
-    const target = chargeForProviderCredits(this.providerCredits);
+    const target = chargeForProviderCredits(this.fundedProviderCredits);
     const due = Math.round((target - this.billed) * 10) / 10;
     this.billed = target;
     return Math.max(0, due);

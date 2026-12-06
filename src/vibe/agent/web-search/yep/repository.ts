@@ -20,6 +20,7 @@ import { createFixtureFetch } from "../../ai-stream/testing/fetch-cache";
 import { agentEnv } from "../../env";
 import { PROVIDER_SETUP_INSTRUCTIONS } from "../../env-availability";
 import { SearchProvider } from "../enum";
+import type { WebSearchOptions } from "../provider";
 import { type RawSearchResultAge, readSearchResultAge } from "../result-age";
 import type { YepSearchGetResponseOutput } from "./definition";
 import type { YepT } from "./i18n";
@@ -48,6 +49,7 @@ interface YepApiResponse {
 interface YepSearchConfig {
   maxResults?: number;
   freshness?: "past_day" | "past_week" | "past_month" | "past_year";
+  observeSupplier?: WebSearchOptions["observeSupplier"];
 }
 
 /**
@@ -83,8 +85,14 @@ export class YepSearchRepository {
         issues: z.array(z.object({ path: z.string() })).max(8),
         truncated: z.boolean(),
       })
-      .nullish()
-      .catch(null),
+      .transform((value) => ({ shape: "structured", ...value }))
+      .or(
+        z
+          .null()
+          .transform(() => ({ shape: "null", issues: [], truncated: null })),
+      )
+      .optional()
+      .catch({ shape: "unrecognized", issues: [], truncated: null }),
   });
 
   /**
@@ -95,6 +103,7 @@ export class YepSearchRepository {
     options: {
       maxResults?: number;
       freshness?: "past_day" | "past_week" | "past_month" | "past_year";
+      observeSupplier?: WebSearchOptions["observeSupplier"];
     },
     logger: EndpointLogger,
     t: YepT,
@@ -130,6 +139,7 @@ export class YepSearchRepository {
     const config: YepSearchConfig = {
       maxResults: options.maxResults,
       freshness: options.freshness,
+      observeSupplier: options.observeSupplier,
     };
 
     const fetchResult = await this.fetchResults(
@@ -270,11 +280,19 @@ export class YepSearchRepository {
                     : "other",
               ) ?? [],
             validationTruncated: reported?.validation?.truncated ?? null,
+            validationShape: reported
+              ? (reported.validation?.shape ?? "omitted")
+              : "unreadable",
             retryAfterSeconds:
               retryAfter && /^\d{1,9}$/.test(retryAfter)
                 ? Number(retryAfter)
                 : null,
             queryLength: query.length,
+            ...(reported?.reason === "malformed_request" && {
+              queryUtf8Bytes: Buffer.byteLength(query),
+              queryHasOuterWhitespace: query.trim() !== query,
+              queryHasControlCharacters: /\p{Cc}/u.test(query),
+            }),
             maxResults: config.maxResults ?? this.DEFAULT_MAX_RESULTS,
             freshness: config.freshness ?? null,
           },
@@ -286,7 +304,14 @@ export class YepSearchRepository {
       }
 
       const data = (await response.json()) as YepApiResponse;
-      return success({ results: this.parseResults(data, logger) });
+      const results = this.parseResults(data, logger);
+      config.observeSupplier?.({
+        status: response.status,
+        resultSectionPresent: Array.isArray(data.results),
+        suppliedCount: data.results?.length ?? 0,
+        acceptedCount: results.length,
+      });
+      return success({ results });
     } catch (error) {
       const isTimeout = error instanceof Error && error.name === "AbortError";
       const errorMessage =

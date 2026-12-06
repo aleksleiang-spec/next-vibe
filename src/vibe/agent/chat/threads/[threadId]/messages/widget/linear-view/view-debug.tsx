@@ -24,29 +24,9 @@ import { scopedTranslation } from "../../i18n";
 import type { DebugSystemPromptParts } from "../debug-component";
 import { DebugSystemPrompt, DebugTrailingContext } from "../debug-component";
 import { MessageAuthorInfo } from "../message-author";
+import { buildEmbeddingQuery } from "./build-embedding-query";
 import type { LinearMessageViewProps } from "./view";
 import { LinearMessageView } from "./view";
-
-const MAX_MESSAGES = 8;
-const PER_MSG_BUDGET = 600;
-
-function buildEmbeddingQuery(messages: ChatMessage[], draft: string): string {
-  const parts = messages
-    .filter((m) => m.role === "user" || m.role === "assistant")
-    .slice(-MAX_MESSAGES)
-    .map((m) => {
-      const label = m.role === "user" ? "User" : "Assistant";
-      const text = (m.content ?? "").slice(0, PER_MSG_BUDGET);
-      return text ? `${label}: ${text}` : null;
-    })
-    .filter((s): s is string => s !== null);
-
-  const trimmed = draft.trim();
-  if (trimmed) {
-    parts.push(`User: ${trimmed.slice(0, PER_MSG_BUDGET)}`);
-  }
-  return parts.join("\n");
-}
 
 const EMPTY_PARTS: DebugSystemPromptParts = {
   systemPrompt: "",

@@ -45,7 +45,15 @@ export const translations = {
       week: "Week",
       month: "Month",
     },
+    answer: {
+      current: "{{label}} reached {{count}}.",
+      steady: "{{label}} held at {{count}}.",
+      up: "{{label}} rose by {{change}} to {{count}}.",
+      down: "{{label}} fell by {{change}} to {{count}}.",
+    },
     chart: {
+      viewData: "View chart data",
+      dataUnavailable: "Unavailable",
       points: "{{value}} pp",
       vsValue: "vs {{value}}",
       comparedTo: "vs {{period}}",
@@ -70,6 +78,7 @@ export const translations = {
       value: "Value",
       apply: "Apply",
       clearFilters: "Clear filters",
+      restoreRange: "Restore date range",
       filters: "Filters",
       refresh: "Refresh",
       byGranularity: "by {{granularity}}",

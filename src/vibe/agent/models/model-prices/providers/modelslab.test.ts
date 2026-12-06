@@ -101,8 +101,8 @@ describe("published ModelsLab video prices", () => {
         10,
         undefined,
       ),
-    ).toBe(49.4);
-    expect(relay.creditCostPerSecond).toBe(4.94);
+    ).toBe(61);
+    expect(relay.creditCostPerSecond).toBe(6.0934);
   });
 
   it("refreshes the Hailuo tariff and the billable LTX resolution tiers", async () => {

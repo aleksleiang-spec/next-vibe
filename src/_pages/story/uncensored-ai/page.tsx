@@ -29,6 +29,7 @@ import {
   uncensoredKind,
 } from "@/_pages/models/_shared/model-format";
 import { scopedTranslation as modelsScopedTranslation } from "@/_pages/models/i18n";
+import { getApiAccessPrices } from "@/api-keys/access";
 import { configScopedTranslation } from "@/env/i18n";
 import {
   FREE_CREDIT_ALLOWANCE,
@@ -41,6 +42,7 @@ import { scopedTranslation as keyFactsTranslation } from "../_shared/key-facts/i
 import { KEY_FACTS_ANCHOR, type KeyFact } from "../_shared/key-facts/key-facts";
 import { loadKeyFacts } from "../_shared/key-facts/key-facts-loader";
 import { CardLink, Cta, PageHero, PageSection } from "../_shared/marketing";
+import { SearchTopicLinks } from "../_shared/search-topics/content";
 import { GuideCardGrid } from "../blog/guide-links";
 import { getBlogPostCard } from "../blog/posts-cards";
 import {
@@ -50,6 +52,7 @@ import {
 } from "../blog/topics";
 import { CompareInlineLinks } from "../compare/_shared/compare-ui";
 import { COMPARE_HUB_PATH, VERSUS_KEYS } from "../compare/_shared/platforms";
+import { loadUsFacts } from "../compare/_shared/us-facts";
 import { scopedTranslation as faqScopedTranslation } from "../uncensored-ai-faq/i18n";
 import { scopedTranslation } from "./i18n";
 
@@ -71,8 +74,18 @@ interface Comparison {
   path: string;
 }
 
+/** Live plan and pack prices for the cost answer (same source as the price list). */
+interface Pricing {
+  planList: string;
+  subPrice: string;
+  subCredits: number;
+  packPrice: string;
+  packCredits: number;
+}
+
 interface PageData {
   locale: CountryLanguage;
+  pricing: Pricing;
   models: ChatChoice[];
   comparisons: Comparison[];
   /** The shared "{{appName}} in N facts" block, same text as /llms.txt. */
@@ -81,10 +94,19 @@ interface PageData {
 
 export async function tanstackLoader({ params }: Props): Promise<PageData> {
   const { locale } = await params;
-  const [availability, keyFacts] = await Promise.all([
+  const [availability, keyFacts, usFacts] = await Promise.all([
     getEnvAvailability(),
     loadKeyFacts(locale),
+    loadUsFacts(locale),
   ]);
+  const pricing: Pricing = {
+    planList: usFacts.planList,
+    subPrice: usFacts.subPrice,
+    subCredits: usFacts.subCredits,
+    // Whole prices read cleaner in one sentence ("$5", not "$5.00").
+    packPrice: getApiAccessPrices(locale).packPrice,
+    packCredits: usFacts.packCredits,
+  };
   const facts = listModelFacts(availability);
   const live = facts.filter((model) => !model.isLegacy);
   // Featured head-to-heads where both models are live, canonical order.
@@ -119,7 +141,7 @@ export async function tanstackLoader({ params }: Props): Promise<PageData> {
       creditsPerMessage: model.creditsPerMessage,
       kind: uncensoredKind(model) ?? "unlisted",
     }));
-  return { locale, models, comparisons, keyFacts };
+  return { locale, pricing, models, comparisons, keyFacts };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -138,6 +160,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export function TanstackPage({
   locale,
+  pricing,
   models,
   comparisons,
   keyFacts,
@@ -165,12 +188,44 @@ export function TanstackPage({
     context: formatTokenCount(maxContext),
     model: worldviewModel?.name ?? "",
   };
+  const appName = configT("appName");
+  const costAnswer = [
+    t("faq.cost.a", {
+      planList: pricing.planList,
+      subCredits: formatNumber(pricing.subCredits, locale),
+      packPrice: pricing.packPrice,
+      packCredits: formatNumber(pricing.packCredits, locale),
+    }),
+    ...(firstModel !== undefined && firstModel.creditsPerMessage > 0
+      ? [
+          t("faq.cost.cheapest", {
+            model: firstModel.name,
+            credits: formatNumber(firstModel.creditsPerMessage, locale),
+            subPrice: pricing.subPrice,
+            messages: formatNumber(
+              Math.floor(pricing.subCredits / firstModel.creditsPerMessage),
+              locale,
+            ),
+          }),
+        ]
+      : []),
+  ].join(" ");
   const faq = [
     {
       question: t("faq.access.q"),
       answer: t("faq.access.a", {
         credits: formatNumber(FREE_CREDIT_ALLOWANCE.guest, locale),
       }),
+    },
+    {
+      question: t("faq.noSignUp.q"),
+      answer: t("faq.noSignUp.a", {
+        credits: formatNumber(FREE_CREDIT_ALLOWANCE.guest, locale),
+      }),
+    },
+    {
+      question: t("faq.cost.q"),
+      answer: costAnswer,
     },
     {
       question: t("faq.askAnything.q"),
@@ -185,6 +240,17 @@ export function TanstackPage({
               worldviewModel.id !== firstModel.id
                 ? t("faq.pick.aWorldview", pickVars)
                 : t("faq.pick.a", pickVars),
+          },
+        ]
+      : []),
+    ...(models.length > 0
+      ? [
+          {
+            question: t("faq.models.q"),
+            answer: t("faq.models.a", {
+              count: models.length,
+              models: models.map((model) => model.name).join(", "),
+            }),
           },
         ]
       : []),
@@ -207,6 +273,14 @@ export function TanstackPage({
     {
       question: t("faq.filters.q"),
       answer: t("faq.filters.a"),
+    },
+    {
+      question: t("faq.ownFilter.q", { appName }),
+      answer: t("faq.ownFilter.a"),
+    },
+    {
+      question: t("faq.consent.q"),
+      answer: t("faq.consent.a", { appName }),
     },
     {
       question: t("faq.privacy.q"),
@@ -400,6 +474,7 @@ export function TanstackPage({
           />
           <CardLink href={`/${locale}/models`} label={t("chooseModel")} />
         </Div>
+        <SearchTopicLinks path={TOPIC_HUB_PATHS.uncensored} locale={locale} />
       </PageSection>
     </>
   );

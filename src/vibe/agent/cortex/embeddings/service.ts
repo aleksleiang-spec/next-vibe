@@ -10,13 +10,11 @@ import { createHash } from "node:crypto";
 import type { ToolExecutionContext } from "next-vibe/core/execution-context";
 import { parseError } from "next-vibe/core/utils/parse-error";
 
-import {
-  CREDIT_VALUE_USD,
-  STANDARD_MARKUP_PERCENTAGE,
-} from "@/products/constants";
+import type { UsageUpstreamCost } from "@/credits/db";
 
 import { createFixtureFetch } from "../../ai-stream/testing/fetch-cache";
 import { agentEnv } from "../../env";
+import { ApiProvider, listedCostToCredits } from "../../models/models";
 import {
   chunkTextForEmbedding,
   EMBEDDING_MIN_SPLIT_CHARS,
@@ -39,33 +37,56 @@ export const EMBEDDING_DIMENSIONS = 1024;
 export const EMBEDDING_USD_PER_MILLION_TOKENS = 0.01;
 
 /**
- * Billing grid for embeddings: charges round UP to 0.01 credit. Not the 0.1
- * media grid: a typical note costs ~0.0002 credits upstream, so 0.1 would
- * bill ~500x the real cost. 0.01 is the old flat price, now the floor.
+ * An embedding plus what the provider charged for it.
  */
-const EMBEDDING_CREDIT_STEP = 0.01;
 
-/** An embedding plus what the provider charged for it. */
 export interface EmbeddingResult {
   embedding: number[];
   /** Upstream USD cost summed over every chunk request (0 = unknown). */
   costUsd: number;
+  /** Portion of costUsd reported directly by OpenRouter (`usage.cost`). */
+  reportedCostUsd: number;
+  /** Portion of costUsd estimated from listed token rates when `usage.cost` was absent. */
+  fallbackCostUsd: number;
+}
+
+/** Provider cost metadata for a billed Cortex embedding deduction. */
+export function embeddingUpstreamCost(
+  result: Pick<EmbeddingResult, "reportedCostUsd" | "fallbackCostUsd">,
+): UsageUpstreamCost | undefined {
+  const upstreamCostUsd =
+    Number.isFinite(result.reportedCostUsd) && result.reportedCostUsd > 0
+      ? result.reportedCostUsd
+      : 0;
+  const fallbackCostUsd =
+    Number.isFinite(result.fallbackCostUsd) && result.fallbackCostUsd > 0
+      ? result.fallbackCostUsd
+      : 0;
+  if (!(upstreamCostUsd > 0 || fallbackCostUsd > 0)) {
+    return undefined;
+  }
+  return {
+    upstreamCostUsd,
+    fallbackCostUsd,
+    upstreamProvider: null,
+    billingBasis:
+      upstreamCostUsd > 0
+        ? fallbackCostUsd > 0
+          ? "mixed"
+          : "upstream_cost"
+        : "token_price",
+  };
 }
 
 /**
  * Credits billed for an embedding whose upstream cost was `costUsd`: real
- * cost x (1 + STANDARD_MARKUP_PERCENTAGE), rounded UP to 0.01 credit. Zero or
- * invalid cost bills nothing. The 1e-9 epsilon keeps float noise on an exact
- * step from ceiling up a full step.
+ * cost with funding and platform markup, rounded UP to 0.01 credit.
  */
 export function embeddingCreditsForCost(costUsd: number): number {
   if (!(costUsd > 0) || !Number.isFinite(costUsd)) {
     return 0;
   }
-  const credits =
-    (costUsd / CREDIT_VALUE_USD) * (1 + STANDARD_MARKUP_PERCENTAGE);
-  const steps = Math.ceil(credits / EMBEDDING_CREDIT_STEP - 1e-9);
-  return Math.round(steps * EMBEDDING_CREDIT_STEP * 100) / 100;
+  return listedCostToCredits(costUsd, ApiProvider.OPENROUTER);
 }
 
 /**
@@ -91,17 +112,24 @@ interface EmbeddingResponse {
  * listed bge-m3 price. Never 0 for a successful call, so billed callers
  * always charge at least one 0.01-credit step.
  */
-function responseCostUsd(data: EmbeddingResponse, text: string): number {
+function responseCostUsd(
+  data: EmbeddingResponse,
+  text: string,
+): { costUsd: number; reported: boolean } {
   const reported = data.usage?.cost;
   if (
     typeof reported === "number" &&
     Number.isFinite(reported) &&
     reported > 0
   ) {
-    return reported;
+    return { costUsd: reported, reported: true };
   }
   const tokens = data.usage?.prompt_tokens ?? estimateEmbeddingTokens(text);
-  return (Math.max(1, tokens) * EMBEDDING_USD_PER_MILLION_TOKENS) / 1_000_000;
+  return {
+    costUsd:
+      (Math.max(1, tokens) * EMBEDDING_USD_PER_MILLION_TOKENS) / 1_000_000,
+    reported: false,
+  };
 }
 
 /**
@@ -208,7 +236,15 @@ export async function embedTextWithCost(
     chunks.map((chunk) => embedChunk(apiKey, chunk, fetchImpl, 0)),
   );
   const flat = perChunk.flat();
-  const costUsd = flat.reduce((sum, part) => sum + part.costUsd, 0);
+  const reportedCostUsd = flat.reduce(
+    (sum, part) => sum + part.reportedCostUsd,
+    0,
+  );
+  const fallbackCostUsd = flat.reduce(
+    (sum, part) => sum + part.fallbackCostUsd,
+    0,
+  );
+  const costUsd = reportedCostUsd + fallbackCostUsd;
   const valid = flat.flatMap((part) =>
     part.embedding === null ? [] : [part.embedding],
   );
@@ -219,7 +255,7 @@ export async function embedTextWithCost(
   // Single embedding: return as the provider produced it (unchanged behaviour
   // for short text).
   if (valid.length === 1) {
-    return { embedding: valid[0], costUsd };
+    return { embedding: valid[0], costUsd, reportedCostUsd, fallbackCostUsd };
   }
 
   // Average the embeddings
@@ -238,13 +274,14 @@ export async function embedTextWithCost(
     }
   }
 
-  return { embedding: avg, costUsd };
+  return { embedding: avg, costUsd, reportedCostUsd, fallbackCostUsd };
 }
 
 /** One chunk request: its embedding (null = rejected) and what it cost. */
 interface ChunkEmbedding {
   embedding: number[] | null;
-  costUsd: number;
+  reportedCostUsd: number;
+  fallbackCostUsd: number;
 }
 
 /** Max halving depth after too-long rejections (2^4 = 16 sub-chunks). */
@@ -264,7 +301,13 @@ async function embedChunk(
 ): Promise<ChunkEmbedding[]> {
   const result = await callEmbeddingApi(apiKey, chunk, fetchImpl);
   if (result.kind === "ok") {
-    return [{ embedding: result.embedding, costUsd: result.costUsd }];
+    return [
+      {
+        embedding: result.embedding,
+        reportedCostUsd: result.reported ? result.costUsd : 0,
+        fallbackCostUsd: result.reported ? 0 : result.costUsd,
+      },
+    ];
   }
   if (
     result.kind === "too-long" &&
@@ -285,7 +328,7 @@ async function embedChunk(
 }
 
 type EmbeddingCallResult =
-  | { kind: "ok"; embedding: number[]; costUsd: number }
+  | { kind: "ok"; embedding: number[]; costUsd: number; reported: boolean }
   | { kind: "too-long" }
   | { kind: "failed" };
 
@@ -352,6 +395,7 @@ async function callEmbeddingApi(
 
   const raw = data.data[0].embedding;
 
+  const cost = responseCostUsd(data, text);
   // Truncate to EMBEDDING_DIMENSIONS via Matryoshka Representation Learning (MRL)
   return {
     kind: "ok",
@@ -359,6 +403,7 @@ async function callEmbeddingApi(
       raw.length > EMBEDDING_DIMENSIONS
         ? raw.slice(0, EMBEDDING_DIMENSIONS)
         : raw,
-    costUsd: responseCostUsd(data, text),
+    costUsd: cost.costUsd,
+    reported: cost.reported,
   };
 }

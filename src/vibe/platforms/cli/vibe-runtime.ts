@@ -9,8 +9,18 @@ import { writeFileSync } from "node:fs";
 
 import { CLI_BINARY_NAME } from "./types/cli-target";
 
+const subcmd = process.argv[2] ?? "cli";
+if (
+  !process.env["VIBE_PG_APP_NAME"] &&
+  !process.env["PGAPPNAME"] &&
+  subcmd !== "start" &&
+  subcmd !== "dev" &&
+  !subcmd.startsWith("-")
+) {
+  process.env["VIBE_PG_APP_NAME"] = `${CLI_BINARY_NAME}-cli-${subcmd}`;
+}
+
 try {
-  const subcmd = process.argv[2] ?? "cli";
   writeFileSync("/proc/self/comm", `${CLI_BINARY_NAME}-${subcmd}`.slice(0, 15));
 } catch {
   // Non-Linux or permission denied - TODO: fix for all platforms

@@ -19,7 +19,7 @@ export const translations: typeof enTranslations = {
       "{{modelCount}} modèles d'image de {{labCount}} labos sur un seul solde, dont {{uncensoredCount}} non censurés. Ce que fait chacun, son vrai prix par image et ses limites.",
   },
   intro: {
-    lead: "{{appName}} fait tourner {{uncensoredCount}} modèles d'images IA non censurés à côté de {{openCount}} modèles ouverts et {{mainstreamCount}} grand public, dès {{uncensoredPrice}} l'image non censurée. Aucun flou. Essayez-les dans votre navigateur avec {{guestCredits}} crédits invités gratuits par mois, sans inscription, ou appelez les mêmes modèles via l'API images /v1 avec n'importe quel forfait dès {{subPrice}} par mois. Côté chat, le même solde donne accès aux modèles abliterated et à UncensoredLM, entraîné sur des livres et des documents bannis de l'internet grand public.",
+    lead: "{{appName}} fait tourner {{uncensoredCount}} modèles d'images IA non censurés à côté de {{openCount}} modèles ouverts et {{mainstreamCount}} grand public, dès {{uncensoredPrice}} l'image non censurée. Aucun flou. Essayez-les dans votre navigateur avec {{guestCredits}} crédits invités gratuits par mois, sans inscription, ou appelez les mêmes modèles via l'API images /v1 avec n'importe quel forfait dès {{subPrice}} par mois. Côté chat, le même solde donne accès aux modèles ablitérés et à UncensoredLM, entraîné sur des livres et des documents bannis de l'internet grand public.",
     p2: "Ci-dessous : les modèles d'images vraiment non censurés, tous les modèles disponibles côte à côte avec leur niveau de filtre et leur vrai prix par image, le bon choix selon l'usage, et comment créer ou retoucher une image depuis un chat ou la page du générateur d'images.",
   },
   exists: {
@@ -187,7 +187,7 @@ export const translations: typeof enTranslations = {
     },
     videoLink: "Générateur vidéo IA non censuré ? Tous les modèles comparés",
     abliteratedLink:
-      "Modèles abliterated en ligne : testez-les dans votre navigateur",
+      "Modèles ablitérés en ligne : testez-les dans votre navigateur",
     noSignUpLink: "Chat IA non censuré sans inscription : crédits invités",
     apiLink: "API IA non censurée : compatible OpenAI et Anthropic",
     faqLink: "FAQ IA non censurée : réponses directes",

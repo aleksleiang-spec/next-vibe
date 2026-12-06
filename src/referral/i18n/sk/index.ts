@@ -449,11 +449,11 @@ export const translations: typeof enTranslations = {
         destinationLabel: "Mena výplaty",
         actionSaved: "Zmena žiadosti o výplatu sa uložila.",
         approveDetail:
-          "Po schválení zostanú získané kredity rezervované na túto výplatu.",
+          "Schválením sa získané kredity za túto výplatu hneď odpočítajú. Najprv schváľte, potom pošlite prevod.",
         rejectDetail:
           "Po zamietnutí sa kredity rezervované na túto výplatu uvoľnia.",
         completeDetail:
-          "Po odoslaní prevodu označte výplatu za dokončenú. Tým sa odpočítajú príslušné získané kredity.",
+          "Výplatu označte za dokončenú, keď už prevod odišiel.",
         approve: "Schváliť",
         reject: "Zamietnuť",
         complete: "Dokončiť",

@@ -169,6 +169,7 @@ export function createNextHandler<T extends CreateApiEndpointAny>(
       >;
     },
   ) => {
+    const httpReceivedAt = performance.now();
     // Extract Next.js-specific data
     const { locale, ...resolvedParams } = await params;
     const urlPathParams = resolvedParams as T["types"]["UrlVariablesOutput"];
@@ -194,6 +195,7 @@ export function createNextHandler<T extends CreateApiEndpointAny>(
       method: endpoint.method,
     };
     let traceStage = "csrf";
+    let traceAbort: (() => void) | undefined;
     let responseStatus: number | null = null;
     let expectedRefusal = false;
     const respondWithError = (
@@ -226,6 +228,18 @@ export function createNextHandler<T extends CreateApiEndpointAny>(
     try {
       if (traceStartedAt !== null) {
         logger.info("API transport entered handler", traceContext);
+        traceAbort = (): void => {
+          logger.info("API transport aborted while handler was active", {
+            ...traceContext,
+            handlerStage: traceStage,
+            elapsedMs: Date.now() - traceStartedAt,
+          });
+        };
+        if (request.signal.aborted) {
+          traceAbort();
+        } else {
+          request.signal.addEventListener("abort", traceAbort, { once: true });
+        }
       }
       // CSRF double-submit validation for mutating browser requests
       const csrfCheck = validateCsrf(
@@ -360,6 +374,7 @@ export function createNextHandler<T extends CreateApiEndpointAny>(
         // once (a parallel response re-stamped the token between its cookie
         // read and the send).
         csrfResponse.headers.set(CSRF_REJECTED_HEADER_NAME, csrfCheck.reason);
+        csrfResponse.headers.set(REQUEST_ID_HEADER_NAME, requestId);
         return csrfResponse;
       }
       if (csrfCheck.fetchMetadataFallback) {
@@ -479,6 +494,10 @@ export function createNextHandler<T extends CreateApiEndpointAny>(
               : "unexpected-authority-keys",
           keys: [...unsafeKeys, ...authorityKeys],
           ip: httpCallerForLogger(logger)?.ip ?? null,
+          inputSource:
+            endpoint.method === Methods.GET ? "query-string" : "request-body",
+          unsafeKeyCount: unsafeKeys.size,
+          authorityKeyCount: authorityKeys.length,
         });
         const { t } = sharedScopedTranslation.scopedT(locale);
         return respondWithError(
@@ -504,6 +523,7 @@ export function createNextHandler<T extends CreateApiEndpointAny>(
         request, // Pass NextRequest for auth context
         toolExecutionContext: {
           requestId,
+          httpReceivedAt,
           // Live web request — under fixtures only when a dev/test browser
           // E2E run opts in via FIXTURE_SCOPE_HEADER (ignored in prod).
           fixtureScopeId:
@@ -633,6 +653,9 @@ export function createNextHandler<T extends CreateApiEndpointAny>(
         }),
       );
     } finally {
+      if (traceAbort) {
+        request.signal.removeEventListener("abort", traceAbort);
+      }
       endInFlight();
       if (
         guardIp &&

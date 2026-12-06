@@ -18,6 +18,7 @@ import {
 } from "bun:test";
 
 import { defaultLocale } from "../../core/i18n/core/config";
+import { OperationalOutcome } from "../../logger/operational-outcomes";
 import { createEndpointLogger } from "../../logger/server";
 import type { EndpointLogger } from "../../logger/types";
 import { readProxyTimingHeader } from "../core/proxy-timing";
@@ -495,6 +496,10 @@ it("reports truncated buffered requests before opening the upstream connection",
     { nextPort, logger: { ...logger, error }, isShuttingDown: () => false },
   );
   expect(response.status).toBe(400);
+  expect(response.headers.get("x-request-id")).toBe("fixture-short-upload");
+  expect(readProxyTimingHeader(response.headers.get("server-timing"))).toBe(
+    "request-body-read-failed",
+  );
   expect(error).toHaveBeenCalledWith(
     "[Proxy] Request body length differs from Content-Length",
     expect.objectContaining({
@@ -504,6 +509,84 @@ it("reports truncated buffered requests before opening the upstream connection",
     }),
   );
 });
+
+it.each([false, true])(
+  "correlates a failed request body read before upstream dispatch (aborted=%s)",
+  async (clientDisconnected) => {
+    const error = mock<EndpointLogger["error"]>();
+    const info = mock<EndpointLogger["info"]>();
+    const firstChunk = new TextEncoder().encode("{");
+    let sentChunk = false;
+    const abort = new AbortController();
+    const body = new ReadableStream<Uint8Array>(
+      {
+        pull(controller): void {
+          if (!sentChunk) {
+            sentChunk = true;
+            controller.enqueue(firstChunk);
+            return;
+          }
+          if (clientDisconnected) {
+            abort.abort();
+          }
+          controller.error(new Error("Fixture upload interrupted"));
+        },
+      },
+      { highWaterMark: 0 },
+    );
+    const response = await handleHttpProxy(
+      new Request("http://127.0.0.1:3000/api/en-US/upload", {
+        method: "POST",
+        signal: abort.signal,
+        headers: {
+          "content-type": "application/json",
+          "x-request-id": "fixture-interrupted-upload",
+        },
+        body,
+      }),
+      {
+        nextPort,
+        logger: { ...logger, error, info },
+        isShuttingDown: () => false,
+      },
+    );
+    expect(response.status).toBe(clientDisconnected ? 499 : 400);
+    expect(await response.text()).toBe(
+      clientDisconnected ? "" : "Request body read failed",
+    );
+    expect(response.headers.get("x-request-id")).toBe(
+      "fixture-interrupted-upload",
+    );
+    expect(readProxyTimingHeader(response.headers.get("server-timing"))).toBe(
+      "request-body-read-failed",
+    );
+    const expectedMetadata = expect.objectContaining({
+      requestId: "fixture-interrupted-upload",
+      clientDisconnected,
+      refusalDetail: {
+        receivedBytes: firstChunk.byteLength,
+        firstChunkAfterMs: expect.any(Number),
+        lastChunkBeforeFailureMs: expect.any(Number),
+      },
+    });
+    if (clientDisconnected) {
+      expect(info).toHaveBeenCalledWith(
+        OperationalOutcome.PROXY_CLIENT_DISCONNECTED_BODY,
+        expectedMetadata,
+      );
+      expect(error).not.toHaveBeenCalled();
+    } else {
+      expect(error).toHaveBeenCalledWith(
+        "[Proxy] Failed to read request body",
+        expectedMetadata,
+      );
+      expect(info).not.toHaveBeenCalledWith(
+        OperationalOutcome.PROXY_CLIENT_DISCONNECTED_BODY,
+        expect.anything(),
+      );
+    }
+  },
+);
 
 it("rejects a write before dispatch when the HA database path is down", async () => {
   const response = await handleHttpProxy(

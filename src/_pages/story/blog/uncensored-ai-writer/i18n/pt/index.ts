@@ -124,7 +124,7 @@ export const translations: typeof enTranslations = {
     incognito:
       "Chats anônimos ficam guardados no seu navegador, não nos nossos servidores. O provedor que roda o modelo ainda vê cada prompt para responder.",
     kindsLink:
-      "Abliterated, fine-tuned ou com visão de mundo própria: como os modelos diferem",
+      "Abliterados, fine-tuned ou com visão de mundo própria: como os modelos diferem",
   },
   pairs: {
     title: "Compare os modelos de ficção lado a lado",
@@ -154,8 +154,8 @@ export const translations: typeof enTranslations = {
       a: "No {{appName}}, é seu. Nossos termos dizem que você mantém todos os direitos sobre as suas conversas e que não reivindicamos nenhuma propriedade sobre o seu conteúdo. Confira as regras de direitos autorais para obras feitas com IA onde você for publicar.",
     },
     kinds: {
-      q: "Modelo abliterated ou UncensoredLM para ficção?",
-      a: "Modelos abliterated são modelos mainstream com as recusas cortadas: mesma habilidade, mesma visão de mundo, eles só escrevem a cena. O {{ownModel}} é treinado com livros e documentos banidos da internet mainstream, o que resulta em um modelo com opiniões políticas contrárias. A memória dele é menor: cerca de {{ownPages}} páginas.",
+      q: "Modelo abliterado ou UncensoredLM para ficção?",
+      a: "Modelos abliterados são modelos mainstream com as recusas cortadas: mesma habilidade, mesma visão de mundo, eles só escrevem a cena. O {{ownModel}} é treinado com livros e documentos banidos da internet mainstream, o que resulta em um modelo com opiniões políticas contrárias. A memória dele é menor: cerca de {{ownPages}} páginas.",
     },
     bestLink: "O melhor LLM sem censura, escolhido pela tarefa",
     jailbreakLink: "Por que o jailbreak do ChatGPT para ficção sempre falha",

@@ -321,6 +321,13 @@ describe("sitemap.xml", () => {
       expect(path).toBe(canonicalComparisonPath(right, left));
       expect(url).toBe(`${BASE}/${locale}${path}`);
     }
+    for (const locale of SEO_LOCALES) {
+      expect(
+        urls.has(
+          `${BASE}/${locale}/models/compare/deepseek-r1/deepseek-v4-pro`,
+        ),
+      ).toBe(true);
+    }
     // Every legacy model with an available successor has its upgrade comparison
     // in the sitemap (real "old vs new" search queries).
     const legacyWithSuccessor = listModelFacts(ALL).filter(

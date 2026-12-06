@@ -5,22 +5,31 @@
  * YandexBot, Baiduspider, Meta/Facebook, PetalBot, etc.) from creating guest
  * lead rows or lead cookies while still serving them full SSR HTML.
  *
- * Verification is strictly two-factor (User-Agent + IP proof) so spoofed UAs
+ * Verification is two-factor (User-Agent + IP proof) so spoofed UAs
  * can never bypass guest pooling or anti-farming protections:
  *  1. Fast path (synchronous, <0.02ms): official published CIDR blocks
  *     (Google, Bing, Apple, Meta, DuckDuckGo).
  *  2. Cached FCrDNS (reverse PTR suffix match + forward A/AAAA confirmation
  *     back to the exact client IP), bounded by a tight timeout and deduplicated
  *     across concurrent requests from the same IP.
+ * Explicitly declared crawlers have a separate, public-document-only path.
  */
 
 import "server-only";
 
 import { resolve4, resolve6, reverse } from "node:dns/promises";
 
+import type { NextRequest } from "next-vibe/ui/lib/request";
+
+import { isCreateKind } from "@/_pages/create/_shared/create-kinds";
+import { LEAD_ID_COOKIE_NAME } from "@/env/constants";
 import { BotFamily } from "@/leads/analytics/enum";
 
 import { isPrivateAddress } from "../../../core/utils/ssrf-guard";
+import {
+  isAnonymousDocumentRead,
+  isPublicDocumentPath,
+} from "../../../platforms/web/middleware/public-document";
 import { parseIp } from "../../lead/ip-key";
 import {
   APPLE_CRAWLER_CIDRS,
@@ -233,6 +242,102 @@ export function matchVerifiedCrawlerRule(
   for (const rule of VERIFIED_CRAWLER_RULES) {
     if (rule.uaPattern.test(userAgent)) {
       return rule;
+    }
+  }
+  return null;
+}
+
+// Sitemap pages outside the degraded-document allowlist also support crawler SSR.
+const additionalCrawlerPages = new Set([
+  "create",
+  "help",
+  "skills",
+  "story/build-a-skill",
+  "subscription/overview",
+]);
+
+interface DeclaredCrawlerRequest {
+  crawler: string;
+  botFamily: BotFamilyValue;
+  scope:
+    | "carried-lead"
+    | "outside-anonymous-read"
+    | "outside-public-pages"
+    | "public-document";
+}
+
+function declaredCrawlerScope(
+  request: NextRequest,
+  botFamily: BotFamilyValue,
+): DeclaredCrawlerRequest["scope"] {
+  if (request.cookies.has(LEAD_ID_COOKIE_NAME)) {
+    return "carried-lead";
+  }
+  if (!isAnonymousDocumentRead(request)) {
+    return "outside-anonymous-read";
+  }
+  const path = request.nextUrl.pathname;
+  const route = path.match(/^\/[a-z]{2}-[A-Z]+\/(.+?)\/?$/)?.[1] ?? "";
+  // The headless cohort repeatedly reads story and model documents. Other
+  // headless automation may exercise the app's guest flows.
+  if (
+    botFamily === BotFamily.AUTOMATION &&
+    !/^(?:story|models)(?:\/|$)/.test(route)
+  ) {
+    return "outside-public-pages";
+  }
+  if (
+    !isPublicDocumentPath(path) &&
+    !additionalCrawlerPages.has(route) &&
+    !(
+      route.startsWith("create/") && isCreateKind(route.slice("create/".length))
+    )
+  ) {
+    return "outside-public-pages";
+  }
+  return "public-document";
+}
+
+const declaredCrawlerRules = [
+  {
+    botFamily: BotFamily.OPENAI,
+    pattern:
+      /(?:^|[\s;(])(gptbot|oai-searchbot|chatgpt-user)(?=\/|[\s;)]|$)/i,
+  },
+  {
+    botFamily: BotFamily.PERPLEXITY,
+    pattern: /(?:^|[\s;(])(perplexitybot)(?=\/|[\s;)]|$)/i,
+  },
+  {
+    botFamily: BotFamily.OTHER_AI,
+    pattern: /(?:^|[\s;(])(bytespider|elevenlabscrawler)(?=\/|[\s;)]|$)/i,
+  },
+  {
+    botFamily: BotFamily.OTHER_BOT,
+    pattern: /(?:^|[\s;(])(dotbot|exasearchbot)(?=\/|[\s;)]|$)/i,
+  },
+  {
+    botFamily: BotFamily.AUTOMATION,
+    pattern: /(?:^|\s)(headlesschrome)(?=\/)/i,
+  },
+];
+
+/** UA recognition applies everywhere. Lead bypass is limited to public reads. */
+export function describeDeclaredCrawlerRequest(
+  request: NextRequest,
+): DeclaredCrawlerRequest | null {
+  const userAgent = request.headers.get("user-agent");
+  if (!userAgent) {
+    return null;
+  }
+  for (const { botFamily, pattern } of declaredCrawlerRules) {
+    const crawler = pattern.exec(userAgent)?.[1]?.toLowerCase();
+    if (crawler) {
+      return {
+        crawler,
+        botFamily,
+        scope: declaredCrawlerScope(request, botFamily),
+      };
     }
   }
   return null;

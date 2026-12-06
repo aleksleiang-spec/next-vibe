@@ -22,6 +22,7 @@ import { z } from "zod";
 
 import type { ChatModelId } from "../ai-stream/models";
 import type { MessageVariant } from "../ai-stream/repository/core/modality-resolver";
+import { turnTimingSchema } from "../ai-stream/repository/core/turn-timing-schema";
 import type { Modality } from "../models/enum";
 import { ttsLanguageSchema } from "../shared/speech-language";
 import type { FavoriteConfig } from "../skills/favorites/db";
@@ -147,6 +148,7 @@ export const messageMetadataSchema: z.ZodType<MessageMetadata> = z.object({
   cachedInputTokens: tolerant(z.number()),
   cacheWriteTokens: tolerant(z.number()),
   timeToFirstToken: tolerant(z.number()),
+  turnTiming: tolerant(turnTimingSchema),
   creditCost: tolerant(z.number()),
   stepCreditCost: tolerant(z.number()),
   finishReason: tolerant(z.string()),
@@ -156,9 +158,22 @@ export const messageMetadataSchema: z.ZodType<MessageMetadata> = z.object({
       key: z.string(),
       status: z.number(),
       allowance: tolerant(allowanceRefusalSchema),
+      runId: tolerant(z.uuid()),
+    }),
+  ),
+  clientStreamFailure: tolerant(
+    z.object({
+      key: z.string(),
+      status: z.number(),
+      requestId: tolerant(z.string().regex(/^[A-Za-z0-9_-]{8,64}$/)),
+      expected: tolerant(z.boolean()),
+      reportedByTransport: tolerant(z.boolean()),
     }),
   ),
   turnStepLimit: tolerant(z.number().int().positive()),
+  turnCreditLimit: tolerant(
+    z.object({ limit: z.number().positive(), used: z.number().nonnegative() }),
+  ),
 
   // Streaming / reasoning flags
   isReasoning: tolerant(z.boolean()),

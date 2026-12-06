@@ -13,6 +13,8 @@ import {
   CardTitle,
 } from "next-vibe/ui/components/card";
 import { Div } from "next-vibe/ui/components/div";
+import { AlertCircle } from "next-vibe/ui/components/icons/AlertCircle";
+import { Span } from "next-vibe/ui/components/span";
 import { withValue } from "next-vibe/unified-ui/_shared/field-helpers";
 import {
   useWidgetForm,
@@ -54,6 +56,15 @@ export function ResetPasswordConfirmContainer({
   // Arrived via the emailed link: the token is already in the form — don't
   // show the customer a raw JWT. Only the bare tool page asks for it.
   const [tokenFromLink] = useState(() => Boolean(form.getValues("token")));
+  const password = form.watch("password") ?? "";
+  const confirmPassword = form.watch("confirmPassword") ?? "";
+  const showPasswordMismatch =
+    confirmPassword.length > 0 &&
+    confirmPassword !== password &&
+    !(
+      confirmPassword.length < password.length &&
+      password.startsWith(confirmPassword)
+    );
 
   return (
     <Card className="rounded-xl shadow-sm">
@@ -83,6 +94,12 @@ export function ResetPasswordConfirmContainer({
             fieldName="confirmPassword"
             field={children.confirmPassword}
           />
+          {showPasswordMismatch && (
+            <Div className="-mt-2 flex items-center gap-2 text-sm text-destructive">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <Span>{t("confirm.validation.passwords.mismatch")}</Span>
+            </Div>
+          )}
         </Div>
 
         <AlertWidget

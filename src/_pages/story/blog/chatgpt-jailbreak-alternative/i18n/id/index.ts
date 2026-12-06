@@ -50,7 +50,7 @@ export const translations: typeof enTranslations = {
     intro: "Dua jenis model tanpa sensor, dua solusi berbeda.",
     abliteratedTitle: "Abliterated: penolakan dicabut dari bobot",
     abliterated:
-      "Sebuah studi tahun 2024 menemukan bahwa pada model chat yang diuji, penolakan sebagian besar dibawa oleh satu arah di dalam jaringan. Abliterasi menghapus arah itu dari bobot. Hasilnya model yang sama, pengetahuan sama, gaya sama, yang hampir tidak lagi menghindari pertanyaan. Tidak perlu trik prompt, karena tidak ada lagi yang perlu diakali.",
+      "Sebuah studi tahun 2024 menemukan bahwa pada model chat yang diuji, penolakan sebagian besar dibawa oleh satu arah di dalam jaringan. Abliteration menghapus arah itu dari bobot. Hasilnya model yang sama, pengetahuan sama, gaya sama, yang hampir tidak lagi menghindari pertanyaan. Tidak perlu trik prompt, karena tidak ada lagi yang perlu diakali.",
     ownTitle: "{{ownModel}}: cara pandang yang berbeda",
     own: "{{ownModel}} dilatih dengan buku dan dokumen yang dilarang di internet arus utama, sehingga menghasilkan model dengan pandangan politik yang berlawanan. Bukan model arus utama yang remnya dilepas. Seperangkat pandangan yang sama sekali berbeda.",
     sources: {
@@ -100,7 +100,7 @@ export const translations: typeof enTranslations = {
     title: "Yang tidak dihapus model mana pun",
     intro: "Tanpa sensor bukan sihir. Kenali batasnya.",
     decline:
-      "Model masih bisa menolak. Abliterasi menghapus sebagian besar penolakan hasil pelatihan, bukan semuanya. Hasilnya berbeda per model dan prompt.",
+      "Model masih bisa menolak. Abliteration menghapus sebagian besar penolakan hasil pelatihan, bukan semuanya. Hasilnya berbeda per model dan prompt.",
     wrong:
       "Model masih bisa salah. Tanpa sensor juga berarti tidak ada yang memperhalus jawaban yang buruk. Periksa fakta yang penting.",
     adult:

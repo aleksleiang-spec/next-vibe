@@ -28,6 +28,7 @@ import type { EndpointLogger } from "next-vibe/logger/types";
 
 import type { ToolExecutionContext } from "../../../../core/execution-context";
 import type { ChatMessage } from "../../../chat/db";
+import { ChatMessageRole } from "../../../chat/enum";
 import { getEnvAvailability } from "../../../env-availability";
 import { IMAGE_GEN_ALIAS } from "../../../image-generation/constants";
 import type { Modality } from "../../../models/enum";
@@ -35,7 +36,10 @@ import { AUDIO_GEN_TOOL_NAME } from "../../../music-generation/constants";
 import { VIDEO_GEN_TOOL_NAME } from "../../../video-generation/constants";
 import type { ChatModelOption } from "../../models";
 import { reserveFixtureOrdinals } from "../../testing/fetch-cache";
-import { formatBridgedAttachmentText } from "../context/bridged-attachment";
+import {
+  attachmentIdOfPart,
+  formatBridgedAttachmentText,
+} from "../context/bridged-attachment";
 import type { MessageDbWriter } from "../core/message-db-writer";
 import type { BridgeContext } from "../core/modality-resolver";
 import { BridgeCall, getBridgeFailReason, isBridgeFail } from "./bridge-call";
@@ -129,10 +133,20 @@ export class GapFillExecutor {
       };
     };
 
-    // Build a lookup from messageId → ChatMessage for variant access
-    const chatHistoryById = new Map<string, ChatMessage>(
-      chatHistory.map((m) => [m.id, m]),
+    const userHistory = chatHistory.filter(
+      (message) => message.role === ChatMessageRole.USER,
     );
+    const messageIdByAttachment = new Map<string, string | null>();
+    for (const message of userHistory) {
+      for (const attachment of message.metadata?.attachments ?? []) {
+        const previous = messageIdByAttachment.get(attachment.id);
+        // Ambiguous IDs can occur in restored history. Keep the text fallback.
+        messageIdByAttachment.set(
+          attachment.id,
+          previous === undefined || previous === message.id ? message.id : null,
+        );
+      }
+    }
 
     // Find index of the last user message in ModelMessage array so we can
     // use currentUserMessageId directly instead of a fallible content-based lookup.
@@ -173,27 +187,33 @@ export class GapFillExecutor {
           return msg;
         }
 
-        // Find the ChatMessage that corresponds to this ModelMessage.
-        // Primary path: if this is the last user message and currentUserMessageId
-        // is provided, use it directly - avoids fragile content-based lookup.
-        // Fallback: match by text content (heuristic for historical messages).
-        let chatMsg: ChatMessage | undefined;
-        if (msgIndex === lastUserMsgIndex && currentUserMessageId) {
-          chatMsg = chatHistoryById.get(currentUserMessageId);
-          if (!chatMsg) {
-            // The current user message may not be in chatHistoryById (e.g. it was
-            // added to messages but not to chatHistory). Build a minimal stub so
-            // emitGapFillCompleted can write the variant to the correct DB row.
-            chatMsg = { id: currentUserMessageId } as ChatMessage;
+        const currentMessageId =
+          msgIndex === lastUserMsgIndex ? currentUserMessageId : null;
+        const messageIdFor = (part: ImagePart | FilePart): string | null => {
+          if (currentMessageId) {
+            return currentMessageId;
           }
-        } else {
-          const textPart = parts.find((p) => p.type === "text");
-          const msgText =
-            textPart && "text" in textPart ? String(textPart.text) : "";
-          chatMsg = [...chatHistoryById.values()].find(
-            (m) => m.content === msgText || msgText.startsWith(m.content ?? ""),
+          const attachmentId = attachmentIdOfPart(part);
+          const ownerId = attachmentId
+            ? messageIdByAttachment.get(attachmentId)
+            : undefined;
+          if (ownerId) {
+            return ownerId;
+          }
+
+          // Older untagged parts can still be attributed by a nonempty caption.
+          const text = parts.find((p) => p.type === "text")?.text;
+          if (!text) {
+            return null;
+          }
+          return (
+            userHistory.find((message) => message.content === text)?.id ??
+            userHistory.find(
+              (message) => message.content && text.startsWith(message.content),
+            )?.id ??
+            null
           );
-        }
+        };
 
         // Replace each unsupported attachment part with text variant - in
         // parallel. Each bridge call takes its pre-reserved ordinal via a
@@ -206,7 +226,7 @@ export class GapFillExecutor {
               }
               return GapFillExecutor.bridgeToTextPart({
                 part,
-                chatMessageId: chatMsg?.id ?? null,
+                chatMessageId: messageIdFor(part),
                 label: "image",
                 descriptor: "vision",
                 failDescriptor: "vision bridge",
@@ -227,7 +247,7 @@ export class GapFillExecutor {
               }
               return GapFillExecutor.bridgeToTextPart({
                 part,
-                chatMessageId: chatMsg?.id ?? null,
+                chatMessageId: messageIdFor(part),
                 label: modality,
                 descriptor: modality === "video" ? "vision" : "audio",
                 failDescriptor: modality === "video" ? "video vision" : "STT",
@@ -245,6 +265,10 @@ export class GapFillExecutor {
         return { ...msg, content: filteredParts };
       }),
     );
+
+    if (abortSignal.aborted) {
+      return updated;
+    }
 
     // Pass 2: Tool-result media gap-fill
     // For image_gen / video_gen / audio_gen tool results where:

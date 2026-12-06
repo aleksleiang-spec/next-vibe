@@ -40,6 +40,7 @@ import {
 } from "../constants";
 import type { RouteExecuteRequestOutput } from "../definition";
 import { TaskCompletion } from "./completion";
+import { ControlSignals } from "./control-signals";
 import { ExecuteToolGuards } from "./guards";
 import { PendingCalls } from "./pending-calls";
 import { ResultSignals } from "./result-signals";
@@ -200,6 +201,13 @@ export class RemoteDispatch {
           toolNameWasNormalized: data.toolName !== toolName,
           platform,
           callbackMode: data.callbackMode ?? CallbackMode.WAIT,
+          connectionEvidence: {
+            state:
+              await RemoteConnectionRepository.describeUnavailableDispatchTarget(
+                user.id,
+                instanceId,
+              ),
+          },
         },
       );
       return {
@@ -231,7 +239,20 @@ export class RemoteDispatch {
             toolName,
             instanceId,
             knownCount: capCheck?.knownCount ?? 0,
-            capabilitySnapshot: capCheck?.capabilitySnapshot ?? "missing",
+            capabilitySnapshot:
+              capCheck?.capabilitySnapshot ?? "connection-changed",
+            refusalDetail: {
+              snapshotVersion: /^[a-f0-9]{7,64}$/i.test(
+                capCheck?.capabilitiesVersion ?? "",
+              )
+                ? capCheck?.capabilitiesVersion
+                : undefined,
+              lastSyncedAt: capCheck?.lastSyncedAt?.toISOString(),
+              toolNameWasNormalized: data.toolName !== toolName,
+              requestTransport: connInfo.transportMode,
+              resultTransport: connInfo.remoteTransportMode,
+              callbackMode: data.callbackMode ?? CallbackMode.WAIT,
+            },
           },
         );
         return {
@@ -748,56 +769,43 @@ export class RemoteDispatch {
     // never fire). Same definition-derived channel as ControlSignals.
     const resultSub = ResultSignals.subscribe(callId, user, logger);
 
-    // The result can only arrive through that subscription. When the local hub
-    // is down (e.g. `vibe --hermes --thea <tool>` with Hermes dev stopped) it
-    // never can: fail BEFORE the request runs a job whose result is lost,
-    // instead of waiting out the inline timeout (up to a day for timeoutMs: 0).
-    let readyTimer: ReturnType<typeof setTimeout> | undefined;
-    const preflightLoss = await Promise.race([
-      resultSub.ready.then(() => null),
-      resultSub.lost,
-      new Promise<null>((resolve) => {
-        readyTimer = setTimeout(
-          () => resolve(null),
-          RemoteDispatch.RESULT_CHANNEL_READY_MS,
-        );
-      }),
-    ]);
-    clearTimeout(readyTimer);
-    if (preflightLoss) {
-      resultSub.cancel();
+    const callerSignal = toolExecutionContext.abortSignal;
+    const callerAborted = Promise.withResolvers<"caller-aborted">();
+    // Once the request may have left, a caller abort (user stop) also stops
+    // the peer's execution, in the same tick: a relayed AI turn otherwise
+    // keeps its upstream provider stream open and billing after the stop.
+    let requestSent = false;
+    let peerCancelled = false;
+    const onCallerAbort = (): void => {
+      callerAborted.resolve("caller-aborted");
+      if (requestSent && !peerCancelled) {
+        peerCancelled = true;
+        ControlSignals.deliver(callId, "cancel", user, logger, instanceId);
+      }
+    };
+    const stopCancelledWait = (
+      stage: "before-dispatch" | "awaiting-result",
+    ): PhaseResult => {
       PendingCalls.discard(callId);
+      logger.warn("[RouteExecute] Remote wait cancelled by its caller", {
+        toolName,
+        stage,
+        refusalDetail: { instanceId, callId },
+      });
       return {
         kind: "return",
-        value: RemoteDispatch.resultChannelLostFail({
-          loss: preflightLoss,
-          toolName,
-          instanceId,
-          callId,
-          stage: "before-dispatch",
-          t,
-          logger,
+        value: fail({
+          message: t("executeTool.post.errors.network.title"),
+          errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
         }),
       };
+    };
+    if (callerSignal.aborted) {
+      onCallerAbort();
+    } else {
+      callerSignal.addEventListener("abort", onCallerAbort, { once: true });
     }
 
-    await emitToolRequest({
-      callId,
-      targetInstanceId: instanceId,
-      userId: user.id,
-      toolName,
-      input: strippedInput,
-      callbackMode,
-      callerPlatform: platform,
-      callerSkillId: toolExecutionContext.skillId ?? null,
-      callerFavoriteId: toolExecutionContext.favoriteId ?? null,
-      toolExecutionContext: toolExecutionContext,
-      locale,
-      logger,
-      user,
-    });
-
-    // Inline timeout from the tool definition (0 = no timeout).
     const definedTimeoutMs = dispatchToolDef?.timeoutMs;
     const unboundedInlineMs = isCliPlatform(platform)
       ? RemoteDispatch.CLI_MAX_INLINE_MS
@@ -806,26 +814,94 @@ export class RemoteDispatch {
       definedTimeoutMs === 0
         ? unboundedInlineMs
         : (definedTimeoutMs ?? RemoteDispatch.DEFAULT_INLINE_TIMEOUT_MS);
-
-    // Block on the result via the ONE KeyedRemoteSignal subscription opened
-    // above: it resolves whether handleToolResult ran in THIS process (in-process
-    // adapter fast path, built into the primitive) or another process/instance
-    // (WS hub + bridge). No separate in-memory PendingCalls waiter — that would
-    // only ever fire same-process and never for the reverse-ws event-path. On
-    // timeout the race yields null → wakeUp auto-upgrade below. Always unsubscribe.
+    let readyTimer: ReturnType<typeof setTimeout> | undefined;
     let inlineTimer: ReturnType<typeof setTimeout> | undefined;
-    const timeoutSignal = new Promise<null>((resolve) => {
-      inlineTimer = setTimeout(() => resolve(null), inlineTimeoutMs);
-    });
-    const resultSignal: Promise<PendingCallResult> = resultSub.signal.then(
-      (s) => ({ status: s.status, output: s.output }),
-    );
-    // The hub went away mid-wait and every re-subscribe failed: the result can
-    // no longer arrive here, so stop waiting.
-    const lostSignal = resultSub.lost.then((loss) => ({ loss }));
-    const raced = await Promise.race([resultSignal, timeoutSignal, lostSignal]);
-    clearTimeout(inlineTimer);
-    resultSub.cancel();
+    let raced:
+      | PendingCallResult
+      | null
+      | { loss: KeyedSignalLoss }
+      | "caller-aborted";
+    try {
+      // Do not dispatch a job if its result cannot reach this process.
+      const preflightLoss = await Promise.race([
+        resultSub.ready.then(() => null),
+        resultSub.lost,
+        callerAborted.promise,
+        new Promise<null>((resolve) => {
+          readyTimer = setTimeout(
+            () => resolve(null),
+            RemoteDispatch.RESULT_CHANNEL_READY_MS,
+          );
+        }),
+      ]);
+      clearTimeout(readyTimer);
+      if (preflightLoss === "caller-aborted" || callerSignal.aborted) {
+        return stopCancelledWait("before-dispatch");
+      }
+      if (preflightLoss) {
+        PendingCalls.discard(callId);
+        return {
+          kind: "return",
+          value: RemoteDispatch.resultChannelLostFail({
+            loss: preflightLoss,
+            toolName,
+            instanceId,
+            callId,
+            stage: "before-dispatch",
+            t,
+            logger,
+          }),
+        };
+      }
+
+      requestSent = true;
+      const sent = await Promise.race([
+        emitToolRequest({
+          callId,
+          targetInstanceId: instanceId,
+          userId: user.id,
+          toolName,
+          input: strippedInput,
+          callbackMode,
+          callerPlatform: platform,
+          callerSkillId: toolExecutionContext.skillId ?? null,
+          callerFavoriteId: toolExecutionContext.favoriteId ?? null,
+          toolExecutionContext,
+          locale,
+          logger,
+          user,
+        }),
+        callerAborted.promise,
+      ]);
+      if (sent === "caller-aborted") {
+        return stopCancelledWait("awaiting-result");
+      }
+
+      const timeoutSignal = new Promise<null>((resolve) => {
+        inlineTimer = setTimeout(() => resolve(null), inlineTimeoutMs);
+      });
+      const resultSignal: Promise<PendingCallResult> = resultSub.signal.then(
+        (result) => ({
+          status: result.status,
+          output: result.output,
+        }),
+      );
+      const lostSignal = resultSub.lost.then((loss) => ({ loss }));
+      raced = await Promise.race([
+        resultSignal,
+        timeoutSignal,
+        lostSignal,
+        callerAborted.promise,
+      ]);
+    } finally {
+      clearTimeout(readyTimer);
+      clearTimeout(inlineTimer);
+      callerSignal.removeEventListener("abort", onCallerAbort);
+      resultSub.cancel();
+    }
+    if (raced === "caller-aborted") {
+      return stopCancelledWait("awaiting-result");
+    }
     if (raced !== null && "loss" in raced) {
       PendingCalls.discard(callId);
       return {
@@ -849,7 +925,17 @@ export class RemoteDispatch {
       // revives the parked thread instead of failing.
       logger.warn(
         "[RouteExecute] Remote inline wait timed out — auto-upgrading to wakeUp",
-        { toolName, instanceId, callId, inlineTimeoutMs },
+        {
+          toolName,
+          instanceId,
+          callId,
+          inlineTimeoutMs,
+          callbackMode,
+          requestTransport: connInfo.transportMode,
+          resultTransport: connInfo.remoteTransportMode,
+          hasResumeThread: Boolean(effectiveThreadId),
+          hasResumeToolMessage: Boolean(effectiveToolMessageId),
+        },
       );
       if (effectiveToolMessageId && effectiveThreadId) {
         await TaskCompletion.parkResumeStreamTask({

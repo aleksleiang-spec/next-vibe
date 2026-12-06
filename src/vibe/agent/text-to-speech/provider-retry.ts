@@ -71,8 +71,26 @@ const providerRejectionSchema = z.object({
   }),
 });
 
+const nativeErrorSchema = z.object({
+  name: z.string().optional().catch(undefined),
+  code: z.string().optional().catch(undefined),
+});
+
+export function ttsProviderHttpFailureClass(status: number, code: string | null): string {
+  if (status === 429) {
+    return code === "api_key_usd_limit" ? "daily-quota" : "rate-limit";
+  }
+  if (status === 408 || status === 504) {
+    return "upstream-timeout";
+  }
+  if (status === 503) {
+    return "upstream-unavailable";
+  }
+  return status >= 500 ? "upstream-server-error" : "upstream-rejected";
+}
+
 export function isRetryableTtsStatus(status: number): boolean {
-  return status === 429 || (status >= 500 && status <= 599);
+  return status === 408 || status === 429 || (status >= 500 && status <= 599);
 }
 
 export function isRetryableTtsNetworkError(
@@ -238,6 +256,14 @@ export type TtsRetryFetchResult =
       errorMessage: string;
       retryable: boolean;
       attempts: number;
+      networkEvidence?: {
+        errorName: string | null;
+        errorCode: string | null;
+        causeName: string | null;
+        causeCode: string | null;
+        elapsedMs: number;
+        retryEnd: "non-retryable" | "attempt-limit" | "time-budget";
+      };
     };
 
 export type TtsFetchImpl = (
@@ -287,7 +313,19 @@ export async function fetchTtsWithRetry(
         return { ok: true, response, attempts: attempt };
       }
 
-      const rawBody = await response.text().catch(() => "");
+      const nanoQuotaCheck =
+        params.providerLabel === "NanoGPT" && response.status === 429;
+      const rawBody = await (nanoQuotaCheck ? response.clone() : response)
+        .text()
+        .catch(() => "");
+      const rejection = await describeTtsProviderRejection(
+        response.headers,
+        rawBody,
+      );
+      if (nanoQuotaCheck && rejection.providerErrorCode === "api_key_usd_limit") {
+        // The caller needs the original reply to fail over immediately.
+        return { ok: true, response, attempts: attempt };
+      }
       const upstream = summarizeUpstreamError(
         params.providerLabel,
         response.status,
@@ -303,6 +341,10 @@ export async function fetchTtsWithRetry(
         attempt,
         maxAttempts,
         status: response.status,
+        providerFailureClass: ttsProviderHttpFailureClass(
+          response.status,
+          rejection.providerErrorCode,
+        ),
         retryDelayMs: delayMs,
         elapsedMs,
         error: upstream.summary,
@@ -321,17 +363,36 @@ export async function fetchTtsWithRetry(
         retryable && attempt < maxAttempts && elapsedMs < maxRetryWindowMs;
 
       if (!canRetry) {
+        const native = nativeErrorSchema.safeParse(error);
+        const cause = nativeErrorSchema.safeParse(
+          error instanceof Error ? error.cause : undefined,
+        );
         return {
           ok: false,
           errorMessage: parsed.message,
           retryable,
           attempts: attempt,
+          networkEvidence: {
+            errorName: diagnosticToken(native.data?.name),
+            errorCode: diagnosticToken(native.data?.code),
+            causeName: diagnosticToken(cause.data?.name),
+            causeCode: diagnosticToken(cause.data?.code),
+            elapsedMs,
+            retryEnd: !retryable
+              ? "non-retryable"
+              : attempt === maxAttempts
+                ? "attempt-limit"
+                : "time-budget",
+          },
         };
       }
 
       const delayMs = baseDelayMs * Math.pow(3, attempt - 1);
       params.logger.warn("[TTS] Upstream provider network error, retrying", {
         provider: params.providerLabel,
+        providerFailureClass: /timed? ?out|timeout/i.test(parsed.message)
+          ? "upstream-timeout"
+          : "upstream-network",
         attempt,
         maxAttempts,
         retryDelayMs: delayMs,

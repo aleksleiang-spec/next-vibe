@@ -86,7 +86,7 @@ export const BOT_FAMILY_PATTERNS: ReadonlyArray<{
   {
     family: BotFamily.OTHER_AI,
     pattern:
-      "ccbot|bytespider|amazonbot|applebot|cohere-ai|youbot|diffbot|ai2bot|duckassistbot|mistralai-user|timpibot|imagesiftbot|omgili",
+      "ccbot|bytespider|elevenlabscrawler|amazonbot|applebot|cohere-ai|youbot|diffbot|ai2bot|duckassistbot|mistralai-user|timpibot|imagesiftbot|omgili",
   },
   {
     family: BotFamily.GOOGLE,

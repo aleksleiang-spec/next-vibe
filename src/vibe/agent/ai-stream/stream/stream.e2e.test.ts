@@ -152,9 +152,9 @@ describe("E2E: chat stream", () => {
       .from(chatThreads)
       .where(eq(chatThreads.id, threadId));
     expect(thread?.userId).toBe(buyer.user.id);
-    await until("assistant answer persisted", async () => {
+    await until("assistant answer and server timings persisted", async () => {
       const rows = await db
-        .select({ content: chatMessages.content })
+        .select({ content: chatMessages.content, metadata: chatMessages.metadata })
         .from(chatMessages)
         .where(
           and(
@@ -162,7 +162,16 @@ describe("E2E: chat stream", () => {
             eq(chatMessages.role, ChatMessageRole.ASSISTANT),
           ),
         );
-      return rows.some((r) => /\bpong\b/i.test(r.content ?? ""));
+      const timing = rows.find((row) =>
+        /\bpong\b/i.test(row.content ?? "") && row.metadata?.turnTiming,
+      )?.metadata?.turnTiming;
+      if (!timing) {
+        return false;
+      }
+      expect(timing.phases.httpIntake).toBeTypeOf("number");
+      expect(timing.firstTextEmittedAtMs).toBeTypeOf("number");
+      expect(timing.steps[0]?.attempts[0]?.firstByteAtMs).toBeTypeOf("number");
+      return true;
     });
   });
 

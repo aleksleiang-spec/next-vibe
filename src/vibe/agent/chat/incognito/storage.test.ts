@@ -74,6 +74,7 @@ function message(id: string, parentId: string | null = null): ChatMessage {
 it("serializes deletes with other writes and preserves child branches on reload", async () => {
   const {
     deleteMessage,
+    deleteMessageWithLookupEvidence,
     getMessagesForThread,
     saveMessage,
     updateIncognitoMessage,
@@ -98,4 +99,24 @@ it("serializes deletes with other writes and preserves child branches on reload"
   expect(await deleteMessage("child", logger, "other-thread")).toBeNull();
   expect(await deleteMessage("parent", logger, "thread")).toBeNull();
   expect(await getMessagesForThread("thread", logger)).toEqual(rows);
+
+  expect(
+    await deleteMessageWithLookupEvidence("child", logger, "other-thread"),
+  ).toEqual({
+    message: null,
+    lookup: "different-thread",
+    storedMessageCount: 0,
+    hasStoredChildren: false,
+  });
+  const [missing] = await Promise.all([
+    deleteMessageWithLookupEvidence("parent", logger, "thread"),
+    saveMessage(message("later"), logger),
+  ]);
+  expect(missing).toEqual({
+    message: null,
+    lookup: "not-in-snapshot",
+    storedMessageCount: 3,
+    hasStoredChildren: false,
+  });
+  expect(await getMessagesForThread("thread", logger)).toHaveLength(4);
 });

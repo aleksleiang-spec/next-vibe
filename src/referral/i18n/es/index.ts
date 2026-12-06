@@ -451,11 +451,11 @@ export const translations: typeof enTranslations = {
         destinationLabel: "Destino",
         actionSaved: "Acción de pago salvada.",
         approveDetail:
-          "La aprobación mantiene los créditos ganados reservados para este pago.",
+          "Al aprobar se descuentan los créditos ganados de este pago. Aprueba primero y luego envía la transferencia.",
         rejectDetail:
           "Rechazo libera los créditos ganados reservados para este pago.",
         completeDetail:
-          "Marcar el pago completo después de enviar la transferencia. Esto deduce los créditos correspondientes obtenidos.",
+          "Marca el pago como completado cuando hayas enviado la transferencia.",
         approve: "Aprobar",
         reject: "Rechazo",
         complete: "Completado",

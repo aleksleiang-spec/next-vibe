@@ -7,6 +7,7 @@ import { describe, expect, it } from "bun:test";
 
 import { ChatModelId } from "../../models-definitions";
 import {
+  isPdfMedia,
   resolveImageMediaType,
   sniffImageMediaType,
 } from "./image-media-type";
@@ -19,6 +20,16 @@ const JPEG = b64([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]);
 const GIF = b64([...Buffer.from("GIF89a"), 1, 0, 1, 0, 0, 0]);
 const WEBP = b64([...Buffer.from("RIFF"), 36, 0, 0, 0, ...Buffer.from("WEBP")]);
 
+it("recognizes PDF metadata and PDFs served with a generic binary type", () => {
+  expect(isPdfMedia("Application/PDF; charset=binary", "AAAA")).toBe(true);
+  expect(isPdfMedia("application/octet-stream", btoa("%PDF-1.7"))).toBe(true);
+  expect(isPdfMedia(undefined, new TextEncoder().encode("%PDF-1.7"))).toBe(
+    true,
+  );
+  expect(isPdfMedia("image/png", PNG)).toBe(false);
+  expect(isPdfMedia(undefined, "%%%invalid%%%")).toBe(false);
+});
+
 it("bounds a saved fetch-url result in rebuilt history and compaction prompts", async () => {
   const { buildToolResultOutput } = await import("./tool-output");
   const { createEndpointLogger } = await import("next-vibe/logger/server");
@@ -28,7 +39,8 @@ it("bounds a saved fetch-url result in rebuilt history and compaction prompts", 
     statusCode: 200,
     fetchedUrl: "https://example.test/long-page",
     truncated: false,
-    truncatedNote: 'No sections matched query "missing". Returning full content.',
+    truncatedNote:
+      'No sections matched query "missing". Returning full content.',
   };
   const output = await buildToolResultOutput(
     createEndpointLogger(false, "en-GLOBAL"),

@@ -4,12 +4,12 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Gemma 4 non censuré : base ou modifié | {{appName}}",
     description:
-      "Google ne publie aucun Gemma 4 non censuré. Ce qui distingue les versions abliterées, heretic et fine-tunées des poids d'origine, celles d'ici, et une tâche.",
+      "Google ne publie aucun Gemma 4 sans censure. Différences entre versions ablitérées, heretic et fine-tunées, celles disponibles ici et leur usage.",
     category: "Guide des modèles",
     imageAlt:
       "Poids d'origine de Gemma 4 à côté de versions non censurées modifiées par des tiers",
     keywords:
-      "Gemma 4 non censuré, Gemma non censuré, Gemma 4 uncensored, Gemma 4 abliteré, Gemma 4 26B uncensored, gemma-4-uncensored, Gemma 4 heretic, Artemis Gemma 4 31B, Gemma non censuré en ligne, Gemma 4 sans refus, {{appName}}",
+      "Gemma 4 non censuré, Gemma non censuré, Gemma 4 uncensored, Gemma 4 ablitéré, Gemma 4 26B uncensored, gemma-4-uncensored, Gemma 4 heretic, Artemis Gemma 4 31B, Gemma non censuré en ligne, Gemma 4 sans refus, {{appName}}",
   },
   hero: {
     backToBlog: "Retour au blog",
@@ -53,9 +53,9 @@ export const translations: typeof enTranslations = {
     title: "Poids d'origine ou poids modifiés",
     intro:
       "Trois façons courantes dont des développeurs indépendants modifient Gemma 4. Toutes partent des poids de Google.",
-    abliteratedTitle: "Abliteré",
+    abliteratedTitle: "Ablitéré",
     abliterated:
-      "On retire des poids la direction des activations qui déclenche les refus. Connaissances et style restent proches de l'original. Exemple sur Hugging Face : les versions abliterées de huihui-ai pour Gemma 4 26B A4B et 12B.",
+      "On retire des poids la direction des activations qui déclenche les refus. Connaissances et style restent proches de l'original. Exemple sur Hugging Face : les versions ablitérées de huihui-ai pour Gemma 4 26B A4B et 12B.",
     hereticTitle: "Heretic",
     heretic:
       "Les versions avec « heretic » dans le nom sont une autre façon de retirer les refus. Le E2EE Gemma 4 26B A4B Uncensored de Venice renvoie vers les poids ouverts coder3101/gemma-4-26B-A4B-it-heretic. Venice ne précise pas la méthode.",
@@ -68,10 +68,10 @@ export const translations: typeof enTranslations = {
     checkBase:
       "Champ du modèle de base : la fiche Hugging Face d'un dérivé indique en général le checkpoint Gemma 4 de départ. Pas de modèle de base indiqué, pas de confiance.",
     checkMethod:
-      "Méthode dans le nom ou la fiche : abliterated, heretic ou le nom d'un fine-tune. « Uncensored » seul ne dit rien du comment.",
+      "Méthode dans le nom ou la fiche : « abliterated », « heretic » ou le nom d'un fine-tune. « Uncensored » seul ne dit rien du comment.",
     checkHost:
       "Modèles hébergés : la page du modèle chez l'hébergeur devrait renvoyer vers les poids ouverts. Sans lien, impossible de vérifier la version.",
-    explainerLink: "Modèles abliterés ou non censurés : l'explication",
+    explainerLink: "Modèles ablitérés ou non censurés : l'explication",
   },
   choices: {
     title: "{{count}} versions de Gemma non censurées sur {{appName}}",
@@ -122,12 +122,12 @@ export const translations: typeof enTranslations = {
     intro:
       "Gemma 4 est assez petit pour du matériel personnel. Les poids seuls en 4 bits, sans la mémoire que demande le contexte :",
     small:
-      "E2B et E4B : environ {{q4Small}} Go ou moins. Tient sur bien des portables. huihui-ai publie un E2B abliteré.",
-    mid: "12B : environ {{q4Mid}} Go. Une carte graphique milieu de gamme. huihui-ai publie une version abliterée.",
+      "E2B et E4B : environ {{q4Small}} Go ou moins. Tient sur bien des portables. huihui-ai publie un E2B ablitéré.",
+    mid: "12B : environ {{q4Mid}} Go. Une carte graphique milieu de gamme. huihui-ai publie une version ablitérée.",
     large:
       "26B A4B : environ {{q4Moe}} Go, 31B : environ {{q4Dense}} Go. Une carte graphique de 16 à 24 Go.",
     callout:
-      "Hugging Face liste des centaines de dépôts Gemma 4 abliterés. Vérifiez éditeur, modèle de base et méthode avant de télécharger.",
+      "Hugging Face liste des centaines de dépôts Gemma 4 ablitérés. Vérifiez éditeur, modèle de base et méthode avant de télécharger.",
     noGpuLink: "Un LLM non censuré en ligne, sans GPU",
   },
   compare: {
@@ -157,7 +157,7 @@ export const translations: typeof enTranslations = {
     },
     difference: {
       q: "Quelle différence entre Gemma 4 de base et une version non censurée ?",
-      a: "Le modèle de base refuse ce que Google juge nuisible. Dans une version abliterée ou heretic, le comportement de refus a été retiré des poids ; un fine-tune est réentraîné sur de nouvelles données et change aussi le ton.",
+      a: "Le modèle de base refuse ce que Google juge nuisible. Dans une version ablitérée ou heretic, le comportement de refus a été retiré des poids ; un fine-tune est réentraîné sur de nouvelles données et change aussi le ton.",
     },
     which: {
       q: "Quel Gemma non censuré choisir ?",
@@ -175,7 +175,7 @@ export const translations: typeof enTranslations = {
       q: "Puis-je l'essayer gratuitement ?",
       a: "Oui. {{guestCredits}} crédits gratuits par mois sans compte, {{freeCredits}} avec un compte gratuit, {{maxCredits}} avec la newsletter.",
     },
-    directoryLink: "Tous les modèles abliterés, avec contexte et prix",
+    directoryLink: "Tous les modèles ablitérés, avec contexte et prix",
     roleplayLink: "Jeu de rôle non censuré : modèles et réglages",
     bestLink: "Le meilleur LLM non censuré, choisi par tâche",
   },
@@ -189,7 +189,7 @@ export const translations: typeof enTranslations = {
     veniceList: "Venice.ai : liste des modèles texte",
     veniceE2ee: "Venice.ai : page du modèle Gemma 4 26B A4B Uncensored E2EE",
     artemis: "NanoGPT : fiche TheDrummer Artemis v1.1",
-    hfSearch: "Hugging Face : versions abliterées de Gemma 4 par la communauté",
+    hfSearch: "Hugging Face : versions ablitérées de Gemma 4 par la communauté",
   },
   cta: {
     title: "Gemma 4. Sans les refus.",

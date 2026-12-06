@@ -9,6 +9,7 @@ import "server-only";
 
 import { makeHeadlessContext } from "next-vibe/core/execution-context";
 
+import { getFullPath } from "../../core/core-utils/path";
 import { defaultLocale } from "../../core/i18n/core/config";
 import type { ResponseType } from "../../core/route/response.schema";
 import type { WidgetData } from "../../core/utils/json";
@@ -17,6 +18,7 @@ import type { JwtPayloadType } from "../../identity/auth/types";
 import { UserPermissionRole } from "../../identity/roles/enum";
 import type { createEndpointLogger } from "../../logger/server";
 import { Platform } from "../../platforms/platforms";
+import { RunningTaskRegistry } from "../../tasks/watchdog/registry";
 import { GraphResolution } from "../enum";
 import type { GraphNodeConfig } from "../graph/schema";
 import type { GraphEdge } from "../graph/types";
@@ -401,6 +403,14 @@ async function callEndpoint(
     data[k] = coerce(v);
   }
 
+  // Use only the registered name. An unresolved node can carry arbitrary
+  // text from saved graph configuration.
+  const registeredEndpoint = getFullPath(toolName);
+  const endDispatch = RunningTaskRegistry.beginPhase(
+    typeof registeredEndpoint === "string"
+      ? `dataflow-dispatch:${registeredEndpoint}`
+      : "dataflow-dispatch:unresolved",
+  );
   const result = await RouteExecutionExecutor.executeGenericHandler<
     Record<string, WidgetData>
   >({
@@ -411,7 +421,7 @@ async function callEndpoint(
     logger,
     platform: Platform.MCP,
     toolExecutionContext: VIBE_SENSE_STREAM_CONTEXT,
-  });
+  }).finally(endDispatch);
 
   if (result.success) {
     return result;

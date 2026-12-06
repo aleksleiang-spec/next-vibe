@@ -184,6 +184,8 @@ export const translations = {
         "The server rejected this upload as too large. Remove or shrink files and try again.",
       netFreeBlocked:
         "NetFree blocked this request. Contact your network administrator.",
+      networkPortalBlocked:
+        "Your network or Wi-Fi sign-in page intercepted this request. Sign in to your network or switch connections, then try again.",
       // Bare labels - kept placeholder-free for generic rendering.
       http_error: "HTTP Error",
       validation_error: "Validation Error",

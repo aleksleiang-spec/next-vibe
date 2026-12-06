@@ -554,15 +554,24 @@ export const translations = {
   info: {
     streamInterrupted:
       "Generation was stopped. Partial response has been saved.",
+    repetitionLoop:
+      "Stopped: the model got stuck repeating itself. The answer up to the loop is saved.",
     billingFailed:
       "Stopped: we couldn't charge credits for this reply. Nothing was lost - send your message again in a moment.",
     budgetExceeded:
       "Stopped: this background task reached its credit cap. Raise the cap in Task Budget Caps to let it continue.",
     taskWatchdog:
       "Stopped: the task watchdog ended this run because it exceeded its time, turn or tool-call limit.",
+    turnOutputLimit:
+      "The model reached its response limit. Continue to pick up where it stopped.",
     turnStepLimit:
       "The AI paused after {{steps}} steps. Type “continue” to pick up where it left off.",
     raiseTurnStepLimit: "Raise the step limit in Chat Settings",
+    turnCreditLimit:
+      "The AI paused after spending {{used}} credits on this answer (limit: {{limit}}). Type “continue” to pick up where it left off.",
+    raiseTurnCreditLimit: "Change the credit limit in Chat Settings",
+    repeatedToolCall:
+      "The AI paused: it ran “{{tool}}” {{count}} times with the same input and got the same result. Type “continue” to let it try another way, or tell it what to do.",
   },
   errors: {
     toolExecutionError: "A tool failed to execute properly. Please try again.",
@@ -590,6 +599,8 @@ export const translations = {
       "The model ended without writing an answer. You paid only what the provider charged, no platform fee. Try again or pick another model.",
     outputLimitBeforeAnswer:
       "The model reached its output limit before writing an answer. There is no platform fee on the model’s usage. Try a shorter prompt or choose another model.",
+    outputLimitBeforeAnswerBilled:
+      "The model used its output limit before writing an answer. This turn used credits. Try a shorter prompt or switch models.",
     emptyAnswerFree:
       "The model ended without writing an answer. You were not charged. Try again or pick another model.",
     outputLimitBeforeAnswerFree:
@@ -616,6 +627,8 @@ export const translations = {
       "This model's provider has run out of API credits. Choose another model to continue.",
     rateLimitExceeded: "Too many requests. Please wait a moment and try again.",
     insufficientCredits: "Not enough credits to complete this request.",
+    balanceStoppedBeforeAnswer:
+      "Credits ran out before the answer. Writing it needs {{cost}} credits, you have {{balance}}. Top up or pick a cheaper model, then send again.",
     connectionFailed:
       "Failed to connect to the AI service. Please check your connection and try again.",
     upstreamConnectionClosed:
@@ -776,6 +789,8 @@ export const translations = {
       whyCaller: "Free credits have a daily limit per device and network.",
       whyPool:
         "Free credits share one daily limit across all visitors, and today's is used up.",
+      whyNewcomers:
+        "Today's free pool is almost used up. What is left goes to first-time visitors.",
       kept: "Your {{balance}} free credits stay yours and work again at {{time}} ({{relative}}).",
       keptNoBalance:
         "Your free credits stay yours and work again at {{time}} ({{relative}}).",

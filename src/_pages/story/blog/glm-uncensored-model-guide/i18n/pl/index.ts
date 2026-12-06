@@ -9,7 +9,7 @@ export const translations: typeof enTranslations = {
     imageAlt:
       "GLM 5.3 Flash Uncensored i GLM 5.3 Uncensored porównane: szybkość, koszt, kontekst",
     keywords:
-      "GLM 5.3 bez cenzury, GLM 5.3 uncensored, GLM 5.3 Flash uncensored, GLM 5.3 abliterated, glm-5.3-uncensored, glm-5.3-flash-uncensored, nieocenzurowany GLM, GLM 5.3 uncensored API, ID modelu GLM 5.3, Z.ai GLM 5.3, {{appName}}",
+      "GLM 5.3 bez cenzury, GLM 5.3 uncensored, GLM 5.3 Flash uncensored, abliterowany GLM 5.3, GLM 5.3 abliterated, glm-5.3-uncensored, glm-5.3-flash-uncensored, nieocenzurowany GLM, GLM 5.3 uncensored API, ID modelu GLM 5.3, Z.ai GLM 5.3, {{appName}}",
   },
   hero: {
     backToBlog: "Wróć do bloga",

@@ -67,7 +67,6 @@ interface EndpointMethods {
 export function ExecuteToolWidget(): JSX.Element {
   const form = useWidgetForm<typeof definition.POST>();
   const locale = useWidgetLocale();
-  const { t: tWidget } = executeToolScopedTranslation.scopedT(locale);
   const user = useWidgetUser();
   const logger = useWidgetLogger();
   const t = useWidgetTranslation<typeof definition.POST>();
@@ -76,7 +75,6 @@ export function ExecuteToolWidget(): JSX.Element {
   const platform = useWidgetPlatform();
   const onSubmit = useWidgetOnSubmit();
   const onCancel = useWidgetOnCancel();
-  const { theme } = useThemeToggle();
 
   // Get values from form (interactive mode) or widget value (read-only tool call display)
   const fieldValue = useWidgetValue<typeof definition.POST>();
@@ -109,75 +107,6 @@ export function ExecuteToolWidget(): JSX.Element {
   }, [rawToolName]);
   const toolName = remoteInfo.toolName;
   const isRemoteTool = remoteInfo.instanceId !== undefined;
-
-  // Fetch remote connections for VibeFrameHost rendering
-  const connectionsState = useEndpoint(
-    remoteConnectionListDefinition,
-    {
-      read: {
-        queryOptions: {
-          refetchOnWindowFocus: false,
-          staleTime: 5 * 60 * 1000,
-          enabled: isRemoteTool,
-        },
-      },
-    },
-    logger,
-    user,
-  );
-  const remoteConnection = useMemo(() => {
-    if (!isRemoteTool) {
-      return null;
-    }
-    const resp = connectionsState?.read?.response;
-    if (!resp || resp.success !== true) {
-      return null;
-    }
-    return (
-      resp.data.connections.find(
-        (c) => c.instanceId === remoteInfo.instanceId && c.isActive,
-      ) ?? null
-    );
-  }, [isRemoteTool, remoteInfo.instanceId, connectionsState?.read?.response]);
-
-  // Fetch available tools from help endpoint (role-based filtering).
-  // statsFilter "all": every tool the caller may run — the default "pinned"
-  // view would offer only the handful of pinned tools.
-  const helpState = useEndpoint(
-    helpEndpoints,
-    {
-      read: {
-        initialState: { pageSize: 500, statsFilter: "all" },
-        queryOptions: {
-          refetchOnWindowFocus: false,
-          staleTime: 5 * 60 * 1000, // 5 minutes
-        },
-      },
-    },
-    logger,
-    user,
-  );
-
-  const toolOptions = useMemo((): AutocompleteOption[] => {
-    const response = helpState?.read?.response;
-    if (!response || response.success !== true) {
-      return [];
-    }
-    return response.data.tools.map((tool) => {
-      const alias = tool.aliases?.[0];
-      const label = alias ?? tool.name;
-      return {
-        value: tool.name,
-        label: tWidget("widget.value", { value: label }),
-        description: tool.description
-          ? tWidget("widget.value", { value: tool.description })
-          : undefined,
-        category: tool.category
-          ? tWidget("widget.value", { value: tool.category })
-          : undefined,
-      };
-    });
-  }, [helpState?.read?.response, tWidget]);
 
   const inputData = form.watch("input");
 
@@ -312,35 +241,7 @@ export function ExecuteToolWidget(): JSX.Element {
       className={disabled ? "flex flex-col gap-0" : "flex flex-col gap-4 p-4"}
     >
       {form && !disabled && !responseOnly && (
-        <Form form={form} onSubmit={handleSubmit}>
-          <FormField
-            control={form.control}
-            name="toolName"
-            render={({ field: formField }) => (
-              <FormItem>
-                <FormLabel>
-                  {t("executeTool.post.fields.toolName.label")}
-                </FormLabel>
-                <AutocompleteField
-                  value={formField.value}
-                  onChange={(val) => {
-                    formField.onChange(val);
-                  }}
-                  onBlur={formField.onBlur}
-                  options={toolOptions}
-                  placeholder={t(
-                    "executeTool.post.fields.toolName.placeholder",
-                  )}
-                  searchPlaceholder={t(
-                    "executeTool.post.fields.toolName.description",
-                  )}
-                  allowCustom={true}
-                />
-                <FormMessage t={t} />
-              </FormItem>
-            )}
-          />
-        </Form>
+        <ExecuteToolPicker onSubmit={handleSubmit} />
       )}
 
       {!disabled && !toolName && (
@@ -364,63 +265,8 @@ export function ExecuteToolWidget(): JSX.Element {
           </P>
         )}
 
-      {/* Remote tool: render via VibeFrameHost iframe to the remote instance */}
-      {isRemoteTool && remoteConnection && !resultData && (
-        <VibeFrameHost
-          serverUrl={remoteConnection.remoteUrl}
-          endpoint={toolName}
-          locale={locale}
-          theme={theme}
-          data={
-            inputData
-              ? Object.fromEntries(
-                  Object.entries(inputData).map(([k, v]) => [k, String(v)]),
-                )
-              : undefined
-          }
-          className="w-full min-h-[200px]"
-          onSuccess={(data) => {
-            // When the remote frame signals success, submit the parent form
-            if (form) {
-              form.setValue("input", data);
-              if (onSubmit) {
-                form.handleSubmit(onSubmit)();
-              }
-            }
-          }}
-        />
-      )}
-
-      {/* Remote tool without connection - field-driven fallback */}
-      {isRemoteTool && !remoteConnection && !disabled && !resultData && (
-        <Div className="flex flex-col gap-3">
-          <P className="text-sm text-muted-foreground">
-            {t("executeTool.post.widget.unknownTool", {
-              toolName: rawToolName,
-            })}
-          </P>
-          {/* Show the JSON input field so the user can still submit via execute-tool */}
-          {form && (
-            <Form form={form} onSubmit={handleSubmit}>
-              <FormField
-                control={form.control}
-                name="input"
-                render={({ field: formField }) => (
-                  <FormItem>
-                    <FormLabel>
-                      {t("executeTool.post.fields.input.label")}
-                    </FormLabel>
-                    <Pre className="rounded-md bg-muted/50 p-3 text-xs font-mono overflow-x-auto min-h-[80px] whitespace-pre-wrap">
-                      {typeof formField.value === "object"
-                        ? JSON.stringify(formField.value, null, 2)
-                        : String(formField.value ?? "{}")}
-                    </Pre>
-                  </FormItem>
-                )}
-              />
-            </Form>
-          )}
-        </Div>
+      {remoteInfo.instanceId !== undefined && !resultData && (
+        <RemoteToolPanel instanceId={remoteInfo.instanceId} toolName={toolName} />
       )}
 
       {/* Local tool: render via EndpointsPage */}
@@ -516,6 +362,206 @@ export function ExecuteToolWidget(): JSX.Element {
             </Button>
           )}
         </Div>
+      )}
+    </Div>
+  );
+}
+
+// The picker owns its query form only while the user can choose a tool.
+// Compact history can mount many disabled tool widgets at once.
+function ExecuteToolPicker({
+  onSubmit,
+}: {
+  onSubmit: (() => void) | undefined;
+}): JSX.Element {
+  const form = useWidgetForm<typeof definition.POST>();
+  const locale = useWidgetLocale();
+  const logger = useWidgetLogger();
+  const user = useWidgetUser();
+  const t = useWidgetTranslation<typeof definition.POST>();
+  const { t: tWidget } = executeToolScopedTranslation.scopedT(locale);
+
+  // Fetch available tools from help endpoint (role-based filtering).
+  // statsFilter "all": every tool the caller may run — the default "pinned"
+  // view would offer only the handful of pinned tools.
+  const helpState = useEndpoint(
+    helpEndpoints,
+    {
+      read: {
+        initialState: { pageSize: 500, statsFilter: "all" },
+        queryOptions: {
+          refetchOnWindowFocus: false,
+          staleTime: 5 * 60 * 1000, // 5 minutes
+        },
+      },
+    },
+    logger,
+    user,
+  );
+
+  const toolOptions = useMemo((): AutocompleteOption[] => {
+    const response = helpState?.read?.response;
+    if (!response || response.success !== true) {
+      return [];
+    }
+    return response.data.tools.map((tool) => {
+      const alias = tool.aliases?.[0];
+      const label = alias ?? tool.name;
+      return {
+        value: tool.name,
+        label: tWidget("widget.value", { value: label }),
+        description: tool.description
+          ? tWidget("widget.value", { value: tool.description })
+          : undefined,
+        category: tool.category
+          ? tWidget("widget.value", { value: tool.category })
+          : undefined,
+      };
+    });
+  }, [helpState?.read?.response, tWidget]);
+
+  return (
+    <Form form={form} onSubmit={onSubmit}>
+      <FormField
+        control={form.control}
+        name="toolName"
+        render={({ field: formField }) => (
+          <FormItem>
+            <FormLabel>
+              {t("executeTool.post.fields.toolName.label")}
+            </FormLabel>
+            <AutocompleteField
+              value={formField.value}
+              onChange={(val) => {
+                formField.onChange(val);
+              }}
+              onBlur={formField.onBlur}
+              options={toolOptions}
+              placeholder={t(
+                "executeTool.post.fields.toolName.placeholder",
+              )}
+              searchPlaceholder={t(
+                "executeTool.post.fields.toolName.description",
+              )}
+              allowCustom={true}
+            />
+            <FormMessage t={t} />
+          </FormItem>
+        )}
+      />
+    </Form>
+  );
+}
+
+// A local tool or a stored remote result does not need a connection form.
+function RemoteToolPanel({
+  instanceId,
+  toolName,
+}: {
+  instanceId: string;
+  toolName: string;
+}): JSX.Element | null {
+  const form = useWidgetForm<typeof definition.POST>();
+  const user = useWidgetUser();
+  const locale = useWidgetLocale();
+  const logger = useWidgetLogger();
+  const t = useWidgetTranslation<typeof definition.POST>();
+  const disabled = useWidgetDisabled();
+  const onSubmit = useWidgetOnSubmit();
+  const { theme } = useThemeToggle();
+  const inputData = form.watch("input");
+  const handleSubmit =
+    form && onSubmit
+      ? (): void => {
+          form.handleSubmit(onSubmit)();
+        }
+      : undefined;
+
+  // Fetch remote connections for VibeFrameHost rendering
+  const connectionsState = useEndpoint(
+    remoteConnectionListDefinition,
+    {
+      read: {
+        queryOptions: {
+          refetchOnWindowFocus: false,
+          staleTime: 5 * 60 * 1000,
+          enabled: true,
+        },
+      },
+    },
+    logger,
+    user,
+  );
+  const remoteConnection = useMemo(() => {
+    const resp = connectionsState?.read?.response;
+    if (!resp || resp.success !== true) {
+      return null;
+    }
+    return (
+      resp.data.connections.find(
+        (c) => c.instanceId === instanceId && c.isActive,
+      ) ?? null
+    );
+  }, [instanceId, connectionsState?.read?.response]);
+
+  if (remoteConnection) {
+    return (
+      <VibeFrameHost
+        serverUrl={remoteConnection.remoteUrl}
+        endpoint={toolName}
+        locale={locale}
+        theme={theme}
+        data={
+          inputData
+            ? Object.fromEntries(
+                Object.entries(inputData).map(([k, v]) => [k, String(v)]),
+              )
+            : undefined
+        }
+        className="w-full min-h-[200px]"
+        onSuccess={(data) => {
+          // When the remote frame signals success, submit the parent form
+          if (form) {
+            form.setValue("input", data);
+            if (onSubmit) {
+              form.handleSubmit(onSubmit)();
+            }
+          }
+        }}
+      />
+    );
+  }
+  if (disabled) {
+    return null;
+  }
+
+  return (
+    <Div className="flex flex-col gap-3">
+      <P className="text-sm text-muted-foreground">
+        {t("executeTool.post.widget.unknownTool", {
+          toolName: `${instanceId}__${toolName}`,
+        })}
+      </P>
+      {/* Show the JSON input field so the user can still submit via execute-tool */}
+      {form && (
+        <Form form={form} onSubmit={handleSubmit}>
+          <FormField
+            control={form.control}
+            name="input"
+            render={({ field: formField }) => (
+              <FormItem>
+                <FormLabel>
+                  {t("executeTool.post.fields.input.label")}
+                </FormLabel>
+                <Pre className="rounded-md bg-muted/50 p-3 text-xs font-mono overflow-x-auto min-h-[80px] whitespace-pre-wrap">
+                  {typeof formField.value === "object"
+                    ? JSON.stringify(formField.value, null, 2)
+                    : String(formField.value ?? "{}")}
+                </Pre>
+              </FormItem>
+            )}
+          />
+        </Form>
       )}
     </Div>
   );

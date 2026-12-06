@@ -42,6 +42,18 @@ export function isLikelyBot(userAgent: string | null | undefined): boolean {
   return !userAgent || BOT_PATTERN.test(userAgent);
 }
 
+/**
+ * Webmail front ends (mail.google.com, outlook.live.com, wx.mail.qq.com).
+ * An untagged arrival from one is a click in one of our own mails, not the
+ * way a visitor found us.
+ */
+const WEBMAIL_HOST =
+  /(?:^|\.)(?:web)?mail\.|^outlook\.(?:live|office|office365)\.com$|^(?:gmx\.[a-z.]+|web\.de|icloud\.com|proton\.me)$/;
+
+export function isWebmailHost(host: string | null): boolean {
+  return host !== null && WEBMAIL_HOST.test(host.toLowerCase());
+}
+
 /** One touch: how a visitor arrived on a given request. */
 export interface Touch {
   source: string | null;

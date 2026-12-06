@@ -58,6 +58,7 @@ import {
   OpenUncensoredAttempts,
 } from "./openuncensored-attempts";
 import { OPENUNCENSORED_SETTLEMENT_MULTIPLIER } from "./openuncensored-pricing";
+import { recordRouteStall } from "./route-stall-breaker";
 import { logProviderRequest } from "./shared/debug-file-logger";
 import type { ClientPromptCache } from "./shared/prompt-cache";
 import { withBufferedToolCalls } from "./shared/tool-call-delta-buffer";
@@ -413,6 +414,10 @@ class OpenUncensoredChatModel extends OpenAICompatibleChatLanguageModel {
     const { headers, usage, status, requestId, costUsd, endedBy, abortReason } =
       attempt;
     const { routingQuote } = attempt;
+    const disconnected =
+      abortReason === AbortReason.CLIENT_DISCONNECTED &&
+      attempt.cancelSource === "request-signal" &&
+      (attempt.readErrorName === "AbortError" || endedBy === "cancelled");
     const model = headers.get("x-ou-model")?.trim() || this.modelId;
     const headerHost = readResponseHost(headers);
     const host = servingHost(headerHost, attempt.reportedHost);
@@ -450,37 +455,60 @@ class OpenUncensoredChatModel extends OpenAICompatibleChatLanguageModel {
       host,
       responseHeaderHost: headerHost ?? null,
       responseBodyHost: attempt.reportedHost ?? null,
-      requestId,
       status,
       endedBy,
       abortReason,
+      cancelSource: attempt.cancelSource,
       bodyKind: attempt.bodyKind,
       sawSseDone: attempt.sawSseDone,
       upstreamModel: receiptBase.upstreamModel,
       readErrorName: receiptBase.readErrorName,
-      ...(attempt.timeout
-        ? {
-            streamFailureEvidence: {
-              timeout: { ...attempt.timeout },
-              responseHeadersReceived: status !== null,
-            },
-          }
+      ...(attempt.transportFailure
+        ? { transportFailure: attempt.transportFailure }
         : {}),
       startedAt: attempt.startedAt,
       endedAt: attempt.endedAt,
       toolOutput: attempt.toolOutput,
       attempt: attempt.attempt,
+      streamFailureEvidence: {
+        providerRequestId: requestId,
+        responseHeadersReceived: status !== null,
+        wireBodyBytes: attempt.wireBodyBytes,
+        outputBytes: attempt.outputBytes,
+        upstreamCostReported: costUsd !== null,
+        wireInputTokens: rawInput ?? null,
+        wireOutputTokens: rawOutput ?? null,
+        wireTotalTokens: rawTotal ?? null,
+        wireReasoningTokens: reasoningTokens ?? null,
+        wireUsagePayloadCount: attempt.usagePayloadCount,
+        invalidDataEventCount: attempt.invalidDataEventCount,
+        pinnedRouteUsed: attempt.pinnedHost !== undefined,
+        ...(attempt.timeout ? { timeout: { ...attempt.timeout } } : {}),
+      },
     };
-    if (
-      (status === null || status < 200 || status >= 300) &&
-      costUsd === null &&
-      !usagePresent
-    ) {
+    const accepted = status !== null && status >= 200 && status < 300;
+    const failedBeforeBody =
+      endedBy === "body-error" &&
+      attempt.bodyKind === "sse" &&
+      attempt.transportFailure?.signalAborted === false &&
+      attempt.wireBodyBytes === 0;
+    // Transport may fail after headers and before any response bytes. A
+    // missing receipt at that boundary cannot justify an estimated debit.
+    // An accepted request expressly cancelled by its caller can bill input.
+    if ((!accepted || failedBeforeBody) && costUsd === null && !usagePresent) {
       const log =
-        status === null && abortReason !== AbortReason.USER_CANCELLED
+        (status === null || failedBeforeBody) &&
+        abortReason !== AbortReason.USER_CANCELLED &&
+        abortReason !== AbortReason.REPETITION_LOOP &&
+        !disconnected
           ? this.logger.warn.bind(this.logger)
           : this.logger.info.bind(this.logger);
-      log("[OpenUncensored] Chat attempt has no charge evidence", evidence);
+      log(
+        disconnected
+          ? "[OpenUncensored] Disconnected chat attempt has no charge evidence"
+          : "[OpenUncensored] Chat attempt has no charge evidence",
+        evidence,
+      );
       return {
         receipt: {
           ...receiptBase,
@@ -533,15 +561,8 @@ class OpenUncensoredChatModel extends OpenAICompatibleChatLanguageModel {
     );
     const quoted = routingQuote?.status === "found" ? routingQuote : undefined;
     const pinnedRates =
-      quoted &&
-      attempt.pinnedHost === quoted.rates.name &&
-      model === this.modelId &&
-      (host?.toLowerCase() === quoted.rates.name.toLowerCase() ||
-        ((!host || host.toLowerCase() === "openuncensored") &&
-          (!upstreamModel ||
-            upstreamModel === quoted.upstreamModel ||
-            upstreamModel === this.modelId)))
-        ? quoted.rates
+      quoted && attempt.pinnedHost === quoted.rates.name
+        ? this.agreedRates(quoted, model, host, upstreamModel)
         : undefined;
     const lookup =
       costUsd === null && !pinnedRates && host
@@ -572,8 +593,11 @@ class OpenUncensoredChatModel extends OpenAICompatibleChatLanguageModel {
         !estimatedInput,
       ) * settlementMultiplier;
     const cancelledByUser = abortReason === AbortReason.USER_CANCELLED;
+    // The repetition-loop guard stopped the request (a deliberate stop like
+    // the user's, see StreamLoop.cutAnswerRepetitionLoop).
+    const loopStopped = abortReason === AbortReason.REPETITION_LOOP;
     const log =
-      estimated && !(cancelledByUser && rates)
+      estimated && !((cancelledByUser || loopStopped || disconnected) && rates)
         ? this.logger.warn.bind(this.logger)
         : this.logger.info.bind(this.logger);
     const billingBasis =
@@ -586,10 +610,28 @@ class OpenUncensoredChatModel extends OpenAICompatibleChatLanguageModel {
       estimated
         ? cancelledByUser && rates
           ? "[OpenUncensored] User-cancelled chat attempt billed from estimated usage"
-          : "[OpenUncensored] Chat attempt billed from estimated usage or tariff"
+          : loopStopped && rates
+            ? "[OpenUncensored] Loop-stopped chat attempt billed from estimated usage"
+            : disconnected && rates
+              ? "[OpenUncensored] Disconnected chat attempt billed from estimated usage"
+              : "[OpenUncensored] Chat attempt billed from estimated usage or tariff"
         : "[OpenUncensored] Chat attempt measured",
       {
         ...evidence,
+        streamFailureEvidence: {
+          ...evidence.streamFailureEvidence,
+          pricingSource:
+            costUsd !== null
+              ? "provider-cost"
+              : pinnedRates
+                ? "agreed-tariff"
+                : rates
+                  ? "serving-host-tariff"
+                  : "listed-route",
+          catalogModel: lookup?.catalogModel ?? null,
+          responseModelLookup: lookup?.responseModelLookup ?? null,
+          requestedModel: this.modelId,
+        },
         host: resolvedHost,
         inputTokens,
         outputTokens,
@@ -604,6 +646,23 @@ class OpenUncensoredChatModel extends OpenAICompatibleChatLanguageModel {
         upstreamCostUsd: usd,
         billingBasis,
         settlementMultiplier,
+        ...(estimated && {
+          estimatePricingInputs: {
+            rateSource: pinnedRates
+              ? "agreed-tariff"
+              : rates
+                ? "serving-host-tariff"
+                : "listed-route",
+            inputPerMillion:
+              rates?.input ?? this.listedRoute?.inputTokenCost ?? null,
+            outputPerMillion:
+              rates?.output ?? this.listedRoute?.outputTokenCost ?? null,
+            cacheReadPerMillion: rates
+              ? (rates.cacheRead ?? rates.input)
+              : (this.listedRoute?.cacheReadTokenCost ?? null),
+            requestStartedAt: attempt.startedAt,
+          },
+        }),
         hostPriceStatus: rates ? "found" : (lookup?.status ?? null),
         catalogFailure:
           lookup && "catalogFailure" in lookup
@@ -769,9 +828,64 @@ class OpenUncensoredChatModel extends OpenAICompatibleChatLanguageModel {
     };
   }
 
+  private agreedRates(
+    quote: Extract<OpenUncensoredAttempt["routingQuote"], { status: "found" }>,
+    model: string,
+    host: string | null,
+    upstreamModel: string | undefined,
+  ): HostPriceLookup["rates"] {
+    const name = host?.toLowerCase();
+    const matchesHost = name === quote.rates.name.toLowerCase();
+    const matchesGenericHost =
+      (!name || name === "openuncensored") &&
+      (!upstreamModel ||
+        upstreamModel === quote.upstreamModel ||
+        upstreamModel === this.modelId);
+    return model === this.modelId && (matchesHost || matchesGenericHost)
+      ? quote.rates
+      : undefined;
+  }
+
+  private async beginPricedCall(options: CallOptions): Promise<{
+    options: CallOptions;
+    quote: OpenUncensoredAttempt["routingQuote"];
+  }> {
+    const quote =
+      this.listedRoute?.providerModel === this.modelId &&
+      MODELS_REQUIRING_PRICED_HOST.has(this.modelId) &&
+      options.providerOptions?.[ApiProvider.OPENUNCENSORED]?.routing ===
+        undefined
+        ? await fetchOpenUncensoredPricedHost(
+            this.modelId,
+            this.fetchImpl,
+            options.abortSignal,
+          )
+        : undefined;
+    this.attempts.beginCall(quote);
+    if (quote?.status !== "found") {
+      return { options, quote };
+    }
+    return {
+      options: {
+        ...options,
+        providerOptions: {
+          ...options.providerOptions,
+          [ApiProvider.OPENUNCENSORED]: {
+            ...options.providerOptions?.[ApiProvider.OPENUNCENSORED],
+            routing: {
+              only: [quote.rates.name],
+              allow_fallbacks: false,
+            },
+          },
+        },
+      },
+      quote,
+    };
+  }
+
   override async doGenerate(options: CallOptions): Promise<GenerateResult> {
-    this.attempts.beginCall();
-    const result = await super.doGenerate(options);
+    const call = await this.beginPricedCall(options);
+    const result = await super.doGenerate(call.options);
     const headers = new Headers(result.response?.headers);
     const providerMetadata =
       result.providerMetadata?.[ApiProvider.OPENUNCENSORED];
@@ -801,10 +915,16 @@ class OpenUncensoredChatModel extends OpenAICompatibleChatLanguageModel {
     // `ou.cost_usd`; compute the serving host's cost from headers + usage,
     // matching doStream().
     const upstreamModel = headers.get("x-ou-upstream-model")?.trim();
-    const lookup = host
-      ? await this.getHostPrice(model, host, upstreamModel)
-      : undefined;
-    const rates = lookup?.rates;
+    const agreedRates =
+      call.quote?.status === "found"
+        ? this.agreedRates(call.quote, model, host, upstreamModel)
+        : undefined;
+    const lookup =
+      !agreedRates && host
+        ? await this.getHostPrice(model, host, upstreamModel)
+        : undefined;
+    const rates = agreedRates ?? lookup?.rates;
+    const pricedHost = rates?.name ?? host;
     const tokens = readBillableUsage(
       result.usage,
       0,
@@ -817,7 +937,9 @@ class OpenUncensoredChatModel extends OpenAICompatibleChatLanguageModel {
         : {}),
       ...tokens,
       hostPriceFound: rates !== undefined,
-      hostPriceStatus: lookup?.status ?? "host-header-missing",
+      hostPriceStatus: agreedRates
+        ? "found"
+        : (lookup?.status ?? "host-header-missing"),
       catalogModel: lookup?.catalogModel ?? null,
       responseModelLookup: lookup?.responseModelLookup ?? null,
       ...(rates ? {} : missingPriceEvidence(headers, lookup)),
@@ -826,7 +948,7 @@ class OpenUncensoredChatModel extends OpenAICompatibleChatLanguageModel {
     if (pricing.cost !== null) {
       this.logger.info("[OpenUncensored] Generate host cost", {
         model,
-        host,
+        host: pricedHost,
         inputTokenCost: rates?.input,
         outputTokenCost: rates?.output,
         cacheReadTokenCost: rates?.cacheRead ?? rates?.input,
@@ -842,7 +964,7 @@ class OpenUncensoredChatModel extends OpenAICompatibleChatLanguageModel {
         ...result.providerMetadata,
         [ApiProvider.OPENUNCENSORED]: {
           ...result.providerMetadata?.[ApiProvider.OPENUNCENSORED],
-          provider: host,
+          provider: pricedHost,
           model,
           usage,
         },
@@ -851,49 +973,18 @@ class OpenUncensoredChatModel extends OpenAICompatibleChatLanguageModel {
   }
 
   override async doStream(options: CallOptions): Promise<StreamResult> {
-    const quote =
-      this.listedRoute?.providerModel === this.modelId &&
-      MODELS_REQUIRING_PRICED_HOST.has(this.modelId)
-        ? await fetchOpenUncensoredPricedHost(
-            this.modelId,
-            this.fetchImpl,
-            options.abortSignal,
-          )
-        : undefined;
-    this.attempts.beginCall(quote);
+    const call = await this.beginPricedCall(options);
+    const result = await super.doStream(call.options);
+    const { quote } = call;
     const quoted = quote?.status === "found" ? quote : undefined;
-    const result = await super.doStream(
-      quoted
-        ? {
-            ...options,
-            providerOptions: {
-              ...options.providerOptions,
-              [ApiProvider.OPENUNCENSORED]: {
-                ...options.providerOptions?.[ApiProvider.OPENUNCENSORED],
-                routing: {
-                  only: [quoted.rates.name],
-                  allow_fallbacks: false,
-                },
-              },
-            },
-          }
-        : options,
-    );
     const headersAt = performance.now();
     const headers = new Headers(result.response?.headers);
     const host = readResponseHost(headers) ?? null;
     const model = headers.get("x-ou-model")?.trim() || this.modelId;
     const upstreamModel = headers.get("x-ou-upstream-model")?.trim();
-    const agreedRates =
-      quoted &&
-      model === this.modelId &&
-      (host?.toLowerCase() === quoted.rates.name.toLowerCase() ||
-        ((!host || host.toLowerCase() === "openuncensored") &&
-          (!upstreamModel ||
-            upstreamModel === quoted.upstreamModel ||
-            upstreamModel === this.modelId)))
-        ? quoted.rates
-        : undefined;
+    const agreedRates = quoted
+      ? this.agreedRates(quoted, model, host, upstreamModel)
+      : undefined;
     // A generic header may be resolved by the final OU event. Defer that
     // lookup until its serving provider is known.
     const hostPrice =
@@ -1089,6 +1180,13 @@ class OpenUncensoredChatModel extends OpenAICompatibleChatLanguageModel {
                   output: estimatedOutput,
                 },
                 costPresent: typeof reportedCost === "number",
+                providerReceiptId: requestId,
+                estimatePricingInputs: {
+                  hostAttribution: usage.hostAttribution,
+                  catalogModel: usage.catalogModel,
+                  costUsd: pricing.cost,
+                  estimatedCostUsd: pricing.estimatedCost,
+                },
                 streamFailureEvidence,
               });
             }
@@ -1163,6 +1261,22 @@ function boundedHost(host: string | undefined): string | null {
   return host && /^[a-z0-9_.-]{1,64}$/i.test(host) ? host : null;
 }
 
+const failureReceiptId = z.string().regex(/^[a-z0-9_.:-]{1,128}$/i);
+const failureCode = z.string().regex(/^[a-z][a-z0-9_.-]{0,63}$/i);
+const failureEnvelope = z.object({
+  error: z
+    .object({
+      code: z.union([failureCode, z.number().int()]).nullish().catch(null),
+      type: failureCode.nullish().catch(null),
+    })
+    .optional()
+    .catch(undefined),
+  ou: z
+    .object({ request_id: failureReceiptId.nullish().catch(null) })
+    .optional()
+    .catch(undefined),
+});
+
 /**
  * Create an OpenUncensored provider using the OpenAI-compatible Chat API.
  */
@@ -1178,7 +1292,7 @@ export function createOpenUncensored(
   chat: (modelId: string) => OpenAICompatibleChatLanguageModel;
 } {
   const createFetch =
-    (fetchChatAttempt: typeof globalThis.fetch) =>
+    (fetchChatAttempt: typeof globalThis.fetch, modelId: string) =>
     async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
       let replaceVisibleRequested = false;
       if (clientCache && typeof init?.body === "string") {
@@ -1204,15 +1318,34 @@ export function createOpenUncensored(
       if (typeof init?.body === "string") {
         logProviderRequest("openuncensored", init.body);
       }
-      const response = await fetchChatAttempt(input, init);
-      if (!response.ok) {
+      const request = async (
+        kind: "sdk-request" | "mid-stream-retry",
+      ): Promise<Response> => {
+        const startedAt = performance.now();
+        const response = await fetchChatAttempt(input, init);
+        if (response.ok) {
+          return response;
+        }
         const upstreamError = summarizeUpstreamError(
           "OpenUncensored",
           response.status,
           response.headers,
           await response.text(),
         );
-        const requestId = response.headers.get("x-request-id") ?? "";
+        // The supplier can return its receipt in the JSON envelope without a
+        // request-id header. Only parse small errors and retain typed fields.
+        const parsed =
+          !upstreamError.isHtmlPage && upstreamError.body.length <= 8192
+            ? await safeParseJSON({
+                text: upstreamError.body,
+                schema: failureEnvelope,
+              })
+            : undefined;
+        const envelope = parsed?.success ? parsed.value : undefined;
+        const headerId = failureReceiptId.safeParse(
+          response.headers.get("x-request-id"),
+        ).data;
+        const bodyId = envelope?.ou?.request_id;
         logger.error("[OpenUncensored] API Error", {
           status: response.status,
           statusText: response.statusText,
@@ -1222,12 +1355,31 @@ export function createOpenUncensored(
           // Which model/host OpenUncensored tried, for routing complaints.
           ouModel: response.headers.get("x-ou-model"),
           ouProvider: response.headers.get("x-ou-provider"),
-          requestId: /^[a-z0-9_.:-]{1,128}$/i.test(requestId)
-            ? requestId
-            : undefined,
           requestAborted: init?.signal?.aborted ?? false,
           retryAfter: response.headers.get("retry-after"),
           providerStepEvidence: {
+            providerRequestId: headerId ?? bodyId ?? null,
+            receiptSource: headerId ? "header" : bodyId ? "body" : null,
+            requestedModel: modelId,
+            attemptKind: kind,
+            responseElapsedMs: Math.round(performance.now() - startedAt),
+            responseHeaders: {
+              cloudflareServer:
+                response.headers.get("server")?.toLowerCase() === "cloudflare",
+              via: response.headers.has("via"),
+              proxyStatus: response.headers.has("proxy-status"),
+            },
+            responseBodyKind: upstreamError.isHtmlPage
+              ? "html"
+              : envelope
+                ? envelope.error
+                  ? "json-error"
+                  : "json-object"
+                : upstreamError.body.length === 0
+                  ? "empty"
+                  : "other",
+            upstreamErrorType: envelope?.error?.type ?? null,
+            upstreamErrorCode: envelope?.error?.code ?? null,
             requestBytes:
               typeof init?.body === "string"
                 ? Buffer.byteLength(init.body)
@@ -1235,6 +1387,10 @@ export function createOpenUncensored(
           },
         });
         return upstreamErrorResponse(response, upstreamError);
+      };
+      const response = await request("sdk-request");
+      if (!response.ok) {
+        return response;
       }
       return withBufferedToolCalls(response, {
         provider: "OpenUncensored",
@@ -1245,8 +1401,26 @@ export function createOpenUncensored(
         logger,
         retry: {
           replaceVisible: replaceVisibleRequested,
+          bodyReadBeforeFirstByteOnly: true,
           signal: init?.signal,
-          resend: () => fetchChatAttempt(input, init),
+          resend: () => request("mid-stream-retry"),
+        },
+        // New turns on this model fail over to its next route (NanoGPT,
+        // then Refuseless for GLM 5.3 Uncensored) while the stall holds.
+        onUpstreamStall: (evidence) => {
+          const record = recordRouteStall(
+            ApiProvider.OPENUNCENSORED,
+            modelId,
+            evidence,
+          );
+          logger.info(
+            "[OpenUncensored] Upstream stall: route held for new turns",
+            {
+              model: modelId,
+              ...evidence,
+              stallsInHold: record.stalls,
+            },
+          );
         },
       });
     };
@@ -1269,7 +1443,7 @@ export function createOpenUncensored(
           includeUsage: true,
           metadataExtractor: costExtractor,
           url: ({ path }) => `${OPENUNCENSORED_BASE_URL}${path}`,
-          fetch: Object.assign(createFetch(fetchChatAttempt), {
+          fetch: Object.assign(createFetch(fetchChatAttempt, modelId), {
             preconnect: fetchImpl.preconnect,
           }),
         },

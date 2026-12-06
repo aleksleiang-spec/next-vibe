@@ -13,6 +13,8 @@ export const translations: typeof enTranslations = {
     leadCap: "Batas pengunjung tercapai",
     ipCap: "Batas IP tercapai",
     singleRequest: "Permintaan terlalu mahal",
+    taper: "Pembatasan: model lebih ringan ditawarkan",
+    newcomerOnly: "Khusus pengguna baru",
     failClosed: "Diblokir, pemeriksaan batas gagal",
     poolReserved: "Kredit dicadangkan",
     threshold80: "80% batas terpakai",
@@ -175,6 +177,8 @@ export const translations: typeof enTranslations = {
       "Jatah gratis hari ini tidak cukup untuk permintaan ini. Coba lagi besok atau gunakan kredit berbayar.",
     leadCapExceeded:
       "Batas gratis harian di perangkat atau jaringan ini sudah tercapai. Kredit gratis tetap tersimpan di akun Anda dan bisa dipakai lagi besok. Kredit berbayar bisa langsung dipakai.",
+    newcomersOnly:
+      "Kredit gratis hari ini hampir habis, jadi sisanya untuk orang yang baru pertama kali datang. Kredit gratismu kembali setelah reset harian. Kredit berbayar langsung bisa dipakai.",
     reservedByRunningReply:
       "Kredit gratis Anda masih dipakai untuk balasan yang sedang berjalan. Tunggu hingga selesai, lalu kirim lagi.",
     heldByRunningReply:

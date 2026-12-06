@@ -3,10 +3,10 @@ import type { translations as enTranslations } from "../en";
 export const translations: typeof enTranslations = {
   breadcrumbs: { home: "Strona główna" },
   meta: {
-    defaultTitle: "unbottled.ai: Niecenzurowany czat AI",
+    defaultTitle: "Czat AI bez cenzury | unbottled.ai",
     category: "Platforma czatu AI",
     description:
-      "Rozmawiaj z {{modelCount}} modelami AI na unbottled.ai: mainstreamowymi, otwartymi i bez cenzury. Sam wybierasz poziom filtru. Darmowe kredyty na start.",
+      "Czat AI bez cenzury z {{modelCount}} modelami mainstreamowymi, otwartymi i abliterowanymi na unbottled.ai. Poziom filtru wybierasz sam. Darmowe kredyty na start.",
     imageAlt: "unbottled.ai: Niecenzurowana platforma czatu AI",
     keywords:
       "niecenzurowana AI, czat AI, GPT-4, Claude, Gemini, modele AI, bez filtrów, szczera AI, rozmowy AI",
@@ -17,7 +17,7 @@ export const translations: typeof enTranslations = {
         "Czat AI z {{modelCount}} modelami od {{providerCount}} laboratoriów: mainstreamowymi, otwartymi i bez cenzury. Ty wybierasz poziom filtrów w każdym czacie. Płacisz za użycie, kredytami. Open source, możesz hostować sam.",
       freeOffer:
         "{{guest}} darmowych kredytów miesięcznie bez konta, {{signedIn}} z darmowym kontem, {{max}} z darmowym kontem i newsletterem. Karta niepotrzebna.",
-      yearlyName: "Subskrypcja roczna",
+      yearlyName: "{{plan}} (płatność roczna)",
       yearlyDescription: "{{subCredits}} kredytów miesięcznie, płatność roczna",
       features: {
         models:

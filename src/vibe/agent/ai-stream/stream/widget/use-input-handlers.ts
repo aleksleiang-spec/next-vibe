@@ -21,7 +21,11 @@ import {
   saveDraft,
   saveDraftAttachments,
 } from "../hooks/use-input-autosave";
-import { ownsSendNavigation } from "./send-navigation";
+import {
+  getCommittedThreadUrl,
+  ownsSendNavigation,
+  shouldWarnOnNavigationRevert,
+} from "./send-navigation";
 
 // Utility functions
 const isValidInput = (input: string): boolean => input.trim().length > 0;
@@ -107,6 +111,20 @@ export function useInputHandlers({
     canSendMediaRef.current = canSendMedia;
   }, [sendMessage, canSend, canSendMedia]);
 
+  const publishThreadUrl = useCallback(
+    (result: SendMessageResult, updateUrl: (url: string) => void): void => {
+      const url = getCommittedThreadUrl(
+        locale,
+        navigationStore.getState(),
+        result,
+      );
+      if (url) {
+        updateUrl(url);
+      }
+    },
+    [locale, navigationStore],
+  );
+
   const submitMessage = useCallback(async () => {
     // Read current input from store at invocation time (not closure time)
     // to prevent stale values during navigation transitions.
@@ -123,7 +141,9 @@ export function useInputHandlers({
     });
 
     if (isValidInput(currentInput)) {
-      if (canSendMediaRef.current?.(currentInput, currentAttachments) === false) {
+      if (
+        canSendMediaRef.current?.(currentInput, currentAttachments) === false
+      ) {
         return;
       }
       if (canSendRef.current && !canSendRef.current()) {
@@ -173,16 +193,9 @@ export function useInputHandlers({
 
           // New thread - clear ?message= since it starts fresh (no branch to track)
           setLeafMessageId(null);
-
-          // Build URL with proper subfolder path if present (no ?message= for new threads)
-          const url = subFolderId
-            ? `/${locale}/threads/${rootFolderId}/${subFolderId}/${threadId}`
-            : `/${locale}/threads/${rootFolderId}/${threadId}`;
-
-          // Synchronous URL update - Zustand store is source of truth
-          replaceState(url);
         },
       );
+      publishThreadUrl(result, replaceState);
 
       if (!result.success) {
         // Restore input so the user can resend without retyping.
@@ -220,13 +233,17 @@ export function useInputHandlers({
             restoredDraftText: currentInput.length > 0,
             restoredDraftAttachments: currentAttachments.length,
           };
-          if (result.failure?.errorCode === 402) {
-            // Designed recovery from a credit refusal the server logged; the
-            // send wrote its one client row under this requestId.
-            logger.debug("Credit refusal - reverted navigation store", {
-              ...revert,
-              requestId: result.failure.requestId,
-            });
+          if (!shouldWarnOnNavigationRevert(ownsThread, result.failure)) {
+            // Designed recovery from a stream failure that startStream already
+            // logged under result.failure.requestId while the user stayed on
+            // the provisional thread; draft text and attachments were restored.
+            logger.debug(
+              "Stream failed - reverted navigation store to pre-send state",
+              {
+                ...revert,
+                requestId: result.failure?.requestId,
+              },
+            );
           } else {
             // logger.warn(message, ...metadata) - "Chat" was being passed as
             // the message with the real description silently dropped
@@ -253,7 +270,6 @@ export function useInputHandlers({
     }
   }, [
     logger,
-    locale,
     draftKey,
     navigationStore,
     setNavigation,
@@ -262,6 +278,7 @@ export function useInputHandlers({
     navRootFolderId,
     navSubFolderId,
     replaceState,
+    publishThreadUrl,
   ]);
 
   /**
@@ -315,12 +332,9 @@ export function useInputHandlers({
             });
             // New thread - clear ?message= since it starts fresh
             setLeafMessageId(null);
-            const url = subFolderId
-              ? `/${locale}/threads/${rootFolderId}/${subFolderId}/${threadId}`
-              : `/${locale}/threads/${rootFolderId}/${threadId}`;
-            pushState(url);
           },
         );
+        publishThreadUrl(result, pushState);
 
         if (!result.success) {
           if (
@@ -347,7 +361,6 @@ export function useInputHandlers({
     [
       setInput,
       logger,
-      locale,
       draftKey,
       navigationStore,
       setNavigation,
@@ -356,6 +369,7 @@ export function useInputHandlers({
       navRootFolderId,
       navSubFolderId,
       pushState,
+      publishThreadUrl,
     ],
   );
 
@@ -403,13 +417,9 @@ export function useInputHandlers({
           });
           // New thread - clear ?message= since it starts fresh
           setLeafMessageId(null);
-          // Build URL with proper subfolder path if present (same as text flow)
-          const url = subFolderId
-            ? `/${locale}/threads/${rootFolderId}/${subFolderId}/${threadId}`
-            : `/${locale}/threads/${rootFolderId}/${threadId}`;
-          pushState(url);
         },
       );
+      publishThreadUrl(result, pushState);
 
       if (!result.success) {
         if (result.createdThreadId) {
@@ -422,7 +432,6 @@ export function useInputHandlers({
     },
     [
       logger,
-      locale,
       draftKey,
       setNavigation,
       setLeafMessageId,
@@ -430,6 +439,7 @@ export function useInputHandlers({
       navRootFolderId,
       navSubFolderId,
       pushState,
+      publishThreadUrl,
     ],
   );
 

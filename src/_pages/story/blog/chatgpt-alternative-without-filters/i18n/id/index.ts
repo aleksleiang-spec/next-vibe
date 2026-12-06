@@ -2,30 +2,67 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Alternatif ChatGPT tanpa sensor yang ampuh | {{appName}}",
+    title: "Alternatif ChatGPT Tanpa Sensor yang Menjawab | {{appName}}",
     description:
-      "Cari alternatif ChatGPT tanpa sensor? Bandingkan model abliterated dan UncensoredLM di {{appName}} dengan Venice, NanoGPT, dan aplikasi lokal. Kredit gratis.",
+      "Alternatif ChatGPT tanpa sensor: model tanpa sensor di samping GPT dalam satu chat. Yang mereka jawab saat GPT menolak, perbandingannya, kredit gratis.",
     category: "Panduan",
     imageAlt: "{{appName}}: alternatif ChatGPT tanpa batasan",
     keywords:
-      "alternatif ChatGPT, alternatif ChatGPT tanpa sensor, ChatGPT tanpa batasan, chat AI tanpa sensor, AI tanpa sensor, UncensoredLM, AI tanpa sensor untuk politik, ChatGPT alternative without filters, {{appName}}, Claude, GPT, Gemini, DeepSeek, Venice",
+      "alternatif ChatGPT tanpa sensor, alternatif chat GPT tanpa sensor, alternatif ChatGPT tanpa batasan, uncensored ChatGPT alternative, uncensored ChatGPT alternatives, alternatif ChatGPT, ChatGPT tanpa batasan, chat AI tanpa sensor, AI tanpa sensor, UncensoredLM, AI tanpa sensor untuk politik, ChatGPT alternative without filters, {{appName}}, Claude, GPT, Gemini, DeepSeek, Venice",
   },
   hero: {
     backToBlog: "Kembali ke Blog",
     category: "Panduan",
     readTime: "7 menit baca",
-    title: "Adakah ChatGPT tanpa batasan?",
+    title:
+      "Alternatif ChatGPT tanpa sensor: model yang menjawab saat GPT menolak",
     subtitle:
-      "Tidak ada. Tapi model tanpa sensor menjawab apa yang ditolak GPT, di chat yang sama. Bandingkan model mainstream, terbuka, dan tanpa sensor di {{appName}} beserta biayanya.",
+      "GPT membawa pengamannya ke mana pun. Model tanpa sensor menjawab di chat yang sama. Bandingkan model mainstream, terbuka, dan tanpa sensor di {{appName}} beserta biayanya.",
   },
   intro: {
-    lead: "Tidak ada. ChatGPT dan setiap model GPT tetap membawa pengaman OpenAI, di aplikasinya, lewat API, maupun di {{appName}}, dan prompt jailbreak berhenti bekerja setelah pembaruan berikutnya. Untuk jawaban tanpa batasan itu, pindah ke model dari tier tanpa sensor. Model itu tetap bisa menolak permintaan atau salah menjawab.",
+    lead: "Alternatif ChatGPT tanpa sensor yang benar-benar berhasil adalah model lain di chat yang sama jenisnya: di {{appName}}, {{uncensored}} model tanpa sensor ada di samping GPT, dan Anda berpindah dengan satu klik. GPT sendiri tetap membawa pengaman OpenAI, di aplikasinya, lewat API, maupun di {{appName}}, dan prompt jailbreak berhenti bekerja setelah pembaruan berikutnya.",
     p2: "Di {{appName}} Anda bisa memilih dari {{modelCount}} model chat di tiga tingkat konten, dengan satu saldo kredit.",
   },
   exists: {
     title: "Kenapa GPT membawa pengamannya ke mana pun",
     p1: "ChatGPT memakai pengaman OpenAI. Di {{appName}}, memilih GPT tetap berarti Anda mendapat model GPT beserta pengaman penyedianya.",
     p2: "Untuk mencoba chat yang lebih longgar, pilih model lain dari tier tanpa sensor di {{appName}}. Anda bisa mulai di browser sebagai tamu.",
+  },
+  versus: {
+    title: "ChatGPT vs alternatif tanpa sensor",
+    intro:
+      "Apa yang benar-benar berubah saat Anda mengganti model, bukan aplikasi.",
+    colTopic: "Yang berubah",
+    colChatgpt: "ChatGPT",
+    colUs: "Model tanpa sensor di {{appName}}",
+    rows: {
+      rules: {
+        topic: "Siapa yang menentukan apa yang dijawab",
+        chatgpt: "Kebijakan penggunaan dan pengaman OpenAI.",
+        us: "Tanpa lapisan penolakan dan tanpa filter tambahan di tier tanpa sensor.",
+      },
+      models: {
+        topic: "Pilihan model",
+        chatgpt: "Model GPT dari OpenAI.",
+        us: "{{modelCount}} model, {{uncensored}} di antaranya tanpa sensor, termasuk GPT.",
+      },
+      viewpoint: {
+        topic: "Cara pandang yang lain",
+        chatgpt: "Data latih dan tuning dari satu lab.",
+        us: "UncensoredLM, model dengan opini politik yang berlawanan, di samping model abliterated.",
+      },
+      switch: {
+        topic: "Ganti di tengah chat",
+        chatgpt: "Antarversi GPT.",
+        us: "Model apa pun untuk pesan berikutnya; riwayatnya ikut terbawa.",
+      },
+      api: {
+        topic: "API",
+        chatgpt: "OpenAI API, pengaman yang sama.",
+        us: "Endpoint yang kompatibel dengan OpenAI dan Anthropic, API key dengan pembelian apa pun.",
+      },
+    },
+    restrictionsLink: "AI tanpa batasan: apa yang hilang, apa yang tetap",
   },
   tiers: {
     title: 'Apa sebenarnya arti "tanpa sensor"?',

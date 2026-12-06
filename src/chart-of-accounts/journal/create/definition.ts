@@ -43,6 +43,7 @@ const { POST } = createEndpoint({
   icon: "plus",
   category: "accounting",
   subCategory: "Journal",
+  ui: { canvas: "workspace" },
   tags: ["tags.journal" as const],
 
   fields: customWidgetObject({

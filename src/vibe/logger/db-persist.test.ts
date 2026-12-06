@@ -35,27 +35,60 @@ interface UpsertedRow {
 }
 
 const upserts: UpsertedRow[] = [];
+const aliases = new Map<string, string>();
+const dailyFingerprints: string[] = [];
+let lastAlias: string | undefined;
 
 function captureErrorLogRow(row: UpsertedRow): {
-  onConflictDoUpdate: () => Promise<void>;
+  onConflictDoUpdate: () => {
+    returning: () => Promise<{ fingerprint: string }[]>;
+  };
 } {
   return {
-    onConflictDoUpdate: (): Promise<void> => {
-      upserts.push(row);
-      return Promise.resolve();
-    },
+    onConflictDoUpdate: () => ({
+      returning: (): Promise<{ fingerprint: string }[]> => {
+        if (aliases.has(row.fingerprint)) {
+          lastAlias = row.fingerprint;
+          return Promise.resolve([]);
+        }
+        upserts.push(row);
+        return Promise.resolve([{ fingerprint: row.fingerprint }]);
+      },
+    }),
   };
 }
 
+const logWriter = {
+  insert: (): { values: typeof captureErrorLogRow } => ({
+    values: captureErrorLogRow,
+  }),
+  select: (): {
+    from: () => {
+      where: () => Promise<{ mergedInto: string | undefined }[]>;
+    };
+  } => ({
+    from: (): { where: () => Promise<{ mergedInto: string | undefined }[]> } => ({
+      where: (): Promise<{ mergedInto: string | undefined }[]> =>
+        Promise.resolve([{ mergedInto: lastAlias && aliases.get(lastAlias) }]),
+    }),
+  }),
+};
 void mock.module("../database", () => ({
   db: {
-    insert: (): { values: typeof captureErrorLogRow } => ({
-      values: captureErrorLogRow,
-    }),
+    transaction: (
+      write: (tx: typeof logWriter) => Promise<void>,
+    ): Promise<void> => write(logWriter),
   },
 }));
 void mock.module("./error-monitor/daily", () => ({
-  recordErrorLogDaily: (): Promise<void> => Promise.resolve(),
+  recordErrorLogDaily: ({
+    fingerprint,
+  }: {
+    fingerprint: string;
+  }): Promise<void> => {
+    dailyFingerprints.push(fingerprint);
+    return Promise.resolve();
+  },
 }));
 
 let persistErrorLog: typeof persistErrorLogFn;
@@ -86,6 +119,42 @@ function occurrencesFor(message: string): number {
 }
 
 describe("persistErrorLog", () => {
+  it("routes an existing merged fingerprint and its daily count to the canonical row", async () => {
+    const message = "historical merged error";
+    persistErrorLog("warn", message, undefined, [], "en-US");
+    await settle(50);
+    const original = upserts.find(
+      (row) => row.message === message,
+    )?.fingerprint;
+    if (!original) {
+      expect(original).toBeDefined();
+      return;
+    }
+    const previousMerge = "merge_target_001";
+    const canonical = "merge_target_002";
+    aliases.set(original, previousMerge);
+    aliases.set(previousMerge, canonical);
+    try {
+      persistErrorLog("warn", message, undefined, [], "en-US", {
+        occurrences: 4,
+      });
+      await settle(1300);
+      expect(upserts.filter((row) => row.message === message)).toEqual([
+        expect.objectContaining({ fingerprint: original, occurrences: 1 }),
+        expect.objectContaining({ fingerprint: canonical, occurrences: 4 }),
+      ]);
+      expect(
+        dailyFingerprints.filter((key) => key === previousMerge),
+      ).toHaveLength(0);
+      expect(dailyFingerprints.filter((key) => key === canonical)).toHaveLength(
+        1,
+      );
+    } finally {
+      aliases.delete(original);
+      aliases.delete(previousMerge);
+    }
+  });
+
   it("counts HTTP refusals across routes and preserves caller and class boundaries", async () => {
     const message = "structured API refusal";
     const request = new NextRequest("https://example.test/api/en-US/a", {
@@ -282,6 +351,28 @@ describe("persistErrorLog", () => {
       upserts
         .filter((row) => row.message === message)
         .some((row) => JSON.stringify(row.metadata).includes("req_fixture_1")),
+    ).toBe(true);
+  });
+
+  it("keeps critical startup lag grouped while persisting the startup phase sample", async () => {
+    const message = "[EventLoop] CRITICAL lag - server may appear frozen";
+    for (const phase of ["redis-import:connector", "realtime-listener-start"]) {
+      persistErrorLog(
+        "error",
+        message,
+        { startupPhaseOverlaps: [{ phase, overlapMs: 2000 }] },
+        [],
+        "en-US",
+        { fingerprintIgnoreKeys: SERVER_LOG_FINGERPRINT_IGNORE_KEYS },
+      );
+    }
+    await settle(1300);
+    expect(fingerprintsFor(message).size).toBe(1);
+    expect(occurrencesFor(message)).toBe(2);
+    expect(
+      upserts
+        .filter((row) => row.message === message)
+        .some((row) => JSON.stringify(row.metadata).includes("realtime-listener-start")),
     ).toBe(true);
   });
 
@@ -655,7 +746,7 @@ describe("fingerprintFromEvidence", () => {
       fingerprintFromEvidence("error", "TypeError", message, [
         { ...evidence, retryOfRequestId: "original" },
       ]),
-    ).not.toBe(fingerprint);
+    ).toBe(fingerprint);
     expect(
       fingerprintFromEvidence("error", "TypeError", message, [
         { ...evidence, responseReceived: true },
@@ -671,7 +762,7 @@ describe("fingerprintFromEvidence", () => {
     ).not.toBe(fingerprint);
   });
 
-  it("groups a socket drop across pages while keeping close codes and recovery separate", () => {
+  it("groups a socket drop across pages and retry outcomes while keeping close codes separate", () => {
     const message = "[client] [WS Client] Connection lost";
     const evidence = { code: 1006, dropCause: "silent-drop", recovered: false };
     const fingerprint = fingerprintFromEvidence("error", null, message, [
@@ -692,7 +783,7 @@ describe("fingerprintFromEvidence", () => {
       fingerprintFromEvidence("error", null, message, [
         { ...evidence, recovered: true },
       ]),
-    ).not.toBe(fingerprint);
+    ).toBe(fingerprint);
     expect(
       fingerprintFromEvidence("error", null, message, [{ code: 1006 }]),
     ).toBeUndefined();
@@ -782,12 +873,13 @@ describe("fingerprintFromEvidence", () => {
     ]);
     expect(credits).toBeDefined();
     expect(folders).toBe(credits);
-    // A steady link and a recovered hidden read are different causes
+    // The trigger is timing evidence; an explicit hidden-read recovery is a
+    // different branch.
     expect(
       fingerprintFromEvidence("error", "TypeError", message, [
         { ...evidence, requestTrigger: "steady" },
       ]),
-    ).not.toBe(credits);
+    ).toBe(credits);
     expect(
       fingerprintFromEvidence("error", "TypeError", message, [
         { ...evidence, hiddenTabRecovered: true },

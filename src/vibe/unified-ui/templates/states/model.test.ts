@@ -61,6 +61,32 @@ test("recognizes missing route input and uses the existing record picker state",
   ).toEqual({ kind: "missing-argument" });
 });
 
+test("keeps freshness alongside the current collection or queue state", () => {
+  const response = success({});
+  const sources = readSenseFreshness({
+    sense: {
+      context: {
+        coverage: {
+          payments: { state: "stale", watermark: null, coveredFrom: null },
+        },
+      },
+    },
+  });
+  expect(sources).toHaveLength(1);
+  expect(
+    resolveToolPageState({
+      response,
+      sources,
+      empty: { kind: "collection", total: 0, filtered: true },
+    }),
+  ).toEqual({ kind: "stale", sources, empty: { kind: "filtered-empty" } });
+  expect(resolveToolPageState({ response, sources, empty: { kind: "queue", count: 0 } })).toEqual({
+    kind: "stale",
+    sources,
+    empty: { kind: "queue-zero" },
+  });
+});
+
 test("distinguishes confirmed empty collections, filtered results and scoped queues", () => {
   const noRows = { rows: [] };
   const collectionResponse = success(noRows);

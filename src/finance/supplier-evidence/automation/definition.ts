@@ -26,6 +26,8 @@ const reviewedBill = z.strictObject({
     .strictObject({
       base: z.number().positive(),
       ratePercent: z.number().positive().max(100),
+      eurBase: z.number().positive().optional(),
+      taxDate: z.iso.date().optional(),
     })
     .nullable(),
 });

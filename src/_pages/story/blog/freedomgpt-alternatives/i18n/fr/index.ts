@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Alternatives à FreedomGPT (2026) : IA sans censure",
+    title: "Alternatives FreedomGPT sans censure (2026) : comparatif",
     description:
-      "Les meilleures alternatives à FreedomGPT comparées : {{appName}}, Venice, NanoGPT et apps locales Ollama et LM Studio. Prix réels, modèles ablitérés et API.",
+      "Alternatives sans censure à FreedomGPT : {{appName}}, Venice, NanoGPT, LM Studio et Ollama. Cloud ou local, vrais prix, vie privée et essais gratuits.",
     category: "Comparatif",
     imageAlt: "Alternatives à FreedomGPT comparées côte à côte",
     keywords:
@@ -62,7 +62,7 @@ export const translations: typeof enTranslations = {
     title: "Ce qu'il faut comparer avant de changer",
     intro: "Cinq questions tranchent.",
     models:
-      "Modèles : combien sans censure, de quel type (abliterated ou vraiment non censuré), et Claude, GPT et Gemini sont-ils au même endroit ?",
+      "Modèles : combien sans censure, de quel type (ablitéré ou vraiment non censuré), et Claude, GPT et Gemini sont-ils au même endroit ?",
     filter:
       "Filtre : ce que les conditions interdisent vraiment, et si l'étiquette sans censure signifie que le modèle répond.",
     privacy:
@@ -82,9 +82,9 @@ export const translations: typeof enTranslations = {
     models:
       "Modèles : {{uncensored}} sans censure à côté de {{mainstream}} modèles grand public et {{open}} modèles ouverts. {{ownModel}} est entraîné sur des livres et des documents bannis de l'internet grand public, ce qui donne un modèle aux opinions politiques à contre-courant.",
     liberty:
-      "Liberty, le modèle maison de FreedomGPT, est là aussi ({{freedomGptExamples}}), à côté de versions abliterated de GLM, DeepSeek et Kimi. Comparez sa réponse avec un autre modèle dans le même fil.",
+      "Liberty, le modèle maison de FreedomGPT, est là aussi ({{freedomGptExamples}}), à côté de versions ablitérées de GLM, DeepSeek et Kimi. Comparez sa réponse avec un autre modèle dans le même fil.",
     libertyOff:
-      "Des versions abliterated de GLM, DeepSeek et Kimi à côté de Claude, GPT et Gemini. Comparez les réponses dans le même fil.",
+      "Des versions ablitérées de GLM, DeepSeek et Kimi à côté de Claude, GPT et Gemini. Comparez les réponses dans le même fil.",
     privacy:
       "Confidentialité : les chats incognito restent dans le stockage local de votre navigateur, sans compte. Les chats privés sont enregistrés dans votre compte uniquement.",
     price:
@@ -93,7 +93,7 @@ export const translations: typeof enTranslations = {
     weak: "Là où nous sommes moins forts : pas de forfait tout compris, et la vidéo coûte aussi de vrais crédits ici. Le démarrage gratuit sans compte de FreedomGPT est aussi simple que le nôtre.",
     hubLink:
       "IA sans censure : tous les modèles sans censure, avec contexte et prix",
-    abliteratedLink: "Les modèles abliterated à utiliser dans le navigateur",
+    abliteratedLink: "Les modèles ablitérés à utiliser dans le navigateur",
     libertyLink: "Voir FreedomGPT Liberty sur {{appName}}",
     ownLink: "Voir {{ownModel}}",
   },
@@ -125,6 +125,10 @@ export const translations: typeof enTranslations = {
   },
   faq: {
     title: "FAQ",
+    what: {
+      q: "Qu'est-ce que FreedomGPT ?",
+      a: "Un service de chat qui vend un seul abonnement pour ce qu'il présente comme plus de 400 modèles, options sans censure comprises, sur le web, iPhone et Android, plus une API dont le modèle par défaut est Liberty. On peut l'essayer gratuitement sans carte ni compte. Pro coûte {{proPrice}} par mois pour {{proCredits}} crédits. Sa politique de confidentialité indique que les utilisateurs ne doivent s'attendre à aucune confidentialité.",
+    },
     best: {
       q: "Quelle est la meilleure alternative à FreedomGPT ?",
       a: "Tout dépend de ce qui vous manque. Historique sur l'appareil et grand catalogue : Venice. Paiement à l'usage sans abonnement : NanoGPT. Un modèle franc avec sa propre vision du monde : uncensored.ai. Entièrement hors ligne : LM Studio ou Ollama. Modèles sans censure, ouverts et grand public avec un prix public par message, dans un seul chat : {{appName}}.",
@@ -136,7 +140,7 @@ export const translations: typeof enTranslations = {
     liberty: {
       q: "Peut-on encore utiliser FreedomGPT Liberty ailleurs ?",
       a: "Oui. {{appName}} propose {{freedomGptExamples}} via l'API de FreedomGPT : vous utilisez Liberty à côté de {{uncensored}} autres modèles sans censure et comparez ses réponses.",
-      aOff: "Liberty est le modèle maison de FreedomGPT. Sur {{appName}}, vous avez {{uncensored}} autres modèles sans censure, abliterated et vraiment non censurés, dans un seul chat.",
+      aOff: "Liberty est le modèle maison de FreedomGPT. Sur {{appName}}, vous avez {{uncensored}} autres modèles sans censure, ablitérés et vraiment non censurés, dans un seul chat.",
     },
     desktop: {
       q: "L'appli de bureau FreedomGPT est-elle encore maintenue ?",
@@ -148,7 +152,7 @@ export const translations: typeof enTranslations = {
     },
     api: {
       q: "Quelle alternative propose une API sans censure ?",
-      a: "Venice, NanoGPT, uncensored.ai, Gab AI et {{appName}} proposent tous des API compatibles OpenAI. FreedomGPT en a une aussi, dans son propre format de réponse et sans prix dans sa documentation. Pour des poids abliterated par API uniquement, OpenUncensored, Refuseless et NEAR AI Cloud les vendent au prix du fournisseur. Chez {{appName}}, tout forfait à partir de {{apiSubPrice}} par mois débloque l’API.",
+      a: "Venice, NanoGPT, uncensored.ai, Gab AI et {{appName}} proposent tous des API compatibles OpenAI. FreedomGPT en a une aussi, dans son propre format de réponse et sans prix dans sa documentation. Pour des poids ablitérés par API uniquement, OpenUncensored, Refuseless et NEAR AI Cloud les vendent au prix du fournisseur. Chez {{appName}}, tout forfait à partir de {{apiSubPrice}} par mois débloque l’API.",
     },
     gabLink: "Alternatives à Gab AI, comparées",
     nofilterLink: "Alternatives à NoFilterGPT, comparées",

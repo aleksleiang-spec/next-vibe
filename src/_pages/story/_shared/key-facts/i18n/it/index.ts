@@ -5,7 +5,7 @@ export const translations: typeof enTranslations = {
   intro:
     "La versione breve. Ogni numero viene letto in tempo reale dal nostro catalogo modelli e dal listino prezzi.",
   facts: {
-    what: "{{appName}} è una piattaforma di chat AI senza censura: {{modelCount}} modelli di chat da {{labCount}} laboratori in un solo account ({{mainstream}} mainstream, {{open}} open, {{uncensored}} senza censura), più {{mediaCount}} modelli di immagini, video, musica e voce con gli stessi crediti.",
+    what: "{{appName}} è una piattaforma di chat AI senza censura: {{modelCount}} modelli di chat da {{labCount}} laboratori in un solo account ({{currentCount}} attuali: {{mainstream}} mainstream, {{open}} open, {{uncensored}} senza censura), più {{mediaCount}} modelli di immagini, video, musica e voce con gli stessi crediti.",
     filter:
       "Il livello di filtro lo scegli tu: il modello per chat, persino per messaggio. I modelli senza censura si sbloccano dopo una conferma una tantum di maggiore età (18+), senza nessun livello di rifiuti nostro in aggiunta. I modelli mainstream mantengono i filtri del loro produttore.",
     kinds:

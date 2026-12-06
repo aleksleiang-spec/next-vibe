@@ -14,6 +14,14 @@ export const translations: typeof enTranslations = {
       "Ein Bankentwurf oder Lieferantenbeleg weist ähnliche Daten auf. Verknüpfen Sie den Beleg oder bestätigen Sie die separate Belastung.",
   },
   reverseCharge: {
+    automatic:
+      "Für diesen Lieferanten sind 19 % Reverse Charge hinterlegt. Prüfen Sie Meldezeitpunkt und gegebenenfalls den Betrag in EUR.",
+    eurBase:
+      "Bemessungsgrundlage in EUR (Kurs nach § 16 Abs. 6 UStG für Leistung oder Anzahlung)",
+    taxDate:
+      "Maßgebliches Datum nach § 13b, falls abweichend vom Rechnungsdatum",
+    review:
+      "Prüfen Sie das Land des Lieferanten. Steht Steuer auf dem Beleg, tragen Sie die geprüfte Bemessungsgrundlage und den Steuersatz ein.",
     title: "Reverse Charge (optional)",
     base: "Bemessungsgrundlage in Belegwährung",
     rate: "Umsatzsteuersatz (%)",

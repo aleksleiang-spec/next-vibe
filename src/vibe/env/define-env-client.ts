@@ -13,6 +13,14 @@ declare global {
   var __vibeEnvPlaceholderLeaks: string[] | undefined;
 }
 
+export function takeClientEnvPlaceholderLeaks(): string[] | undefined {
+  const leaks = globalThis.__vibeEnvPlaceholderLeaks;
+  if (leaks?.length) {
+    globalThis.__vibeEnvPlaceholderLeaks = [];
+  }
+  return leaks;
+}
+
 interface FieldDef<T extends z.ZodTypeAny = z.ZodTypeAny> {
   schema: T;
   value: z.input<T>; // Must pass explicit process.env.VAR_NAME

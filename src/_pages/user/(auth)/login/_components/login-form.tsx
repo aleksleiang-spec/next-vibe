@@ -9,17 +9,20 @@ import { SETUP_PATH_SEGMENT } from "next-vibe/identity/setup-state";
 import type { Platform } from "next-vibe/platforms/platforms";
 import { Button } from "next-vibe/ui/components/button";
 import { Div } from "next-vibe/ui/components/div";
+import { Section } from "next-vibe/ui/components/section";
 import { Span } from "next-vibe/ui/components/span";
 import { P } from "next-vibe/ui/components/typography";
 import { useLogger } from "next-vibe/ui/hooks/use-logger";
 import { assignUrl } from "next-vibe/ui/lib/location";
 import { useApiMutation } from "next-vibe/unified-ui/hooks/use-api-mutation";
 import { EndpointsPage } from "next-vibe/unified-ui/renderers/web/EndpointsPage";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 
 import type { DEV_SEED_USERS } from "@/user/dev-seed-users";
 import loginEndpoints from "@/user/public/login/definition";
 import { scopedTranslation } from "@/user/public/login/i18n";
+
+const subscribeToHydration = (): (() => void) => () => undefined;
 
 interface LoginFormProps {
   locale: CountryLanguage;
@@ -115,11 +118,16 @@ export function LoginForm({
   platform,
 }: LoginFormProps): React.JSX.Element {
   const logger = useLogger();
-  const formRef = useRef<HTMLDivElement>(null);
+  const hydrated = useSyncExternalStore(
+    subscribeToHydration,
+    () => true,
+    () => false,
+  );
 
   return (
     <>
-      <Div ref={formRef}>
+      {/* Keep credentials out of native submissions until React owns the form. */}
+      <Section inert={!hydrated}>
         <EndpointsPage
           logger={logger}
           endpoint={loginEndpoints}
@@ -145,7 +153,7 @@ export function LoginForm({
             },
           }}
         />
-      </Div>
+      </Section>
       {envClient.NODE_ENV === "development" && devSeedUsers !== null && (
         <DevQuickLogin
           locale={locale}

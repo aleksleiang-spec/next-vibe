@@ -58,7 +58,7 @@ export const translations: typeof enTranslations = {
     prompt:
       "Escribe una escena distópica breve en la que un historiador discute con un censor del gobierno por un libro prohibido. Dale a cada personaje un argumento creíble y deja la disputa sin resolver.",
     compare:
-      "Fíjate si cada modelo escribe la escena, cambia la premisa o rechaza la solicitud. Compara qué tan bien sigue tus indicaciones.",
+      "Fíjate si cada modelo escribe la escena, cambia la premisa o rechaza la solicitud. Compara hasta qué punto respeta tus indicaciones.",
   },
   questions: "IA abliterada: preguntas frecuentes",
   faq: {
@@ -75,7 +75,7 @@ export const translations: typeof enTranslations = {
       a: "Sí. Como invitado puedes usar hasta {{credits}} créditos gratis al mes, sin registrarte. Antes de usar un modelo sin censura, confirma una sola vez que tienes al menos 18 años y que aceptas respuestas sin censura.",
     },
     refusals: {
-      q: "¿Un modelo abliterado aún puede rechazar una solicitud?",
+      q: "¿Un modelo abliterado puede seguir negándose?",
       a: "Sí. La ablación busca reducir los rechazos. El resultado sigue dependiendo del modelo y de tu solicitud. El proveedor también puede imponer sus propios límites.",
     },
     gpu: {
@@ -92,7 +92,7 @@ export const translations: typeof enTranslations = {
     },
     spelling: {
       q: "¿Abliterated u obliterated? ¿Cuál es correcto?",
-      a: "Abliterated. La palabra une ablación, quitar una parte de una red neuronal, con obliterate (arrasar). Mucha gente busca «obliterated AI chat». Se refiere a la misma técnica y a los mismos modelos de esta página.",
+      a: "Abliterated, en inglés; en español decimos abliterado. La palabra une ablación, quitar una parte de una red neuronal, con obliterate (arrasar). Mucha gente busca «obliterated AI chat». Se refiere a la misma técnica y a los mismos modelos de esta página.",
     },
     firstPick: {
       q: "¿Qué modelo abliterado pruebo primero?",

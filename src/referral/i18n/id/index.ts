@@ -451,11 +451,11 @@ export const translations: typeof enTranslations = {
         destinationLabel: "Tujuan pencairan",
         actionSaved: "Tindakan pencairan tersimpan.",
         approveDetail:
-          "Persetujuan membuat kredit komisi tetap dicadangkan untuk pencairan ini.",
+          "Persetujuan langsung memotong kredit komisi untuk pencairan ini. Setujui dulu, baru kirim transfer.",
         rejectDetail:
           "Penolakan melepas kredit komisi yang dicadangkan untuk pencairan ini.",
         completeDetail:
-          "Tandai pencairan selesai setelah mengirim transfer. Saldo kredit komisi akan berkurang sesuai jumlah pencairan.",
+          "Tandai pencairan selesai setelah transfer terkirim.",
         approve: "Setujui",
         reject: "Tolak",
         complete: "Selesaikan",

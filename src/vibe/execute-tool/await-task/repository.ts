@@ -227,8 +227,10 @@ export class AwaitTaskRepository {
       // ── DB task row (DETACH or WAKE_UP dispatched by execute-tool) ──
       // Retry briefly to handle parallel-batch race: await-task and execute-tool
       // may run in the same parallel tool batch.
+      const lookupStartedAt = performance.now();
+      const maxLookupAttempts = 5;
       let task = null;
-      for (let attempt = 0; attempt < 5; attempt++) {
+      for (let attempt = 0; attempt < maxLookupAttempts; attempt++) {
         const [found] = await db
           .select()
           .from(cronTasks)
@@ -238,7 +240,7 @@ export class AwaitTaskRepository {
           task = found;
           break;
         }
-        if (attempt < 4) {
+        if (attempt + 1 < maxLookupAttempts) {
           await new Promise((resolve) => {
             setTimeout(resolve, 200);
           });
@@ -246,7 +248,22 @@ export class AwaitTaskRepository {
       }
 
       if (!task) {
-        logger.error("[AwaitTask] Task not found", { taskId });
+        logger.error("[AwaitTask] Task not found", {
+          taskId,
+          refusalDetail: {
+            dispatchKind:
+              /^(local-bg|local-wu|remote-ws|remote-direct)-/.exec(taskId)?.[1] ??
+              "unknown",
+            lookupAttempts: maxLookupAttempts,
+            lookupElapsedMs: Math.round(performance.now() - lookupStartedAt),
+            pendingDispatchFound: false,
+            threadId: toolExecutionContext.threadId,
+            streamRunId: toolExecutionContext.streamRunId,
+            toolMessageId: toolExecutionContext.currentToolMessageId,
+            platform,
+            actor: user.isPublic ? "guest" : "authenticated",
+          },
+        });
         return fail({
           message: t("post.errors.notFound.title"),
           errorType: ErrorResponseTypes.NOT_FOUND,

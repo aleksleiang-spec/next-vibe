@@ -194,16 +194,16 @@ export class GuestMediaCleanupRepository {
               ),
             ),
           );
-          const guests = new Set(component.map((row) => row.root_id));
-          for (const row of component) {
-            if (row.account_linked) {
-              guests.delete(row.root_id);
-            }
-          }
+          const knownLeadIds = new Set(component.map((row) => row.root_id));
+          const accountLinkedLeadIds = new Set(
+            component
+              .filter((row) => row.account_linked)
+              .map((row) => row.root_id),
+          );
           const { skipped, toDelete } = selectGuestMediaForDeletion({
             files: candidates,
             storedThreadIds: stored,
-            guestLeadIds: guests,
+            knownLeadIds,
             cutoff,
             limit: GUEST_MEDIA_DELETE_CHUNK,
           });
@@ -212,15 +212,22 @@ export class GuestMediaCleanupRepository {
             skipped.unowned + batch.length - candidates.length;
           result.skippedTooNew += skipped.tooNew;
           result.skippedUserOwned += skipped.userOwned;
-          result.skippedAccountLead += skipped.accountLead;
           for (const file of toDelete) {
-            if (
-              (await GuestMediaCleanupRepository.findStudioRows(
+            const studioRowIds =
+              await GuestMediaCleanupRepository.findStudioRows(
                 db,
                 file,
                 cutoff,
-              )) === null
+              );
+            if (studioRowIds === null) {
+              continue;
+            }
+            if (
+              studioRowIds.length > 0 &&
+              file.leadId &&
+              accountLinkedLeadIds.has(file.leadId.toLowerCase())
             ) {
+              result.skippedAccountLead++;
               continue;
             }
             result.eligibleFiles++;
@@ -233,7 +240,9 @@ export class GuestMediaCleanupRepository {
               continue;
             }
             if (attempted > 0 && attempted % GUEST_MEDIA_DELETE_CHUNK === 0) {
-              await Bun.sleep(GUEST_MEDIA_BATCH_PAUSE_MS);
+              await new Promise<void>((resolve) => {
+                setTimeout(resolve, GUEST_MEDIA_BATCH_PAUSE_MS);
+              });
               if (abortSignal?.aborted) {
                 break;
               }
@@ -282,14 +291,11 @@ export class GuestMediaCleanupRepository {
     let metadataDeleteAttempted = false;
     return db
       .transaction(async (tx) => {
-        // Lead FK inserts and conversion take locks on these rows. Re-read the
-        // component after locking so an account link committed during the scan
-        // or an edge to a lead we have not locked makes this file ineligible.
+        // Lead FK inserts and conversion take locks on these rows. Re-read
+        // after locking to catch new edges and protect saved Studio results
+        // when a guest links an account during the scan.
         const component = await findGuestLeadComponent(tx, [leadId]);
-        if (
-          component.length === 0 ||
-          component.some((row) => row.account_linked)
-        ) {
+        if (component.length === 0) {
           return null;
         }
         const locked = new Set(
@@ -310,9 +316,7 @@ export class GuestMediaCleanupRepository {
         const rechecked = await findGuestLeadComponent(tx, [leadId]);
         if (
           !locked.has(leadId) ||
-          rechecked.some(
-            (row) => row.account_linked || !locked.has(row.lead_id),
-          ) ||
+          rechecked.some((row) => !locked.has(row.lead_id)) ||
           (
             await GuestMediaCleanupRepository.findStoredThreadIds(
               [file.threadId],
@@ -328,7 +332,13 @@ export class GuestMediaCleanupRepository {
           file,
           cutoff,
         );
-        if (rows === null || abortSignal?.aborted) {
+        // Incognito uploads have no Studio row, even when the lead has an
+        // account. A Studio row identifies a saved standalone result.
+        if (
+          rows === null ||
+          (rows.length > 0 && rechecked.some((row) => row.account_linked)) ||
+          abortSignal?.aborted
+        ) {
           return null;
         }
 

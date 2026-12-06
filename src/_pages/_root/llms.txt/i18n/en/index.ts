@@ -1,12 +1,12 @@
 export const translations = {
   summary:
-    "{{appName}} is an AI chat platform with {{modelCount}} chat models from {{providerCount}} labs: mainstream, open and uncensored. You pick the filter level per chat. Pay per use with credits. Open source and self-hostable.",
+    "{{appName}} brings together {{modelCountClaim}} chat models from {{providerCount}} labs, including mainstream, open and uncensored options. Pick the filter level per chat and pay for what you use in credits. The code is open and you can host it yourself.",
   intro:
     "Chat, image, video, music, voice and transcription models on one credit balance. Use them in the browser, from the command line, as an MCP server or through an OpenAI and Anthropic compatible API. Built on next-vibe, an open source TypeScript framework where one endpoint definition becomes the web UI, the CLI command, the AI tool and the MCP tool.",
   facts: {
     heading: "Details",
     models:
-      "Models: {{modelCount}} chat models ({{mainstream}} mainstream, {{open}} open, {{uncensored}} uncensored; {{legacyCount}} legacy) from {{providerCount}} labs, plus {{mediaCount}} image, video, music, speech and transcription models.",
+      "Models: {{modelCount}} chat models ({{currentCount}} current: {{mainstream}} mainstream, {{open}} open, {{uncensored}} uncensored; plus {{legacyCount}} legacy) from {{providerCount}} labs, plus {{mediaCount}} image, video, music, speech and transcription models.",
     free: "Free credits every month: {{guest}} without an account, {{signedIn}} with a free account, {{max}} with a free account and a confirmed newsletter subscription. No card needed.",
     paid: "Paid plans: {{plans}}. Every plan also bills yearly at {{yearMonths}} months' price (Starter: {{subYearPrice}} a year). Subscribers can top up with a one-time credit pack at {{packPrice}} for {{packCredits}} credits. Pack credits never expire.",
     planItem: "{{name}} {{price}} a month for {{credits}} credits",
@@ -15,6 +15,8 @@ export const translations = {
     api: "API: OpenAI chat completions, OpenAI Responses and Anthropic Messages formats on one base URL ({{apiBaseUrl}}). The same key calls {{mediaCount}} media models through OpenAI-format endpoints: /v1/images/generations, /v1/images/edits, /v1/audio/speech, /v1/audio/transcriptions, /v1/audio/translations, /v1/videos, /v1/music (video and music run as async jobs). Text embeddings for search and RAG: /v1/embeddings. It needs a paid account: any plan, from {{subPrice}} a month. Free accounts get HTTP 402. No fixed rate limit: usage is billed per request from your credits, with generous abuse protection.",
     uncensored:
       "Uncensored tier: two kinds of models. Abliterated models are mainstream models with the refusals cut out of their weights, so they answer instead of dodging. UncensoredLM is trained on books and documents banned from the mainstream internet, resulting in a model with contrary political opinions. The uncensored tier needs a one-time 18+ confirmation.",
+    consent:
+      "18+ confirmation and filters: the first time a person picks an uncensored model, {{appName}} asks once whether they are 18 or older and accept that these models can write offensive or false content. The answer is saved to the account (or the guest session until sign-up) and covers chat, image generation and the API. Mainstream and open models need no confirmation. {{appName}} adds no refusal layer or content filter of its own on top of uncensored models.",
     uncensoredLineup:
       "Uncensored models live right now ({{count}}, cheapest first): {{models}}.",
     lineupItem: "{{name}} ({{credits}} credits per message)",
@@ -28,6 +30,23 @@ export const translations = {
       "Site languages: English ({{en}}), German ({{de}}), Polish ({{pl}}), French ({{fr}}), Italian ({{it}}), Spanish ({{es}}), Slovak ({{sk}}), Hindi ({{hi}}), Portuguese ({{pt}}), and Indonesian ({{id}}).",
     founded:
       "Founded: {{foundedYear}}. Built on the open-source next-vibe framework.",
+  },
+  languages: {
+    heading: "Languages & localized hubs",
+    uncensoredHub: "Uncensored AI",
+    row: "{{name}} ({{locale}}): [{{homeLabel}}]({{homeUrl}}) | [{{hubLabel}}]({{hubUrl}}) | [llms.txt]({{llmsUrl}})",
+    names: {
+      en: "English",
+      de: "German",
+      pl: "Polish",
+      fr: "French",
+      it: "Italian",
+      es: "Spanish",
+      sk: "Slovak",
+      hi: "Hindi",
+      pt: "Portuguese",
+      id: "Indonesian",
+    },
   },
   pages: {
     heading: "Main pages",

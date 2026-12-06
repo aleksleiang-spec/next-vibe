@@ -1,6 +1,8 @@
 import type { Instrumentation } from "next";
 
+import { REQUEST_ID_HEADER_NAME } from "@/env/constants";
 import { routerStateRequestEvidence } from "@/vibe/platforms/web/router-state-request-evidence";
+import { readEdgeRequestId } from "@/vibe/realtime/core/proxy-timing";
 
 /**
  * Persist server render errors to the error log.
@@ -10,17 +12,16 @@ import { routerStateRequestEvidence } from "@/vibe/platforms/web/router-state-re
  * browser error report. The real message and stack exist only here, on the
  * server, and used to live only in docker stdout (lost on every restart).
  * Logging them with the same digest makes the client report traceable.
- * API routes are skipped: endpointsHandler logs its own failures.
+ * An exception escaping an API route (for example during module loading)
+ * can bypass endpointsHandler entirely. Record the route template and the
+ * proxy's incoming request ID, which is absent from such a 500 response.
  */
 export const onRequestError: Instrumentation.onRequestError = async (
   error,
   request,
   context,
 ) => {
-  if (
-    process.env["NEXT_RUNTIME"] !== "nodejs" ||
-    context.routeType === "route"
-  ) {
+  if (process.env["NEXT_RUNTIME"] !== "nodejs") {
     return;
   }
   const { createEndpointLogger } = await import("@/vibe/logger/server");
@@ -32,6 +33,24 @@ export const onRequestError: Instrumentation.onRequestError = async (
     typeof error.digest === "string"
       ? error.digest
       : null;
+  if (context.routeType === "route") {
+    const forwardedRequestId = request.headers[REQUEST_ID_HEADER_NAME];
+    const requestId = readEdgeRequestId(
+      typeof forwardedRequestId === "string" ? forwardedRequestId : undefined,
+    );
+    logger.error(
+      "API Error: Next route threw outside endpoint handling",
+      error instanceof Error ? error : String(error),
+      {
+        requestId,
+        digest,
+        method: request.method,
+        routePath: context.routePath,
+        routerKind: context.routerKind,
+      },
+    );
+    return;
+  }
   const routerStateEvidence = routerStateRequestEvidence(
     error instanceof Error ? error.message : String(error),
     request.headers,
@@ -113,7 +132,7 @@ export async function register(): Promise<void> {
   const { RunningTaskRegistry } =
     await import("@/vibe/tasks/watchdog/registry");
   const { startDrainWatcher } = await import("@/vibe/platforms/web/drain");
-  const { inFlightRequestCount } =
+  const { inFlightRequestCount, oldestInFlightRequest } =
     await import("@/vibe/platforms/web/in-flight-requests");
 
   startDrainWatcher({
@@ -214,6 +233,13 @@ export async function register(): Promise<void> {
           typeof code === "string" && /^[A-Z_][A-Z0-9_]{0,47}$/.test(code)
             ? code
             : null,
+        refusalDetail: {
+          rendererUptimeMs: Math.round(process.uptime() * 1000),
+          draining,
+          activeRuns: activeRunCount(),
+          activeHttpRequests: inFlightRequestCount(),
+          oldestInFlightRequest: oldestInFlightRequest(),
+        },
       });
     });
     void import("@/leads/geo/lookup")

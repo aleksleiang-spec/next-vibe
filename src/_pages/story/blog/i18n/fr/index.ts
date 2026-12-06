@@ -6,9 +6,9 @@ export const translations: typeof enTranslations = {
     subtitle:
       "Comment {{appName}} et next-vibe ont été construits. Les choix d'architecture, les impasses, ce qui s'est révélé essentiel.",
     meta: {
-      title: "Guides IA sans censure, tests et blog | {{appName}}",
+      title: "Blog IA sans censure : tests, guides et API | {{appName}}",
       description:
-        "Guides sur le chat IA sans censure, les modèles ablitérés, les alternatives aux plateformes, l'API compatible OpenAI et l'ingénierie de {{appName}}.",
+        "Guides IA sans censure avec vrais prix : modèles ablitérés, alternatives aux plateformes, tutoriels API compatible OpenAI et code open source.",
       category: "Blog",
       imageAlt: "Journal de bord next-vibe & {{appName}}",
       keywords:
@@ -99,7 +99,7 @@ export const translations: typeof enTranslations = {
       title: "Alternatives à Grok. Quand l'insolence ne suffit plus.",
       category: "Comparatif",
       excerpt:
-        "Grok est-il non censuré ? Pas vraiment. Jusqu'où Grok va réellement, des alternatives classées selon vos besoins, et Grok à côté de modèles abliterated dans un même chat.",
+        "Grok est-il non censuré ? Pas vraiment. Jusqu'où Grok va réellement, des alternatives classées selon vos besoins, et Grok à côté de modèles ablitérés dans un même chat.",
       readTime: "7 min de lecture",
     },
     claudeWithoutFilters: {
@@ -160,7 +160,7 @@ export const translations: typeof enTranslations = {
       title: "Le chatbot IA neutre n'existe pas. Interrogez-en plusieurs.",
       category: "Guide",
       excerpt:
-        "Pourquoi chaque modèle penche, comment modèles grand public, abliterated et à contre-courant cadrent la même question, et quatre étapes pour entendre chaque camp dans un seul chat.",
+        "Pourquoi chaque modèle penche, comment modèles grand public, ablitérés et à contre-courant cadrent la même question, et quatre étapes pour entendre chaque camp dans un seul chat.",
       readTime: "7 min de lecture",
     },
     noSignUp: {
@@ -181,7 +181,7 @@ export const translations: typeof enTranslations = {
       title: "API IA non censurée : compatible OpenAI et Anthropic",
       category: "Guide développeur",
       excerpt:
-        "Modèles abliterated et non censurés sur des endpoints compatibles OpenAI et Anthropic. Identifiants, prix, un exemple curl et Python fonctionnel, limites et étape 18+.",
+        "Modèles ablitérés et non censurés sur des endpoints compatibles OpenAI et Anthropic. Identifiants, prix, un exemple curl et Python fonctionnel, limites et étape 18+.",
       readTime: "8 min de lecture",
     },
     jailbreak: {
@@ -244,7 +244,7 @@ export const translations: typeof enTranslations = {
     },
     abliteratedExplained: {
       title:
-        "Modèles abliterés vs sans censure : trois sortes d'IA sans censure.",
+        "Modèles ablitérés vs sans censure : trois sortes d'IA sans censure.",
       category: "Guide des modèles",
       excerpt:
         "Ce que change chaque méthode et ce qu'elle laisse intact, lequel de nos modèles non censurés relève de quelle sorte, trois modèles face à leur version non censurée et un test de dix minutes pour les distinguer.",
@@ -352,10 +352,10 @@ export const translations: typeof enTranslations = {
       readTime: "6 min de lecture",
     },
     whatsNewApril2026: {
-      title: "123 modèles. Toutes les modalités. Un seul compagnon.",
+      title: "Le chat s’ouvre à l’image, à la vidéo et à la musique",
       category: "Mise à jour produit",
       excerpt:
-        "Du vrai multimodal sur 123 modèles, de vrais compagnons IA avec un vrai caractère, une économie des compétences et une refonte complète de tout ce qui était bancal. Voici ce qui a changé.",
+        "Changez de modèle en cours de discussion et créez des médias dans le fil. La mise à jour d’avril apporte aussi des compagnons IA qui ont de la répartie et un marché des compétences.",
       readTime: "7 min de lecture",
     },
     oneCodebase: {
@@ -426,6 +426,57 @@ export const translations: typeof enTranslations = {
         "Le fonctionnement complet du programme de parrainage et de rémunération des compétences : détail de la chaîne, pourcentages exacts par niveau, options de versement, et comment le bonus compétence se cumule.",
       readTime: "4 min de lecture",
     },
+    aiWithNoRestrictions: {
+      title: "IA sans restrictions : lesquelles répondent vraiment",
+      category: "IA non censurée",
+      excerpt:
+        "Les restrictions qu'un modèle sans censure supprime et celles qui restent, les modèles qui répondent là où ChatGPT refuse, et comment les utiliser gratuitement sans compte.",
+      readTime: "7 min de lecture",
+    },
+    bestUncensoredAi: {
+      title: "La meilleure IA sans censure, selon ce que vous créez",
+      category: "IA non censurée",
+      excerpt:
+        "Un choix pour les questions difficiles, le chat du quotidien, le code, le jeu de rôle, les images et la vidéo, prix en direct, et le type de plateforme qui vous convient.",
+      readTime: "7 min de lecture",
+    },
+    askUncensoredAi: {
+      title:
+        "Demandez tout à une IA non censurée : la réponse, pas la leçon de morale",
+      category: "IA non censurée",
+      excerpt:
+        "Quel modèle non censuré interroger pour les faits, la politique, la santé ou la fiction, comment formuler la question, ce qu'elle coûte et comment vérifier la réponse.",
+      readTime: "7 min de lecture",
+    },
+    glmFlashVsDeepseekFlash: {
+      title: "GLM 5.3 Flash ou DeepSeek V4.1 Flash : quel Flash non censuré ?",
+      category: "Comparatif",
+      excerpt:
+        "Les deux modèles ablitérés les moins chers face à face : prix en direct par message et par million de tokens, contexte, images, outils, et lequel choisir quand.",
+      readTime: "7 min de lecture",
+    },
+    gemini4VsGpt62: {
+      title: "Gemini 4 ou GPT-6.2 : quel modèle pour quelle tâche",
+      category: "Comparatif",
+      excerpt:
+        "Hydrogen, Argon et Carbon face à Sol et Astra : prix au token en direct, entrée vidéo et audio, le supplément pour les longs prompts, et que faire quand ils refusent.",
+      readTime: "8 min de lecture",
+    },
+    seedreamUncensoredGuide: {
+      title:
+        "Seedream non censuré ? Ce que permettent 4.5 et 5.5, et quoi prendre à la place",
+      category: "Modèles d'image",
+      excerpt:
+        "Seedream est un excellent éditeur aux filtres légers, pas un modèle non censuré. Niveaux et prix en direct, et les modèles d'image qui acceptent vraiment l'explicite.",
+      readTime: "6 min de lecture",
+    },
+    deepseekR1Guide: {
+      title: "DeepSeek R1 en 2026 : toujours valable, ou l’heure de changer ?",
+      category: "Guide des modèles",
+      excerpt:
+        "Ce qu'est R1, pourquoi nous le classons en ancienne génération, quel modèle DeepSeek le remplace pour le raisonnement et le quotidien, et les versions non censurées sans refus appris.",
+      readTime: "6 min de lecture",
+    },
     veniceUncensored12Guide: {
       title: "Venice Uncensored 1.2 : le bon ID pour le bon usage",
       category: "Guide des modèles",
@@ -445,7 +496,7 @@ export const translations: typeof enTranslations = {
         "Gemma 4 non censuré : ce que livre Google, ce que d'autres modifient",
       category: "Guide des modèles",
       excerpt:
-        "Google ne publie aucun Gemma 4 non censuré. Ce qui distingue les versions abliterées, heretic et fine-tunées des poids d'origine, comment vérifier un téléchargement, et celles disponibles ici.",
+        "Google ne publie aucun Gemma 4 non censuré. Ce qui distingue les versions ablitérées, heretic et fine-tunées des poids d'origine, comment vérifier un téléchargement, et celles disponibles ici.",
       readTime: "7 min de lecture",
     },
     lustifyV8ImageGuide: {
@@ -477,7 +528,7 @@ export const translations: typeof enTranslations = {
       readTime: "9 min de lecture",
     },
     abliteratedModelGgufGuide: {
-      title: "Modèles abliterés en GGUF : choisir le quant, lire la fiche",
+      title: "Modèles ablitérés en GGUF : choisir le quant, lire la fiche",
       category: "Guide local",
       excerpt:
         "Estimer la taille d'un GGUF à partir des paramètres et des bits par poids, choisir une quantification qui tient dans votre mémoire, et lire la fiche du modèle avant de télécharger 20 Go.",
@@ -563,7 +614,7 @@ export const translations: typeof enTranslations = {
     uncensored: {
       title: "IA non censurée",
       intro:
-        "Quel modèle non censuré choisir, comment fonctionne l’abliteration et où discuter sans censure et sans compte.",
+        "Quel modèle non censuré choisir, comment fonctionne l’ablitération et où discuter sans censure et sans compte.",
     },
     media: {
       title: "Image, vidéo et voix",

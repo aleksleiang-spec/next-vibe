@@ -109,6 +109,19 @@ import type {
   PaymentRefundResponseOutput,
 } from "./refund/definition";
 
+/** Provider metadata without unset keys (what a payment row stores). */
+function definedMetadata(
+  metadata: WebhookData["metadata"] | undefined,
+): Record<string, string> {
+  const result: Record<string, string> = {};
+  for (const [key, value] of Object.entries(metadata ?? {})) {
+    if (value !== undefined) {
+      result[key] = value;
+    }
+  }
+  return result;
+}
+
 export class PaymentRepository {
   static async createPaymentSession(
     data: PaymentPostRequestOutput,
@@ -614,6 +627,7 @@ export class PaymentRepository {
             eventData,
             logger,
             locale,
+            provider,
           );
           if (!renewal.success) {
             return fail({
@@ -766,9 +780,12 @@ export class PaymentRepository {
           },
         );
       }
-    } catch {
+    } catch (error) {
       logger.error("Verified payment accounting evidence could not be saved", {
+        provider,
+        eventType: event.type,
         eventId: event.id,
+        error: parseError(error),
       });
     }
   }
@@ -1016,6 +1033,7 @@ export class PaymentRepository {
     data: WebhookData,
     logger: EndpointLogger,
     locale: CountryLanguage,
+    provider: typeof PaymentProviderValue,
   ): Promise<ResponseType<void>> {
     logger.info("Invoice payment succeeded - extracting subscription ID", {
       invoiceId: data.id,
@@ -1050,6 +1068,12 @@ export class PaymentRepository {
         currency: data.currency ?? null,
         customerId: data.customer ?? null,
         paymentIntentId: data.payment_intent ?? null,
+        // Whop renewals carry our checkout metadata: a membership no plan
+        // row tracks (second membership) still finds its owner.
+        providerOwner:
+          provider === PaymentProvider.WHOP && data.metadata?.userId
+            ? { userId: data.metadata.userId, provider }
+            : null,
       },
       logger,
       locale,
@@ -1400,6 +1424,42 @@ export class PaymentRepository {
         });
       }
 
+      // A Whop checkout link can be paid more than once: each further
+      // payment settles its own row (./providers/whop/checkout-payment.ts).
+      let secondCheckoutPayment: {
+        firstPaymentId: string | null;
+        recordedNow: boolean;
+      } | null = null;
+      if (
+        transaction.provider === PaymentProvider.WHOP &&
+        data.payment_intent
+      ) {
+        const { claimWhopCheckoutPayment } =
+          await import("./providers/whop/checkout-payment");
+        const claim = await claimWhopCheckoutPayment({
+          transaction,
+          checkoutId: sessionId,
+          paymentId: data.payment_intent,
+          amount: paid ? minorToDecimal(paid.amountMinor) : transaction.amount,
+          currency: paid?.currency ?? transaction.currency,
+          metadata: definedMetadata(metadata),
+        });
+        transaction = claim.transaction;
+        if (claim.secondPayment) {
+          secondCheckoutPayment = {
+            firstPaymentId: claim.firstPaymentId,
+            recordedNow: claim.recordedNow,
+          };
+          logger.warn("Whop checkout paid more than once", {
+            checkoutId: sessionId,
+            paymentId: data.payment_intent,
+            firstPaymentId: claim.firstPaymentId,
+            transactionId: transaction.id,
+            type,
+          });
+        }
+      }
+
       const userLocale = userRecord.locale;
       const { t: creditsT } = creditsScopedTranslation.scopedT(userLocale);
 
@@ -1432,12 +1492,14 @@ export class PaymentRepository {
       }
 
       let creditGrantPeriod: { startMs: number; endMs: number } | undefined;
+      let duplicateMembership = false;
       // Route to appropriate module based on purchase type
       if (type === "credit_pack") {
         const { CreditRepository } = await import("../credits/repository");
         // Convert to provider-agnostic format
         const creditPackSession: CreditPackCheckoutSession = {
-          id: sessionId,
+          // A second payment on the link is its own pack (money arrived twice).
+          id: transaction.providerSessionId ?? sessionId,
           paid: settlement ? paid : undefined,
           metadata:
             metadata && typeof metadata === "object"
@@ -1454,16 +1516,22 @@ export class PaymentRepository {
       } else if (type === "subscription") {
         const { SubscriptionRepository } =
           await import("../subscription/repository");
-        const period = await SubscriptionRepository.handleSubscriptionCheckout(
+        const granted = await SubscriptionRepository.handleSubscriptionCheckout(
           data,
           logger,
           userLocale,
+          { sameCheckoutDuplicate: secondCheckoutPayment !== null },
         );
+        duplicateMembership = granted?.duplicate === true;
         if (
+          granted &&
           transaction.provider === PaymentProvider.WHOP &&
           metadata?.userId === transactionUserId
         ) {
-          creditGrantPeriod = period;
+          creditGrantPeriod = {
+            startMs: granted.startMs,
+            endMs: granted.endMs,
+          };
         }
       } else {
         logger.debug("Unhandled checkout session type", {
@@ -1485,6 +1553,7 @@ export class PaymentRepository {
               {
                 subscriptionId: data.subscription,
                 ...(creditGrantPeriod && { creditGrantPeriod }),
+                ...(duplicateMembership && { duplicateMembership: true }),
               },
             )}::jsonb`,
           }),
@@ -1503,6 +1572,40 @@ export class PaymentRepository {
         transactionId: transaction.id,
         sessionId,
       });
+
+      if (transaction.provider === PaymentProvider.WHOP) {
+        const { closeWhopCheckouts } =
+          await import("./providers/whop/checkout-payment");
+        await closeWhopCheckouts(
+          {
+            userId: transactionUserId,
+            paidCheckoutId: sessionId,
+            subscription: type === "subscription",
+          },
+          logger,
+        );
+        // Plans alert from the subscription flow; a pack paid twice here.
+        if (secondCheckoutPayment?.recordedNow && type !== "subscription") {
+          const { sendPaymentAnomalyAlert } =
+            await import("../subscription/duplicate-membership");
+          await sendPaymentAnomalyAlert(
+            {
+              subject: `[unbottled payments] One Whop checkout paid twice (${transaction.amount} ${transaction.currency})`,
+              body: [
+                "A Whop checkout link was paid again. The second payment got its own credits (money arrived twice).",
+                "",
+                `User id:        ${transactionUserId}`,
+                `Checkout:       ${sessionId}`,
+                `First payment:  ${secondCheckoutPayment.firstPaymentId ?? "-"}`,
+                `Second payment: ${data.payment_intent ?? "-"} (${transaction.amount} ${transaction.currency})`,
+                "",
+                "Decide in Whop: refund the second payment (the refund webhook revokes its credits) or keep it.",
+              ].join("\n"),
+            },
+            logger,
+          );
+        }
+      }
 
       // Subscription checkouts carry no payment intent, only the first
       // invoice: key the payment by it so invoice_payment.paid links the

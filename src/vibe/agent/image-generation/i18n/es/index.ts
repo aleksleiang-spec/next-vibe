@@ -46,7 +46,7 @@ export const translations: typeof enTranslations = {
     aspectRatio: {
       label: "Aspect Ratio",
       description:
-        "Relación de aspecto de salida: 16:9 o 21:9 paisaje, 9:16 retrato, 4:3, 3:4, 3:2, 2:3, 1:1. Deja en blanco para el cuadrado. Cada modelo obtiene la relación más cercana que soporta; el resultado reporta la anchura real, la altura y la relación, así que describir la imagen por aquellos, nunca por lo que pidió.",
+        "Relación de aspecto de salida: 16:9 o 21:9 paisaje, 9:16 retrato, 4:3, 3:4, 3:2, 2:3, 1:1. Deja en blanco para el cuadrado. Cada modelo obtiene la relación más cercana que soporta; el resultado reporta la anchura real, la altura y la relación, así que describir la imagen por aquellos, nunca por lo que pidió. Qwen Edit lo ignora al editar una imagen de referencia y conserva su formato, así que en ese caso déjalo vacío.",
     },
     inputMediaUrl: {
       label: "Imagen de referencia URL",
@@ -139,12 +139,16 @@ export const translations: typeof enTranslations = {
       generationFailedWithReason: "Generación de imagen falló: {{error}}",
       contentRejected:
         "Refusado por el filtro de contenido del proveedor de imágenes: {{error}}. Esto es un rechazo, no un outage. Reemplazar el impulso o elegir un modelo no censurado. No te acusaron.",
+      providerPromptRejected:
+        "El proveedor de imágenes rechazó la descripción. Reformúlala o elige otro modelo. No se te han cobrado créditos.",
       providerOutage:
         "El proveedor de imágenes está descargado o sobrecargado ahora mismo: {{error}}. Esto es una salida, no una negativa. Inténtalo de nuevo en un minuto o elige otro modelo. No te acusaron.",
       providerError: "Error del proveedor de imágenes: {{error}}",
       noImageUrl: "Ninguna imagen URL devuelto del proveedor",
       noImageGenerated:
         "El modelo no devolvió ninguna imagen. Esto generalmente significa que el aviso fue rechazado (por ejemplo armas, personas reales o caracteres con derechos de autor) o la solicitud no está respaldada por este modelo. Pruebe reformular el impulso, o elija un modelo de imagen diferente. Nota: las imágenes de referencia no son utilizadas por modelos de texto a imagen como éste. No te acusaron por este intento.",
+      blankImage:
+        "El modelo devolvió una imagen totalmente negra y la descartamos. No se te cobró nada. Vuelve a intentarlo o elige otro modelo de imagen.",
       creditsFailed:
         "Fallado para deducir créditos para la generación de imágenes",
       apiKeyNotConfigured: "La tecla API no está configurada",

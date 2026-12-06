@@ -8,9 +8,14 @@ import {
   success,
 } from "next-vibe/core/route/response.schema";
 import { parseError } from "next-vibe/core/utils/parse-error";
+import { fetchPublicUrl } from "next-vibe/core/utils/ssrf-guard";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
 import { agentEnv } from "../../env";
+import {
+  classifyImageProviderError,
+  ImageProviderFailureKind,
+} from "../../image-generation/provider-error";
 import { readDeliveredMedia } from "../../shared/delivered-media";
 import { pollDelay } from "../../shared/poll-delay";
 import {
@@ -371,6 +376,13 @@ function submitErrorMessage(errorText: string): string | undefined {
 const POLL_INTERVAL_MS = 3000;
 const MAX_POLL_ATTEMPTS = 300;
 
+export interface ModelsLabVideoPolicyRefusal {
+  policyRefused: true;
+  stage: "poll";
+  providerJobId: string | null;
+  httpStatus: number;
+}
+
 export async function generateVideoWithModelsLab(params: {
   providerModel: string;
   prompt: string;
@@ -386,11 +398,14 @@ export async function generateVideoWithModelsLab(params: {
   /** Fixture-aware fetch bound once per generation (see createFixtureFetch). */
   fetchImpl: typeof globalThis.fetch;
 }): Promise<
-  ResponseType<{
-    videoUrl: string;
-    videoBuffer: Buffer;
-    providerJobId?: string;
-  }>
+  ResponseType<
+    | {
+        videoUrl: string;
+        videoBuffer: Buffer;
+        providerJobId?: string;
+      }
+    | ModelsLabVideoPolicyRefusal
+  >
 > {
   const {
     providerModel,
@@ -459,12 +474,13 @@ export async function generateVideoWithModelsLab(params: {
       resolvedInitImage = staged;
     } else if (inputImageUrl && inputImageUrl.startsWith("http")) {
       try {
-        const probe = await fetchImpl(inputImageUrl, {
+        // The link is user-supplied: every redirect hop is re-checked so a
+        // public URL that 302s to an internal host is never dialed by us.
+        const probe = await fetchPublicUrl(inputImageUrl, fetchImpl, {
           method: "HEAD",
-          redirect: "follow",
           signal,
         });
-        if (probe.url && probe.url !== inputImageUrl) {
+        if (probe?.url && probe.url !== inputImageUrl) {
           logger.debug("[ModelsLab Video] Resolved init_image redirect", {
             from: inputImageUrl,
             to: probe.url,
@@ -570,18 +586,25 @@ export async function generateVideoWithModelsLab(params: {
       onProviderJobId?.(providerJobId);
     }
 
-    let downloadStatus: number | undefined;
+    const downloadEvidence: {
+      attempts: number;
+      status: number | null;
+      failure: "httpStatus" | "empty" | "request" | "body" | null;
+    } = { attempts: 0, status: null, failure: null };
     const downloadVideo = async (videoUrl: string): Promise<Buffer | null> => {
+      downloadEvidence.attempts++;
+      downloadEvidence.status = null;
       try {
-        const download = await readDeliveredMedia(
-          await fetchImpl(videoUrl, { signal }),
-        );
+        const response = await fetchImpl(videoUrl, { signal });
+        downloadEvidence.status = response.status;
+        const download = await readDeliveredMedia(response);
         if (download.delivered) {
           return download.buffer;
         }
-        downloadStatus = download.status;
+        downloadEvidence.failure = download.reason;
       } catch {
-        downloadStatus = undefined;
+        downloadEvidence.failure =
+          downloadEvidence.status === null ? "request" : "body";
       }
       return null;
     };
@@ -622,6 +645,9 @@ export async function generateVideoWithModelsLab(params: {
 
       let lastResponse: Response = submitResponse;
       let finalJobId = providerJobId;
+      let lastJobStatus: "processing" | "success" | null = result.status;
+      let pollHttpFailures = 0;
+      const pollStartedAt = Date.now();
       for (let attempt = 0; attempt < MAX_POLL_ATTEMPTS; attempt++) {
         if (signal?.aborted) {
           return fail({
@@ -629,7 +655,13 @@ export async function generateVideoWithModelsLab(params: {
             errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
           });
         }
-        await pollDelay(POLL_INTERVAL_MS, lastResponse);
+        await pollDelay(POLL_INTERVAL_MS, lastResponse, signal);
+        if (signal?.aborted) {
+          return fail({
+            message: t("post.errors.requestAborted"),
+            errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
+          });
+        }
 
         const pollResponse = await fetchImpl(fetchUrl, {
           method: "POST",
@@ -640,6 +672,7 @@ export async function generateVideoWithModelsLab(params: {
         lastResponse = pollResponse;
 
         if (!pollResponse.ok) {
+          pollHttpFailures++;
           logger.debug("[ModelsLab Video] Poll request failed, retrying", {
             status: pollResponse.status,
             attempt: attempt + 1,
@@ -649,15 +682,6 @@ export async function generateVideoWithModelsLab(params: {
 
         const pollResult =
           (await pollResponse.json()) as ModelsLabVideoResponse;
-        if (pollResult.status === "error" || pollResult.status === "failed") {
-          return fail({
-            message: pollResult.message
-              ? t("post.errors.generationFailed", { error: pollResult.message })
-              : t("post.errors.generationFailedUnknown"),
-            errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
-          });
-        }
-
         const resolvedJobId = extractModelsLabJobId(
           pollResult.id,
           pollResult.fetch_result,
@@ -666,6 +690,51 @@ export async function generateVideoWithModelsLab(params: {
           finalJobId = resolvedJobId;
           onProviderJobId?.(finalJobId);
         }
+        if (pollResult.status === "error" || pollResult.status === "failed") {
+          const failureKind = classifyImageProviderError(
+            pollResult.message ?? pollResult.status,
+          );
+          const outputUrlCount = pollResult.output?.length ?? 0;
+          const proxyUrlCount = pollResult.proxy_links?.length ?? 0;
+          if (
+            failureKind === ImageProviderFailureKind.CONTENT_POLICY &&
+            outputUrlCount === 0 &&
+            proxyUrlCount === 0
+          ) {
+            return success<ModelsLabVideoPolicyRefusal>({
+              policyRefused: true,
+              stage: "poll",
+              providerJobId: finalJobId ?? null,
+              httpStatus: pollResponse.status,
+            });
+          }
+          logger.error("[ModelsLab Video] Job terminal failure", {
+            providerJobId: finalJobId ?? null,
+            providerModel,
+            providerStatus: pollResult.status,
+            failureKind,
+            submitHttpStatus: submitResponse.status,
+            pollHttpStatus: pollResponse.status,
+            pollAttempts: attempt + 1,
+            pollHttpFailures,
+            elapsedMs: Date.now() - pollStartedAt,
+            hasProviderMessage: Boolean(pollResult.message),
+            outputUrlCount,
+            proxyUrlCount,
+            futureUrlCount: pollResult.future_links?.length ?? 0,
+            downloadEvidence,
+          });
+          return fail({
+            message: pollResult.message
+              ? t("post.errors.generationFailed", { error: pollResult.message })
+              : t("post.errors.generationFailedUnknown"),
+            errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
+          });
+        }
+        lastJobStatus =
+          pollResult.status === "success" || pollResult.status === "processing"
+            ? pollResult.status
+            : null;
         const videoUrl =
           pollResult.status === "success"
             ? (pollResult.output?.[0] ?? pollResult.proxy_links?.[0])
@@ -686,7 +755,7 @@ export async function generateVideoWithModelsLab(params: {
             method: "HEAD",
             signal,
           }).catch(() => undefined);
-          if (head?.ok) {
+          if (head?.ok && head.headers.get("content-length") !== "0") {
             const videoBuffer = await downloadVideo(futureUrl);
             if (videoBuffer) {
               return success({
@@ -720,7 +789,17 @@ export async function generateVideoWithModelsLab(params: {
         providerModel,
         durationSeconds,
         resolution: request.body.resolution ?? null,
-        downloadStatus: downloadStatus ?? null,
+        downloadStatus: downloadEvidence.status,
+        downloadEvidence,
+        supplierPollEvidence: {
+          lastJobStatus,
+          submitHttpStatus: submitResponse.status,
+          lastPollHttpStatus: lastResponse.status,
+          pollAttempts: MAX_POLL_ATTEMPTS,
+          pollHttpFailures,
+          elapsedMs: Date.now() - pollStartedAt,
+          hasFutureUrl: futureUrl !== undefined,
+        },
       });
       return fail({
         message: t("post.errors.requestTimedOut"),
@@ -734,7 +813,12 @@ export async function generateVideoWithModelsLab(params: {
         providerModel,
         durationSeconds,
         resolution: request.body.resolution ?? null,
-        downloadStatus: downloadStatus ?? null,
+        downloadStatus: downloadEvidence.status,
+        downloadEvidence,
+        providerStatus: result.status,
+        submitHttpStatus: submitResponse.status,
+        outputUrlCount: result.output?.length ?? 0,
+        proxyUrlCount: result.proxy_links?.length ?? 0,
       });
     }
 
@@ -774,6 +858,12 @@ export async function generateVideoWithModelsLab(params: {
       errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
     });
   } catch (error) {
+    if (signal?.aborted) {
+      return fail({
+        message: t("post.errors.requestAborted"),
+        errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
+      });
+    }
     const errorMessage = parseError(error).message;
     logger.error("[ModelsLab Video] Request failed", { error: errorMessage });
     return fail({

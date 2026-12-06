@@ -1,8 +1,8 @@
 export const translations = {
   meta: {
-    title: "Uncensored AI API, MCP & Self-Host Framework | next-vibe",
+    title: "Uncensored AI Framework: API, MCP & Self-Host | next-vibe",
     description:
-      "Build with one OpenAI/Anthropic-compatible uncensored AI API, native MCP server and self-hosted TypeScript stack where one endpoint serves every surface.",
+      "Uncensored AI stack you can self-host: one OpenAI/Anthropic-compatible API, native MCP server and TypeScript endpoints that run on web, CLI, mobile and AI.",
     category: "Developers",
     imageAlt: "unbottled.ai for developers: API, MCP and self-hosting",
     keywords:

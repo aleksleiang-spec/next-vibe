@@ -311,10 +311,20 @@ async function retryOnOtherHost(
   host: string,
   opts: GarbledGuardOptions,
 ): Promise<Response> {
-  return opts.fetchImpl(url, {
+  const startedAt = performance.now();
+  const response = await opts.fetchImpl(url, {
     ...init,
     body: opts.serialize(withIgnoredProvider(body, host)),
   });
+  const requestId = response.headers.get("x-request-id");
+  opts.logger.info("[OpenRouter] Replacement request returned headers", {
+    excludedHost: host,
+    status: response.status,
+    elapsedMs: Math.round(performance.now() - startedAt),
+    providerRequestId:
+      requestId && /^[a-z0-9_.:-]{1,128}$/i.test(requestId) ? requestId : null,
+  });
+  return response;
 }
 
 /** Stream the retry's events (judged for logging only: one retry, no loop). */

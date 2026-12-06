@@ -243,8 +243,9 @@ export async function processStreamingResponseWithToolCalls(
       // Markup that never parsed: nothing reaches the user from it, so make
       // the turn diagnosable (the loop reports it as an empty answer).
       const markup = accumulatedContent.slice(toolMarkupStart);
-      const hasClosingTag = /<\/tool_calls?\s*>/.test(markup);
-      const closingTagAt = markup.search(/<\/tool_calls?\s*>/);
+      // Same closing forms the parser accepts, including `</tool_calls]`.
+      const hasClosingTag = /<\/tool_calls?\s*[>\]]/.test(markup);
+      const closingTagAt = markup.search(/<\/tool_calls?\s*[>\]]/);
       const body = markup
         .slice(
           TOOL_CALLS_TAG.length,
@@ -655,6 +656,9 @@ export async function processStreamingResponseWithToolCalls(
                     malformedEvents,
                     missingChoiceIndexEvents,
                     recoveredTextOnly,
+                    dataAfterDone,
+                    sentFinalChunks: hasSentFinalChunks,
+                    finishReason,
                     upstreamErrorReceived,
                     httpStatus: response.status,
                     providerModelReported: model !== "",

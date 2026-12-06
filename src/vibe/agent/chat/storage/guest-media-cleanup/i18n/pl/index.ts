@@ -5,12 +5,12 @@ export const translations: typeof enTranslations = {
     maintenance: "Konserwacja",
   },
   post: {
-    title: "Czyszczenie mediów gości",
-    titleShort: "Czyszczenie mediów gości",
+    title: "Czyszczenie plików incognito i gości",
+    titleShort: "Okres przechowywania plików",
     description:
-      "Usuwa media wygenerowane przez gości w czatach incognito i samodzielnych uruchomieniach narzędzi po upływie okresu przechowywania. Tylko goście, którzy nigdy się nie zarejestrowali ani nie zalogowali. Zapisane wątki i pliki kont zostają nietknięte.",
+      "Pliki z czatów incognito i narzędzi używanych w trybie gościa są usuwane po czterech miesiącach. Ten sam termin dotyczy plików incognito utworzonych po zalogowaniu.",
     container: {
-      title: "Czyszczenie mediów gości",
+      title: "Czyszczenie plików incognito i gości",
       description: "Uruchom lub sprawdź czyszczenie",
     },
     fields: {
@@ -37,7 +37,7 @@ export const translations: typeof enTranslations = {
       skippedTooNew: "Zachowane: w okresie przechowywania",
       skippedUserOwned: "Zachowane: przypisane do konta",
       skippedUnowned: "Zachowane: bez właściciela",
-      skippedAccountLead: "Zachowane: lead powiązany z kontem",
+      skippedAccountLead: "Zachowane: pliki ze Studia powiązane z kontem",
       deferred: "Przeniesione na kolejny przebieg",
       failed: "Nieudane",
       rowsDeleted: "Usunięte wpisy Studia",
@@ -46,21 +46,21 @@ export const translations: typeof enTranslations = {
     },
     success: {
       title: "Czyszczenie zakończone",
-      description: "Wygasłe media gości usunięte",
+      description: "Sprawdzono terminy przechowywania plików",
     },
   },
   errors: {
     scheduledOnly:
-      "Pliki usuwa wyłącznie zaplanowane zadanie w środowisku produkcyjnym.",
-    failed: "Czyszczenie mediów gości nie powiodło się: {{error}}",
+      "Pliki może usuwać tylko zaplanowane zadanie w środowisku produkcyjnym.",
+    failed: "Czyszczenie plików nie powiodło się: {{error}}",
     server: {
       title: "Błąd czyszczenia",
-      description: "Czyszczenie mediów gości nie powiodło się",
+      description: "Czyszczenie plików nie powiodło się",
     },
   },
   task: {
-    name: "Czyszczenie mediów gości",
+    name: "Czyszczenie plików incognito i gości",
     description:
-      "Codzienne usuwanie wygasłych mediów gości z czatów incognito i samodzielnych uruchomień narzędzi",
+      "Codziennie usuwa pliki z czatów incognito i narzędzi używanych w trybie gościa, jeśli minął termin ich przechowywania.",
   },
 };

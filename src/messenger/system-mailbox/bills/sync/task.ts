@@ -1,6 +1,9 @@
 import "server-only";
 
-import { CRON_SCHEDULES, TASK_TIMEOUTS } from "next-vibe/tasks/constants";
+import {
+  CRON_SCHEDULE_HELPERS,
+  TASK_TIMEOUTS,
+} from "next-vibe/tasks/constants";
 import { CronTaskPriority, TaskCategory } from "next-vibe/tasks/enum";
 import {
   createCronTask,
@@ -15,7 +18,7 @@ export const tasks: Task[] = [
     id: "system-mailbox-bills-intake",
     name: "syncTitle",
     description: "syncDescription",
-    schedule: CRON_SCHEDULES.EVERY_HOUR,
+    schedule: CRON_SCHEDULE_HELPERS.hourlyAt(53),
     category: TaskCategory.SYSTEM,
     enabled: false,
     hidden: true,

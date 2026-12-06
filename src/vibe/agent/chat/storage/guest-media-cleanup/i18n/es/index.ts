@@ -5,12 +5,12 @@ export const translations: typeof enTranslations = {
     maintenance: "Mantenimiento",
   },
   post: {
-    title: "Guest Media Cleanup",
-    titleShort: "Guest Media Cleanup",
+    title: "Limpieza de archivos de incógnito y de invitados",
+    titleShort: "Retención de archivos",
     description:
-      "Eliminar los medios que los huéspedes generaron en chats incógnitos y la herramienta independiente funciona una vez que pasa la ventana de retención. Sólo invitados que nunca se inscribieron o se inscribieron. Los hilos guardados y los archivos de cuenta nunca se tocan.",
+      "Borra después de cuatro meses los archivos de chats de incógnito y del uso de herramientas como invitado. El plazo también se aplica a los archivos de incógnito creados con la sesión iniciada.",
     container: {
-      title: "Guest Media Cleanup",
+      title: "Limpieza de archivos de incógnito y de invitados",
       description: "Ejecutar o prever la limpieza",
     },
     fields: {
@@ -37,7 +37,8 @@ export const translations: typeof enTranslations = {
       skippedTooNew: "Kept: retención interna",
       skippedUserOwned: "Kept: Account-owned",
       skippedUnowned: "Kept: no owner",
-      skippedAccountLead: "Kept: plomo vinculado a una cuenta",
+      skippedAccountLead:
+        "Conservados: archivos de Studio vinculados a una cuenta",
       deferred: "Diferido a la próxima carrera",
       failed: "Failed",
       rowsDeleted: "Registros de Studio eliminados",
@@ -46,21 +47,21 @@ export const translations: typeof enTranslations = {
     },
     success: {
       title: "Limpieza hecha",
-      description: "Extraído de los medios de comunicación",
+      description: "Revisión del plazo de retención completada",
     },
   },
   errors: {
     scheduledOnly:
-      "Solo la tarea programada de producción puede borrar estos archivos.",
-    failed: "La limpieza de los medios de interés no fue posible: {{error}}",
+      "Solo la tarea programada en producción puede borrar archivos.",
+    failed: "No se pudo completar la limpieza de archivos: {{error}}",
     server: {
       title: "Error de limpieza",
-      description: "La limpieza de los medios de invitados falló",
+      description: "No se pudo completar la limpieza de archivos",
     },
   },
   task: {
-    name: "Limpieza de archivos de invitados",
+    name: "Limpieza de archivos de incógnito y de invitados",
     description:
-      "Eliminación diaria de los medios de invitados expirados de chats incognito y de herramientas independientes",
+      "Cada día borra los archivos de chats de incógnito y de herramientas usadas como invitado cuyo plazo haya vencido.",
   },
 };

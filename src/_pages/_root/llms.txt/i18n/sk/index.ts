@@ -2,13 +2,13 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   summary:
-    "Na {{appName}} nájdeš {{modelCount}} četových modelov od {{providerCount}} vývojárskych tímov, od bežných až po otvorené a necenzurované. Úroveň filtrovania si vyberáš pre každý čet zvlášť. Kreditmi platíš podľa spotreby. Kód je otvorený a platformu môžeš prevádzkovať aj u seba.",
+    "Na {{appName}} si môžeš vybrať z {{modelCountClaim}} četových modelov od {{providerCount}} vývojárskych tímov. V ponuke sú bežné, otvorené aj necenzurované modely. Filter nastavuješ pre každý čet zvlášť a kreditmi platíš podľa spotreby. Kód je otvorený a platformu si môžeš spustiť na vlastnom serveri.",
   intro:
     "Na čet, obrázky, video, hudbu, hlas aj prepis reči používaš tie isté kredity. K modelom sa dostaneš cez prehliadač, príkazový riadok, server MCP alebo API kompatibilné s OpenAI aj Anthropic. Platforma beží na otvorenom frameworku next-vibe v jazyku TypeScript. Z jednej definície koncového bodu vznikne webové rozhranie, príkaz CLI aj nástroj pre AI a MCP.",
   facts: {
     heading: "Podrobnosti",
     models:
-      "Modely: {{modelCount}} četových modelov od {{providerCount}} tímov (bežné: {{mainstream}}, otvorené: {{open}}, necenzurované: {{uncensored}}; z toho starších: {{legacyCount}}). Ďalších {{mediaCount}} modelov slúži na obrázky, video, hudbu, hlas a prepis reči.",
+      "Modely: {{modelCount}} četových modelov od {{providerCount}} tímov (aktuálne: {{currentCount}}, z toho bežné: {{mainstream}}, otvorené: {{open}}, necenzurované: {{uncensored}}; staršie: {{legacyCount}}). Ďalších {{mediaCount}} modelov slúži na obrázky, video, hudbu, hlas a prepis reči.",
     free: "Kredity zadarmo každý mesiac: {{guest}} bez účtu, {{signedIn}} s bezplatným účtom a {{max}} po potvrdení odberu noviniek s bezplatným účtom. Platobnú kartu nepotrebuješ.",
     paid: "Platené programy: {{plans}}. Pri ročnej platbe zaplatíš v každom programe len za {{yearMonths}} mesiacov (Starter stojí {{subYearPrice}} ročne). Predplatitelia si môžu dokúpiť balík kreditov za {{packPrice}}. Počet kreditov v balíku: {{packCredits}}. Kredity z balíka neprepadnú.",
     planItem: "{{name}} za {{price}} mesačne zahŕňa {{credits}} kreditov",
@@ -17,6 +17,8 @@ export const translations: typeof enTranslations = {
     api: "API: OpenAI Chat Completions, OpenAI Responses a Anthropic Messages používajú spoločnú základnú adresu {{apiBaseUrl}}. S rovnakým kľúčom máš prístup k {{mediaCount}} multimediálnym modelom cez koncové body vo formáte OpenAI: /v1/images/generations, /v1/images/edits, /v1/audio/speech, /v1/audio/transcriptions, /v1/audio/translations, /v1/videos a /v1/music. Video a hudba sa spracúvajú asynchrónne. Textové embeddingy pre vyhľadávanie a RAG: /v1/embeddings. Prístup odomkne platený plán od {{subPrice}} mesačne alebo nákup kreditov. Pri pokuse použiť iba bezplatné kredity vráti API stav HTTP 402. Bez pevného limitu požiadaviek: spotreba sa účtuje za každé volanie z kreditov, s veľkorysou ochranou proti zneužitiu.",
     uncensored:
       "Úroveň bez cenzúry zahŕňa dva druhy modelov. Abliterované modely sú bežné modely, ktorým odmietanie vystrihli priamo z váh, takže odpovedajú namiesto vykrúcania. UncensoredLM je trénovaný na knihách a dokumentoch zakázaných v hlavnom prúde internetu, a preto má protichodné politické názory. Na vstup do tejto úrovne stačí raz potvrdiť vek 18+.",
+    consent:
+      "Potvrdenie 18+ a filtre: pri prvom modeli bez cenzúry sa {{appName}} raz opýta, či má používateľ aspoň 18 rokov a súhlasí s tým, že tieto modely môžu písať urážlivý alebo nepravdivý obsah. Odpoveď sa uloží do účtu (u hosťa do relácie, kým sa nezaregistruje) a platí pre chat, generovanie obrázkov aj API. Bežné a otvorené modely potvrdenie nepotrebujú. {{appName}} na modely bez cenzúry nedáva žiadnu vlastnú vrstvu odmietania ani filter obsahu.",
     uncensoredLineup:
       "Modely bez cenzúry dostupné práve teraz ({{count}}, od najlacnejšieho): {{models}}.",
     lineupItem: "{{name}} ({{credits}} kreditov za správu)",
@@ -30,6 +32,23 @@ export const translations: typeof enTranslations = {
       "Jazyky webu: angličtina ({{en}}), nemčina ({{de}}), poľština ({{pl}}), francúzština ({{fr}}), taliančina ({{it}}), španielčina ({{es}}), slovenčina ({{sk}}), hindčina ({{hi}}), portugalčina ({{pt}}) a indonézština ({{id}}).",
     founded:
       "Rok založenia: {{foundedYear}}. Postavené na otvorenom frameworku next-vibe.",
+  },
+  languages: {
+    heading: "Jazyky a lokálne prehľady",
+    uncensoredHub: "AI bez cenzúry",
+    row: "{{name}} ({{locale}}): [{{homeLabel}}]({{homeUrl}}) | [{{hubLabel}}]({{hubUrl}}) | [llms.txt]({{llmsUrl}})",
+    names: {
+      en: "Angličtina",
+      de: "Nemčina",
+      pl: "Poľština",
+      fr: "Francúzština",
+      it: "Taliančina",
+      es: "Španielčina",
+      sk: "Slovenčina",
+      hi: "Hindčina",
+      pt: "Portugalčina",
+      id: "Indonézština",
+    },
   },
   pages: {
     heading: "Hlavné stránky",

@@ -9,7 +9,7 @@ export const translations: typeof enTranslations = {
     imageAlt:
       "Oryginalne wagi Gemma 4 obok niezależnie zmienionych buildów bez cenzury",
     keywords:
-      "Gemma 4 bez cenzury, Gemma bez cenzury, Gemma 4 uncensored, Gemma 4 abliterated, Gemma 4 26B uncensored, gemma-4-uncensored, Gemma 4 heretic, Artemis Gemma 4 31B, Gemma bez cenzury online, Gemma 4 bez odmów, {{appName}}",
+      "Gemma 4 bez cenzury, Gemma bez cenzury, Gemma 4 uncensored, abliterowana Gemma 4, Gemma 4 abliterated, Gemma 4 26B uncensored, gemma-4-uncensored, Gemma 4 heretic, Artemis Gemma 4 31B, Gemma bez cenzury online, Gemma 4 bez odmów, {{appName}}",
   },
   hero: {
     backToBlog: "Wróć do bloga",
@@ -66,7 +66,7 @@ export const translations: typeof enTranslations = {
     checkBase:
       "Pole modelu bazowego: karta pochodnej na Hugging Face zwykle podaje checkpoint Gemmy 4, od którego wyszła. Brak modelu bazowego, brak zaufania.",
     checkMethod:
-      "Metoda w nazwie lub karcie: abliterated, heretic albo nazwa fine-tunu. Samo „uncensored” nic nie mówi o tym, jak.",
+      "Metoda w nazwie lub karcie: „abliterated”, „heretic” albo nazwa fine-tunu. Samo „uncensored” nic nie mówi o tym, jak.",
     checkHost:
       "Modele w chmurze: strona modelu u dostawcy powinna linkować otwarte wagi. Bez linku nie sprawdzisz buildu.",
     explainerLink: "Modele abliterowane a nieocenzurowane: wyjaśnienie",

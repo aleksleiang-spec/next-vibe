@@ -17,6 +17,9 @@ import { JsonLd, type JsonLdNode } from "next-vibe/ui/components/json-ld";
 import { notFound } from "next-vibe/ui/lib/not-found";
 import type { JSX } from "react";
 
+import { ModelSearchTopics } from "@/_pages/story/_shared/search-topics/content";
+import { searchTopicCopy } from "@/_pages/story/_shared/search-topics/copy";
+import { isSearchTopicPath } from "@/_pages/story/_shared/search-topics/paths";
 import { configScopedTranslation } from "@/env/i18n";
 
 import type {
@@ -61,8 +64,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     a: pair.left.name,
     b: pair.right.name,
   };
-  const meta = compareMeta(pair.left, pair.right, locale);
   const path = canonicalComparisonPath(pair.left, pair.right);
+  const meta = isSearchTopicPath(path)
+    ? searchTopicCopy(path, locale)
+    : compareMeta(pair.left, pair.right, locale);
   const indexable = isIndexableComparison(pair.left, pair.right);
   return metadataGenerator(locale, {
     path: path.slice(1),
@@ -124,13 +129,19 @@ export function TanstackPage(data: ComparePageData): JSX.Element {
         moreLeft={data.moreLeft}
         moreRight={data.moreRight}
         sections={
-          <ModelSeoSections
-            locale={data.locale}
-            model={scopedTranslation
-              .scopedT(data.locale)
-              .t("compare.title", { a: data.left.name, b: data.right.name })}
-            content={data.seo}
-          />
+          <>
+            <ModelSearchTopics
+              path={canonicalComparisonPath(data.left, data.right)}
+              locale={data.locale}
+            />
+            <ModelSeoSections
+              locale={data.locale}
+              model={scopedTranslation
+                .scopedT(data.locale)
+                .t("compare.title", { a: data.left.name, b: data.right.name })}
+              content={data.seo}
+            />
+          </>
         }
       />
     </>

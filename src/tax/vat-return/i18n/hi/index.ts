@@ -12,14 +12,15 @@ export const translations: typeof enTranslations = {
   },
   period: {
     label: "अवधि",
-    description: "रिटर्न का महीना या तिमाही",
+    description:
+      "रिटर्न का महीना या तिमाही। जर्मन छोटे व्यवसाय कैलेंडर वर्ष भी चुन सकते हैं।",
     month: "{{month}} {{year}}",
     quarter: "Q{{quarter}} {{year}}",
   },
-  disclaimer:
-    "टैक्स पोर्टल पर रिटर्न जमा करने से पहले रकम जाँच लें।",
+  disclaimer: "टैक्स पोर्टल पर रिटर्न जमा करने से पहले रकम जाँच लें।",
   summary: "{{company}}, {{from}} से {{to}}",
   formats: {
+    DE_UST_ANNUAL: "जर्मन वार्षिक VAT रिटर्न (§ 13b)",
     SK_DPH: "DPH रिटर्न लाइनें (DPHv25)",
     DE_USTVA: "Umsatzsteuer-Voranmeldung (UStVA)",
     DE_EUR_SMALL_BUSINESS: "EÜR सारांश (§ 19 UStG छोटा कारोबार)",
@@ -28,20 +29,24 @@ export const translations: typeof enTranslations = {
     GENERIC_VAT: "दर के हिसाब से VAT रिटर्न का सारांश",
   },
   dueByFormat: {
+    DE_UST_ANNUAL:
+      "ELSTER में वार्षिक रिटर्न भरें। भेजने से पहले देय अग्रिम भुगतानों का मिलान करें।",
     SK_DPH: "अगले महीने की 25 तारीख़ तक, इलेक्ट्रॉनिक रूप से।",
     DE_USTVA: "अगले महीने की 10 तारीख़ तक ELSTER से।",
     DE_EUR_SMALL_BUSINESS: "आयकर रिटर्न के साथ सालाना EÜR फ़ाइलिंग।",
     AT_UVA: "अगले से अगले महीने की 15 तारीख़ तक FinanzOnline से।",
     AT_EA_SMALL_BUSINESS: "छोटे कारोबारों के लिए सालाना आय सारांश।",
-    GENERIC_VAT: "अपने स्थानीय टैक्स प्राधिकरण की फ़ाइलिंग की अंतिम तारीख़ जाँचें।",
+    GENERIC_VAT:
+      "अपने स्थानीय टैक्स प्राधिकरण की फ़ाइलिंग की अंतिम तारीख़ जाँचें।",
   },
   smallBusiness: {
     title: "छोटे कारोबार की छूट में VAT रिटर्न ज़रूरी नहीं",
     body: {
+      DE_UST_ANNUAL: "",
       SK_DPH: "ये कंपनी VAT के लिए पंजीकृत नहीं है।",
       DE_USTVA: "नियमित UStVA फ़ाइलिंग ज़रूरी नहीं।",
       DE_EUR_SMALL_BUSINESS:
-        "ये कंपनी § 19 UStG Kleinunternehmer छूट इस्तेमाल करती है। नियमित UStVA की ज़रूरत नहीं। नीचे इस अवधि का आपका EÜR रेवेन्यू और ख़र्च का सारांश है।",
+        "§ 19 की छूट आपकी बिक्री पर लागू है। जिन अवधियों में § 13b के तहत VAT देय है, उनके लिए रिटर्न भरें। EÜR का सारांश नीचे है।",
       AT_UVA: "नियमित UVA फ़ाइलिंग ज़रूरी नहीं।",
       AT_EA_SMALL_BUSINESS:
         "ये कंपनी § 6 Abs. 1 Z 27 UStG छोटे कारोबार की छूट इस्तेमाल करती है। नीचे इस अवधि का आपका रेवेन्यू और ख़र्च का सारांश है।",
@@ -115,6 +120,8 @@ export const translations: typeof enTranslations = {
     D2: "D.2 अन्य सप्लाई (बिना VAT ID वाले कस्टमर)",
   },
   warnings: {
+    unclassifiedReverseCharge:
+      "रिटर्न भरने से पहले {{count}} रिवर्स चार्ज प्रविष्टियों का EUR में कर आधार और आपूर्तिकर्ता का देश जाँचें।",
     noVatId:
       "कंपनी में कोई वैध VAT ID कॉन्फ़िगर नहीं है। जमा करने से पहले उसे कंपनी सेटिंग्स में जोड़ें।",
     noTaxId:
@@ -127,6 +134,7 @@ export const translations: typeof enTranslations = {
       "सरलीकृत इनवॉइस से घटाया VAT 3,000 EUR तक पहुँच गया। जमा करने से पहले उन्हें B.3.2 में सप्लायर के हिसाब से लिस्ट करें।",
   },
   actions: {
+    downloadEur: "EÜR CSV डाउनलोड करें",
     openPortal: "{{portal}} खोलें",
     downloadXml: "XML डाउनलोड करें",
     downloadCsv: "CSV डाउनलोड करें",
@@ -183,6 +191,7 @@ export const translations: typeof enTranslations = {
   },
   success: {
     title: "VAT रिटर्न तैयार हो गया",
-    description: "रिटर्न लाइनें और एक्सपोर्ट फ़ाइलें सेव किए दस्तावेज़ों को दर्शाती हैं।",
+    description:
+      "रिटर्न लाइनें और एक्सपोर्ट फ़ाइलें सेव किए दस्तावेज़ों को दर्शाती हैं।",
   },
 };

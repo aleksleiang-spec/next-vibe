@@ -74,6 +74,7 @@ import type { ToolCall } from "../../../../db";
 import { useChatNavigationStore } from "../../../../hooks/use-chat-navigation-store";
 import { isDeletedMediaResult } from "../../../../storage/deleted-media";
 import { DeletedMediaPlaceholder } from "../../../../storage/deleted-media-placeholder";
+import { getDefinitionOpenState } from "./tool-open-state";
 
 type ToolDecision =
   | { type: "pending" }
@@ -317,7 +318,16 @@ export function ToolCallRenderer({
         // Apply definition's defaultExpanded once loaded, but only if there's no user override.
         // For defaultExpanded=true tools: collapsed while executing/backgrounded, expanded
         // once done (the completion effect below re-opens when the result arrives).
-        if (result.data.defaultExpanded !== undefined) {
+        // A call waiting for confirmation stays open (its Confirm/Deny live inside).
+        const openState = getDefinitionOpenState(result.data.defaultExpanded, {
+          isPartial: toolCall.isPartial,
+          result: toolCall.result,
+          error: toolCall.error,
+          waitingForConfirmation: toolCall.waitingForConfirmation,
+          status: toolCall.status,
+          callbackMode: toolCall.callbackMode,
+        });
+        if (openState !== null) {
           const hasUserOverride =
             collapseState &&
             messageId !== undefined &&
@@ -326,21 +336,7 @@ export function ToolCallRenderer({
               !result.data.defaultExpanded,
             ) !== !result.data.defaultExpanded;
           if (!hasUserOverride) {
-            const currentlyLoading =
-              Boolean(toolCall.isPartial) ||
-              (!toolCall.result &&
-                !toolCall.error &&
-                !toolCall.waitingForConfirmation &&
-                toolCall.status !== "completed" &&
-                toolCall.status !== "failed");
-            const isBackground =
-              toolCall.callbackMode === CallbackMode.DETACH ||
-              toolCall.callbackMode === CallbackMode.WAKE_UP;
-            setIsOpen(
-              result.data.defaultExpanded
-                ? !currentlyLoading && !isBackground
-                : false,
-            );
+            setIsOpen(openState);
           }
         }
       }
@@ -493,7 +489,16 @@ export function ToolCallRenderer({
       const result = await tryLoadIdentifier(innerToolName);
       if (!cancelled && result.success) {
         setLoadedInnerTool({ name: innerToolName, definition: result.data });
-        if (result.data.defaultExpanded !== undefined) {
+        // Same rule as the outer definition: a waiting call stays open.
+        const openState = getDefinitionOpenState(result.data.defaultExpanded, {
+          isPartial: toolCall.isPartial,
+          result: toolCall.result,
+          error: toolCall.error,
+          waitingForConfirmation: toolCall.waitingForConfirmation,
+          status: toolCall.status,
+          callbackMode: toolCall.callbackMode,
+        });
+        if (openState !== null) {
           const hasUserOverride =
             collapseState &&
             messageId !== undefined &&
@@ -502,21 +507,7 @@ export function ToolCallRenderer({
               !result.data.defaultExpanded,
             ) !== !result.data.defaultExpanded;
           if (!hasUserOverride) {
-            const currentlyLoading =
-              Boolean(toolCall.isPartial) ||
-              (!toolCall.result &&
-                !toolCall.error &&
-                !toolCall.waitingForConfirmation &&
-                toolCall.status !== "completed" &&
-                toolCall.status !== "failed");
-            const isBackground =
-              toolCall.callbackMode === CallbackMode.DETACH ||
-              toolCall.callbackMode === CallbackMode.WAKE_UP;
-            setIsOpen(
-              result.data.defaultExpanded
-                ? !currentlyLoading && !isBackground
-                : false,
-            );
+            setIsOpen(openState);
           }
         }
       }

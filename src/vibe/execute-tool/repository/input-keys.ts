@@ -16,7 +16,7 @@ import "server-only";
 import { z } from "zod";
 
 import type { CreateApiEndpointAny } from "../../core/definition/endpoint-base";
-import type { WidgetData } from "../../core/utils/json";
+import { type WidgetData, WidgetDataSchema } from "../../core/utils/json";
 
 export interface InputKeyAudit {
   /** Keys the caller sent that neither schema declares (sorted). */
@@ -27,8 +27,43 @@ export interface InputKeyAudit {
   knownKeyCount: number;
 }
 
+const parsedPathParamsSchema = z.record(z.string(), WidgetDataSchema);
+
 function declaredKeys(schema: z.ZodType): string[] | null {
   return schema instanceof z.ZodObject ? Object.keys(schema.shape) : null;
+}
+
+/**
+ * Split merged model/MCP arguments into URL path params and body data.
+ * A call that misses one path param keeps the ones it did send as path
+ * params, so URL validation names only the missing key. An all-or-nothing
+ * split told the model "messageId: received undefined" for a messageId it
+ * had sent (prod 2026-12-04, thread message GET/DELETE without threadId).
+ */
+export function splitUrlPathArgs(
+  definition: Pick<CreateApiEndpointAny, "requestUrlPathParamsSchema">,
+  args: Record<string, WidgetData>,
+): {
+  urlPathParams: Record<string, WidgetData>;
+  data: Record<string, WidgetData>;
+} {
+  const schema = definition.requestUrlPathParamsSchema;
+  const parsed = schema.safeParse(args);
+  const parsedParams = parsed.success
+    ? parsedPathParamsSchema.safeParse(parsed.data)
+    : null;
+  const urlPathParams: Record<string, WidgetData> =
+    parsedParams?.success
+      ? parsedParams.data
+      : Object.fromEntries(
+          (declaredKeys(schema) ?? [])
+            .filter((key) => Object.hasOwn(args, key))
+            .map((key) => [key, args[key]]),
+        );
+  const data = Object.fromEntries(
+    Object.entries(args).filter(([key]) => !Object.hasOwn(urlPathParams, key)),
+  );
+  return { urlPathParams, data };
 }
 
 /**

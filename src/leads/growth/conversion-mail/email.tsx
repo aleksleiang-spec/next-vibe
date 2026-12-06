@@ -91,6 +91,7 @@ export const conversionMailExample: ConversionMailProps = {
   purchases: "0 before this one",
   revenue: "$8.00",
   balance: "820",
+  firstModel: "glm-5.3-uncensored",
   topModel: "glm-5.3-uncensored (412 credits)",
   abuse: "",
   adminUserUrl: adminUserUrl(USER_ID, APP),

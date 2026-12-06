@@ -132,7 +132,7 @@ export const translations: typeof enTranslations = {
       differTitle: "Czym {{appName}} się wyróżnia",
       differ: {
         models:
-          "Modele mainstreamowe, abliterowane i naprawdę bez cenzury na jednym koncie: {{modelCount}} modeli czatu ({{mainstream}} mainstreamowych, {{open}} otwartych, {{uncensored}} bez cenzury), do zmiany przy każdej wiadomości.",
+          "Modele mainstreamowe, abliterowane i naprawdę bez cenzury na jednym koncie: {{modelCount}} modeli czatu ({{currentCount}} aktualnych: {{mainstream}} mainstreamowych, {{open}} otwartych, {{uncensored}} bez cenzury), do zmiany przy każdej wiadomości.",
         filter:
           "Poziom filtra ustawiasz Ty, nie my. Modele bez cenzury odblokowuje jednorazowe potwierdzenie 18+, bez naszej warstwy odmów na wierzchu.",
         api: "Te same modele przez API zgodne z OpenAI i Anthropic, odblokowane każdym planem od {{apiSubPrice}} miesięcznie.",
@@ -155,7 +155,7 @@ export const translations: typeof enTranslations = {
     price:
       "Plany: {{planList}} miesięcznie. Pakiety kredytów ({{packCredits}} kredytów za {{packPrice}}) doładowują aktywny plan i nigdy nie wygasają. Płatność: {{payment}}.",
     models:
-      "{{modelCount}} modeli czatu od {{labCount}} laboratoriów ({{mainstream}} mainstream, {{open}} open, {{uncensored}} bez cenzury). {{refusalsRemoved}} modeli bez cenzury to modele mainstream lub open z wyciętymi odmowami. {{ownModel}} ma własny światopogląd: trenowano go na książkach i dokumentach usuniętych z mainstreamowego internetu.",
+      "{{modelCount}} modeli czatu od {{labCount}} laboratoriów ({{currentCount}} aktualnych: {{mainstream}} mainstream, {{open}} open, {{uncensored}} bez cenzury). {{refusalsRemoved}} modeli bez cenzury to modele mainstream lub open z wyciętymi odmowami. {{ownModel}} ma własny światopogląd: trenowano go na książkach i dokumentach usuniętych z mainstreamowego internetu.",
     filter:
       "Trzy poziomy: mainstream, open, bez cenzury. Model wybierasz przy każdej wiadomości. Modele bez cenzury odblokowujesz jednorazowym potwierdzeniem 18+. Żadnej dodatkowej warstwy odmów. Modele mainstream zachowują filtry swoich producentów.",
     privacy:
@@ -246,7 +246,7 @@ export const translations: typeof enTranslations = {
       pricingNote:
         "Bez subskrypcji i bez narzutu na inferencję: ceny dostawców plus 5,5 % opłaty przy zakupie kredytów kartą, 5 % przy krypto. Własne klucze dostawców za darmo do 25 000 USD miesięcznie. Darmowe modele: 50 zapytań dziennie, 1000 po zakupie kredytów za 10 USD.",
       models:
-        "477 modeli, 11 darmowych. Opcji bez cenzury jest mało: 17 pasuje nazwą lub opisem do roleplayu albo braku cenzury, np. Venice Uncensored (Dolphin Mistral 24B), Hermes 4 405B, Magnum i Euryale. Żadne ID modelu nie zawiera słów abliterated ani uncensored.",
+        "477 modeli, 11 darmowych. Opcji bez cenzury jest mało: 17 pasuje nazwą lub opisem do roleplayu albo braku cenzury, np. Venice Uncensored (Dolphin Mistral 24B), Hermes 4 405B, Magnum i Euryale. Żadne ID modelu nie zawiera słów „abliterated” ani „uncensored”.",
       filterShort: "Zasady dostawcy obowiązują per model",
       filter:
         "Regulamin wymaga 18+. OpenRouter filtruje wejścia pod kątem znanych CSAM i malware. Nie ma osobnej reguły dla treści seksualnych: obowiązuje regulamin każdego modelu, więc to, czy zapytanie przejdzie, zależy od modelu i dostawcy.",
@@ -475,11 +475,10 @@ export const translations: typeof enTranslations = {
   },
   hub: {
     meta: {
-      title:
-        "Najlepsze AI bez cenzury 2026: {{count}} platform i API porównane",
+      title: "AI bez cenzury: {{appName}} vs NanoGPT (porównanie 2026)",
       category: "Porównanie",
       description:
-        "{{count}} platform AI bez cenzury w porównaniu: Venice, NanoGPT, Janitor AI, FreedomGPT, Kindroid, modele lokalne. Ceny, filtry, prywatność, API. Ze źródłami.",
+        "AI bez cenzury: {{appName}} vs NanoGPT. Płatność za użycie kontra plany, modele abliterowane, prywatność, API i media. Zobacz, gdzie wygrywa każda strona.",
       imageAlt: "Platformy AI bez cenzury porównane obok siebie",
       keywords:
         "AI bez cenzury, najlepsze AI bez cenzury, czat AI bez cenzury, AI bez filtrów, sztuczna inteligencja bez cenzury, chatbot bez cenzury, NSFW AI czat, alternatywa dla Character AI, Venice AI alternatywa, Venice AI opinie, NanoGPT, Janitor AI po polsku, Janitor AI alternatywa, FreedomGPT, Gab AI, uncensored.ai, Kindroid, Nomi, CrushOn AI, SillyTavern, Ollama bez cenzury, LM Studio bez cenzury, modele abliterowane, best uncensored AI, uncensored AI chat, {{appName}}",
@@ -582,7 +581,7 @@ export const translations: typeof enTranslations = {
       intro:
         "Nie jesteśmy laboratorium modeli. Jesteśmy czatem, który zbiera każdy rodzaj modelu w jednym miejscu i daje Ci wybór filtra.",
       models:
-        "{{modelCount}} modeli czatu od {{labCount}} laboratoriów: {{mainstream}} mainstream, {{open}} open, {{uncensored}} bez cenzury. Model wybierasz przy każdej wiadomości, więc w jednym wątku możesz mieszać Claude i model abliterowany.",
+        "{{modelCount}} modeli czatu od {{labCount}} laboratoriów, w tym {{currentCount}} aktualnych: {{mainstream}} mainstream, {{open}} open, {{uncensored}} bez cenzury. Model wybierasz przy każdej wiadomości, więc w jednym wątku możesz mieszać Claude i model abliterowany.",
       upstream:
         "Nasze modele bez cenzury pochodzą od dostawców z tej strony. Venice obsługuje {{veniceModels}} naszych modeli, NanoGPT {{nanoGptModels}}, uncensored.ai {{uncensoredAiModels}}, FreedomGPT {{freedomGptModels}}, Gab AI {{gabAiModels}}. Agregujemy, nie trenujemy.",
       consent:

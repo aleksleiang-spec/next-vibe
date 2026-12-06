@@ -125,7 +125,7 @@ export const translations: typeof enTranslations = {
       or: "OU",
       clickToExplore: "Clique para explorar",
       badge: "Time pequeno · Código aberto · Construído em público",
-      header: "IA que não diz o que você tem que pensar.",
+      header: "Chat de IA sem censura. Você escolhe o modelo.",
       subheader: "Sem recusas. Ninguém lê seus chats. Você controla a sua IA.",
       chipChat: "Chat",
       chipSelfHost: "Hospedar",

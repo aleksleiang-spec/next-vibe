@@ -878,7 +878,12 @@ export class NOWPaymentsProvider implements PaymentProvider {
     locale: CountryLanguage,
   ): Promise<ResponseType<{ event: WebhookEvent; body: string }>> {
     const { t } = scopedTranslation.scopedT(locale);
-    const fetched = await this.getPaymentStatus(paymentId, logger, locale);
+    const fetched = await this.getPaymentStatus(
+      paymentId,
+      logger,
+      locale,
+      expectedInvoiceId,
+    );
     if (!fetched.success) {
       return fail({
         message: fetched.message,
@@ -888,6 +893,14 @@ export class NOWPaymentsProvider implements PaymentProvider {
     }
     const parsed = webhookPayloadSchema.safeParse(fetched.data);
     if (!parsed.success) {
+      logger.error("Unexpected NOWPayments payment fields", {
+        paymentId,
+        expectedInvoiceId,
+        issues: parsed.error.issues.map(({ code, path }) => ({
+          code,
+          path: path.map(String).join("."),
+        })),
+      });
       return fail({
         message: t("errors.paymentStatusFailed.detail", {
           error: "Unexpected NOWPayments payment fields",
@@ -953,8 +966,10 @@ export class NOWPaymentsProvider implements PaymentProvider {
     paymentId: string,
     logger: EndpointLogger,
     locale: CountryLanguage,
+    expectedInvoiceId?: string,
   ): Promise<ResponseType<NOWPaymentsPaymentStatus>> {
     const { t } = scopedTranslation.scopedT(locale);
+    const context = { paymentId, expectedInvoiceId, apiUrl: this.apiUrl };
     try {
       // oxlint-disable-next-line restricted/no-raw-fetch -- external API
       const response = await fetch(`${this.apiUrl}/payment/${paymentId}`, {
@@ -966,7 +981,8 @@ export class NOWPaymentsProvider implements PaymentProvider {
 
       if (!response.ok) {
         const errorText = await response.text();
-        logger.error("NOWPayments API error", {
+        logger.error("NOWPayments payment status request failed", {
+          ...context,
           status: response.status,
           error: errorText,
         });
@@ -986,8 +1002,8 @@ export class NOWPaymentsProvider implements PaymentProvider {
       return success(paymentStatus);
     } catch (error) {
       logger.error("Failed to get NOWPayments payment status", {
+        ...context,
         error: parseError(error),
-        paymentId,
       });
       return fail({
         message: t("errors.paymentStatusFailed.detail", {

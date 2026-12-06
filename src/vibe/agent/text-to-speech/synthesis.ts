@@ -56,6 +56,7 @@ import {
   isRetryableTtsNetworkError,
   isRetryableTtsStatus,
   isTtsAvailabilityRejection,
+  ttsProviderHttpFailureClass,
   type TtsFetchImpl,
   type TtsProviderResult,
   unavailableTtsProvider,
@@ -105,6 +106,15 @@ interface TtsProviderAudio {
   providerCostUsd?: number;
 }
 
+type SynthesisCaller =
+  | { kind: "endpoint"; hasHttpRequest: boolean; hasToolCall: boolean }
+  | {
+      kind: "streaming";
+      turnSignal: AbortSignal;
+      audioSignal: AbortSignal;
+      chunkIndex: number;
+    };
+
 export interface TtsSynthesizedAudio extends TtsProviderAudio {
   model: TtsModelOption;
 }
@@ -122,6 +132,7 @@ interface SynthesisParams {
   fetchImpl: TtsFetchImpl;
   output: TtsOutputOptions;
   signal: AbortSignal;
+  caller: SynthesisCaller;
   /** Check consent and affordability before a substitute receives the text. */
   authorizeFallback: (
     model: TtsModelOption,
@@ -188,6 +199,15 @@ export class TtsSynthesis {
     params: SynthesisParams,
   ): Promise<TtsProviderResult<TtsSynthesizedAudio>> {
     const { primary, logger, t } = params;
+    // A queued chunk can reach synthesis after the turn or audio was stopped.
+    // The streaming caller discards the cancelled result.
+    if (params.caller.kind === "streaming" && params.signal.aborted) {
+      return fail({
+        message: t("post.errors.audioFetchFailed"),
+        errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
+      });
+    }
+
     // Keep a single synthesis deadline across retries and fallback providers.
     const signal = AbortSignal.any([
       params.signal,
@@ -204,6 +224,7 @@ export class TtsSynthesis {
           params,
           model,
           fetchImpl,
+          signal,
         );
         if (!result.success) {
           return result;
@@ -360,6 +381,7 @@ export class TtsSynthesis {
     params: SynthesisParams,
     model: TtsModelOption,
     fetchImpl: TtsFetchImpl,
+    synthesisSignal: AbortSignal,
   ): Promise<TtsProviderResult<TtsProviderAudio>> {
     const { text, language, requestedLanguage, logger, t, output } = params;
     switch (model.apiProvider) {
@@ -380,6 +402,9 @@ export class TtsSynthesis {
           logger,
           t,
           fetchImpl,
+          params.signal,
+          synthesisSignal,
+          params.caller,
         );
       case ApiProvider.NANO_GPT:
       case ApiProvider.OPENROUTER:
@@ -626,6 +651,10 @@ export class TtsSynthesis {
 
     if (!fetchResult.ok) {
       logger.error("[TTS] Gateway speech API network error", {
+        provider: label,
+        providerFailureClass: /timed? ?out|timeout/i.test(fetchResult.errorMessage)
+          ? "upstream-timeout"
+          : "upstream-network",
         target,
         error: fetchResult.errorMessage,
         model,
@@ -651,6 +680,11 @@ export class TtsSynthesis {
       const { providerRequestId, providerEdgeRay, ...rejection } =
         await describeTtsProviderRejection(response.headers, errorText);
       logger.error("[TTS] Gateway speech API error", {
+        provider: label,
+        providerFailureClass: ttsProviderHttpFailureClass(
+          response.status,
+          rejection.providerErrorCode,
+        ),
         target,
         status: response.status,
         ...rejection,
@@ -701,6 +735,9 @@ export class TtsSynthesis {
     logger: EndpointLogger,
     t: TextToSpeechT,
     fetchImpl: TtsFetchImpl,
+    callerSignal: AbortSignal,
+    synthesisSignal: AbortSignal,
+    caller: SynthesisCaller,
   ): Promise<TtsProviderResult<TtsProviderAudio>> {
     if (!agentEnv.EDEN_AI_API_KEY) {
       const { envKey, url, label } = PROVIDER_SETUP_INSTRUCTIONS.edenAiTts;
@@ -732,10 +769,46 @@ export class TtsSynthesis {
     });
 
     if (!fetchResult.ok) {
+      const callerAborted =
+        callerSignal.aborted && callerSignal.reason === synthesisSignal.reason;
+      const streamAbortSource =
+        caller.kind === "streaming" && callerAborted
+          ? [
+              { source: "turn", signal: caller.turnSignal },
+              { source: "audio", signal: caller.audioSignal },
+            ].find(
+              ({ signal }) =>
+                signal.aborted && signal.reason === callerSignal.reason,
+            )?.source ?? null
+          : null;
       logger.error("[TTS] Eden AI TTS API network error", {
+        provider: edenLabel,
+        providerFailureClass: callerAborted
+          ? "caller-cancelled"
+          : synthesisSignal.aborted || /timed? ?out|timeout/i.test(fetchResult.errorMessage)
+            ? "upstream-timeout"
+            : "upstream-network",
         error: fetchResult.errorMessage,
         model,
         attempts: fetchResult.attempts,
+        ttsRequestEvidence: {
+          ...fetchResult.networkEvidence,
+          abortSource: synthesisSignal.aborted
+            ? callerAborted
+              ? "caller"
+              : "synthesis-deadline"
+            : null,
+          callerKind: caller.kind,
+          ...(caller.kind === "streaming"
+            ? {
+                chunkIndex: caller.chunkIndex,
+                streamAbortSource,
+              }
+            : {
+                hasHttpRequest: caller.hasHttpRequest,
+                hasToolCall: caller.hasToolCall,
+              }),
+        },
       });
       return fetchResult.retryable
         ? unavailableTtsProvider(t)
@@ -750,9 +823,15 @@ export class TtsSynthesis {
     const { response } = fetchResult;
     if (!response.ok) {
       const errorText = await response.text();
+      const rejection = await describeTtsProviderRejection(response.headers, errorText);
       logger.error("[TTS] Eden AI TTS API error", {
+        provider: edenLabel,
+        providerFailureClass: ttsProviderHttpFailureClass(
+          response.status,
+          rejection.providerErrorCode,
+        ),
         status: response.status,
-        error: errorText,
+        ttsRequestEvidence: rejection,
         model,
         attempts: fetchResult.attempts,
       });

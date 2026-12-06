@@ -14,6 +14,7 @@ import {
 } from "next-vibe/core/route/response.schema";
 import { parseError } from "next-vibe/core/utils/parse-error";
 import type { EndpointLogger } from "next-vibe/logger/types";
+import { RunningTaskRegistry } from "next-vibe/tasks/watchdog/registry";
 
 import { listSitemapUrls } from "@/_pages/_root/sitemap.xml/build-sitemap";
 import { loadSitemapInputs } from "@/_pages/_root/sitemap.xml/sitemap-source";
@@ -55,6 +56,18 @@ function pause(ms: number): Promise<void> {
   });
 }
 
+async function observeSitemapPhase<T>(
+  phase: string,
+  run: () => T | Promise<T>,
+): Promise<T> {
+  const end = RunningTaskRegistry.beginPhase(`indexnow:${phase}`);
+  try {
+    return await run();
+  } finally {
+    end();
+  }
+}
+
 export class IndexNowRepository {
   static async run(
     data: IndexNowPostRequestOutput,
@@ -66,19 +79,30 @@ export class IndexNowRepository {
       const baseUrl = configT("websiteUrl").replace(/\/+$/, "");
       const host = new URL(baseUrl).host;
 
-      const { availability, skillPages } = await loadSitemapInputs(logger);
+      const { availability, skillPages } = await observeSitemapPhase(
+        "read-inputs",
+        () => loadSitemapInputs(logger),
+      );
       await warmModelFacts(availability);
-      const rawUrls = listSitemapUrls(availability, skillPages, baseUrl);
+      const rawUrls = await observeSitemapPhase("list-urls", () =>
+        listSitemapUrls(availability, skillPages, baseUrl),
+      );
       await pause(0);
-      const urls = await withContentRevisions(rawUrls);
+      const urls = await observeSitemapPhase("content-revisions", () =>
+        withContentRevisions(rawUrls),
+      );
       // Hashing every sitemap URL in one go stalled the event loop (~380 ms
       // on prod); fingerprintUrls yields between slices.
-      const fingerprints = await fingerprintUrls(urls, INDEXNOW_URL_SLICE);
+      const fingerprints = await observeSitemapPhase("fingerprint-urls", () =>
+        fingerprintUrls(urls, INDEXNOW_URL_SLICE),
+      );
       const current = new Set(fingerprints);
       const previous = await readSubmittedFingerprints();
       await pause(0);
-      const pending = prioritizePendingUrls(
-        pendingUrls(urls, previous, data.force, fingerprints),
+      const pending = await observeSitemapPhase("prioritize-urls", () =>
+        prioritizePendingUrls(
+          pendingUrls(urls, previous, data.force, fingerprints),
+        ),
       );
 
       const base = {
@@ -188,16 +212,17 @@ export class IndexNowRepository {
           submittedUrls,
           httpStatus: failure.status,
           response: failure.body,
+          transportFailure: failure.transportFailure,
+          batchSize: batches[requests - 1]?.length,
           rejectionCode,
           keyReachable: true,
           keyUrl: indexNowKeyUrl(baseUrl),
           verificationPending: rejectionCode === "SiteVerificationNotCompleted",
         });
         return fail({
-          message:
-            failure.status === null
-              ? t("post.errors.network.description")
-              : t("post.errors.server.description"),
+          message: failure.transportFailure
+            ? t("post.errors.network.description")
+            : t("post.errors.server.description"),
           errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
         });
       }

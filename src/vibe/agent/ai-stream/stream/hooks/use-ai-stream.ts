@@ -64,7 +64,14 @@ import { getStreamBodyLimitFailure } from "./upload-limit";
  * stop, the run starts anyway and no stream-finished ever answers the cancel.
  * cancelStream waits for the POST and sends the cancel again.
  */
-const streamPostsInFlight = new Map<string, Promise<boolean>>();
+const streamPostsInFlight = new Map<
+  string,
+  {
+    accepted: Promise<boolean>;
+    attempt: { requestId?: string };
+    startedAt: number;
+  }
+>();
 
 /**
  * Hook return type
@@ -98,6 +105,37 @@ export interface UseAIStreamReturn {
  *
  * Cancel sends a server-side abort via the cancel endpoint.
  */
+/**
+ * `cancelMutation.mutateAsync` runs through `callApi`, which (or the server
+ * for echoed 4xx refusals) already logs the canonical failure under the same
+ * `requestId`. Only log the hook-level fallback at `error` when no `requestId`
+ * was issued before the failure.
+ */
+export function shouldLogCancelFailureAsError(
+  requestId: string | null,
+): boolean {
+  return requestId === null;
+}
+
+/**
+ * When `callApi` already logged the canonical `Endpoint transport failed: POST
+ * request` error row for this exact `requestId` (via `onTransportFailureReported`),
+ * avoid opening duplicate client warn/error rows in `useAIStream` and
+ * `ErrorMessageBubble` for the same failed send (prod `LD1dHf8oQocKHib6` +
+ * `aze-O4EY80c7Fm-i` paired with `kFmo4rJKgq-5Ab6F` / `a_YdKZQAtIFQSIjI`).
+ */
+export function isStreamTransportAlreadyReported(
+  isBrowserNetworkLoss: boolean,
+  requestId: string | undefined,
+  transportFailureReportedId: string | undefined,
+): boolean {
+  return (
+    isBrowserNetworkLoss &&
+    requestId !== undefined &&
+    transportFailureReportedId === requestId
+  );
+}
+
 export function useAIStream(): UseAIStreamReturn {
   const user = useWidgetUser();
   const logger = useWidgetLogger();
@@ -256,7 +294,10 @@ export function useAIStream(): UseAIStreamReturn {
         messageHistoryLength: data.messageHistory?.length ?? 0,
       });
 
-      const attempt: { requestId?: string } = {};
+      const attempt: {
+        requestId?: string;
+        transportFailureReportedId?: string;
+      } = {};
       const requestStartedAt = performance.now();
       const requestVisibility = getVisibilityState();
       const post = streamMutation.mutateAsync({
@@ -264,16 +305,24 @@ export function useAIStream(): UseAIStreamReturn {
         onRequestId: (id) => {
           attempt.requestId = id;
         },
+        onTransportFailureReported: (id) => {
+          attempt.transportFailureReportedId = id;
+        },
       });
       const postStarted = post.then(
         (response) => response.success,
         () => false,
       );
+      const inFlight = {
+        accepted: postStarted,
+        attempt,
+        startedAt: requestStartedAt,
+      };
       if (threadId) {
-        streamPostsInFlight.set(threadId, postStarted);
+        streamPostsInFlight.set(threadId, inFlight);
       }
       const result = await post.finally(() => {
-        if (streamPostsInFlight.get(threadId) === postStarted) {
+        if (streamPostsInFlight.get(threadId) === inFlight) {
           streamPostsInFlight.delete(threadId);
         }
       });
@@ -309,6 +358,16 @@ export function useAIStream(): UseAIStreamReturn {
         // same tabId, and errorCode below is only the type's default (500).
         const isNonApiResponse =
           errorType.errorKey === ErrorResponseTypes.HTTP_ERROR.errorKey;
+        const isExpectedNonApiResponse =
+          isNonApiResponse && result.expected === true;
+        const transportAlreadyReported = isStreamTransportAlreadyReported(
+          isBrowserNetworkLoss,
+          attempt.requestId,
+          attempt.transportFailureReportedId,
+        );
+        const userFailMessage = isBrowserNetworkLoss
+          ? t("post.errors.network.description")
+          : failMessage;
         // Only a request that never got a response is a "network error"; a
         // server answer (4xx/5xx) is labelled as such with its status.
         const label = isBrowserNetworkLoss
@@ -332,11 +391,20 @@ export function useAIStream(): UseAIStreamReturn {
             ? addErrorMessageToChat(
                 activeThreadId,
                 data.rootFolderId,
-                failMessage,
+                userFailMessage,
                 "HTTP_ERROR",
                 null,
                 null,
                 logger,
+                {
+                  key: errorType.errorKey,
+                  status: errorType.errorCode,
+                  requestId: attempt.requestId,
+                  ...(isExpectedNonApiResponse ? { expected: true } : {}),
+                  ...(transportAlreadyReported
+                    ? { reportedByTransport: true }
+                    : {}),
+                },
               )
             : null;
         const occurrence = {
@@ -347,11 +415,17 @@ export function useAIStream(): UseAIStreamReturn {
         };
         // Credit refusal: a normal product state with its verified recovery
         // below (top-up / sign-up card), logged as an info business event.
-        (isCreditRefusal
-          ? logger.info
-          : isBrowserNetworkLoss || isConsentRefusal
-            ? logger.warn
-            : logger.error
+        // Verified third-party HTML portal intercepts are already counted once
+        // by callApi under OperationalOutcome.NETWORK_PORTAL_INTERCEPTED.
+        // Browser network drops already logged as canonical error rows by
+        // callApi under the same requestId stay at debug here.
+        (isExpectedNonApiResponse || transportAlreadyReported
+          ? logger.debug
+          : isCreditRefusal
+            ? logger.info
+            : isBrowserNetworkLoss || isConsentRefusal
+              ? logger.warn
+              : logger.error
         ).bind(logger)(label, {
           requestId: attempt.requestId,
           errorKey: errorType.errorKey,
@@ -417,7 +491,7 @@ export function useAIStream(): UseAIStreamReturn {
         }
         toast({
           title: t("error.title"),
-          description: failMessage,
+          description: userFailMessage,
           variant: "destructive",
           duration: Infinity,
         });
@@ -583,6 +657,22 @@ export function useAIStream(): UseAIStreamReturn {
               resend: attempt.resend,
               deliveryStage,
             },
+            ...(deliveryStage === "awaiting-stream-post" && postAtCancel
+              ? {
+                  browserTransportDetail: {
+                    streamPost: {
+                      requestId: postAtCancel.attempt.requestId ?? null,
+                      elapsedMs: Math.round(
+                        performance.now() - postAtCancel.startedAt,
+                      ),
+                      ...resourceTiming(
+                        `/api/${locale}/${definitions.POST.path.join("/")}`,
+                        postAtCancel.startedAt,
+                      ),
+                    },
+                  },
+                }
+              : {}),
             cancelRequestAcknowledged: attempt.ackMs !== null,
             online: isOnline(),
             visibilityState: getVisibilityState(),
@@ -617,7 +707,12 @@ export function useAIStream(): UseAIStreamReturn {
         const elapsedMs = Date.now() - cancelStartedAt;
 
         if (!result.success) {
-          logger.error("Cancel endpoint returned error", {
+          const logCancelFailure = shouldLogCancelFailureAsError(
+            attempt.requestId,
+          )
+            ? logger.error.bind(logger)
+            : logger.debug.bind(logger);
+          logCancelFailure("Cancel endpoint returned error", {
             message: result.message,
             threadId,
             requestId: attempt.requestId,
@@ -677,7 +772,7 @@ export function useAIStream(): UseAIStreamReturn {
       // existed, and a stream-finished from that answer is no proof the run
       // stopped. Once the POST settles the run is registered and subscribed:
       // cancel it again. That second answer is authoritative.
-      const postStarted = await postAtCancel;
+      const postStarted = await postAtCancel.accepted;
       const resend: NonNullable<typeof attempt.resend> = {
         postStarted,
         outcome: "pending",
@@ -708,7 +803,12 @@ export function useAIStream(): UseAIStreamReturn {
         });
         if (!second.success) {
           resend.outcome = "failed";
-          logger.error("Cancel resend after the stream POST failed", {
+          const logResendFailure = shouldLogCancelFailureAsError(
+            resend.requestId,
+          )
+            ? logger.error.bind(logger)
+            : logger.debug.bind(logger);
+          logResendFailure("Cancel resend after the stream POST failed", {
             message: second.message,
             threadId,
             requestId: resend.requestId,

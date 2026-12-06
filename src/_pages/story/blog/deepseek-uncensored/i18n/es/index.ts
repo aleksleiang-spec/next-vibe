@@ -2,26 +2,43 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "DeepSeek sin censura: abliterated online | {{appName}}",
+    title: "DeepSeek V4 sin censura: abliterado online, sin GPU",
     description:
-      "Dónde está de verdad la censura de DeepSeek, por qué otro proveedor solo arregla la mitad y qué versiones sin censura usar en el navegador. Sin GPU, sin cuenta.",
+      "DeepSeek V4.1 Flash sin censura online, sin GPU ni cuenta: qué versiones V4 quitan los rechazos, qué pasa con V4 Pro y precios en vivo. Pruébalas gratis.",
     category: "Guía de modelos",
     imageAlt:
       "DeepSeek sin censura: el DeepSeek original junto a sus versiones abliteradas",
     keywords:
-      "DeepSeek sin censura, DeepSeek uncensored, DeepSeek abliterated, DeepSeek sin filtros, DeepSeek V4.1 Flash Uncensored, censura de DeepSeek, DeepSeek Tiananmen, DeepSeek sin censura online, alternativa al jailbreak de DeepSeek, {{appName}}",
+      "DeepSeek sin censura, DeepSeek uncensored, DeepSeek V4 sin censura, DeepSeek V4 Pro sin censura, DeepSeek V4.1 sin censura, DeepSeek Flash sin censura, DeepSeek abliterado, DeepSeek abliterated, DeepSeek sin filtros, DeepSeek V4.1 Flash Uncensored, censura de DeepSeek, DeepSeek Tiananmen, DeepSeek sin censura online, alternativa al jailbreak de DeepSeek, {{appName}}",
   },
   hero: {
     backToBlog: "Volver al blog",
     category: "Guía de modelos",
     readTime: "7 min de lectura",
-    title: "DeepSeek sin censura. Lo que de verdad quita el filtro.",
+    title: "DeepSeek sin censura: qué versiones V4 quitan el filtro",
     subtitle:
       "{{count}} versiones sin censura de DeepSeek junto al DeepSeek original. Desde {{buildPrice}} por mensaje, en el navegador.",
   },
   intro: {
-    lead: "DeepSeek es rápido, barato y muy bueno con el código. Hazle la pregunta equivocada y se calla, cambia de tema o borra su propia respuesta.",
+    lead: "DeepSeek sin censura hoy significa DeepSeek V4.1 Flash: {{count}} versiones sin rechazos, desde {{buildName}} a {{buildPrice}} por mensaje, en tu navegador. {{proName}} todavía no tiene versión sin censura; funciona tal cual sale de fábrica, con los rechazos de su entrenamiento.",
+    leadNone:
+      "DeepSeek es rápido, barato y muy bueno con el código. Hazle la pregunta equivocada y se calla, cambia de tema o borra su propia respuesta.",
     p2: "Ese comportamiento tiene dos orígenes, y casi todos los arreglos tocan solo uno. Abajo: dónde está la censura, las tres formas de esquivarla y las versiones sin censura de DeepSeek que funcionan ahora mismo en {{appName}}, con precios en vivo.",
+  },
+  versions: {
+    title: "¿Qué versión de DeepSeek tiene una variante sin censura?",
+    intro: "En resumen, modelo a modelo.",
+    flash:
+      "{{flashName}}: sí. {{count}} versiones sin censura, abajo con precios en vivo. La misma ventana de contexto que el original, sin los rechazos.",
+    pro: "{{proName}}: todavía no hay versión sin censura. Funciona tal cual en nuestro nivel {{proTier}}: no añadimos ningún filtro, pero los rechazos aprendidos en el entrenamiento siguen ahí.",
+    proUnlisted:
+      "{{proName}}: todavía no hay versión sin censura. Usa en su lugar una versión sin censura de V4.1 Flash.",
+    r1: "DeepSeek R1: ya es un modelo antiguo. Los modelos DeepSeek más nuevos han tomado el relevo en el razonamiento, y las versiones sin censura de arriba se basan en ellos.",
+    api: "Por API: envía el ID de modelo {{buildId}} a un endpoint compatible con OpenAI. Las claves se desbloquean con cualquier compra.",
+    r1Link: "DeepSeek R1 en 2026: ¿todavía merece la pena?",
+    apiLink:
+      "API de DeepSeek sin censura: tu primera petición en cinco minutos",
+    glmLink: "GLM 5.3 Flash vs DeepSeek V4.1 Flash sin censura",
   },
   where: {
     title: "Dónde está la censura de DeepSeek",
@@ -69,7 +86,7 @@ export const translations: typeof enTranslations = {
     csf: "Una versión abliterada del desarrollador independiente jcartu, con razonamiento y llamadas a herramientas. Destaca en: {{strengths}}. Un mensaje de referencia cuesta {{price}}.",
     chatLink: "Chatear con {{model}}",
     abliteration:
-      "La abliteración encuentra en las activaciones del modelo la dirección que dispara un rechazo y la elimina de los pesos. El resto de lo que el modelo aprendió se queda donde estaba. Por eso un DeepSeek abliterated sigue programando como DeepSeek.",
+      "La abliteración encuentra en las activaciones del modelo la dirección que dispara un rechazo y la elimina de los pesos. El resto de lo que el modelo aprendió se queda donde estaba. Por eso un DeepSeek abliterado sigue programando como DeepSeek.",
     explainerLink: "Modelos abliterados y sin censura, explicados",
   },
   compare: {

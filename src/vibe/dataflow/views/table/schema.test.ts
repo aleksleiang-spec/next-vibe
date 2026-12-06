@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { senseTableCsv } from "./csv";
 import {
   getSenseTablePage,
+  getSenseTableVisibleColumns,
   normalizeSenseTableQuery,
   SENSE_TABLE_PAGE_SIZE,
   senseTableQuerySchema,
@@ -102,4 +103,42 @@ test("slices deterministic pages across tied rows and serializes the whole filte
   expect(
     senseTableCsv(["group", "rank"], ordered, {}).match(/match,1/g),
   ).toHaveLength(1_001);
+});
+
+test("keeps identity and configured column order with stored preferences", () => {
+  const columns = [{ id: "record" }, { id: "date" }, { id: "amount" }];
+  expect(
+    getSenseTableVisibleColumns(columns, ["amount", "date"], "record"),
+  ).toEqual(columns);
+  expect(getSenseTableVisibleColumns(columns, ["amount"], "record")).toEqual([
+    { id: "record" },
+    { id: "amount" },
+  ]);
+  expect(getSenseTableVisibleColumns(columns, ["amount"])).toEqual([
+    { id: "amount" },
+  ]);
+  expect(getSenseTableVisibleColumns(columns, ["retired"], "record")).toEqual(
+    columns,
+  );
+  const withHidden = [
+    { id: "record" },
+    { id: "date" },
+    { id: "currency", defaultHidden: true },
+    { id: "id", defaultHidden: true },
+  ];
+  expect(getSenseTableVisibleColumns(withHidden, undefined, "record")).toEqual([
+    { id: "record" },
+    { id: "date" },
+  ]);
+  expect(
+    getSenseTableVisibleColumns(
+      withHidden,
+      ["record", "date", "currency"],
+      "record",
+    ),
+  ).toEqual([
+    { id: "record" },
+    { id: "date" },
+    { id: "currency", defaultHidden: true },
+  ]);
 });

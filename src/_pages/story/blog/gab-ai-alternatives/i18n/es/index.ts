@@ -139,6 +139,11 @@ export const translations: typeof enTranslations = {
       a: "Sí. {{appName}} ofrece {{gabAiExamples}} a través de la API de Gab: preguntas a Arya y contrastas su respuesta con {{ownModel}} o un modelo convencional en el mismo hilo.",
       aOff: "Arya es el modelo propio de Gab. En {{appName}} tienes {{ownModel}}, entrenado con libros y documentos prohibidos en el internet convencional, más modelos abliterados y convencionales en un chat.",
     },
+    gabApi: {
+      q: "¿Gab AI tiene API?",
+      a: "Sí, pero solo con un plan Plus activo a {{plusMonth}} al mes. En {{appName}}, cualquier plan desde {{apiSubPrice}} al mes abre una API compatible con OpenAI, y {{gabAiExamples}} responde ahí con el ID de modelo gab-ai-arya.",
+      aOff: "Sí, pero solo con un plan Plus activo a {{plusMonth}} al mes. {{appName}} no ofrece Arya ahora mismo. Cualquier plan desde {{apiSubPrice}} al mes abre una API compatible con OpenAI para {{ownModel}} y el resto del catálogo.",
+    },
     adult: {
       q: "¿Gab AI permite contenido adulto o NSFW?",
       a: "No. Sus condiciones prohíben contenido obsceno, sexualmente explícito o pornográfico, y sistemas automáticos pueden analizar el contenido por cumplimiento. NanoGPT no tiene una prohibición general de NSFW para adultos, Venice deja que los suscriptores Pro apaguen su filtro adulto, y {{appName}} abre sus modelos sin censura tras una confirmación única de que tienes 18 años.",

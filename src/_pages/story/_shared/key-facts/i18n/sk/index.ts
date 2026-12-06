@@ -5,7 +5,7 @@ export const translations: typeof enTranslations = {
   intro:
     "Stručná verzia. Každé číslo sa načítava naživo z nášho katalógu modelov a cenníka.",
   facts: {
-    what: "{{appName}} je platforma na čet s AI bez cenzúry: {{modelCount}} četových modelov od {{labCount}} tímov v jednom účte (bežné: {{mainstream}}, otvorené: {{open}}, bez cenzúry: {{uncensored}}) a k tomu {{mediaCount}} modelov na obrázky, video, hudbu a hlas na tých istých kreditoch.",
+    what: "{{appName}} je platforma na čet s AI bez cenzúry: {{modelCount}} četových modelov od {{labCount}} tímov v jednom účte (aktuálne: {{currentCount}}, z toho bežné: {{mainstream}}, otvorené: {{open}}, bez cenzúry: {{uncensored}}) a k tomu {{mediaCount}} modelov na obrázky, video, hudbu a hlas na tých istých kreditoch.",
     filter:
       "Úroveň filtra si vyberáš ty: model pre každý čet, dokonca pre každú správu. Modely bez cenzúry odomkne jednorazové potvrdenie veku 18+, bez akejkoľvek našej vrstvy odmietania navrchu. Bežné modely si nechávajú filtre svojho výrobcu.",
     kinds:

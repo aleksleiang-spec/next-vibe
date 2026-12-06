@@ -1,20 +1,20 @@
 import type { translations as enTranslations } from "../en";
 export const translations: typeof enTranslations = {
   meta: {
-    title: "123 modele. Widzenie, słyszenie, tworzenie. Jeden towarzysz.",
+    title: "Rozmowy i tworzenie w jednym czacie",
     description:
-      "unbottled przebudował wszystko. 123 modele, które widzą, słyszą, mówią i tworzą obrazy, wideo oraz muzykę: z towarzyszami, którzy naprawdę wymagają.",
+      "Kwietniowa aktualizacja unbottled przyniosła nowe modele, postacie AI z własnym zdaniem oraz tworzenie obrazów, filmów i muzyki w czacie.",
     category: "Aktualizacja produktu",
     imageAlt: "unbottled.ai: aktualizacja produktu kwiecień 2026",
     keywords:
-      "unbottled ai, multimodalna AI, 123 modele, towarzysze AI, ekonomia umiejętności, generowanie obrazów, AI wolności słowa, Thea, Hermes",
+      "unbottled ai, multimodalna AI, katalog modeli AI, towarzysze AI, ekonomia umiejętności, generowanie obrazów, AI wolności słowa, Thea, Hermes",
   },
 
   hero: {
     backToBlog: "Wróć do bloga",
     category: "Aktualizacja produktu",
     readTime: "7 min czytania",
-    title: "123 modele. Widzenie, słyszenie, tworzenie. Jeden towarzysz.",
+    title: "Rozmowy i tworzenie w jednym czacie",
     subtitle:
       "Przebudowaliśmy to, co było zepsute, i dostarczyliśmy coś, nad czym cicho pracowaliśmy. Oto co naprawdę się zmieniło.",
     quote:
@@ -29,7 +29,7 @@ export const translations: typeof enTranslations = {
 
   whatsNew: {
     label: "Co się zmieniło",
-    item1: "123 modele: mainstreamowe, open source, niecenzurowane",
+    item1: "Modele popularne, otwarte i bez cenzury",
     item2: "Każdy model może teraz widzieć, słyszeć, oglądać wideo i tworzyć",
     item3: "Generowanie obrazów, wideo i muzyki (beta)",
     item4:
@@ -131,7 +131,7 @@ export const translations: typeof enTranslations = {
 
   selfHost: {
     title: "Własna platforma AI. Od pierwszego dnia.",
-    p1: "{{appName}} jest open source i można go hostować samodzielnie. To znaczy: wszystko, co tu widzisz (123 modele, towarzysze, umiejętności, generowanie obrazów/wideo/muzyki, monitoring błędów, ekonomia umiejętności) możesz uruchomić na własnym serwerze.",
+    p1: "{{appName}} ma otwarty kod. Na własnym serwerze możesz korzystać z katalogu modeli, postaci AI, umiejętności, generatorów mediów, monitorowania błędów i rynku umiejętności.",
     p2: "Jeśli budujesz produkt lub startup oparty na AI, nie musisz zaczynać od zera. Samodzielnie hostuj next-vibe i startuj na poziomie {{appName}} od pierwszego dnia. Twoja marka, twoje modele, twoje zasady.",
     note: "Wariant self-hosted jest aktywnie rozwijany. W zestawie: dokumentacja, przewodniki wdrożeniowe i wsparcie społeczności.",
   },
@@ -171,7 +171,7 @@ export const translations: typeof enTranslations = {
   },
 
   cta: {
-    title: "123 modele. Jeden czat. Sprawdź go.",
+    title: "Wybierz model i zacznij rozmowę",
     subtitle:
       "Wybierz towarzysza, wrzuć mu dowolny plik i powiedz nam, co jeszcze zgrzyta.",
   },

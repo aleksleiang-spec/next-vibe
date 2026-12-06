@@ -37,6 +37,10 @@ const { POST } = createEndpoint({
   description: "description",
   icon: "lock",
   category: "account",
+  ui: {
+    scope: "self",
+    webPage: { path: "user/settings", openToolView: true },
+  },
   tags: ["tag"],
   allowedRoles: [
     UserRole.CUSTOMER,

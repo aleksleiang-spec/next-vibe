@@ -7,8 +7,17 @@
 
 /* eslint-disable i18next/no-literal-string */
 
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, like, sql } from "drizzle-orm";
 
+import { chatSettings } from "../agent/chat/settings/db";
+import {
+  defaultAutopilotScheduleForUser,
+  defaultDreamerScheduleForUser,
+  LEGACY_AUTOPILOT_DEFAULT_SCHEDULE,
+  LEGACY_DREAM_DEFAULT_SCHEDULE,
+  LEGACY_MAMA_DEFAULT_SCHEDULE,
+  MAMA_DEFAULT_SCHEDULE,
+} from "../agent/chat/settings/pulse/constants";
 import { getPreferredToolName } from "../core/core-utils/path";
 import type { WidgetData } from "../core/utils/json";
 import { db } from "../database";
@@ -16,6 +25,7 @@ import type { EndpointLogger } from "../logger/types";
 import type { NewCronTask } from "./cron/db";
 import { cronTasks } from "./cron/db";
 import { CronTaskPriority } from "./enum";
+import { LEGACY_MINUTE_ZERO_SCHEDULES } from "./legacy-schedules";
 
 /**
  * Upsert all cron tasks from the task registry into the DB.
@@ -85,6 +95,11 @@ async function upsertTaskDefinitions(logger: EndpointLogger): Promise<void> {
       });
   }
 
+  // Migrate untouched legacy minute-0 default schedules onto staggered slots so
+  // existing installs move off the top-of-hour burst without clobbering custom
+  // operator or user schedules.
+  await migrateLegacyMinuteZeroSchedules(taskRows, logger);
+
   // The renamed cleanup endpoint has its own seeded task. Retire the old
   // schedule while keeping its execution history and the replacement's settings.
   const guestMediaCleanupId = "guest-media-cleanup";
@@ -128,6 +143,169 @@ async function upsertTaskDefinitions(logger: EndpointLogger): Promise<void> {
   logger.debug(
     `Successfully upserted ${taskRows.length} cron task definitions`,
   );
+}
+
+/**
+ * Move untouched legacy minute-0 default schedules onto their staggered slots.
+ *
+ * Advances `lastExecutedAt` to `GREATEST(last_executed_at, now)` for rows that
+ * have already run so moving a schedule later in the hour (e.g. 06:00 -> 06:22)
+ * does not trigger an immediate catch-up re-run on deploy.
+ */
+export async function migrateLegacyMinuteZeroSchedules(
+  taskRows: ReadonlyArray<{ id: string; schedule: string }>,
+  logger: EndpointLogger,
+  now: Date = new Date(),
+): Promise<{ systemMigrated: number; userPulseMigrated: number }> {
+  const watermarkSql = sql`CASE WHEN ${cronTasks.lastExecutedAt} IS NOT NULL THEN GREATEST(${cronTasks.lastExecutedAt}, ${now.toISOString()}::timestamp) ELSE NULL END`;
+  let systemMigrated = 0;
+
+  for (const row of taskRows) {
+    const legacySchedules = LEGACY_MINUTE_ZERO_SCHEDULES[row.id];
+    if (!legacySchedules || legacySchedules.includes(row.schedule)) {
+      continue;
+    }
+    const updated = await db
+      .update(cronTasks)
+      .set({
+        schedule: row.schedule,
+        nextExecutionAt: null,
+        lastExecutedAt: watermarkSql,
+        updatedAt: now,
+      })
+      .where(
+        and(
+          eq(cronTasks.id, row.id),
+          isNull(cronTasks.userId),
+          inArray(cronTasks.schedule, [...legacySchedules]),
+        ),
+      )
+      .returning({ id: cronTasks.id });
+    systemMigrated += updated.length;
+  }
+
+  // Migrate the shared Mama heartbeat if it is still on legacy "0 */4 * * *".
+  const migratedMama = await db
+    .update(cronTasks)
+    .set({
+      schedule: MAMA_DEFAULT_SCHEDULE,
+      nextExecutionAt: null,
+      lastExecutedAt: watermarkSql,
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(cronTasks.id, "thea-mama"),
+        isNull(cronTasks.userId),
+        eq(cronTasks.schedule, LEGACY_MAMA_DEFAULT_SCHEDULE),
+      ),
+    )
+    .returning({ id: cronTasks.id });
+  systemMigrated += migratedMama.length;
+
+  // Spread user-owned Dreaming and Autopilot rows still on exact legacy minute-0
+  // defaults onto deterministic per-user minutes (5..54), and keep chat_settings
+  // aligned so a later settings save does not revert them to minute 0.
+  let userPulseMigrated = 0;
+  const legacyDreamRows = await db
+    .select({ id: cronTasks.id, userId: cronTasks.userId })
+    .from(cronTasks)
+    .where(
+      and(
+        like(cronTasks.id, "dream-%"),
+        isNotNull(cronTasks.userId),
+        eq(cronTasks.schedule, LEGACY_DREAM_DEFAULT_SCHEDULE),
+      ),
+    );
+  for (const dream of legacyDreamRows) {
+    if (!dream.userId) {
+      continue;
+    }
+    const nextSchedule = defaultDreamerScheduleForUser(dream.userId);
+    const updated = await db
+      .update(cronTasks)
+      .set({
+        schedule: nextSchedule,
+        nextExecutionAt: null,
+        lastExecutedAt: watermarkSql,
+        updatedAt: now,
+      })
+      .where(
+        and(
+          eq(cronTasks.id, dream.id),
+          eq(cronTasks.schedule, LEGACY_DREAM_DEFAULT_SCHEDULE),
+        ),
+      )
+      .returning({ id: cronTasks.id });
+    if (updated.length > 0) {
+      userPulseMigrated += updated.length;
+      await db
+        .update(chatSettings)
+        .set({ dreamerSchedule: nextSchedule, updatedAt: now })
+        .where(
+          and(
+            eq(chatSettings.userId, dream.userId),
+            eq(chatSettings.dreamerSchedule, LEGACY_DREAM_DEFAULT_SCHEDULE),
+          ),
+        );
+    }
+  }
+
+  const legacyAutopilotRows = await db
+    .select({ id: cronTasks.id, userId: cronTasks.userId })
+    .from(cronTasks)
+    .where(
+      and(
+        like(cronTasks.id, "autopilot-%"),
+        isNotNull(cronTasks.userId),
+        eq(cronTasks.schedule, LEGACY_AUTOPILOT_DEFAULT_SCHEDULE),
+      ),
+    );
+  for (const autopilot of legacyAutopilotRows) {
+    if (!autopilot.userId) {
+      continue;
+    }
+    const nextSchedule = defaultAutopilotScheduleForUser(autopilot.userId);
+    const updated = await db
+      .update(cronTasks)
+      .set({
+        schedule: nextSchedule,
+        nextExecutionAt: null,
+        lastExecutedAt: watermarkSql,
+        updatedAt: now,
+      })
+      .where(
+        and(
+          eq(cronTasks.id, autopilot.id),
+          eq(cronTasks.schedule, LEGACY_AUTOPILOT_DEFAULT_SCHEDULE),
+        ),
+      )
+      .returning({ id: cronTasks.id });
+    if (updated.length > 0) {
+      userPulseMigrated += updated.length;
+      await db
+        .update(chatSettings)
+        .set({ autopilotSchedule: nextSchedule, updatedAt: now })
+        .where(
+          and(
+            eq(chatSettings.userId, autopilot.userId),
+            eq(
+              chatSettings.autopilotSchedule,
+              LEGACY_AUTOPILOT_DEFAULT_SCHEDULE,
+            ),
+          ),
+        );
+    }
+  }
+
+  if (systemMigrated > 0 || userPulseMigrated > 0) {
+    logger.info("Migrated legacy minute-0 cron schedules to staggered slots", {
+      systemMigrated,
+      userPulseMigrated,
+    });
+  }
+
+  return { systemMigrated, userPulseMigrated };
 }
 
 export async function dev(logger: EndpointLogger): Promise<void> {

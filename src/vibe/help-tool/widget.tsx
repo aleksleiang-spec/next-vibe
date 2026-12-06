@@ -6,6 +6,7 @@
  */
 
 "use client";
+import { ToolsToday } from "next-vibe/help-tool/today/widget";
 import { Badge } from "next-vibe/ui/components/badge";
 import type { ButtonMouseEvent } from "next-vibe/ui/components/button";
 import { Button } from "next-vibe/ui/components/button";
@@ -129,10 +130,9 @@ import type { NavigationStackEntry } from "../core/definition/endpoint";
 import type { CreateApiEndpointAny } from "../core/definition/endpoint-base";
 import type { UiJobId } from "../core/definition/endpoints-meta";
 import { coreClientEnv } from "../core/env-client";
-import { permissionsRegistry } from "../core/permissions/registry";
 import { parseError } from "../core/utils/parse-error";
 import { EXECUTE_TOOL_ALIAS } from "../execute-tool/constants";
-import { PlatformMarker, UserPermissionRole } from "../identity/roles/enum";
+import { UserPermissionRole } from "../identity/roles/enum";
 import { Platform } from "../platforms/platforms";
 import { VibeFrameHost } from "../platforms/vibe-frame/VibeFrameHost";
 import remoteConnectionListDefinition from "../remote-connection/list/definition";
@@ -195,9 +195,11 @@ import type { LibraryCatalog } from "./library/schema";
 import { ToolsLibrary } from "./library/widget";
 import { categoryLabel, localizedLabel } from "./localized-label";
 import { scopedTranslation as paletteTranslation } from "./palette/i18n";
-import { paletteQueryForRoute, SearchPalette } from "./palette/widget";
+import { paletteQueryForRoute } from "./palette/model";
+import { SearchPalette } from "./palette/widget";
 import { RecordSearch } from "./record-search";
 import { resolveEffectiveUser } from "./repository/meta-filter";
+import { canOpenToolsRoute, resolveToolsRouteName } from "./route-access";
 import { scopedTranslation as shellTranslation } from "./shell/i18n";
 import { ToolsShellPageContext } from "./shell/page-context";
 import { ToolsShell } from "./shell/widget";
@@ -250,15 +252,26 @@ function splitToolInputs(
   };
 }
 
-async function resolveCatalogEndpoint(
-  toolName: string,
+async function resolveToolsEndpoint(
+  route: string,
 ): Promise<CreateApiEndpointAny | null> {
-  const endpoint = await resolveEndpoint(toolName);
-  if (endpoint || coreClientEnv.NODE_ENV === "production") {
-    return endpoint;
+  const name = resolveToolsRouteName(route);
+  if (name) {
+    const { getEndpoint } = await import("@/generated/endpoints/endpoint");
+    return getEndpoint(name);
+  }
+  if (coreClientEnv.NODE_ENV === "production") {
+    return null;
+  }
+
+  const { pathToAliasMap } =
+    await import("@/generated/endpoints/alias-map-dev");
+  const devName = resolveToolsRouteName(route, pathToAliasMap);
+  if (!devName) {
+    return null;
   }
   const { getEndpoint } = await import("@/generated/endpoints/endpoint-dev");
-  return getEndpoint(toolName);
+  return getEndpoint(devName);
 }
 
 // Prevents the admin two-pane layout from rendering recursively when HelpToolsWidget
@@ -268,19 +281,17 @@ function RestoringTool({
   loading,
   unavailable,
   retry,
-  failed,
 }: {
   loading: string;
   unavailable: string;
   retry: string;
-  failed: boolean;
 }): JSX.Element {
   const [timedOut, setTimedOut] = useState(false);
   useEffect(() => {
     const timeout = setTimeout(() => setTimedOut(true), 15_000);
     return (): void => clearTimeout(timeout);
   }, []);
-  return failed || timedOut ? (
+  return timedOut ? (
     <EmptyBlock
       className="mx-4 mt-6 rounded-xl border bg-card px-4 py-8 sm:mx-8"
       title={unavailable}
@@ -510,46 +521,10 @@ export function HelpToolsWidget(): JSX.Element {
   const catalogDestinations = scopeMatches
     ? response?.adminCatalogDestinations
     : undefined;
-  const catalogPending =
-    isAdminLayout &&
-    !activeInstanceId &&
-    !catalogDestinations &&
-    endpointResponse?.success !== false;
   const canOpenLocalEndpoint = useCallback(
-    (endpoint: CreateApiEndpointAny): boolean => {
-      const values = form.getValues();
-      return (
-        !values.instanceId &&
-        (!isAdminLayout ||
-          (!user.isPublic &&
-            values.viewAsRole !== UserPermissionRole.PUBLIC &&
-            catalogDestinations !== undefined &&
-            Object.hasOwn(
-              catalogDestinations,
-              endpointToUrlSegment(endpoint),
-            ) &&
-            (!accountOnly || resolveUiMeta(endpoint).scope === "self"))) &&
-        (!values.includeProdOnly ||
-          !endpoint.allowedRoles.includes(PlatformMarker.PRODUCTION_OFF)) &&
-        permissionsRegistry.validateEndpointAccess(
-          endpoint,
-          resolveEffectiveUser(
-            user,
-            isAdminUser ? values.viewAsRole : undefined,
-          ),
-          platform,
-        ).allowed
-      );
-    },
-    [
-      accountOnly,
-      catalogDestinations,
-      form,
-      isAdminLayout,
-      isAdminUser,
-      platform,
-      user,
-    ],
+    (endpoint: CreateApiEndpointAny): boolean =>
+      canOpenToolsRoute(endpoint, user, platform, form.getValues()),
+    [form, platform, user],
   );
 
   const [selectedAdminEndpoint, setSelectedAdminEndpointState] =
@@ -685,9 +660,9 @@ export function HelpToolsWidget(): JSX.Element {
     setIsRestoringTool(true);
     let endpointDef: CreateApiEndpointAny | null = null;
     try {
-      endpointDef = await resolveCatalogEndpoint(alias);
+      endpointDef = await resolveToolsEndpoint(alias);
     } catch (error) {
-      logger.warn("Could not load catalog endpoint", {
+      logger.warn("Could not load browser tool endpoint", {
         alias,
         error: parseError(error).message,
       });
@@ -803,8 +778,13 @@ export function HelpToolsWidget(): JSX.Element {
     alias: string;
     params: Record<string, string>;
   } | null => {
-    const alias = toolAliasFromPathname(effectivePathnameRef.current);
-    if (!alias || getHistoryNavState() !== TOOL_STACK_STATE) {
+    if (getHistoryNavState() !== TOOL_STACK_STATE) {
+      return null;
+    }
+    const alias = resolveToolsRouteName(
+      toolAliasFromPathname(effectivePathnameRef.current),
+    );
+    if (!alias) {
       return null;
     }
     const params = readEndpointSearchParams(effectiveSearchRef.current);
@@ -896,7 +876,7 @@ export function HelpToolsWidget(): JSX.Element {
     restoreEffectRef.current = restoreToolFromEffect;
   });
   useEffect(() => {
-    if (!isAdminLayout || catalogPending) {
+    if (!isAdminLayout) {
       return;
     }
     const observed = `${pathname}?${routerSearch}`;
@@ -926,22 +906,18 @@ export function HelpToolsWidget(): JSX.Element {
     effectiveSearchRef.current = browserSearch;
     setReturnsToPalette(getHistoryNavState() === PALETTE_RETURN_STATE);
     restoreEffectRef.current(true);
-  }, [catalogPending, isAdminLayout, pathname, routerSearch]);
+  }, [isAdminLayout, pathname, routerSearch]);
 
   const restoredCatalogScope = useRef(visibleScope);
   useEffect(() => {
-    if (
-      !isAdminLayout ||
-      catalogPending ||
-      restoredCatalogScope.current === visibleScope
-    ) {
+    if (!isAdminLayout || restoredCatalogScope.current === visibleScope) {
       return;
     }
     restoredCatalogScope.current = visibleScope;
     if (toolAliasFromPathname(effectivePathnameRef.current)) {
       restoreEffectRef.current(false);
     }
-  }, [catalogPending, isAdminLayout, visibleScope]);
+  }, [isAdminLayout, visibleScope]);
 
   const [localeDialogOpen, setLocaleDialogOpen] = useState(false);
   const [showPickerNavigation, setShowPickerNavigation] = useState(false);
@@ -1869,7 +1845,7 @@ export function HelpToolsWidget(): JSX.Element {
 
     // Admin layout: show endpoint in main pane + push URL history entry
     if (isAdminLayout) {
-      const endpointDef = await resolveCatalogEndpoint(toolName);
+      const endpointDef = await resolveToolsEndpoint(toolName);
       if (revision !== selectionRevision.current) {
         return;
       }
@@ -2735,18 +2711,24 @@ export function HelpToolsWidget(): JSX.Element {
       recordCompany && recordCompany.key === recordCompanyKey
         ? workspace?.companies.find(({ id }) => id === recordCompany.companyId)
         : undefined;
-    const explicitCompanyId = displayedEndpoint
+    const pageEndpoint = selectedToolAllowed ? recordEndpoint : undefined;
+    const pageUi = pageEndpoint ? resolveUiMeta(pageEndpoint) : undefined;
+    const explicitCompanyId = pageEndpoint
       ? readWorkspaceCompanyOverride(
-          displayedEndpoint,
-          activeNavigationEntry?.params ?? selectedToolInputs,
+          pageEndpoint,
+          recordNavigationEntry?.params ?? selectedToolInputs,
         )
       : undefined;
+    const browsingWorkspace =
+      !pageEndpoint && !isRestoringTool && !unavailableSelection;
     const companyInToolbar = hasLocalWorkspace
       ? fixedRecordCompany
         ? companyOnRecord
         : explicitCompanyId
           ? workspace?.companies.find(({ id }) => id === explicitCompanyId)
-          : activeCompany
+          : companyScopedPage || browsingWorkspace
+            ? activeCompany
+            : undefined
       : undefined;
     const companyFixed =
       fixedRecordCompany ||
@@ -2972,7 +2954,7 @@ export function HelpToolsWidget(): JSX.Element {
     const businessToday =
       isHome &&
       savedStartView?.key === startViewStorageId &&
-      (adminStartView === "all" || adminStartView === "ceo")
+      adminStartView === "ceo"
         ? homeTasks?.find(({ key }) => key === "reviewBusiness")
         : undefined;
     const renderLandingReport = (
@@ -3123,15 +3105,22 @@ export function HelpToolsWidget(): JSX.Element {
       breadcrumbCategory &&
       navSubCategory &&
       breadcrumbCategory.subcategories?.[navSubCategory];
-    const displayedAlias =
-      displayedEndpoint && endpointToUrlSegment(displayedEndpoint);
-    const displayedTitle =
-      displayedAlias &&
-      (catalogDestinations?.[displayedAlias]?.title ??
-        (displayedEndpoint &&
-          displayedEndpoint.scopedTranslation
-            ?.scopedT(locale)
-            .t(displayedEndpoint.title)));
+    const trailCategoryLabel = breadcrumbCategory
+      ? (localizedLabel(breadcrumbCategory.labels, locale) ??
+        breadcrumbCategory.label)
+      : humanCategoryName(navCategory ?? "");
+    const subCategoryLabel = breadcrumbSub
+      ? (localizedLabel(breadcrumbSub.labels, locale) ?? breadcrumbSub.label)
+      : humanCategoryName(navSubCategory ?? "");
+    const distinctSubCategory =
+      navSubCategory && trailCategoryLabel !== subCategoryLabel;
+    const pageScopeLabel = companyInToolbar
+      ? undefined
+      : pageUi?.scope === "self"
+        ? shellT("account")
+        : pageUi?.scope === "platform" && !pageUi.fallback.scope
+          ? t("taskHome.platformScope")
+          : undefined;
     const shellLocation =
       displayedEndpoint || isRestoringTool || unavailableSelection
         ? "tool"
@@ -3170,72 +3159,74 @@ export function HelpToolsWidget(): JSX.Element {
           </P>
         )}
         {navCategory && scopeMatches && (
-          <Nav
-            aria-label={t("catalog.breadcrumbs")}
-            className="flex min-w-0 flex-wrap items-center gap-0.5 border-b px-3 py-1 text-sm text-muted-foreground sm:px-7"
-          >
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => openLibrary()}
+          <Div className="flex min-w-0 flex-wrap items-center gap-x-3 border-b px-3 py-1 sm:px-7">
+            <Nav
+              aria-label={t("catalog.breadcrumbs")}
+              className="flex min-w-0 flex-wrap items-center gap-0.5 text-sm text-muted-foreground"
             >
-              {shellT("library")}
-            </Button>
-            <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => selectCategory(navCategory)}
-              aria-current={
-                !navSubCategory && !displayedTitle ? "page" : undefined
-              }
-            >
-              {breadcrumbCategory
-                ? (localizedLabel(breadcrumbCategory.labels, locale) ??
-                  breadcrumbCategory.label)
-                : humanCategoryName(navCategory)}
-            </Button>
-            {navSubCategory && (
-              <>
-                <ChevronRight
-                  className="size-3.5 shrink-0"
-                  aria-hidden="true"
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => selectCategory(navCategory, navSubCategory)}
-                  aria-current={!displayedTitle ? "page" : undefined}
-                >
-                  {breadcrumbSub
-                    ? (localizedLabel(breadcrumbSub.labels, locale) ??
-                      breadcrumbSub.label)
-                    : humanCategoryName(navSubCategory)}
-                </Button>
-              </>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="min-h-11 sm:min-h-9"
+                onClick={() => openLibrary()}
+              >
+                {shellT("library")}
+              </Button>
+              <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className={cn(
+                  "h-auto min-h-11 min-w-0 whitespace-normal text-start sm:min-h-9",
+                  pageEndpoint &&
+                    distinctSubCategory &&
+                    "hidden sm:inline-flex",
+                )}
+                onClick={() => selectCategory(navCategory)}
+                aria-current={
+                  !navSubCategory && !pageEndpoint ? "page" : undefined
+                }
+              >
+                {trailCategoryLabel}
+              </Button>
+              {navSubCategory && (distinctSubCategory || !pageEndpoint) && (
+                <>
+                  <ChevronRight
+                    className={cn(
+                      "size-3.5 shrink-0",
+                      pageEndpoint && "hidden sm:block",
+                    )}
+                    aria-hidden="true"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-auto min-h-11 min-w-0 whitespace-normal text-start sm:min-h-9"
+                    onClick={() => selectCategory(navCategory, navSubCategory)}
+                    aria-current={!pageEndpoint ? "page" : undefined}
+                  >
+                    {subCategoryLabel}
+                  </Button>
+                </>
+              )}
+            </Nav>
+            {pageScopeLabel && (
+              <Span className="ml-auto px-2 py-1 text-xs text-muted-foreground">
+                {pageScopeLabel}
+              </Span>
             )}
-            {displayedTitle && (
-              <>
-                <ChevronRight
-                  className="size-3.5 shrink-0"
-                  aria-hidden="true"
-                />
-                <Span className="min-w-0 break-words px-2 font-medium text-foreground">
-                  {displayedTitle}
-                </Span>
-              </>
-            )}
-          </Nav>
+          </Div>
         )}
         {selectedToolAllowed && selectedAdminEndpoint && (
           <Div
             className={cn(
-              "flex min-w-0 flex-1 flex-col",
+              "mx-auto flex w-full max-w-7xl min-w-0 flex-1 flex-col",
               isRestoringTool && "hidden",
             )}
+            data-tool-page-kind={pageUi?.kind}
           >
             <AdminRecordContext.Provider
               value={{
@@ -3283,17 +3274,11 @@ export function HelpToolsWidget(): JSX.Element {
             </AdminRecordContext.Provider>
           </Div>
         )}
-        {isRestoringTool ||
-        (catalogPending &&
-          (selectedAdminEndpoint !== null || unavailableSelection)) ||
-        (unavailableSelection &&
-          !catalogDestinations &&
-          endpointResponse?.success === false) ? (
+        {isRestoringTool ? (
           <RestoringTool
             loading={t("aiTools.modal.loading")}
             unavailable={t("catalog.openError")}
             retry={t("catalog.retry")}
-            failed={!catalogDestinations && endpointResponse?.success === false}
           />
         ) : selectedToolAllowed ? null : unavailableSelection ||
           selectedAdminEndpoint ? (
@@ -3375,22 +3360,33 @@ export function HelpToolsWidget(): JSX.Element {
                 adminLanding?.contextualActions,
               )}
               homeStart={
-                homeTasks && (
-                  <AdminTaskHome
-                    t={t}
-                    view={adminStartView}
-                    tasks={homeTasks}
-                    hasCompany={!!activeCompany}
-                    onView={selectStartView}
-                    onTask={openTask}
-                    onBrowse={(): void => browseDirectory()}
-                    onCreateCompany={
-                      createCompanyAction
-                        ? (): void => openTool(createCompanyAction.alias)
-                        : undefined
-                    }
+                <>
+                  <ToolsToday
+                    locale={locale}
+                    logger={logger}
+                    user={user}
+                    platform={platform}
+                    preview={!!activeViewAsRole}
+                    destinations={catalogDestinations}
+                    onOpen={openShellTool}
                   />
-                )
+                  {homeTasks && (
+                    <AdminTaskHome
+                      t={t}
+                      view={adminStartView}
+                      tasks={homeTasks}
+                      hasCompany={!!activeCompany}
+                      onView={selectStartView}
+                      onTask={openTask}
+                      onBrowse={(): void => browseDirectory()}
+                      onCreateCompany={
+                        createCompanyAction
+                          ? (): void => openTool(createCompanyAction.alias)
+                          : undefined
+                      }
+                    />
+                  )}
+                </>
               }
               homeToday={
                 businessToday ? (
@@ -3611,7 +3607,6 @@ export function HelpToolsWidget(): JSX.Element {
       <ToolsShell
         locale={locale}
         location={shellLocation}
-        displayTitle={displayedTitle || undefined}
         hydrated={hydrated}
         accountOnly={accountOnly}
         company={companyInToolbar}

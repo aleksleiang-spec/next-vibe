@@ -863,6 +863,10 @@ export class SmtpRepository {
       command: "RCPT TO",
       campaignType: criteria.campaignType,
       accountId,
+      refusalDetail: {
+        transport: accountId === null ? "direct" : "selected-account",
+        retryDecision: "permanent-recipient-rejection",
+      },
     });
     const failure = fail({
       message: t("sending.errors.server.detail", { error: "550 5.1.1" }),
@@ -936,6 +940,8 @@ export class SmtpRepository {
     logger: EndpointLogger,
     t: SmtpClientT,
   ): Promise<ResponseType<SmtpSendResult>> {
+    let stage: "rate-limit" | "transport" | "compose" | "smtp-send" | "post-send" =
+      "rate-limit";
     try {
       if (!params.skipRateLimitCheck) {
         const rateLimitCheck = await SmtpRepository.checkRateLimit(
@@ -964,6 +970,7 @@ export class SmtpRepository {
         }
       }
 
+      stage = "transport";
       const transportResult = await SmtpRepository.getTransport(
         account,
         logger,
@@ -983,9 +990,11 @@ export class SmtpRepository {
       const transport = transportResult.data;
 
       const resolvedSenderName = account.fromName ?? params.senderName;
-      const result = await transport.sendMail(
-        SmtpRepository.buildMailOptions(params, account),
-      );
+      stage = "compose";
+      const mailOptions = SmtpRepository.buildMailOptions(params, account);
+      stage = "smtp-send";
+      const result = await transport.sendMail(mailOptions);
+      stage = "post-send";
 
       if (result.rejected && result.rejected.length > 0) {
         const rejectedReason =
@@ -1079,9 +1088,31 @@ export class SmtpRepository {
           account.id,
         );
       }
-      logger.error("Error performing email send", parseError(error));
+      const parsed = parseError(error);
+      const smtpError =
+        stage === "smtp-send" && error instanceof Error ? error : null;
+      const command =
+        smtpError &&
+        "command" in smtpError &&
+        typeof smtpError.command === "string"
+          ? /^(?:CONN|EHLO|HELO|STARTTLS|AUTH(?: PLAIN| LOGIN| XOAUTH2| CRAM-MD5)?|MAIL FROM|RCPT TO|DATA|QUIT)$/
+              .exec(smtpError.command.trim().toUpperCase())?.[0]
+          : undefined;
+      const smtpStatus =
+        smtpError &&
+        "responseCode" in smtpError &&
+        typeof smtpError.responseCode === "number" &&
+        Number.isInteger(smtpError.responseCode) &&
+        smtpError.responseCode >= 200 &&
+        smtpError.responseCode < 600
+          ? smtpError.responseCode
+          : undefined;
+      logger.error("Error performing email send", parsed, {
+        accountId: account.id,
+        smtpFailureEvidence: { stage, command, status: smtpStatus },
+      });
 
-      const errorMessage = parseError(error).message;
+      const errorMessage = parsed.message;
       const isConnectionError =
         /greeting|timeout|connect|refused|unreachable/i.test(errorMessage);
       if (isConnectionError) {

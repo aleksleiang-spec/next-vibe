@@ -21,6 +21,10 @@ import {
 } from "next-vibe/core/route/response.schema";
 import { parseError } from "next-vibe/core/utils/parse-error";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
+import {
+  httpCallerForLogger,
+  withHttpFailureSource,
+} from "next-vibe/logger/security-event";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
 import { protectedBalance } from "@/credits/anti-farming/spending";
@@ -235,7 +239,21 @@ export class TextToSpeechRepository {
         return eligible;
       }
       if (balanceResult.data.total < estimatedCredits) {
-        logger.warn("[TTS] Insufficient credits", {
+        const wallet = {
+          free: balanceResult.data.free,
+          expiring: balanceResult.data.expiring,
+          permanent: balanceResult.data.permanent,
+          earned: balanceResult.data.earned,
+          freeStatus: balanceResult.data.freeStatus,
+        };
+        const creditsPerCharacter = modelOption.creditCostPerCharacter;
+        // Read Aloud and Speech Studio handle this response and offer a
+        // top-up. Keep the refusal and the quoted amounts in the request log.
+        const browserUi =
+          modelOption === primary &&
+          toolExecutionContext.callerToolCallId === undefined &&
+          httpCallerForLogger(logger)?.requestContext?.fetchSite === "same-origin";
+        (browserUi ? logger.info : logger.warn).bind(logger)("[TTS] Insufficient credits", {
           apiProvider: modelOption.apiProvider,
           userKind: user.isPublic ? "public" : "user",
           // Per occurrence, outside the fingerprint (balance < minimum proves
@@ -244,20 +262,39 @@ export class TextToSpeechRepository {
             balance: balanceResult.data.total,
             minimum: estimatedCredits,
             eligibleBalance: eligible.data,
+            checkedVoice: modelOption.id === primary.id ? "primary" : "fallback",
+            hadHttpRequest: toolExecutionContext.requestId !== undefined,
+            calledByTool: toolExecutionContext.callerToolCallId !== undefined,
             shortfallCredits: estimatedCredits - balanceResult.data.total,
             voiceId: modelOption.id,
+            creditsPerCharacter,
             characterCount,
+            wallet,
             userId: user.isPublic ? null : user.id,
             leadId: user.leadId,
           },
         });
-        return fail({
-          message: t("post.errors.insufficientCredits", {
-            balance: formatCreditAmount(balanceResult.data.total, locale),
-            minimum: formatCreditAmount(estimatedCredits, locale),
+        return withHttpFailureSource(
+          logger,
+          fail({
+            message: t("post.errors.insufficientCredits", {
+              balance: formatCreditAmount(balanceResult.data.total, locale),
+              minimum: formatCreditAmount(estimatedCredits, locale),
+            }),
+            errorType: ErrorResponseTypes.PAYMENT_REQUIRED,
           }),
-          errorType: ErrorResponseTypes.PAYMENT_REQUIRED,
-        });
+          "handler-result",
+          "speech-wallet-below-text-estimate",
+          {
+            model: modelOption.id,
+            balanceCredits: balanceResult.data.total,
+            eligibleCredits: eligible.data,
+            requiredCredits: estimatedCredits,
+            creditsPerCharacter,
+            characterCount,
+            wallet,
+          },
+        );
       }
 
       return undefined;
@@ -285,6 +322,11 @@ export class TextToSpeechRepository {
         fetchImpl,
         output,
         signal: toolExecutionContext.abortSignal,
+        caller: {
+          kind: "endpoint",
+          hasHttpRequest: toolExecutionContext.requestId !== undefined,
+          hasToolCall: toolExecutionContext.callerToolCallId !== undefined,
+        },
         authorizeFallback: async (model) => {
           const fallbackConsent = await UncensoredConsentRepository.gate({
             content: model.content,

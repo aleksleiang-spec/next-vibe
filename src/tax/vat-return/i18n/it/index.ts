@@ -4,15 +4,15 @@ export const translations: typeof enTranslations = {
   tags: { tax: "Fisco", vatReturn: "Dichiarazione IVA" },
   title: "Bozza dichiarazione IVA",
   titleShort: "Bozza IVA",
-  description:
-    "Prepara una bozza IVA ed esporta gli importi per controllarli.",
+  description: "Prepara una bozza IVA ed esporta gli importi per controllarli.",
   company: {
     label: "Azienda",
     description: "L'azienda per cui preparare la dichiarazione",
   },
   period: {
     label: "Periodo",
-    description: "Mese o trimestre della dichiarazione",
+    description:
+      "Mese o trimestre. Le piccole imprese tedesche possono indicare anche l’anno solare.",
     month: "{{month}} {{year}}",
     quarter: "T{{quarter}} {{year}}",
   },
@@ -20,6 +20,7 @@ export const translations: typeof enTranslations = {
     "Controlla gli importi prima di presentare la dichiarazione sul portale fiscale.",
   summary: "{{company}}, dal {{from}} al {{to}}",
   formats: {
+    DE_UST_ANNUAL: "Dichiarazione IVA annuale tedesca (§ 13b)",
     SK_DPH: "Righi della dichiarazione DPH (DPHv25)",
     DE_USTVA: "Umsatzsteuer-Voranmeldung (UStVA)",
     DE_EUR_SMALL_BUSINESS: "Riepilogo EÜR (regime forfettario § 19 UStG)",
@@ -28,6 +29,8 @@ export const translations: typeof enTranslations = {
     GENERIC_VAT: "Riepilogo IVA per aliquota",
   },
   dueByFormat: {
+    DE_UST_ANNUAL:
+      "Presenta la dichiarazione annuale in ELSTER dopo aver verificato gli acconti dovuti.",
     SK_DPH: "Scadenza: il 25 del mese successivo, in via telematica.",
     DE_USTVA: "Scadenza: il 10 del mese successivo tramite ELSTER.",
     DE_EUR_SMALL_BUSINESS:
@@ -39,10 +42,11 @@ export const translations: typeof enTranslations = {
   smallBusiness: {
     title: "Nessuna dichiarazione IVA richiesta (regime piccole imprese)",
     body: {
+      DE_UST_ANNUAL: "",
       SK_DPH: "Questa azienda non è registrata ai fini IVA.",
       DE_USTVA: "Nessuna UStVA periodica richiesta.",
       DE_EUR_SMALL_BUSINESS:
-        "Questa azienda applica l'esenzione § 19 UStG. Non serve la UStVA periodica. Qui sotto trova il riepilogo EÜR per il periodo.",
+        "L’esenzione del § 19 riguarda le vendite. Dichiara l’IVA dovuta ai sensi del § 13b nei periodi interessati. Il riepilogo EÜR è qui sotto.",
       AT_UVA: "Nessuna UVA periodica richiesta.",
       AT_EA_SMALL_BUSINESS:
         "Questa azienda applica l'esenzione § 6 c. 1 Z 27 UStG. Qui sotto trova il riepilogo entrate e uscite.",
@@ -114,6 +118,8 @@ export const translations: typeof enTranslations = {
     D2: "D.2 Altre cessioni (clienti senza partita IVA)",
   },
   warnings: {
+    unclassifiedReverseCharge:
+      "Verifica l’imponibile in EUR e il paese del fornitore per {{count}} registrazioni di reverse charge prima dell’invio.",
     noVatId:
       "L'azienda non ha una partita IVA valida configurata. La inserisca prima dell'invio.",
     noTaxId:
@@ -126,6 +132,7 @@ export const translations: typeof enTranslations = {
       "L'IVA detratta dalle fatture semplificate ha raggiunto 3.000 EUR. Le indichi per fornitore in B.3.2 prima dell'invio.",
   },
   actions: {
+    downloadEur: "Scarica il CSV EÜR",
     openPortal: "Apri {{portal}}",
     downloadXml: "Scarica XML",
     downloadCsv: "Scarica CSV",
@@ -140,7 +147,8 @@ export const translations: typeof enTranslations = {
   },
   back: "Indietro",
   loading: "Preparazione della bozza IVA…",
-  pickCompany: "Scegli un’azienda per preparare la bozza della dichiarazione IVA.",
+  pickCompany:
+    "Scegli un’azienda per preparare la bozza della dichiarazione IVA.",
   empty: "Nessun documento rilevante in questo periodo.",
   errors: {
     validation: {

@@ -22,10 +22,11 @@ import {
   useWidgetValue,
 } from "next-vibe/unified-ui/_shared/use-widget-context";
 import { useReportTemplate } from "next-vibe/unified-ui/templates/report";
+import { ReportControls } from "next-vibe/unified-ui/templates/report/controls";
 import { scopedTranslation as reportTranslation } from "next-vibe/unified-ui/templates/report/i18n";
 import {
-  type ReportScope,
   reportMoney,
+  type ReportScope,
 } from "next-vibe/unified-ui/templates/report/model";
 import { ReportStatement } from "next-vibe/unified-ui/templates/report/statement";
 import { TextFieldWidget } from "next-vibe/unified-ui/widgets/form-fields/text-field/widget";
@@ -242,6 +243,28 @@ export function ProfitLossWidget({
     });
   }, [data, ready, t]);
 
+  const reportActions = interactive ? (
+    <>
+      {csvExport && (
+        <DocumentTextExportButton
+          variant="outline"
+          filename={csvExport.filename}
+          content={csvExport.content}
+          mimeType="text/csv;charset=utf-8"
+          downloadLabel={t("reports.widget.downloadCsv")}
+          copyLabel={t("reports.widget.copyCsv")}
+          copiedLabel={t("reports.widget.copiedCsv")}
+          copyErrorLabel={t("reports.widget.copyFailed")}
+        />
+      )}
+      <ReportMenu
+        current="profitLoss"
+        companyId={companyId || data?.reportCompanyId}
+      />
+    </>
+  ) : undefined;
+  const compactToolbar = statementMode && hasCompany;
+
   return (
     <WidgetShell layout="page">
       <WidgetHeader
@@ -266,30 +289,24 @@ export function ProfitLossWidget({
           ) : undefined
         }
         actions={
-          interactive && (
-            <Div className="flex flex-wrap items-center gap-2">
-              {csvExport && (
-                <DocumentTextExportButton
-                  variant="outline"
-                  filename={csvExport.filename}
-                  content={csvExport.content}
-                  mimeType="text/csv;charset=utf-8"
-                  downloadLabel={t("reports.widget.downloadCsv")}
-                  copyLabel={t("reports.widget.copyCsv")}
-                  copiedLabel={t("reports.widget.copiedCsv")}
-                  copyErrorLabel={t("reports.widget.copyFailed")}
-                />
-              )}
-              <ReportMenu
-                current="profitLoss"
-                companyId={companyId || data?.reportCompanyId}
-              />
+          reportActions && (
+            <Div
+              className={
+                compactToolbar
+                  ? "hidden flex-wrap items-center gap-2 sm:flex"
+                  : "flex flex-wrap items-center gap-2"
+              }
+            >
+              {reportActions}
             </Div>
           )
         }
       />
       {showInputs && (
-        <Div className="flex flex-wrap items-end gap-2 rounded-md border bg-card p-3">
+        <ReportControls
+          collapsible={compactToolbar}
+          actions={compactToolbar ? reportActions : undefined}
+        >
           <ReportCompanyPicker
             selectedId={companyId}
             reportId={data?.reportCompanyId}
@@ -319,7 +336,7 @@ export function ProfitLossWidget({
               form.setValue("to", end, { shouldDirty: true });
             }}
           />
-        </Div>
+        </ReportControls>
       )}
       {hasCompany && response?.success !== false && (
         <FormAlertWidget field={{}} />

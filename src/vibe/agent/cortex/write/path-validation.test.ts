@@ -61,6 +61,12 @@ it.each([
       endpoint: "cortex-write",
       pathError,
       relayed: false,
+      refusalDetail: {
+        pathLength: expect.any(Number),
+        canonicalizationChangedPath: false,
+        hadLeadingSlash: path.startsWith("/"),
+        hasParentToolCall: false,
+      },
     });
   } else {
     expect(warn).not.toHaveBeenCalled();

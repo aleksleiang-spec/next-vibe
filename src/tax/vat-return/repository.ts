@@ -56,9 +56,11 @@ import { TaxReportRepository } from "../report/repository";
 import { buildAtUva } from "./at-uva";
 import {
   buildDeUstva,
+  buildDeSmallBusinessAnnual,
   buildSmallBusinessEurSummary,
   type EurAccountRow,
 } from "./de-ustva";
+import { loadGermanReverseCharge, loadGermanVatPayments } from "./de-purchases";
 import type {
   VatReturnRequestOutput,
   VatReturnResponseOutput,
@@ -207,13 +209,32 @@ export class VatReturnRepository {
       const currency = (company.currency ?? "EUR").trim().toUpperCase();
       const regime = await getCompanyTaxRegime(db, company.id, lastDay);
 
-      // ---- Small-business exemption (DE § 19 UStG / AT § 6 Abs. 1 Z 27) ----
-      if (
-        (profile.vatReturn === "DE_USTVA" &&
-          regime.code === CompanyTaxRegime.DE_SMALL_BUSINESS) ||
-        (profile.vatReturn === "AT_UVA" &&
-          regime.code === CompanyTaxRegime.AT_SMALL_BUSINESS)
-      ) {
+      const isGerman = profile.vatReturn === "DE_USTVA";
+      const germanSmall =
+        isGerman && regime.code === CompanyTaxRegime.DE_SMALL_BUSINESS;
+      const austrianSmall =
+        profile.vatReturn === "AT_UVA" &&
+        regime.code === CompanyTaxRegime.AT_SMALL_BUSINESS;
+      if ((period.annual && !germanSmall) || (isGerman && currency !== "EUR")) {
+        return fail({
+          message: t("errors.validation.description"),
+          errorType: ErrorResponseTypes.VALIDATION_ERROR,
+        });
+      }
+      const deCharges = isGerman
+        ? await loadGermanReverseCharge(company.id, start, end)
+        : { rows: [], bookedExpense: 0 };
+      const deIdentity = {
+        companyName: company.name,
+        steuernummer: company.taxId,
+        vatId: normalizeIdentifier(company.vatNumber),
+        street: company.addressLine1,
+        postalCode: company.postalCode,
+        city: company.city,
+        email: company.email,
+      };
+
+      if (germanSmall || austrianSmall) {
         const eurAccounts = await loadEurAccounts(
           company.id,
           currency,
@@ -228,26 +249,106 @@ export class VatReturnRepository {
             errorType: ErrorResponseTypes.CONFLICT,
           });
         }
+        if (germanSmall) {
+          const { paid, refunded } = await loadGermanVatPayments(
+            company.id,
+            start,
+            end,
+          );
+          if (deCharges.bookedExpense !== 0) {
+            eurAccounts.push({
+              code: "§ 13b UStG",
+              name: "Korrektur für gebuchte §-13b-Umsatzsteuer",
+              kind: "expense",
+              amount: -deCharges.bookedExpense,
+            });
+          }
+          if (paid > 0) {
+            eurAccounts.push({
+              code: "EÜR 59",
+              name: "An das Finanzamt gezahlte Umsatzsteuer",
+              kind: "expense",
+              amount: paid,
+            });
+          }
+          if (refunded > 0) {
+            eurAccounts.push({
+              code: "EÜR 17",
+              name: "Vom Finanzamt erstattete Umsatzsteuer",
+              kind: "revenue",
+              amount: refunded,
+            });
+          }
+        }
         const eur = buildSmallBusinessEurSummary(
           eurAccounts,
           data.period,
           profile.country,
         );
-        return success({
+        const common = {
           returnCompanyId: company.id,
           returnCompanyName: company.name,
+          germanSmallBusiness: germanSmall,
           country,
           currency,
-          filingFormat:
-            profile.vatReturn === "DE_USTVA"
-              ? "DE_EUR_SMALL_BUSINESS"
-              : "AT_EA_SMALL_BUSINESS",
-          smallBusinessExempt: true,
           returnPeriod: data.period,
           periodFrom,
           periodTo,
-          lines: eur.lines,
           sections: [],
+        };
+        if (germanSmall && deCharges.rows.length > 0) {
+          const annual = period.annual
+            ? buildDeSmallBusinessAnnual(deCharges.rows, data.period)
+            : null;
+          const ustva = annual
+            ? null
+            : buildDeUstva(
+                deCharges.rows,
+                {
+                  euGoods: 0,
+                  exports: 0,
+                  otherExempt: 0,
+                  euServicesReverseCharge: 0,
+                },
+                deIdentity,
+                period.kv,
+                data.period,
+              );
+          const filing = annual ?? ustva;
+          if (filing) {
+            const warnings: VatReturnResponseOutput["warnings"] = [];
+            const unmapped = annual?.unmapped ?? ustva?.unmapped.length ?? 0;
+            if (unmapped) {
+              warnings.push({
+                code: "warnings.unclassifiedReverseCharge",
+                count: unmapped,
+              });
+            }
+            if (!company.taxId) {
+              warnings.push({ code: "warnings.noTaxId" });
+            }
+            return success({
+              ...common,
+              filingFormat: annual ? "DE_UST_ANNUAL" : "DE_USTVA",
+              smallBusinessExempt: false,
+              lines: filing.lines,
+              warnings,
+              kvXml: ustva?.elsterXml ?? "",
+              kvFileName: ustva?.elsterFileName ?? "",
+              exportCsv: filing.csv,
+              exportCsvFileName: filing.csvFileName,
+              eurCsv: eur.csv,
+              eurFileName: eur.csvFileName,
+            });
+          }
+        }
+        return success({
+          ...common,
+          filingFormat: germanSmall
+            ? "DE_EUR_SMALL_BUSINESS"
+            : "AT_EA_SMALL_BUSINESS",
+          smallBusinessExempt: true,
+          lines: eur.lines,
           warnings: [],
           kvXml: "",
           kvFileName: "",
@@ -361,17 +462,12 @@ export class VatReturnRepository {
       // ---- German UStVA adapter ----
       if (profile.vatReturn === "DE_USTVA") {
         const ustva = buildDeUstva(
-          rows,
+          [
+            ...rows.filter((row) => row.direction !== "reverseCharge"),
+            ...deCharges.rows,
+          ],
           zeroRated,
-          {
-            companyName: company.name,
-            steuernummer: company.taxId,
-            vatId: normalizeIdentifier(company.vatNumber),
-            street: company.addressLine1,
-            postalCode: company.postalCode,
-            city: company.city,
-            email: company.email,
-          },
+          deIdentity,
           period.kv,
           data.period,
         );
@@ -379,10 +475,20 @@ export class VatReturnRepository {
         if (ustva.missingSteuernummer) {
           warnings.push({ code: "warnings.noTaxId" });
         }
-        if (ustva.unmapped.length > 0) {
+        const unclassified = ustva.unmapped.filter(
+          (row) => row.direction === "reverseCharge",
+        ).length;
+        if (unclassified > 0) {
+          warnings.push({
+            code: "warnings.unclassifiedReverseCharge",
+            count: unclassified,
+          });
+        }
+        const unmappedRates = ustva.unmapped.length - unclassified;
+        if (unmappedRates > 0) {
           warnings.push({
             code: "warnings.unmappedRates",
-            count: ustva.unmapped.length,
+            count: unmappedRates,
           });
         }
         return success({

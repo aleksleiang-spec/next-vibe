@@ -449,11 +449,11 @@ export const translations: typeof enTranslations = {
         destinationLabel: "Destino",
         actionSaved: "Ação sobre o saque salva.",
         approveDetail:
-          "Ao aprovar, você mantém os créditos ganhos reservados para este saque.",
+          "Ao aprovar, os créditos ganhos deste saque são descontados. Aprove primeiro e depois envie a transferência.",
         rejectDetail:
           "Ao rejeitar, você libera os créditos ganhos reservados para este saque.",
         completeDetail:
-          "Marque o saque como concluído depois de enviar a transferência. Isso desconta os créditos ganhos correspondentes.",
+          "Marque o saque como concluído depois de enviar a transferência.",
         approve: "Aprovar",
         reject: "Rejeitar",
         complete: "Concluir",

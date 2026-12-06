@@ -6,6 +6,9 @@
 import "server-only";
 
 import { and, eq, not } from "drizzle-orm";
+import { getPathname, headers } from "next-vibe/ui/lib/headers";
+
+import { AUTH_TOKEN_COOKIE_NAME, LEAD_ID_COOKIE_NAME } from "@/env/constants";
 
 import type { CountryLanguage } from "../../core/i18n/core/config";
 import { ErrorResponseError } from "../../core/route/error-response-error";
@@ -18,8 +21,14 @@ import {
 import { parseError } from "../../core/utils/parse-error";
 import { db } from "../../database";
 import { databaseFailureDiagnostics } from "../../database/error-diagnostics";
+import { describeDocumentRequest } from "../../logger/document-request-evidence";
 import type { EndpointLogger } from "../../logger/types";
 import { Platform } from "../../platforms/platforms";
+import {
+  DEGRADED_PUBLIC_DOCUMENT_HEADER,
+  isPublicDocumentPath,
+  VERIFIED_CRAWLER_HEADER,
+} from "../../platforms/web/middleware/public-document";
 import { scopedTranslation as authScopedTranslation } from "../auth/i18n";
 import { hashPassword } from "../auth/password";
 import { AuthRepository } from "../auth/repository";
@@ -123,12 +132,17 @@ export class UserRepository {
       )) as ResponseType<UserType<T>>;
     } catch (error) {
       if (error instanceof ErrorResponseError) {
+        const requestEvidence =
+          stage === "verify-session"
+            ? await UserRepository.authDocumentEvidence()
+            : null;
         logger.error("Error getting authenticated user", {
           stage,
           errorKey: error.errorResponse.errorType.errorKey,
           causeKey: error.errorResponse.cause?.errorType.errorKey,
           roles: options.roles ?? [UserRole.CUSTOMER],
           detailLevel: options.detailLevel ?? UserDetailLevel.MINIMAL,
+          ...requestEvidence,
         });
         return error.errorResponse;
       }
@@ -148,6 +162,38 @@ export class UserRepository {
         }),
         errorType: ErrorResponseTypes.INTERNAL_ERROR,
       });
+    }
+  }
+
+  private static async authDocumentEvidence(): Promise<
+    | (ReturnType<typeof describeDocumentRequest> & {
+        authDocumentMode: "degraded-public" | "verified-crawler" | "regular";
+        hasSessionCookie: boolean;
+        hasLeadCookie: boolean;
+      })
+    | null
+  > {
+    try {
+      const requestHeaders = await headers();
+      const hasCookie = (name: string): boolean =>
+        (requestHeaders.get("cookie") ?? "")
+          .split(";")
+          .some((value) => value.trimStart().startsWith(`${name}=`));
+      const degraded =
+        requestHeaders.get(DEGRADED_PUBLIC_DOCUMENT_HEADER) === "1" &&
+        isPublicDocumentPath(await getPathname());
+      return {
+        ...describeDocumentRequest(requestHeaders),
+        authDocumentMode: degraded
+          ? "degraded-public"
+          : requestHeaders.get(VERIFIED_CRAWLER_HEADER) === "1"
+            ? "verified-crawler"
+            : "regular",
+        hasSessionCookie: hasCookie(AUTH_TOKEN_COOKIE_NAME),
+        hasLeadCookie: hasCookie(LEAD_ID_COOKIE_NAME),
+      };
+    } catch {
+      return null;
     }
   }
 

@@ -64,12 +64,16 @@ const { GET } = createEndpoint({
       {
         id: "approved",
         title: BillStatus.APPROVED,
-        filters: [{ column: "status", operator: "equals", value: BillStatus.APPROVED }],
+        filters: [
+          { column: "status", operator: "equals", value: BillStatus.APPROVED },
+        ],
       },
       {
         id: "paid",
         title: BillStatus.PAID,
-        filters: [{ column: "status", operator: "equals", value: BillStatus.PAID }],
+        filters: [
+          { column: "status", operator: "equals", value: BillStatus.PAID },
+        ],
       },
     ],
   },
@@ -85,7 +89,8 @@ const { GET } = createEndpoint({
         label: "companyId.label" as const,
         description: "companyId.description" as const,
         schema: z.string().uuid().optional(),
-        listEndpoint: async () => (await import("@/companies/list/definition")).default.GET,
+        listEndpoint: async () =>
+          (await import("@/companies/list/definition")).default.GET,
         labelField: "name",
       }),
 
@@ -129,6 +134,7 @@ const { GET } = createEndpoint({
         fieldType: FieldDataType.JSON,
         label: "get.titleShort",
         hidden: true,
+        includeInCacheKey: true,
         schema: collectionQuerySchema,
       }),
       dueInSevenDays: requestField(scopedTranslation, {

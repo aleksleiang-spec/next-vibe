@@ -2,18 +2,18 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Tentang {{appName}}: chat AI tanpa sensor, open source",
+    title: "AI Tanpa Sensor & Open Source: Tentang {{appName}}",
     category: "Tentang",
     description:
-      "Kenali tim di balik {{appName}}. Chat AI tanpa sensor, open source, privasi diutamakan, dengan model mainstream dan abliterated. Anda pilih filternya.",
+      "AI tanpa sensor yang dibangun terbuka: kenali tim {{appName}}, cara kerja filter pilihan Anda, kode publik di GitHub, dan standar privasi kami.",
     imageAlt: "Tentang {{appName}}",
     keywords: "tentang {{appName}}, AI tanpa sensor, misi AI, nilai AI",
-    ogTitle: "Tentang {{appName}}: platform AI tanpa sensor",
+    ogTitle: "AI Tanpa Sensor & Open Source: Tentang {{appName}}",
     ogDescription:
-      "Kenali tim di balik {{appName}}. Chat AI tanpa sensor, open source, privasi diutamakan, tempat Anda memilih model dan tingkat filter sendiri.",
-    twitterTitle: "Tentang {{appName}}",
+      "Kenali tim {{appName}}: chat AI tanpa sensor open source di mana Anda menentukan level filter sendiri.",
+    twitterTitle: "AI Tanpa Sensor & Open Source: Tentang {{appName}}",
     twitterDescription:
-      "Kenali tim di balik {{appName}}: chat AI tanpa sensor dan open source, tempat pengguna memilih model dan tingkat filter sendiri.",
+      "Chat AI tanpa sensor open source dengan filter di tangan Anda. Tentang {{appName}}.",
   },
   hero: {
     eyebrow: "Tentang {{appName}}",

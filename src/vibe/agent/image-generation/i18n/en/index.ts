@@ -44,7 +44,7 @@ export const translations = {
     aspectRatio: {
       label: "Aspect Ratio",
       description:
-        "Output aspect ratio: 16:9 or 21:9 landscape, 9:16 portrait, 4:3, 3:4, 3:2, 2:3, 1:1. Leave blank for square. Each model gets the closest ratio it supports; the result reports the real width, height and ratio, so describe the image by those, never by what you asked for.",
+        "Output aspect ratio: 16:9 or 21:9 landscape, 9:16 portrait, 4:3, 3:4, 3:2, 2:3, 1:1. Leave blank for square. Each model gets the closest ratio it supports; the result reports the real width, height and ratio, so describe the image by those, never by what you asked for. Qwen Edit ignores it when editing a reference image and keeps the reference's shape, so leave it blank there.",
     },
     inputMediaUrl: {
       label: "Reference Image URL",
@@ -136,12 +136,16 @@ export const translations = {
       generationFailedWithReason: "Image generation failed: {{error}}",
       contentRejected:
         "Refused by the image provider's content filter: {{error}}. This is a refusal, not an outage. Rephrase the prompt or pick an uncensored model. You were not charged.",
+      providerPromptRejected:
+        "The image provider rejected this prompt. Try a different prompt or model. No credits were charged.",
       providerOutage:
         "The image provider is down or overloaded right now: {{error}}. This is an outage, not a refusal. Try again in a minute or pick another model. You were not charged.",
       providerError: "Image provider error: {{error}}",
       noImageUrl: "No image URL returned from provider",
       noImageGenerated:
         "The model returned no image. This usually means the prompt was refused (for example weapons, real people, or copyrighted characters) or the request is not supported by this model. Try rephrasing the prompt, or pick a different image model. Note: reference images are not used by text-to-image models like this one. You were not charged for this attempt.",
+      blankImage:
+        "The model returned an all-black image, so it was discarded. You were not charged. Try again, or pick a different image model.",
       creditsFailed: "Failed to deduct credits for image generation",
       apiKeyNotConfigured: "API key not configured",
       externalServiceError: "External service error: {{message}}",

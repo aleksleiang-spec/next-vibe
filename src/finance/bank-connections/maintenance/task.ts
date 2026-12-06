@@ -1,6 +1,9 @@
 import "server-only";
 
-import { CRON_SCHEDULES, TASK_TIMEOUTS } from "next-vibe/tasks/constants";
+import {
+  CRON_SCHEDULE_HELPERS,
+  TASK_TIMEOUTS,
+} from "next-vibe/tasks/constants";
 import { CronTaskPriority, TaskCategory } from "next-vibe/tasks/enum";
 import {
   createCronTask,
@@ -17,7 +20,7 @@ export const tasks: Task[] = [
     name: "maintenance",
     description: "maintenanceHint",
     category: TaskCategory.SYSTEM,
-    schedule: CRON_SCHEDULES.DAILY_6AM,
+    schedule: CRON_SCHEDULE_HELPERS.dailyAt(6, 51),
     enabled: isFinanceProductionInstance,
     hidden: true,
     priority: CronTaskPriority.LOW,

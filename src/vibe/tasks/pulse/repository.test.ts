@@ -73,6 +73,10 @@ beforeAll(async () => {
       reason text, metadata jsonb, created_at timestamp DEFAULT now(), resolved_at timestamp
     );
     CREATE TABLE users (id uuid PRIMARY KEY, locale text);
+    CREATE TABLE instance_identities (
+      user_id uuid PRIMARY KEY REFERENCES users(id), instance_id text NOT NULL,
+      created_at timestamp NOT NULL DEFAULT now()
+    );
     CREATE TABLE notifications (
       id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, type text, title text,
       body text, link text, read boolean DEFAULT false, dedupe_key text,
@@ -102,6 +106,10 @@ beforeAll(async () => {
     );
   `);
   await pg.query("INSERT INTO users (id, locale) VALUES ($1, $2)", [admin.id, defaultLocale]);
+  await pg.query(
+    "INSERT INTO instance_identities (user_id, instance_id) VALUES ($1, $2)",
+    [admin.id, "pulse-fixture"],
+  );
 });
 
 afterAll(async () => {

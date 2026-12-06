@@ -8,7 +8,7 @@ export const translations: typeof enTranslations = {
     category: "Sprievodca modelmi",
     imageAlt: "Porovnanie jailbreakov v ChatGPT s modelmi bez cenzúry",
     keywords:
-      "ChatGPT jailbreak, jailbreak zadanie pre ChatGPT, DAN prompt, obídenie filtra ChatGPT, ChatGPT bez filtrov, ChatGPT bez obmedzení, funguje jailbreak ChatGPT, alternatíva k jailbreaku, alternatíva k ChatGPT bez cenzúry, abliterated model, {{appName}}",
+      "ChatGPT jailbreak, jailbreak zadanie pre ChatGPT, DAN prompt, obídenie filtra ChatGPT, ChatGPT bez filtrov, ChatGPT bez obmedzení, funguje jailbreak ChatGPT, alternatíva k jailbreaku, alternatíva k ChatGPT bez cenzúry, abliterovaný model, abliterated model, {{appName}}",
   },
   hero: {
     backToBlog: "Späť na blog",
@@ -48,9 +48,9 @@ export const translations: typeof enTranslations = {
   instead: {
     title: "Modely, ktoré jailbreak nepotrebujú",
     intro: "Dva druhy modelov bez cenzúry, dva rôzne prístupy.",
-    abliteratedTitle: "Abliterated: odmietanie odstránené z váh",
+    abliteratedTitle: "Abliterácia: odmietanie odstránené z váh",
     abliterated:
-      "Štúdia z roku 2024 zistila, že v skúmaných četovacích modeloch odmietanie do veľkej miery súvisí s jedným smerom v sieti. Metóda abliteration tento smer z váh odstráni. Model si ponechá znalosti aj štýl a na otázky, ktorým sa predtým vyhýbal, väčšinou odpovie priamo.",
+      "Štúdia z roku 2024 zistila, že v skúmaných četovacích modeloch odmietanie do veľkej miery súvisí s jedným smerom v sieti. Abliterácia tento smer z váh odstráni. Model si ponechá znalosti aj štýl a na otázky, ktorým sa predtým vyhýbal, väčšinou odpovie priamo.",
     ownTitle: "{{ownModel}}: odlišný pohľad na svet",
     own: "Model {{ownModel}} trénoval na knihách a dokumentoch vylúčených z hlavného prúdu internetu. Preto má politické názory, ktoré sa od hlavného prúdu líšia. Tento rozdiel vychádza z odlišného tréningu.",
     sources: {
@@ -58,7 +58,7 @@ export const translations: typeof enTranslations = {
         "Arditi a kol., Refusal in language models is mediated by a single direction (2024)",
       blog: "Maxime Labonne, Uncensor any LLM with abliteration",
     },
-    link: "Modely abliterated, doladené modely a vlastný pohľad na svet",
+    link: "Abliterované modely, doladené modely a vlastný pohľad na svet",
   },
   models: {
     title: "Modely bez cenzúry na výber ({{count}}). Bez jailbreaku.",
@@ -99,7 +99,7 @@ export const translations: typeof enTranslations = {
     title: "Hranice zostávajú pri každom modeli",
     intro: "Aj modely bez cenzúry majú limity.",
     decline:
-      "Model môže zadanie odmietnuť. Metóda abliteration odstraňuje väčšinu naučeného odmietania. Výsledky závisia od modelu a zadania.",
+      "Model môže zadanie odmietnuť. Abliterácia odstraňuje väčšinu naučeného odmietania. Výsledky závisia od modelu a zadania.",
     wrong:
       "Model sa môže mýliť. Bez cenzúry nikto zlú odpoveď nezjemní, preto si dôležité tvrdenia overuj.",
     adult:

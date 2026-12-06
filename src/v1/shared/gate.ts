@@ -32,9 +32,17 @@ import { isPaidUser } from "@/api-keys/paid";
 import { buildPublicOrigin } from "@/api-keys/repository";
 import {
   isKeyBudgetExhausted,
+  spendDayResetsAt,
   spendPeriodResetsAt,
   spentThisPeriod,
 } from "@/api-keys/spend";
+import { ApiUnlockHold } from "@/api-keys/unlock/enum";
+import type { ApiUnlockDecision } from "@/api-keys/unlock/rules";
+import {
+  apiUnlockConfig,
+  apiUnlockForRequest,
+  reportLockedCapReached,
+} from "@/api-keys/unlock/status";
 import { formatCreditAmount } from "@/products/credit-money";
 
 import type { V1T } from "../i18n";
@@ -130,6 +138,19 @@ export async function gateApiKeyRequest(
   if (options.consumeRateLimit === false) {
     return { ok: true, user, key };
   }
+  // Card-funded accounts unlock the full API after the waiting period or an
+  // approved ID check (src/api-keys/unlock/rules.ts). Until then /v1 bills
+  // at most the daily cap; the chat app is not affected.
+  if (options.chargeable !== false) {
+    const unlock = await apiUnlockForRequest(request, user);
+    if (!unlock.unlocked && unlock.remainingToday <= 0) {
+      void reportLockedCapReached(user, unlock, logger);
+      return {
+        ok: false,
+        error: apiUnlockRequiredError(unlock, request, locale, t),
+      };
+    }
+  }
   if (options.chargeable !== false && isKeyBudgetExhausted(key)) {
     logger.info("API key monthly spend cap reached", {
       keyId: key.id,
@@ -186,6 +207,50 @@ export function keySpendLimitError(
     "insufficient_quota",
     "key_spend_limit_reached",
   );
+}
+
+/**
+ * 402 for a card-funded account that is not unlocked yet and used up today's
+ * /v1 allowance: why, when it unlocks on its own, and where to verify or
+ * appeal.
+ */
+export function apiUnlockRequiredError(
+  unlock: Extract<ApiUnlockDecision, { unlocked: false }>,
+  request: Request | undefined,
+  locale: CountryLanguage,
+  t: V1T,
+  now: Date = new Date(),
+): V1Error {
+  const config = apiUnlockConfig();
+  const formatDate = (date: Date): string =>
+    new Intl.DateTimeFormat(toIntlLocale(locale), {
+      dateStyle: "medium",
+      timeStyle: "short",
+      timeZone: "UTC",
+    }).format(date);
+  const params = {
+    cap: formatCreditAmount(config.lockedDailyCredits, locale),
+    resetsAt: formatDate(spendDayResetsAt(now)),
+    url: `${buildPublicOrigin(request)}/${locale}/${API_KEYS_PAGE_PATH}`,
+  };
+  const message = unlock.unlocksAt
+    ? t(
+        config.idCheckEnabled
+          ? "openai.apiUnlockRequired"
+          : "openai.apiUnlockRequiredNoId",
+        {
+          ...params,
+          days: config.cardWaitDays,
+          unlocksAt: formatDate(unlock.unlocksAt),
+        },
+      )
+    : unlock.hold === ApiUnlockHold.REJECTED_CHECK
+      ? t("openai.apiUnlockRejected", params)
+      : t("openai.apiUnlockAfterRefund", {
+          ...params,
+          days: config.cardWaitDays,
+        });
+  return v1Error(402, message, "insufficient_quota", "api_unlock_required");
 }
 
 export type StreamSlotGateResult =

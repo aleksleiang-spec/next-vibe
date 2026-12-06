@@ -19,7 +19,7 @@ export const translations: typeof enTranslations = {
       "Kling vs Seedance, Veo vs Sora, Wan, Hailuo, Grok Imagine, dan Gemini Omni. Status filter apa adanya, harga live per detik, durasi klip, kontrol frame, dan suara.",
   },
   intro: {
-    lead: "Saat ini belum ada model video tanpa sensor di {{appName}}, dan kami tidak akan berpura-pura. Ke-{{modelCount}} model video dari {{labCount}} lab berjalan di balik filter lab dan penyedianya. Klip mulai dari {{cheapestClipPrice}}, tanpa watermark dari kami. Yang tanpa sensor, dengan saldo yang sama: {{uncensoredImageCount}} model gambar dan {{uncensoredChatCount}} model chat, dari build abliterated sampai UncensoredLM, yang dilatih dengan buku dan dokumen yang dilarang di internet arus utama.",
+    lead: "{{appName}} menjalankan dua model video tanpa sensor: Seedance 2.5 Uncensored dan Seedance 2.5 Flash Uncensored. Setelah konfirmasi 18+ satu kali, keduanya menampilkan ketelanjangan dan adegan sensual; adegan seks eksplisit tetap keluar dalam versi yang diperhalus. Model video lain dari {{labCount}} lab ada di kelas terbuka kami, di balik filter penyedianya. Total {{modelCount}} model video, klip mulai {{cheapestClipPrice}}, tanpa watermark dari kami. Untuk generasi yang sepenuhnya eksplisit dengan saldo yang sama, kami punya {{uncensoredImageCount}} model gambar dan {{uncensoredChatCount}} model chat tanpa sensor, termasuk model abliterated dan UncensoredLM, yang dilatih dengan buku dan dokumen yang dilarang di internet arus utama.",
     p2: "Di bawah: semua model video live dari registri kami, berdampingan (input, kontrol frame, durasi, resolusi, audio, dan harga asli per detik), pilihan per jenis pekerjaan, adu langsung, cara membuat klip dari chat atau halaman generator video, serta batasannya tanpa ditutupi.",
   },
   table: {
@@ -166,14 +166,14 @@ export const translations: typeof enTranslations = {
     time: "Satu klip butuh sekitar satu menit hingga beberapa menit. Pekerjaan panjang bisa timeout, dan timeout tidak dikenai biaya.",
     cost: "Video adalah jenis media termahal di {{appName}}. Buat draf di model murah, render hasil final di model premium.",
     filters:
-      "Semua model video di sini berasal dari lab arus utama dan berjalan di balik moderasi penyedianya. Konten seksual eksplisit, tokoh publik nyata, anak di bawah umur, atau gore bisa ditolak di hulu. Penolakan itu dari penyedia, bukan dari kami, dan tidak memakan biaya apa pun.",
+      "Sebagian besar model video di sini berasal dari lab besar dan berjalan di balik moderasi penyedianya. Konten seksual eksplisit, tokoh publik nyata, anak di bawah umur, atau kekerasan bisa ditolak di sana. Penolakan itu dari penyedia, bukan dari kami, dan tidak ditagih. Dua model Seedance 2.5 Uncensored melepas filter ketelanjangan, tetapi pemeriksaan output ByteDance masih bisa menghentikan klip, juga tanpa biaya.",
     chatControls:
       "Di chat, durasi, resolusi, dan rasio aspek tetap di bawaan. Halaman generator video membuka semuanya.",
     snap: "Setiap model mendukung daftar durasinya sendiri. Permintaan dibulatkan ke yang terdekat, jadi sebagian klip chat sedikit lebih pendek atau lebih panjang dari {{seconds}} detik.",
     legacy:
       "{{legacyCount}} model lama tidak dimasukkan ke tabel ini. Semuanya masih ada di daftar model lengkap.",
     callout:
-      "Tanpa sensor adalah janji kami untuk model chat. Video berjalan di model arus utama dengan filter penyedianya. Tidak satu pun membuat konten eksplisit.",
+      "Model video tanpa sensor kami adalah Seedance 2.5 Uncensored dan versi Flash-nya: ketelanjangan dan adegan sensual bisa, adegan seks eksplisit diperhalus. Setiap model video lain berjalan di balik filter penyedianya.",
   },
   faq: {
     title: "FAQ",
@@ -207,7 +207,7 @@ export const translations: typeof enTranslations = {
     },
     uncensored: {
       q: "Adakah generator video AI tanpa sensor?",
-      a: "Tidak di sini, dan kami tidak akan berpura-pura. Ke-{{modelCount}} model video di {{appName}} berjalan di balik filter lab dan penyedianya. Untuk generasi tanpa sensor dengan saldo yang sama, pakai {{uncensoredImageCount}} model gambar tanpa sensor atau {{uncensoredChatCount}} model chat tanpa sensor kami (build abliterated plus UncensoredLM).",
+      a: "Ya, untuk ketelanjangan dan adegan sensual: Seedance 2.5 Uncensored dan Seedance 2.5 Flash Uncensored, setelah konfirmasi 18+ satu kali. Adegan seks eksplisit keluar dalam versi yang diperhalus, dan kami tidak akan berpura-pura sebaliknya. Model video lain ada di kelas terbuka kami, di balik filter penyedianya. Untuk konten yang sepenuhnya eksplisit, pakai {{uncensoredImageCount}} model gambar atau {{uncensoredChatCount}} model chat tanpa sensor kami (model abliterated plus UncensoredLM).",
     },
     imageLink: "Generator gambar AI tanpa sensor: model live dan harga",
     abliteratedLink: "Model abliterated online: coba di browser Anda",

@@ -20,7 +20,7 @@ export const translations: typeof enTranslations = {
     improvements:
       "Sejak Anda membatalkan langganan, kami memperbaiki beberapa hal yang mungkin dulu membuat Anda berhenti.",
     specificChange:
-      "Respons kini 3 kali lebih cepat. Kami menambahkan 12 model baru dan merancang ulang tampilan berdasarkan masukan pelanggan.",
+      "Balasan kini datang tiga kali lebih cepat. Kami menambah model dan merombak tampilan berdasarkan masukan pelanggan.",
     openDoor:
       "Kalau ada yang ingin Anda coba, pelanggan lama bisa kembali dengan uji coba gratis 14 hari, tanpa ikatan.",
     signature: "Tim unbottled.ai",

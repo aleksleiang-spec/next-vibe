@@ -4,6 +4,7 @@ import {
   success,
 } from "next-vibe/core/route/response.schema";
 
+import { fetchProviderUrl } from "../provider-host";
 import type { ForwardLeadFn } from "../types";
 
 const apiContactsPath = "/api/rest/v19/contact/create";
@@ -26,37 +27,37 @@ export const forwardLead: ForwardLeadFn = async (credentials, lead, t) => {
     attributes: [{ name: "FirstName", value: firstName }],
   };
 
-  // oxlint-disable-next-line restricted/no-raw-fetch
-  let createResponse = await fetch(`https://${mappDomain}${apiContactsPath}`, {
-    method: "post",
-    headers,
-    body: JSON.stringify(contactPayload),
-  });
+  let createResponse = await fetchProviderUrl(
+    `https://${mappDomain}${apiContactsPath}`,
+    {
+      method: "post",
+      headers,
+      body: JSON.stringify(contactPayload),
+    },
+  );
 
-  if (!createResponse.ok) {
-    // oxlint-disable-next-line restricted/no-raw-fetch
-    createResponse = await fetch(
+  if (createResponse && !createResponse.ok) {
+    createResponse = await fetchProviderUrl(
       `https://${mappDomain}${apiContactsUpdatePath}`,
       { method: "post", headers, body: JSON.stringify(contactPayload) },
     );
   }
 
-  if (!createResponse.ok) {
-    await createResponse.text();
+  if (!createResponse || !createResponse.ok) {
+    await createResponse?.text();
     return fail({
       message: t("errors.providerError"),
       errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
     });
   }
 
-  // oxlint-disable-next-line restricted/no-raw-fetch
-  const subscribeResponse = await fetch(
+  const subscribeResponse = await fetchProviderUrl(
     `https://${mappDomain}${apiSubscribePath}?email=${email}&groupId=${parseInt(listId ?? "0", 10)}&subscriptionMode=CONFIRMED_OPT_IN`,
     { method: "post", headers },
   );
 
-  if (!subscribeResponse.ok) {
-    await subscribeResponse.text();
+  if (!subscribeResponse || !subscribeResponse.ok) {
+    await subscribeResponse?.text();
     return fail({
       message: t("errors.providerError"),
       errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,

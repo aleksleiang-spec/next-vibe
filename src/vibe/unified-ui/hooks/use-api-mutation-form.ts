@@ -463,6 +463,7 @@ export function useApiForm<TEndpoint extends CreateApiEndpointAny>(
             error: errorResponse,
             requestData: validatedData,
             pathParams: urlPathParams,
+            requestId: call.requestId,
           });
         };
 

@@ -33,7 +33,8 @@ export const translations: typeof enTranslations = {
     },
     adminForm: {
       advanced: "Weitere Optionen",
-      confirmDescription: "Diese Änderung lässt sich möglicherweise nicht rückgängig machen.",
+      confirmDescription:
+        "Diese Änderung lässt sich möglicherweise nicht rückgängig machen.",
     },
     endpointRenderer: {
       cancel: "Abbrechen",
@@ -187,6 +188,8 @@ export const translations: typeof enTranslations = {
         "Der Upload ist zu groß. Entferne oder verkleinere Dateien und versuche es erneut.",
       netFreeBlocked:
         "NetFree hat diese Anfrage blockiert. Wende dich an deine Netzwerkverwaltung.",
+      networkPortalBlocked:
+        "Dein Netzwerk oder eine WLAN-Anmeldeseite hat diese Anfrage abgefangen. Melde dich im Netzwerk an oder wechsle die Verbindung und versuche es erneut.",
       http_error: "HTTP-Fehler",
       validation_error: "Validierungsfehler",
       internal_error: "Interner Fehler",

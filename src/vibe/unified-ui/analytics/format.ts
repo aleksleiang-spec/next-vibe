@@ -186,7 +186,9 @@ export function formatPeriod(
     year: "numeric",
     timeZone: "UTC",
   });
-  return `${fmt.format(parseKey(from))} – ${fmt.format(parseKey(to))}`;
+  return from === to
+    ? fmt.format(parseKey(from))
+    : `${fmt.format(parseKey(from))} – ${fmt.format(parseKey(to))}`;
 }
 
 /** Nice axis maximum and tick values (4 ticks incl. 0). */

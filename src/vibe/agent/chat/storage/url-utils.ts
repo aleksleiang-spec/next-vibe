@@ -58,6 +58,11 @@ export function buildStorageFileUrl(
   return buildStorageFilePath(threadId, filename);
 }
 
+/** True for a plain file or directory name: no separators, NULs, "." or "..". */
+export function isSinglePathSegment(name: string): boolean {
+  return name !== "" && name !== "." && name !== ".." && !/[/\\\0]/.test(name);
+}
+
 /**
  * The pattern for storage file URLs is:
  *   /api/{locale}/vibe/agent/chat/threads/files/{threadId}/{filename}
@@ -72,7 +77,12 @@ export function parseStorageUrl(
   const match = /\/agent\/chat\/threads\/files\/([^/]+)\/([^/.]+)\.[^/]+$/.exec(
     url,
   );
-  if (!match?.[1] || !match[2]) {
+  if (
+    !match?.[1] ||
+    !match[2] ||
+    !isSinglePathSegment(match[1]) ||
+    !isSinglePathSegment(match[2])
+  ) {
     return null;
   }
   return { threadId: match[1], fileId: match[2] };

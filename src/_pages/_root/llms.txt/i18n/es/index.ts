@@ -2,13 +2,13 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   summary:
-    "{{appName}} es una plataforma de chat con IA con {{modelCount}} modelos de chat de {{providerCount}} laboratorios: convencionales, abiertos y sin censura. Eliges el nivel de contenido en cada chat. Pagas por uso con créditos. Código abierto y autoalojable.",
+    "En {{appName}} puedes chatear con {{modelCountClaim}} modelos de {{providerCount}} laboratorios. Hay modelos de uso general, abiertos y sin censura. Elige el filtro en cada conversación y paga con créditos según lo que uses. El código es abierto y puedes instalar la plataforma en tu servidor.",
   intro:
     "Modelos de chat, imagen, vídeo, música, voz y transcripción con un solo saldo de créditos. Úsalos en el navegador, desde la línea de comandos, como servidor MCP o mediante una API compatible con OpenAI y Anthropic. Construido sobre next-vibe, un framework TypeScript de código abierto en el que una sola definición de endpoint se convierte en la interfaz web, el comando CLI, la herramienta de IA y la herramienta MCP.",
   facts: {
     heading: "Detalles",
     models:
-      "Modelos: {{modelCount}} modelos de chat ({{mainstream}} convencionales, {{open}} abiertos, {{uncensored}} sin censura; {{legacyCount}} anteriores) de {{providerCount}} laboratorios, además de {{mediaCount}} modelos de imagen, vídeo, música, voz y transcripción.",
+      "Modelos: {{modelCount}} modelos de chat ({{currentCount}} actuales: {{mainstream}} convencionales, {{open}} abiertos, {{uncensored}} sin censura; más {{legacyCount}} anteriores) de {{providerCount}} laboratorios, además de {{mediaCount}} modelos de imagen, vídeo, música, voz y transcripción.",
     free: "Créditos gratis cada mes: {{guest}} sin cuenta, {{signedIn}} con una cuenta gratuita, {{max}} con una cuenta gratuita y la suscripción al boletín confirmada. Sin tarjeta.",
     paid: "Planes de pago: {{plans}}. Todos los planes se pueden pagar al año por el precio de {{yearMonths}} meses (Starter: {{subYearPrice}} al año). Los suscriptores pueden recargar con un paquete de {{packCredits}} créditos por un pago único de {{packPrice}}. Los créditos de los paquetes no caducan nunca.",
     planItem: "{{name}}: {{price}} al mes por {{credits}} créditos",
@@ -17,6 +17,8 @@ export const translations: typeof enTranslations = {
     api: "API: formatos OpenAI Chat Completions, OpenAI Responses y Anthropic Messages en una sola URL base ({{apiBaseUrl}}). La misma clave llama a {{mediaCount}} modelos multimedia mediante endpoints con formato OpenAI: /v1/images/generations, /v1/images/edits, /v1/audio/speech, /v1/audio/transcriptions, /v1/audio/translations, /v1/videos, /v1/music (vídeo y música se ejecutan como tareas asíncronas). Embeddings de texto para búsqueda y RAG: /v1/embeddings. Requiere una cuenta de pago: cualquier plan, desde {{subPrice}} al mes. Las cuentas gratuitas reciben HTTP 402. Sin límite fijo de peticiones: cada petición se cobra de tus créditos, con una protección antiabuso generosa.",
     uncensored:
       "Nivel sin censura: dos tipos de modelos. Los modelos abliterados son modelos convencionales a los que se les han extirpado las negativas de los pesos, así que responden en lugar de esquivar. UncensoredLM está entrenado con libros y documentos prohibidos en el internet convencional, lo que da como resultado un modelo con opiniones políticas contrarias. El nivel sin censura requiere confirmar una sola vez que eres mayor de 18 años.",
+    consent:
+      "Confirmación de +18 y filtros: al elegir el primer modelo sin censura, {{appName}} pregunta una sola vez si la persona tiene 18 años o más y acepta que estos modelos pueden escribir contenido ofensivo o falso. La respuesta se guarda en la cuenta (o en la sesión de invitado hasta el registro) y vale para el chat, la generación de imágenes y la API. Los modelos convencionales y abiertos no la necesitan. {{appName}} no añade ninguna capa de rechazos ni filtro de contenido propio sobre los modelos sin censura.",
     uncensoredLineup:
       "Modelos sin censura disponibles ahora ({{count}}, del más barato al más caro): {{models}}.",
     lineupItem: "{{name}} ({{credits}} créditos por mensaje)",
@@ -30,6 +32,23 @@ export const translations: typeof enTranslations = {
       "Idiomas del sitio: inglés ({{en}}), alemán ({{de}}), polaco ({{pl}}), francés ({{fr}}), italiano ({{it}}), español ({{es}}), eslovaco ({{sk}}), hindi ({{hi}}), portugués ({{pt}}) e indonesio ({{id}}).",
     founded:
       "Fundación: {{foundedYear}}. Construido sobre el framework de código abierto next-vibe.",
+  },
+  languages: {
+    heading: "Idiomas y páginas locales",
+    uncensoredHub: "IA sin censura",
+    row: "{{name}} ({{locale}}): [{{homeLabel}}]({{homeUrl}}) | [{{hubLabel}}]({{hubUrl}}) | [llms.txt]({{llmsUrl}})",
+    names: {
+      en: "Inglés",
+      de: "Alemán",
+      pl: "Polaco",
+      fr: "Francés",
+      it: "Italiano",
+      es: "Español",
+      sk: "Eslovaco",
+      hi: "Hindi",
+      pt: "Portugués",
+      id: "Indonesio",
+    },
   },
   pages: {
     heading: "Páginas principales",

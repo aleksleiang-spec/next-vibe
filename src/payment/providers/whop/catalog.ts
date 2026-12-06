@@ -164,6 +164,28 @@ function productTitle(productId: ProductIds): string {
 }
 
 /**
+ * Whop's receipt mail and membership pages never link back to the app, and a
+ * product without Whop "experiences" opens on an empty hub. The product page
+ * is the one Whop surface we control, so it says where the credits live.
+ * Whop limits: headline 80, description 1,500 characters.
+ */
+export function whopProductCopy(productId: ProductIds): {
+  headline: string;
+  description: string;
+} {
+  const definition = productsRepository.getProductDefinitions()[productId];
+  const credits = definition.isSubscription
+    ? `${definition.credits} credits every month`
+    : `${definition.credits} credits`;
+  return {
+    headline: "Use your credits at unbottled.ai".slice(0, 80),
+    description:
+      `${credits} in your unbottled.ai account. Whop handles the payment only. ` +
+      "Sign in at https://unbottled.ai to chat with every model.",
+  };
+}
+
+/**
  * A renewal variant charges `initial_price` ON TOP of the first renewal
  * (Whop shows it as "Initial fee" + "Renewal fee"), so plans carry
  * initial_price 0 and the plan price as renewal_price; packs carry the price
@@ -325,15 +347,42 @@ async function ensureProduct(
   state: CatalogState,
   productId: ProductIds,
   create: boolean,
+  logger: EndpointLogger,
 ): Promise<WhopResult<WhopProduct | null>> {
+  const copy = whopProductCopy(productId);
   const existing = state.products.get(productId);
   if (existing) {
-    return { ok: true, data: existing };
+    if (
+      !create ||
+      (existing.headline === copy.headline &&
+        existing.description === copy.description)
+    ) {
+      return { ok: true, data: existing };
+    }
+    // Best effort: stale product copy must never block a checkout.
+    const updated = await whopRequest({
+      method: "PATCH",
+      path: `/products/${existing.id}`,
+      schema: whopProductSchema,
+      body: copy,
+    });
+    if (!updated.ok) {
+      logger.warn("Whop product copy update failed", {
+        productId,
+        whopProductId: existing.id,
+        status: updated.status,
+        error: updated.message,
+      });
+      // One attempt per catalog load, not one warning per checkout.
+      state.products.set(productId, { ...existing, ...copy });
+      return { ok: true, data: existing };
+    }
+    state.products.set(productId, updated.data);
+    return { ok: true, data: updated.data };
   }
   if (!create) {
     return { ok: true, data: null };
   }
-  const definition = productsRepository.getProductDefinitions()[productId];
   const created = await whopRequest({
     method: "POST",
     path: "/products",
@@ -342,9 +391,7 @@ async function ensureProduct(
     body: {
       account_id: state.accountId,
       title: productTitle(productId),
-      description: `${definition.credits} credits${
-        definition.isSubscription ? " per month" : ""
-      } on unbottled.ai`,
+      ...copy,
       visibility: WHOP_PRODUCT_VISIBILITY,
       metadata: { ubProductId: productId },
     },
@@ -368,7 +415,12 @@ export async function ensureWhopVariant(
       return catalog;
     }
     const state = catalog.data;
-    const product = await ensureProduct(state, spec.productId, options.create);
+    const product = await ensureProduct(
+      state,
+      spec.productId,
+      options.create,
+      logger,
+    );
     if (!product.ok) {
       return product;
     }

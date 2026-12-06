@@ -1,14 +1,16 @@
 /**
  * Guest Media Cleanup Cron Task
- * Deletes guest media (leads never linked to an account) older than the
- * retention window. Runs daily.
+ * Deletes expired media from incognito chats and guest tool runs. Runs daily.
  */
 
 import "server-only";
 
 import { coreEnv } from "next-vibe/core/env";
 import { Environment } from "next-vibe/env/env-util";
-import { CRON_SCHEDULES, TASK_TIMEOUTS } from "next-vibe/tasks/constants";
+import {
+  CRON_SCHEDULE_HELPERS,
+  TASK_TIMEOUTS,
+} from "next-vibe/tasks/constants";
 import { CronTaskPriority, TaskCategory } from "next-vibe/tasks/enum";
 import {
   createCronTask,
@@ -26,7 +28,7 @@ const guestMediaCleanupTask = createCronTask(definitions.POST, tools.POST, {
   id: GUEST_MEDIA_CLEANUP_TASK_ID,
   name: "task.name",
   description: "task.description",
-  schedule: CRON_SCHEDULES.DAILY_6AM,
+  schedule: CRON_SCHEDULE_HELPERS.dailyAt(6, 22),
   category: TaskCategory.MAINTENANCE,
   enabled:
     coreEnv.NODE_ENV === Environment.PRODUCTION && !coreEnv.IS_PREVIEW_MODE,

@@ -2,24 +2,26 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "AI tanpa sensor gratis: yang benar-benar Anda dapat (2026)",
+    title: "Chat AI Tanpa Sensor Gratis: Isi Tiap Paket Gratis (2026)",
     description:
       "AI tanpa sensor gratis, dicek: Venice, uncensored.ai, FreedomGPT, Gab AI, NanoGPT, OpenRouter, LM Studio, Ollama, {{appName}}. Batas, filter, jebakan.",
     category: "Panduan",
     imageAlt: "Perbandingan pilihan AI tanpa sensor gratis",
     keywords:
-      "AI tanpa sensor gratis, AI uncensored gratis, chat AI tanpa sensor gratis, AI tanpa sensor tanpa daftar, AI gratis tanpa batasan, chatbot tanpa sensor gratis, AI tanpa sensor tanpa batas, free uncensored AI, {{appName}}",
+      "AI tanpa sensor gratis, chat AI tanpa sensor gratis, chat AI uncensored gratis, uncensored AI chat free, AI uncensored gratis, AI tanpa sensor tanpa daftar, AI gratis tanpa batasan, chatbot tanpa sensor gratis, AI tanpa sensor tanpa batas, free uncensored AI, {{appName}}",
   },
   hero: {
     backToBlog: "Kembali ke blog",
     category: "Panduan",
     readTime: "8 menit baca",
-    title: "AI tanpa sensor gratis. Apa arti gratis sebenarnya.",
+    title: "Chat AI tanpa sensor gratis. Apa arti gratis sebenarnya.",
     subtitle:
       "{{count}} pilihan gratis plus {{appName}}, dicek di halaman harga, filter dan privasi masing-masing. Semua batas yang tidak disebut di landing page.",
   },
   intro: {
-    lead: "Gratis dan tanpa sensor: banyak situs menjanjikannya. Lalu muncul batas harian setelah tiga jawaban, model dasar alih-alih yang bagus, verifikasi email sebelum dapat kredit, atau unduhan 40 GB.",
+    lead: "Ya, Anda bisa chat dengan AI tanpa sensor secara gratis: {{appName}} memberi {{guestCredits}} kredit per bulan tanpa akun, sekitar {{cheapMessages}} pesan di {{cheapName}}. Banyak situs lain juga menjanjikan gratis dan tanpa sensor; lalu muncul batas harian, model dasar alih-alih yang bagus, atau unduhan 40 GB.",
+    leadNone:
+      "Gratis dan tanpa sensor: banyak situs menjanjikannya. Lalu muncul batas harian setelah tiga jawaban, model dasar alih-alih yang bagus, verifikasi email sebelum dapat kredit, atau unduhan 40 GB.",
     p2: "Berikut apa yang benar-benar diberikan tiap pilihan secara gratis, menurut halamannya sendiri (terakhir dicek {{date}}). Terus terang: kami membeli model dari sebagian penyedia ini dan menawarkannya di chat kami. Jika mereka memberi lebih banyak secara gratis, kami bilang.",
   },
   short: {
@@ -45,6 +47,20 @@ export const translations: typeof enTranslations = {
       "Perangkat kerasnya: pesan lokal tidak berbiaya, tapi model yang bagus butuh banyak memori dan kartu grafis yang kuat.",
     callout:
       "Setiap model yang di-hosting melihat prompt Anda, gratis maupun berbayar. Hanya aplikasi lokal yang menyimpannya di perangkat Anda.",
+  },
+  budget: {
+    title: "Seberapa jauh kredit gratisnya cukup",
+    intro:
+      "Tiga model tanpa sensor termurah, dengan harga live. Masing-masing satu pesan acuan; chat panjang dan jawaban panjang lebih mahal.",
+    colModel: "Model",
+    colPrice: "Per pesan",
+    colGuest: "Dengan {{guestCredits}} kredit tamu",
+    colAccount: "Dengan {{freeCredits}} kredit akun",
+    messages: "sekitar {{count}} pesan",
+    footnote:
+      "Kredit gratis diperbarui tiap bulan. Habis di tengah bulan? Tunggu pembaruan, buat akun gratis, atau pilih paket.",
+    restrictionsLink: "AI tanpa batasan: apa yang hilang, apa yang tetap",
+    bestLink: "AI tanpa sensor terbaik untuk tiap tugas",
   },
   table: {
     title: "Semua pilihan gratis dalam satu tabel",

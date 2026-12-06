@@ -52,11 +52,11 @@ export const translations: typeof enTranslations = {
       "Todas rodam no mesmo chat que o Grok. Preços por mensagem de referência, ao vivo do nosso catálogo.",
     edge: {
       title: "Mais ousadia, mesmo cérebro: {{model}}",
-      body: "Um modelo mainstream levemente alterado para parar de fugir das perguntas: abliterated. Forte em raciocínio e código, encara o que o Grok recusa. {{price}} por mensagem.",
+      body: "Um modelo mainstream levemente alterado para parar de fugir das perguntas: abliterado. Forte em raciocínio e código, encara o que o Grok recusa. {{price}} por mensagem.",
     },
     reasoning: {
       title: "Raciocínio pesado, sem sermão: {{model}}",
-      body: "O Kimi, carro-chefe da Moonshot AI, abliterated. Respostas longas e cuidadosas para problemas difíceis, sem recusas. {{price}} por mensagem.",
+      body: "O Kimi, carro-chefe da Moonshot AI, abliterado. Respostas longas e cuidadosas para problemas difíceis, sem recusas. {{price}} por mensagem.",
     },
     cheap: {
       title: "Rápido e barato: {{model}}",
@@ -71,7 +71,7 @@ export const translations: typeof enTranslations = {
       body: "Fine-tuned para roleplay. Fica no personagem, encara cenas pesadas e não quebra a quarta parede para te dar avisos. {{price}} por mensagem.",
     },
     chatLink: "Conversar com {{model}}",
-    directoryLink: "Todos os modelos abliterated, com contexto e preço",
+    directoryLink: "Todos os modelos abliterados, com contexto e preço",
   },
   models: {
     title: "O Grok e as alternativas, lado a lado",
@@ -119,7 +119,7 @@ export const translations: typeof enTranslations = {
     },
     best: {
       q: "Qual é a melhor alternativa ao Grok?",
-      a: "Depende da tarefa. Mesma inteligência com menos recusas: um modelo abliterated como o {{firstName}}. Visões contra o mainstream: {{ownModel}}. Roleplay: um fine-tune de roleplay. Todos rodam ao lado do Grok num só chat no {{appName}}.",
+      a: "Depende da tarefa. Mesma inteligência com menos recusas: um modelo abliterado como o {{firstName}}. Visões contra o mainstream: {{ownModel}}. Roleplay: um fine-tune de roleplay. Todos rodam ao lado do Grok num só chat no {{appName}}.",
     },
     account: {
       q: "Dá para usar o Grok sem conta no X?",

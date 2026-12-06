@@ -45,6 +45,7 @@ export const { POST, tools } = endpointsHandler({
         // Dev/test browser E2E scope (next-handler) — the stream builds its own
         // thread context, so the scope must be handed over explicitly.
         fixtureScopeId: toolExecutionContext.fixtureScopeId,
+        httpReceivedAt: toolExecutionContext.httpReceivedAt,
       }),
   },
 });

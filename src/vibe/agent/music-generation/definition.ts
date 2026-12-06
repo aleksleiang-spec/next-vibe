@@ -54,6 +54,7 @@ const { POST } = createEndpoint({
   timeoutMs: 0,
   icon: "music",
   category: "ai",
+  ui: { scope: "self", webPage: { path: "create/music" } },
   subCategory: "Generation",
   tags: ["tags.music", "tags.generation", "tags.ai"],
   dynamicTitle: ({ request }) => {

@@ -246,6 +246,33 @@ it("resolves verified crawler documents as leadless public users without enablin
   requestHeaders.delete(VERIFIED_CRAWLER_HEADER);
 });
 
+it("keeps a protected account lookup refused and identifies the crawler document", async () => {
+  const { UserRepository } = await import("next-vibe/identity/user/repository");
+  const logger = createEndpointLogger(false, defaultLocale);
+  const report = mock<typeof logger.error>();
+  requestHeaders.set(VERIFIED_CRAWLER_HEADER, "1");
+  try {
+    const result = await UserRepository.getUserByAuth(
+      { roles: [UserRole.ADMIN] },
+      defaultLocale,
+      { ...logger, error: report },
+    );
+    expect(result.success).toBe(false);
+    expect(report).toHaveBeenCalledWith(
+      "Error getting authenticated user",
+      expect.objectContaining({
+        stage: "verify-session",
+        errorKey: "errorTypes.unauthorized",
+        authDocumentMode: "verified-crawler",
+        hasSessionCookie: false,
+        hasLeadCookie: false,
+      }),
+    );
+  } finally {
+    requestHeaders.delete(VERIFIED_CRAWLER_HEADER);
+  }
+});
+
 it("marks verified crawler HTML before starting browser telemetry", async () => {
   const { tanstackLoader, TanstackPage } = await import("@/_pages/layout");
   const params = Promise.resolve({ locale: defaultLocale });

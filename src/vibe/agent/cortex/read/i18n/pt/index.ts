@@ -20,14 +20,25 @@ export const translations: typeof enTranslations = {
         description:
           "Qual arquivo abrir. Use a raiz do seu idioma (ex.: /erinnerungen/ para DE, /wspomnienia/ para PL). Exemplo: /documents/notes/ideas.md",
       },
+      startLine: {
+        label: "Linha inicial",
+        description: "Comece a leitura nesta linha. A primeira linha é a 1.",
+      },
       maxLines: {
         label: "Máximo de linhas",
         description: "Mostrar apenas essa quantidade de linhas",
+      },
+      download: {
+        label: "Baixar",
+        description: "Entrega o próprio arquivo em vez de exibi-lo",
       },
     },
     submitButton: {
       label: "Ler",
       loadingText: "Lendo...",
+    },
+    download: {
+      label: "Baixar o arquivo",
     },
     emptyFile: "Este arquivo está vazio.",
     response: {
@@ -38,6 +49,7 @@ export const translations: typeof enTranslations = {
       readonly: { text: "Somente leitura" },
       nodeType: { text: "Tipo" },
       updatedAt: { content: "Atualizado" },
+      downloadUrl: { content: "Link para baixar" },
     },
     errors: {
       validation: {

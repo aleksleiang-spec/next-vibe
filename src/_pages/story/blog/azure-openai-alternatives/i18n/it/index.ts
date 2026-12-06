@@ -4,11 +4,11 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Azure OpenAI senza censura: alternative | {{appName}}",
     description:
-      "Azure filtra ogni modello di default e vieta i chatbot erotici e romantici anche senza filtri. Confronta {{appName}}, OpenRouter, Venice e API abliterated.",
+      "Azure filtra ogni modello e vieta i chatbot erotici anche a filtri spenti. Confronta {{appName}}, OpenRouter, Venice e API senza censura.",
     category: "Guida per sviluppatori",
     imageAlt: "Alternative senza censura ad Azure OpenAI, a confronto",
     keywords:
-      "alternativa senza censura ad Azure OpenAI, alternativa ad Azure OpenAI, disattivare filtro contenuti Azure OpenAI, Azure OpenAI senza filtro contenuti, filtro contenuti modificato Azure, opt-out abuse monitoring Azure, Azure OpenAI NSFW, API LLM senza filtro contenuti, API LLM senza censura, API modelli abliterated, {{appName}}",
+      "alternativa senza censura ad Azure OpenAI, alternativa ad Azure OpenAI, disattivare filtro contenuti Azure OpenAI, Azure OpenAI senza filtro contenuti, filtro contenuti modificato Azure, opt-out abuse monitoring Azure, Azure OpenAI NSFW, API LLM senza filtro contenuti, API LLM senza censura, API modelli abliterati, API modelli abliterated, {{appName}}",
   },
   hero: {
     backToBlog: "Torna al blog",
@@ -36,7 +36,7 @@ export const translations: typeof enTranslations = {
     sunset:
       "Fine dell'opt-out: il changelog di Microsoft del 17 novembre 2026 dice che Modified Abuse Monitoring non sarà più disponibile per i modelli rilasciati dal 1 novembre 2026, a partire da una data ancora da annunciare.",
     models:
-      "Nessun modello senza censura: nel catalogo non abbiamo trovato modelli abliterated o senza censura. Ci sono modelli DeepSeek e Llama, nessuno abliterated.",
+      "Nessun modello senza censura: nel catalogo non abbiamo trovato modelli abliterati o senza censura. Ci sono modelli DeepSeek e Llama, nessuno abliterato.",
     callout:
       "In sintesi: su Azure un'app di narrativa per adulti o di companion viola il Code of Conduct, qualunque siano le impostazioni del filtro.",
   },
@@ -60,7 +60,7 @@ export const translations: typeof enTranslations = {
       "Fatturazione: un unico saldo di crediti, con il nostro ricarico del {{markup}}% su quanto paghiamo a monte. Qualsiasi piano da {{apiSubPrice}} al mese sblocca le chiavi API. Al momento: {{payment}}.",
     limits:
       "Limiti: {{burst}} richieste al minuto e {{streams}} stream simultanei per chiave come tetto anti-abuso. I limiti di frequenza a monte passano così come sono.",
-    weak: "Dove Azure ci batte: non abbiamo report SOC 2, BAA, SLA né scelta della regione. Ogni prompt passa da noi al provider che serve il modello. Il nostro ricarico del {{markup}}% ci rende più cari per token dei router abliterated qui sotto. E niente endpoint per embeddings.",
+    weak: "Dove Azure ci batte: non abbiamo report SOC 2, BAA, SLA né scelta della regione. Ogni prompt passa da noi al provider che serve il modello. Il nostro ricarico del {{markup}}% ci rende più cari per token dei router abliterati qui sotto. E niente endpoint per embeddings.",
     before: "Prima: il client Azure OpenAI",
     after: "Dopo: lo stesso SDK, puntato su {{appName}}",
     codeNote:
@@ -90,7 +90,8 @@ export const translations: typeof enTranslations = {
   },
   stay: {
     title: "Quando restare su Azure",
-    intro: "A volte il filtro è il prezzo da pagare per le certificazioni che ti servono.",
+    intro:
+      "A volte il filtro è il prezzo da pagare per le certificazioni che ti servono.",
     compliance:
       "Ti servono programmi di conformità, residenza regionale dei dati e un account team. Gli hyperscaler vendono questo. Bedrock, per esempio, elenca ISO, SOC, CSA STAR, idoneità HIPAA e FedRAMP High in GovCloud.",
     privacy:
@@ -115,7 +116,7 @@ export const translations: typeof enTranslations = {
     },
     best: {
       q: "Qual è la migliore alternativa senza censura ad Azure OpenAI?",
-      a: "Token abliterated più economici: OpenUncensored o Refuseless. Enorme catalogo mainstream: OpenRouter. Modelli senza censura propri di Venice: Venice. Prompt che non lasciano mai le tue macchine: Ollama, LM Studio o vLLM. Modelli senza censura, aperti e mainstream più una chat di team su una sola chiave OpenAI e Anthropic: {{appName}}.",
+      a: "Token abliterati più economici: OpenUncensored o Refuseless. Enorme catalogo mainstream: OpenRouter. Modelli senza censura propri di Venice: Venice. Prompt che non lasciano mai le tue macchine: Ollama, LM Studio o vLLM. Modelli senza censura, aperti e mainstream più una chat di team su una sola chiave OpenAI e Anthropic: {{appName}}.",
     },
     sdk: {
       q: "Posso tenere il mio codice SDK Azure OpenAI?",

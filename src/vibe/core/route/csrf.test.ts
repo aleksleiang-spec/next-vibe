@@ -287,3 +287,74 @@ describe("validateCsrf", () => {
     ).toEqual({ valid: true, checked: false });
   });
 });
+
+describe("validateCsrf cross-site cookie reads", () => {
+  function getReq(headers: Record<string, string>): NextRequest {
+    return new NextRequest(
+      new URL("/api/en-US/agent/chat/threads", "https://unbottled.ai"),
+      { method: "GET", headers },
+    );
+  }
+  const crossSiteCors = {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    origin: "https://attacker.example",
+    referer: "https://attacker.example/page",
+  };
+
+  it("rejects a readable cross-site GET that carries the session cookie", () => {
+    expect(
+      validateCsrf(
+        getReq({ cookie: SESSION_COOKIES, ...crossSiteCors }),
+        Methods.GET,
+        APP_ORIGIN,
+      ),
+    ).toEqual({ valid: false, reason: "csrf_cross_site" });
+  });
+
+  it("rejects a readable cross-site GET that carries only the lead cookie", () => {
+    expect(
+      validateCsrf(
+        getReq({ cookie: GUEST_COOKIES, ...crossSiteCors }),
+        Methods.GET,
+        APP_ORIGIN,
+      ),
+    ).toEqual({ valid: false, reason: "csrf_cross_site" });
+  });
+
+  const allowedReads: { case: string; headers: Record<string, string> }[] = [
+    { case: "same-origin fetch", headers: { cookie: SESSION_COOKIES, "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors" } },
+    { case: "cross-site navigation", headers: { cookie: SESSION_COOKIES, "sec-fetch-site": "cross-site", "sec-fetch-mode": "navigate" } },
+    { case: "cross-site no-cors pixel", headers: { cookie: GUEST_COOKIES, "sec-fetch-site": "cross-site", "sec-fetch-mode": "no-cors" } },
+    { case: "cross-site fetch without cookies", headers: { ...crossSiteCors } },
+    { case: "Bearer API client without cookies", headers: { ...crossSiteCors, authorization: "Bearer key" } },
+    { case: "rewritten metadata from our own origin", headers: { cookie: SESSION_COOKIES, ...crossSiteCors, origin: APP_ORIGIN } },
+    { case: "rewritten metadata with our own referrer", headers: { cookie: SESSION_COOKIES, ...crossSiteCors, origin: "", referer: `${APP_ORIGIN}/en-US/threads` } },
+    { case: "no Fetch Metadata", headers: { cookie: SESSION_COOKIES } },
+  ];
+  it.each(allowedReads)("allows a GET for $case", ({ headers }) => {
+    expect(validateCsrf(getReq(headers), Methods.GET, APP_ORIGIN)).toEqual({
+      valid: true,
+      checked: false,
+    });
+  });
+
+  it("rejects cross-site cookie reads even with a Bearer or Basic Authorization header", () => {
+    for (const headers of [
+      { cookie: SESSION_COOKIES, ...crossSiteCors, authorization: "Bearer junk" },
+      { cookie: GUEST_COOKIES, ...crossSiteCors, authorization: "Bearer " },
+      { cookie: SESSION_COOKIES, ...crossSiteCors, authorization: "Basic x" },
+      {
+        cookie: SESSION_COOKIES,
+        ...crossSiteCors,
+        origin: "https://attacker.example",
+        referer: `${APP_ORIGIN}/en-US/threads`,
+      },
+    ]) {
+      expect(validateCsrf(getReq(headers), Methods.GET, APP_ORIGIN)).toEqual({
+        valid: false,
+        reason: "csrf_cross_site",
+      });
+    }
+  });
+});

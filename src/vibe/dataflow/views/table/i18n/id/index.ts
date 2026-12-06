@@ -27,4 +27,8 @@ export const translations: typeof enTranslations = {
   yes: "Ya",
   no: "Tidak",
   missing: "Tidak ada nilai",
+  clearSearch: "Hapus pencarian",
+  peek: "Pratinjau",
+  loading: "Memuat hasil…",
+  exportMatchingCsv: "Ekspor hasil yang cocok ke CSV",
 };

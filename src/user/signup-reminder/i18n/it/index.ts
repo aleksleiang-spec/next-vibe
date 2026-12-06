@@ -12,7 +12,7 @@ export const translations: typeof enTranslations = {
     container: {
       title: "Promemoria registrazione",
       description:
-        "Registrazioni in sospeso, ultima email da 2 a 24 ore fa, mai confermate",
+        "Registrazioni in sospeso, ultima email da 40 minuti a 24 ore fa, mai confermate",
     },
     fields: {
       batchSize: {
@@ -60,6 +60,6 @@ export const translations: typeof enTranslations = {
   task: {
     name: "Promemoria di registrazione",
     description:
-      "Ogni 30 minuti: un promemoria alle registrazioni ancora non confermate 2 ore dopo l’ultima email",
+      "Ogni 30 minuti: un promemoria alle registrazioni ancora non confermate 40 minuti dopo l’ultima email",
   },
 };

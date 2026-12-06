@@ -19,7 +19,7 @@ export const translations: typeof enTranslations = {
       "Kling, Seedance, Veo, Sora, Wan, Hailuo, Grok Imagine a Gemini Omni. Úprimný stav filtrov, cena za sekundu, dĺžka klipu, snímky a zvuk.",
   },
   intro: {
-    lead: "Na {{appName}} dnes nebeží žiadny video model bez cenzúry a nebudeme tvrdiť opak. Všetkých {{modelCount}} video modelov od {{labCount}} tímov beží za filtrami svojich vývojárov a poskytovateľov. Klipy stoja od {{cheapestClipPrice}}, bez vodoznaku od nás. Bez cenzúry na tom istom zostatku: obrazové modely ({{uncensoredImageCount}}) a četové modely ({{uncensoredChatCount}}), od abliterated modelov po UncensoredLM, trénovaný na knihách a dokumentoch zakázaných na mainstreamovom internete.",
+    lead: "Na {{appName}} bežia dva video modely bez cenzúry: Seedance 2.5 Uncensored a Seedance 2.5 Flash Uncensored. Po jednorazovom potvrdení, že máte 18 rokov, ukážu nahotu a zmyselné scény; explicitný sex stále vychádza zjemnený. Ostatné video modely od {{labCount}} vývojárov patria do našej otvorenej kategórie a bežia za filtrami svojich poskytovateľov. Spolu {{modelCount}} video modelov, klipy od {{cheapestClipPrice}}, bez nášho vodoznaku. Na úplne explicitné generovanie z rovnakého zostatku máme {{uncensoredImageCount}} obrázkových a {{uncensoredChatCount}} chatových modelov bez cenzúry, medzi nimi abliterované modely a UncensoredLM, trénovaný na knihách a dokumentoch zakázaných na bežnom internete.",
     p2: "Nižšie: všetky video modely z nášho katalógu vedľa seba (vstupy, prvá a posledná snímka, dĺžka, rozlíšenie, zvuk a skutočná cena za sekundu), výber podľa úlohy, priame porovnania, ako vytvoríš klip v čete alebo na stránke generátora videa a úprimné limity.",
   },
   table: {
@@ -166,14 +166,14 @@ export const translations: typeof enTranslations = {
     time: "Vytvorenie videa trvá približne minútu až niekoľko minút. Ak dlhšia úloha prekročí časový limit, nič za ňu neplatíš.",
     cost: "Video je najdrahší druh médií na {{appName}}. Návrhy rob na lacnom modeli a drahší použi až na výsledný záber.",
     filters:
-      "Všetky tunajšie modely na video pochádzajú zo zavedených výskumných tímov a používajú filtre poskytovateľa. Ten môže odmietnuť explicitný sexuálny obsah, skutočné verejne známe osoby, maloletých či drastické násilie. Za odmietnutie neplatíš.",
+      "Väčšina video modelov pochádza od veľkých vývojárov a beží za moderovaním svojho poskytovateľa. Explicitný sexuálny obsah, skutočné verejné osobnosti, maloletí či násilie môžu byť odmietnuté už u poskytovateľa. To odmietnutie je jeho, nie naše, a nič vás nestojí. Dva modely Seedance 2.5 Uncensored filter nahoty nemajú, kontrola výstupu od ByteDance však klip ešte môže zastaviť, tiež bez poplatku.",
     chatControls:
       "V čete sa používa predvolená dĺžka, rozlíšenie a pomer strán. Na stránke generátora ich môžeš nastaviť sám.",
     snap: "Každý model podporuje určité dĺžky. Požiadavka z četu sa upraví na najbližšiu z nich, preto môže mať video o niečo viac či menej než {{seconds}} sekúnd.",
     legacy:
       "Tabuľka vynecháva staršie modely ({{legacyCount}}). V úplnom katalógu ich stále nájdeš.",
     callout:
-      "Necenzurované modely ponúkame na četovanie. Video vytvárajú modely zavedených poskytovateľov s ich obsahovými filtrami. Explicitný obsah negenerujú.",
+      "Naše video modely bez cenzúry sú Seedance 2.5 Uncensored a jeho verzia Flash: nahota a zmyselné scény áno, explicitný sex zjemnený. Každý iný video model beží za filtrami svojho poskytovateľa.",
   },
   faq: {
     title: "Časté otázky",
@@ -207,10 +207,10 @@ export const translations: typeof enTranslations = {
     },
     uncensored: {
       q: "Je k dispozícii necenzurovaný generátor videa?",
-      a: "Tu nie, a netvárime sa inak. Všetkých {{modelCount}} video modelov na {{appName}} beží za filtrami svojich vývojárov a poskytovateľov. Na tvorbu bez cenzúry z toho istého zostatku máš obrazové modely ({{uncensoredImageCount}}) a četové modely ({{uncensoredChatCount}}) bez cenzúry: abliterated modely a UncensoredLM.",
+      a: "Áno, pokiaľ ide o nahotu a zmyselné scény: Seedance 2.5 Uncensored a Seedance 2.5 Flash Uncensored, po jednorazovom potvrdení, že máte 18 rokov. Explicitný sex vychádza zjemnený a nebudeme tvrdiť opak. Ostatné video modely patria do našej otvorenej kategórie a bežia za filtrami svojich poskytovateľov. Na úplne explicitný obsah použite našich {{uncensoredImageCount}} obrázkových alebo {{uncensoredChatCount}} chatových modelov bez cenzúry (abliterované modely plus UncensoredLM).",
     },
     imageLink: "Generátor obrázkov AI bez cenzúry: modely a ceny",
-    abliteratedLink: "Abliterated modely online: vyskúšaj ich v prehliadači",
+    abliteratedLink: "Abliterované modely online: vyskúšaj ich v prehliadači",
     noSignUpLink: "AI čet bez cenzúry a bez registrácie: kredity hostí",
     apiLink: "AI API bez cenzúry: kompatibilné s OpenAI a Anthropic",
     faqLink: "FAQ o AI bez cenzúry: priame odpovede",

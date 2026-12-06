@@ -24,6 +24,7 @@ import {
   basename,
   DOCUMENTS_PREFIX,
   getPathValidationError,
+  getRemovedTemplatePaths,
   MEMORIES_PREFIX,
   normalizePath,
   normalizeToCanonicalPath,
@@ -456,7 +457,11 @@ export class CortexTreeRepository {
           let allNodes = filteredNodes;
           if (path.startsWith(MEMORIES_PREFIX)) {
             const { getMemoryTemplates } = await import("../seeds/templates");
-            const templates = getMemoryTemplates(locale);
+            // Templates the user deleted or moved away leave tombstones.
+            const removed = await getRemovedTemplatePaths(userId);
+            const templates = getMemoryTemplates(locale).filter(
+              (item) => !removed.has(item.path),
+            );
             const existingPaths = new Set(filteredNodes.map((n) => n.path));
             const templateNodes: typeof filteredNodes = [];
             for (const item of templates) {

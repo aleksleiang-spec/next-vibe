@@ -19,8 +19,16 @@ import { EyeOff } from "next-vibe/ui/components/icons/EyeOff";
 import { MessageSquare } from "next-vibe/ui/components/icons/MessageSquare";
 import { Scale } from "next-vibe/ui/components/icons/Scale";
 import { JsonLd } from "next-vibe/ui/components/json-ld";
-import { ExternalLink } from "next-vibe/ui/components/link";
+import { ExternalLink, Link } from "next-vibe/ui/components/link";
 import { Span } from "next-vibe/ui/components/span";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "next-vibe/ui/components/table";
 import type { JSX } from "react";
 
 import { buildFaqStructuredData } from "@/_pages/_components/faq-structured-data";
@@ -38,6 +46,7 @@ import {
   ArticleLead,
   ArticleList,
   ArticleP,
+  ArticleScroll,
   ArticleSection,
 } from "../../_shared/article";
 import { Callout, CardLink, Cta } from "../../_shared/marketing";
@@ -62,6 +71,7 @@ import {
 import type { UsParams } from "../../compare/_shared/us-facts";
 import { scopedTranslation as compareScopedTranslation } from "../../compare/i18n";
 import type { RelatedModelLink } from "../related-models-data";
+import type { UncensoredRow } from "../uncensored-rows";
 import { scopedTranslation } from "./i18n";
 
 export const revalidate = 3600;
@@ -84,6 +94,9 @@ const FREE_OPTIONS: readonly PlatformKey[] = [
   "ollama",
 ];
 
+/** Cheapest uncensored models shown in the "how far free credits go" table. */
+const BUDGET_ROWS = 3;
+
 const FAQ_KEYS: readonly (
   | "best"
   | "noAccount"
@@ -98,6 +111,8 @@ export interface FreeUncensoredAiPageData {
   /** Our live facts, flattened for i18n (credits, plans, models, upstream). */
   us: UsParams;
   relatedModels: RelatedModelLink[];
+  /** The cheapest live uncensored chat models, cheapest first. */
+  budget: UncensoredRow[];
 }
 
 export async function tanstackLoader({
@@ -106,12 +121,18 @@ export async function tanstackLoader({
   const { locale } = await params;
   const { loadUsFacts, usParams } =
     await import("../../compare/_shared/us-facts");
-  const facts = await loadUsFacts(locale);
+  const { loadUncensoredRows } = await import("../uncensored-rows-data");
   const { loadRelatedModels } = await import("../related-models-data");
+  const [facts, uncensoredRows, relatedModels] = await Promise.all([
+    loadUsFacts(locale),
+    loadUncensoredRows(locale),
+    loadRelatedModels(SLUG),
+  ]);
   return {
     locale,
     us: usParams(facts),
-    relatedModels: await loadRelatedModels(SLUG),
+    relatedModels,
+    budget: uncensoredRows.slice(0, BUDGET_ROWS),
   };
 }
 
@@ -132,10 +153,22 @@ export const generateMetadata = async ({
   });
 };
 
+/** Whole reference messages a credit allowance buys on one model. */
+function messagesFor(
+  credits: string | number,
+  row: UncensoredRow | undefined,
+): number {
+  const allowance = Number(credits);
+  return row === undefined || !(row.creditsPerMessage > 0)
+    ? 0
+    : Math.floor(allowance / row.creditsPerMessage);
+}
+
 export function TanstackPage({
   locale,
   us,
   relatedModels,
+  budget,
 }: FreeUncensoredAiPageData): JSX.Element {
   const { t } = scopedTranslation.scopedT(locale);
   const { t: compareT } = compareScopedTranslation.scopedT(locale);
@@ -144,6 +177,8 @@ export function TanstackPage({
     ...us,
     date: formatCompareDate(COMPARE_LATEST_CHECK_DATE, locale),
     count: FREE_OPTIONS.length,
+    cheapName: budget[0]?.name ?? "",
+    cheapMessages: messagesFor(us.guestCredits, budget[0]),
   };
   const rows = [
     usRow(locale, compareT, us),
@@ -168,7 +203,9 @@ export function TanstackPage({
 
       <ArticleBody>
         <Div className="flex flex-col gap-5">
-          <ArticleLead>{t("intro.lead")}</ArticleLead>
+          <ArticleLead>
+            {t(budget.length > 0 ? "intro.lead" : "intro.leadNone", stats)}
+          </ArticleLead>
           <ArticleP>{t("intro.p2", stats)}</ArticleP>
         </Div>
 
@@ -235,6 +272,72 @@ export function TanstackPage({
             />
           </Div>
         </ArticleSection>
+
+        {budget.length > 0 && (
+          <ArticleSection
+            id="budget"
+            title={t("budget.title")}
+            intro={t("budget.intro", stats)}
+          >
+            <ArticleScroll>
+              <Div className="overflow-hidden rounded-xl border border-border bg-card">
+                <Table className="min-w-[34rem]">
+                  <TableHeader>
+                    <TableRow className="bg-muted/50 hover:bg-muted/50">
+                      <TableHead className="text-xs font-semibold uppercase tracking-wide">
+                        {t("budget.colModel")}
+                      </TableHead>
+                      <TableHead className="text-xs font-semibold uppercase tracking-wide">
+                        {t("budget.colPrice")}
+                      </TableHead>
+                      <TableHead className="text-xs font-semibold uppercase tracking-wide">
+                        {t("budget.colGuest", stats)}
+                      </TableHead>
+                      <TableHead className="text-xs font-semibold uppercase tracking-wide">
+                        {t("budget.colAccount", stats)}
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {budget.map((row) => (
+                      <TableRow key={row.id} data-model={row.id}>
+                        <TableCell className="align-top text-sm">
+                          <Link href={row.chatHref} className={LINK_CLASS}>
+                            {row.name}
+                          </Link>
+                        </TableCell>
+                        <TableCell className="align-top text-sm tabular-nums text-muted-foreground">
+                          {row.messagePrice}
+                        </TableCell>
+                        <TableCell className="align-top text-sm tabular-nums text-foreground">
+                          {t("budget.messages", {
+                            count: messagesFor(us.guestCredits, row),
+                          })}
+                        </TableCell>
+                        <TableCell className="align-top text-sm tabular-nums text-foreground">
+                          {t("budget.messages", {
+                            count: messagesFor(us.freeCredits, row),
+                          })}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </Div>
+            </ArticleScroll>
+            <ArticleP>{t("budget.footnote")}</ArticleP>
+            <Div className="flex flex-col">
+              <CardLink
+                href={`/${locale}/story/blog/ai-with-no-restrictions`}
+                label={t("budget.restrictionsLink")}
+              />
+              <CardLink
+                href={`/${locale}/story/blog/best-uncensored-ai`}
+                label={t("budget.bestLink")}
+              />
+            </Div>
+          </ArticleSection>
+        )}
 
         <ArticleSection
           id="options"

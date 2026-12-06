@@ -38,7 +38,7 @@ export const translations: typeof enTranslations = {
     uncensored:
       "Non censuré : zéro refus. Explicite, violent, tabou : la scène se joue telle qu'elle est écrite.",
     twoKinds:
-      "Le non censuré existe en deux versions. La plupart des modèles non censurés sont des modèles grand public dont on a retiré les refus, par abliteration ou par un fine-tuning de décensure. Ils ne disent plus non, mais gardent la vision du monde du modèle d'origine : une scène sombre peut encore glisser vers quelque chose de plus sage. {{ownName}} est l'autre version : entraîné sur des livres et des documents bannis de l'internet grand public. Sa propre vision du monde, rien qui ramène l'histoire en terrain sûr.",
+      "Le non censuré existe en deux versions. La plupart des modèles non censurés sont des modèles grand public dont on a retiré les refus, par ablitération ou par un fine-tuning de décensure. Ils ne disent plus non, mais gardent la vision du monde du modèle d'origine : une scène sombre peut encore glisser vers quelque chose de plus sage. {{ownName}} est l'autre version : entraîné sur des livres et des documents bannis de l'internet grand public. Sa propre vision du monde, rien qui ramène l'histoire en terrain sûr.",
   },
   table: {
     title: "Les modèles de roleplay, côte à côte",

@@ -3,6 +3,7 @@ export const STORAGE_PURGE_TASK_ID = "storage-purge";
 export const StoragePurgeReasonDB = [
   "accountDeletion",
   "leadRetention",
+  "threadDeletion",
 ] as const;
 export type StoragePurgeReason = (typeof StoragePurgeReasonDB)[number];
 

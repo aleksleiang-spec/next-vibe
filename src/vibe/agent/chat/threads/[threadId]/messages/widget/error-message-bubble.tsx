@@ -12,13 +12,11 @@ import { Button } from "next-vibe/ui/components/button";
 import { Div } from "next-vibe/ui/components/div";
 import { AlertCircle } from "next-vibe/ui/components/icons/AlertCircle";
 import { CheckCircle2 } from "next-vibe/ui/components/icons/CheckCircle2";
-import { PauseCircle } from "next-vibe/ui/components/icons/PauseCircle";
 import { Play } from "next-vibe/ui/components/icons/Play";
 import { RotateCcw } from "next-vibe/ui/components/icons/RotateCcw";
 import { Sparkles } from "next-vibe/ui/components/icons/Sparkles";
 import { StopCircle } from "next-vibe/ui/components/icons/StopCircle";
 import { Trash2 } from "next-vibe/ui/components/icons/Trash2";
-import { Link } from "next-vibe/ui/components/link";
 import { Span } from "next-vibe/ui/components/span";
 import { useTouchDevice } from "next-vibe/ui/hooks/use-touch-device";
 import { cn } from "next-vibe/unified-ui/_shared/cn";
@@ -52,8 +50,10 @@ import { scopedTranslation } from "../i18n";
 import { isBalanceCutStreamError } from "./balance-cut";
 import { CopyButton } from "./copy-button";
 import { useMessageGroupName } from "./embedded-context";
+import { classifyErrorBubbleLog } from "./error-bubble-log-policy";
 import { useErrorContinue, useErrorRetry } from "./error-retry-context";
 import { MessageActionButton } from "./message-action-button";
+import { TurnPauseNotice } from "./turn-pause-notice";
 
 /**
  * Error bubbles already reported this page session - a bubble re-mounts on
@@ -80,14 +80,24 @@ function MediaRouteNotice({
   const { settings, updateSettings } = useChatSettings(user, logger);
   const selectedModelId = settings?.selectedModel;
   const failedModelId = failedTurn?.model ?? selectedModelId;
-  const failedModel = failedModelId ? getChatModelForUser(failedModelId, user, availability) : null;
+  const failedModel = failedModelId
+    ? getChatModelForUser(failedModelId, user, availability)
+    : null;
   const attachments = failedTurn?.metadata?.attachments ?? [];
-  const media = getAttachmentMedia(attachments.map(({ mimeType }) => ({ type: mimeType })));
+  const media = getAttachmentMedia(
+    attachments.map(({ mimeType }) => ({ type: mimeType })),
+  );
   if (media.length === 0) {
     media.push("image");
   }
   const model = failedModel
-    ? recommendMediaModel({ model: failedModel, media, imageOutput: false, user, availability })
+    ? recommendMediaModel({
+        model: failedModel,
+        media,
+        imageOutput: false,
+        user,
+        availability,
+      })
     : null;
   const activeModel = selectedModelId
     ? getChatModelForUser(selectedModelId, user, availability)
@@ -98,7 +108,9 @@ function MediaRouteNotice({
     media.every((input) => activeModel.inputs.includes(input));
   return (
     <Div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border/40 bg-muted/40 px-4 py-2.5">
-      <Span className="text-sm">{t("mediaCompatibility.providerMediaUnsupported")}</Span>
+      <Span className="text-sm">
+        {t("mediaCompatibility.providerMediaUnsupported")}
+      </Span>
       {switched
         ? onRetry && (
             <Button type="button" variant="outline" size="sm" onClick={onRetry}>
@@ -111,7 +123,10 @@ function MediaRouteNotice({
               variant="outline"
               size="sm"
               onClick={(): void => {
-                void updateSettings({ activeFavoriteId: null, selectedModel: model.id });
+                void updateSettings({
+                  activeFavoriteId: null,
+                  selectedModel: model.id,
+                });
               }}
             >
               {t("mediaCompatibility.switchModel", { model: model.name })}
@@ -135,8 +150,12 @@ export function ErrorMessageBubble({
 }: ErrorMessageBubbleProps): JSX.Element {
   const { locale } = useTranslation();
   const { t: ts } = scopedTranslation.scopedT(locale);
-  const { t: streamT } = streamScopedTranslation.scopedT(locale);
-  const isStepLimit = message.errorType === StreamErrorType.TURN_STEP_LIMIT;
+  // A paused turn displays its reason and a Continue action.
+  const isStepLimit =
+    message.errorType === StreamErrorType.TURN_OUTPUT_LIMIT ||
+    message.errorType === StreamErrorType.TURN_STEP_LIMIT ||
+    message.errorType === StreamErrorType.TURN_CREDIT_LIMIT ||
+    message.errorType === StreamErrorType.TURN_REPEATED_TOOL_CALL;
   // `errorType.errorKey` is keyed to the framework's own shared scope, not the
   // app's, so it has to be rendered by that scope's translator.
   const { t: vibeT } = vibeScopedTranslation.scopedT(locale);
@@ -164,10 +183,12 @@ export function ErrorMessageBubble({
   // Report a freshly-rendered error bubble once - the user is looking at it.
   useEffect(() => {
     // STREAM_INTERRUPTED = user pressed stop - a user-initiated cancel, not a fault
+    // REPETITION_LOOP = the loop guard stopped a model repeating itself (logged server-side)
     if (
       isStepLimit ||
       reportedErrorMessageIds.has(message.id) ||
-      message.errorType === StreamErrorType.STREAM_INTERRUPTED
+      message.errorType === StreamErrorType.STREAM_INTERRUPTED ||
+      message.errorType === StreamErrorType.REPETITION_LOOP
     ) {
       return;
     }
@@ -210,25 +231,36 @@ export function ErrorMessageBubble({
       skill: message.skill,
       errorText: errorText.slice(0, 300),
     };
-    // A credit refusal renders as OutOfCreditsCard (not an error bubble):
-    // log it as an info business event once verified, keeping real errors
-    // and content-filter refusals at error/warn.
-    const logFn = isCreditRefusal
-      ? logger.info
-      : isServerLoggedRefusal
-        ? logger.warn
-        : logger.error;
-    logFn.bind(logger)("Chat: Error message bubble shown to user", {
+    const clientFailure = message.metadata?.clientStreamFailure;
+    // Credit refusals render as OutOfCreditsCard; server-persisted provider
+    // content-filter refusals are already logged server-side and unbilled;
+    // verified third-party network-portal intercepts are counted once by callApi.
+    const logClassification = classifyErrorBubbleLog({
+      errorType: message.errorType,
+      isCreditRefusal,
+      isLocalOnly: message.metadata?.isLocalOnly === true,
+      isExpectedClientFailure: clientFailure?.expected === true,
+      isReportedByTransport: clientFailure?.reportedByTransport === true,
+    });
+    const logFn =
+      logClassification.level === "info"
+        ? logger.info
+        : logClassification.level === "warn"
+          ? logger.warn
+          : logger.error;
+    logFn.bind(logger)(logClassification.message, {
       component: "ErrorMessageBubble",
       errorType: message.errorType,
       errorCode: message.errorCode,
       structuredErrorCode,
       structuredErrorKey,
-      streamErrorKey: message.metadata?.streamError?.key,
-      streamErrorStatus: message.metadata?.streamError?.status,
+      streamErrorKey: message.metadata?.streamError?.key ?? clientFailure?.key,
+      streamErrorStatus:
+        message.metadata?.streamError?.status ?? clientFailure?.status,
       followsPartialAnswer: followsPartial,
       presentedErrorCode:
         message.metadata?.streamError?.status ??
+        clientFailure?.status ??
         structuredErrorCode ??
         message.errorCode,
       errorPayloadFormat: structuredErrorKey ? "structured" : "plain",
@@ -251,7 +283,18 @@ export function ErrorMessageBubble({
         message.errorType === StreamErrorType.CONTENT_FILTERED
           ? "[AI Stream] Provider content filter triggered"
           : null,
-      ...(isServerLoggedRefusal ? { refusalDetail: occurrence } : occurrence),
+      ...(isServerLoggedRefusal ? {} : occurrence),
+      ...(isServerLoggedRefusal ||
+      message.metadata?.streamError?.runId ||
+      clientFailure
+        ? {
+            refusalDetail: {
+              ...(isServerLoggedRefusal ? occurrence : {}),
+              runId: message.metadata?.streamError?.runId,
+              requestId: clientFailure?.requestId,
+            },
+          }
+        : {}),
     });
   }, [
     canContinue,
@@ -282,38 +325,13 @@ export function ErrorMessageBubble({
   };
 
   if (isStepLimit) {
-    const steps = message.metadata?.turnStepLimit;
     return (
-      <Div className="flex items-start gap-2 rounded-2xl border border-border/40 bg-muted/40 px-4 py-2.5 text-muted-foreground">
-        <PauseCircle className="mt-0.5 h-4 w-4 shrink-0" />
-        <Div className="flex flex-col gap-1">
-          <Span className="text-sm">
-            {steps === undefined
-              ? message.content
-              : streamT("info.turnStepLimit", { steps: steps.toString() })}
-          </Span>
-          {!user.isPublic && (
-            <Link
-              href={`/${locale}/user/settings#chat`}
-              className="text-sm text-primary underline underline-offset-2"
-            >
-              {streamT("info.raiseTurnStepLimit")}
-            </Link>
-          )}
-        </Div>
-        {continueAfterError && (
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            className="h-7 shrink-0 gap-1.5 px-2"
-            onClick={handleContinue}
-          >
-            <Play className="h-3.5 w-3.5" />
-            {ts("errorActions.continue")}
-          </Button>
-        )}
-      </Div>
+      <TurnPauseNotice
+        message={message}
+        locale={locale}
+        isPublic={user.isPublic}
+        onContinue={continueAfterError ? handleContinue : undefined}
+      />
     );
   }
 
@@ -326,9 +344,15 @@ export function ErrorMessageBubble({
     );
   }
 
-  // Stopped streams (user stop, server restart mid-answer) get a compact
-  // "stopped" indicator with a retry, not an error bubble
-  if (message.errorType === StreamErrorType.STREAM_INTERRUPTED) {
+  // Stopped streams (user stop, server restart mid-answer, a model stuck
+  // repeating itself) get a compact "stopped" indicator with a retry, not an
+  // error bubble. Continue is not offered after a loop: it would resume it.
+  const isRepetitionLoop =
+    message.errorType === StreamErrorType.REPETITION_LOOP;
+  if (
+    message.errorType === StreamErrorType.STREAM_INTERRUPTED ||
+    isRepetitionLoop
+  ) {
     return (
       <Div className={cn("flex items-start gap-3", group)}>
         <Div className="max-w-full">
@@ -342,13 +366,17 @@ export function ErrorMessageBubble({
               <StopCircle className="h-4 w-4 text-muted-foreground flex-shrink-0" />
               <Div className="flex-1">
                 <Span className="text-sm font-medium text-muted-foreground">
-                  {ts("streamInterrupted.label")}
+                  {isRepetitionLoop
+                    ? ts("repetitionLoop.label")
+                    : ts("streamInterrupted.label")}
                 </Span>
                 <Span className="text-xs text-muted-foreground/70 ml-2">
-                  {ts("streamInterrupted.hint")}
+                  {isRepetitionLoop
+                    ? ts("repetitionLoop.hint")
+                    : ts("streamInterrupted.hint")}
                 </Span>
               </Div>
-              {canContinue && (
+              {canContinue && !isRepetitionLoop && (
                 <Button
                   type="button"
                   size="sm"
@@ -482,9 +510,20 @@ export function ErrorMessageBubble({
 
   const handleReport = (): void => {
     void (async (): Promise<void> => {
-      const contactDefs = await import("@/contact/definition");
-      const { ContactSubject, ContactPriority } =
-        await import("@/contact/enum");
+      const [contactDefs, { ContactSubject, ContactPriority }, supportThread] =
+        await Promise.all([
+          import("@/contact/definition"),
+          import("@/contact/enum"),
+          import("../../export/support-attachment"),
+        ]);
+      // "Share this thread with support" starts checked; the form lets the
+      // user uncheck it before sending.
+      const threadFields = await supportThread.buildSupportThreadFields({
+        threadId: message.threadId,
+        rootFolderId,
+        logger,
+        locale,
+      });
 
       const errorSummary = displayContent.slice(0, 300);
 
@@ -537,6 +576,7 @@ export function ErrorMessageBubble({
           profileData && !profileData.isPublic ? profileData.privateName : "",
         email: profileData && !profileData.isPublic ? profileData.email : "",
         message: `${ts("errorFeedback.userContextLabel")}:\n\n\n---\n${errorBlock}${historyBlock}`,
+        ...threadFields,
       };
 
       setContactPrefill(prefill);

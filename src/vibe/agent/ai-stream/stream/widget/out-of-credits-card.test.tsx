@@ -172,6 +172,22 @@ describe("OutOfCreditsCard per refusal reason", () => {
     expect(markup).toContain('data-testid="daily-limit-lighter"');
   });
 
+  it("newcomer reserve: says the rest of today's pool goes to first-time visitors", async () => {
+    const t = await texts();
+    const member = await render({ scope: "newcomers", remaining: 0, resetsAt });
+    expect(member).toContain(t("outOfCredits.dailyLimit.title"));
+    expect(member).toContain(t("outOfCredits.dailyLimit.whyNewcomers"));
+    expect(member).not.toContain(t("outOfCredits.dailyLimit.whyCaller"));
+    expect(member).toContain('data-testid="credit-offers"');
+
+    const guest = await render(
+      { scope: "newcomers", remaining: 0, resetsAt },
+      true,
+    );
+    expect(guest).toContain(t("outOfCredits.dailyLimit.whyNewcomers"));
+    expect(guest).toContain("/user/signup?callbackUrl=");
+  });
+
   it("daily limit for a guest points to an account, not plan tiles", async () => {
     const markup = await render(
       { scope: "caller", remaining: 0, resetsAt },

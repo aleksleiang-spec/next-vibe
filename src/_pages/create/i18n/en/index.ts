@@ -178,14 +178,14 @@ export const translations = {
     },
     video: {
       heading: "Is there an uncensored AI video generator here?",
-      lead: "No. No uncensored video model runs on {{appName}} today. All {{modelCount}} video models run behind their labs' and providers' filters, from {{cheapestPrice}} per second on {{cheapestName}}, with no watermark from us. For uncensored work on the same balance, use the uncensored image models or uncensored chat: abliterated models and UncensoredLM, trained on books and documents banned from the mainstream internet.",
+      lead: "Yes, for nudity and sensual scenes. Seedance 2.5 Uncensored and its faster Flash version render what mainstream video models refuse, after a one-time 18+ confirmation. Explicit sex acts still come out softened. Every other video model runs behind its lab's and provider's filters. Video starts at {{cheapestPrice}} per second on {{cheapestName}}, with no watermark from us. For fully explicit work on the same balance, use the uncensored image models or uncensored chat: abliterated models and UncensoredLM, trained on books and documents banned from the mainstream internet.",
       tableTitle: "All {{modelCount}} live video models compared",
       guideLink:
         "Full AI video generator comparison: clip lengths, audio and frames",
       faq: {
         uncensored: {
           q: "Is there an uncensored AI video generator on {{appName}}?",
-          a: "Not today. All {{modelCount}} video models run behind their providers' filters, and failed jobs cost nothing. Uncensored generation is available for images and chat.",
+          a: "Yes. Seedance 2.5 Uncensored and Seedance 2.5 Flash Uncensored show nudity and sensual scenes after a one-time 18+ confirmation. Explicit sex acts come out softened. Every other video model runs behind its provider's filters, and refused jobs cost nothing.",
         },
         free: {
           q: "Can I try AI video generation without an account?",

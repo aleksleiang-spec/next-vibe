@@ -74,12 +74,16 @@ export enum ImageGenModelId {
   RECRAFT_V4_1 = "recraft-v4.1",
   RECRAFT_V4_1_PRO = "recraft-v4.1-pro",
   RECRAFT_V4_1_FLASH = "recraft-v4.1-flash",
+  // Media refresh 2026-12-06
+  FLUX_3_1_IMAGE = "flux-3.1-image",
   // Uncensored image models via Venice.ai (added 2026-11-07)
   LUSTIFY_V8 = "lustify-v8",
   CHROMA = "chroma",
   // Venice.ai image EDIT models (image-to-image, added 2026-11-11)
   QWEN_EDIT = "qwen-edit",
   FIRERED_IMAGE_EDIT = "firered-image-edit",
+  // AI/ML API uncensored image model (added 2026-12-06)
+  SEEDREAM_5_5_UNCENSORED = "seedream-5.5-uncensored",
   // BEGIN:llm-generated - do not edit manually, updated by price updater
   GEMINI_3_1_FLASH_IMAGE_PREVIEW = "gemini-3.1-flash-image-preview",
   GEMINI_3_PRO_IMAGE_PREVIEW = "gemini-3-pro-image-preview",
@@ -132,7 +136,7 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.FLUX_PRO,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "flux-pro",
-        creditCostPerImage: 7.8, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerImage: 9.6212, // updated: 2026-12-04 from unbottled.ai
         supportedSizes: [],
         supportedQualities: [],
       },
@@ -181,7 +185,7 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.FLUX_2_MAX,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "flux-2-max",
-        creditCostPerImage: 9.1, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerImage: 12.7288, // updated: 2026-12-04 from unbottled.ai
         supportedSizes: [],
         supportedQualities: [],
       },
@@ -228,7 +232,7 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.FLUX_2_KLEIN_4B,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "flux-2-klein-4b",
-        creditCostPerImage: 1.82, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerImage: 2.5458, // updated: 2026-12-04 from unbottled.ai
         supportedSizes: [],
         supportedQualities: [],
       },
@@ -271,11 +275,15 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.RIVERFLOW_V2_PRO,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "riverflow-v2-pro",
-        creditCostPerImage: 19.5, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerImage: 27.276, // updated: 2026-12-04 from unbottled.ai
         supportedResolutions: ["1024px", "2048px", "4096px"],
         supportedSizes: [],
         supportedQualities: [],
-        pricingByResolution: { "1024px": 19.5, "2048px": 19.5, "4096px": 42.9 }, // updated: 2026-07-10 from unbottled.ai
+        pricingByResolution: {
+          "1024px": 27.276,
+          "2048px": 27.276,
+          "4096px": 60.0071,
+        }, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [
@@ -319,11 +327,11 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.RIVERFLOW_V2_FAST,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "riverflow-v2-fast",
-        creditCostPerImage: 2.6, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerImage: 3.6368, // updated: 2026-12-04 from unbottled.ai
         supportedResolutions: ["1024px", "2048px"],
         supportedSizes: [],
         supportedQualities: [],
-        pricingByResolution: { "1024px": 2.6, "2048px": 5.2 }, // updated: 2026-07-10 from unbottled.ai
+        pricingByResolution: { "1024px": 3.6368, "2048px": 7.2736 }, // updated: 2026-12-04 from unbottled.ai
       },
     ],
     utilities: [ModelUtility.IMAGE_GEN, ModelUtility.FAST],
@@ -361,7 +369,7 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.RIVERFLOW_V2_MAX_PREVIEW,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "riverflow-v2-max-preview",
-        creditCostPerImage: 9.75, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerImage: 13.638, // updated: 2026-12-04 from unbottled.ai
         supportedSizes: [],
         supportedQualities: [],
       },
@@ -407,7 +415,7 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.RIVERFLOW_V2_STANDARD_PREVIEW,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "riverflow-v2-standard-preview",
-        creditCostPerImage: 4.55, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerImage: 6.3644, // updated: 2026-12-04 from unbottled.ai
         supportedSizes: [],
         supportedQualities: [],
       },
@@ -452,7 +460,7 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.RIVERFLOW_V2_FAST_PREVIEW,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "riverflow-v2-fast-preview",
-        creditCostPerImage: 3.9, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerImage: 5.4552, // updated: 2026-12-04 from unbottled.ai
         supportedSizes: [],
         supportedQualities: [],
       },
@@ -491,7 +499,7 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.FLUX_2_FLEX,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "flux-2-flex",
-        creditCostPerImage: 7.8, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerImage: 10.9104, // updated: 2026-12-04 from unbottled.ai
         supportedSizes: [],
         supportedQualities: [],
       },
@@ -540,7 +548,7 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.FLUX_2_PRO,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "flux-2-pro",
-        creditCostPerImage: 3.9, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerImage: 5.4552, // updated: 2026-12-04 from unbottled.ai
         supportedSizes: [],
         supportedQualities: [],
       },
@@ -599,7 +607,7 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.SEEDREAM_4_5,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "seedream-4.5",
-        creditCostPerImage: 5.2, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerImage: 7.2736, // updated: 2026-12-04 from unbottled.ai
         supportedSizes: [],
         supportedQualities: [],
       },
@@ -641,7 +649,7 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.GEN4_T2I_TURBO,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gen4-t2i-turbo",
-        creditCostPerImage: 3.25, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerImage: 4.0089, // updated: 2026-12-04 from unbottled.ai
         supportedSizes: [],
         supportedQualities: [],
       },
@@ -696,7 +704,7 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.GEN4_IMAGE,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "gen4-image",
-        creditCostPerImage: 11.44, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerImage: 14.1111, // updated: 2026-12-04 from unbottled.ai
         supportedAspectRatios: [
           "16:9",
           "9:16",
@@ -744,7 +752,7 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.WAN_2_7_T2I,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "wan-2.7-t2i",
-        creditCostPerImage: 3.9, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerImage: 4.8106, // updated: 2026-12-04 from unbottled.ai
         supportedSizes: [],
         supportedQualities: [],
       },
@@ -782,7 +790,7 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.GROK_T2I,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "grok-t2i",
-        creditCostPerImage: 3.12, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerImage: 3.8485, // updated: 2026-12-04 from unbottled.ai
         supportedAspectRatios: ["1:1", "9:16", "3:4", "4:3", "16:9"],
         supportedSizes: [],
         supportedQualities: [],
@@ -827,7 +835,7 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.Z_IMAGE_BASE,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "z-image-base",
-        creditCostPerImage: 0.611, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerImage: 0.7537, // updated: 2026-12-04 from unbottled.ai
         supportedSizes: [],
         supportedQualities: [],
       },
@@ -864,7 +872,7 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.Z_IMAGE_TURBO,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "z-image-turbo",
-        creditCostPerImage: 0.611, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerImage: 0.7537, // updated: 2026-12-04 from unbottled.ai
         supportedSizes: [],
         supportedQualities: [],
       },
@@ -901,7 +909,7 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.FLUX_PRO_1_1_ULTRA,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "flux-pro-1.1-ultra",
-        creditCostPerImage: 10.4, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerImage: 12.8282, // updated: 2026-12-04 from unbottled.ai
         supportedSizes: [],
         supportedQualities: [],
       },
@@ -943,7 +951,7 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.IMAGEN_4_ULTRA,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "imagen-4-ultra",
-        creditCostPerImage: 9.36, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerImage: 11.5454, // updated: 2026-12-04 from unbottled.ai
         supportedAspectRatios: ["1:1", "3:4", "4:3", "9:16", "16:9"],
         supportedSizes: [],
         supportedQualities: [],
@@ -990,7 +998,7 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.IMAGEN_4,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "imagen-4",
-        creditCostPerImage: 5.72, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerImage: 7.0556, // updated: 2026-12-04 from unbottled.ai
         supportedAspectRatios: ["1:1", "3:4", "4:3", "9:16", "16:9"],
         supportedSizes: [],
         supportedQualities: [],
@@ -1037,7 +1045,7 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.IMAGEN_4_FAST,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "imagen-4-fast",
-        creditCostPerImage: 3.12, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerImage: 4.0089, // updated: 2026-12-04 from unbottled.ai
         supportedAspectRatios: ["1:1", "3:4", "4:3", "9:16", "16:9"],
         supportedSizes: [],
         supportedQualities: [],
@@ -1078,7 +1086,7 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.QWEN_T2I,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "qwen-t2i",
-        creditCostPerImage: 0.611, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerImage: 0.7537, // updated: 2026-12-04 from unbottled.ai
         supportedSizes: [],
         supportedQualities: [],
       },
@@ -1118,7 +1126,7 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.REALTIME_T2I,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "realtime-t2i",
-        creditCostPerImage: 0.611, // updated: 2026-07-10 from unbottled.ai
+        creditCostPerImage: 0.7537, // updated: 2026-12-04 from unbottled.ai
         supportedSizes: [],
         supportedQualities: [],
       },
@@ -1159,7 +1167,7 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.GROK_IMAGINE_IMAGE_2,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "grok-imagine-image-2.0",
-        creditCostPerImage: 5.2,
+        creditCostPerImage: 7.2736, // updated: 2026-12-04 from unbottled.ai
         supportedSizes: [],
         supportedQualities: [],
       },
@@ -1197,7 +1205,7 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.QWEN_IMAGE_3,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "qwen-image-3",
-        creditCostPerImage: 3.9,
+        creditCostPerImage: 5.4552, // updated: 2026-12-04 from unbottled.ai
         supportedSizes: [],
         supportedQualities: [],
       },
@@ -1235,7 +1243,7 @@ export const imageGenModelDefinitions: Record<
         id: ImageGenModelId.QWEN_IMAGE_3_PRO,
         apiProvider: ApiProvider.UNBOTTLED,
         providerModel: "qwen-image-3-pro",
-        creditCostPerImage: 5.2,
+        creditCostPerImage: 7.2736, // updated: 2026-12-04 from unbottled.ai
         supportedSizes: [],
         supportedQualities: [],
       },
@@ -1302,7 +1310,9 @@ export const imageGenModelDefinitions: Record<
         supportedQualities: [],
       },
     ],
+    // LEGACY 2026-12-06: superseded by FLUX.3.1 (newer, $0.015 vs $0.048 per 1K image).
     utilities: [
+      ModelUtility.LEGACY,
       ModelUtility.IMAGE_GEN,
       ModelUtility.CREATIVE,
       ModelUtility.SMART,
@@ -1316,6 +1326,43 @@ export const imageGenModelDefinitions: Record<
     },
   },
 
+  [ImageGenModelId.FLUX_3_1_IMAGE]: {
+    // Black Forest Labs' FLUX.3.1 (OpenRouter 2026-12-03). Text or up to 10
+    // reference images in (edit role). OpenRouter bills by quality and
+    // resolution; our requests send neither, which bills high quality at 1K
+    // ($0.015). Smoke OK 2026-12-06 (1:1, $0.015 reported).
+    name: "FLUX.3.1",
+    commercialUse: commercialUse.allowed(CommercialUseReason.PROVIDER_TERMS),
+    by: "blackForestLabs",
+    description: "chat.models.descriptions.flux31Image",
+    parameterCount: undefined,
+    contextWindow: 0,
+    icon: "image",
+    inputs: ["text", "image"], // updated: 2026-12-06 from openrouter-api (input_references 0-10)
+    outputs: ["image"], // updated: 2026-12-06 from openrouter-api
+    providers: [
+      {
+        id: ImageGenModelId.FLUX_3_1_IMAGE,
+        apiProvider: ApiProvider.OPENROUTER,
+        providerModel: "black-forest-labs/flux-3-1-image",
+        creditCostPerImage: 1.5, // updated: 2026-12-06 from openrouter-api ($0.015/image, high quality at 1K)
+        supportedSizes: [],
+        supportedQualities: [],
+      },
+    ],
+    utilities: [
+      ModelUtility.IMAGE_GEN,
+      ModelUtility.CREATIVE,
+      ModelUtility.SMART,
+    ],
+    supportsTools: false,
+    intelligence: IntelligenceLevel.SMART,
+    content: ContentLevel.OPEN,
+    features: {
+      ...defaultFeatures,
+      streaming: false,
+    },
+  },
   [ImageGenModelId.FLUX_3_KLEIN]: {
     name: "FLUX.3 Klein",
     commercialUse: commercialUse.unclear(CommercialUseReason.TERMS_UNCONFIRMED),
@@ -1659,6 +1706,9 @@ export const imageGenModelDefinitions: Record<
         providerModel: "qwen-edit-uncensored",
         creditCostPerImage: 4, // updated: 2026-11-11 from venice-api ($0.04/edit → 4 credits)
         supportedQualities: [],
+        // An explicit aspect_ratio returned an all-black 1:1 image (prod
+        // 2026-12-05, "9:16"); without it Venice keeps the reference shape.
+        editKeepsReferenceAspectRatio: true,
       },
     ],
     utilities: [
@@ -1697,6 +1747,59 @@ export const imageGenModelDefinitions: Record<
     utilities: [
       ModelUtility.IMAGE_GEN,
       ModelUtility.UNCENSORED,
+      ModelUtility.CREATIVE,
+    ],
+    supportsTools: false,
+    intelligence: IntelligenceLevel.SMART,
+    content: ContentLevel.UNCENSORED,
+    features: {
+      ...defaultFeatures,
+      streaming: false,
+    },
+  },
+  [ImageGenModelId.SEEDREAM_5_5_UNCENSORED]: {
+    // AI/ML API publishes no machine-readable price: the price below is
+    // hand-kept, so the price updater must not auto-disable the model.
+    enabledWithoutPrice: true,
+    name: "Seedream 5.5 Uncensored",
+    commercialUse: commercialUse.unclear(CommercialUseReason.TERMS_UNCONFIRMED),
+    by: "byteDanceSeed",
+    description: "chat.models.descriptions.seedream55Uncensored",
+    parameterCount: undefined,
+    contextWindow: 0,
+    icon: "image",
+    // Reference images cost extra upstream ($0.0096 each): text only for now.
+    inputs: ["text"],
+    outputs: ["image"],
+    providers: [
+      {
+        id: ImageGenModelId.SEEDREAM_5_5_UNCENSORED,
+        apiProvider: ApiProvider.AIMLAPI,
+        providerModel: "aimlapi/seedream-5.5-uncensored",
+        // Hand-kept: AI/ML API's /v1/models lists no price. Source: real
+        // meta.usage.usd_spent of 8 paid trial images, equal to the balance
+        // delta, 2026-12-06 (scratchpad/providers/trials-1206): $0.024 per
+        // image up to 2,601,123 px (docs.aimlapi.com; 2K and above $0.042).
+        // The provider always sends an explicit size below that limit.
+        creditCostPerImage: 2.4,
+        supportedSizes: [],
+        supportedQualities: [],
+        supportedAspectRatios: [
+          "1:1",
+          "16:9",
+          "9:16",
+          "4:3",
+          "3:4",
+          "3:2",
+          "2:3",
+          "21:9",
+        ],
+      },
+    ],
+    utilities: [
+      ModelUtility.IMAGE_GEN,
+      ModelUtility.UNCENSORED,
+      ModelUtility.ADULT_EXPLICIT,
       ModelUtility.CREATIVE,
     ],
     supportsTools: false,
@@ -1962,6 +2065,7 @@ function buildImageGenOption(
       pricingBySize: p.pricingBySize,
       pricingByQuality: p.pricingByQuality,
       supportedAspectRatios: p.supportedAspectRatios,
+      editKeepsReferenceAspectRatio: p.editKeepsReferenceAspectRatio,
     } satisfies ModelOptionImageBased & { id: ImageGenModelId };
   }
   const p = provider satisfies ModelProviderConfigTokenBased;

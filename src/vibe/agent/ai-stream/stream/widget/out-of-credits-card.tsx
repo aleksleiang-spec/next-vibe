@@ -230,7 +230,9 @@ function DailyLimitBody({
         })
       : allowance.scope === "pool"
         ? t("outOfCredits.dailyLimit.whyPool")
-        : t("outOfCredits.dailyLimit.whyCaller");
+        : allowance.scope === "newcomers"
+          ? t("outOfCredits.dailyLimit.whyNewcomers")
+          : t("outOfCredits.dailyLimit.whyCaller");
   const kept =
     balance !== undefined && balance >= MIN_SHORT_OF_CREDITS_BALANCE
       ? t("outOfCredits.dailyLimit.kept", {

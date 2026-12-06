@@ -86,6 +86,11 @@ export function VendorUpdateWidget({
       opts,
     );
     form.setValue("notes", vendor.notes ?? undefined, opts);
+    form.setValue(
+      "reverseChargeServices",
+      vendor.reverseChargeServices ?? false,
+      opts,
+    );
     form.setValue("isActive", vendor.isActive, opts);
   }, [vendor, form]);
 
@@ -241,6 +246,14 @@ export function VendorUpdateWidget({
               fieldName="defaultPaymentTermsDays"
               field={withValue(
                 field.children.defaultPaymentTermsDays,
+                undefined,
+                null,
+              )}
+            />
+            <BooleanFieldWidget
+              fieldName="reverseChargeServices"
+              field={withValue(
+                field.children.reverseChargeServices,
                 undefined,
                 null,
               )}

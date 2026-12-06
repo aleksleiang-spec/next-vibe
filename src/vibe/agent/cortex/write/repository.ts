@@ -83,6 +83,12 @@ export class CortexWriteRepository {
     const rawNormalized = normalizePath(rawPath);
     // Normalize locale-aware path to canonical English path for DB storage
     const path = normalizeToCanonicalPath(rawNormalized, locale);
+    const pathDetail = {
+      pathLength: path.length,
+      canonicalizationChangedPath: rawNormalized !== path,
+      hadLeadingSlash: rawPath.startsWith("/"),
+      hasParentToolCall: toolExecutionContext.callerToolCallId !== undefined,
+    };
 
     const pathError = getPathValidationError(path);
     if (pathError !== null) {
@@ -90,6 +96,7 @@ export class CortexWriteRepository {
         endpoint: "cortex-write",
         pathError,
         relayed,
+        refusalDetail: pathDetail,
       });
       return fail({
         message:
@@ -110,6 +117,7 @@ export class CortexWriteRepository {
           reason: "unrecognized-virtual-mount",
           relayed,
           pathDepth,
+          refusalDetail: pathDetail,
         });
         return fail({
           message: t("post.errors.forbidden.title"),
@@ -166,6 +174,7 @@ export class CortexWriteRepository {
         mount: mountPrefix ?? undefined,
         relayed,
         pathDepth: path.split("/").length - 1,
+        refusalDetail: pathDetail,
         reason:
           mountPrefix || path === "/" ? "read-only-mount" : "outside-mounts",
       });

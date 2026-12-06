@@ -20,7 +20,7 @@ export const translations: typeof enTranslations = {
   onThisPage: "Na tej stronie",
   printButton: "Drukuj",
   title: "Polityka prywatności",
-  lastUpdated: "Ostatnia aktualizacja: 3 grudnia 2026",
+  lastUpdated: "Ostatnia aktualizacja: 5 grudnia 2026",
   bindingVersionNotice:
     "Tłumaczenie ma charakter wyłącznie informacyjny. Wiążąca prawnie jest niemiecka wersja tego dokumentu.",
   introduction:
@@ -41,6 +41,8 @@ export const translations: typeof enTranslations = {
         company: "Nazwa firmy (opcjonalnie)",
         billing: "Informacje rozliczeniowe i płatnicze",
         payment: "Metoda płatności i szczegóły transakcji",
+        idDocument:
+          "Zdjęcie dokumentu tożsamości i selfie z tym dokumentem (tylko jeśli wybierzesz weryfikację tożsamości dla API; usuwane zaraz po decyzji)",
       },
     },
     socialMediaData: {
@@ -64,6 +66,8 @@ export const translations: typeof enTranslations = {
           "Aby odpowiadać na Twoje zapytania i zapewniać obsługę klienta",
         monitor: "Aby monitorować i analizować wzorce użytkowania",
         personalize: "Aby personalizować Twoje doświadczenie",
+        fraud:
+          "Aby zapobiegać oszustwom płatniczym i obciążeniom zwrotnym, w tym przez limit API dla nowych płatności kartą i dobrowolną weryfikację tożsamości przeprowadzaną przez naszą asystentkę AI",
       },
     },
     hosting: {
@@ -120,13 +124,13 @@ export const translations: typeof enTranslations = {
         hosttech: {
           purpose:
             "Wynajmuje nam serwer wirtualny, na którym obsługujemy własny serwer poczty (mailcow). Wysyła on kody rejestracji, potwierdzenia i newslettery oraz odbiera Twoje wiadomości do nas.",
-          data: "Adres e-mail, imię i nazwisko, treść wiadomości.",
+          data: "Adres e-mail, imię i nazwisko, treść wiadomości. Przy weryfikacji tożsamości dla API także zdjęcie dokumentu i selfie do czasu decyzji.",
           location:
             "Szwajcaria (decyzja UE stwierdzająca odpowiedni stopień ochrony)",
         },
         whop: {
           purpose:
-            "Płatności kartą za subskrypcje i pakiety kredytów oraz faktury za nie.",
+            "Płatności kartą za subskrypcje i pakiety kredytów oraz faktury za nie. Na potrzeby weryfikacji tożsamości dla API pobieramy imię i nazwisko posiadacza karty oraz dane karty, które Whop zapisał dla Twoich płatności.",
           data: "Imię i nazwisko, adres e-mail, adres rozliczeniowy, dane płatności, kwoty, ID Twojego konta. Pełnego numeru karty nigdy nie widzimy.",
           location: "USA",
         },
@@ -146,6 +150,14 @@ export const translations: typeof enTranslations = {
           purpose: "Płatności kryptowalutami.",
           data: "ID Twojego konta w numerze zamówienia, produkt i kwota, dane portfela i transakcji. Przy cyklicznych płatnościach krypto także Twój adres e-mail.",
           location: "Saint Vincent i Grenadyny",
+        },
+        anthropic: {
+          purpose:
+            "Nasza asystentka AI Thea działa na modelach Claude firmy Anthropic. Thea przeprowadza weryfikacje tożsamości dla API i o nich decyduje.",
+          data: "Przy weryfikacji: zdjęcie dokumentu, selfie, dane konta i dane płatności kartą, jak opisano w sekcji Weryfikacja tożsamości dla API.",
+          location: "USA",
+          training:
+            "Anthropic deklaruje, że nie trenuje modeli AI na danych ze swojego komercyjnego API i usuwa je po ograniczonym okresie przechowywania.",
         },
         openrouter: {
           purpose:
@@ -177,7 +189,7 @@ export const translations: typeof enTranslations = {
             "uncensored.ai oświadcza, że Twoje dane nie są wykorzystywane do trenowania modeli AI. Przekazuje zapytania swojemu dostawcy mocy obliczeniowej Parasail AI, który może tymczasowo przechowywać dane.",
         },
         openuncensored: {
-          purpose: "Modele czatu abliterated i bez cenzury.",
+          purpose: "Abliterowane modele czatu i modele bez cenzury.",
           data: "Treść zapytania do AI.",
           location: "USA",
           training:
@@ -275,6 +287,8 @@ export const translations: typeof enTranslations = {
         logs: "Logi błędów, które mogą zawierać ID Twojego konta: 180 dni. Po usunięciu konta Twoje ID zastępujemy w nich losowym pseudonimem.",
         billing:
           "Faktury i dokumenty płatności: przechowywane przez naszych dostawców płatności i w naszej księgowości przez okres wymagany przepisami prawa podatkowego i handlowego. Przechowujemy je przez 8 lat, po usunięciu konta bez żadnego powiązania z Twoim kontem.",
+        idCheck:
+          "Weryfikacja tożsamości dla API: e-mail ze zdjęciami dokumentu usuwamy ze skrzynki weryfikacyjnej zaraz po decyzji. Decyzję, jej daty, dowód zgody i skrót pliku przechowujemy, dopóki istnieje Twoje konto.",
       },
     },
     legal: {
@@ -290,6 +304,8 @@ export const translations: typeof enTranslations = {
           "Obowiązek prawny (art. 6 ust. 1 lit. c RODO): przechowywanie faktur i dowodów płatności zgodnie z prawem podatkowym i handlowym oraz udzielanie informacji organom, gdy wymaga tego prawo.",
         legitimateInterests:
           "Prawnie uzasadnione interesy (art. 6 ust. 1 lit. f RODO): bezpieczeństwo platformy, zapobieganie nadużyciom i oszustwom, logi błędów, ulepszanie usługi na podstawie zagregowanych danych o korzystaniu oraz rozliczanie poleceń, gdy wpiszesz kod przy rejestracji.",
+        idCheck:
+          "Wyraźna zgoda (art. 6 ust. 1 lit. a, art. 9 ust. 2 lit. a i art. 22 ust. 2 lit. c RODO): weryfikacja tożsamości dla API, w tym zautomatyzowane sprawdzenie przez naszą asystentkę AI i porównanie twarzy. Prawnie uzasadnione interesy (art. 6 ust. 1 lit. f RODO): limit API dla nowych płatności kartą oraz przechowywanie wyniku, dowodu zgody i skrótu pliku z weryfikacji.",
       },
     },
     security: {
@@ -316,7 +332,8 @@ export const translations: typeof enTranslations = {
           "Prawo do wniesienia skargi do organu nadzorczego. Organem właściwym dla nas jest Bawarski Krajowy Urząd Nadzoru nad Ochroną Danych (BayLDA) w Ansbach.",
       },
       objectionTitle: "Prawo do sprzeciwu",
-      objection: "Możesz w dowolnym momencie wnieść sprzeciw wobec przetwarzania opartego na prawnie uzasadnionych interesach z przyczyn związanych z Twoją szczególną sytuacją (art. 21 ust. 1 RODO). Wobec przetwarzania na potrzeby marketingu bezpośredniego możesz wnieść sprzeciw w dowolnym momencie, bez podawania powodu (art. 21 ust. 2 RODO).",
+      objection:
+        "Możesz w dowolnym momencie wnieść sprzeciw wobec przetwarzania opartego na prawnie uzasadnionych interesach z przyczyn związanych z Twoją szczególną sytuacją (art. 21 ust. 1 RODO). Wobec przetwarzania na potrzeby marketingu bezpośredniego możesz wnieść sprzeciw w dowolnym momencie, bez podawania powodu (art. 21 ust. 2 RODO).",
       request:
         "W ustawieniach możesz wyeksportować dane lub usunąć konto. We wszystkich innych sprawach, albo jeśli wolisz e-mail, napisz do nas. Odpowiadamy w ciągu jednego miesiąca.",
     },
@@ -343,6 +360,25 @@ export const translations: typeof enTranslations = {
       saved: "Pomiar wizyt w tej przeglądarce jest wyłączony.",
       error:
         "Nie udało się zapisać sprzeciwu. Odśwież stronę i spróbuj ponownie.",
+    },
+    apiIdCheck: {
+      title: "Weryfikacja tożsamości dla API",
+      details:
+        "Aby chronić się przed oszustwami kartowymi i obciążeniami zwrotnymi, kredyty opłacone kartą na nowym koncie można przez pierwsze 7 dni od pierwszej płatności kartą wykorzystywać przez API (/v1) tylko do dziennego limitu. Czatu to nie dotyczy, a kredyty opłacone kryptowalutą lub przyznane przez nas nie są ograniczone. Po zwrocie płatności lub obciążeniu zwrotnym 7 dni liczy się od nowa od Twojej następnej płatności kartą. Jeśli nie chcesz czekać, możesz odblokować API wcześniej, przechodząc weryfikację tożsamości na stronie kluczy API. Weryfikacja jest dobrowolna.",
+      review:
+        "Do weryfikacji przesyłasz zdjęcie paszportu, dowodu osobistego lub prawa jazdy oraz selfie, na którym trzymasz dokument obok jednorazowego kodu, który wyświetlamy na ekranie, a Ty przepisujesz go odręcznie. Selfie potwierdza, że to Ty trzymasz dokument w tej chwili i że zdjęcie zrobiono specjalnie na potrzeby tej weryfikacji. Numer dokumentu i wszystkie inne dane poza imieniem i nazwiskiem oraz zdjęciem możesz zakryć. Zdjęcia wysyłamy e-mailem do naszej własnej skrzynki weryfikacyjnej na naszym serwerze pocztowym w Szwajcarii, razem z Twoim adresem e-mail, nazwą konta, datą jego utworzenia i identyfikatorem użytkownika, wyświetlonym kodem, informacją, czy ten sam plik dokumentu przesłano już z innego konta, oraz danymi, które nasz operator płatności Whop zapisał dla Twoich płatności kartą: datą, kwotą, statusem, imieniem i nazwiskiem posiadacza karty, marką karty, czterema ostatnimi cyframi, krajem wydania i krajem rozliczenia, wynikiem 3-D Secure oraz sygnałami o sporach.",
+      aiReview:
+        "Weryfikację przeprowadza nasza asystentka AI Thea, a nie człowiek. Thea odczytuje imię i nazwisko z dokumentu i porównuje je z danymi posiadacza karty z Twoich płatności. Sprawdza, czy plik przedstawia czytelny i ważny paszport, dowód osobisty lub prawo jazdy, porównuje twarz na selfie ze zdjęciem w dokumencie, sprawdza odręczny kod i bierze pod uwagę wymienione wyżej dane płatności. Następnie Thea samodzielnie zatwierdza albo odrzuca weryfikację. Odrzucenie zawsze podaje jeden z powodów: dane się nie zgadzają, zdjęcie jest nieczytelne, plik nie jest dokumentem tożsamości, dokument stracił ważność albo nie dało się tego potwierdzić. Zatwierdzenie od razu odblokowuje pełne API; po odrzuceniu dzienny limit zostaje. Jest to decyzja oparta wyłącznie na zautomatyzowanym przetwarzaniu w rozumieniu art. 22 RODO. Nie korzystamy z zewnętrznych usług weryfikacji tożsamości.",
+      provider:
+        "Thea działa na modelach Claude naszego dostawcy modeli AI, firmy Anthropic, PBC (USA). Na potrzeby weryfikacji e-mail ze zdjęciami i powyższymi danymi trafia do Anthropic, bezpośrednio lub przez OpenRouter, Inc. (USA). Anthropic przetwarza te treści wyłącznie w celu przeprowadzenia weryfikacji i zgodnie ze swoimi warunkami komercyjnymi nie wykorzystuje ich do trenowania modeli AI. Warunki komercyjne Anthropic obejmują umowę powierzenia przetwarzania danych ze standardowymi klauzulami umownymi Komisji Europejskiej (art. 46 ust. 2 lit. c RODO); w sprawie OpenRouter zobacz listę dostawców usług. Organy w USA mogą uzyskać dostęp do danych na podstawie tamtejszego prawa. Zdjęć nie zapisujemy w naszej bazie danych ani w magazynie plików.",
+      purpose:
+        "Podstawą prawną przesłania zdjęć, przekazania ich naszemu dostawcy modeli AI oraz sprawdzenia dokumentu i danych płatności jest Twoja wyraźna zgoda (art. 6 ust. 1 lit. a RODO). Porównanie twarzy na selfie ze zdjęciem w dokumencie może stanowić przetwarzanie danych biometrycznych (art. 9 ust. 1 RODO); na to prosimy o osobną, wyraźną zgodę (art. 9 ust. 2 lit. a RODO). Zautomatyzowana decyzja jest dopuszczalna, ponieważ wyraźnie się na nią zgadzasz (art. 22 ust. 2 lit. c i ust. 4 RODO). Obie zgody wyrażasz, zaznaczając dwa osobne pola, które nie są zaznaczone z góry; bez obu nie przyjmujemy przesłania. Zapisujemy, na którą wersję treści zgody się zgodziłeś i kiedy. Jeśli nie wyrazisz zgody, jedyną konsekwencją jest to, że poczekasz, aż minie 7 dni.",
+      rights:
+        "Masz prawo do uzyskania interwencji człowieka, do wyrażenia własnego stanowiska i do zakwestionowania decyzji (art. 22 ust. 3 RODO). Jeśli Thea odrzuci weryfikację, podamy Ci powód e-mailem. Na stronie kluczy API możesz wtedy złożyć wniosek o ponowne rozpatrzenie i wyjaśnić, dlaczego decyzja jest błędna: człowiek, czyli operator serwisu, osobiście sprawdzi decyzję i prześle Ci wynik e-mailem. O sprawdzenie przez człowieka możesz też poprosić e-mailem. Pozostałe prawa opisujemy w sekcji „Twoje prawa dotyczące ochrony danych”.",
+      withdrawal:
+        "Swoje zgody możesz w każdej chwili wycofać ze skutkiem na przyszłość, e-mailem albo usuwając konto. Jeśli decyzja jeszcze nie zapadła, usuwamy wtedy e-mail ze zdjęciami bez sprawdzania. Jeśli weryfikacja już odblokowała Twoje API, odblokowanie wygasa i znów obowiązują zwykłe zasady: API odblokowuje się 7 dni po Twojej pierwszej płatności kartą. Wycofanie zgody nie wpływa na zgodność z prawem przetwarzania, którego dokonano przed jej wycofaniem.",
+      retention:
+        "Zaraz po decyzji, pozytywnej czy negatywnej, usuwamy e-mail ze zdjęciami ze wszystkich folderów skrzynki weryfikacyjnej. Anthropic usuwa zapytanie po okresie przechowywania określonym w swoich warunkach komercyjnych. Zachowujemy tylko decyzję, przy odrzuceniu jej powód, rodzaj dokumentu, informację, czy dołączono selfie, daty przesłania, decyzji i usunięcia, wersję i czas Twoich zgód oraz skrót SHA-256 pliku dokumentu. Ze skrótu nie da się odtworzyć zdjęcia; używamy go wyłącznie do wykrywania tego samego pliku dokumentu na kilku kontach. Te dane przechowujemy tak długo, jak istnieje Twoje konto, i usuwamy je razem z nim. Podstawą prawną ich przechowywania, dziennego limitu i zachowania dowodu Twojej zgody (art. 7 ust. 1 RODO) jest nasz prawnie uzasadniony interes w zapobieganiu oszustwom płatniczym i obciążeniom zwrotnym (art. 6 ust. 1 lit. f RODO). Możesz wnieść sprzeciw na podstawie art. 21 RODO.",
     },
     guestMedia: {
       title: "Media tworzone bez konta",

@@ -2,8 +2,7 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   backToChat: "Torna a Chat",
-  title:
-    "Condividi il tuo link. Guadagna {{directPct}} di ogni pagamento. Per sempre.",
+  title: "Condividi il link. Guadagna {{directPct}} per sempre.",
   description:
     "Chi si iscrive dal tuo link ti dà il {{directPct}} di ogni pagamento, senza limiti né scadenza. Pubblica una skill e guadagna il {{skillBonusPct}} dagli utenti portati da altri.",
   tagline: "Referrali e competenze",

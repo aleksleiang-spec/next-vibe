@@ -6,6 +6,7 @@ import { endpointsMeta } from "@/generated/endpoints/meta/en";
 
 import type { UiKind } from "../../core/definition/ui-metadata";
 import { resolveUiMeta } from "../../help-tool/ui-meta";
+import { lazyWidget } from "../_shared/lazy-widget";
 import { endpointTemplates } from "./registry";
 import type { ToolPageState } from "./states/model";
 import { ToolPageStateView } from "./states/view";
@@ -54,6 +55,30 @@ test("every template preserves the legacy widget in its ready state", () => {
   }
 });
 
+test("a lazy widget displays the shared loading state in the full page", () => {
+  const pending = new Promise<{ default: () => null }>(() => undefined);
+  const WaitingWidget = lazyWidget(() => pending);
+  for (const kind of kinds) {
+    const Template = endpointTemplates[kind];
+    const render = (pickerMode: boolean, fieldName: string): string => renderToStaticMarkup(
+      <Template
+        endpoint={apiKeys.GET}
+        ui={{ ...resolveUiMeta(apiKeys.GET), kind }}
+        locale="en-US"
+        state={{ kind: "ready" }}
+        actions={actions}
+        data={undefined}
+        pickerMode={pickerMode}
+      >
+        <WaitingWidget fieldName={fieldName} />
+      </Template>,
+    );
+    expect(render(false, "")).toContain("Loading");
+    expect(render(true, "")).not.toContain("Loading");
+    expect(render(false, "nested.field")).not.toContain("Loading");
+  }
+});
+
 test("the common states render for every kind, with one unavailable shape", () => {
   const cases: ReadonlyArray<{ state: ToolPageState; text: string }> = [
     { state: { kind: "loading" }, text: "Loading" },
@@ -99,4 +124,19 @@ test("the common states render for every kind, with one unavailable shape", () =
     );
   }
   expect(unavailable.size).toBe(1);
+});
+
+test("a failed refresh shows cached-data feedback without a second page title", () => {
+  const html = renderToStaticMarkup(
+    <ToolPageStateView
+      kind="dashboard"
+      locale="en-US"
+      title="Existing dashboard"
+      state={{ kind: "failed", hasCachedData: true }}
+      actions={actions}
+    />,
+  );
+  expect(html).toContain("Showing saved data");
+  expect(html).toContain("Try again");
+  expect(html).not.toContain("Existing dashboard");
 });

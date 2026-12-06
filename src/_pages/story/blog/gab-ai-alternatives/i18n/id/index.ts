@@ -136,6 +136,11 @@ export const translations: typeof enTranslations = {
       a: "Bisa. {{appName}} menyajikan {{gabAiExamples}} lewat API milik Gab sendiri, jadi Anda bisa bertanya ke Arya lalu membandingkan jawabannya dengan {{ownModel}} atau model mainstream di thread yang sama.",
       aOff: "Arya adalah model milik Gab. Di {{appName}} Anda mendapat {{ownModel}}, yang dilatih dengan buku dan dokumen yang dilarang di internet mainstream, plus model abliterated dan mainstream dalam satu chat.",
     },
+    gabApi: {
+      q: "Apakah Gab AI punya API?",
+      a: "Punya, tetapi hanya dengan paket Plus aktif seharga {{plusMonth}} per bulan. Di {{appName}}, paket apa pun mulai {{apiSubPrice}} per bulan membuka API yang kompatibel dengan OpenAI, dan {{gabAiExamples}} menjawab di sana dengan ID model gab-ai-arya.",
+      aOff: "Punya, tetapi hanya dengan paket Plus aktif seharga {{plusMonth}} per bulan. Saat ini {{appName}} tidak menyajikan Arya. Paket apa pun mulai {{apiSubPrice}} per bulan membuka API yang kompatibel dengan OpenAI untuk {{ownModel}} dan seluruh katalog lainnya.",
+    },
     adult: {
       q: "Apakah Gab AI mengizinkan konten dewasa atau NSFW?",
       a: "Tidak. Ketentuannya melarang konten cabul, seksual eksplisit, atau pornografi, dan sistem otomatis dapat menganalisis konten untuk kepatuhan. NanoGPT tidak menerapkan larangan NSFW menyeluruh untuk orang dewasa, Venice membolehkan pelanggan Pro mematikan filter dewasanya, dan {{appName}} membuka model tanpa sensor setelah konfirmasi 18+ satu kali.",

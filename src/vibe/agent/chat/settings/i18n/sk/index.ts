@@ -18,6 +18,13 @@ export const translations: typeof enTranslations = {
       flat: "Ploché",
       debug: "Ladenie",
     },
+    detailsDisplay: {
+      auto: "Automaticky (otvorené, kým AI pracuje)",
+      compact: "Kompaktne (beta)",
+      expanded: "Vždy rozbalené",
+      collapsed: "Vždy zbalené",
+      hidden: "Skryté (len otázky a odpovede)",
+    },
     provider: {
       AUTO: "Automaticky",
       BRAVE: "Brave",
@@ -126,11 +133,25 @@ export const translations: typeof enTranslations = {
       tools: "Nástroje",
       toolsInherited: "zdedené",
     },
+    detailsDisplay: {
+      label: "Uvažovanie a nástroje",
+      description:
+        "Ako sa v chate zobrazujú kroky uvažovania a volania nástrojov. Režim „Kompaktne“ zhrnie všetky kroky do jedného riadku nad odpoveďou.",
+      compactName: "Kompaktne",
+      beta: "Beta",
+    },
     turnStepLimit: {
       save: "Uložiť",
       label: "Kroky na jedno kolo",
       description:
         "Koľko kôl volania nástrojov môže AI vykonať, kým sa pozastaví. Vyber hodnotu od 5 do 500.",
+    },
+    turnCreditLimit: {
+      label: "Kredity na jedno kolo",
+      description:
+        "Koľko kreditov môže jedna odpoveď minúť aj s volaniami nástrojov, kým sa AI pozastaví. 0 znamená bez limitu.",
+      save: "Uložiť",
+      noLimit: "Bez limitu",
     },
     searchProvider: {
       label: "Vyhľadávač",

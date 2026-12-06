@@ -136,6 +136,11 @@ export const translations: typeof enTranslations = {
       a: "Áno. Na {{appName}} sprístupňujeme {{gabAiExamples}} cez vlastné API Gab. Odpoveď Aryi môžeš v tom istom čete porovnať s odpoveďou modelu {{ownModel}} alebo bežného modelu.",
       aOff: "Arya je vlastný model Gab. Na {{appName}} nájdeš v jednom čete model {{ownModel}}, trénovaný na knihách a dokumentoch zakázaných na bežnom internete, aj abliterované a bežné modely.",
     },
+    gabApi: {
+      q: "Má Gab AI API?",
+      a: "Áno, ale iba s aktívnym plánom Plus za {{plusMonth}} mesačne. Na {{appName}} sprístupní každý plán od {{apiSubPrice}} mesačne API kompatibilné s OpenAI a {{gabAiExamples}} tam odpovedá pod ID modelu gab-ai-arya.",
+      aOff: "Áno, ale iba s aktívnym plánom Plus za {{plusMonth}} mesačne. Aryu na {{appName}} momentálne neponúkame. Každý plán od {{apiSubPrice}} mesačne sprístupní API kompatibilné s OpenAI pre model {{ownModel}} a zvyšok katalógu.",
+    },
     adult: {
       q: "Povoľuje Gab AI obsah pre dospelých alebo NSFW?",
       a: "Nie. Podmienky zakazujú obscénny, sexuálne explicitný či pornografický obsah a automatické systémy môžu kontrolovať ich dodržiavanie. NanoGPT nemá plošný zákaz obsahu NSFW pre dospelých. Venice dovoľuje predplatiteľom Pro vypnúť filter pre dospelých a {{appName}} sprístupňuje modely bez cenzúry po jednorazovom potvrdení veku 18+.",

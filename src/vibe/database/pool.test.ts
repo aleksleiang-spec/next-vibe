@@ -143,6 +143,7 @@ describe("pool self-healing (real Postgres)", () => {
       connectionString: PG_URL,
       max: 1,
       statementTimeoutMs: 500,
+      applicationName: "vibe-pool-test",
     });
     try {
       const slow = await elapsed(() => pool.query("SELECT pg_sleep(5)"));
@@ -158,8 +159,9 @@ describe("pool self-healing (real Postgres)", () => {
         statement_timeout: string;
         idle_in_transaction_session_timeout: string;
         jit: string;
+        application_name: string;
       }>(
-        "SELECT current_setting('statement_timeout') AS statement_timeout, current_setting('idle_in_transaction_session_timeout') AS idle_in_transaction_session_timeout, current_setting('jit') AS jit",
+        "SELECT current_setting('statement_timeout') AS statement_timeout, current_setting('idle_in_transaction_session_timeout') AS idle_in_transaction_session_timeout, current_setting('jit') AS jit, current_setting('application_name') AS application_name",
       );
       expect(settings.rows[0]?.statement_timeout).toBe("500ms");
       // JIT compile time dwarfs our OLTP queries (see buildStandardPoolConfig).
@@ -167,6 +169,7 @@ describe("pool self-healing (real Postgres)", () => {
       expect(settings.rows[0]?.idle_in_transaction_session_timeout).not.toBe(
         "0",
       );
+      expect(settings.rows[0]?.application_name).toBe("vibe-pool-test");
     } finally {
       await pool.end();
     }

@@ -45,16 +45,21 @@ import { AuthClientRepository } from "../../identity/auth/repository-client";
 import type { JwtPayloadType } from "../../identity/auth/types";
 import { EngagementTypesDB } from "../../identity/lead/enum";
 import {
+  browserTransportComparison,
   nearbyBrowserTransportFailure,
+  recordBrowserEdgeResponse,
   recordBrowserTransportFailure,
 } from "../../logger/browser-transport-evidence";
 import { currentBuildId } from "../../logger/chunk-reload";
+import { DOCUMENT_LEAD_HEADER } from "../../logger/document-lead-timing";
 import { CLIENT_LOG_PATH } from "../../logger/error-monitor/client-log/constants";
+import { OperationalOutcome } from "../../logger/operational-outcomes";
 import {
   PAGE_BUILD_HEADER_NAME,
   readPageBuildId,
 } from "../../logger/page-build-header";
 import {
+  documentLeadTimingEvidence,
   navigationTimingEvidence,
   resourceTiming,
 } from "../../logger/resource-diagnostics";
@@ -62,13 +67,19 @@ import type { EndpointLogger, LoggerMetadata } from "../../logger/types";
 import { mintRequestId, withLogContext } from "../../logger/with-log-context";
 import { Platform } from "../../platforms/platforms";
 import {
+  DOCUMENT_EDGE_REQUEST_HEADER,
   readEdgeRequestId,
   readEdgeRequestTimingHeader,
   readEdgeTimingHeader,
   readProxyTimingHeader,
 } from "../../realtime/core/proxy-timing";
 import { containsFile, objectToFormData } from "./api-utils-shared";
-import { callApiReportsFailure } from "./call-api-report-policy";
+import {
+  callApiReportsFailure,
+  isContentBlockedWebVitalsResponse,
+  isIdempotentReadUnloadedDuringTeardown,
+  isThirdPartyHtmlPortalResponse,
+} from "./call-api-report-policy";
 import { scopedTranslation as hooksTranslation } from "./i18n";
 import {
   createNetworkEventClock,
@@ -213,38 +224,122 @@ function buildBody<TEndpoint extends CreateApiEndpointAny>(
   return JSON.stringify(requestData);
 }
 
-/**
- * Short, sanitized look at a non-JSON body (HTML error/block page, proxy
- * text) for the failure log: the <title> and the first 200 chars of visible
- * text, with long tokens and emails redacted. Never throws.
- */
-async function readNonJsonBodyPreview(response: Response): Promise<{
-  title: string | null;
-  snippet: string | null;
+const NON_JSON_SAMPLE_BYTES = 20_000;
+const NETFREE_BLOCK_PREFIX =
+  /^\s*\{\s*"blockByNetFree"\s*:\s*true\s*,\s*"blockUrl"\s*:\s*"/;
+
+/** Sample the start of an unexpected body without storing its text or URL. */
+async function readNonJsonBodyEvidence(response: Response): Promise<{
   networkFilter?: "netfree";
+  readEvidence: Record<string, LoggerMetadata>;
 }> {
-  try {
-    const raw = (await response.text()).slice(0, 20_000);
-    const title = /<title[^>]*>([^<]{0,200})<\/title>/i.exec(raw)?.[1]?.trim();
-    const snippet = raw
-      .replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
-      .replace(/<[^>]+>/g, " ")
-      .replace(/\s+/g, " ")
-      .replace(/[A-Za-z0-9+/_=-]{24,}/g, "[redacted]")
-      .replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, "[email]")
-      .trim()
-      .slice(0, 200);
-    if (
-      response.status === 418 &&
-      /^\{\s*"blockByNetFree"\s*:\s*true\s*,\s*"blockUrl"\s*:\s*"/.test(snippet)
-    ) {
-      return { title: null, snippet: null, networkFilter: "netfree" };
-    }
-    return { title: title || null, snippet: snippet || null };
-  } catch {
-    // Body unreadable: the headers in the log still identify the sender
-    return { title: null, snippet: null };
+  const body = response.body;
+  const bodyBeforeRead = {
+    responseBodyPresent: body !== null,
+    responseBodyUsedBeforeRead: response.bodyUsed,
+    responseBodyLockedBeforeRead: body?.locked ?? false,
+  };
+  if (!body) {
+    return { readEvidence: { ...bodyBeforeRead, outcome: "empty" } };
   }
+  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
+  let reachedEnd = false;
+  let sampledBytes = 0;
+  try {
+    reader = body.getReader();
+    const decoder = new TextDecoder();
+    let sample = "";
+    const checkNetFree = response.status === 418;
+    while (sampledBytes < NON_JSON_SAMPLE_BYTES) {
+      const { done, value } = await reader.read();
+      if (done) {
+        reachedEnd = true;
+        sample += decoder.decode();
+        break;
+      }
+      if (value.byteLength === 0) {
+        continue;
+      }
+      const bytes = value.subarray(0, NON_JSON_SAMPLE_BYTES - sampledBytes);
+      sampledBytes += bytes.byteLength;
+      sample += decoder.decode(bytes, { stream: true });
+      // Generic errors only need the first chunk. A NetFree marker can span
+      // chunks and is the only body content that changes the user message.
+      if (!checkNetFree || NETFREE_BLOCK_PREFIX.test(sample)) {
+        break;
+      }
+    }
+    const containsTitle = /<title[\s>]/i.test(sample);
+    const visibleText = sample
+      .replace(/<(script|style)\b[\s\S]*?(?:<\/\1>|$)/gi, " ")
+      .replace(/<[^>]*>/g, " ")
+      .trim();
+    return {
+      networkFilter:
+        checkNetFree && NETFREE_BLOCK_PREFIX.test(sample)
+          ? "netfree"
+          : undefined,
+      readEvidence: {
+        ...bodyBeforeRead,
+        outcome: visibleText
+          ? "preview"
+          : sampledBytes
+            ? "no-visible-text"
+            : "empty",
+        containsTitle,
+        containsScript: /<script[\s>]/i.test(sample),
+        sampledBytes,
+        reachedEnd,
+      },
+    };
+  } catch (error) {
+    const name = error instanceof Error ? error.name : null;
+    return {
+      readEvidence: {
+        ...bodyBeforeRead,
+        outcome: "unreadable",
+        errorName:
+          name === "AbortError" || name === "TypeError" ? name : "other",
+        sampledBytes,
+      },
+    };
+  } finally {
+    if (reader) {
+      if (!reachedEnd) {
+        // A shared stream can defer cancellation until its other reader
+        // finishes. The user's HTTP error is ready to return independently.
+        void reader.cancel().catch(() => undefined);
+      }
+      reader.releaseLock();
+    }
+  }
+}
+
+type ResponseUrlKind =
+  | "missing"
+  | "requested-path"
+  | "different-path"
+  | "different-origin"
+  | "invalid";
+
+function describeResponseUrl(
+  requestedUrl: string,
+  responseUrl: string,
+): ResponseUrlKind {
+  if (!responseUrl) {
+    return "missing";
+  }
+  const requested = URL.parse(requestedUrl);
+  const received = URL.parse(responseUrl);
+  if (!requested || !received) {
+    return "invalid";
+  }
+  if (requested.origin !== received.origin) {
+    return "different-origin";
+  }
+  return requested.pathname === received.pathname
+    ? "requested-path"
+    : "different-path";
 }
 
 /**
@@ -271,7 +366,9 @@ interface CallDiagnostics {
   fetchUrl?: string;
   fetchStartedAt?: number;
   fetchStartedAtMonotonic?: number;
+  fetchDispatchEvidence?: BrowserFetchDispatchEvidence;
   headersReceivedAt?: number;
+  bodyReadEvidence?: Record<string, LoggerMetadata>;
   initiatingPage?: string;
   /**
    * What the client actually put on the wire (JSON chars / multipart parts),
@@ -286,6 +383,7 @@ interface CallDiagnostics {
   responseServerTiming?: string | null;
   malformedResponseShape?: {
     bodyKind: string;
+    bodyFieldCount: number | null;
     successField: "true" | "false" | "missing" | "non-boolean";
     hasData: boolean;
     hasError: boolean;
@@ -293,6 +391,12 @@ interface CallDiagnostics {
     hasMessage: boolean;
     hasAppCors: boolean;
     hasHaUpstream: boolean;
+    responseType: Response["type"];
+    responseUrl: ResponseUrlKind;
+    timingPhase: ReturnType<typeof resourceTiming>["resourceTimingPhase"];
+    timingStatus: number | null;
+    timingSource: ReturnType<typeof resourceTiming>["responseSource"];
+    workerStartObserved: boolean | null;
   };
   admissionRejections?: Array<{ edgeRequestId: string | null }>;
   /** Page visibility when the call started (network-failure diagnosis). */
@@ -323,6 +427,8 @@ interface CallDiagnostics {
     recoveryRequestId: string | null;
     waitedForVisibleMs: number;
   };
+  /** An online idempotent read aborted strictly during page unload teardown. */
+  unloadedReadTeardown?: boolean;
 }
 
 let devFullReloadAt = 0;
@@ -344,11 +450,77 @@ function currentVisibility(): string | null {
   }
 }
 
-/** Longest a hidden-tab read failure waits for the tab to come back. */
+/** Existing visibility wait for small, best-effort writes. */
 const HIDDEN_FAILURE_WAIT_MS = 10 * 60 * 1000;
-/** A retry without a response must not hold the first failure report indefinitely. */
-const RETRY_REPORT_WAIT_MS = 5000;
 const ADMISSION_RETRY_DELAYS_MS = [1_000, 2_000];
+/**
+ * Max gap between an HTTP read failure and a WebSocket transport failure to
+ * treat them as the same multi-stream H2/TCP drop (prod `_YWar9kTzQ1n649w`:
+ * WS drop at `-232 ms`, immediate GET retry failed in `208 ms`).
+ */
+const CONCURRENT_TRANSPORT_DROP_WINDOW_MS = 2_000;
+const DEFAULT_CONCURRENT_DROP_RETRY_DELAYS_MS: readonly number[] = [
+  1_000, 2_000,
+];
+let concurrentDropRetryDelaysMs: readonly number[] =
+  DEFAULT_CONCURRENT_DROP_RETRY_DELAYS_MS;
+
+/** Test hook: override concurrent-drop read retry backoff delays. */
+export function setConcurrentDropRetryDelaysForTests(
+  delaysMs?: readonly number[],
+): void {
+  concurrentDropRetryDelaysMs =
+    delaysMs ?? DEFAULT_CONCURRENT_DROP_RETRY_DELAYS_MS;
+}
+
+function hasConcurrentWebSocketDrop(at: number): boolean {
+  const nearbyWs = nearbyBrowserTransportFailure("websocket", at);
+  return (
+    nearbyWs !== undefined &&
+    Math.abs(nearbyWs.offsetMs) <= CONCURRENT_TRANSPORT_DROP_WINDOW_MS
+  );
+}
+
+function waitForReadRetryBackoff(
+  delayMs: number,
+  startedAt: number,
+): Promise<"retry" | "page-unloaded" | "unavailable"> {
+  if (
+    lastPagehide !== null &&
+    !lastPagehide.persisted &&
+    lastPagehide.at >= startedAt
+  ) {
+    return Promise.resolve("page-unloaded");
+  }
+  if (delayMs <= 0) {
+    return Promise.resolve(browserCanRetryRead() ? "retry" : "unavailable");
+  }
+  return new Promise<"retry" | "page-unloaded" | "unavailable">((resolve) => {
+    let settled = false;
+    const finish = (
+      outcome: "retry" | "page-unloaded" | "unavailable",
+    ): void => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      clearTimeout(timer);
+      removePageHide?.();
+      resolve(outcome);
+    };
+    const removePageHide =
+      typeof window !== "undefined"
+        ? addWindowListener("pagehide", (event) => {
+            if (!event.persisted) {
+              finish("page-unloaded");
+            }
+          })
+        : null;
+    const timer = setTimeout(() => {
+      finish(browserCanRetryRead() ? "retry" : "unavailable");
+    }, delayMs);
+  });
+}
 
 /**
  * Resolves true once the page is visible (at once if it is), false after
@@ -378,9 +550,81 @@ function waitUntilVisible(timeoutMs: number): Promise<boolean> {
   });
 }
 
+function browserCanRetryRead(): boolean {
+  return currentVisibility() === "visible" && browserOnline();
+}
+
+interface ReadRetryWaitResult {
+  outcome: "retry" | "page-unloaded" | "unavailable";
+  sawVisibleBeforeUnload: boolean;
+}
+
+/** A suspended document can be hidden for hours before the next useful read. */
+function waitForReadRetry(startedAt: number): Promise<ReadRetryWaitResult> {
+  if (
+    lastPagehide !== null &&
+    !lastPagehide.persisted &&
+    lastPagehide.at >= startedAt
+  ) {
+    return Promise.resolve({
+      outcome: "page-unloaded",
+      sawVisibleBeforeUnload: false,
+    });
+  }
+  if (!globalThis.document) {
+    return Promise.resolve({
+      outcome: "unavailable",
+      sawVisibleBeforeUnload: false,
+    });
+  }
+  if (browserCanRetryRead()) {
+    return Promise.resolve({
+      outcome: "retry",
+      sawVisibleBeforeUnload: false,
+    });
+  }
+  return new Promise<ReadRetryWaitResult>((resolve) => {
+    let sawVisibleBeforeUnload = currentVisibility() === "visible";
+    const finish = (outcome: ReadRetryWaitResult["outcome"]): void => {
+      removeVisibility();
+      removeOnline?.();
+      removePageShow?.();
+      removePageHide?.();
+      resolve({ outcome, sawVisibleBeforeUnload });
+    };
+    const check = (): void => {
+      if (currentVisibility() === "visible") {
+        sawVisibleBeforeUnload = true;
+      }
+      if (browserCanRetryRead()) {
+        finish("retry");
+      }
+    };
+    const removeVisibility = addDocumentListener("visibilitychange", check);
+    const removeOnline =
+      typeof window !== "undefined" ? addWindowListener("online", check) : null;
+    const removePageShow =
+      typeof window !== "undefined"
+        ? addWindowListener("pageshow", check)
+        : null;
+    const removePageHide =
+      typeof window !== "undefined"
+        ? addWindowListener("pagehide", (event) => {
+            if (!event.persisted) {
+              finish("page-unloaded");
+            }
+          })
+        : null;
+  });
+}
+
 // Online/offline/visibility history of this page, read by failure reports.
 const networkEventClock = createNetworkEventClock();
+let lastPagehide: { at: number; persisted: boolean } | null = null;
 if (typeof document !== "undefined") {
+  addWindowListener("pagehide", (event) => {
+    lastPagehide = { at: Date.now(), persisted: event.persisted };
+  });
   trackNetworkEvents(networkEventClock, {
     addWindowListener: (event, handler) => {
       if (event === "pageshow") {
@@ -426,12 +670,56 @@ let previousTransportFailure:
   | { requestId: string; reportedAt: number; noRequestStart: boolean }
   | undefined;
 
+interface BrowserFetchDispatchEvidence {
+  overlappingSameResourceFetch: boolean;
+  keepaliveBodyBytes?: number;
+  otherPendingKeepaliveBodyBytes?: number;
+}
+
+// Resource Timing has no request ID or HTTP method. Track overlapping calls
+// for the same URL so a timing candidate can be read with that limitation.
+const pendingBrowserFetches = new Map<
+  string,
+  { pending: number; starts: number }
+>();
+let pendingKeepaliveBodyBytes = 0;
+
+function trackBrowserFetch(
+  url: string,
+  keepaliveBodyBytes: number | undefined,
+): () => BrowserFetchDispatchEvidence {
+  const cohort = pendingBrowserFetches.get(url) ?? { pending: 0, starts: 0 };
+  const hadPendingFetch = cohort.pending > 0;
+  cohort.pending++;
+  const start = ++cohort.starts;
+  pendingBrowserFetches.set(url, cohort);
+  const otherPendingKeepaliveBodyBytes = pendingKeepaliveBodyBytes;
+  pendingKeepaliveBodyBytes += keepaliveBodyBytes ?? 0;
+
+  return () => {
+    pendingKeepaliveBodyBytes -= keepaliveBodyBytes ?? 0;
+    if (--cohort.pending === 0) {
+      pendingBrowserFetches.delete(url);
+    }
+    return {
+      overlappingSameResourceFetch: hadPendingFetch || cohort.starts !== start,
+      // Bytes from this API client only, for fetch promises awaiting headers.
+      ...(keepaliveBodyBytes === undefined
+        ? {}
+        : { keepaliveBodyBytes, otherPendingKeepaliveBodyBytes }),
+    };
+  };
+}
+
 /** Distinguish navigation during a call from a failure on the initiating page.
  * Keep both paths in the browser and report only the comparison.
  */
 function requestProgress(
   diag: CallDiagnostics,
 ): Record<string, LoggerMetadata> {
+  const startedAt = diag.fetchStartedAt ?? diag.startedAt;
+  const pagehide =
+    lastPagehide && lastPagehide.at >= startedAt ? lastPagehide : null;
   return {
     pageChangedSinceStart:
       diag.initiatingPage === undefined
@@ -445,6 +733,17 @@ function requestProgress(
       diag.headersReceivedAt !== undefined
         ? Math.max(0, Date.now() - diag.headersReceivedAt)
         : null,
+    ...(diag.bodyReadEvidence
+      ? { bodyReadEvidence: diag.bodyReadEvidence }
+      : {}),
+    ...(pagehide
+      ? {
+          requestPagehide: {
+            afterStartMs: pagehide.at - startedAt,
+            persisted: pagehide.persisted,
+          },
+        }
+      : {}),
     ...(diag.admissionRejections
       ? { admissionRejections: diag.admissionRejections }
       : {}),
@@ -504,14 +803,19 @@ function networkFailureContext(
     requestStartedAtMs: diag.startedAt,
     previousTransportFailureRequestId: nearby?.requestId,
     browserTransportDetail: browser
-      ? nearbyBrowserTransportFailure("websocket", reportedAt)
+      ? browserTransportComparison("websocket", reportedAt, diag.requestId)
       : undefined,
     preRequestFailure: describePreRequestFailure(
       noRequestStart,
       diag.fetchStartedAt,
       nearby,
     ),
-    fetchTimingCandidate: { ...timing },
+    fetchTimingCandidate: {
+      ...timing,
+      ...(diag.fetchDispatchEvidence
+        ? { dispatch: { ...diag.fetchDispatchEvidence } }
+        : {}),
+    },
     visibilityAtStart: diag.visibilityAtStart ?? null,
     visibilityAtFailure,
     online,
@@ -592,7 +896,7 @@ function refreshBrowserIdentity(logger: EndpointLogger): void {
  * Central report for EVERY failed endpoint call made from a widget/hook
  * (useEndpoint, executeQuery, executeMutation all land here), so no caller
  * that just toasts or ignores `success === false` can hide a failure.
- * 5xx / network / unknown -> error; 4xx -> warn.
+ * A retry that returned usable data is counted as a recovery.
  */
 function reportApiFailure(
   endpoint: CreateApiEndpointAny,
@@ -601,6 +905,7 @@ function reportApiFailure(
   response: ErrorResponseType,
   diag: CallDiagnostics,
   durationMs: number,
+  onTransportFailureReported: ((requestId: string) => void) | undefined,
 ): void {
   const endpointPath = endpoint.path.join("/");
   if (diag.alreadyLogged || endpointPath === CLIENT_LOG_ENDPOINT_PATH) {
@@ -749,15 +1054,40 @@ function reportApiFailure(
       ...(reportNetworkFailure ? networkFailureContext(diag, durationMs) : {}),
     }),
   };
+  if (diag.retryOutcome?.outcome === "succeeded") {
+    logger.info(OperationalOutcome.HTTP_RETRY, context);
+    return;
+  }
+  if (diag.unloadedReadTeardown) {
+    logger.info(OperationalOutcome.HTTP_READ_ABORTED_ON_PAGEHIDE, context);
+    return;
+  }
+  if (
+    isContentBlockedWebVitalsResponse({
+      endpointPath,
+      method: endpoint.method,
+      status,
+      phase: diag.phase ?? null,
+      hasThrown: diag.thrown !== undefined,
+      responseRequestId: diag.responseRequestId ?? null,
+      edgeRequestId: context.edgeRequestId,
+      edgeTimingNode: context.edgeTimingNode,
+      malformedResponseShape: diag.malformedResponseShape,
+    })
+  ) {
+    logger.info(OperationalOutcome.WEB_VITALS_BLOCKED, context);
+    return;
+  }
   if (isServerSide) {
-    // A request the network lost (no HTTP response, browser network error)
-    // is one failure class whichever endpoint it was for: a reconnect burst
-    // or a dead link fails every call of the page at once (2026-11-30: one
-    // Firefox wake produced 7 rows, one per endpoint). The endpoint and alias
-    // stay in the sample; anything else thrown before a response (invalid
-    // request, CSP block) keeps its per-endpoint row.
+    // A request the network lost (before headers or mid-body, browser network
+    // error) is one failure class whichever endpoint it was for: a reconnect
+    // burst or broken H2 connection fails every in-flight call on the page at
+    // once (2026-11-30 Firefox wake: 7 rows; 2026-12-06 S2 H2 drop: 6 mid-body
+    // rows). The endpoint, alias, status and body-read evidence stay in the
+    // sample; anything else thrown (invalid request, CSP block, malformed JSON)
+    // keeps its per-endpoint row.
     const networkLoss =
-      noHttpResponse &&
+      (noHttpResponse || diag.phase === "response-body") &&
       diag.thrown !== undefined &&
       isBrowserNetworkLossMessage(diag.thrown.message);
     logger.error(
@@ -767,6 +1097,9 @@ function reportApiFailure(
       diag.thrown ?? context,
       ...(diag.thrown ? [context] : []),
     );
+    if (networkLoss) {
+      onTransportFailureReported?.(diag.requestId);
+    }
     return;
   }
   logger.warn(
@@ -784,7 +1117,13 @@ export async function callApi<TEndpoint extends CreateApiEndpointAny>(
   requestData: TEndpoint["types"]["RequestOutput"],
   pathParams: TEndpoint["types"]["UrlVariablesOutput"],
   onRequestId?: (requestId: string) => void,
-  { retryReadOnlyTransport = false }: { retryReadOnlyTransport?: boolean } = {},
+  {
+    retryReadOnlyTransport = false,
+    onTransportFailureReported,
+  }: {
+    retryReadOnlyTransport?: boolean;
+    onTransportFailureReported?: (requestId: string) => void;
+  } = {},
 ): Promise<ResponseType<TEndpoint["types"]["ResponseOutput"]>> {
   const reportFailure = (
     result: ErrorResponseType,
@@ -792,12 +1131,23 @@ export async function callApi<TEndpoint extends CreateApiEndpointAny>(
     durationMs: number,
   ): void => {
     try {
-      reportApiFailure(endpoint, logger, user, result, diag, durationMs);
+      reportApiFailure(
+        endpoint,
+        logger,
+        user,
+        result,
+        diag,
+        durationMs,
+        onTransportFailureReported,
+      );
     } catch {
       // Reporting must never turn a handled failure into a thrown one.
     }
   };
   let retryOf: string | undefined;
+  let retryCount = 0;
+  let concurrentDropActive = false;
+  let hiddenRecoveryUsed = false;
   let pendingRetry:
     | {
         result: ErrorResponseType;
@@ -818,15 +1168,15 @@ export async function callApi<TEndpoint extends CreateApiEndpointAny>(
     };
     const previous = pendingRetry;
     pendingRetry = undefined;
-    let retryReportTimer: ReturnType<typeof setTimeout> | undefined;
+    let pendingReported = false;
     let removePageHide: (() => void) | undefined;
     const reportPrevious = (recovered: boolean | null): void => {
-      if (!previous || retryReportTimer === undefined) {
+      if (!previous || pendingReported) {
         return;
       }
-      clearTimeout(retryReportTimer);
-      retryReportTimer = undefined;
+      pendingReported = true;
       removePageHide?.();
+      removePageHide = undefined;
       previous.diag.retryOutcome = {
         requestId,
         outcome:
@@ -843,16 +1193,10 @@ export async function callApi<TEndpoint extends CreateApiEndpointAny>(
       }
       reportFailure(previous.result, previous.diag, previous.durationMs);
     };
-    if (previous) {
-      retryReportTimer = setTimeout(
-        () => reportPrevious(null),
-        RETRY_REPORT_WAIT_MS,
+    if (previous && typeof window !== "undefined") {
+      removePageHide = addWindowListener("pagehide", () =>
+        reportPrevious(null),
       );
-      if (platform.isBrowser) {
-        removePageHide = addWindowListener("pagehide", () =>
-          reportPrevious(null),
-        );
-      }
     }
     const result = await callApiInner(
       endpoint,
@@ -863,10 +1207,10 @@ export async function callApi<TEndpoint extends CreateApiEndpointAny>(
       pathParams,
       diag,
     );
-    reportPrevious(result.success);
     if (result.success) {
+      reportPrevious(true);
       if (diag.admissionRejections?.length) {
-        logger.info("API request completed after edge admission retry", {
+        logger.info(OperationalOutcome.HTTP_ADMISSION_RETRY, {
           endpoint: `${endpoint.path.join("/")}/${endpoint.method}`,
           requestId,
           admissionRejections: diag.admissionRejections,
@@ -876,6 +1220,7 @@ export async function callApi<TEndpoint extends CreateApiEndpointAny>(
     }
     const failedAt = Date.now();
     const durationMs = failedAt - diag.startedAt;
+    const onlineAtFailure = browserOnline();
     // Report hidden reads together with the outcome of the visible refetch.
     // A suspended tab may not run its timers until hours after the failure.
     // The same holds for a keepalive POST (final telemetry, vitals, tracking
@@ -886,64 +1231,169 @@ export async function callApi<TEndpoint extends CreateApiEndpointAny>(
     // people switch to their mail app right after it starts, and the hidden
     // page lost it 309 ms in (2026-11-30); its visible retry only ran while
     // the page stayed visible.
-    const hiddenReadLoss =
-      retryOf === undefined &&
-      (endpoint.method === Methods.GET ||
-        diag.keepalive === true ||
-        retryReadOnlyTransport) &&
-      diag.phase === "fetch" &&
-      diag.thrown !== undefined &&
-      diag.thrown.name !== "AbortError" &&
-      isBrowserNetworkLossMessage(diag.thrown.message) &&
-      (diag.visibilityAtStart === "hidden" || currentVisibility() === "hidden");
-    if (hiddenReadLoss) {
-      diag.deferredFailureContext = {
-        ...requestProgress(diag),
-        ...networkFailureContext(diag, durationMs),
-      };
-      const visible = await waitUntilVisible(HIDDEN_FAILURE_WAIT_MS);
-      if (visible && browserOnline()) {
-        pendingRetry = {
-          result,
-          diag,
-          durationMs,
-          waitedForVisibleMs: Date.now() - failedAt,
-        };
-        retryOf = requestId;
-        continue;
-      }
-      diag.hiddenRecovery = {
-        recovered: null,
-        recoveryRequestId: null,
-        waitedForVisibleMs: Date.now() - failedAt,
-      };
-    }
-    // Query hooks return typed errors as data, so React Query does not retry
-    // them. Give interrupted reads and malformed framework errors one retry.
-    // The first attempt is reported whether the retry succeeds or fails.
+    const isIdempotentRead =
+      endpoint.method === Methods.GET || retryReadOnlyTransport;
     const interruptedResponse =
       (diag.phase === "fetch" || diag.phase === "response-body") &&
       diag.thrown !== undefined &&
       diag.thrown.name !== "AbortError" &&
       isBrowserNetworkLossMessage(diag.thrown.message);
-    const retryableReadFailure =
-      endpoint.method === Methods.GET
-        ? interruptedResponse || diag.unexpectedHttpError
-        : retryReadOnlyTransport && interruptedResponse;
-    if (
-      retryOf === undefined &&
-      retryableReadFailure &&
-      currentVisibility() === "visible" &&
-      browserOnline()
-    ) {
+    const unloadedBeforeFailure =
+      lastPagehide !== null &&
+      !lastPagehide.persisted &&
+      lastPagehide.at >= diag.startedAt;
+    const hiddenReadLoss =
+      !hiddenRecoveryUsed &&
+      ((isIdempotentRead && interruptedResponse) ||
+        (retryOf === undefined &&
+          diag.keepalive === true &&
+          diag.phase === "fetch" &&
+          interruptedResponse)) &&
+      (diag.visibilityAtStart === "hidden" || currentVisibility() === "hidden");
+    if (hiddenReadLoss) {
+      hiddenRecoveryUsed = true;
       diag.deferredFailureContext = {
         ...requestProgress(diag),
-        ...(interruptedResponse ? networkFailureContext(diag, durationMs) : {}),
+        ...networkFailureContext(diag, durationMs),
       };
-      pendingRetry = { result, diag, durationMs };
-      retryOf = requestId;
-      continue;
+      if (isIdempotentRead) {
+        const waitResult = await waitForReadRetry(diag.startedAt);
+        const waitedForVisibleMs = Date.now() - failedAt;
+        if (waitResult.outcome === "retry") {
+          removePageHide?.();
+          removePageHide = undefined;
+          pendingRetry = previous ?? {
+            result,
+            diag,
+            durationMs,
+            waitedForVisibleMs,
+          };
+          retryOf = previous ? previous.diag.requestId : requestId;
+          retryCount += 1;
+          continue;
+        }
+        diag.hiddenRecovery = {
+          recovered: null,
+          recoveryRequestId: null,
+          waitedForVisibleMs,
+        };
+        if (
+          isIdempotentReadUnloadedDuringTeardown({
+            isIdempotentRead: true,
+            isBrowserNetworkLoss: interruptedResponse,
+            onlineAtFailure,
+            pageUnloaded: waitResult.outcome === "page-unloaded",
+            sawVisibleBeforeUnload: waitResult.sawVisibleBeforeUnload,
+            waitedForVisibleMs,
+          })
+        ) {
+          diag.unloadedReadTeardown = true;
+          reportPrevious(null);
+          reportFailure(result, diag, durationMs);
+          return result;
+        }
+      } else {
+        const retryReady =
+          (await waitUntilVisible(HIDDEN_FAILURE_WAIT_MS)) && browserOnline();
+        const waitedForVisibleMs = Date.now() - failedAt;
+        if (retryReady) {
+          removePageHide?.();
+          removePageHide = undefined;
+          pendingRetry = {
+            result,
+            diag,
+            durationMs,
+            waitedForVisibleMs,
+          };
+          retryOf = requestId;
+          retryCount += 1;
+          continue;
+        }
+        diag.hiddenRecovery = {
+          recovered: null,
+          recoveryRequestId: null,
+          waitedForVisibleMs,
+        };
+      }
     }
+    if (
+      unloadedBeforeFailure &&
+      isIdempotentReadUnloadedDuringTeardown({
+        isIdempotentRead,
+        isBrowserNetworkLoss: interruptedResponse,
+        onlineAtFailure,
+        pageUnloaded: true,
+        sawVisibleBeforeUnload: false,
+        waitedForVisibleMs: 0,
+      })
+    ) {
+      diag.unloadedReadTeardown = true;
+      reportPrevious(null);
+      reportFailure(result, diag, durationMs);
+      return result;
+    }
+    // Query hooks return typed errors as data, so React Query does not retry
+    // them. Give interrupted reads and malformed framework errors one retry.
+    // When a concurrent WebSocket transport drop indicates a multi-stream
+    // H2/TCP reset (prod `_YWar9kTzQ1n649w`), back off briefly (1 s / 2 s,
+    // up to two retries) so the retry does not slam immediately into the
+    // dying socket before the connection resets.
+    // A browser can abort an open response stream after exposing its headers.
+    // Recover the missing body of a GET when no deadline or page exit caused
+    // the abort. The second response supplies the endpoint's real result.
+    const abortedReadBody =
+      endpoint.method === Methods.GET &&
+      diag.phase === "response-body" &&
+      diag.thrown?.name === "AbortError" &&
+      diag.bodyReadEvidence?.["appDeadline"] === null &&
+      diag.bodyReadEvidence["pagehideDuringRead"] === false &&
+      diag.bodyReadEvidence["responseBodyPresent"] === true;
+    const retryableReadFailure =
+      endpoint.method === Methods.GET
+        ? interruptedResponse || abortedReadBody || diag.unexpectedHttpError
+        : retryReadOnlyTransport && interruptedResponse;
+    const concurrentWsDrop =
+      isIdempotentRead &&
+      interruptedResponse &&
+      hasConcurrentWebSocketDrop(failedAt);
+    const useConcurrentBackoff =
+      isIdempotentRead &&
+      interruptedResponse &&
+      (concurrentDropActive || concurrentWsDrop);
+    const maxReadRetries = useConcurrentBackoff
+      ? Math.max(1, concurrentDropRetryDelaysMs.length)
+      : 1;
+    if (
+      retryCount < maxReadRetries &&
+      retryableReadFailure &&
+      browserCanRetryRead()
+    ) {
+      const backoffDelayMs = useConcurrentBackoff
+        ? (concurrentDropRetryDelaysMs[
+            Math.min(retryCount, concurrentDropRetryDelaysMs.length - 1)
+          ] ?? 0)
+        : 0;
+      const backoffOutcome =
+        backoffDelayMs > 0
+          ? await waitForReadRetryBackoff(backoffDelayMs, diag.startedAt)
+          : "retry";
+      if (backoffOutcome === "retry") {
+        concurrentDropActive ||= concurrentWsDrop;
+        retryCount += 1;
+        removePageHide?.();
+        removePageHide = undefined;
+        diag.deferredFailureContext = {
+          ...requestProgress(diag),
+          ...(interruptedResponse
+            ? networkFailureContext(diag, durationMs)
+            : {}),
+        };
+        pendingRetry = previous ?? { result, diag, durationMs };
+        retryOf = previous ? previous.diag.requestId : requestId;
+        continue;
+      }
+    }
+    reportPrevious(false);
     reportFailure(result, diag, durationMs);
     return result;
   }
@@ -1057,6 +1507,7 @@ async function callApiInner<TEndpoint extends CreateApiEndpointAny>(
   }
 
   let recordDeadline: AbortSignal | undefined;
+  let readingJsonResponse: Response | undefined;
   const postBody = buildBody(endpoint, requestData);
   diag.requestBody =
     endpoint.method === Methods.GET ? null : describeRequestBody(postBody);
@@ -1120,6 +1571,16 @@ async function callApiInner<TEndpoint extends CreateApiEndpointAny>(
         headers[PAGE_BUILD_HEADER_NAME] = buildId;
         diag.reportedPageBuildId = buildId;
       }
+      const { documentEdgeRequestId } = navigationTimingEvidence();
+      if (documentEdgeRequestId) {
+        headers[DOCUMENT_EDGE_REQUEST_HEADER] = documentEdgeRequestId;
+      }
+      const documentLeadState = isTelemetryBeacon
+        ? documentLeadTimingEvidence()
+        : null;
+      if (documentLeadState) {
+        headers[DOCUMENT_LEAD_HEADER] = documentLeadState;
+      }
     }
     const reportTrackingCookieRead =
       platform.isBrowser && isTrackingPost && urlOrigin === getCurrentOrigin();
@@ -1181,20 +1642,47 @@ async function callApiInner<TEndpoint extends CreateApiEndpointAny>(
 
     diag.phase = "fetch";
     diag.fetchUrl = url;
+    const keepaliveBodyBytes =
+      options.keepalive && typeof postBody === "string"
+        ? new TextEncoder().encode(postBody).byteLength
+        : undefined;
     const fetchWithAdmissionRetry = async (): Promise<Response> => {
       for (;;) {
         diag.fetchStartedAt = Date.now();
         diag.fetchStartedAtMonotonic = performance.now();
-        // oxlint-disable-next-line restricted/no-raw-fetch
-        const response = await fetch(url, options);
+        const finishDispatch = platform.isBrowser
+          ? trackBrowserFetch(url, keepaliveBodyBytes)
+          : undefined;
+        let response: Response;
+        try {
+          // oxlint-disable-next-line restricted/no-raw-fetch
+          response = await fetch(url, options);
+        } finally {
+          diag.fetchDispatchEvidence = finishDispatch?.();
+        }
         const timing = response.headers.get("server-timing");
+        const edgeNode = readEdgeTimingHeader(timing);
+        if (
+          platform.isBrowser &&
+          urlOrigin === getCurrentOrigin() &&
+          !response.redirected &&
+          edgeNode
+        ) {
+          recordBrowserEdgeResponse({
+            at: Date.now(),
+            requestId: diag.requestId,
+            edgeRequestId: readEdgeRequestTimingHeader(timing),
+            node: edgeNode,
+            status: response.status,
+          });
+        }
         if (
           !platform.isBrowser ||
           urlOrigin !== getCurrentOrigin() ||
           response.redirected ||
           response.status !== 503 ||
           response.headers.get("x-ha-request-outcome") !== "pre-dispatch" ||
-          !readEdgeTimingHeader(timing)
+          !edgeNode
         ) {
           return response;
         }
@@ -1272,17 +1760,23 @@ async function callApiInner<TEndpoint extends CreateApiEndpointAny>(
     );
     if (!isJsonBody) {
       // Also covers a 200 HTML page: fetch follows redirects, so a request
-      // bounced to a page (or a proxy maintenance page served as 200) used to
-      // surface only as "Unexpected token '<' ... is not valid JSON". Record
-      // where it actually landed so the next one is traceable.
-      // Who answered? Our edge always adds "via: 1.1 Caddy", our middleware
-      // adds CORS on every /api/ passthrough and Next pages add x-powered-by.
-      // None of them present => a third party (filtering proxy, captive
-      // portal) answered. 2026-11-12: a stream POST got a 200 text/html page
-      // we could not attribute because none of this was recorded.
+      // bounced to a page or reached an intermediary. Retain the origin/path
+      // relationship, app and edge markers, and correlation IDs so the
+      // response can be traced without recording the page content or URL.
       const h = response.headers;
-      const body = await readNonJsonBodyPreview(response);
-      logger.error("callApi: non-JSON response", {
+      const body = await readNonJsonBodyEvidence(response);
+      diag.bodyReadEvidence = body.readEvidence;
+      const contentType = h.get("content-type");
+      const via = h.get("via");
+      const poweredBy = h.get("x-powered-by");
+      const servedBy = h.get("x-vibe-upstream") ?? h.get("x-served-by");
+      const haUpstreamObserved = h.has("x-ha-upstream");
+      const proxyTimingStage = readProxyTimingHeader(h.get("server-timing"));
+      const edgeTimingNode = readEdgeTimingHeader(h.get("server-timing"));
+      const edgeRequestId = readEdgeRequestTimingHeader(h.get("server-timing"));
+      const hasVibeCors = h.has("access-control-allow-credentials");
+      const responseRequestId = diag.responseRequestId ?? null;
+      const nonJsonDetails = {
         ...requestProgress(diag),
         fetchTimingCandidate: {
           ...resourceTiming(diag.fetchUrl, diag.fetchStartedAtMonotonic),
@@ -1291,25 +1785,49 @@ async function callApiInner<TEndpoint extends CreateApiEndpointAny>(
         status: response.status,
         requestBodyKind: diag.requestBody?.kind ?? null,
         requestBodySize: diag.requestBody?.size ?? null,
-        contentType: h.get("content-type"),
+        contentType,
         redirected: response.redirected,
-        finalUrl: response.url || null,
+        responseUrl: describeResponseUrl(url, response.url),
         responseType: response.type,
-        via: h.get("via"),
+        responseRequestId,
+        documentEdgeRequestId: navigationTimingEvidence().documentEdgeRequestId,
+        via,
         server: h.get("server"),
-        poweredBy: h.get("x-powered-by"),
-        servedBy: h.get("x-vibe-upstream") ?? h.get("x-served-by"),
-        haUpstreamObserved: h.has("x-ha-upstream"),
-        proxyTimingStage: readProxyTimingHeader(h.get("server-timing")),
-        edgeTimingNode: readEdgeTimingHeader(h.get("server-timing")),
-        edgeRequestId: readEdgeRequestTimingHeader(h.get("server-timing")),
+        poweredBy,
+        servedBy,
+        haUpstreamObserved,
+        proxyTimingStage,
+        edgeTimingNode,
+        edgeRequestId,
         contentLength: h.get("content-length"),
-        hasVibeCors: h.has("access-control-allow-credentials"),
-        bodyTitle: body.title,
-        bodySnippet: body.snippet,
+        hasVibeCors,
         networkFilter: body.networkFilter,
         retryOfRequestId: diag.retryOf ?? null,
-      });
+      };
+      const isNetworkPortalIntercept =
+        !body.networkFilter &&
+        isThirdPartyHtmlPortalResponse({
+          status: response.status,
+          contentType,
+          responseType: response.type,
+          hasVibeCors,
+          haUpstreamObserved,
+          edgeRequestId,
+          edgeTimingNode,
+          proxyTimingStage,
+          responseRequestId,
+          via,
+          poweredBy,
+          servedBy,
+        });
+      if (isNetworkPortalIntercept) {
+        logger.info(
+          OperationalOutcome.NETWORK_PORTAL_INTERCEPTED,
+          nonJsonDetails,
+        );
+      } else {
+        logger.error("callApi: non-JSON response", nonJsonDetails);
+      }
       diag.alreadyLogged = true;
       if (!response.redirected && response.status === 404) {
         diag.unexpectedHttpError = true;
@@ -1318,13 +1836,21 @@ async function callApiInner<TEndpoint extends CreateApiEndpointAny>(
       return fail({
         message: body.networkFilter
           ? t("apiUtils.errors.netFreeBlocked")
-          : response.status === 413
-            ? t("apiUtils.errors.uploadRejected")
-            : t("apiUtils.errors.httpStatus", { status: response.status, url }),
+          : isNetworkPortalIntercept
+            ? t("apiUtils.errors.networkPortalBlocked")
+            : response.status === 413
+              ? t("apiUtils.errors.uploadRejected")
+              : t("apiUtils.errors.httpStatus", {
+                  status: response.status,
+                  url,
+                }),
         errorType: ErrorResponseTypes.HTTP_ERROR,
+        ...(isNetworkPortalIntercept ? { expected: true } : {}),
       });
     }
+    readingJsonResponse = response;
     const json: WidgetData = await response.json();
+    readingJsonResponse = undefined;
     const parsedError = errorResponseSchema.safeParse(json);
 
     if (!response.ok) {
@@ -1414,11 +1940,13 @@ async function callApiInner<TEndpoint extends CreateApiEndpointAny>(
     }
 
     // A JSON 2xx can come from the API, middleware, or a browser intermediary.
-    // Keep only contract markers and header presence from the untrusted reply.
+    // Keep bounded contract and transport evidence without the body or URLs.
     const body = isJsonObject(json) ? json : null;
+    const timing = resourceTiming(diag.fetchUrl, diag.fetchStartedAtMonotonic);
     diag.malformedResponseShape = {
       bodyKind:
         json === null ? "null" : Array.isArray(json) ? "array" : typeof json,
+      bodyFieldCount: body ? Math.min(Object.keys(body).length, 16) : null,
       successField:
         body?.["success"] === true
           ? "true"
@@ -1433,6 +1961,12 @@ async function callApiInner<TEndpoint extends CreateApiEndpointAny>(
       hasMessage: body ? Object.hasOwn(body, "message") : false,
       hasAppCors: response.headers.has("access-control-allow-credentials"),
       hasHaUpstream: response.headers.has("x-ha-upstream"),
+      responseType: response.type,
+      responseUrl: describeResponseUrl(url, response.url),
+      timingPhase: timing.resourceTimingPhase,
+      timingStatus: timing.responseStatus,
+      timingSource: timing.responseSource,
+      workerStartObserved: timing.workerStartObserved,
     };
     return fail({
       message: hooksTranslation
@@ -1444,6 +1978,35 @@ async function callApiInner<TEndpoint extends CreateApiEndpointAny>(
     // Network failure, timeout, CORS, aborted request or JSON parse error -
     // reported by callApi() with the Error itself (name + stack).
     diag.thrown = error instanceof Error ? error : new Error(String(error));
+    if (typeof document !== "undefined" && readingJsonResponse) {
+      const length = readingJsonResponse.headers.get("content-length");
+      const bytes = length && /^\d{1,15}$/.test(length) ? Number(length) : null;
+      const encoding = readingJsonResponse.headers.get("content-encoding");
+      const timing = resourceTiming(
+        diag.fetchUrl,
+        diag.fetchStartedAtMonotonic,
+      );
+      diag.bodyReadEvidence = {
+        declaredLengthBytes: bytes,
+        hasContentEncoding: Boolean(encoding && encoding !== "identity"),
+        responseBodyPresent: readingJsonResponse.body !== null,
+        responseBodyUsed: readingJsonResponse.bodyUsed,
+        appDeadline: recordDeadline
+          ? recordDeadline.aborted
+            ? "expired"
+            : "active"
+          : null,
+        pagehideDuringRead:
+          lastPagehide !== null &&
+          diag.headersReceivedAt !== undefined &&
+          lastPagehide.at >= diag.headersReceivedAt,
+        visibilityAtReadFailure: currentVisibility(),
+        timingCandidateCount: timing.resourceTimingCandidateCount,
+        timingPhase: timing.resourceTimingPhase,
+        encodedBodySize: timing.encodedBodySize,
+        decodedBodySize: timing.decodedBodySize,
+      };
+    }
     if (recordDeadline?.aborted) {
       return fail({
         message: hooksTranslation

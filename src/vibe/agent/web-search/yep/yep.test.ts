@@ -178,11 +178,52 @@ describe("Yep response parsing", () => {
             upstreamRequestId,
             reason: "malformed_request",
             validationFields: ["/filter", "other"],
+            validationShape: "structured",
             freshness: "past_day",
           }),
         }),
       );
       expect(JSON.stringify(errors.mock.calls)).not.toContain(query);
+    } finally {
+      errors.mockRestore();
+    }
+  });
+
+  it("distinguishes a malformed request with no field list from a changed validation envelope", async () => {
+    const query = " café\nsecret ";
+    const errors = spyOn(logger, "error").mockImplementation(() => undefined);
+    try {
+      for (const [validation, validationShape] of [
+        [undefined, "omitted"],
+        [{ issues: [] }, "unrecognized"],
+      ]) {
+        const { impl } = fakeFetch(
+          { reason: "malformed_request", validation },
+          { status: 400 },
+        );
+        const result = await YepSearchRepository.fetchResults(
+          query,
+          { maxResults: 10 },
+          "unused-test-key",
+          logger,
+          t,
+          impl,
+        );
+        expect(result.success).toBe(false);
+        expect(errors).toHaveBeenLastCalledWith(
+          "Yep Search API error",
+          expect.objectContaining({
+            phases: expect.objectContaining({
+              reason: "malformed_request",
+              validationShape,
+              queryUtf8Bytes: Buffer.byteLength(query),
+              queryHasOuterWhitespace: true,
+              queryHasControlCharacters: true,
+            }),
+          }),
+        );
+      }
+      expect(JSON.stringify(errors.mock.calls)).not.toContain("secret");
     } finally {
       errors.mockRestore();
     }

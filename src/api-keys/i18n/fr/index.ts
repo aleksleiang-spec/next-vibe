@@ -135,6 +135,7 @@ export const translations: typeof enTranslations = {
       isPaid: "Formule payante",
       keys: "Clés",
       spendResetsAt: "Remise à zéro des plafonds",
+      apiUnlock: "Statut de déverrouillage de l’API",
     },
     success: {
       title: "Clés API chargées",

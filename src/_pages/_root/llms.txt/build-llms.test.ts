@@ -9,8 +9,10 @@ import { describe, expect, it } from "bun:test";
 import { getEnvAvailability } from "next-vibe/agent/env-availability";
 import {
   getAvailableChatModelCount,
-  getAvailableChatModelCountsByContentLevel,
+  getCurrentChatModelCountsByContentLevel,
 } from "next-vibe/agent/models/all-models";
+import { isUncensoredContent } from "next-vibe/agent/models/uncensored-consent/constants";
+import { formatModelCountClaim } from "next-vibe/agent/models/model-count-claim";
 import { serializeJsonLd } from "next-vibe/ui/components/json-ld";
 
 import { buildFaqStructuredData } from "@/_pages/_components/faq-structured-data";
@@ -52,22 +54,24 @@ function isBlogPostSlug(value: string): value is BlogPostSlug {
 const slugs = Object.keys(BLOG_POST_DATES).filter(isBlogPostSlug);
 
 describe("llms.txt", () => {
-  it("uses one model count: tiers sum to the total, key facts and llms.txt agree", async () => {
+  it("uses one model count: current tiers plus legacy sum to the total, key facts and llms.txt agree", async () => {
     const locale = resolveLlmsLocale(null);
     const availability = await getEnvAvailability();
     const total = getAvailableChatModelCount(false, availability);
-    const tiers = getAvailableChatModelCountsByContentLevel(
-      false,
-      availability,
-    );
-    expect(tiers.mainstream + tiers.open + tiers.uncensored).toBe(total);
+    // Public tier counts cover current (non-legacy) models only; the total
+    // keeps the whole catalog.
+    const tiers = getCurrentChatModelCountsByContentLevel(false, availability);
+    const current = tiers.mainstream + tiers.open + tiers.uncensored;
+    const facts = listModelFacts(availability);
     // Same figure as the number of model pages in the /models directory.
-    expect(listModelFacts(availability).length).toBe(total);
+    expect(facts.length).toBe(total);
+    expect(facts.filter((model) => !model.isLegacy).length).toBe(current);
+    const legacy = total - current;
     const keyFacts = await loadKeyFacts(locale);
     const what = keyFacts.find((fact) => fact.id === "what")?.text ?? "";
     expect(what).toContain(`${total} chat models from`);
     expect(what).toContain(
-      `(${tiers.mainstream} mainstream, ${tiers.open} open, ${tiers.uncensored} uncensored)`,
+      `(${current} current: ${tiers.mainstream} mainstream, ${tiers.open} open, ${tiers.uncensored} uncensored)`,
     );
     const kinds = keyFacts.find((fact) => fact.id === "kinds")?.text ?? "";
     // Abliterated count = uncensored tier minus the own-worldview model.
@@ -76,9 +80,30 @@ describe("llms.txt", () => {
       expect(kinds).toContain(`${tiers.uncensored - 1} models are`);
     }
     const text = await buildLlmsTxt(locale, "short");
+    expect(text).toContain(`${formatModelCountClaim(total)} chat models from`);
     expect(text).toContain(
-      `${total} chat models (${tiers.mainstream} mainstream, ${tiers.open} open, ${tiers.uncensored} uncensored;`,
+      `${total} chat models (${current} current: ${tiers.mainstream} mainstream, ${tiers.open} open, ${tiers.uncensored} uncensored; plus ${legacy} legacy)`,
     );
+  }, 120_000);
+
+  it("states the same uncensored count in llms.txt as the uncensored hub and FAQ lineups", async () => {
+    const locale = resolveLlmsLocale(null);
+    const availability = await getEnvAvailability();
+    const tiers = getCurrentChatModelCountsByContentLevel(false, availability);
+    // /story/uncensored-ai lineup: live, non-legacy uncensored chat models.
+    const hubLineup = listModelFacts(availability).filter(
+      (model) => !model.isLegacy && isUncensoredContent(model.content),
+    ).length;
+    const faqData = await loadUncensoredFaqData(locale);
+    expect(tiers.uncensored).toBe(hubLineup);
+    expect(faqData.models.length).toBe(hubLineup);
+    const text = await buildLlmsTxt(locale, "short");
+    expect(text).toContain(`${hubLineup} uncensored; plus`);
+    if (hubLineup > 0) {
+      expect(text).toContain(
+        `Uncensored models live right now (${hubLineup},`,
+      );
+    }
   }, 120_000);
 
   it("states the configured free credits and lists every blog post", async () => {
@@ -111,6 +136,12 @@ describe("llms.txt", () => {
     );
     expect(text).toContain(`/${locale}/story/uncensored-ai-faq)`);
     expect(text).toContain(`/${locale}/story)`);
+    for (const code of ["de", "fr", "es", "pl", "it", "sk", "hi", "pt", "id"]) {
+      const target = resolveLlmsLocale(code);
+      expect(text).toContain(`/${target}/story)`);
+      expect(text).toContain(`/${target}/story/uncensored-ai)`);
+      expect(text).toContain(`/llms.txt?locale=${target})`);
+    }
     expect(text).toContain(`/${locale}/models/compare)`);
     expect(text).toContain(`/${locale}/models/changelog)`);
     for (const slug of slugs) {
@@ -118,13 +149,9 @@ describe("llms.txt", () => {
     }
     const faqData = await loadUncensoredFaqData(locale);
     const liveUncensored = faqData.models.length;
-    // The Models line counts the whole catalog (legacy included); the list
-    // below it names only the models live right now.
-    const catalogTiers = getAvailableChatModelCountsByContentLevel(
-      false,
-      await getEnvAvailability(),
-    );
-    expect(text).toContain(`${catalogTiers.uncensored} uncensored;`);
+    // The Models line's tier counts and the live list below it both cover
+    // current (non-legacy) models only.
+    expect(text).toContain(`${liveUncensored} uncensored; plus`);
     if (liveUncensored > 0) {
       expect(text).toContain(
         `Uncensored models live right now (${liveUncensored},`,
@@ -148,8 +175,12 @@ describe("llms.txt", () => {
       privacy: ["/story/uncensored-ai-faq#privacy"],
       openSource: ["/story/about-us", "/story/uncensored-ai-faq#self-host"],
     };
+    const availability = await getEnvAvailability();
+    const modelCountClaim = formatModelCountClaim(
+      getAvailableChatModelCount(false, availability),
+    );
     const sitemap = new Set(
-      listSitemapUrls(await getEnvAvailability()).map(({ url }) => url),
+      listSitemapUrls(availability).map(({ url }) => url),
     );
     const apiPage = readFileSync(
       new URL("../../docs/api/page.tsx", import.meta.url),
@@ -172,6 +203,9 @@ describe("llms.txt", () => {
           variant,
         );
         const text = await response.text();
+        expect(text.split("\n").find((line) => line.startsWith("> "))).toContain(
+          modelCountClaim,
+        );
         const block = text
           .split("\n\n")
           .find((section) => section.startsWith("1. "));

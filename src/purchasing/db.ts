@@ -84,6 +84,9 @@ export const purchasingVendors = pgTable(
     defaultPaymentTermsDays: integer("default_payment_terms_days").default(30),
     // Soft ref to tax/rates — no FK to avoid cross-module deps
     defaultTaxRateId: uuid("default_tax_rate_id"),
+    reverseChargeServices: boolean("reverse_charge_services")
+      .notNull()
+      .default(false),
     // Status
     isActive: boolean("is_active").notNull().default(true),
     notes: text("notes"),

@@ -62,10 +62,15 @@ export const translations: typeof enTranslations = {
         description:
           "Activé par défaut (les deux nœuds HA). Chaque nœud sort d'abord de la rotation (Caddy envoie les nouvelles requêtes au pair, le DNS le retire), termine ses streams IA et tâches en cours, transfère ses clients WebSocket, et seulement ensuite reçoit la nouvelle image. Le serveur 1 d'abord, puis le serveur 1 reprend le trafic pendant que le serveur 2 se draine. Désactivé = recréer sans attendre (ancien comportement).",
       },
-      drainTimeout: {
-        title: "Délai de drainage (secondes)",
+      drainStall: {
+        title: "Seuil d'inactivité du drainage (secondes)",
         description:
-          "Durée maximale pendant laquelle un nœud attend la fin de son travail IA en cours avant le redémarrage. Ce qui tourne encore passe alors par le drainage d'arrêt (STREAM_DRAIN_TIMEOUT_MS) et est interrompu, contenu partiel sauvegardé.",
+          "Un nœud attend tant que son travail en cours progresse (tokens IA, étapes, réponses en streaming). Un travail muet pendant cette durée est considéré comme bloqué : le déploiement de ce nœud échoue aussitôt, cite les identifiants bloqués et laisse l'app en place.",
+      },
+      drainMaxWait: {
+        title: "Plafond du drainage (secondes)",
+        description:
+          "Filet de sécurité : l'attente maximale d'un nœud pour un travail qui progresse encore. Une fois atteint, le déploiement de ce nœud échoue et l'app en cours reste en ligne.",
       },
       cleanup: {
         title: "Nettoyer en local",
@@ -203,13 +208,19 @@ export const translations: typeof enTranslations = {
         secondaryFailed:
           "Le serveur 1 ({{target}}) est EN LIGNE sur la nouvelle image, mais le déploiement du serveur 2 ({{secondary}}) a échoué : {{error}}. Le serveur 2 a gardé ou restauré son image précédente.",
         drainStart:
-          "🚰 Drainage de {{node}} : le nouveau trafic va au pair, le travail IA en cours dispose de {{timeout}} s maximum",
+          "🚰 Drainage de {{node}} : le nouveau trafic va au pair. Le travail IA en cours se termine tant qu'il progresse (bloqué après {{stall}} s sans progrès, plafond {{maxWait}} s)",
         drainSwap:
-          "🔀 {{from}} est en ligne sur la nouvelle image et reprend le trafic. Drainage de {{to}} ({{timeout}} s maximum)",
+          "🔀 {{from}} est en ligne sur la nouvelle image et reprend le trafic. Drainage de {{to}} (bloqué après {{stall}} s sans progrès, plafond {{maxWait}} s)",
         drainUndrained:
           "{{node}} est de retour dans la rotation sur son image précédente",
         drainLeftDrained:
           "{{node}} reste DRAINÉ (hors rotation, le pair sert tout) : {{error}}. Corrigez, puis lancez sur les deux machines : bash scripts/ha-node-drain.sh edge-off {{node}}",
+        deployScriptFailed:
+          "Le script de déploiement sur {{target}} a échoué : {{error}}",
+        secondaryOnlyMixedBuild:
+          "Le serveur 2 garde son état de rotation : le serveur 1 sert le build {{primary}}, le serveur 2 tourne désormais sur {{secondary}}. Déployez ce commit sur le serveur 1, ou lancez sur les deux machines : bash scripts/ha-node-drain.sh edge-off s2",
+        secondaryOnlyPrimaryUnreachable:
+          "Serveur 1 ({{target}}) injoignable : le serveur 2 revient en rotation sur sa propre machine uniquement. Dès que le serveur 1 répond, lancez-y : bash scripts/ha-node-drain.sh edge-off s2",
         drainPreflightFailed:
           "La pré-vérification du drainage sur {{target}} a refusé le déploiement, rien n'a été modifié : {{error}}",
         drainScriptMissing:

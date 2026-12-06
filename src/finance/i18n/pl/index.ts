@@ -155,10 +155,14 @@ export const translations: typeof enTranslations = {
   openUncensoredReconciliation: {
     window: "OpenUncensored za {{day}} (UTC). {{outcome}}",
     balanceGap: "Brakuje jednego z odczytów salda o północy UTC.",
-    invalidBalance: "Nie udało się potwierdzić jednego z odczytów salda o północy UTC.",
+    invalidBalance:
+      "Nie udało się potwierdzić jednego z odczytów salda o północy UTC.",
     credentialChanged: "Między odczytami zmieniono klucz API.",
-    fundingUnresolved: "Brakuje potwierdzenia doładowań i korekt salda za ten okres.",
+    fundingUnresolved:
+      "Brakuje potwierdzenia doładowań i korekt salda za ten okres.",
     missingAttempts: "Brakuje danych o kosztach prób lub są one niepełne.",
+    partialComparison:
+      "Z portfela pobrano {{actual}}, a udokumentowane próby kosztowały {{recorded}} ({{drift}}). Do sprawdzenia progu 5% brakuje części kosztów.",
     withinLimit:
       "Z salda pobrano {{actual}}, a koszt zapisanych prób wyniósł {{recorded}}. Odchylenie {{drift}} mieści się w granicy 5%.",
     drift:
@@ -267,6 +271,7 @@ export const translations: typeof enTranslations = {
       disputeSpike: "Skok sporów",
       cancellationSpike: "Skok anulowań",
       billingGap: "Luka w rozliczeniu",
+      checkoutStall: "Płatności nie dochodzą do skutku",
     },
     severity: {
       warning: "Ostrzeżenie",
@@ -287,7 +292,10 @@ export const translations: typeof enTranslations = {
         "NanoGPT czas oczekiwania na automatyczne doładowanie (godziny)",
       veniceAutoTopUpFloorUsd:
         "Venice próg alarmu dla automatycznego doładowania (USD)",
-      modelsLabLowBalanceUsd: "Próg salda ModelsLab (USD)",
+      modelsLabAutoTopUpFloorUsd:
+        "ModelsLab próg alarmu dla automatycznego doładowania (USD)",
+      modelsLabAutoTopUpGraceHours:
+        "ModelsLab czas oczekiwania na automatyczne doładowanie (godziny)",
       edenAiLowBalanceUsd: "Próg salda Eden AI (USD)",
       mojeekLowBalanceUsd: "Próg salda Mojeek (USD)",
       yepLowBalanceUsd: "Próg salda Yep (USD)",
@@ -343,6 +351,34 @@ export const translations: typeof enTranslations = {
       paidMarginUsd: "Marża płatnego użycia ($)",
       paidMarginPct: "Marża płatnego użycia (%)",
       alerts: "Wywołane alerty",
+    },
+  },
+  marginGuard: {
+    title: "Strażnik marży dostawców",
+    titleShort: "Strażnik marży",
+    description:
+      "Codzienna kontrola ostatnich 24 godzin: wydatki z portfela każdego dostawcy względem naszego rejestru oraz zapisany koszt każdego modelu mediów względem pobranych kredytów. Wysyła maila na hi@ i thea@, gdy coś spadnie poniżej 30% marży netto.",
+    taskName: "Strażnik marży dostawców",
+    taskDescription:
+      "Codziennie: wskazuje każdego dostawcę i model mediów poniżej 30% marży netto z ostatnich 24 godzin.",
+    fields: {
+      dryRun: {
+        label: "Próba",
+        description: "Policz i pokaż, bez wysyłki maila",
+      },
+    },
+    response: {
+      windowFrom: "Początek okresu (UTC)",
+      windowTo: "Koniec okresu (UTC)",
+      providersChecked: "Sprawdzeni dostawcy",
+      modelsChecked: "Sprawdzone modele mediów",
+      belowTarget: "Poniżej 30% netto",
+      alertsSent: "Wysłane alerty",
+    },
+    success: {
+      title: "Kontrola marży gotowa",
+      description:
+        "Dostawcy i modele mediów sprawdzone względem celu 30% netto",
     },
   },
   ingest: {

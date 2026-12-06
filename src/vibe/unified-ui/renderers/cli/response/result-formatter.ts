@@ -161,6 +161,10 @@ export class CliResultFormatter {
     }
 
     const renderStart = performance.now();
+    if (outputFormat === "json") {
+      const output = JSON.stringify(result.data ?? null, null, 2);
+      return { output, renderMs: Math.round(performance.now() - renderStart) };
+    }
     let output = "";
 
     // Only show metadata in verbose mode
@@ -177,63 +181,50 @@ export class CliResultFormatter {
     if (result.data) {
       output += "\n";
 
-      switch (outputFormat) {
-        case "json":
-          // eslint-disable-next-line i18next/no-literal-string
-          output += "📊 Result (JSON):\n";
-          output += JSON.stringify(result.data, null, 2);
-          break;
-        case "pretty":
-        default: {
-          // execute-tool response: render the inner endpoint's widget directly.
-          // Detect by endpoint alias + { result } wrapper in response data.
-          // Use requestInput.toolName (passed by the CLI executor) to resolve the inner endpoint.
-          let renderEndpoint = endpoint;
-          let renderData: WidgetData = result.data;
-          const isExecuteTool =
-            endpoint?.aliases?.includes(EXECUTE_TOOL_ALIAS) ?? false;
-          const rawInnerToolName =
-            isExecuteTool && requestInput
-              ? requestInput["toolName"]
-              : undefined;
-          const innerToolName =
-            typeof rawInnerToolName === "string" ? rawInnerToolName : undefined;
-          if (
-            isExecuteTool &&
-            innerToolName &&
-            typeof result.data === "object" &&
-            result.data !== null &&
-            !Array.isArray(result.data) &&
-            !(result.data instanceof Date) &&
-            "result" in result.data
-          ) {
-            const canonicalId = getFullPath(innerToolName) ?? innerToolName;
-            const innerEndpoint = await getEndpoint(canonicalId);
-            if (innerEndpoint) {
-              renderEndpoint = innerEndpoint;
-              renderData = result.data["result"];
-            }
-          }
+      // execute-tool response: render the inner endpoint's widget directly.
+      // Detect by endpoint alias + { result } wrapper in response data.
+      // Use requestInput.toolName (passed by the CLI executor) to resolve the inner endpoint.
+      let renderEndpoint = endpoint;
+      let renderData: WidgetData = result.data;
+      const isExecuteTool =
+        endpoint?.aliases?.includes(EXECUTE_TOOL_ALIAS) ?? false;
+      const rawInnerToolName =
+        isExecuteTool && requestInput ? requestInput["toolName"] : undefined;
+      const innerToolName =
+        typeof rawInnerToolName === "string" ? rawInnerToolName : undefined;
+      if (
+        isExecuteTool &&
+        innerToolName &&
+        typeof result.data === "object" &&
+        result.data !== null &&
+        !Array.isArray(result.data) &&
+        !(result.data instanceof Date) &&
+        "result" in result.data
+      ) {
+        const canonicalId = getFullPath(innerToolName) ?? innerToolName;
+        const innerEndpoint = await getEndpoint(canonicalId);
+        if (innerEndpoint) {
+          renderEndpoint = innerEndpoint;
+          renderData = result.data["result"];
+        }
+      }
 
-          // Render with Ink if endpoint available, else JSON fallback
-          if (renderEndpoint) {
-            output += await CliResultFormatter.renderWithEndpoint(
-              renderData,
-              renderEndpoint,
-              locale,
-              logger,
-              user,
-              platform,
-            );
-          } else {
-            // Fallback to JSON without endpoint definition
-            if (typeof result.data === "object") {
-              output += JSON.stringify(result.data, null, 2);
-            } else {
-              output += String(result.data);
-            }
-          }
-          break;
+      // Render with Ink if endpoint available, else JSON fallback
+      if (renderEndpoint) {
+        output += await CliResultFormatter.renderWithEndpoint(
+          renderData,
+          renderEndpoint,
+          locale,
+          logger,
+          user,
+          platform,
+        );
+      } else {
+        // Fallback to JSON without endpoint definition
+        if (typeof result.data === "object") {
+          output += JSON.stringify(result.data, null, 2);
+        } else {
+          output += String(result.data);
         }
       }
     }

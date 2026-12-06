@@ -2,9 +2,9 @@ import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
   meta: {
-    title: "Alternative a FreedomGPT (2026): IA senza censura",
+    title: "Alternative FreedomGPT senza censura (2026): prezzi e test",
     description:
-      "Migliori alternative a FreedomGPT a confronto: {{appName}}, Venice, NanoGPT e app locali come Ollama e LM Studio. Prezzi reali, modelli abliterati e privacy.",
+      "Alternative senza censura a FreedomGPT: {{appName}}, Venice, NanoGPT, LM Studio e Ollama. Cloud vs locale, prezzi reali, privacy e limiti gratuiti.",
     category: "Confronto",
     imageAlt: "Alternative a FreedomGPT messe a confronto",
     keywords:
@@ -62,7 +62,7 @@ export const translations: typeof enTranslations = {
     title: "Cosa confrontare prima di cambiare",
     intro: "Decidono cinque domande.",
     models:
-      "Modelli: quanti senza censura, di che tipo (abliterated o davvero senza censura), e ci sono Claude, GPT e Gemini nello stesso posto?",
+      "Modelli: quanti senza censura, di che tipo (abliterati o davvero senza censura), e ci sono Claude, GPT e Gemini nello stesso posto?",
     filter:
       "Filtro: cosa vietano davvero i termini, e se l'etichetta senza censura significa che il modello risponde.",
     privacy:
@@ -82,9 +82,9 @@ export const translations: typeof enTranslations = {
     models:
       "Modelli: {{uncensored}} senza censura accanto a {{mainstream}} mainstream e {{open}} aperti. {{ownModel}} è addestrato su libri e documenti banditi dall'internet mainstream, e ne esce un modello con opinioni politiche controcorrente.",
     liberty:
-      "Anche Liberty di FreedomGPT è qui ({{freedomGptExamples}}), accanto alle versioni abliterated di GLM, DeepSeek e Kimi. Confronta la sua risposta con un altro modello nello stesso thread.",
+      "Anche Liberty di FreedomGPT è qui ({{freedomGptExamples}}), accanto alle versioni abliterate di GLM, DeepSeek e Kimi. Confronta la sua risposta con un altro modello nello stesso thread.",
     libertyOff:
-      "Versioni abliterated di GLM, DeepSeek e Kimi accanto a Claude, GPT e Gemini. Confronta le risposte nello stesso thread.",
+      "Versioni abliterate di GLM, DeepSeek e Kimi accanto a Claude, GPT e Gemini. Confronta le risposte nello stesso thread.",
     privacy:
       "Privacy: le chat in incognito restano nella memoria locale del browser, senza account. Le chat private si salvano solo nel tuo account.",
     price:
@@ -93,7 +93,7 @@ export const translations: typeof enTranslations = {
     weak: "Dove siamo più deboli: niente piano illimitato tutto compreso, e anche qui il video costa crediti veri. L'avvio gratis senza account di FreedomGPT è facile quanto il nostro.",
     hubLink:
       "AI senza censura: tutti i modelli senza censura, con contesto e prezzo",
-    abliteratedLink: "Modelli abliterated da usare nel browser",
+    abliteratedLink: "Modelli abliterati da usare nel browser",
     libertyLink: "Vedi FreedomGPT Liberty su {{appName}}",
     ownLink: "Vedi {{ownModel}}",
   },
@@ -125,6 +125,10 @@ export const translations: typeof enTranslations = {
   },
   faq: {
     title: "FAQ",
+    what: {
+      q: "Cos'è FreedomGPT?",
+      a: "Un servizio di chat che vende un unico abbonamento per quelli che dichiara essere oltre 400 modelli, opzioni senza censura incluse, su web, iPhone e Android, più un'API il cui modello predefinito è Liberty. Si prova gratis senza carta né account. Pro costa {{proPrice}} al mese per {{proCredits}} crediti. La sua informativa sulla privacy dice che gli utenti non devono aspettarsi alcuna privacy.",
+    },
     best: {
       q: "Qual è la migliore alternativa a FreedomGPT?",
       a: "Dipende da cosa ti manca. Cronologia sul dispositivo e grande catalogo: Venice. Pagamento a consumo senza abbonamento: NanoGPT. Un modello diretto con una sua visione del mondo: uncensored.ai. Tutto offline: LM Studio o Ollama. Modelli senza censura, aperti e mainstream con un prezzo pubblico per messaggio, in una chat sola: {{appName}}.",
@@ -136,7 +140,7 @@ export const translations: typeof enTranslations = {
     liberty: {
       q: "Posso usare FreedomGPT Liberty anche altrove?",
       a: "Sì. {{appName}} offre {{freedomGptExamples}} tramite l'API di FreedomGPT: usi Liberty accanto ad altri {{uncensored}} modelli senza censura e controlli le sue risposte.",
-      aOff: "Liberty è il modello di casa FreedomGPT. Su {{appName}} hai altri {{uncensored}} modelli senza censura, abliterated e davvero senza censura, in una chat sola.",
+      aOff: "Liberty è il modello di casa FreedomGPT. Su {{appName}} hai altri {{uncensored}} modelli senza censura, abliterati e davvero senza censura, in una chat sola.",
     },
     desktop: {
       q: "L'app desktop di FreedomGPT è ancora mantenuta?",
@@ -148,7 +152,7 @@ export const translations: typeof enTranslations = {
     },
     api: {
       q: "Quale alternativa ha un'API senza censura?",
-      a: "Venice, NanoGPT, uncensored.ai, Gab AI e {{appName}} offrono tutti API compatibili con OpenAI. Ce l'ha anche FreedomGPT, ma nel suo formato di risposta e senza prezzi nella documentazione. Per pesi abliterated solo via API, OpenUncensored, Refuseless e NEAR AI Cloud li vendono a prezzo del provider. Su {{appName}} qualsiasi piano da {{apiSubPrice}} al mese sblocca l'API.",
+      a: "Venice, NanoGPT, uncensored.ai, Gab AI e {{appName}} offrono tutti API compatibili con OpenAI. Ce l'ha anche FreedomGPT, ma nel suo formato di risposta e senza prezzi nella documentazione. Per pesi abliterati solo via API, OpenUncensored, Refuseless e NEAR AI Cloud li vendono a prezzo del provider. Su {{appName}} qualsiasi piano da {{apiSubPrice}} al mese sblocca l'API.",
     },
     gabLink: "Alternative a Gab AI a confronto",
     nofilterLink: "Alternative a NoFilterGPT a confronto",

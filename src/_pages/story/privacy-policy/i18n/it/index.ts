@@ -20,7 +20,7 @@ export const translations: typeof enTranslations = {
   onThisPage: "In questa pagina",
   printButton: "Stampa",
   title: "Informativa sulla privacy",
-  lastUpdated: "Ultimo aggiornamento: 3 dicembre 2026",
+  lastUpdated: "Ultimo aggiornamento: 5 dicembre 2026",
   bindingVersionNotice:
     "Questa traduzione è fornita a titolo informativo. Fa fede la versione in lingua tedesca.",
   introduction:
@@ -41,6 +41,8 @@ export const translations: typeof enTranslations = {
         company: "Ragione sociale (facoltativa)",
         billing: "Dati di fatturazione e pagamento",
         payment: "Metodo di pagamento e dettagli delle transazioni",
+        idDocument:
+          "Foto di un documento d’identità e un selfie con il documento in mano (solo se scegli la verifica dell’identità per l’API; cancellati subito dopo la decisione)",
       },
     },
     socialMediaData: {
@@ -65,6 +67,8 @@ export const translations: typeof enTranslations = {
           "Monitorare e analizzare le modalità d’uso per migliorare la nostra piattaforma",
         personalize:
           "Personalizzare la tua esperienza e proporti contenuti pertinenti",
+        fraud:
+          "Per prevenire frodi nei pagamenti e chargeback, compresi il limite dell’API per i nuovi pagamenti con carta e la verifica dell’identità facoltativa esaminata dalla nostra assistente IA",
       },
     },
     hosting: {
@@ -121,12 +125,12 @@ export const translations: typeof enTranslations = {
         hosttech: {
           purpose:
             "Ci affitta il server virtuale su cui gestiamo il nostro server di posta (mailcow). Invia codici di registrazione, ricevute e newsletter e riceve le email che ci scrivi.",
-          data: "Indirizzo email, nome, contenuto delle email.",
+          data: "Indirizzo email, nome, contenuto delle email. Per la verifica dell’identità per l’API, anche la foto del documento e il selfie fino alla decisione.",
           location: "Svizzera (decisione di adeguatezza dell'UE)",
         },
         whop: {
           purpose:
-            "Pagamenti con carta per abbonamenti e pacchetti di crediti, e relative fatture.",
+            "Pagamenti con carta per abbonamenti e pacchetti di crediti, e relative fatture. Per la verifica dell’identità per l’API recuperiamo il nome del titolare e i dati della carta che Whop ha registrato per i tuoi pagamenti.",
           data: "Nome, indirizzo email, indirizzo di fatturazione, dati di pagamento, importi, l'ID del tuo account. Non vediamo mai il numero completo della tua carta.",
           location: "USA",
         },
@@ -147,6 +151,14 @@ export const translations: typeof enTranslations = {
           purpose: "Pagamenti in criptovalute.",
           data: "L'ID del tuo account nel numero d'ordine, prodotto e importo, dati del wallet e della transazione. Per i pagamenti crypto ricorrenti anche il tuo indirizzo email.",
           location: "Saint Vincent e Grenadine",
+        },
+        anthropic: {
+          purpose:
+            "La nostra assistente IA Thea funziona con i modelli Claude di Anthropic. Thea svolge le verifiche dell’identità per l’API e decide su di esse.",
+          data: "In una verifica: foto del documento, selfie, dati dell’account e dei pagamenti con carta, come descritto nella sezione Verifica dell’identità per l’API.",
+          location: "USA",
+          training:
+            "Anthropic dichiara di non addestrare modelli IA con i dati della sua API commerciale e di cancellarli dopo un periodo di conservazione limitato.",
         },
         openrouter: {
           purpose:
@@ -276,6 +288,8 @@ export const translations: typeof enTranslations = {
         logs: "Log degli errori, che possono contenere l'ID del tuo account: 180 giorni. Se elimini l'account, il tuo ID al loro interno viene sostituito da uno pseudonimo casuale.",
         billing:
           "Fatture e registrazioni dei pagamenti: conservate dai nostri fornitori di pagamento e nella nostra contabilità per il periodo previsto dalla normativa fiscale e commerciale. Noi le conserviamo per 8 anni, dopo l'eliminazione dell'account senza alcun collegamento ad esso.",
+        idCheck:
+          "Verifica dell’identità per l’API: l’e-mail con le immagini del documento viene cancellata dalla casella di revisione subito dopo la decisione. Decisione, date, prova del consenso e hash del file restano finché esiste il tuo account.",
       },
     },
     legal: {
@@ -291,6 +305,8 @@ export const translations: typeof enTranslations = {
           "Obbligo di legge (art. 6, par. 1, lett. c GDPR): la conservazione di fatture e ricevute di pagamento prevista dalla normativa fiscale e commerciale e le comunicazioni alle autorità quando la legge lo richiede.",
         legitimateInterests:
           "Legittimo interesse (art. 6, par. 1, lett. f GDPR): sicurezza della piattaforma, prevenzione di abusi e frodi, log degli errori, miglioramento del servizio con dati di utilizzo aggregati e gestione dei premi per gli inviti se indichi un codice al momento della registrazione.",
+        idCheck:
+          "Consenso esplicito (art. 6, par. 1, lett. a, art. 9, par. 2, lett. a e art. 22, par. 2, lett. c GDPR): la verifica dell’identità per l’API, compresi l’esame automatizzato da parte della nostra assistente IA e il confronto del volto. Legittimo interesse (art. 6, par. 1, lett. f GDPR): il limite dell’API per i nuovi pagamenti con carta e la conservazione di esito, prova del consenso e hash del file di una verifica.",
       },
     },
     security: {
@@ -306,7 +322,8 @@ export const translations: typeof enTranslations = {
         "La normativa sulla protezione dei dati ti riconosce determinati diritti sui tuoi dati personali:",
       items: {
         access: "Diritto di accesso ai tuoi dati personali",
-        correction: "Diritto di rettificare i dati inesatti e integrare quelli incompleti",
+        correction:
+          "Diritto di rettificare i dati inesatti e integrare quelli incompleti",
         deletion:
           "Diritto alla cancellazione: elimina il tuo account dalle impostazioni per cancellare i tuoi dati personali",
         restriction: "Diritto alla limitazione del trattamento",
@@ -316,7 +333,8 @@ export const translations: typeof enTranslations = {
           "Diritto di proporre reclamo a un'autorità di controllo. L'autorità competente per noi è l'Ufficio bavarese per la vigilanza sulla protezione dei dati (Bayerisches Landesamt für Datenschutzaufsicht, BayLDA), Ansbach.",
       },
       objectionTitle: "Diritto di opposizione",
-      objection: "Puoi opporti in qualsiasi momento, per motivi legati alla tua situazione particolare, al trattamento basato sul legittimo interesse (art. 21, par. 1 GDPR). Puoi opporti in qualsiasi momento, senza indicarne il motivo, al trattamento per finalità di marketing diretto (art. 21, par. 2 GDPR).",
+      objection:
+        "Puoi opporti in qualsiasi momento, per motivi legati alla tua situazione particolare, al trattamento basato sul legittimo interesse (art. 21, par. 1 GDPR). Puoi opporti in qualsiasi momento, senza indicarne il motivo, al trattamento per finalità di marketing diretto (art. 21, par. 2 GDPR).",
       request:
         "Usa le impostazioni per esportare i tuoi dati o eliminare il tuo account. Per tutto il resto, o se preferisci l'email, scrivici. Rispondiamo entro un mese.",
     },
@@ -343,6 +361,25 @@ export const translations: typeof enTranslations = {
       saved: "La misurazione delle visite è disattivata per questo browser.",
       error:
         "Non siamo riusciti a registrare la tua scelta. Ricarica la pagina e riprova.",
+    },
+    apiIdCheck: {
+      title: "Verifica dell’identità per l’API",
+      details:
+        "Per prevenire frodi con carta e chargeback, i crediti pagati con carta su un nuovo account si possono usare tramite l’API (/v1) solo fino a un limite giornaliero nei primi 7 giorni dopo il primo pagamento con carta. La chat non è interessata, e i crediti pagati in criptovaluta o assegnati da noi non hanno limiti. Dopo un rimborso o un chargeback, i 7 giorni ripartono dal tuo pagamento con carta successivo. Se non vuoi aspettare, puoi sbloccare prima l’API con una verifica dell’identità nella pagina delle chiavi API. La verifica è facoltativa.",
+      review:
+        "Per la verifica carichi una foto del passaporto, della carta d’identità o della patente e un selfie in cui tieni il documento accanto a un codice monouso che ti mostriamo sullo schermo e che scrivi a mano. Il selfie dimostra che sei tu a tenere il documento in quel momento e che la foto è stata scattata per questa verifica. Puoi oscurare il numero del documento e tutto il resto tranne il tuo nome e la tua foto. Inviamo le immagini via e-mail alla nostra casella di revisione sul nostro server di posta in Svizzera, insieme al tuo indirizzo e-mail, al nome, alla data di creazione e all’ID utente del tuo account, al codice mostrato, all’indicazione se lo stesso file è già stato inviato da un altro account e ai dati che il nostro fornitore di pagamenti Whop ha registrato per i tuoi pagamenti con carta: data, importo, stato, nome del titolare, circuito della carta, ultime quattro cifre, paese di emissione e di fatturazione, esito 3-D Secure e segnalazioni di contestazione.",
+      aiReview:
+        "La verifica la svolge la nostra assistente IA Thea, non una persona. Thea legge il nome sul documento e lo confronta con il nome del titolare dei tuoi pagamenti con carta. Controlla che il file mostri un passaporto, una carta d’identità o una patente leggibile e valida, confronta il volto nel selfie con la foto del documento, controlla il codice scritto a mano e tiene conto dei dati di pagamento indicati sopra. Poi Thea approva o respinge la verifica in autonomia. Un rifiuto indica uno di questi motivi: il nome non corrisponde, la foto non è leggibile, il file non è un documento d’identità, il documento è scaduto, oppure non è stato possibile confermarla. Un’approvazione sblocca subito l’API completa; dopo un rifiuto il limite giornaliero resta. Si tratta di una decisione basata unicamente sul trattamento automatizzato ai sensi dell’art. 22 GDPR. Non usiamo servizi esterni di verifica dell’identità.",
+      provider:
+        "Thea funziona con i modelli Claude del nostro fornitore di modelli IA, Anthropic, PBC (USA). Per la verifica, l’e-mail con le tue immagini e i dati indicati viene trasmessa ad Anthropic, direttamente o tramite OpenRouter, Inc. (USA). Anthropic tratta questi contenuti solo per svolgere la verifica e, secondo le sue condizioni commerciali, non li usa per addestrare modelli IA. Le condizioni commerciali di Anthropic includono un accordo sul trattamento dei dati con le clausole contrattuali tipo della Commissione europea (art. 46, par. 2, lett. c GDPR); per OpenRouter vedi l’elenco dei fornitori di servizi. Le autorità statunitensi possono accedere ai dati in base alla legge locale. Non salviamo le immagini nel nostro database né nel nostro archivio di file.",
+      purpose:
+        "La base giuridica per il caricamento, il trasferimento al nostro fornitore di modelli IA e l’esame del tuo documento e dei tuoi dati di pagamento è il tuo consenso esplicito (art. 6, par. 1, lett. a GDPR). Il confronto del volto nel selfie con la foto del documento può costituire un trattamento di dati biometrici (art. 9, par. 1 GDPR); per questo ti chiediamo un consenso esplicito separato (art. 9, par. 2, lett. a GDPR). La decisione automatizzata è consentita perché vi acconsenti esplicitamente (art. 22, par. 2, lett. c e par. 4 GDPR). Dai entrambi i consensi spuntando due caselle separate, non preselezionate; senza entrambi non accettiamo alcun caricamento. Registriamo quale versione del testo di consenso hai accettato e quando. Se non acconsenti, l’unica conseguenza è che aspetti la fine dei 7 giorni.",
+      rights:
+        "Hai il diritto di ottenere l’intervento umano, di esprimere la tua opinione e di contestare la decisione (art. 22, par. 3 GDPR). Se Thea respinge la tua verifica, ti comunichiamo il motivo via e-mail. Puoi quindi chiedere un riesame nella pagina delle chiavi API e spiegarci perché la decisione è sbagliata: una persona, il gestore del servizio, riesamina personalmente la decisione e ti invia l’esito via e-mail. Puoi chiedere un esame umano anche via e-mail. Gli altri diritti sono elencati nella sezione «I tuoi diritti in materia di protezione dei dati».",
+      withdrawal:
+        "Puoi revocare i tuoi consensi in qualsiasi momento con effetto per il futuro, via e-mail o eliminando il tuo account. Se la decisione non è ancora stata presa, cancelliamo l’e-mail con le tue immagini senza esaminarla. Se la verifica ha già sbloccato la tua API, lo sblocco termina e tornano a valere le regole normali: l’API si sblocca 7 giorni dopo il tuo primo pagamento con carta. La revoca non pregiudica la liceità del trattamento effettuato prima.",
+      retention:
+        "Subito dopo la decisione, positiva o negativa, cancelliamo l’e-mail con le tue immagini da tutte le cartelle della casella di revisione. Anthropic cancella la richiesta di verifica dopo il periodo di conservazione previsto dalle sue condizioni commerciali. Conserviamo solo la decisione, il motivo in caso di rifiuto, il tipo di documento, se era allegato un selfie, le date di invio, decisione e cancellazione, la versione e l’ora dei tuoi consensi e un hash SHA-256 del file del documento. Dall’hash non si può ricostruire l’immagine; lo usiamo solo per riconoscere lo stesso file di documento su più account. Conserviamo questi dati finché esiste il tuo account e li cancelliamo insieme a esso. La base giuridica di questa conservazione, del limite giornaliero e della prova del tuo consenso (art. 7, par. 1 GDPR) è il nostro legittimo interesse a prevenire frodi nei pagamenti e chargeback (art. 6, par. 1, lett. f GDPR). Puoi opporti ai sensi dell’art. 21 GDPR.",
     },
     guestMedia: {
       title: "Contenuti multimediali creati senza account",

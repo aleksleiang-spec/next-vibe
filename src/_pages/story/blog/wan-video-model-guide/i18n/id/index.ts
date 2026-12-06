@@ -159,7 +159,7 @@ export const translations: typeof enTranslations = {
     title: "Batasannya, apa adanya",
     intro: "Ketahui batasnya sebelum mengeluarkan kredit.",
     filter:
-      "Tingkat Terbuka: tidak ada filter dari kami, tapi moderasi penyedia berlaku. Konten eksplisit bisa ditolak di sisi penyedia.",
+      "Tingkat Terbuka: kami tidak menambah sensor sendiri, tapi moderasi penyedia berlaku. Konten eksplisit bisa ditolak di sisi penyedia.",
     chat: "Di chat, durasi, resolusi, dan rasio aspek tetap default. Pakai halaman generator video untuk kontrol penuh.",
     time: "Satu klip butuh sekitar satu menit sampai beberapa menit.",
     references:

@@ -7,18 +7,19 @@ export const translations: typeof enTranslations = {
   breadcrumb: "Aide",
   meta: {
     contact: {
-      title: "Aide {{appName}} : IA sans censure, crédits et FAQ API",
+      title: "Aide IA sans censure : crédits, modèles, API | {{appName}}",
       description:
-        "Réponses claires sur les modèles IA sans censure, crédits gratuits, forfaits, vie privée, clés API et auto-hébergement sur {{appName}}, plus support.",
+        "Aide IA sans censure sur {{appName}} : réponses sur les modèles ablitérés, crédits gratuits, forfaits, vie privée, clés API, auto-hébergement et support.",
       category: "Support",
       imageAlt: "Centre d'aide {{appName}}",
       keywords:
         "aide {{appName}}, FAQ {{appName}}, support chat IA, aide IA non censurée, crédits IA, accès API IA",
-      ogTitle: "Centre d'aide {{appName}}",
+      ogTitle: "Centre d'aide IA sans censure | {{appName}}",
       ogDescription:
-        "Crédits, paiements, confidentialité, modèles non censurés et accès API : toutes les réponses.",
-      twitterTitle: "Centre d'aide {{appName}}",
-      twitterDescription: "Réponses, guides et support direct.",
+        "Réponses rapides sur les modèles IA sans censure, crédits gratuits, confidentialité, clés API et auto-hébergement.",
+      twitterTitle: "Centre d'aide IA sans censure | {{appName}}",
+      twitterDescription:
+        "Réponses sur les modèles IA sans censure, crédits gratuits, API et support direct.",
     },
   },
   pages: {
@@ -34,7 +35,7 @@ export const translations: typeof enTranslations = {
         },
         uncensored: {
           title: "Chat IA non censuré",
-          body: "Quels modèles répondent sans les filtres des grands acteurs, et comment démarrer.",
+          body: "Quels modèles sans censure répondent sans détour, et comment démarrer.",
         },
         skills: {
           title: "Skills",
@@ -99,9 +100,9 @@ export const translations: typeof enTranslations = {
           },
           q6: {
             question:
-              "Quelle différence entre modèles abliterés et non censurés ?",
+              "Quelle différence entre modèles ablitérés et non censurés ?",
             answer:
-              "Les modèles abliterés sont des modèles grand public dont on a retiré le réflexe de refus : ils répondent au lieu d'esquiver. Uncensored LM est différent : il est entraîné sur des livres et des documents bannis de l'internet grand public, ce qui donne un modèle aux opinions politiques à contre-courant.",
+              "Les modèles ablitérés sont des modèles grand public dont on a retiré le réflexe de refus : ils répondent au lieu d'esquiver. Uncensored LM est différent : il est entraîné sur des livres et des documents bannis de l'internet grand public, ce qui donne un modèle aux opinions politiques à contre-courant.",
           },
           q7: {
             question: "Comment obtenir l'accès à l'API ?",
@@ -122,7 +123,7 @@ export const translations: typeof enTranslations = {
           q10: {
             question: "Pourquoi une réponse prend-elle parfois du temps ?",
             answer:
-              "Certains modèles réfléchissent avant d'écrire, et les gros modèles chez des fournisseurs saturés répondent plus lentement. Si un modèle reste muet trop longtemps, nous relançons une fois quand cela aide. S'il se fige 2 minutes en pleine réponse, la réponse s'arrête avec un message clair et le choix de continuer, réessayer ou changer de modèle. Le travail déjà fait est conservé. Besoin de vitesse ? Prenez un modèle plus léger.",
+              "Certains modèles réfléchissent avant d'écrire, et les gros modèles chez des fournisseurs saturés répondent plus lentement. Tant que le modèle travaille, le chat affiche « Réflexion en cours… » ou « Réponse en cours de réception… » : vous savez que ça avance. Si un fournisseur est surchargé ou a épuisé son quota, nous relançons automatiquement. Si la connexion au fournisseur coupe, un message clair s'affiche aussitôt et vous pouvez réessayer ou changer de modèle. Le travail déjà fait est conservé. Besoin de vitesse ? Prenez un modèle plus léger.",
           },
         },
       },

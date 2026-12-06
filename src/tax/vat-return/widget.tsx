@@ -67,6 +67,7 @@ const taxPortalByFormat: Record<
   { name: string; url: string } | null
 > = {
   DE_USTVA: elster,
+  DE_UST_ANNUAL: elster,
   DE_EUR_SMALL_BUSINESS: elster,
   AT_UVA: finanzOnline,
   AT_EA_SMALL_BUSINESS: finanzOnline,
@@ -88,7 +89,7 @@ export function VatReturnWidget(): JSX.Element {
   const response = useWidgetResponse();
   const companyId = form.watch("companyId");
   const period = form.watch("period");
-  const [periods] = useState(() => recentVatPeriods(new Date()));
+  const [periodReference] = useState(() => new Date());
   const [showXml, setShowXml] = useState(false);
 
   const prepared =
@@ -96,6 +97,11 @@ export function VatReturnWidget(): JSX.Element {
     (!companyId || result.returnCompanyId === companyId)
       ? result
       : undefined;
+  const periods = recentVatPeriods(
+    periodReference,
+    15,
+    prepared?.germanSmallBusiness,
+  );
   const money = (value: number): string =>
     formatMoney(value, prepared?.currency ?? "EUR", locale);
   const monthName = new Intl.DateTimeFormat(toIntlLocale(locale), {
@@ -299,6 +305,18 @@ export function VatReturnWidget(): JSX.Element {
               <Span className="text-sm font-semibold">
                 {t(`formats.${formatKey}`)}
               </Span>
+              {prepared.eurCsv && prepared.eurFileName && (
+                <DocumentTextExportButton
+                  variant="outline"
+                  filename={prepared.eurFileName}
+                  content={prepared.eurCsv}
+                  mimeType="text/csv"
+                  downloadLabel={t("actions.downloadEur")}
+                  copyLabel={t("actions.copy")}
+                  copiedLabel={t("actions.copied")}
+                  copyErrorLabel={t("actions.copyError")}
+                />
+              )}
               <DocumentTextExportButton
                 variant={hasXmlExport ? "outline" : "default"}
                 filename={prepared.exportCsvFileName}
@@ -386,7 +404,7 @@ export function VatReturnWidget(): JSX.Element {
             )}
           </Div>
 
-          {hasXmlExport && (
+          {hasXmlExport && formatKey !== "DE_UST_ANNUAL" && (
             <Div className="rounded-lg border bg-card">
               <Div className="flex flex-wrap items-center justify-between gap-2 border-b p-3">
                 <Span className="text-sm font-semibold">

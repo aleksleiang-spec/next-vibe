@@ -25,9 +25,31 @@ export const translations: typeof enTranslations = {
   chat: "Conversar com {{model}}",
   questions: "Antes de começar",
   faq: {
+    cost: {
+      q: "Quanto custa o chat de IA sem censura?",
+      a: "Primeiro vêm os créditos grátis de todo mês. Depois, os planos custam {{planList}} por mês, a partir de {{subCredits}} créditos. Pacotes de créditos ({{packPrice}} por {{packCredits}} créditos) recarregam um plano ativo e nunca expiram.",
+      cheapest:
+        "O modelo sem censura mais barato, {{model}}, custa cerca de {{credits}} créditos por mensagem, então o plano de {{subPrice}} rende umas {{messages}} mensagens.",
+    },
+    models: {
+      q: "Quais modelos de IA sem censura posso usar?",
+      a: "Modelos de chat sem censura no ar agora ({{count}}), do mais barato ao mais caro: {{models}}. A página de cada modelo mostra o preço por mensagem, a janela de contexto e que tipo de modelo sem censura ele é.",
+    },
+    ownFilter: {
+      q: "O {{appName}} filtra os modelos sem censura?",
+      a: "Não. Não colocamos nenhuma camada de recusa nem filtro de conteúdo próprio por cima dos modelos sem censura. Modelos populares como GPT e Claude mantêm os filtros do fabricante, e só o fabricante pode removê-los.",
+    },
+    consent: {
+      q: "Como funciona a confirmação de 18+?",
+      a: "Na primeira vez que você escolhe um modelo sem censura, o {{appName}} pergunta uma única vez: você tem 18 anos ou mais e aceita que esses modelos podem escrever conteúdo ofensivo ou falso? A resposta fica salva na sua conta ou, como visitante, na sua sessão até você se cadastrar. Ela vale para o chat, a geração de imagens e a API. Modelos populares e abertos não precisam dela. Você pode retirá-la quando quiser.",
+    },
     access: {
       q: "Posso testar o chat de IA sem censura de graça?",
       a: "Visitantes podem receber até {{credits}} créditos grátis por mês. Quantas mensagens você consegue enviar depende do modelo e do tamanho da conversa.",
+    },
+    noSignUp: {
+      q: "Posso usar IA sem censura sem criar conta?",
+      a: "Sim. Como visitante, você recebe até {{credits}} créditos grátis por mês sem cadastro, sem e-mail e sem cartão. Confirme uma única vez que tem 18 anos ou mais, escolha um modelo sem censura e comece a conversar direto no navegador.",
     },
     outOfCredits: {
       q: "O que acontece quando meus créditos de visitante acabam?",

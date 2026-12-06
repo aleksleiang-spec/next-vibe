@@ -89,7 +89,9 @@ const { PATCH } = createEndpoint({
         label: "patch.fields.replace.label" as const,
         description: "patch.fields.replace.description" as const,
         columns: 12,
-        schema: z.string().optional(),
+        // A null placeholder leaves the replacement unspecified. An empty
+        // string is still a deliberate deletion.
+        schema: z.string().nullish().transform((value) => value ?? undefined),
       }),
       startLine: requestField(scopedTranslation, {
         type: WidgetType.FORM_FIELD,
@@ -97,7 +99,8 @@ const { PATCH } = createEndpoint({
         label: "patch.fields.startLine.label" as const,
         description: "patch.fields.startLine.description" as const,
         columns: 6,
-        schema: z.coerce.number().int().min(1).optional(),
+        // Handle the placeholder before coercion would turn null into 0.
+        schema: z.coerce.number<number>().int().min(1).nullish(),
       }),
       endLine: requestField(scopedTranslation, {
         type: WidgetType.FORM_FIELD,

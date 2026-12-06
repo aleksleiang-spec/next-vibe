@@ -30,6 +30,8 @@ import {
   API_KEYS_ALIAS,
 } from "./constants";
 import { scopedTranslation } from "./i18n";
+import { ApiUnlockSource } from "./unlock/enum";
+import { apiUnlockStatusSchema } from "./unlock/schema";
 
 const ApiKeysContainer = lazyWidget(() =>
   import("./widget").then((m) => ({ default: m.ApiKeysContainer })),
@@ -125,6 +127,11 @@ const { GET } = createEndpoint({
         label: "list.response.spendResetsAt",
         schema: dateSchema,
       }),
+      apiUnlock: responseField(scopedTranslation, {
+        type: WidgetType.TEXT,
+        label: "list.response.apiUnlock",
+        schema: apiUnlockStatusSchema,
+      }),
       keys: responseField(scopedTranslation, {
         type: WidgetType.TEXT,
         label: "list.response.keys",
@@ -159,6 +166,23 @@ const { GET } = createEndpoint({
         baseUrl: "https://example.com/api/en-US/v1",
         isPaid: true,
         spendResetsAt: "2026-12-01T00:00:00.000Z",
+        apiUnlock: {
+          unlocked: true,
+          source: ApiUnlockSource.WAITING_PERIOD,
+          unlocksAt: null,
+          unlocksInHours: null,
+          hold: null,
+          waitDays: 7,
+          dailyCap: 800,
+          spentToday: 0,
+          trustedCreditsLeft: 0,
+          idCheckEnabled: false,
+          appealAllowed: false,
+          appealAvailableAt: null,
+          selfieCode: null,
+          selfieCodeExpiresAt: null,
+          verification: null,
+        },
         keys: [
           {
             id: "00000000-0000-0000-0000-000000000000",

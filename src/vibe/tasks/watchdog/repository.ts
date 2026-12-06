@@ -237,7 +237,7 @@ export class TaskWatchdogRepository {
             .where(eq(cronTasks.id, row.id));
           row.runStartedAt = row.updatedAt;
         }
-        const verdict = await TaskGuard.check(row.id, logger, now);
+        const verdict = await TaskGuard.check(row.id, logger, now, "sweep");
         if (verdict.ok) {
           continue;
         }

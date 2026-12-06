@@ -488,15 +488,6 @@ export const translations: typeof enTranslations = {
       create: "स्किल बनाएँ",
     },
   },
-  searchToggle: {
-    search: "सर्च",
-    enabledTitle: "Brave Search चालू (हर सर्च पर +0.65 क्रेडिट)",
-    disabledTitle: "Brave Search बंद (हर सर्च पर +0.65 क्रेडिट)",
-    creditIndicator: "+0.65",
-    unconfiguredTitle: "वेब सर्च सेट नहीं है",
-    unconfiguredBrave: "Brave Search के लिए अपनी .env में जोड़ें:",
-    unconfiguredKagi: "Kagi Search के लिए अपनी .env में जोड़ें:",
-  },
   toolsButton: {
     title: "AI टूल सेट करें",
     tools: "टूल",

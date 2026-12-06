@@ -286,6 +286,7 @@ export function StudioForm({
       {children}
       {outOfCredits &&
       user.isPublic &&
+      !response.allowance &&
       !creditPolicyReason(response.errorType.errorKey) ? (
         <GuestCredits kind={kind} cost={cost} />
       ) : outOfCredits ? (
@@ -293,6 +294,7 @@ export function StudioForm({
           locale={locale}
           isGuest={user.isPublic}
           reason={creditPolicyReason(response.errorType.errorKey)}
+          allowance={response.allowance}
           className="max-w-none"
         />
       ) : (

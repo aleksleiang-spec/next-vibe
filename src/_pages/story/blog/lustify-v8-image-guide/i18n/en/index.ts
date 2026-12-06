@@ -172,9 +172,9 @@ export const translations = {
     weak: "Our model notes rate it weak at text in images, complex scenes and art styles.",
     commercial:
       "Commercial use: our catalog marks it restricted under a community license, and the Civitai page carries the creator's own license terms. Read both before you sell anything made with it.",
-    law: "No filter from us means the law is on you. Sexual imagery of minors is illegal everywhere. In many countries, so is sexual imagery of a real person made without consent.",
+    law: "Uncensored means the law is on you. Sexual imagery of minors is illegal everywhere. In many countries, so is sexual imagery of a real person made without consent.",
     callout:
-      "Uncensored means we add no filter. It does not mean the model is good at everything. Use it for what it does best.",
+      "Uncensored means we do not censor your prompts or outputs. It does not mean the model is good at everything. Use it for what it does best.",
   },
   faq: {
     title: "FAQ",

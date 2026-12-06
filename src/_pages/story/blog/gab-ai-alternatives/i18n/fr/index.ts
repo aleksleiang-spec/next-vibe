@@ -4,7 +4,7 @@ export const translations: typeof enTranslations = {
   meta: {
     title: "Alternatives à Gab AI (2026) : chat IA sans censure",
     description:
-      "Comparez Gab AI et Arya avec {{appName}}, Venice, Grok, Perplexity et l'IA locale. Règles sur le contenu adulte, biais, vie privée, API et essais gratuits.",
+      "Comparez Gab AI et Arya à {{appName}}, Venice, Grok, Perplexity et l'IA locale. Règles adultes, biais, vie privée, API et essais gratuits.",
     category: "Comparatif",
     imageAlt: "Alternatives à Gab AI comparées côte à côte",
     keywords:
@@ -81,9 +81,9 @@ export const translations: typeof enTranslations = {
       "{{modelCount}} modèles dans un seul chat avec un seul solde. Vous choisissez le modèle à chaque message, donc vous mettez deux points de vue côte à côte.",
     models:
       "Modèles : {{uncensored}} sans censure à côté de {{mainstream}} modèles grand public et {{open}} modèles ouverts. {{ownModel}} est entraîné sur des livres et des documents bannis de l'internet grand public, ce qui donne un modèle aux opinions politiques à contre-courant.",
-    arya: "Arya est là aussi ({{gabAiExamples}}). Posez la question à Arya, puis la même à UncensoredLM ou à une version abliterated de GLM, dans le même fil.",
+    arya: "Arya est là aussi ({{gabAiExamples}}). Posez la question à Arya, puis la même à UncensoredLM ou à une version ablitérée de GLM, dans le même fil.",
     aryaOff:
-      "Des versions abliterated de GLM, DeepSeek et Kimi à côté de Claude, GPT et Gemini. Posez deux fois la même question et comparez.",
+      "Des versions ablitérées de GLM, DeepSeek et Kimi à côté de Claude, GPT et Gemini. Posez deux fois la même question et comparez.",
     privacy:
       "Confidentialité : les chats incognito restent dans le stockage local de votre navigateur, sans compte. Les chats privés sont enregistrés dans votre compte uniquement.",
     price:
@@ -92,7 +92,7 @@ export const translations: typeof enTranslations = {
     weak: "Là où nous sommes moins forts : pas de forfait illimité, chaque message coûte des crédits selon le modèle, et Gab affiche {{gabModels}} modèles quand nous en faisons tourner {{modelCount}}. Les packs de Gab fonctionnent sans forfait ; les nôtres complètent un forfait actif et n'expirent jamais.",
     hubLink:
       "IA sans censure : tous les modèles sans censure, avec contexte et prix",
-    abliteratedLink: "Les modèles abliterated à utiliser dans le navigateur",
+    abliteratedLink: "Les modèles ablitérés à utiliser dans le navigateur",
     ownLink: "Voir {{ownModel}}",
     aryaLink: "Voir Gab AI Arya sur {{appName}}",
   },
@@ -126,7 +126,7 @@ export const translations: typeof enTranslations = {
     title: "FAQ",
     best: {
       q: "Quelle est la meilleure alternative à Gab AI ?",
-      a: "Tout dépend de ce qui vous manque. Un modèle franc à contre-courant : uncensored.ai. Historique sur l'appareil et un filtre adulte que Pro peut couper : Venice. Modèles sans censure plus images et vidéo dans un forfait : FreedomGPT. Paiement à l'usage : NanoGPT. Confidentialité totale : LM Studio. Arya, UncensoredLM et des modèles abliterated côte à côte dans un seul chat : {{appName}}.",
+      a: "Tout dépend de ce qui vous manque. Un modèle franc à contre-courant : uncensored.ai. Historique sur l'appareil et un filtre adulte que Pro peut couper : Venice. Modèles sans censure plus images et vidéo dans un forfait : FreedomGPT. Paiement à l'usage : NanoGPT. Confidentialité totale : LM Studio. Arya, UncensoredLM et des modèles ablitérés côte à côte dans un seul chat : {{appName}}.",
     },
     free: {
       q: "Existe-t-il une alternative gratuite à Gab AI ?",
@@ -135,7 +135,12 @@ export const translations: typeof enTranslations = {
     arya: {
       q: "Peut-on utiliser Arya ailleurs que sur Gab AI ?",
       a: "Oui. {{appName}} propose {{gabAiExamples}} via l'API de Gab : vous interrogez Arya et confrontez sa réponse à {{ownModel}} ou à un modèle grand public dans le même fil.",
-      aOff: "Arya est le modèle maison de Gab. Sur {{appName}}, vous avez {{ownModel}}, entraîné sur des livres et des documents bannis de l'internet grand public, plus des modèles abliterated et grand public dans un seul chat.",
+      aOff: "Arya est le modèle maison de Gab. Sur {{appName}}, vous avez {{ownModel}}, entraîné sur des livres et des documents bannis de l'internet grand public, plus des modèles ablitérés et grand public dans un seul chat.",
+    },
+    gabApi: {
+      q: "Gab AI propose-t-il une API ?",
+      a: "Oui, mais seulement avec un forfait Plus actif à {{plusMonth}} par mois. Sur {{appName}}, tout forfait dès {{apiSubPrice}} par mois ouvre une API compatible OpenAI, et {{gabAiExamples}} y répond sous l'identifiant de modèle gab-ai-arya.",
+      aOff: "Oui, mais seulement avec un forfait Plus actif à {{plusMonth}} par mois. {{appName}} ne propose pas Arya pour le moment. Tout forfait dès {{apiSubPrice}} par mois ouvre une API compatible OpenAI pour {{ownModel}} et le reste du catalogue.",
     },
     adult: {
       q: "Gab AI autorise-t-il le contenu adulte ou NSFW ?",
@@ -150,8 +155,7 @@ export const translations: typeof enTranslations = {
       a: "NanoGPT et OpenRouter facturent à l'usage, sans abonnement. Venice et uncensored.ai vendent des crédits API. L'API de Gab AI exige un forfait Plus actif. Sur {{appName}}, tout forfait dès {{apiSubPrice}} par mois la débloque.",
     },
     freedomLink: "Alternatives à FreedomGPT, comparées",
-    kindsLink:
-      "Abliterated, affiné ou vision du monde propre : les trois types",
+    kindsLink: "Ablitéré, affiné ou vision du monde propre : les trois types",
   },
   cta: {
     title: "Écoutez chaque camp. Puis décidez.",

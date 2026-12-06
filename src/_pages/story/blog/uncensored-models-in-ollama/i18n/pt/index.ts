@@ -34,7 +34,7 @@ export const translations: typeof enTranslations = {
     fresh:
       "Está atualizado. O Ollama mostra quando cada modelo foi atualizado pela última vez. Uma build de 2023 roda sobre um modelo base de 2023, não importa o nome.",
     method:
-      "Você sabe como foi feito. Fine-tune com dados novos (como a série Dolphin) ou abliterated (as recusas foram cortadas de um modelo que já existia)? Os dois se comportam de forma diferente.",
+      "Você sabe como foi feito. Fine-tune com dados novos (como a série Dolphin) ou abliterado (as recusas foram cortadas de um modelo que já existia)? Os dois se comportam de forma diferente.",
     task: "Faz o que você precisa. Só texto ou imagem também, tamanho do contexto, chamada de ferramentas ou não. A página da biblioteca lista as entradas e a janela de contexto de cada tag.",
   },
   where: {
@@ -135,7 +135,7 @@ export const translations: typeof enTranslations = {
     heretic:
       "GLM 4.7 Flash Heretic: qual checkpoint você recebe online e localmente",
     methods:
-      "Abliterated, fine-tune ou visão de mundo própria: como os modelos sem censura se diferenciam",
+      "Abliterados, fine-tune ou visão de mundo própria: como os modelos sem censura se diferenciam",
     noGpu: "Sem GPU? Modelos sem censura numa aba do navegador",
   },
   faq: {
@@ -153,7 +153,7 @@ export const translations: typeof enTranslations = {
       a: "A que o autor escolheu. Compare os digests na página de tags. No dolphin-mistral, a latest tem o mesmo digest da q4_0. Escreva a tag completa quando quiser uma quantização específica.",
     },
     hf: {
-      q: "Dá para rodar um GGUF abliterated do Hugging Face no Ollama?",
+      q: "Dá para rodar um GGUF abliterado do Hugging Face no Ollama?",
       a: "Dá, com ollama run hf.co/{username}/{repository}:{quantization}, como documenta o Hugging Face. Sua versão do Ollama ainda precisa suportar a arquitetura do modelo.",
     },
     context: {
@@ -162,7 +162,7 @@ export const translations: typeof enTranslations = {
     },
     online: {
       q: "Tem alguma opção sem instalar nada?",
-      a: "Tem. O {{appName}} roda modelos abliterated e sem censura hospedados, no navegador, com uma confirmação única de 18+. Nesse caso, seus prompts vão para um servidor em vez de ficar na sua máquina.",
+      a: "Tem. O {{appName}} roda modelos abliterados e sem censura hospedados, no navegador, com uma confirmação única de 18+. Nesse caso, seus prompts vão para um servidor em vez de ficar na sua máquina.",
     },
   },
   sources: {
@@ -186,7 +186,7 @@ export const translations: typeof enTranslations = {
   cta: {
     title: "Sem GPU livre agora?",
     subtitle:
-      "Rode modelos abliterated e sem censura no navegador com o {{appName}}. Troque de modelo no meio do chat, sem baixar nada.",
+      "Rode modelos abliterados e sem censura no navegador com o {{appName}}. Troque de modelo no meio do chat, sem baixar nada.",
     start: "Ver os modelos sem censura",
     models: "Comparar todos os modelos",
   },

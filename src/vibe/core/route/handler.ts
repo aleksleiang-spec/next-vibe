@@ -545,6 +545,12 @@ export function createGenericHandler<T extends CreateApiEndpointAny>(
           cost: endpointCredits,
           walletKind: user.isPublic ? "lead" : "account",
           checkStage: "balance-precheck",
+          refusalDetail: {
+            platform,
+            hasCronTask: cronTaskId !== undefined,
+            hasParentToolCall: toolExecutionContext?.callerToolCallId !== undefined,
+            transport: request ? "http" : "in-process",
+          },
         });
         return withHttpFailureSource(
           logger,
@@ -644,6 +650,13 @@ export function createGenericHandler<T extends CreateApiEndpointAny>(
         errorName: error.name,
         platform,
         error: error.message,
+        refusalDetail: {
+          timeoutSource: endpoint.timeoutMs === undefined ? "default" : "endpoint",
+          requestAborted: request?.signal.aborted ?? null,
+          toolAborted: toolExecutionContext?.abortSignal.aborted ?? null,
+          hasCronTask: cronTaskId !== undefined,
+          streamRunId: toolExecutionContext?.streamRunId ?? null,
+        },
       });
       return withHttpFailureSource(
         logger,

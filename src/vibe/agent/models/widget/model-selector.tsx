@@ -6,7 +6,9 @@
  */
 
 "use client";
+import { coreClientEnv } from "next-vibe/core/env-client";
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
+import { Environment } from "next-vibe/env/env-util";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
 import { UserPermissionRole } from "next-vibe/identity/roles/enum";
 import { Badge } from "next-vibe/ui/components/badge";
@@ -950,7 +952,11 @@ function getSetupRequiredMessage(
     case ApiProvider.UNCENSORED_AI:
       return availability.uncensoredAI
         ? null
-        : `${t("selector.addEnvKey")}: UNCENSORED_AI_API_KEY`;
+        : `${t("selector.addEnvKey")}: ${
+            coreClientEnv.NODE_ENV === Environment.PRODUCTION
+              ? "UNCENSORED_AI_API_KEY"
+              : "UNCENSORED_AI_DEV_API_KEY"
+          }`;
     case ApiProvider.FREEDOMGPT:
       return availability.freedomGPT
         ? null
@@ -999,6 +1005,10 @@ function getSetupRequiredMessage(
       return availability.modelsLab
         ? null
         : `${t("selector.addEnvKey")}: MODELSLAB_API_KEY → modelslab.com`;
+    case ApiProvider.AIMLAPI:
+      return availability.aimlApi === true
+        ? null
+        : `${t("selector.addEnvKey")}: AIMLAPI_API_KEY → aimlapi.com`;
     default:
       return null;
   }

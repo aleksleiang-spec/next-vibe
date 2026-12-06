@@ -1,5 +1,6 @@
 import { describe, expect, it, mock, spyOn } from "bun:test";
 import type { CreateApiEndpointAny } from "next-vibe/core/definition/endpoint-base";
+import textToSpeechDefinitions from "next-vibe/agent/text-to-speech/definition";
 import { coreEnv } from "next-vibe/core/env";
 import { NextRequest } from "next-vibe/ui/lib/request";
 import { z } from "zod";
@@ -18,21 +19,27 @@ import summaryDefinitions from "@/users/summary/definition";
 import { AuthRepository } from "../../identity/auth/repository";
 import { EngagementTypes } from "../../identity/lead/enum";
 import { UserPermissionRole } from "../../identity/roles/enum";
+import { httpRefusalFingerprint } from "../../logger/http-refusal";
 import { PAGE_BUILD_HEADER_NAME } from "../../logger/page-build-header";
 import {
   SECURITY_REJECTION_MESSAGE,
   setHttpRefusalIdentity,
   setHttpSecurityContext,
+  withHttpFailureSource,
 } from "../../logger/security-event";
 import * as serverLogger from "../../logger/server";
 import { Platform } from "../../platforms/platforms";
 import { Methods } from "../definition/enums";
 import { scopedTranslation } from "../i18n/shared";
 import { createNextHandler } from "./next-handler";
-import { describeRequestForLog, queryKeysForLog } from "./next-response";
-import { wrapErrorResponse } from "./next-response";
+import {
+  describeRequestForLog,
+  queryKeysForLog,
+  wrapErrorResponse,
+} from "./next-response";
 import { validateHandlerRequestData } from "./request-validator";
 import { ErrorResponseTypes, fail, success } from "./response.schema";
+import { recordToolRefusal } from "./tool-refusal-evidence";
 
 describe("queryKeysForLog", () => {
   it("keeps key names, never values", () => {
@@ -220,6 +227,119 @@ it("reports one schema refusal with the authenticated caller and preserves the 4
   );
 });
 
+it("groups a typed validation refusal across callers and keeps other reasons distinct", () => {
+  const locale = "en-US";
+  const { t } = scopedTranslation.scopedT(locale);
+  function report(userId: string, denialCode?: string): string | undefined {
+    const warn =
+      mock<ReturnType<typeof serverLogger.createEndpointLogger>["warn"]>();
+    const logger = {
+      ...serverLogger.createEndpointLogger(false, locale),
+      warn,
+    };
+    const request = new NextRequest(
+      "https://example.test/api/en-US/users/summary",
+    );
+    setHttpSecurityContext(logger, request.headers, undefined, request);
+    setHttpRefusalIdentity(logger, { userId, leadId: null });
+    const error = withHttpFailureSource(
+      logger,
+      fail({
+        message: t("errorTypes.validation_error"),
+        errorType: ErrorResponseTypes.VALIDATION_ERROR,
+      }),
+      "handler-result",
+      denialCode,
+    );
+    expect(
+      wrapErrorResponse(error, logger, locale, summaryDefinitions.GET, request)
+        .status,
+    ).toBe(400);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({
+        httpCaller: expect.objectContaining({ userId }),
+      }),
+    );
+    return httpRefusalFingerprint(warn.mock.calls[0]?.slice(1) ?? []);
+  }
+  const first = "00000000-0000-4000-8000-000000000022";
+  const second = "00000000-0000-4000-8000-000000000033";
+  const key = report(first, "invalid-address");
+  expect(key).toBeDefined();
+  expect(report(second, "invalid-address")).toBe(key);
+  expect(report(second, "unconfirmed-address")).not.toBe(key);
+  expect(report(first)).not.toBe(report(second));
+});
+
+it("groups any typed handler refusal across callers, per error class", () => {
+  const locale = "en-US";
+  const { t } = scopedTranslation.scopedT(locale);
+  function report(
+    ip: string,
+    errorType: (typeof ErrorResponseTypes)["NOT_FOUND" | "UNAUTHORIZED"],
+    denialCode?: string,
+  ): string | undefined {
+    const warn =
+      mock<ReturnType<typeof serverLogger.createEndpointLogger>["warn"]>();
+    const logger = {
+      ...serverLogger.createEndpointLogger(false, locale),
+      warn,
+    };
+    const request = new NextRequest(
+      "https://example.test/api/en-US/users/summary",
+      {
+        headers: { "x-forwarded-for": ip },
+      },
+    );
+    setHttpSecurityContext(logger, request.headers, undefined, request);
+    const error = withHttpFailureSource(
+      logger,
+      fail({ message: t("errorTypes.not_found"), errorType }),
+      "handler-result",
+      denialCode,
+      { isGuest: ip.endsWith("31") },
+    );
+    const response = wrapErrorResponse(
+      error,
+      logger,
+      locale,
+      summaryDefinitions.GET,
+      request,
+    );
+    expect(JSON.stringify(error)).not.toContain("isGuest");
+    expect(response.status).toBe(errorType.errorCode);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({
+        httpCaller: expect.objectContaining({ ip }),
+        httpFailureDetail: expect.objectContaining({
+          evidence: { isGuest: ip.endsWith("31") },
+        }),
+      }),
+    );
+    return httpRefusalFingerprint(warn.mock.calls[0]?.slice(1) ?? []);
+  }
+  const notFound = ErrorResponseTypes.NOT_FOUND;
+  const key = report("192.0.2.31", notFound, "attachment-owner-mismatch");
+  expect(key).toBeDefined();
+  expect(report("192.0.2.32", notFound, "attachment-owner-mismatch")).toBe(
+    key,
+  );
+  expect(
+    report("192.0.2.32", notFound, "attachment-no-thread-or-metadata"),
+  ).not.toBe(key);
+  expect(
+    report("192.0.2.32", ErrorResponseTypes.UNAUTHORIZED, "attachment-owner-mismatch"),
+  ).not.toBe(key);
+  // Untyped handler refusals stay attributed per caller.
+  expect(report("192.0.2.31", notFound)).not.toBe(
+    report("192.0.2.32", notFound),
+  );
+});
+
 it("answers a request with an unsafe key once and skips the endpoint handler", async () => {
   const locale = "en-US";
   const logger = serverLogger.createEndpointLogger(false, locale);
@@ -258,6 +378,9 @@ it("answers a request with an unsafe key once and skips the endpoint handler", a
           reason: "unsafe-request-key",
           keys: ["constructor"],
           ip: "192.0.2.23",
+          inputSource: "query-string",
+          unsafeKeyCount: 1,
+          authorityKeyCount: 0,
         },
       }),
     );
@@ -432,6 +555,9 @@ it.each([
       expect(response.headers.get(CSRF_REJECTED_HEADER_NAME)).toBe(
         "csrf_header_missing",
       );
+      expect(response.headers.get(REQUEST_ID_HEADER_NAME)).toMatch(
+        /^[0-9a-f-]{36}$/,
+      );
       expect(handler).not.toHaveBeenCalled();
       expect(warn).toHaveBeenCalledWith(
         "[CSRF] Mutating request rejected",
@@ -549,4 +675,111 @@ it("records a guest visit when standard headers establish its public origin", as
     authMock.mockRestore();
     loggerMock.mockRestore();
   }
+});
+
+it("keeps the catalog target through HTTP failure annotation on tool errors", () => {
+  const locale = "en-US";
+  const { t } = scopedTranslation.scopedT(locale);
+  const warn =
+    mock<ReturnType<typeof serverLogger.createEndpointLogger>["warn"]>();
+  const logger = { ...serverLogger.createEndpointLogger(false, locale), warn };
+  const request = new NextRequest(
+    "https://example.test/api/en-US/vibe/execute-tool",
+    {
+      method: "POST",
+    },
+  );
+  setHttpSecurityContext(logger, request.headers, undefined, request);
+  const result = fail({
+    message: t("errorTypes.external_service_error"),
+    errorType: ErrorResponseTypes.EXTERNAL_SERVICE_ERROR,
+  });
+  recordToolRefusal(result, {
+    toolName: "mail-reply",
+    dispatch: "local-wait",
+    platform: Platform.NEXT_API,
+    isPublic: false,
+  });
+  const marked = withHttpFailureSource(logger, result, "handler-result");
+  expect(wrapErrorResponse(marked, logger, locale, null, request).status).toBe(
+    500,
+  );
+  expect(warn).toHaveBeenCalledWith(
+    expect.any(String),
+    expect.objectContaining({
+      refusalDetail: expect.objectContaining({
+        toolRefusal: {
+          targetTool: "mail-reply",
+          dispatch: "local-wait",
+          caller: "signed-in",
+        },
+      }),
+    }),
+  );
+});
+
+it("records the same-origin speech allowance response at info", async () => {
+  const locale = "en-US";
+  const { t } = scopedTranslation.scopedT(locale);
+  const info =
+    mock<ReturnType<typeof serverLogger.createEndpointLogger>["info"]>();
+  const warn =
+    mock<ReturnType<typeof serverLogger.createEndpointLogger>["warn"]>();
+  const logger = { ...serverLogger.createEndpointLogger(false, locale), info, warn };
+
+  for (const [site, denialCode] of [
+    ["same-origin", "speech-wallet-below-text-estimate"],
+    ["cross-site", "speech-wallet-below-text-estimate"],
+    ["same-origin", "another-credit-refusal"],
+  ]) {
+    const request = new NextRequest(
+      "https://example.test/api/en-US/vibe/agent/text-to-speech",
+      { method: "POST", headers: { "sec-fetch-site": site ?? "" } },
+    );
+    setHttpSecurityContext(logger, request.headers, undefined, request);
+    const failure = withHttpFailureSource(
+      logger,
+      fail({
+        message: t("errorTypes.payment_required"),
+        errorType: ErrorResponseTypes.PAYMENT_REQUIRED,
+      }),
+      "handler-result",
+      denialCode,
+    );
+    const response = wrapErrorResponse(failure, logger, locale, textToSpeechDefinitions.POST, request);
+    expect(response.status).toBe(402);
+    expect(await response.json()).toMatchObject({
+      success: false,
+      errorType: ErrorResponseTypes.PAYMENT_REQUIRED,
+    });
+  }
+
+  expect(info).toHaveBeenCalledTimes(1);
+  expect(warn).toHaveBeenCalledTimes(2);
+});
+
+it("retains structured allowance numbers in the 402 diagnostic", () => {
+  const locale = "en-US";
+  const { t } = scopedTranslation.scopedT(locale);
+  const warn =
+    mock<ReturnType<typeof serverLogger.createEndpointLogger>["warn"]>();
+  const logger = { ...serverLogger.createEndpointLogger(false, locale), warn };
+  const allowance = {
+    scope: "caller" as const,
+    remaining: 0.01,
+    requestedCredits: 1.3,
+    resetsAt: "2026-12-05T00:00:00.000Z",
+  };
+  const result = fail({
+    message: t("errorTypes.payment_required"),
+    errorType: ErrorResponseTypes.PAYMENT_REQUIRED,
+    allowance,
+  });
+  expect(wrapErrorResponse(result, logger, locale).status).toBe(402);
+  expect(warn).toHaveBeenCalledWith(
+    expect.any(String),
+    expect.objectContaining({
+      refusalDetail: expect.objectContaining({ allowance }),
+    }),
+  );
 });

@@ -189,6 +189,8 @@ export const translations: typeof enTranslations = {
         "Przesyłane pliki są za duże. Usuń lub zmniejsz pliki i spróbuj ponownie.",
       netFreeBlocked:
         "NetFree zablokował to żądanie. Skontaktuj się z administratorem sieci.",
+      networkPortalBlocked:
+        "Twoja sieć lub strona logowania Wi-Fi przechwyciła to żądanie. Zaloguj się do sieci lub zmień połączenie i spróbuj ponownie.",
       http_error: "Błąd HTTP",
       validation_error: "Błąd walidacji",
       internal_error: "Błąd wewnętrzny",

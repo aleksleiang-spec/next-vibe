@@ -8,10 +8,7 @@ import { createEndpointLogger } from "next-vibe/logger/server";
 
 import { chatModelDefinitions } from "../../../ai-stream/models";
 import { ApiProvider } from "../../models";
-import {
-  RefuselessPriceFetcher,
-  toRefuselessTokenEntry,
-} from "./refuseless";
+import { RefuselessPriceFetcher, toRefuselessTokenEntry } from "./refuseless";
 
 function stubFetch(
   respond: (input: RequestInfo | URL) => Response,
@@ -164,18 +161,29 @@ describe("RefuselessPriceFetcher", () => {
         () =>
           new Response("<html><title>Attention Required!</title></html>", {
             status: 403,
+            headers: { "cf-ray": "saved-edge-request" },
           }),
       ),
     );
+    const logger = createEndpointLogger(false, defaultLocale);
+    const warn = spyOn(logger, "warn").mockImplementation(() => {});
     try {
-      const result = await new RefuselessPriceFetcher().fetch(
-        createEndpointLogger(false, defaultLocale),
-      );
+      const result = await new RefuselessPriceFetcher().fetch(logger);
       expect(result.updates).toEqual([]);
       expect(result.error).toContain("403");
       expect(result.failedApiProviders).toEqual([ApiProvider.REFUSELESS]);
+      expect(warn).toHaveBeenCalledWith(
+        "Refuseless pricing catalog request failed",
+        {
+          url: "https://api.refuseless.com/v1/models",
+          status: 403,
+          sentBearerToken: expect.any(Boolean),
+          upstreamRequestId: "saved-edge-request",
+        },
+      );
     } finally {
       fetchMock.mockRestore();
+      warn.mockRestore();
     }
   });
 
