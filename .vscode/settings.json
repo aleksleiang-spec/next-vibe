@@ -58,5 +58,32 @@
   },
   "typescript.native-preview.tsdk": "node_modules\\@typescript\\native-preview",
   "oxc.fmt.experimental": true,
-  "js/ts.experimental.useTsgo": true
+  "js/ts.experimental.useTsgo": true,
+  "azureResourceGroups.selectedSubscriptions": [
+    "",
+    "1"
+  ],
+  "azureResourceGroups.showHiddenTypes": true,
+  "azureMcp.enabledServices": [
+    "azureterraform",
+    "adme",
+    "bestpractices"
+  ],
+  "azureMcp.readOnly": true,
+  "git.branchProtectionPrompt": "alwaysCommit",
+  "git.branchRandomName.dictionary": [
+    "adjectives",
+    "animals",
+    "adjectives"
+  ],
+  "git.branchRandomName.enable": true,
+  "git.branchSortOrder": "alphabetically",
+  "git.closeDiffOnOperation": true,
+  "git.commandsToLog": [
+    "",
+    "stdout"
+  ],
+  "github-enterprise.uris": [
+    ""
+  ]
 }
