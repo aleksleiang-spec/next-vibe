@@ -102,7 +102,9 @@ export async function onFinishStep(
     // The SDK's stop predicate already blocks the next model step. Finish
     // speech for this step while the turn's user cancellation signal is live.
     if (ttsHandler) {
+      const speechDone = state.p.timing?.finishStepSpeech();
       await ttsHandler.flush();
+      speechDone?.();
     }
     logger.debug(
       "[AI Stream] Step complete - model requested loop stop via endLoop, aborting stream",

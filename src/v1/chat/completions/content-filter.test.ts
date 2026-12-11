@@ -42,7 +42,7 @@ beforeAll(async () => {
   payer = await createE2ECreditUser("v1-content-filter", 500);
   const created = await sendTestRequest({
     endpoint: apiKeysEndpoints.POST,
-    data: { name: "content-filter" },
+    data: { name: "content-filter", acceptProviderPolicies: true },
     user: payer.user,
     toolExecutionContext: undefined,
   });

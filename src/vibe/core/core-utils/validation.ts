@@ -244,6 +244,52 @@ function formatZodErrors(zodError: ZodError): string[] {
 /** Max issues summarized in the "Validation error details" log. */
 const MAX_LOGGED_ISSUES = 20;
 
+/** Id prefixes that name where a misplaced identifier came from. */
+const KNOWN_ID_PREFIXES = [
+  "call_",
+  "toolu_",
+  "tool_",
+  "chatcmpl-",
+  "msg_",
+  "gen-",
+  "file_",
+  "img_",
+  "incognito",
+  "thread",
+] as const;
+
+// A type alias (not an interface) so it stays assignable to LoggerMetadata.
+type ReceivedFormatShape = {
+  length: number;
+  charset: "hex" | "hex-dash" | "alnum" | "word" | "other";
+  knownPrefix: (typeof KNOWN_ID_PREFIXES)[number] | null;
+};
+
+/**
+ * Value-free shape of a string a format check (uuid, url, ...) rejected:
+ * length, character class and a known id prefix. Prod Nr4XixgPV6F1oFQn
+ * (12-08): incognito pages requested a thread file whose thread segment was
+ * not a UUID; the log could not say whether it was a tool call id, a
+ * truncated UUID or something else.
+ */
+function describeFormatInput(input: string): ReceivedFormatShape {
+  const lower = input.toLowerCase();
+  return {
+    length: input.length,
+    charset: /^[0-9a-f]+$/i.test(input)
+      ? "hex"
+      : /^[0-9a-f-]+$/i.test(input)
+        ? "hex-dash"
+        : /^[a-z0-9]+$/i.test(input)
+          ? "alnum"
+          : /^[\w-]+$/.test(input)
+            ? "word"
+            : "other",
+    knownPrefix:
+      KNOWN_ID_PREFIXES.find((prefix) => lower.startsWith(prefix)) ?? null,
+  };
+}
+
 /** Stable schema evidence for comparing callers across localized error text. */
 function describeIssueShape(issue: ZodIssue): {
   path: string[];
@@ -253,6 +299,7 @@ function describeIssueShape(issue: ZodIssue): {
   allowedValueCount?: number;
   receivedStringShape?: "dotted" | "plain";
   format?: string;
+  receivedFormatShape?: ReceivedFormatShape;
   bound?: number;
   inclusive?: boolean;
 } {
@@ -285,6 +332,11 @@ function describeIssueShape(issue: ZodIssue): {
       /^[a-z][a-z0-9_-]{0,31}$/.test(issue.format) && {
         format: issue.format,
       }),
+    ...(issue.code === "invalid_format" &&
+      typeof issue.input === "string" &&
+      !issue.path.some(
+        (part) => typeof part === "string" && SENSITIVE_PATH_PATTERN.test(part),
+      ) && { receivedFormatShape: describeFormatInput(issue.input) }),
     ...((issue.code === "too_small" || issue.code === "too_big") && {
       bound: Number(issue.code === "too_small" ? issue.minimum : issue.maximum),
       inclusive: issue.inclusive ?? false,

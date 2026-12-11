@@ -147,7 +147,7 @@ function v1Request(
 async function createKey(user: JwtPrivatePayloadType, name: string): Promise<{ id: string; key: string }> {
   const res = await sendTestRequest({
     endpoint: apiKeysEndpoints.POST,
-    data: { name },
+    data: { name, acceptProviderPolicies: true },
     user,
     toolExecutionContext: undefined,
   });

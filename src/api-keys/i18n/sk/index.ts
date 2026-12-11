@@ -152,6 +152,13 @@ export const translations: typeof enTranslations = {
       monthlySpendLimit: "Mesačný limit výdavkov (kredity)",
       monthlySpendLimitDescription:
         "Voliteľné. Keď kľúč v aktuálnom mesiaci (UTC) minie túto sumu, volania vracajú HTTP 402. Prázdne pole znamená bez limitu.",
+      acceptProviderPolicies:
+        "Budem dodržiavať pravidlá používania poskytovateľa každého modelu a výstupy nepoužijem na trénovanie konkurenčných modelov.",
+      acceptProviderPoliciesDescription:
+        "Povinné, nastavte na true. Potvrdzuje, že dodržiavate pravidlá poskytovateľov modelov a výstupy nepoužívate na trénovanie konkurenčných modelov.",
+      acceptProviderPoliciesRequired:
+        "Na vytvorenie kľúča prijmite pravidlá používania poskytovateľov modelov.",
+      providerPoliciesLink: "Prečítať podmienky",
     },
     response: {
       key: "Kľúč API (zobrazí sa iba raz)",

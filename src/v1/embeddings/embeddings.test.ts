@@ -264,7 +264,7 @@ describe("POST /v1/embeddings", () => {
     free = await createE2ECreditUser("v1-embed-free", 0);
     const created = await sendTestRequest({
       endpoint: apiKeysEndpoints.POST,
-      data: { name: "embeddings" },
+      data: { name: "embeddings", acceptProviderPolicies: true },
       user: alice.user,
       toolExecutionContext: undefined,
     });

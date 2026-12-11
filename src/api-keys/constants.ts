@@ -66,3 +66,13 @@ export const API_KEY_MAX_ACTIVE = 20;
 
 /** Matches the public OpenAI-compatible mount: /api/<locale>/v1/... */
 export const V1_PATH_REGEX = V1_API_PATH_REGEX;
+
+/**
+ * Version of the provider-policies clause a user accepts when creating a key
+ * (terms of service section "provider-policies"). Stored on the key row.
+ */
+export const API_KEY_PROVIDER_POLICIES_VERSION = "2026-12-08" as const;
+
+/** Terms of service section a key creator accepts (relative to /<locale>). */
+export const API_KEY_PROVIDER_POLICIES_PATH =
+  "story/terms-of-service#provider-policies" as const;

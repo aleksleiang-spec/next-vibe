@@ -211,3 +211,33 @@ it("names the stages of a slow system prompt build", () => {
     clock.mockRestore();
   }
 });
+
+it("names endLoop speech inside a slow step finalization (prod X81Ur0)", () => {
+  let now = 0;
+  const clock = spyOn(performance, "now").mockImplementation(() => now);
+  try {
+    const timing = new TurnTiming(now);
+    timing.startStep(0);
+    now = 5_800;
+    timing.sdkStepEnded(0, 5_800, 5_800, {}, { toolCalls: [], content: [] });
+    const finish = timing.finishStep();
+    now += 80;
+    const speechDone = timing.finishStepSpeech();
+    now += 23_300;
+    speechDone();
+    finish();
+    const warn = mock<typeof logger.warn>(() => undefined);
+    timing.log(
+      { ...logger, warn },
+      ChatModelId.KIMI_K3_1_PRO_UNCENSORED,
+      "nano-gpt",
+      "run-fixture",
+    );
+    expect(warn).toHaveBeenCalledWith(
+      "[AI Stream] Slow turn phase",
+      expect.objectContaining({ slowPhase: "step-finalization-speech" }),
+    );
+  } finally {
+    clock.mockRestore();
+  }
+});

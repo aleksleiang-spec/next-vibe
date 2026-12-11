@@ -20,7 +20,7 @@ export const translations: typeof enTranslations = {
   onThisPage: "Na tej stronie",
   printButton: "Drukuj",
   title: "Warunki korzystania z usługi",
-  lastUpdated: "Ostatnia aktualizacja: 2 grudnia 2026",
+  lastUpdated: "Ostatnia aktualizacja: 8 grudnia 2026",
   bindingVersionNotice:
     "Tłumaczenie ma charakter wyłącznie informacyjny. Wiążąca prawnie jest niemiecka wersja tego dokumentu.",
   introduction:
@@ -172,6 +172,13 @@ export const translations: typeof enTranslations = {
       copyright:
         "Treści wygenerowane przez AI mogą nie podlegać ochronie prawa autorskiego i mogą przypominać istniejące utwory lub treści wygenerowane dla innych użytkowników. Przed wykorzystaniem treści, zwłaszcza w celach komercyjnych, odpowiadasz za sprawdzenie licencji używanego modelu.",
     },
+    providerPolicies: {
+      title: "Zasady dostawców modeli",
+      compliance:
+        "Korzystając z modeli podmiotów trzecich, na czacie lub przez API, musisz przestrzegać także zasad korzystania ustalonych przez dostawcę danego modelu (na przykład Anthropic, OpenAI lub Google).",
+      training:
+        "Nie wolno Ci wykorzystywać wygenerowanych treści do tworzenia ani trenowania modeli konkurencyjnych wobec tych dostawców.",
+    },
     intellectualProperty: {
       title: "Własność intelektualna",
       content:
@@ -181,9 +188,12 @@ export const translations: typeof enTranslations = {
       title: "Ograniczenie odpowiedzialności",
       content:
         "Odpowiadamy bez ograniczeń za winę umyślną i rażące niedbalstwo, za szkody na życiu, ciele lub zdrowiu, na podstawie niemieckiej ustawy o odpowiedzialności za produkt (Produkthaftungsgesetz), w przypadku wad podstępnie zatajonych oraz w zakresie udzielonej przez nas gwarancji. W przypadku lekkiego niedbalstwa odpowiadamy tylko za naruszenie istotnych obowiązków umownych. Są to obowiązki, których wykonanie w ogóle umożliwia prawidłową realizację umowy i na których dotrzymanie możesz regularnie liczyć. W takim przypadku nasza odpowiedzialność jest ograniczona do szkody przewidywalnej w chwili zawarcia umowy i typowej dla tego rodzaju umowy. Poza tym nie odpowiadamy za lekkie niedbalstwo. Zasady te dotyczą także naszych przedstawicieli ustawowych i osób, którymi posługujemy się przy wykonywaniu umowy. Ustawowe prawa z tytułu wad pozostają w mocy. Do przedsiębiorców stosuje się także postanowienia poniżej.",
-      businessTitle: "Odpowiedzialność i roszczenia z tytułu wad w umowach z przedsiębiorcami",
-      businessLiability: "Powyższe zasady odpowiedzialności stosuje się również wobec przedsiębiorców w rozumieniu § 14 niemieckiego kodeksu cywilnego (BGB). Za lekkie niedbalstwo odpowiadamy wyłącznie w razie naruszenia istotnych obowiązków umownych i tylko w granicach szkody typowej dla danej umowy oraz przewidywalnej w chwili jej zawarcia. Nadal odpowiadamy bez ograniczeń w przypadkach wskazanych powyżej.",
-      businessWarranty: "Roszczenia przedsiębiorcy z tytułu wad przedawniają się po roku od dnia, w którym zgodnie z ustawą rozpoczyna się bieg przedawnienia. Skrócony termin nie obejmuje wad podstępnie zatajonych, udzielonych przez nas gwarancji ani roszczeń odszkodowawczych w przypadkach nieograniczonej odpowiedzialności wskazanych powyżej. Nadal obowiązują dłuższe terminy przewidziane przez bezwzględnie obowiązujące przepisy.",
+      businessTitle:
+        "Odpowiedzialność i roszczenia z tytułu wad w umowach z przedsiębiorcami",
+      businessLiability:
+        "Powyższe zasady odpowiedzialności stosuje się również wobec przedsiębiorców w rozumieniu § 14 niemieckiego kodeksu cywilnego (BGB). Za lekkie niedbalstwo odpowiadamy wyłącznie w razie naruszenia istotnych obowiązków umownych i tylko w granicach szkody typowej dla danej umowy oraz przewidywalnej w chwili jej zawarcia. Nadal odpowiadamy bez ograniczeń w przypadkach wskazanych powyżej.",
+      businessWarranty:
+        "Roszczenia przedsiębiorcy z tytułu wad przedawniają się po roku od dnia, w którym zgodnie z ustawą rozpoczyna się bieg przedawnienia. Skrócony termin nie obejmuje wad podstępnie zatajonych, udzielonych przez nas gwarancji ani roszczeń odszkodowawczych w przypadkach nieograniczonej odpowiedzialności wskazanych powyżej. Nadal obowiązują dłuższe terminy przewidziane przez bezwzględnie obowiązujące przepisy.",
     },
     indemnification: {
       title: "Zwolnienie z roszczeń osób trzecich",

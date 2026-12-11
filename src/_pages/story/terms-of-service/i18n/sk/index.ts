@@ -20,7 +20,7 @@ export const translations: typeof enTranslations = {
   onThisPage: "Na tejto stránke",
   printButton: "Vytlačiť",
   title: "Podmienky používania",
-  lastUpdated: "Posledná aktualizácia: 2. decembra 2026",
+  lastUpdated: "Posledná aktualizácia: 8. decembra 2026",
   bindingVersionNotice:
     "Preklad je určený na uľahčenie porozumenia. Právne záväzné je nemecké znenie tohto dokumentu.",
   introduction:
@@ -173,6 +173,13 @@ export const translations: typeof enTranslations = {
       copyright:
         "Výstupy AI nemusia byť chránené autorským právom a môžu sa podobať na existujúce diela alebo výstupy vytvorené pre iných používateľov. Pred použitím výstupu zodpovedáte za overenie licencie príslušného modelu, najmä pri komerčnom použití.",
     },
+    providerPolicies: {
+      title: "Pravidlá poskytovateľov modelov",
+      compliance:
+        "Keď používate modely tretích strán, v chate alebo cez API, musíte dodržiavať aj pravidlá používania poskytovateľa daného modelu (napríklad Anthropic, OpenAI alebo Google).",
+      training:
+        "Výstupy nesmiete použiť na vývoj ani trénovanie modelov, ktoré konkurujú týmto poskytovateľom.",
+    },
     intellectualProperty: {
       title: "Duševné vlastníctvo",
       content:
@@ -183,8 +190,10 @@ export const translations: typeof enTranslations = {
       content:
         "Bez obmedzenia zodpovedáme za úmysel a hrubú nedbanlivosť, za ujmu na živote, tele alebo zdraví, podľa nemeckého zákona o zodpovednosti za výrobok (Produkthaftungsgesetz), pri úmyselne zatajených vadách a v rozsahu, v akom sme poskytli záruku. Pri ľahkej nedbanlivosti zodpovedáme len za porušenie podstatných zmluvných povinností. Sú to povinnosti, ktorých splnenie vôbec umožňuje riadne plnenie zmluvy a na ktorých dodržanie sa môžete bežne spoliehať. V takom prípade je naša zodpovednosť obmedzená na škodu, ktorá bola predvídateľná pri uzavretí zmluvy a je pre tento druh zmluvy typická. Inak za ľahkú nedbanlivosť nezodpovedáme. Tieto pravidlá platia aj pre našich zákonných zástupcov a osoby, ktoré používame na plnenie zmluvy. Zákonné práva pri vadách zostávajú v platnosti. Na podnikateľov sa vzťahuje aj nasledujúci odsek.",
       businessTitle: "Zodpovednosť a nároky z vád v zmluvách s podnikateľmi",
-      businessLiability: "Vyššie uvedené pravidlá zodpovednosti platia aj voči podnikateľom podľa § 14 nemeckého Občianskeho zákonníka (BGB). Pri ľahkej nedbanlivosti zodpovedáme len za porušenie podstatnej zmluvnej povinnosti a len do výšky škody typickej pre danú zmluvu a predvídateľnej pri jej uzavretí. Vyššie uvedené prípady neobmedzenej zodpovednosti zostávajú v platnosti.",
-      businessWarranty: "Nároky podnikateľa z vád sa premlčujú za jeden rok odo dňa, keď podľa zákona začína plynúť premlčacia doba. Skrátená doba sa nevzťahuje na úmyselne zatajené vady, na záruky, ktoré sme poskytli, ani na nároky na náhradu škody vo vyššie uvedených prípadoch neobmedzenej zodpovednosti. Dlhšie záväzné zákonné doby zostávajú v platnosti.",
+      businessLiability:
+        "Vyššie uvedené pravidlá zodpovednosti platia aj voči podnikateľom podľa § 14 nemeckého Občianskeho zákonníka (BGB). Pri ľahkej nedbanlivosti zodpovedáme len za porušenie podstatnej zmluvnej povinnosti a len do výšky škody typickej pre danú zmluvu a predvídateľnej pri jej uzavretí. Vyššie uvedené prípady neobmedzenej zodpovednosti zostávajú v platnosti.",
+      businessWarranty:
+        "Nároky podnikateľa z vád sa premlčujú za jeden rok odo dňa, keď podľa zákona začína plynúť premlčacia doba. Skrátená doba sa nevzťahuje na úmyselne zatajené vady, na záruky, ktoré sme poskytli, ani na nároky na náhradu škody vo vyššie uvedených prípadoch neobmedzenej zodpovednosti. Dlhšie záväzné zákonné doby zostávajú v platnosti.",
     },
     indemnification: {
       title: "Oslobodenie od nárokov tretích osôb",

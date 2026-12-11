@@ -298,7 +298,7 @@ describe("/v1 bills OpenRouter models at real upstream cost", () => {
     );
     const res = await sendTestRequest({
       endpoint: apiKeysEndpoints.POST,
-      data: { name: "upstream-cost" },
+      data: { name: "upstream-cost", acceptProviderPolicies: true },
       user: payer.user,
       toolExecutionContext: undefined,
     });

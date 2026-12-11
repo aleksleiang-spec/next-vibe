@@ -39,7 +39,10 @@ import {
   apiKeyRevokeAction,
   keyRecords,
 } from "./action";
-import { API_KEY_MAX_ACTIVE } from "./constants";
+import {
+  API_KEY_MAX_ACTIVE,
+  API_KEY_PROVIDER_POLICIES_VERSION,
+} from "./constants";
 import { userApiKeys } from "./db";
 import type {
   ApiKeysGetResponseOutput,
@@ -259,12 +262,20 @@ export class ApiKeysRepository {
     user: JwtPrivatePayloadType,
     name: string,
     monthlySpendLimit: number | null,
+    acceptProviderPolicies: boolean,
     locale: CountryLanguage,
     logger: EndpointLogger,
     request: Request | undefined,
     t: ApiKeysT,
     confirmation?: Required<ActionReviewRequest>,
   ): Promise<ResponseType<ApiKeysPostResponseOutput>> {
+    // The schema already refuses false; this guards every other caller.
+    if (!acceptProviderPolicies) {
+      return fail({
+        message: t("create.form.acceptProviderPoliciesRequired"),
+        errorType: ErrorResponseTypes.VALIDATION_ERROR,
+      });
+    }
     try {
       const review = confirmation
         ? bindKeyCreation(
@@ -357,6 +368,8 @@ export class ApiKeysRepository {
               hashedKey: generated.hashedKey,
               rateLimitPerMinute: apiKeysEnv.API_KEY_BURST_LIMIT_PER_MINUTE,
               monthlySpendLimit,
+              providerPoliciesAcceptedAt: new Date(),
+              providerPoliciesVersion: API_KEY_PROVIDER_POLICIES_VERSION,
             })
             .returning({ id: userApiKeys.id });
           if (!row) {

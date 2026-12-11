@@ -154,6 +154,13 @@ export const translations: typeof enTranslations = {
       monthlySpendLimit: "Monatliches Ausgabenlimit (Credits)",
       monthlySpendLimitDescription:
         "Optional. Aufrufe stoppen mit HTTP 402, sobald der Schlüssel im laufenden UTC-Monat so viel verbraucht hat. Leer heißt kein Limit.",
+      acceptProviderPolicies:
+        "Ich halte mich an die Nutzungsrichtlinien der jeweiligen Modellanbieter und trainiere mit den Ausgaben keine Konkurrenzmodelle.",
+      acceptProviderPoliciesDescription:
+        "Pflichtfeld, auf true setzen. Bestätigt, dass du die Nutzungsrichtlinien der Modellanbieter einhältst und mit den Ausgaben keine Konkurrenzmodelle trainierst.",
+      acceptProviderPoliciesRequired:
+        "Bestätige die Nutzungsrichtlinien der Modellanbieter, dann kannst du den Schlüssel erstellen.",
+      providerPoliciesLink: "Zu den Bedingungen",
     },
     response: {
       key: "API-Schlüssel (nur einmal sichtbar)",

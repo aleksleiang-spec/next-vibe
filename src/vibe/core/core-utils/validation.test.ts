@@ -269,3 +269,46 @@ test("counts a browser-impersonating script's rejected input and keeps first-par
     expect.objectContaining({ endpoint: "fixture/GET/url-params" }),
   );
 });
+
+test("names the shape of a rejected uuid without logging it (prod Nr4XixgPV6F1oFQn)", () => {
+  const error = mock<EndpointLogger["error"]>();
+  const result = validateData(
+    { threadId: "call_Ab12Cd34Ef56Gh78Ij90Kl12", apiToken: "not-a-uuid" },
+    z.object({ threadId: z.uuid(), apiToken: z.uuid() }),
+    { ...logger, error },
+    Platform.NEXT_API,
+    "fixture/GET/url-params",
+    "en-US",
+    undefined,
+    undefined,
+    true,
+  );
+  expect(result.success).toBe(false);
+  expect(error).toHaveBeenCalledWith(
+    "Validation error details",
+    expect.objectContaining({
+      validationIssueShapes: [
+        {
+          path: ["threadId"],
+          code: "invalid_format",
+          inputType: "string",
+          expectedType: null,
+          format: "uuid",
+          receivedFormatShape: {
+            length: 29,
+            charset: "word",
+            knownPrefix: "call_",
+          },
+        },
+        {
+          path: ["apiToken"],
+          code: "invalid_format",
+          inputType: "string",
+          expectedType: null,
+          format: "uuid",
+        },
+      ],
+    }),
+  );
+  expect(JSON.stringify(error.mock.calls)).not.toContain("Ab12Cd34");
+});

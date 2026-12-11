@@ -533,6 +533,23 @@ export class TurnTiming {
     };
   }
 
+  /**
+   * Speech flushed inside the finishing step's own finalization (an endLoop
+   * step stops the turn there). Prod X81Ur0 (12-07): a 23.4 s
+   * step-finalization could not say whether speech or persistence took it.
+   */
+  finishStepSpeech(): () => void {
+    const step = this.steps[this.consumerStep - 1];
+    const start = performance.now();
+    return (): void => {
+      if (step) {
+        step.finishStepSpeechMs =
+          (step.finishStepSpeechMs ?? 0) +
+          Math.round(performance.now() - start);
+      }
+    };
+  }
+
   stepPreparation(
     index: number,
     phase: "prepareMs" | "creditHoldMs",
@@ -758,7 +775,14 @@ export class TurnTiming {
         step.index,
       );
       consider("step-credit-hold", step.creditHoldMs, step.index);
-      consider("step-finalization", step.finishStepMs, step.index);
+      consider(
+        "step-finalization",
+        step.finishStepMs === undefined
+          ? undefined
+          : step.finishStepMs - (step.finishStepSpeechMs ?? 0),
+        step.index,
+      );
+      consider("step-finalization-speech", step.finishStepSpeechMs, step.index);
       consider("tool-persistence", step.toolPersistenceMs, step.index);
       let hasSlowProviderWait = false;
       for (const [attemptIndex, attempt] of step.attempts.entries()) {

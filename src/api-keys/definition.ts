@@ -23,7 +23,11 @@ import {
 import { actionReviewRequestSchema } from "next-vibe/unified-ui/templates/action/quote-schema";
 import { z } from "zod";
 
-import { apiKeyNameSchema, apiKeyReviewEndpoint } from "./action";
+import {
+  apiKeyNameSchema,
+  apiKeyProviderPoliciesSchema,
+  apiKeyReviewEndpoint,
+} from "./action";
 import {
   API_KEY_SPEND_LIMIT_MAX,
   API_KEY_SPEND_LIMIT_MIN,
@@ -239,6 +243,13 @@ const { POST } = createEndpoint({
         description: "create.form.monthlySpendLimitDescription",
         schema: apiKeySpendLimitSchema.optional(),
       }),
+      acceptProviderPolicies: requestField(scopedTranslation, {
+        type: WidgetType.FORM_FIELD,
+        fieldType: FieldDataType.BOOLEAN,
+        label: "create.form.acceptProviderPolicies",
+        description: "create.form.acceptProviderPoliciesDescription",
+        schema: apiKeyProviderPoliciesSchema,
+      }),
       review: requestField(scopedTranslation, {
         type: WidgetType.FORM_FIELD,
         fieldType: FieldDataType.TEXT,
@@ -273,8 +284,12 @@ const { POST } = createEndpoint({
   },
   examples: {
     requests: {
-      default: { name: "My app" },
-      capped: { name: "Nightly batch", monthlySpendLimit: 500 },
+      default: { name: "My app", acceptProviderPolicies: true },
+      capped: {
+        name: "Nightly batch",
+        monthlySpendLimit: 500,
+        acceptProviderPolicies: true,
+      },
     },
     responses: {
       default: {

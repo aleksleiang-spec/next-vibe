@@ -228,8 +228,8 @@ describe("per-key monthly spend caps", () => {
       endpoint: apiKeysEndpoints.POST,
       data:
         monthlySpendLimit === undefined
-          ? { name }
-          : { name, monthlySpendLimit },
+          ? { name, acceptProviderPolicies: true }
+          : { name, monthlySpendLimit, acceptProviderPolicies: true },
       user,
       toolExecutionContext: undefined,
     });

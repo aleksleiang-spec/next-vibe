@@ -151,6 +151,13 @@ export const translations: typeof enTranslations = {
       monthlySpendLimit: "मासिक खर्च सीमा (क्रेडिट)",
       monthlySpendLimitDescription:
         "वैकल्पिक। मौजूदा UTC महीने में key इतना खर्च कर ले, तो कॉल HTTP 402 के साथ रुक जाती हैं। खाली छोड़ने का मतलब कोई सीमा नहीं।",
+      acceptProviderPolicies:
+        "मैं सहमत हूं कि हर मॉडल के प्रदाता की उपयोग नीतियों का पालन करूं और आउटपुट से प्रतिस्पर्धी मॉडल ट्रेन न करूं।",
+      acceptProviderPoliciesDescription:
+        "ज़रूरी, true पर सेट करें। पुष्टि करता है कि आप हर मॉडल प्रदाता की उपयोग नीतियों का पालन करते हैं और आउटपुट से प्रतिस्पर्धी मॉडल ट्रेन नहीं करते।",
+      acceptProviderPoliciesRequired:
+        "key बनाने के लिए मॉडल प्रदाताओं की उपयोग नीतियां स्वीकार करें।",
+      providerPoliciesLink: "शर्तें पढ़ें",
     },
     response: {
       key: "API की (सिर्फ़ एक बार दिखेगी)",

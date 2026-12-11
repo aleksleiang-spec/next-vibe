@@ -18,7 +18,7 @@ export const translations = {
   onThisPage: "On this page",
   printButton: "Print",
   title: "Terms of Service",
-  lastUpdated: "Last updated: 2 December 2026",
+  lastUpdated: "Last updated: 8 December 2026",
   bindingVersionNotice:
     "Translation provided for convenience. The German version of this document is the legally binding one.",
   introduction:
@@ -170,6 +170,13 @@ export const translations = {
       copyright:
         "AI output may not be protected by copyright and may resemble existing works or output generated for other users. You are responsible for checking the license of the model you use before you use its output, in particular for commercial purposes.",
     },
+    providerPolicies: {
+      title: "Model Provider Policies",
+      compliance:
+        "When you use third-party models, in the chat or through the API, you must also follow the usage policies of the company that provides the model (for example Anthropic, OpenAI or Google).",
+      training:
+        "You must not use outputs to develop or train models that compete with those providers.",
+    },
     intellectualProperty: {
       title: "Intellectual Property",
       content:
@@ -180,8 +187,10 @@ export const translations = {
       content:
         "We are liable without limitation for intent and gross negligence, for injury to life, body or health, under the German Product Liability Act (Produkthaftungsgesetz), for defects we fraudulently concealed, and where we have given a guarantee. For slight negligence we are liable only if we breach an essential contractual obligation. These are obligations whose fulfilment makes proper performance of the contract possible in the first place and on whose fulfilment you may regularly rely. In that case our liability is limited to the damage that was foreseeable when the contract was concluded and is typical for this kind of contract. Apart from that, we are not liable for slight negligence. These rules also apply to our legal representatives and to the people we use to perform the contract. Statutory rights in case of defects remain in effect. For business customers, the next paragraph also applies.",
       businessTitle: "Liability and defects for business customers",
-      businessLiability: "The liability rules above also apply to business customers within the meaning of Section 14 of the German Civil Code (BGB). In cases of slight negligence, we are liable only for breaches of essential contractual duties and only for losses typical of the contract and foreseeable at the time it was concluded. The cases of unlimited liability set out above remain in full effect.",
-      businessWarranty: "Business customers’ claims for defects become time-barred one year after the statutory limitation period begins. This shorter period does not apply to defects we fraudulently concealed, any guarantee we gave, or claims for damages in the cases of unlimited liability set out above. Any longer mandatory statutory periods.",
+      businessLiability:
+        "The liability rules above also apply to business customers within the meaning of Section 14 of the German Civil Code (BGB). In cases of slight negligence, we are liable only for breaches of essential contractual duties and only for losses typical of the contract and foreseeable at the time it was concluded. The cases of unlimited liability set out above remain in full effect.",
+      businessWarranty:
+        "Business customers’ claims for defects become time-barred one year after the statutory limitation period begins. This shorter period does not apply to defects we fraudulently concealed, any guarantee we gave, or claims for damages in the cases of unlimited liability set out above. Any longer mandatory statutory periods.",
     },
     indemnification: {
       title: "Indemnification",

@@ -20,7 +20,7 @@ export const translations: typeof enTranslations = {
   onThisPage: "Sur cette page",
   printButton: "Imprimer",
   title: "Conditions d'utilisation",
-  lastUpdated: "Dernière mise à jour : 2 décembre 2026",
+  lastUpdated: "Dernière mise à jour : 8 décembre 2026",
   bindingVersionNotice:
     "Cette traduction est fournie à titre informatif. Seule la version allemande de ce document fait foi.",
   introduction:
@@ -173,6 +173,13 @@ export const translations: typeof enTranslations = {
       copyright:
         "Les contenus générés par l'IA peuvent ne pas être protégés par le droit d'auteur et peuvent ressembler à des œuvres existantes ou à des contenus générés pour d'autres utilisateurs. Il vous appartient de vérifier la licence du modèle utilisé avant d'en exploiter les contenus, en particulier à des fins commerciales.",
     },
+    providerPolicies: {
+      title: "Règles des fournisseurs de modèles",
+      compliance:
+        "Lorsque vous utilisez des modèles tiers, dans le chat ou via l'API, vous devez aussi respecter les règles d'utilisation du fournisseur du modèle (par exemple Anthropic, OpenAI ou Google).",
+      training:
+        "Il est interdit d'utiliser les contenus générés pour développer ou entraîner des modèles concurrents de ces fournisseurs.",
+    },
     intellectualProperty: {
       title: "Propriété intellectuelle",
       content:
@@ -182,9 +189,12 @@ export const translations: typeof enTranslations = {
       title: "Limitation de responsabilité",
       content:
         "Nous sommes responsables sans limitation en cas de faute intentionnelle et de négligence grave, d'atteinte à la vie, à l'intégrité physique ou à la santé, en vertu de la loi allemande sur la responsabilité du fait des produits (Produkthaftungsgesetz), en cas de dissimulation dolosive d’un défaut et lorsque nous avons accordé une garantie. En cas de négligence légère, nous ne sommes responsables qu'en cas de manquement à une obligation contractuelle essentielle. Il s'agit des obligations dont l'exécution conditionne la bonne exécution du contrat et au respect desquelles vous pouvez normalement vous fier. Dans ce cas, notre responsabilité est limitée au dommage prévisible lors de la conclusion du contrat et typique de ce type de contrat. Pour le reste, notre responsabilité pour négligence légère est exclue. Ces règles s'appliquent également à nos représentants légaux et aux personnes auxquelles nous faisons appel pour exécuter le contrat. Les droits légaux en cas de défaut restent applicables. Pour les professionnels, le paragraphe suivant s’applique également.",
-      businessTitle: "Responsabilité et recours pour défauts dans les contrats avec les professionnels",
-      businessLiability: "Les règles de responsabilité ci-dessus s’appliquent aussi aux professionnels au sens de l’article 14 du Code civil allemand (BGB). En cas de faute légère, nous sommes responsables seulement si nous manquons à une obligation contractuelle essentielle et dans la limite du préjudice normalement lié au contrat et prévisible à sa conclusion. Les cas de responsabilité illimitée exposés ci-dessus continuent de s’appliquer.",
-      businessWarranty: "Les actions des professionnels fondées sur un défaut se prescrivent par un an à compter du point de départ légal de la prescription. Ce délai réduit ne s’applique ni en cas de dissimulation dolosive d’un défaut, ni à une garantie que nous avons accordée, ni aux demandes de dommages-intérêts dans les cas de responsabilité illimitée exposés ci-dessus. Les délais légaux impératifs plus longs restent applicables.",
+      businessTitle:
+        "Responsabilité et recours pour défauts dans les contrats avec les professionnels",
+      businessLiability:
+        "Les règles de responsabilité ci-dessus s’appliquent aussi aux professionnels au sens de l’article 14 du Code civil allemand (BGB). En cas de faute légère, nous sommes responsables seulement si nous manquons à une obligation contractuelle essentielle et dans la limite du préjudice normalement lié au contrat et prévisible à sa conclusion. Les cas de responsabilité illimitée exposés ci-dessus continuent de s’appliquer.",
+      businessWarranty:
+        "Les actions des professionnels fondées sur un défaut se prescrivent par un an à compter du point de départ légal de la prescription. Ce délai réduit ne s’applique ni en cas de dissimulation dolosive d’un défaut, ni à une garantie que nous avons accordée, ni aux demandes de dommages-intérêts dans les cas de responsabilité illimitée exposés ci-dessus. Les délais légaux impératifs plus longs restent applicables.",
     },
     indemnification: {
       title: "Garantie contre les réclamations de tiers",

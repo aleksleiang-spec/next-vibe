@@ -155,6 +155,13 @@ export const translations: typeof enTranslations = {
       monthlySpendLimit: "Límite de gasto mensual (créditos)",
       monthlySpendLimitDescription:
         "Opcional. Las llamadas se detienen con HTTP 402 cuando la clave gasta esta cantidad en el mes UTC en curso. Vacío significa sin límite.",
+      acceptProviderPolicies:
+        "Cumpliré las políticas de uso del proveedor de cada modelo y no usaré los resultados para entrenar modelos de la competencia.",
+      acceptProviderPoliciesDescription:
+        "Obligatorio, ponlo en true. Confirma que cumples las políticas de uso de cada proveedor y que no usas los resultados para entrenar modelos de la competencia.",
+      acceptProviderPoliciesRequired:
+        "Acepta las políticas de uso de los proveedores de modelos para crear una clave.",
+      providerPoliciesLink: "Leer las condiciones",
     },
     response: {
       key: "Llave API (mostrada una vez)",

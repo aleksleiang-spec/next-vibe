@@ -20,7 +20,7 @@ export const translations: typeof enTranslations = {
   onThisPage: "Di halaman ini",
   printButton: "Cetak",
   title: "Ketentuan Layanan",
-  lastUpdated: "Terakhir diperbarui: 2 Desember 2026",
+  lastUpdated: "Terakhir diperbarui: 8 Desember 2026",
   bindingVersionNotice:
     "Terjemahan ini hanya untuk informasi. Versi bahasa Jerman dari dokumen ini adalah versi yang mengikat secara hukum.",
   introduction:
@@ -171,6 +171,13 @@ export const translations: typeof enTranslations = {
         "Hasil dibuat oleh model pihak ketiga. Lisensi masing-masing model dan ketentuan penyedianya berlaku sebagai tambahan atas ketentuan ini. Beberapa model hanya mengizinkan penggunaan nonkomersial atau membatasi penggunaan tertentu. Kami menandai model-model ini di aplikasi.",
       copyright:
         "Hasil AI mungkin tidak dilindungi hak cipta dan dapat menyerupai karya yang sudah ada atau hasil yang dibuat untuk pengguna lain. Anda bertanggung jawab memeriksa lisensi model yang Anda gunakan sebelum memakai hasilnya, terutama untuk tujuan komersial.",
+    },
+    providerPolicies: {
+      title: "Kebijakan Penyedia Model",
+      compliance:
+        "Saat menggunakan model pihak ketiga, baik di chat maupun melalui API, Anda juga wajib mematuhi kebijakan penggunaan dari penyedia model tersebut (misalnya Anthropic, OpenAI, atau Google).",
+      training:
+        "Anda tidak boleh menggunakan hasil untuk mengembangkan atau melatih model yang bersaing dengan penyedia tersebut.",
     },
     intellectualProperty: {
       title: "Kekayaan Intelektual",

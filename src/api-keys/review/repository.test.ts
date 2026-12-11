@@ -51,7 +51,7 @@ test("only the current key review commits and creation reveals the key once", as
     }
     const review = { requestRevision, quoteId: outcome.quoteId };
     const create = (limit: number): ReturnType<typeof ApiKeysRepository.create> =>
-      ApiKeysRepository.create(user, name, limit, locale, logger, undefined, t, review);
+      ApiKeysRepository.create(user, name, limit, true, locale, logger, undefined, t, review);
 
     const incompatible = await create(monthlySpendLimit + 1);
     expect(incompatible.success).toBe(false);

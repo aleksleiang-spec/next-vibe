@@ -154,6 +154,13 @@ export const translations: typeof enTranslations = {
       monthlySpendLimit: "Miesięczny limit wydatków (kredyty)",
       monthlySpendLimitDescription:
         "Opcjonalnie. Gdy klucz wyda tyle w bieżącym miesiącu (UTC), wywołania zwracają HTTP 402. Puste pole oznacza brak limitu.",
+      acceptProviderPolicies:
+        "Będę przestrzegać zasad korzystania ustalonych przez dostawców modeli i nie będę trenować na wygenerowanych treściach modeli konkurencyjnych.",
+      acceptProviderPoliciesDescription:
+        "Wymagane, ustaw na true. Potwierdzasz, że przestrzegasz zasad dostawców modeli i nie trenujesz na wygenerowanych treściach modeli konkurencyjnych.",
+      acceptProviderPoliciesRequired:
+        "Zaakceptuj zasady dostawców modeli, aby utworzyć klucz.",
+      providerPoliciesLink: "Przeczytaj regulamin",
     },
     response: {
       key: "Klucz API (widoczny raz)",

@@ -154,6 +154,13 @@ export const translations: typeof enTranslations = {
       monthlySpendLimit: "Batas pemakaian bulanan (kredit)",
       monthlySpendLimitDescription:
         "Opsional. Saat pemakaian kunci mencapai batas pada bulan berjalan (UTC), permintaan mendapat respons HTTP 402. Kosongkan agar tidak ada batas.",
+      acceptProviderPolicies:
+        "Saya akan mematuhi kebijakan penggunaan setiap penyedia model dan tidak memakai hasilnya untuk melatih model pesaing.",
+      acceptProviderPoliciesDescription:
+        "Wajib, isi dengan true. Menyatakan bahwa Anda mematuhi kebijakan penggunaan setiap penyedia model dan tidak memakai hasilnya untuk melatih model pesaing.",
+      acceptProviderPoliciesRequired:
+        "Setujui kebijakan penggunaan penyedia model untuk membuat kunci.",
+      providerPoliciesLink: "Baca ketentuan",
     },
     response: {
       key: "Kunci API (hanya tampil sekali)",

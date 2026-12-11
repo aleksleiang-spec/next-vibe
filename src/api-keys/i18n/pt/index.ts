@@ -154,6 +154,13 @@ export const translations: typeof enTranslations = {
       monthlySpendLimit: "Limite mensal de gastos (créditos)",
       monthlySpendLimitDescription:
         "Opcional. Ao gastar esse valor no mês atual (UTC), as chamadas da chave passam a retornar HTTP 402. Deixe em branco para usar sem limite mensal.",
+      acceptProviderPolicies:
+        "Vou seguir as políticas de uso do fornecedor de cada modelo e não vou usar os resultados para treinar modelos concorrentes.",
+      acceptProviderPoliciesDescription:
+        "Obrigatório, defina como true. Confirma que você segue as políticas de uso de cada fornecedor e não usa os resultados para treinar modelos concorrentes.",
+      acceptProviderPoliciesRequired:
+        "Aceite as políticas de uso dos fornecedores de modelos para criar uma chave.",
+      providerPoliciesLink: "Ler os termos",
     },
     response: {
       key: "Chave de API (exibida uma vez)",

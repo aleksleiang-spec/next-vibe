@@ -96,7 +96,7 @@ function v1Request(
 async function createKey(user: JwtPrivatePayloadType, name: string): Promise<{ id: string; key: string }> {
   const res = await sendTestRequest({
     endpoint: apiKeysEndpoints.POST,
-    data: { name },
+    data: { name, acceptProviderPolicies: true },
     user,
     toolExecutionContext: undefined,
   });
@@ -221,6 +221,7 @@ describe("OpenAI-compatible API", () => {
       expect(await findActiveKey(key)).toBeDefined();
       const res = await sendTestRequest({
         endpoint: revokeEndpoints.DELETE,
+        data: {},
         urlPathParams: { id },
         user: alice.user,
         toolExecutionContext: undefined,
@@ -234,6 +235,7 @@ describe("OpenAI-compatible API", () => {
       const { id } = await createKey(alice.user, "alice-private");
       const revoke = await sendTestRequest({
         endpoint: revokeEndpoints.DELETE,
+        data: {},
         urlPathParams: { id },
         user: bob.user,
         toolExecutionContext: undefined,
@@ -559,7 +561,7 @@ describe("OpenAI-compatible API", () => {
       expect(list.success && list.data.isPaid).toBe(false);
       const res = await sendTestRequest({
         endpoint: apiKeysEndpoints.POST,
-        data: { name: "ready" },
+        data: { name: "ready", acceptProviderPolicies: true },
         user: free.user,
         toolExecutionContext: undefined,
       });

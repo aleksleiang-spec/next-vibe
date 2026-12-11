@@ -395,7 +395,7 @@ describe("Account access keys in Atlas admin", () => {
       const command = await runEndpointByName({
         ...cli,
         toolName: "api-keys_POST",
-        input: { name: "Fixture CLI integration" },
+        input: { name: "Fixture CLI integration", acceptProviderPolicies: true },
       });
       const identity = z
         .object({ id: z.uuid() })

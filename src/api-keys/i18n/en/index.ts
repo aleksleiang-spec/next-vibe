@@ -149,6 +149,13 @@ export const translations = {
       monthlySpendLimit: "Monthly spend cap (credits)",
       monthlySpendLimitDescription:
         "Optional. Calls stop with HTTP 402 once the key spends this much in the current UTC month. Empty means no cap.",
+      acceptProviderPolicies:
+        "I will follow the usage policies of each model's provider and will not use outputs to train competing models.",
+      acceptProviderPoliciesDescription:
+        "Required, set to true. Confirms you follow each model provider's usage policies and do not use outputs to train competing models.",
+      acceptProviderPoliciesRequired:
+        "Accept the model providers' usage policies to create a key.",
+      providerPoliciesLink: "Read the terms",
     },
     response: {
       key: "API key (shown once)",

@@ -114,6 +114,8 @@ export const turnTimingSchema = z.object({
       toolExecutionMs: z.array(ms).optional(),
       toolPersistenceMs: optionalMs,
       finishStepMs: optionalMs,
+      // Part of finishStepMs: speech flushed when an endLoop step stops the turn.
+      finishStepSpeechMs: optionalMs,
       prepareMs: optionalMs,
       creditHoldMs: optionalMs,
       preparationBreakdown,

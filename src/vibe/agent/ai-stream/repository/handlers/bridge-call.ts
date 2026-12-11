@@ -711,12 +711,19 @@ export async function runBridgeChain(params: {
       };
       // Parent-stream user stop with zero prior provider failures: the stream
       // exits through StreamErrorType.STREAM_INTERRUPTED with zero credits
-      // deducted and zero further provider calls. Keep non-user aborts
-      // (server shutdown, unknown) and aborts after earlier failures at warn.
+      // deducted and zero further provider calls. Earlier explicit content
+      // refusals are the handled refusal chain (same rule as
+      // GAP_FILL_BRIDGE_REFUSAL_FALLBACK_RECOVERED), not a provider failure:
+      // prod 1NBVoQ (12-08) GLM refused an explicit video, the user stopped
+      // during the MiniMax fallback. Keep non-user aborts (server shutdown,
+      // unknown) and aborts after any other earlier failure at warn.
+      const priorAttempts = attempts.slice(0, -1);
       if (
         lastAttempt?.endedBy === "parent-stream" &&
         abortReason === AbortReason.USER_CANCELLED &&
-        failureClasses.length === 0
+        priorAttempts.every((attempt) =>
+          isExplicitContentRefusalStage(attempt.stage),
+        )
       ) {
         logger.info(
           OperationalOutcome.GAP_FILL_BRIDGE_USER_CANCELLED,

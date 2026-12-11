@@ -155,6 +155,13 @@ export const translations: typeof enTranslations = {
       monthlySpendLimit: "Plafond de dépense mensuel (crédits)",
       monthlySpendLimitDescription:
         "Facultatif. Les appels s'arrêtent avec HTTP 402 dès que la clé a dépensé ce montant dans le mois UTC en cours. Vide signifie sans plafond.",
+      acceptProviderPolicies:
+        "Je respecte les règles d'utilisation du fournisseur de chaque modèle et n'utilise pas les contenus générés pour entraîner des modèles concurrents.",
+      acceptProviderPoliciesDescription:
+        "Obligatoire, à mettre à true. Confirme que vous respectez les règles d'utilisation de chaque fournisseur et n'entraînez pas de modèles concurrents avec les contenus générés.",
+      acceptProviderPoliciesRequired:
+        "Acceptez les règles d'utilisation des fournisseurs de modèles pour créer une clé.",
+      providerPoliciesLink: "Lire les conditions",
     },
     response: {
       key: "Clé API (affichée une seule fois)",

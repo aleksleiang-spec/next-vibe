@@ -20,7 +20,7 @@ export const translations: typeof enTranslations = {
   onThisPage: "In questa pagina",
   printButton: "Stampa",
   title: "Condizioni di servizio",
-  lastUpdated: "Ultimo aggiornamento: 2 dicembre 2026",
+  lastUpdated: "Ultimo aggiornamento: 8 dicembre 2026",
   bindingVersionNotice:
     "Questa traduzione è fornita a titolo informativo. Fa fede la versione in lingua tedesca.",
   introduction:
@@ -173,6 +173,13 @@ export const translations: typeof enTranslations = {
       copyright:
         "I contenuti generati dall'IA potrebbero non essere protetti dal diritto d'autore e potrebbero somigliare a opere esistenti o a contenuti generati per altri utenti. Sei responsabile di verificare la licenza del modello che utilizzi prima di usarne i contenuti, in particolare per scopi commerciali.",
     },
+    providerPolicies: {
+      title: "Regole dei fornitori dei modelli",
+      compliance:
+        "Quando usi modelli di terze parti, in chat o tramite l'API, devi rispettare anche le regole d'uso del fornitore del modello (ad esempio Anthropic, OpenAI o Google).",
+      training:
+        "Non puoi usare i contenuti generati per sviluppare o addestrare modelli in concorrenza con questi fornitori.",
+    },
     intellectualProperty: {
       title: "Proprietà intellettuale",
       content:
@@ -182,9 +189,12 @@ export const translations: typeof enTranslations = {
       title: "Limitazione di responsabilità",
       content:
         "Rispondiamo senza limiti in caso di dolo e colpa grave, di lesioni alla vita, all'integrità fisica o alla salute, ai sensi della legge tedesca sulla responsabilità per danno da prodotti (Produkthaftungsgesetz), per i difetti che abbiamo occultato con dolo e quando abbiamo prestato una garanzia. In caso di colpa lieve rispondiamo solo se violiamo un obbligo contrattuale essenziale. Si tratta degli obblighi il cui adempimento rende possibile la corretta esecuzione del contratto e sul cui rispetto puoi normalmente fare affidamento. In tal caso la nostra responsabilità è limitata al danno prevedibile al momento della conclusione del contratto e tipico per questo tipo di contratto. Per il resto, la nostra responsabilità per colpa lieve è esclusa. Queste regole valgono anche per i nostri rappresentanti legali e per le persone di cui ci avvaliamo per eseguire il contratto. I diritti previsti dalla legge in caso di difetti restano fermi. Ai professionisti si applica anche il paragrafo seguente.",
-      businessTitle: "Responsabilità e rimedi per difetti nei contratti con i professionisti",
-      businessLiability: "Le regole di responsabilità qui sopra valgono anche per i professionisti ai sensi del § 14 del Codice civile tedesco (BGB). In caso di colpa lieve rispondiamo solo se violiamo un obbligo contrattuale essenziale, nei limiti del danno tipico del contratto e prevedibile al momento della sua conclusione. Restano fermi i casi di responsabilità illimitata indicati sopra.",
-      businessWarranty: "Le pretese dei professionisti per difetti si prescrivono in un anno dalla data in cui la prescrizione inizia a decorrere per legge. Il termine ridotto non si applica ai difetti che abbiamo occultato con dolo, alle garanzie che abbiamo assunto o alle domande di risarcimento nei casi di responsabilità illimitata indicati sopra. Restano fermi i termini legali inderogabili più lunghi.",
+      businessTitle:
+        "Responsabilità e rimedi per difetti nei contratti con i professionisti",
+      businessLiability:
+        "Le regole di responsabilità qui sopra valgono anche per i professionisti ai sensi del § 14 del Codice civile tedesco (BGB). In caso di colpa lieve rispondiamo solo se violiamo un obbligo contrattuale essenziale, nei limiti del danno tipico del contratto e prevedibile al momento della sua conclusione. Restano fermi i casi di responsabilità illimitata indicati sopra.",
+      businessWarranty:
+        "Le pretese dei professionisti per difetti si prescrivono in un anno dalla data in cui la prescrizione inizia a decorrere per legge. Il termine ridotto non si applica ai difetti che abbiamo occultato con dolo, alle garanzie che abbiamo assunto o alle domande di risarcimento nei casi di responsabilità illimitata indicati sopra. Restano fermi i termini legali inderogabili più lunghi.",
     },
     indemnification: {
       title: "Manleva",

@@ -384,6 +384,33 @@ describe("runBridgeChain", () => {
     );
   });
 
+  test("a user stop during the refusal fallback is counted at info (prod 1NBVoQ)", async () => {
+    const { logger, info, warn, error } = loggerSpies();
+    let calls = 0;
+    const chain = await runBridgeChain({
+      ...base,
+      logger,
+      model: gemini,
+      resolveFallback: () => mimo,
+      attempt: async (m, attempts) => {
+        calls++;
+        if (calls === 1) {
+          attempts.push({ modelId: m.id, apiProvider: m.apiProvider, attempt: 1, stage: "refusal-reply", durationMs: 19_561, deadlineMs: 150_000, error: "model refused: explicit content", finishReason: "stop" });
+          return { kind: "fail", reason: "model refused", failureClass: "content-refusal" };
+        }
+        attempts.push({ modelId: m.id, apiProvider: m.apiProvider, attempt: 1, stage: "aborted", durationMs: 108, deadlineMs: 150_000, endedBy: "parent-stream", abortReason: "user_cancelled" });
+        return { kind: "aborted" };
+      },
+    });
+    expect(chain.kind).toBe("aborted");
+    expect(error).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
+    expect(info).toHaveBeenCalledWith(
+      OperationalOutcome.GAP_FILL_BRIDGE_USER_CANCELLED,
+      expect.objectContaining({ abortReason: "user_cancelled", modelsTried: 2 }),
+    );
+  });
+
   test("non-user aborts and aborts after earlier failures keep their warning", async () => {
     const shutdown = loggerSpies();
     const shutdownChain = await runBridgeChain({

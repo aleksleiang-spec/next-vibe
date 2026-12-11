@@ -156,6 +156,13 @@ export const translations: typeof enTranslations = {
       monthlySpendLimit: "Tetto di spesa mensile (crediti)",
       monthlySpendLimitDescription:
         "Facoltativo. Le chiamate si fermano con HTTP 402 quando la chiave ha speso questa cifra nel mese UTC in corso. Vuoto significa nessun tetto.",
+      acceptProviderPolicies:
+        "Rispetto le regole d'uso del fornitore di ogni modello e non uso i contenuti generati per addestrare modelli concorrenti.",
+      acceptProviderPoliciesDescription:
+        "Obbligatorio, impostalo su true. Conferma che rispetti le regole d'uso di ogni fornitore e non addestri modelli concorrenti con i contenuti generati.",
+      acceptProviderPoliciesRequired:
+        "Accetta le regole d'uso dei fornitori dei modelli per creare una chiave.",
+      providerPoliciesLink: "Leggi le condizioni",
     },
     response: {
       key: "Chiave API (mostra una volta)",

@@ -49,6 +49,13 @@ export const userApiKeys = pgTable(
     spendDay: text("spend_day").notNull().default(""),
     /** Credits billed through this key during spendDay. */
     spendInDay: doublePrecision("spend_in_day").notNull().default(0),
+    /**
+     * When the creator accepted the model providers' usage policies (no
+     * training of competing models). null = key created before 2026-12-08.
+     */
+    providerPoliciesAcceptedAt: timestamp("provider_policies_accepted_at"),
+    /** Terms version of that acceptance (API_KEY_PROVIDER_POLICIES_VERSION). */
+    providerPoliciesVersion: text("provider_policies_version"),
   },
   (table) => [index("user_api_keys_user_id_idx").on(table.userId)],
 );

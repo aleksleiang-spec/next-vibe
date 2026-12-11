@@ -1415,8 +1415,12 @@ const chunk0: EndpointMeta[] = [
     tags: ["API"],
     examples: {
       inputs: {
-        default: { name: "My app" },
-        capped: { name: "Nightly batch", monthlySpendLimit: 500 },
+        default: { name: "My app", acceptProviderPolicies: true },
+        capped: {
+          name: "Nightly batch",
+          monthlySpendLimit: 500,
+          acceptProviderPolicies: true,
+        },
       },
       responses: {
         default: {

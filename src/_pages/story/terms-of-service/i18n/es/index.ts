@@ -20,7 +20,7 @@ export const translations: typeof enTranslations = {
   onThisPage: "En esta página",
   printButton: "Imprimir",
   title: "Condiciones del servicio",
-  lastUpdated: "Última actualización: 2 de diciembre de 2026",
+  lastUpdated: "Última actualización: 8 de diciembre de 2026",
   bindingVersionNotice:
     "Esta traducción se facilita a título informativo. La versión en alemán es la jurídicamente vinculante.",
   introduction:
@@ -174,6 +174,13 @@ export const translations: typeof enTranslations = {
       copyright:
         "Es posible que los resultados de IA no estén protegidos por derechos de autor y que se parezcan a obras existentes o a resultados generados para otros usuarios. Eres responsable de revisar la licencia del modelo que utilizas antes de usar sus resultados, en particular con fines comerciales.",
     },
+    providerPolicies: {
+      title: "Políticas de los proveedores de modelos",
+      compliance:
+        "Si usas modelos de terceros, en el chat o a través de la API, también debes cumplir las políticas de uso del proveedor de cada modelo (por ejemplo, Anthropic, OpenAI o Google).",
+      training:
+        "No puedes usar los resultados para desarrollar o entrenar modelos que compitan con esos proveedores.",
+    },
     intellectualProperty: {
       title: "Propiedad intelectual",
       content:
@@ -183,9 +190,12 @@ export const translations: typeof enTranslations = {
       title: "Limitación de responsabilidad",
       content:
         "Respondemos sin limitación en caso de dolo y negligencia grave, de daños a la vida, la integridad física o la salud, conforme a la Ley alemana de responsabilidad por productos defectuosos (Produkthaftungsgesetz), por defectos que hayamos ocultado de forma dolosa y cuando hayamos otorgado una garantía. En caso de negligencia leve, solo respondemos si incumplimos una obligación contractual esencial. Son obligaciones cuyo cumplimiento hace posible la correcta ejecución del contrato y en cuyo cumplimiento puedes confiar normalmente. En ese caso, nuestra responsabilidad se limita al daño previsible en el momento de celebrar el contrato y típico de este tipo de contrato. Fuera de estos casos, no respondemos por negligencia leve. Estas reglas se aplican también a nuestros representantes legales y a las personas de las que nos servimos para cumplir el contrato. Siguen vigentes los derechos legales por defectos. Para empresarios y profesionales, se aplica también el apartado siguiente.",
-      businessTitle: "Responsabilidad y reclamaciones por defectos en contratos con profesionales",
-      businessLiability: "Las reglas de responsabilidad anteriores también se aplican a empresarios y profesionales en el sentido del artículo 14 del Código Civil alemán (BGB). En caso de negligencia leve, solo respondemos si incumplimos una obligación contractual esencial y hasta el importe del daño típico del contrato y previsible al celebrarlo. Se mantienen los supuestos de responsabilidad ilimitada descritos más arriba.",
-      businessWarranty: "Las reclamaciones por defectos de los empresarios o profesionales prescriben al año desde el inicio del plazo legal de prescripción. La reducción del plazo no se aplica a los defectos que hayamos ocultado de forma dolosa, a las garantías que hayamos asumido ni a las reclamaciones de daños y perjuicios en los supuestos de responsabilidad ilimitada descritos más arriba. Se mantienen los plazos legales imperativos más largos, por ejemplo, para la acción de repetición del artículo 327u del BGB.",
+      businessTitle:
+        "Responsabilidad y reclamaciones por defectos en contratos con profesionales",
+      businessLiability:
+        "Las reglas de responsabilidad anteriores también se aplican a empresarios y profesionales en el sentido del artículo 14 del Código Civil alemán (BGB). En caso de negligencia leve, solo respondemos si incumplimos una obligación contractual esencial y hasta el importe del daño típico del contrato y previsible al celebrarlo. Se mantienen los supuestos de responsabilidad ilimitada descritos más arriba.",
+      businessWarranty:
+        "Las reclamaciones por defectos de los empresarios o profesionales prescriben al año desde el inicio del plazo legal de prescripción. La reducción del plazo no se aplica a los defectos que hayamos ocultado de forma dolosa, a las garantías que hayamos asumido ni a las reclamaciones de daños y perjuicios en los supuestos de responsabilidad ilimitada descritos más arriba. Se mantienen los plazos legales imperativos más largos, por ejemplo, para la acción de repetición del artículo 327u del BGB.",
     },
     indemnification: {
       title: "Indemnidad",

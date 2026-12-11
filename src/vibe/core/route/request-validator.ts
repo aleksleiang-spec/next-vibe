@@ -28,6 +28,7 @@ import type { CountryLanguage } from "../i18n/core/config";
 import { scopedTranslation as sharedScopedTranslation } from "../i18n/shared";
 import type { WidgetData } from "../utils/json";
 import { parseError } from "../utils/parse-error";
+import { repairBlankOptionalFields } from "./blank-optional-repair";
 import { repairEnumShorthands } from "./enum-shorthand-repair";
 import { ErrorResponseTypes, fail, type ResponseType } from "./response.schema";
 import { validateLocale } from "./validate-locale";
@@ -287,6 +288,19 @@ export function validateHandlerRequestData<
           fields: enumRepair.repaired.join(", "),
         });
         normalizedRequestData = enumRepair.data;
+      }
+      // Models fill unneeded optional fields with "": drop a blank value the
+      // field rejects but would accept as absent (blank-optional-repair.ts).
+      const blankRepair = repairBlankOptionalFields(
+        normalizedRequestData,
+        endpoint.requestSchema,
+      );
+      if (blankRepair.removed.length > 0) {
+        logger.debug("Dropped blank optional fields from request data", {
+          endpoint: context.endpointPath,
+          fields: blankRepair.removed.join(", "),
+        });
+        normalizedRequestData = blankRepair.data;
       }
     }
 

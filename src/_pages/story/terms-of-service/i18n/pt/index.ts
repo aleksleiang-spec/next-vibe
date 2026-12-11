@@ -20,7 +20,7 @@ export const translations: typeof enTranslations = {
   onThisPage: "Nesta página",
   printButton: "Imprimir",
   title: "Termos de Uso",
-  lastUpdated: "Última atualização: 2 de dezembro de 2026",
+  lastUpdated: "Última atualização: 8 de dezembro de 2026",
   bindingVersionNotice:
     "Esta tradução serve apenas para informação. A versão em alemão deste documento é a juridicamente vinculante.",
   introduction:
@@ -172,6 +172,13 @@ export const translations: typeof enTranslations = {
         "Os resultados são produzidos por modelos de terceiros. Além destes termos, aplicam-se a licença de cada modelo e os termos do respectivo fornecedor. Alguns modelos permitem apenas uso não comercial ou restringem determinados usos. Sinalizamos esses modelos no app.",
       copyright:
         "Resultados de IA podem não ser protegidos por direitos autorais e podem se parecer com obras existentes ou com resultados gerados para outros usuários. Você é responsável por verificar a licença do modelo que usa antes de usar o resultado, em especial para fins comerciais.",
+    },
+    providerPolicies: {
+      title: "Políticas dos Fornecedores de Modelos",
+      compliance:
+        "Ao usar modelos de terceiros, no chat ou pela API, você também precisa seguir as políticas de uso do fornecedor de cada modelo (por exemplo, Anthropic, OpenAI ou Google).",
+      training:
+        "Você não pode usar os resultados para desenvolver ou treinar modelos que concorram com esses fornecedores.",
     },
     intellectualProperty: {
       title: "Propriedade Intelectual",

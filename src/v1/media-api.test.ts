@@ -173,7 +173,7 @@ async function authed(
 async function createKey(user: JwtPrivatePayloadType): Promise<string> {
   const res = await sendTestRequest({
     endpoint: apiKeysEndpoints.POST,
-    data: { name: "media" },
+    data: { name: "media", acceptProviderPolicies: true },
     user,
     toolExecutionContext: undefined,
   });

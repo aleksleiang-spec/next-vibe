@@ -257,6 +257,16 @@ export function TanstackPage({
           ),
         },
         {
+          id: "provider-policies",
+          title: t("sections.providerPolicies.title"),
+          content: (
+            <>
+              <LegalP>{t("sections.providerPolicies.compliance")}</LegalP>
+              <LegalP>{t("sections.providerPolicies.training")}</LegalP>
+            </>
+          ),
+        },
+        {
           id: "intellectual-property",
           title: t("sections.intellectualProperty.title"),
           content: (

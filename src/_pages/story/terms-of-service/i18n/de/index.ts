@@ -20,7 +20,7 @@ export const translations: typeof enTranslations = {
   onThisPage: "Auf dieser Seite",
   printButton: "Drucken",
   title: "Nutzungsbedingungen",
-  lastUpdated: "Zuletzt aktualisiert: 2. Dezember 2026",
+  lastUpdated: "Zuletzt aktualisiert: 8. Dezember 2026",
   bindingVersionNotice:
     "Diese Übersetzung dient nur der Information. Rechtsverbindlich ist die deutsche Fassung dieses Dokuments.",
   introduction:
@@ -171,6 +171,13 @@ export const translations: typeof enTranslations = {
         "Ausgaben werden von Modellen Dritter erzeugt. Zusätzlich zu diesen Bedingungen gelten die Lizenz des jeweiligen Modells und die Bedingungen seines Anbieters. Einige Modelle erlauben nur eine nichtkommerzielle Nutzung oder schränken bestimmte Nutzungen ein. Diese Modelle kennzeichnen wir in der App.",
       copyright:
         "KI-Ausgaben sind möglicherweise nicht urheberrechtlich geschützt und können bestehenden Werken oder Ausgaben anderer Nutzer ähneln. Sie sind dafür verantwortlich, vor der Verwendung einer Ausgabe die Lizenz des genutzten Modells zu prüfen, insbesondere bei kommerzieller Nutzung.",
+    },
+    providerPolicies: {
+      title: "Richtlinien der Modellanbieter",
+      compliance:
+        "Wenn Sie Modelle Dritter nutzen, im Chat oder über die API, gelten zusätzlich die Nutzungsrichtlinien des jeweiligen Modellanbieters (zum Beispiel Anthropic, OpenAI oder Google). Diese müssen Sie einhalten.",
+      training:
+        "Sie dürfen Ausgaben nicht nutzen, um Modelle zu entwickeln oder zu trainieren, die mit diesen Anbietern konkurrieren.",
     },
     intellectualProperty: {
       title: "Geistiges Eigentum",

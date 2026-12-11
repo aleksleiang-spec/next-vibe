@@ -20,6 +20,7 @@ export const { GET, POST, tools } = endpointsHandler({
         user,
         data.name,
         data.monthlySpendLimit ?? null,
+        data.acceptProviderPolicies,
         locale,
         logger,
         request,
