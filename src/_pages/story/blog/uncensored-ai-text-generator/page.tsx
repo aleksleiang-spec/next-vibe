@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 
-import { buildUseCaseMetadata,UseCaseArticle } from "../_use-cases/article";
+import { buildUseCaseMetadata, UseCaseArticle } from "../_use-cases/article";
 import type { UseCasePageData, UseCaseProps } from "../_use-cases/loader";
 
 export const revalidate = 3600;

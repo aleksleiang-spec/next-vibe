@@ -3,8 +3,8 @@ import "server-only";
 import { z } from "zod";
 
 import type {
-  WhopMerchantEvidence,
   WhopDisputeScope,
+  WhopMerchantEvidence,
   WhopRefundScope,
   WhopSaleScope,
 } from "../../accounting/evidence";

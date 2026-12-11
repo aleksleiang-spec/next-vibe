@@ -4,7 +4,8 @@ export const translations: typeof enTranslations = {
   back: "Kembali",
   list: {
     title: "Register pelaporan resmi",
-    description: "Lihat pelaporan wajib dan tanda terima asli berdasarkan perusahaan dan periode.",
+    description:
+      "Lihat pelaporan wajib dan tanda terima asli berdasarkan perusahaan dan periode.",
     empty: "Belum ada pelaporan untuk pilihan ini.",
     chooseCompany: "Pilih perusahaan untuk melihat riwayat pelaporannya.",
     loading: "Memuat riwayat pelaporan…",
@@ -21,7 +22,8 @@ export const translations: typeof enTranslations = {
     save: "Simpan draf",
     saved: "Draf tercatat",
     statementDates: "Masukkan kedua tanggal dengan format YYYY-MM-DD.",
-    vatPeriod: "Gunakan YYYY-MM, YYYY-Q1 hingga YYYY-Q4, atau YYYY untuk pelaporan tahunan.",
+    vatPeriod:
+      "Gunakan YYYY-MM, YYYY-Q1 hingga YYYY-Q4, atau YYYY untuk pelaporan tahunan.",
     controlHelp:
       "Kosongkan kolom berkas untuk membuat KVDPH biasa dari laporan. Lampirkan XML resmi untuk membetulkan atau mengganti pengajuan yang sudah dikonfirmasi.",
     attachmentHelp:
@@ -37,8 +39,10 @@ export const translations: typeof enTranslations = {
     save: "Terapkan",
     exportHelp:
       "Ajukan berkas yang disimpan melalui portal resmi. Simpan tanda terima dari instansi dan catat di sini.",
-    simulationHelp: "Simulasi berjalan secara lokal dan hanya menghasilkan nomor rujukan uji.",
-    confirmedHelp: "Petugas mencatat tanda terima dari instansi yang disebutkan.",
+    simulationHelp:
+      "Simulasi berjalan secara lokal dan hanya menghasilkan nomor rujukan uji.",
+    confirmedHelp:
+      "Petugas mencatat tanda terima dari instansi yang disebutkan.",
     receiptHelp:
       "Masukkan tanggal dengan format YYYY-MM-DD dan lampirkan tanda terima asli dalam PDF atau XML, maksimum 2 MiB.",
     attest:
@@ -53,7 +57,8 @@ export const translations: typeof enTranslations = {
   },
   original: {
     title: "Tanda terima resmi asli",
-    description: "Unduh berkas asli yang dilampirkan saat tanda terima dicatat.",
+    description:
+      "Unduh berkas asli yang dilampirkan saat tanda terima dicatat.",
   },
   fields: {
     company: "Perusahaan",
@@ -115,7 +120,8 @@ export const translations: typeof enTranslations = {
   errors: {
     invalid: "Periksa data pengajuan.",
     forbidden: "Tindakan ini memerlukan izin dari perusahaan.",
-    missing: "Tidak ada pengajuan atau berkas asli dengan ID ini untuk perusahaan tersebut.",
+    missing:
+      "Tidak ada pengajuan atau berkas asli dengan ID ini untuk perusahaan tersebut.",
     conflict:
       "Tindakan ini bertentangan dengan status pengajuan, pengajuan terkait, atau tanda terima.",
     server: "Tindakan gagal. Coba lagi.",
@@ -123,7 +129,8 @@ export const translations: typeof enTranslations = {
     period: "Masukkan periode yang sesuai untuk jenis laporan ini.",
     previous:
       "Pilih pengajuan sebelumnya dengan perusahaan, formulir, periode, dan cara pengajuan yang sama.",
-    artifact: "Lampirkan PDF atau XML yang akan diajukan dan periksa kode formulir.",
+    artifact:
+      "Lampirkan PDF atau XML yang akan diajukan dan periksa kode formulir.",
     control:
       "Laporan kontrol harus sesuai dengan formulir resmi, perusahaan, periode, dan jenis pengajuan serta lolos validasi XSD.",
     receipt:

@@ -13,12 +13,15 @@ export async function decodeScrappeyBody(
   raw: string,
   upstreamOk: boolean,
   deadline: AbortSignal,
-): Promise<{
-  mode: "inline" | "worker";
-  elapsedMs: number;
-  envelope: ScrappeyEnvelope | undefined;
-  workerEvidence?: FetchWorkerEvidence;
-} | undefined> {
+): Promise<
+  | {
+      mode: "inline" | "worker";
+      elapsedMs: number;
+      envelope: ScrappeyEnvelope | undefined;
+      workerEvidence?: FetchWorkerEvidence;
+    }
+  | undefined
+> {
   const large = raw.length > INLINE_BODY_LIMIT;
   // Error bodies can contain arbitrary HTML and proxy credentials.
   if (!upstreamOk && (large || !raw.trimStart().startsWith("{"))) {

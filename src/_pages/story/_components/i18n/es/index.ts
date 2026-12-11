@@ -398,7 +398,10 @@ export const translations: typeof enTranslations = {
           "Cuatro niveles de privacidad. Privado: guardado en el servidor, solo para ti. Compartido: acceso colaborativo. Público: foro de la comunidad. El historial de incógnito se queda en tu navegador. Tus mensajes pasan por nuestro servidor hasta el proveedor de IA para que pueda responderte. Nunca guardamos esos mensajes. Los archivos que genera la IA se guardan temporalmente por motivos técnicos.",
         imageAlt: "Cuatro niveles de privacidad, de privado a incógnito",
         levels: {
-          private: { name: "Privadas", desc: "Guardado en el servidor. Solo tú." },
+          private: {
+            name: "Privadas",
+            desc: "Guardado en el servidor. Solo tú.",
+          },
           shared: {
             name: "Compartida",
             desc: "Acceso colaborativo. Tú controlas a quién.",
@@ -424,7 +427,8 @@ export const translations: typeof enTranslations = {
       compilesTo: "se convierte automáticamente en",
       snippet: {
         title: "Lista de hilos de chat",
-        description: "Devuelve todos los hilos a los que el usuario tiene acceso",
+        description:
+          "Devuelve todos los hilos a los que el usuario tiene acceso",
         category: "Chat",
         tag: "hilos",
         rootFolderIdLabel: "carpeta raíz",
@@ -564,15 +568,15 @@ export const translations: typeof enTranslations = {
             ". La definición y la ruta existentes bastan para programar el endpoint. No necesitas lógica nueva ni un proceso aparte. Los horarios, las prioridades y las categorías son enums tipados. Consúltalos en el panel de administración y gestiónalos desde la CLI.",
         },
         websocket: {
-          headline: "Envío en tiempo real desde cualquier repositorio. Una línea.",
+          headline:
+            "Envío en tiempo real desde cualquier repositorio. Una línea.",
           bodyPrefix:
             "Los clientes se suscriben a canales con nombre a través de un WebSocket persistente. Cualquier repositorio llama a",
           bodySuffix:
             "con un canal, un evento y una carga útil. Sin infraestructura pub/sub que configurar. El mismo mecanismo mueve el streaming de tokens de la IA.",
         },
         electron: {
-          headline:
-            "Tu app web es una app de escritorio. Dos comandos.",
+          headline: "Tu app web es una app de escritorio. Dos comandos.",
           bodyPrefix:
             "No hay un código de escritorio aparte. La misma app Next.js se ejecuta dentro de un Electron",
           bodySuffix:
@@ -587,19 +591,18 @@ export const translations: typeof enTranslations = {
             "renderiza la interfaz de administración completa. Cada pantalla de administración en la plataforma se construye exactamente de esta manera.",
         },
         vibeFrame: {
-          headline:
-            "Cualquier endpoint. Cualquier web. Una etiqueta script.",
+          headline: "Cualquier endpoint. Cualquier web. Una etiqueta script.",
           body: "Añade Vibe Frame a un sitio existente, ya sea WordPress, Webflow o HTML. Indica qué endpoint quieres mostrar y dónde. El formulario, la validación y el envío se integran en la página mediante postMessage. Sin iframes ni problemas de CORS.",
         },
         remoteSkill: {
           headline: "Tu API se documenta sola como skill de IA.",
           bodyPrefix:
             "Cada endpoint público aparece en un manifiesto de skills que pueden consultar los agentes de IA externos. Hay un archivo para visitantes y otro para usuarios identificados. Todos los endpoints se incluyen por defecto. Para excluir uno, añade",
-          bodySuffix:
-            ". Sin documentación de API que mantener a mano.",
+          bodySuffix: ". Sin documentación de API que mantener a mano.",
         },
         vibeBoard: {
-          headline: "Cada endpoint se convierte en una tarjeta de panel en vivo.",
+          headline:
+            "Cada endpoint se convierte en una tarjeta de panel en vivo.",
           body: "Vibe Board será un panel de análisis en el que puedas colocar cualquier endpoint como una tarjeta. La capa de datos, Vibe Sense, ya funciona. Define tu flujo de datos hoy y se mostrará automáticamente cuando salga Vibe Board. La misma definición, sin código adicional.",
         },
       },

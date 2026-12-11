@@ -80,7 +80,8 @@ export const translations: typeof enTranslations = {
     changed: "Prepare a planilha novamente e confira os novos valores.",
   },
   blocker: {
-    entity: "Este formulário se aplica a sociedades elegíveis. Para empresa individual, use a planilha do livro razão.",
+    entity:
+      "Este formulário se aplica a sociedades elegíveis. Para empresa individual, use a planilha do livro razão.",
     country:
       "Não há um modelo legal verificado para este país. Use a planilha do razão para a conferência.",
     fiscal:

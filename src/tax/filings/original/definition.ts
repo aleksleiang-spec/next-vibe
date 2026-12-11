@@ -38,12 +38,21 @@ const { GET } = createEndpoint({
   fields: customWidgetObject({
     render: OriginalWidget,
     usage: { request: "data", response: true },
-    children: { companyId: companyField, filingId: filingIdField, ...originalFields },
+    children: {
+      companyId: companyField,
+      filingId: filingIdField,
+      ...originalFields,
+    },
   }),
   errorTypes: filingErrors,
-  successTypes: { title: "original.title", description: "original.description" },
+  successTypes: {
+    title: "original.title",
+    description: "original.description",
+  },
   examples: {
-    requests: { default: { companyId: exampleCompany, filingId: exampleFiling } },
+    requests: {
+      default: { companyId: exampleCompany, filingId: exampleFiling },
+    },
     responses: {
       default: {
         filename: "authority-receipt.pdf",

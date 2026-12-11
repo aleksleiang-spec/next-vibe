@@ -127,7 +127,10 @@ export class NowPaymentsReconcileRepository {
         dryRunApplied: false,
       });
     } catch (error) {
-      logger.error("Failed to reconcile NOWPayments payments", parseError(error));
+      logger.error(
+        "Failed to reconcile NOWPayments payments",
+        parseError(error),
+      );
       return fail({
         message: t("post.errors.server.description"),
         errorType: ErrorResponseTypes.INTERNAL_ERROR,

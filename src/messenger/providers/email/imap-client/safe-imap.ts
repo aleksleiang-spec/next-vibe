@@ -27,12 +27,13 @@ export function createImap(config: Imap.Config): Imap {
   // refused connection (oven-sh/bun#25633). node-imap calls connect with
   // an options object. Scope the workaround to its socket.
   const connect = socket.connect.bind(socket);
-  const imapSocket = typeof Bun === "undefined"
-    ? socket
-    : Object.assign(socket, {
-        connect: (options: SocketConnectOpts): Socket =>
-          connect({ ...options, autoSelectFamily: false }),
-      });
+  const imapSocket =
+    typeof Bun === "undefined"
+      ? socket
+      : Object.assign(socket, {
+          connect: (options: SocketConnectOpts): Socket =>
+            connect({ ...options, autoSelectFamily: false }),
+        });
   const options = { ...config, socket: imapSocket };
   const imap = new Imap(options);
   let forwarded = false;

@@ -926,15 +926,7 @@ export function useAIStream(): UseAIStreamReturn {
       });
       return true;
     },
-    [
-      logger,
-      t,
-      streamMutation,
-      locale,
-      storeSetPending,
-      holdForConsent,
-      user,
-    ],
+    [logger, t, streamMutation, locale, storeSetPending, holdForConsent, user],
   );
 
   /**

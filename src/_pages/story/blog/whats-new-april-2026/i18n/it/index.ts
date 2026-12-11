@@ -35,7 +35,8 @@ export const translations: typeof enTranslations = {
     item3: "Generazione di immagini, video e musica (beta)",
     item4:
       "Monitoraggio degli errori a livello di piattaforma: i bug vengono trovati in automatico e le correzioni pianificate senza che tu debba segnalarli",
-    item5: "Onboarding rifatto da zero: companion + argomenti → lista selezionata",
+    item5:
+      "Onboarding rifatto da zero: companion + argomenti → lista selezionata",
     betaNote:
       "La generazione di immagini, video e musica è in beta. Funziona: aspettati qualche spigolo e aggiornamenti frequenti.",
   },

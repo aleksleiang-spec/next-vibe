@@ -508,9 +508,7 @@ function ExecuteToolPicker({
         name="toolName"
         render={({ field: formField }) => (
           <FormItem>
-            <FormLabel>
-              {t("executeTool.post.fields.toolName.label")}
-            </FormLabel>
+            <FormLabel>{t("executeTool.post.fields.toolName.label")}</FormLabel>
             <AutocompleteField
               value={formField.value}
               onChange={(val) => {
@@ -518,9 +516,7 @@ function ExecuteToolPicker({
               }}
               onBlur={formField.onBlur}
               options={toolOptions}
-              placeholder={t(
-                "executeTool.post.fields.toolName.placeholder",
-              )}
+              placeholder={t("executeTool.post.fields.toolName.placeholder")}
               searchPlaceholder={t(
                 "executeTool.post.fields.toolName.description",
               )}

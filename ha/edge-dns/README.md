@@ -6,7 +6,6 @@ Prepare `ha/ha.local.env` and `zone.records.local` as described in the
 `zone.tmpl` provides the managed records. The local records file is appended
 before PowerDNS and the health daemon read the rendered files.
 
-
 The public edge for `example.com` across TWO servers in **different datacenters**
 (S1 Düsseldorf `203.0.113.10`, S2 Frankfurt `198.51.100.20`). No Cloudflare, no
 provider floating IP (an L2 VIP can't bridge two datacenters), no reliance on the
@@ -65,7 +64,7 @@ Caddy checks every 2 seconds and also checks admission before dispatch. The DNS 
 
 | File                          | What                                                                                                                        |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `zone.tmpl`      | zone template; `;;APEX_A_RECORDS;;` + `@@SERIAL@@` filled by the daemon                                                     |
+| `zone.tmpl`                   | zone template; `;;APEX_A_RECORDS;;` + `@@SERIAL@@` filled by the daemon                                                     |
 | `pdns/pdns.conf`              | PowerDNS auth config (BIND backend, auto-reload, binds node IPs only)                                                       |
 | `pdns/named.conf`             | BIND zone list                                                                                                              |
 | `health/ha-dns-health.sh`     | the failover daemon (probe → rewrite apex A)                                                                                |

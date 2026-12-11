@@ -1,7 +1,8 @@
 import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
-  guardianConsent: "Jeśli nie masz ukończonych 18 lat, na zakup lub subskrypcję potrzebujesz zgody rodzica lub opiekuna prawnego.",
+  guardianConsent:
+    "Jeśli nie masz ukończonych 18 lat, na zakup lub subskrypcję potrzebujesz zgody rodzica lub opiekuna prawnego.",
   // Main checkout titles and descriptions
   title: "Utwórz płatność subskrypcji",
   titleShort: "Kasa",
@@ -230,8 +231,7 @@ export const translations: typeof enTranslations = {
       other: "Płatność została odrzucona.",
     },
     retryCard: "Spróbuj ponownie kartą",
-    retryCardHint:
-      "Inna karta działa na tej samej stronie.",
+    retryCardHint: "Inna karta działa na tej samej stronie.",
     payCrypto: "Zapłać krypto",
     payCryptoHint:
       "Bitcoin, USDT, Ethereum i ponad 100 innych coinów. Bez banku po drodze.",

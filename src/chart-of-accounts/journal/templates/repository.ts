@@ -29,10 +29,10 @@ import type { JournalTemplateDetailResult } from "./[templateId]/definition";
 import { canWriteJournal, journalTemplateReadRole } from "./access";
 import { journalTemplates } from "./db";
 import type {
-  JournalTemplatesListInput,
-  JournalTemplatesListResult,
   JournalTemplateSaveInput,
   JournalTemplateSaveResult,
+  JournalTemplatesListInput,
+  JournalTemplatesListResult,
 } from "./definition";
 import { scopedTranslation } from "./i18n";
 import { templateLineSchema, templateNameSchema } from "./model";

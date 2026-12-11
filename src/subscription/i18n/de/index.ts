@@ -839,8 +839,7 @@ export const translations: typeof enTranslations = {
       },
       pay: {
         question: "Wie kann ich bezahlen?",
-        answer:
-          "Mit Karte über Whop oder mit Krypto über NOWPayments.",
+        answer: "Mit Karte über Whop oder mit Krypto über NOWPayments.",
       },
       more: "Mehr Antworten im Hilfe-Center",
     },

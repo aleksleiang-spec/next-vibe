@@ -252,8 +252,9 @@ export class AwaitTaskRepository {
           taskId,
           refusalDetail: {
             dispatchKind:
-              /^(local-bg|local-wu|remote-ws|remote-direct)-/.exec(taskId)?.[1] ??
-              "unknown",
+              /^(local-bg|local-wu|remote-ws|remote-direct)-/.exec(
+                taskId,
+              )?.[1] ?? "unknown",
             lookupAttempts: maxLookupAttempts,
             lookupElapsedMs: Math.round(performance.now() - lookupStartedAt),
             pendingDispatchFound: false,

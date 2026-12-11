@@ -82,7 +82,8 @@ export const translations: typeof enTranslations = {
       "Préparez à nouveau le dossier et vérifiez les chiffres actualisés.",
   },
   blocker: {
-    entity: "Ce formulaire est réservé aux sociétés éligibles. Pour une entreprise individuelle, utilisez le dossier du grand livre.",
+    entity:
+      "Ce formulaire est réservé aux sociétés éligibles. Pour une entreprise individuelle, utilisez le dossier du grand livre.",
     country:
       "Aucun modèle réglementaire vérifié pour ce pays. Utilisez le dossier du grand livre.",
     fiscal:

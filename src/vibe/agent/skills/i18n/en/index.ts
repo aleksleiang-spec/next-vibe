@@ -2552,6 +2552,18 @@ export const translations = {
         broad: "Broad",
       },
     },
+    taskAgent: {
+      name: "Task Agent",
+      tagline: "Own the Work",
+      description:
+        "A self-directed coding agent that breaks work into tasks, delegates bounded subtasks, verifies changes, and reports results.",
+      suggestedPrompts: {
+        0: "Take this task and complete it end to end",
+        1: "Delegate this work, track progress, and verify the result",
+        2: "Investigate the repository and fix the highest-impact issue",
+        3: "Turn this goal into executable tasks and start them",
+      },
+    },
     skillCreator: {
       name: "Skill Creator",
       description:

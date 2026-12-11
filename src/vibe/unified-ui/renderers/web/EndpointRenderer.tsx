@@ -103,10 +103,14 @@ function isInViewport(element: HTMLElement): boolean {
   const viewport = view?.visualViewport;
   const top = viewport?.offsetTop ?? 0;
   const left = viewport?.offsetLeft ?? 0;
-  return bounds.height > 0 && bounds.width > 0 &&
-    bounds.bottom > top && bounds.right > left &&
+  return (
+    bounds.height > 0 &&
+    bounds.width > 0 &&
+    bounds.bottom > top &&
+    bounds.right > left &&
     bounds.top < top + (viewport?.height ?? view?.innerHeight ?? 0) &&
-    bounds.left < left + (viewport?.width ?? view?.innerWidth ?? 0);
+    bounds.left < left + (viewport?.width ?? view?.innerWidth ?? 0)
+  );
 }
 
 export interface CancelButtonConfig<TKey extends string> {
@@ -535,12 +539,14 @@ export function EndpointRenderer<TEndpoint extends CreateApiEndpointAny>({
       ? endpoint.fields
       : undefined;
   const adminConfirmation = generatedFields?.adminConfirmation;
-  const confirmationCopy = adminConfirmation === "owner" ? undefined : adminConfirmation;
+  const confirmationCopy =
+    adminConfirmation === "owner" ? undefined : adminConfirmation;
   const confirmGeneratedSubmit = Boolean(
     admin &&
     !user.isPublic &&
     isToolsAdminOperator(user.roles) &&
-    (platformProp === Platform.NEXT_PAGE || platformProp === Platform.ELECTRON) &&
+    (platformProp === Platform.NEXT_PAGE ||
+      platformProp === Platform.ELECTRON) &&
     !disabled &&
     !responseOnly &&
     onSubmit &&
@@ -570,267 +576,281 @@ export function EndpointRenderer<TEndpoint extends CreateApiEndpointAny>({
   }
 
   // Wrap onSubmit for widgets - widgets trigger submission without data parameter
-  const handleWidgetSubmit = useCallback((submittedForm?: HTMLFormElement): void => {
-    if (onSubmit && !(confirmGeneratedSubmit && (pendingAction || isSubmitting))) {
-      const focused = globalThis.document?.activeElement;
-      const activeForm = submittedForm ?? focused?.closest("form") ?? null;
-      const activationControl =
-        focused &&
-        (focused.localName === "button" || focused.localName === "input") &&
-        "type" in focused &&
-        typeof focused.type === "string"
-          ? `${focused.localName}:${focused.type}`
-          : (focused?.localName ?? null);
-      void form.handleSubmit(
-        (values) => {
-          blockedSubmitState.current = {
-            endpointKey: "",
-            signature: "",
-            count: 0,
-          };
-          if (!confirmGeneratedSubmit) {
-            return onSubmit(values);
-          }
-          confirmationFocus.current =
-            focused instanceof HTMLElement && activeForm?.contains(focused)
-              ? focused
-              : (activeForm?.querySelector<HTMLElement>('[data-testid="endpoint-submit"]') ??
-                null);
-          setPendingConfirmation((current) =>
-            current?.endpoint === endpoint && current.navigationTime === navigationTime
-              ? current
-              : { endpoint, navigationTime, submit: (): void | Promise<void> => onSubmit(values) },
-          );
-        },
-        (errors) => {
-          // Report the failing fields and rules without collecting form values.
-          const endpointKey = `${endpoint.path.join("/")}/${endpoint.method}`;
-          const errorEntries = flattenFormErrors(errors);
-          const fields = errorEntries.map(({ field, type, message }) => ({
-            rule: `${field}: ${type}`,
-            message,
-          }));
-          const untouchedFields = listUntouchedInvalidFields(
-            errorEntries.map(({ field }) => field),
-            form.formState.touchedFields,
-            form.formState.dirtyFields,
-          );
-          const signature = fields
-            .map(({ rule }) => rule)
-            .toSorted()
-            .join("; ");
-          const previous = blockedSubmitState.current;
-          const blocked =
-            previous.endpointKey === endpointKey &&
-            previous.signature === signature
-              ? previous.count + 1
-              : 1;
-          blockedSubmitState.current = {
-            endpointKey,
-            signature,
-            count: blocked,
-          };
-          const firstInvalidField = errorEntries[0]?.field;
-          const fieldError = firstInvalidField
-            ? get<typeof errors, FieldError | undefined>(
-                errors,
-                firstInvalidField,
-              )
-            : undefined;
-          const fieldRef = fieldError?.ref;
-          const firstInvalidValue = firstInvalidField
-            ? get<EndpointFormValues<TEndpoint>, LoggerMetadata>(
-                form.getValues(),
-                firstInvalidField,
-              )
-            : undefined;
-          const firstInvalidValueState =
-            firstInvalidValue === undefined || firstInvalidValue === null
-              ? "missing"
-              : typeof firstInvalidValue !== "string"
-                ? "non-text"
-                : firstInvalidValue.length === 0
-                  ? "empty"
-                  : firstInvalidValue.trim().length === 0
-                    ? "whitespace"
-                    : "non-empty";
-          const firstInvalidRule = errorEntries[0]?.type ?? null;
-          // Class = endpoint + first invalid field + its rule (+ how the page
-          // answered): one UX issue is one error-log group. The full rule set,
-          // the counter, the translated messages (one per locale) and the
-          // control that triggered it are per occurrence and stay under
-          // refusalDetail, out of the fingerprint (2026-11-30: 22 rows, one
-          // per field combination, for a handful of signup rules).
-          const context = {
-            endpoint: endpointKey,
-            alias: endpoint.aliases?.[0] ?? null,
-            firstInvalidField: firstInvalidField ?? null,
-            firstInvalidRule,
-            firstInvalidFieldHasFocusTarget:
-              typeof fieldRef === "object" &&
-              fieldRef !== null &&
-              "focus" in fieldRef &&
-              typeof fieldRef.focus === "function",
-            refusalDetail: {
-              activationControl,
-              untouchedFields,
-              firstInvalidValueState,
-              // form-alert diagnostics (prod 0ESYrzD2X_-FGP-Q: iOS, Enter in a
-              // text input, no focus target): which control fired the submit
-              // and whether it sat inside a <form> that scopes the lookup.
-              activationControlName: focused?.getAttribute("name") ?? null,
-              activationInsideForm: activeForm !== null,
-              consecutiveBlockedSubmits: blocked,
-              fieldRules: signature.slice(0, 400),
-              fields: fields
-                .map(({ rule, message }) => `${rule} - ${message}`)
-                .join("; ")
-                .slice(0, 1000),
-            },
-          };
-          // Never block silently: bring the first visible invalid field into
-          // view, or explain the problem when the invalid field is not shown.
-          // Runs after React painted the field errors (aria-invalid).
-          let inlineMessageVisible = false;
-          let fieldInViewport: boolean | null = null;
-          let inlineMessageInViewport: boolean | null = null;
-          let feedbackTarget: string | null = null;
-          const revealInvalidField = (): ValidationFeedback => {
-            if (activeForm && !activeForm.isConnected) {
-              return "form-unmounted";
+  const handleWidgetSubmit = useCallback(
+    (submittedForm?: HTMLFormElement): void => {
+      if (
+        onSubmit &&
+        !(confirmGeneratedSubmit && (pendingAction || isSubmitting))
+      ) {
+        const focused = globalThis.document?.activeElement;
+        const activeForm = submittedForm ?? focused?.closest("form") ?? null;
+        const activationControl =
+          focused &&
+          (focused.localName === "button" || focused.localName === "input") &&
+          "type" in focused &&
+          typeof focused.type === "string"
+            ? `${focused.localName}:${focused.type}`
+            : (focused?.localName ?? null);
+        void form.handleSubmit(
+          (values) => {
+            blockedSubmitState.current = {
+              endpointKey: "",
+              signature: "",
+              count: 0,
+            };
+            if (!confirmGeneratedSubmit) {
+              return onSubmit(values);
             }
-            const scope = activeForm ?? globalThis.document;
-            const { target, isFirstField } = resolveInvalidFieldTarget({
-              scope: scope
-                ? {
-                    querySelectorAll: (
-                      selector: string,
-                    ): NodeListOf<HTMLElement> =>
-                      scope.querySelectorAll<HTMLElement>(selector),
-                  }
-                : null,
-              activeForm: activeForm
-                ? {
-                    contains: (node: FocusableControlLike): boolean =>
-                      node instanceof Node && activeForm.contains(node),
-                  }
-                : null,
-              firstInvalidField,
-              fieldRef,
-            });
-            if (target && target instanceof HTMLElement) {
-              target.scrollIntoView({ block: "center" });
-              target.focus({ preventScroll: true });
-              feedbackTarget = target.tagName.toLowerCase();
-              fieldInViewport = isInViewport(target);
-              const describedBy = target.getAttribute("aria-describedby");
-              inlineMessageVisible =
-                target.getAttribute("aria-invalid") === "true" &&
-                (describedBy?.split(/\s+/).some((id) => {
-                  const message = target.ownerDocument.getElementById(id);
-                  if (!message?.hasAttribute("data-field-error")) {
-                    return false;
-                  }
-                  inlineMessageInViewport = isInViewport(message);
-                  return message.getClientRects().length > 0 &&
-                    Boolean(message.textContent?.trim());
-                }) ??
-                  false);
-              return target === target.ownerDocument.activeElement
-                ? isFirstField
-                  ? "first-field-focused"
-                  : "alternative-field-focused"
-                : "focus-declined";
-            }
-            if (!firstInvalidField) {
-              return "no-field";
-            }
-            const rootName = firstInvalidField.split(".")[0];
-            const invalidField = extractAllFields(endpoint.fields).find(
-              ([name]) => name === rootName,
-            )?.[1];
-            // The alert widgets translate this at display time; the message
-            // carries only the localized field label.
-            form.setError("root", {
-              type: INVALID_HIDDEN_FIELD_ERROR,
-              message:
-                invalidField &&
-                "label" in invalidField &&
-                typeof invalidField.label === "string"
-                  ? endpoint.scopedTranslation
-                      .scopedT(locale)
-                      .t(invalidField.label)
-                  : "",
-            });
-            return "form-alert";
-          };
-          globalThis.setTimeout(() => {
-            const validationFeedback = revealInvalidField();
-            // Funnel record of every block (lazy: framework -> app module)
-            void import("@/leads/tracking/form-block-beacon").then(
-              ({ sendFormBlockBeacon }) =>
-                sendFormBlockBeacon({
-                  event: {
-                    endpoint: endpointKey,
-                    field: firstInvalidField ?? null,
-                    rule: firstInvalidRule,
-                    rules: signature,
-                    feedback: validationFeedback,
-                    consecutive: blocked,
-                    activation: activationControl,
+            confirmationFocus.current =
+              focused instanceof HTMLElement && activeForm?.contains(focused)
+                ? focused
+                : (activeForm?.querySelector<HTMLElement>(
+                    '[data-testid="endpoint-submit"]',
+                  ) ?? null);
+            setPendingConfirmation((current) =>
+              current?.endpoint === endpoint &&
+              current.navigationTime === navigationTime
+                ? current
+                : {
+                    endpoint,
+                    navigationTime,
+                    submit: (): void | Promise<void> => onSubmit(values),
                   },
-                  user,
-                  locale,
-                  logger,
-                }),
-              (error: Error) =>
-                logger.warn("Form block beacon module failed to load", {
-                  endpoint: endpointKey,
-                  error: error.message,
+            );
+          },
+          (errors) => {
+            // Report the failing fields and rules without collecting form values.
+            const endpointKey = `${endpoint.path.join("/")}/${endpoint.method}`;
+            const errorEntries = flattenFormErrors(errors);
+            const fields = errorEntries.map(({ field, type, message }) => ({
+              rule: `${field}: ${type}`,
+              message,
+            }));
+            const untouchedFields = listUntouchedInvalidFields(
+              errorEntries.map(({ field }) => field),
+              form.formState.touchedFields,
+              form.formState.dirtyFields,
+            );
+            const signature = fields
+              .map(({ rule }) => rule)
+              .toSorted()
+              .join("; ");
+            const previous = blockedSubmitState.current;
+            const blocked =
+              previous.endpointKey === endpointKey &&
+              previous.signature === signature
+                ? previous.count + 1
+                : 1;
+            blockedSubmitState.current = {
+              endpointKey,
+              signature,
+              count: blocked,
+            };
+            const firstInvalidField = errorEntries[0]?.field;
+            const fieldError = firstInvalidField
+              ? get<typeof errors, FieldError | undefined>(
+                  errors,
+                  firstInvalidField,
+                )
+              : undefined;
+            const fieldRef = fieldError?.ref;
+            const firstInvalidValue = firstInvalidField
+              ? get<EndpointFormValues<TEndpoint>, LoggerMetadata>(
+                  form.getValues(),
+                  firstInvalidField,
+                )
+              : undefined;
+            const firstInvalidValueState =
+              firstInvalidValue === undefined || firstInvalidValue === null
+                ? "missing"
+                : typeof firstInvalidValue !== "string"
+                  ? "non-text"
+                  : firstInvalidValue.length === 0
+                    ? "empty"
+                    : firstInvalidValue.trim().length === 0
+                      ? "whitespace"
+                      : "non-empty";
+            const firstInvalidRule = errorEntries[0]?.type ?? null;
+            // Class = endpoint + first invalid field + its rule (+ how the page
+            // answered): one UX issue is one error-log group. The full rule set,
+            // the counter, the translated messages (one per locale) and the
+            // control that triggered it are per occurrence and stay under
+            // refusalDetail, out of the fingerprint (2026-11-30: 22 rows, one
+            // per field combination, for a handful of signup rules).
+            const context = {
+              endpoint: endpointKey,
+              alias: endpoint.aliases?.[0] ?? null,
+              firstInvalidField: firstInvalidField ?? null,
+              firstInvalidRule,
+              firstInvalidFieldHasFocusTarget:
+                typeof fieldRef === "object" &&
+                fieldRef !== null &&
+                "focus" in fieldRef &&
+                typeof fieldRef.focus === "function",
+              refusalDetail: {
+                activationControl,
+                untouchedFields,
+                firstInvalidValueState,
+                // form-alert diagnostics (prod 0ESYrzD2X_-FGP-Q: iOS, Enter in a
+                // text input, no focus target): which control fired the submit
+                // and whether it sat inside a <form> that scopes the lookup.
+                activationControlName: focused?.getAttribute("name") ?? null,
+                activationInsideForm: activeForm !== null,
+                consecutiveBlockedSubmits: blocked,
+                fieldRules: signature.slice(0, 400),
+                fields: fields
+                  .map(({ rule, message }) => `${rule} - ${message}`)
+                  .join("; ")
+                  .slice(0, 1000),
+              },
+            };
+            // Never block silently: bring the first visible invalid field into
+            // view, or explain the problem when the invalid field is not shown.
+            // Runs after React painted the field errors (aria-invalid).
+            let inlineMessageVisible = false;
+            let fieldInViewport: boolean | null = null;
+            let inlineMessageInViewport: boolean | null = null;
+            let feedbackTarget: string | null = null;
+            const revealInvalidField = (): ValidationFeedback => {
+              if (activeForm && !activeForm.isConnected) {
+                return "form-unmounted";
+              }
+              const scope = activeForm ?? globalThis.document;
+              const { target, isFirstField } = resolveInvalidFieldTarget({
+                scope: scope
+                  ? {
+                      querySelectorAll: (
+                        selector: string,
+                      ): NodeListOf<HTMLElement> =>
+                        scope.querySelectorAll<HTMLElement>(selector),
+                    }
+                  : null,
+                activeForm: activeForm
+                  ? {
+                      contains: (node: FocusableControlLike): boolean =>
+                        node instanceof Node && activeForm.contains(node),
+                    }
+                  : null,
+                firstInvalidField,
+                fieldRef,
+              });
+              if (target && target instanceof HTMLElement) {
+                target.scrollIntoView({ block: "center" });
+                target.focus({ preventScroll: true });
+                feedbackTarget = target.tagName.toLowerCase();
+                fieldInViewport = isInViewport(target);
+                const describedBy = target.getAttribute("aria-describedby");
+                inlineMessageVisible =
+                  target.getAttribute("aria-invalid") === "true" &&
+                  (describedBy?.split(/\s+/).some((id) => {
+                    const message = target.ownerDocument.getElementById(id);
+                    if (!message?.hasAttribute("data-field-error")) {
+                      return false;
+                    }
+                    inlineMessageInViewport = isInViewport(message);
+                    return (
+                      message.getClientRects().length > 0 &&
+                      Boolean(message.textContent?.trim())
+                    );
+                  }) ??
+                    false);
+                return target === target.ownerDocument.activeElement
+                  ? isFirstField
+                    ? "first-field-focused"
+                    : "alternative-field-focused"
+                  : "focus-declined";
+              }
+              if (!firstInvalidField) {
+                return "no-field";
+              }
+              const rootName = firstInvalidField.split(".")[0];
+              const invalidField = extractAllFields(endpoint.fields).find(
+                ([name]) => name === rootName,
+              )?.[1];
+              // The alert widgets translate this at display time; the message
+              // carries only the localized field label.
+              form.setError("root", {
+                type: INVALID_HIDDEN_FIELD_ERROR,
+                message:
+                  invalidField &&
+                  "label" in invalidField &&
+                  typeof invalidField.label === "string"
+                    ? endpoint.scopedTranslation
+                        .scopedT(locale)
+                        .t(invalidField.label)
+                    : "",
+              });
+              return "form-alert";
+            };
+            globalThis.setTimeout(() => {
+              const validationFeedback = revealInvalidField();
+              // Funnel record of every block (lazy: framework -> app module)
+              void import("@/leads/tracking/form-block-beacon").then(
+                ({ sendFormBlockBeacon }) =>
+                  sendFormBlockBeacon({
+                    event: {
+                      endpoint: endpointKey,
+                      field: firstInvalidField ?? null,
+                      rule: firstInvalidRule,
+                      rules: signature,
+                      feedback: validationFeedback,
+                      consecutive: blocked,
+                      activation: activationControl,
+                    },
+                    user,
+                    locale,
+                    logger,
+                  }),
+                (error: Error) =>
+                  logger.warn("Form block beacon module failed to load", {
+                    endpoint: endpointKey,
+                    error: error.message,
                     browserTransportDetail: {
                       ...chunkLoadDiagnostics(error.message),
                       ...routeRenderTransportEvidence(Date.now()),
                     },
-                }),
-            );
-            const report = {
-              ...context,
-              validationFeedback,
-              inlineMessageVisible,
-              refusalDetail: {
-                ...context.refusalDetail,
-                fieldInViewport,
-                inlineMessageInViewport,
-                feedbackTarget,
-              },
-            };
-            const errorLogMessage = formBlockErrorLogMessage({
-              validationFeedback,
-              consecutiveBlockedSubmits: blocked,
-              inlineMessageVisible,
-            });
-            if (errorLogMessage) {
-              // The page failed to show the problem, or the person is stuck
-              logger.warn(errorLogMessage, report);
-            } else {
-              logger.debug(FORM_BLOCK_MESSAGE, report);
-            }
-          }, 50);
-        },
-      )();
-    }
-  }, [
-    form,
-    onSubmit,
-    logger,
-    endpoint,
-    locale,
-    user,
-    confirmGeneratedSubmit,
-    pendingAction,
-    isSubmitting,
-    navigationTime,
-  ]);
+                  }),
+              );
+              const report = {
+                ...context,
+                validationFeedback,
+                inlineMessageVisible,
+                refusalDetail: {
+                  ...context.refusalDetail,
+                  fieldInViewport,
+                  inlineMessageInViewport,
+                  feedbackTarget,
+                },
+              };
+              const errorLogMessage = formBlockErrorLogMessage({
+                validationFeedback,
+                consecutiveBlockedSubmits: blocked,
+                inlineMessageVisible,
+              });
+              if (errorLogMessage) {
+                // The page failed to show the problem, or the person is stuck
+                logger.warn(errorLogMessage, report);
+              } else {
+                logger.debug(FORM_BLOCK_MESSAGE, report);
+              }
+            }, 50);
+          },
+        )();
+      }
+    },
+    [
+      form,
+      onSubmit,
+      logger,
+      endpoint,
+      locale,
+      user,
+      confirmGeneratedSubmit,
+      pendingAction,
+      isSubmitting,
+      navigationTime,
+    ],
+  );
 
   const handleWidgetSubmitOrUndefined = onSubmit
     ? handleWidgetSubmit
@@ -1093,11 +1113,18 @@ export function EndpointRenderer<TEndpoint extends CreateApiEndpointAny>({
             setPendingConfirmation(undefined);
           }
         }}
-        title={confirmationT(confirmationCopy?.title ?? generatedFields.title ?? endpoint.title)}
+        title={confirmationT(
+          confirmationCopy?.title ?? generatedFields.title ?? endpoint.title,
+        )}
         description={
           confirmationT(
-            confirmationCopy?.description ?? generatedFields.description ?? endpoint.description,
-          ) || hooksTranslation.scopedT(locale).t("widgets.adminForm.confirmDescription")
+            confirmationCopy?.description ??
+              generatedFields.description ??
+              endpoint.description,
+          ) ||
+          hooksTranslation
+            .scopedT(locale)
+            .t("widgets.adminForm.confirmDescription")
         }
         actionLabel={confirmationT(
           confirmationCopy?.actionLabel ??

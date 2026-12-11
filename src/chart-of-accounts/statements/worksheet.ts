@@ -80,7 +80,11 @@ function sum(
 // MF/15464/2013-74 §§2–3, MF/23378/2014-74 §§2–3, MF/23377/2014-74 §§2–3.
 // Formulae follow the authority's order. Unmapped leaf rows remain blank;
 // absent balances cannot be turned into entries to absorb rounding differences.
-function totals(code: FormCode, balance: Rows, income: Rows): { assets: Value; result: Value; profit: Value } {
+function totals(
+  code: FormCode,
+  balance: Rows,
+  income: Rows,
+): { assets: Value; result: Value; profit: Value } {
   if (code === "UZMUJv14") {
     sum(balance, 21, [22, 23]);
     sum(balance, 14, [15, 16, 17, 21]);

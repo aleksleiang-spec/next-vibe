@@ -2,7 +2,8 @@ export const translations = {
   back: "Back",
   list: {
     title: "Filing register",
-    description: "Track statutory filings and their original receipts by company and period.",
+    description:
+      "Track statutory filings and their original receipts by company and period.",
     empty: "No filings for this selection.",
     chooseCompany: "Choose a company to review its filings.",
     loading: "Loading filing history…",
@@ -19,7 +20,8 @@ export const translations = {
     save: "Save draft",
     saved: "Draft recorded",
     statementDates: "Enter both dates as YYYY-MM-DD.",
-    vatPeriod: "Use YYYY-MM, YYYY-Q1 through YYYY-Q4, or YYYY for an annual filing.",
+    vatPeriod:
+      "Use YYYY-MM, YYYY-Q1 through YYYY-Q4, or YYYY for an annual filing.",
     controlHelp:
       "Leave the file blank to prepare a regular KVDPH from the report. Attach the official XML for a correction or replacement of a confirmed filing.",
     attachmentHelp:
@@ -35,8 +37,10 @@ export const translations = {
     save: "Apply",
     exportHelp:
       "Use the saved file in the authorized portal. Save the authority’s positive receipt to record it here.",
-    simulationHelp: "This simulation runs locally and produces a test reference only.",
-    confirmedHelp: "An operator recorded a positive receipt from the stated authority.",
+    simulationHelp:
+      "This simulation runs locally and produces a test reference only.",
+    confirmedHelp:
+      "An operator recorded a positive receipt from the stated authority.",
     receiptHelp:
       "Enter the dates as YYYY-MM-DD and attach the original positive receipt as PDF or XML, up to 2 MiB.",
     attest:
@@ -51,7 +55,8 @@ export const translations = {
   },
   original: {
     title: "Original authority receipt",
-    description: "Download the exact file the operator attached when recording the receipt.",
+    description:
+      "Download the exact file the operator attached when recording the receipt.",
   },
   fields: {
     company: "Company",
@@ -114,11 +119,13 @@ export const translations = {
     invalid: "Check the filing fields.",
     forbidden: "This operation requires an authorized company role.",
     missing: "No filing or original matches this company and ID.",
-    conflict: "This action conflicts with the filing’s current record, linked filing or receipt.",
+    conflict:
+      "This action conflicts with the filing’s current record, linked filing or receipt.",
     server: "The filing operation failed. Try again.",
     unsaved: "Review your unsaved changes.",
     period: "Enter a valid period for this filing type.",
-    previous: "Choose a valid prior filing for the same company, form, period and workflow.",
+    previous:
+      "Choose a valid prior filing for the same company, form, period and workflow.",
     artifact: "Attach the exact PDF or XML and check the form code.",
     control:
       "The control statement must match the applicable official form, company, period and filing variant, and pass XSD validation.",

@@ -183,7 +183,9 @@ export class WebSearchRepository {
         data.query,
         {
           ...options,
-          observeSupplier: (evidence) => { supplier = evidence; },
+          observeSupplier: (evidence) => {
+            supplier = evidence;
+          },
         },
         logger,
         locale,

@@ -242,7 +242,7 @@ export function NewsletterSubscribeInline({
 
       <Span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
         <Lock className="h-3 w-3" />
-        {isLoggedIn ? t("loggedInHint") : t("privacy")}{" "}{t("parentalConsent")}
+        {isLoggedIn ? t("loggedInHint") : t("privacy")} {t("parentalConsent")}
       </Span>
     </Div>
   );

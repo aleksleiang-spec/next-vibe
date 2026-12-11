@@ -59,7 +59,8 @@ export const translations: typeof enTranslations = {
     platforms: {
       webApi: {
         label: "API web",
-        description: "Endpoint REST, validado automáticamente, con tipos completos",
+        description:
+          "Endpoint REST, validado automáticamente, con tipos completos",
       },
       reactUi: {
         label: "Interfaz React",
@@ -100,8 +101,7 @@ export const translations: typeof enTranslations = {
       },
       adminPanel: {
         label: "Panel de administración",
-        description:
-          "Interfaz de administración generada, sin código a medida",
+        description: "Interfaz de administración generada, sin código a medida",
       },
       vibeFrame: {
         label: "Widget VibeFrame",
@@ -130,7 +130,8 @@ export const translations: typeof enTranslations = {
     codeComment: "// Este único array controla dónde aparece la funcionalidad",
     cliOff: "  CLI_OFF,         // la bloquea en la CLI",
     mcpVisible: "  MCP_VISIBLE,     // la añade a la lista de herramientas MCP",
-    remoteSkill: "  REMOTE_SKILL,    // la incluye en el archivo de skills del agente",
+    remoteSkill:
+      "  REMOTE_SKILL,    // la incluye en el archivo de skills del agente",
     productionOff: "  PRODUCTION_OFF,  // la desactiva en producción",
     para2:
       "La misma definición. El mismo sitio. Sin archivos de configuración que sincronizar. Sin sistemas de permisos por plataforma.",
@@ -214,7 +215,8 @@ export const translations: typeof enTranslations = {
     repositoryTitle: "repository.ts: nunca un throw",
     repositoryPara:
       "Las funciones del repositorio devuelven los errores como datos tipados y explícitos. Quien llama puede gestionarlos y la IA puede razonar sobre los fallos. Sin excepciones inesperadas.",
-    repositoryCodeComment: "// Devuelve ResponseType<T>, nunca lanza excepciones",
+    repositoryCodeComment:
+      "// Devuelve ResponseType<T>, nunca lanza excepciones",
     routeTitle: "route.ts: todo el puente",
     routePara:
       "route.ts conecta la definición con el handler. endpointsHandler se encarga de la validación, la autenticación, los logs y la exposición en las 13 plataformas. La lógica de negocio en sí es una línea.",
@@ -226,8 +228,7 @@ export const translations: typeof enTranslations = {
     statLanguages: "Tres idiomas",
     statLanguagesDetail:
       'Comprobado al compilar: t("typo.here") es un error de compilación',
-    statsClosing:
-      "No es una convención. Se impone al compilar.",
+    statsClosing: "No es una convención. Se impone al compilar.",
   },
 
   onePatternQuote: "Un patrón. Repetido 374 veces.",

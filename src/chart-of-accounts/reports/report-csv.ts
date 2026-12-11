@@ -16,7 +16,10 @@ export function formatCsvAmount(value: number): string {
 }
 
 function currencySlug(currency: string): string {
-  const cleaned = currency.trim().toLowerCase().replaceAll(/[^a-z0-9]+/gu, "");
+  const cleaned = currency
+    .trim()
+    .toLowerCase()
+    .replaceAll(/[^a-z0-9]+/gu, "");
   return cleaned || "cur";
 }
 

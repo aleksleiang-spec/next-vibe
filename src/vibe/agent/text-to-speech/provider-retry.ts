@@ -76,7 +76,10 @@ const nativeErrorSchema = z.object({
   code: z.string().optional().catch(undefined),
 });
 
-export function ttsProviderHttpFailureClass(status: number, code: string | null): string {
+export function ttsProviderHttpFailureClass(
+  status: number,
+  code: string | null,
+): string {
   if (status === 429) {
     return code === "api_key_usd_limit" ? "daily-quota" : "rate-limit";
   }
@@ -322,7 +325,10 @@ export async function fetchTtsWithRetry(
         response.headers,
         rawBody,
       );
-      if (nanoQuotaCheck && rejection.providerErrorCode === "api_key_usd_limit") {
+      if (
+        nanoQuotaCheck &&
+        rejection.providerErrorCode === "api_key_usd_limit"
+      ) {
         // The caller needs the original reply to fail over immediately.
         return { ok: true, response, attempts: attempt };
       }

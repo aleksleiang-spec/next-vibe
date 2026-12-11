@@ -441,7 +441,7 @@ async function primaryFingerprint(companyId: string): Promise<number> {
   if (!fingerprint) {
     return 2;
   }
-  process.stdout.write(`${fingerprint  }\n`);
+  process.stdout.write(`${fingerprint}\n`);
   return 0;
 }
 
@@ -546,7 +546,7 @@ async function supplierPlanFingerprint(args: string[]): Promise<number> {
       ]),
     )
     .digest("hex");
-  process.stdout.write(`${fingerprint  }\n`);
+  process.stdout.write(`${fingerprint}\n`);
   return 0;
 }
 
@@ -774,7 +774,7 @@ async function run(): Promise<number> {
       },
       null,
       2,
-    )  }\n`,
+    )}\n`,
   );
   if (!approvedDigest) {
     return 0;
@@ -832,7 +832,7 @@ async function run(): Promise<number> {
       { applied: Object.fromEntries([...counts].toSorted()) },
       null,
       2,
-    )  }\n`,
+    )}\n`,
   );
   return failed ? 1 : 0;
 }

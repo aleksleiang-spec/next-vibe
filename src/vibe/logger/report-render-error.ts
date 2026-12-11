@@ -52,23 +52,23 @@ export function reportRenderError({
   }
   const isBrowser = detectClientPlatform() === "web";
   const pageOrigin = isBrowser ? getCurrentOrigin() : "";
-  const source =
-    !isBrowser
-      ? undefined
-      : classifyErrorSource({
-          message: error.message,
-          stack: error.stack,
-          pageOrigin,
-          pageUrl: getCurrentUrl(),
-        });
-  const componentSource = source && componentStack
-    ? classifyErrorSource({
-        message: "",
-        stack: componentStack,
+  const source = !isBrowser
+    ? undefined
+    : classifyErrorSource({
+        message: error.message,
+        stack: error.stack,
         pageOrigin,
         pageUrl: getCurrentUrl(),
-      })
-    : undefined;
+      });
+  const componentSource =
+    source && componentStack
+      ? classifyErrorSource({
+          message: "",
+          stack: componentStack,
+          pageOrigin,
+          pageUrl: getCurrentUrl(),
+        })
+      : undefined;
   logger.error(`React render error (${boundary}): ${error.message}`, error, {
     boundary,
     digest,

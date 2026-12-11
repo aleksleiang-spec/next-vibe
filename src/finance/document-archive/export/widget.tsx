@@ -43,9 +43,14 @@ export function ArchiveExportWidget({
       <FormAlertWidget field={{}} />
       {interactive && !data?.filename && (
         <>
-          <EntityPickerFieldWidget fieldName="companyId" field={field.children.companyId} />
+          <EntityPickerFieldWidget
+            fieldName="companyId"
+            field={field.children.companyId}
+          />
           <NumberFieldWidget fieldName="year" field={field.children.year} />
-          <SubmitButtonWidget<typeof definition.POST> field={{ text: "export.title" }} />
+          <SubmitButtonWidget<typeof definition.POST>
+            field={{ text: "export.title" }}
+          />
         </>
       )}
       {data?.filename && (

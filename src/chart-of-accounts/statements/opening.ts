@@ -21,11 +21,22 @@ interface OpeningProof {
 
 type BookedClosing = StatementBook["closings"][number];
 
-function balancesMatch(expected: Map<string, bigint>, actual: Map<string, bigint>): boolean {
-  return expected.size === actual.size && [...expected].every(([key, value]) => actual.get(key) === value);
+function balancesMatch(
+  expected: Map<string, bigint>,
+  actual: Map<string, bigint>,
+): boolean {
+  return (
+    expected.size === actual.size &&
+    [...expected].every(([key, value]) => actual.get(key) === value)
+  );
 }
 
-function addAmount(amounts: Map<string, bigint>, direction: string, code: string, units: bigint): void {
+function addAmount(
+  amounts: Map<string, bigint>,
+  direction: string,
+  code: string,
+  units: bigint,
+): void {
   const key = `${direction}/${code}`;
   amounts.set(key, (amounts.get(key) ?? ZERO) + units);
 }
@@ -40,21 +51,36 @@ function postingMatches(
   const opening = posting.stage === "opening";
   const date = opening ? nextDay(closing.yearEnd) : closing.yearEnd;
   const periodId = opening ? closing.openingPeriodId : closing.closingPeriodId;
-  const source = opening ? JournalSourceType.MANUAL : JournalSourceType.PERIOD_CLOSE;
+  const source = opening
+    ? JournalSourceType.MANUAL
+    : JournalSourceType.PERIOD_CLOSE;
   const actual = new Map<string, bigint>();
 
   for (const line of lines) {
     const value = bookedUnits(line, currency);
-    if (!line.account || value === null || line.date !== date || line.bookedPeriodId !== periodId ||
-      line.sourceId !== closing.id || line.sourceType !== source || line.entryNumber !== posting.entryNumber ||
-      line.status !== JournalEntryStatus.POSTED || line.reversalOfId ||
-      (line.direction !== LineType.DEBIT && line.direction !== LineType.CREDIT)) {
+    if (
+      !line.account ||
+      value === null ||
+      line.date !== date ||
+      line.bookedPeriodId !== periodId ||
+      line.sourceId !== closing.id ||
+      line.sourceType !== source ||
+      line.entryNumber !== posting.entryNumber ||
+      line.status !== JournalEntryStatus.POSTED ||
+      line.reversalOfId ||
+      (line.direction !== LineType.DEBIT && line.direction !== LineType.CREDIT)
+    ) {
       return false;
     }
     const technical = ["701", "702", "710"].includes(line.account.code);
-    if (technical && !technicalAccount({
-      ...line.account, templateCode: line.templateCode, templateCountry: line.templateCountry,
-    })) {
+    if (
+      technical &&
+      !technicalAccount({
+        ...line.account,
+        templateCode: line.templateCode,
+        templateCountry: line.templateCountry,
+      })
+    ) {
       return false;
     }
     const bridge = opening && line.account.code === "701";
@@ -99,7 +125,8 @@ export function proveSlovakOpenings(
     const snapshot = snapshotSchema.safeParse(closing.snapshot);
     const postings = z.array(postingSchema).safeParse(closing.postings);
     if (
-      !snapshot.success || !postings.success ||
+      !snapshot.success ||
+      !postings.success ||
       (previousClosing && closing.yearStart <= previousClosing) ||
       snapshot.data.summary.from !== closing.yearStart ||
       snapshot.data.summary.through !== closing.yearEnd ||
@@ -124,8 +151,17 @@ export function proveSlovakOpenings(
     }
     for (const posting of postings.data) {
       const plan = plans.get(posting.stage);
-      if (!plan || knownEntries.has(posting.entryId) ||
-        !postingMatches(candidateLines.get(posting.entryId) ?? [], closing, posting, plan, currency)) {
+      if (
+        !plan ||
+        knownEntries.has(posting.entryId) ||
+        !postingMatches(
+          candidateLines.get(posting.entryId) ?? [],
+          closing,
+          posting,
+          plan,
+          currency,
+        )
+      ) {
         reject(posting.entryId);
       }
       plans.delete(posting.stage);

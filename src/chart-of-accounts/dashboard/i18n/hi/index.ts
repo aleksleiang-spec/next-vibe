@@ -103,7 +103,8 @@ export const translations: typeof enTranslations = {
       reviewPeriods: "समीक्षा और क्लोज़",
       cashAsOf: "आज तक पोस्ट किए गए लेजर बैलेंस",
       cashLastPosted: "आखिरी पोस्ट की गई कैश/बैंक प्रविष्टि {{timestamp}}",
-      cashCalculatedAt: "{{timestamp}} को गणना की गई (अभी कोई पोस्ट कैश/बैंक प्रविष्टि नहीं)",
+      cashCalculatedAt:
+        "{{timestamp}} को गणना की गई (अभी कोई पोस्ट कैश/बैंक प्रविष्टि नहीं)",
       openCompanies: "कंपनियाँ प्रबंधित करें",
       selectCompanyHint:
         "बैलेंस, खुली अवधि और अकाउंटिंग शॉर्टकट देखने के लिए ऊपर कंपनी चुनें।",

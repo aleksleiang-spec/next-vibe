@@ -59,7 +59,10 @@ export async function readHostCpuSample(
     return undefined;
   }
   try {
-    return parseHostCpuSample(await readFile("/proc/stat", "utf8"), includeVcpus);
+    return parseHostCpuSample(
+      await readFile("/proc/stat", "utf8"),
+      includeVcpus,
+    );
   } catch {
     // Some containers do not expose the host counters.
     return undefined;
@@ -145,7 +148,8 @@ export function isHostCpuStealLag(
   schedulerEvidence: string,
 ): boolean {
   return (
-    hostCpuStealEvidence !== undefined && schedulerEvidence !== "main-thread-cpu"
+    hostCpuStealEvidence !== undefined &&
+    schedulerEvidence !== "main-thread-cpu"
   );
 }
 
@@ -309,7 +313,10 @@ export function schedulerStallBounds(
         : Math.max(
             0,
             Math.floor(
-              stallMs - scheduler.stallThreadCpuMs - scheduler.stallRunQueueMs - 1,
+              stallMs -
+                scheduler.stallThreadCpuMs -
+                scheduler.stallRunQueueMs -
+                1,
             ),
           ),
   };

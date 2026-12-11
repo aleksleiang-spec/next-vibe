@@ -4,7 +4,8 @@ export const translations: typeof enTranslations = {
   back: "Wróć",
   list: {
     title: "Rejestr zgłoszeń",
-    description: "Sprawdzaj zgłoszenia i oryginały potwierdzeń według firmy i okresu.",
+    description:
+      "Sprawdzaj zgłoszenia i oryginały potwierdzeń według firmy i okresu.",
     empty: "Brak zgłoszeń dla wybranego zakresu.",
     chooseCompany: "Wybierz firmę, aby sprawdzić jej zgłoszenia.",
     loading: "Wczytywanie historii zgłoszeń…",
@@ -16,11 +17,13 @@ export const translations: typeof enTranslations = {
   },
   draft: {
     title: "Nowy projekt zgłoszenia",
-    description: "Wybierz rodzaj zgłoszenia, okres i tryb. Rejestr zachowa kopię wybranego pliku.",
+    description:
+      "Wybierz rodzaj zgłoszenia, okres i tryb. Rejestr zachowa kopię wybranego pliku.",
     save: "Zapisz projekt",
     saved: "Projekt zapisany",
     statementDates: "Wpisz obie daty w formacie RRRR-MM-DD.",
-    vatPeriod: "Wpisz RRRR-MM, od RRRR-Q1 do RRRR-Q4 albo RRRR dla zgłoszenia rocznego.",
+    vatPeriod:
+      "Wpisz RRRR-MM, od RRRR-Q1 do RRRR-Q4 albo RRRR dla zgłoszenia rocznego.",
     controlHelp:
       "Zostaw pole pliku puste, aby utworzyć zwykły KVDPH z raportu. Przy korekcie lub zastąpieniu potwierdzonego zgłoszenia dołącz urzędowy plik XML.",
     attachmentHelp:
@@ -116,7 +119,8 @@ export const translations: typeof enTranslations = {
     invalid: "Sprawdź dane zgłoszenia.",
     forbidden: "Ta czynność wymaga odpowiednich uprawnień w firmie.",
     missing: "Brak zgłoszenia lub oryginału dla tej firmy i tego ID.",
-    conflict: "Czynność koliduje ze stanem zgłoszenia, powiązanym zgłoszeniem lub potwierdzeniem.",
+    conflict:
+      "Czynność koliduje ze stanem zgłoszenia, powiązanym zgłoszeniem lub potwierdzeniem.",
     server: "Operacja się nie powiodła. Spróbuj ponownie.",
     unsaved: "Sprawdź niezapisane zmiany.",
     period: "Podaj okres właściwy dla tego rodzaju zgłoszenia.",

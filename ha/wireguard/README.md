@@ -5,9 +5,9 @@ replication, Redis replication + Sentinel, MinIO site replication) and
 inter-node control traffic travels over a private network, never the public
 internet.
 
-| Node     | Role           | WG address  | Public endpoint (example)      |
-| -------- | -------------- | ----------- | ------------------------------ |
-| Server 1 | primary / srv1 | `192.0.2.1` | `example.com:51820`           |
+| Node     | Role           | WG address  | Public endpoint (example) |
+| -------- | -------------- | ----------- | ------------------------- |
+| Server 1 | primary / srv1 | `192.0.2.1` | `example.com:51820`       |
 | Server 2 | replica / srv2 | `192.0.2.2` | `node2.example.net:51820` |
 
 - Interface: `wg0`, UDP `51820`.

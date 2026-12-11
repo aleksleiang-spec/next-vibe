@@ -1,6 +1,6 @@
 import "server-only";
 
-import { type SQL,sql } from "drizzle-orm";
+import { type SQL, sql } from "drizzle-orm";
 import { EXECUTE_TOOL_ALIAS } from "next-vibe/execute-tool/constants";
 
 import { chatMessages } from "../db";

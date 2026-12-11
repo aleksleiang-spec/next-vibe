@@ -20,7 +20,10 @@ import { parseError } from "next-vibe/core/utils/parse-error";
 import { OperationalOutcome } from "next-vibe/logger/operational-outcomes";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
-import { ApiProvider, type ModelOptionTokenBased } from "../../../models/models";
+import {
+  ApiProvider,
+  type ModelOptionTokenBased,
+} from "../../../models/models";
 import type { FixtureDownloadEvidence } from "../../../shared/fixture-download";
 import { AbortReason, isStreamAbort } from "../core/constants";
 import { detectVisionRefusal, isModerationError } from "./vision-refusal";
@@ -46,7 +49,12 @@ export type VisionDescribeOutcome<TOption extends ModelOptionTokenBased> =
       result: VisionGenerateResult;
       text: string;
     }
-  | { ok: false; reason: string; creditRefusal?: ErrorResponseType; cancelledByUser?: true };
+  | {
+      ok: false;
+      reason: string;
+      creditRefusal?: ErrorResponseType;
+      cancelledByUser?: true;
+    };
 
 export async function describeWithVisionFallback<
   TOption extends ModelOptionTokenBased,
@@ -147,7 +155,8 @@ export async function describeWithVisionFallback<
     } catch (error) {
       const callerSignal = attemptBudget?.callerSignal;
       const cancelled =
-        callerSignal?.aborted === true && signal?.reason === callerSignal.reason;
+        callerSignal?.aborted === true &&
+        signal?.reason === callerSignal.reason;
       const timedOut =
         deadline?.aborted === true && signal?.reason === deadline.reason;
       reason = cancelled

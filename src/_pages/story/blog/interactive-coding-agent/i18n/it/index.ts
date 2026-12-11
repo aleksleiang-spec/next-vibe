@@ -53,8 +53,7 @@ export const translations: typeof enTranslations = {
       "Il prompt contiene una riga in più: quando hai finito, chiama complete-task sul server MCP di questa istanza con questo id di attività.",
     step5Title: "Il risultato arriva nel tuo thread",
     step5Body: "complete-task consegna l'output e la conversazione riprende.",
-    codeCaption:
-      "La riga aggiunta a ogni prompt interattivo di Claude Code:",
+    codeCaption: "La riga aggiunta a ogni prompt interattivo di Claude Code:",
   },
   whatsNew: {
     title: "Novità: funziona tra istanze diverse",

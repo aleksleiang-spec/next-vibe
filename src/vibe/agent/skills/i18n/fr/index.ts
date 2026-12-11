@@ -2609,6 +2609,18 @@ export const translations: typeof enTranslations = {
         broad: "Large",
       },
     },
+    taskAgent: {
+      name: "Agent de tâches",
+      tagline: "Prends le travail en charge",
+      description:
+        "Un agent de programmation autonome qui découpe le travail, délègue des sous-tâches limitées, vérifie les changements et rapporte les résultats.",
+      suggestedPrompts: {
+        0: "Prends cette tâche et termine-la de bout en bout",
+        1: "Délègue ce travail, suis son avancement et vérifie le résultat",
+        2: "Explore le dépôt et corrige le problème le plus important",
+        3: "Transforme cet objectif en tâches exécutables et lance-les",
+      },
+    },
     skillCreator: {
       name: "Créateur de skills",
       description:

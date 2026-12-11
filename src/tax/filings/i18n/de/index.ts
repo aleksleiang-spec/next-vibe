@@ -7,7 +7,8 @@ export const translations: typeof enTranslations = {
     description:
       "Steuermeldungen, Abschlüsse und Originalbestätigungen nach Unternehmen und Zeitraum einsehen.",
     empty: "Für diese Auswahl gibt es keine Meldungen.",
-    chooseCompany: "Wählen Sie das Unternehmen aus, dessen Meldungen Sie einsehen möchten.",
+    chooseCompany:
+      "Wählen Sie das Unternehmen aus, dessen Meldungen Sie einsehen möchten.",
     loading: "Meldehistorie wird geladen …",
     clearPeriod: "Alle Zeiträume",
     previous: "Zurück",
@@ -22,7 +23,8 @@ export const translations: typeof enTranslations = {
     save: "Entwurf speichern",
     saved: "Entwurf erfasst",
     statementDates: "Geben Sie beide Daten im Format JJJJ-MM-TT ein.",
-    vatPeriod: "Verwenden Sie JJJJ-MM, JJJJ-Q1 bis JJJJ-Q4 oder JJJJ für Jahresmeldungen.",
+    vatPeriod:
+      "Verwenden Sie JJJJ-MM, JJJJ-Q1 bis JJJJ-Q4 oder JJJJ für Jahresmeldungen.",
     controlHelp:
       "Für einen regulären KVDPH erzeugt der Bericht die Datei. Hängen Sie bei einer Berichtigung oder Ersetzung einer bestätigten Meldung die amtliche XML-Datei an.",
     attachmentHelp:
@@ -30,7 +32,8 @@ export const translations: typeof enTranslations = {
   },
   actions: {
     title: "Meldung bearbeiten",
-    description: "Wählen Sie eine Aktion und prüfen Sie die Angaben zur Meldung.",
+    description:
+      "Wählen Sie eine Aktion und prüfen Sie die Angaben zur Meldung.",
     export: "Download vorbereiten",
     simulate: "Simulation starten",
     confirm: "Eingangsbestätigung erfassen",
@@ -117,8 +120,10 @@ export const translations: typeof enTranslations = {
   },
   errors: {
     invalid: "Prüfen Sie die Angaben zur Meldung.",
-    forbidden: "Für diese Aktion benötigen Sie die entsprechende Unternehmensberechtigung.",
-    missing: "Zu diesem Unternehmen und dieser ID wurde keine Meldung oder Originaldatei gefunden.",
+    forbidden:
+      "Für diese Aktion benötigen Sie die entsprechende Unternehmensberechtigung.",
+    missing:
+      "Zu diesem Unternehmen und dieser ID wurde keine Meldung oder Originaldatei gefunden.",
     conflict:
       "Die Aktion ist mit dem aktuellen Stand der Meldung, einer Folgemeldung oder der Bestätigung unvereinbar.",
     server: "Die Aktion ist fehlgeschlagen. Versuchen Sie es erneut.",
@@ -126,7 +131,8 @@ export const translations: typeof enTranslations = {
     period: "Geben Sie einen gültigen Zeitraum für diese Meldeart ein.",
     previous:
       "Wählen Sie eine passende Vorgängermeldung für dasselbe Unternehmen, Formular, Verfahren und denselben Zeitraum.",
-    artifact: "Hängen Sie die konkrete PDF- oder XML-Datei an und prüfen Sie den Formularcode.",
+    artifact:
+      "Hängen Sie die konkrete PDF- oder XML-Datei an und prüfen Sie den Formularcode.",
     control:
       "Die Kontrollmeldung muss zum amtlichen Formular, zum Unternehmen, zum Zeitraum und zur Meldevariante passen und die XSD-Prüfung bestehen.",
     receipt:

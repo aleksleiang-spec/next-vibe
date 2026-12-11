@@ -80,7 +80,8 @@ export const translations: typeof enTranslations = {
     p3: "Claude Code manda un prompt di sistema enorme, oltre 30k token di input anche per un compito banale. Un modello predefinito economico tiene bassa la spesa.",
   },
   opencode: {
-    intro: "Agente da terminale open source con una TUI e una modalità headless.",
+    intro:
+      "Agente da terminale open source con una TUI e una modalità headless.",
     p1: "Salva la configurazione come opencode.json nel tuo progetto, oppure come ~/.config/opencode/opencode.json per tutti i progetti. La chiave resta nel tuo ambiente. Aggiungi alla mappa models qualsiasi id preso da GET /v1/models, poi scegline uno con /models nella TUI.",
     gotcha:
       "Prima aggiorna OpenCode. Le vecchie build 1.0.x scaricano il pacchetto @ai-sdk/openai-compatible più recente e vanno in crash dopo la prima chiamata a uno strumento con DecimalError: Invalid argument. La 1.19.5 esegue la stessa configurazione senza problemi.",

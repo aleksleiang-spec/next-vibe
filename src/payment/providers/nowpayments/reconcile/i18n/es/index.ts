@@ -9,7 +9,8 @@ export const translations: typeof enTranslations = {
     tag: "Pagos",
     container: {
       title: "Conciliar NOWPayments",
-      description: "Los pedidos con un ID de pago guardado se comprueban en NOWPayments",
+      description:
+        "Los pedidos con un ID de pago guardado se comprueban en NOWPayments",
     },
     fields: {
       lookbackDays: {
@@ -52,7 +53,8 @@ export const translations: typeof enTranslations = {
     },
     success: {
       title: "Pagos conciliados",
-      description: "Los pedidos cripto sin liquidar se comprobaron en NOWPayments",
+      description:
+        "Los pedidos cripto sin liquidar se comprobaron en NOWPayments",
     },
   },
   task: {

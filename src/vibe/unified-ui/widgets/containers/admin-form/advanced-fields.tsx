@@ -11,7 +11,10 @@ import { type JSX, type ReactNode, useState } from "react";
 import { useFormState, useWatch } from "react-hook-form";
 
 import { cn } from "../../../_shared/cn";
-import { useWidgetForm, useWidgetLocale } from "../../../_shared/use-widget-context";
+import {
+  useWidgetForm,
+  useWidgetLocale,
+} from "../../../_shared/use-widget-context";
 import { scopedTranslation } from "../../../hooks/i18n";
 import { shouldKeepAdvancedFieldOpen } from "./advanced-field-schema";
 
@@ -62,7 +65,10 @@ export function AdminAdvancedFields({
           {t("widgets.adminForm.advanced")}
         </Button>
       </CollapsibleTrigger>
-      <CollapsibleContent forceMount className={cn("pt-2", className, !open && "hidden")}>
+      <CollapsibleContent
+        forceMount
+        className={cn("pt-2", className, !open && "hidden")}
+      >
         {children}
       </CollapsibleContent>
     </Collapsible>

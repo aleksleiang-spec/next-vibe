@@ -49,7 +49,8 @@ export const translations: typeof enTranslations = {
     p4: "La URL tiene esta forma: {{appName}}/track?ref=TU_CODIGO&url=/es/skill/ID_DE_LA_HABILIDAD",
   },
   examples: {
-    title: "Habilidades que la gente comparte de verdad y con las que gana dinero",
+    title:
+      "Habilidades que la gente comparte de verdad y con las que gana dinero",
     p1: "Las habilidades que mejor funcionan resuelven un problema concreto y recurrente que cuesta explicar sin enseñarlo. Estos son los patrones que funcionan:",
     example1Title: "El compañero especialista",
     example1Body:

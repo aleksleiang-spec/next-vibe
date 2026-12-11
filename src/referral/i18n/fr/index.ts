@@ -455,8 +455,7 @@ export const translations: typeof enTranslations = {
           "L'approbation débite les crédits gagnés pour ce versement. Approuvez d'abord, puis effectuez le transfert.",
         rejectDetail:
           "Le refus libère les crédits gagnés réservés à ce versement.",
-        completeDetail:
-          "Clôturez le versement une fois le transfert effectué.",
+        completeDetail: "Clôturez le versement une fois le transfert effectué.",
         approve: "Approuver",
         reject: "Refuser",
         complete: "Finaliser",

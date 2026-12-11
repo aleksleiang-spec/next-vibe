@@ -25,14 +25,19 @@ interface CliWidgetProps {
   fieldName: string;
 }
 
-function renderCli(value: VideoGenerationPostResponseOutput, locale: CountryLanguage): string {
+function renderCli(
+  value: VideoGenerationPostResponseOutput,
+  locale: CountryLanguage,
+): string {
   const lines: string[] = [];
   lines.push(`${chalk.green("✓")} ${chalk.bold("Video generated")}`);
   lines.push("");
   lines.push(
     `${chalk.dim("URL")}       ${chalk.cyan(resolveMediaSrc(value.videoUrl, { absolute: true }))}`,
   );
-  lines.push(`${chalk.dim("Credits")}   ${chalk.yellow(String(value.creditCost))}`);
+  lines.push(
+    `${chalk.dim("Credits")}   ${chalk.yellow(String(value.creditCost))}`,
+  );
   if (value.outputResolution) {
     const { t } = scopedTranslation.scopedT(locale);
     lines.push(
@@ -45,7 +50,10 @@ function renderCli(value: VideoGenerationPostResponseOutput, locale: CountryLang
   return lines.join("\n");
 }
 
-function renderMcp(value: VideoGenerationPostResponseOutput, locale: CountryLanguage): string {
+function renderMcp(
+  value: VideoGenerationPostResponseOutput,
+  locale: CountryLanguage,
+): string {
   const parts = [
     "Video generated successfully.",
     `URL: ${resolveMediaSrc(value.videoUrl, { absolute: true })}`,

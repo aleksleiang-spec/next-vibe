@@ -109,7 +109,12 @@ export type StorageFileReadFailure =
   | { kind: "public-url-refused" }
   | { kind: "upstream-http"; status: number }
   | { kind: "upstream-fetch" | "upstream-body" | "empty-content" }
-  | { kind: "storage-metadata-missing" | "storage-access-denied" | "storage-read" };
+  | {
+      kind:
+        | "storage-metadata-missing"
+        | "storage-access-denied"
+        | "storage-read";
+    };
 
 /**
  * Resolve a storage URL to base64 data using the storage adapter directly.

@@ -8,7 +8,8 @@ export const translations: typeof enTranslations = {
   },
   register: {
     title: "Originalbeleg archivieren",
-    description: "Wählen Sie den Originalbeleg als PDF, XML, JPG oder PNG mit höchstens 2 MiB.",
+    description:
+      "Wählen Sie den Originalbeleg als PDF, XML, JPG oder PNG mit höchstens 2 MiB.",
   },
   original: {
     title: "Originalbeleg prüfen",
@@ -24,7 +25,8 @@ export const translations: typeof enTranslations = {
   },
   hold: {
     title: "Aufbewahrung und Löschsperre",
-    description: "Halten Sie den Grund und gegebenenfalls das Aktenzeichen fest.",
+    description:
+      "Halten Sie den Grund und gegebenenfalls das Aktenzeichen fest.",
     clear: "Keine aktive Löschsperre",
   },
   retention: {
@@ -76,7 +78,8 @@ export const translations: typeof enTranslations = {
     actor: "Erfasst von (Benutzer-ID)",
     platform: "Erfassungsplattform",
     search: "Lieferant, Rechnungsnummer, Datum, Betrag oder Dateiname",
-    accountingDocument: "Dieser Originalbeleg ist der Buchungsbeleg zur gebuchten Rechnung.",
+    accountingDocument:
+      "Dieser Originalbeleg ist der Buchungsbeleg zur gebuchten Rechnung.",
     reused: "Bereits archivierter Beleg",
     count: "Originalbelege in diesem ZIP-Teil",
     reason: "Grund oder Aktenzeichen",

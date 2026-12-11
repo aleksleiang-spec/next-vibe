@@ -25,6 +25,7 @@ import { WidgetHeader } from "next-vibe/ui/components/widget-header";
 import { WidgetShell } from "next-vibe/ui/components/widget-shell";
 import { cn } from "next-vibe/unified-ui/_shared/cn";
 import { isValidEnumValue } from "next-vibe/unified-ui/_shared/enum";
+import { useRelatedEntityNavigation } from "next-vibe/unified-ui/_shared/related-entities";
 import {
   useWidgetContext,
   useWidgetForm,
@@ -39,7 +40,6 @@ import {
   useWidgetTranslation,
   useWidgetValue,
 } from "next-vibe/unified-ui/_shared/use-widget-context";
-import { useRelatedEntityNavigation } from "next-vibe/unified-ui/_shared/related-entities";
 import {
   AnalyticsGranularity,
   AnalyticsRange,

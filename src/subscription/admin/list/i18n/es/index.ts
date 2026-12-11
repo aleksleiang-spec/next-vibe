@@ -11,7 +11,8 @@ export const translations: typeof enTranslations = {
     },
     title: "Suscripciones",
     titleShort: "Suscripciones",
-    description: "Busca una suscripción por el nombre o correo del cliente. Consulta su estado y la fecha del próximo cobro.",
+    description:
+      "Busca una suscripción por el nombre o correo del cliente. Consulta su estado y la fecha del próximo cobro.",
     form: {
       title: "Gestión de las suscripciones",
       description: "Filtrar y navegar suscripciones",
@@ -200,7 +201,8 @@ export const translations: typeof enTranslations = {
     customerScope: "Cuenta seleccionada",
     clearScope: "Ámbito claro",
     noSubscriptionsTitle: "Aún no hay suscripciones",
-    noSubscriptions: "Cuando un cliente se suscriba, verás su plan y su estado aquí.",
+    noSubscriptions:
+      "Cuando un cliente se suscriba, verás su plan y su estado aquí.",
     noMatchingSubscriptions:
       "No hay suscripciones que coincidan con sus filtros.",
     searchPlaceholder: "Búsqueda por correo electrónico o nombre...",

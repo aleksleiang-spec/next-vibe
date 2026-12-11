@@ -1,13 +1,13 @@
 export {
   GROWTH_EXPERIMENT_IDS,
   GROWTH_EXPERIMENTS,
-  GUEST_CREDIT_WALL_EXPERIMENT,
-  LOW_CREDIT_PACK_NUDGE_EXPERIMENT,
   type GrowthExperimentConfig,
   type GrowthExperimentId,
   type GrowthExperimentPrimaryMetric,
   type GrowthExperimentStatus,
   type GrowthExperimentVariant,
+  GUEST_CREDIT_WALL_EXPERIMENT,
+  LOW_CREDIT_PACK_NUDGE_EXPERIMENT,
 } from "@/leads/growth/experiment-config";
 
 export const EXPERIMENTS_REPORT_ALIAS = "experiments-report" as const;

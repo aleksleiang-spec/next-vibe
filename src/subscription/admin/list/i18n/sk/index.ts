@@ -11,7 +11,8 @@ export const translations: typeof enTranslations = {
     },
     title: "Predplatné",
     titleShort: "Predplatné",
-    description: "Vyhľadajte predplatné podľa mena alebo e-mailu zákazníka. Skontrolujte jeho stav a dátum ďalšej platby.",
+    description:
+      "Vyhľadajte predplatné podľa mena alebo e-mailu zákazníka. Skontrolujte jeho stav a dátum ďalšej platby.",
     form: {
       title: "Správa predplatného",
       description: "Filtrujte a prezerajte predplatné",
@@ -199,7 +200,8 @@ export const translations: typeof enTranslations = {
     customerScope: "Vybraný účet",
     clearScope: "Zrušiť obmedzenie rozsahu",
     noSubscriptionsTitle: "Zatiaľ žiadne predplatné",
-    noSubscriptions: "Keď si zákazník kúpi predplatné, tu sa zobrazí jeho program a stav.",
+    noSubscriptions:
+      "Keď si zákazník kúpi predplatné, tu sa zobrazí jeho program a stav.",
     noMatchingSubscriptions: "Žiadne predplatné nezodpovedá filtrom.",
     searchPlaceholder: "Hľadať podľa e-mailu alebo mena…",
     refresh: "Obnoviť",

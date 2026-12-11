@@ -865,9 +865,14 @@ export async function getSessionCDPTargetId(
   return active?.cdpTargetId ?? null;
 }
 
-export async function getCDPPageWebSocketUrl(targetId: string): Promise<string | null> {
+export async function getCDPPageWebSocketUrl(
+  targetId: string,
+): Promise<string | null> {
   const targets = await listCDPTargets();
-  return targets.find((target) => target.id === targetId)?.webSocketDebuggerUrl ?? null;
+  return (
+    targets.find((target) => target.id === targetId)?.webSocketDebuggerUrl ??
+    null
+  );
 }
 
 /**

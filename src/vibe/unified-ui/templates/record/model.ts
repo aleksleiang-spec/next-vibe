@@ -1,5 +1,6 @@
-import { uiRecordRefSchema } from "../../../core/definition/ui-binding";
 import type { z } from "zod";
+
+import { uiRecordRefSchema } from "../../../core/definition/ui-binding";
 
 /** Recovered or cached data must match the route before it offers actions. */
 export function readBoundRecord(

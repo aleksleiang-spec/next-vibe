@@ -1,9 +1,16 @@
-import { EndpointErrorTypes, FieldDataType, WidgetType } from "next-vibe/core/definition/enums";
+import {
+  EndpointErrorTypes,
+  FieldDataType,
+  WidgetType,
+} from "next-vibe/core/definition/enums";
 import { UserRole } from "next-vibe/identity/roles/enum";
-import { requestField, responseField } from "next-vibe/unified-ui/_shared/utils-i18n";
+import {
+  requestField,
+  responseField,
+} from "next-vibe/unified-ui/_shared/utils-i18n";
 import { z } from "zod";
 
-import { scopedTranslation, type FilingKey } from "./i18n";
+import { type FilingKey,scopedTranslation } from "./i18n";
 import { MAX_FILING_BASE64_LENGTH, MAX_FILING_FILE_BYTES } from "./limits";
 
 export const filingRoles = [
@@ -24,20 +31,45 @@ export const filingErrors = {
     title: "errors.invalid",
     description: "errors.invalid",
   },
-  [EndpointErrorTypes.UNAUTHORIZED]: { title: "errors.forbidden", description: "errors.forbidden" },
-  [EndpointErrorTypes.FORBIDDEN]: { title: "errors.forbidden", description: "errors.forbidden" },
-  [EndpointErrorTypes.NOT_FOUND]: { title: "errors.missing", description: "errors.missing" },
-  [EndpointErrorTypes.CONFLICT]: { title: "errors.conflict", description: "errors.conflict" },
-  [EndpointErrorTypes.SERVER_ERROR]: { title: "errors.server", description: "errors.server" },
-  [EndpointErrorTypes.NETWORK_ERROR]: { title: "errors.server", description: "errors.server" },
-  [EndpointErrorTypes.UNKNOWN_ERROR]: { title: "errors.server", description: "errors.server" },
-  [EndpointErrorTypes.UNSAVED_CHANGES]: { title: "errors.unsaved", description: "errors.unsaved" },
+  [EndpointErrorTypes.UNAUTHORIZED]: {
+    title: "errors.forbidden",
+    description: "errors.forbidden",
+  },
+  [EndpointErrorTypes.FORBIDDEN]: {
+    title: "errors.forbidden",
+    description: "errors.forbidden",
+  },
+  [EndpointErrorTypes.NOT_FOUND]: {
+    title: "errors.missing",
+    description: "errors.missing",
+  },
+  [EndpointErrorTypes.CONFLICT]: {
+    title: "errors.conflict",
+    description: "errors.conflict",
+  },
+  [EndpointErrorTypes.SERVER_ERROR]: {
+    title: "errors.server",
+    description: "errors.server",
+  },
+  [EndpointErrorTypes.NETWORK_ERROR]: {
+    title: "errors.server",
+    description: "errors.server",
+  },
+  [EndpointErrorTypes.UNKNOWN_ERROR]: {
+    title: "errors.server",
+    description: "errors.server",
+  },
+  [EndpointErrorTypes.UNSAVED_CHANGES]: {
+    title: "errors.unsaved",
+    description: "errors.unsaved",
+  },
 } as const;
 
 export const companyField = requestField(scopedTranslation, {
   type: WidgetType.FORM_FIELD,
   fieldType: FieldDataType.ENTITY_PICKER,
-  listEndpoint: async () => (await import("@/companies/list/definition")).default.GET,
+  listEndpoint: async () =>
+    (await import("@/companies/list/definition")).default.GET,
   labelField: "name",
   label: "fields.company",
   schema: z.uuid(),
@@ -86,7 +118,11 @@ export function responseText<TKey extends FilingKey, TSchema extends z.ZodType>(
   schemaType: "primitive";
   usage: { response: true };
 } {
-  return responseField(scopedTranslation, { type: WidgetType.TEXT, label, schema });
+  return responseField(scopedTranslation, {
+    type: WidgetType.TEXT,
+    label,
+    schema,
+  });
 }
 
 export const originalFields = {

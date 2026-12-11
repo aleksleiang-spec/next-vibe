@@ -111,20 +111,27 @@ export async function getMicrophoneDiagnostics(): Promise<MicrophoneDiagnostics>
     if (devices) {
       const inputs = devices.filter((device) => device.kind === "audioinput");
       audioInputCount = inputs.length;
-      labelledAudioInputCount = inputs.filter((device) => device.label !== "").length;
+      labelledAudioInputCount = inputs.filter(
+        (device) => device.label !== "",
+      ).length;
     }
   } catch {
     // Some browsers deny enumeration after a permission refusal.
   }
   let microphoneAllowedByPolicy: boolean | null = null;
   try {
-    const policy = "permissionsPolicy" in document
-      ? document.permissionsPolicy
-      : "featurePolicy" in document
-        ? document.featurePolicy
-        : null;
-    if (policy && typeof policy === "object" && "allowsFeature" in policy &&
-      typeof policy.allowsFeature === "function") {
+    const policy =
+      "permissionsPolicy" in document
+        ? document.permissionsPolicy
+        : "featurePolicy" in document
+          ? document.featurePolicy
+          : null;
+    if (
+      policy &&
+      typeof policy === "object" &&
+      "allowsFeature" in policy &&
+      typeof policy.allowsFeature === "function"
+    ) {
       microphoneAllowedByPolicy = policy.allowsFeature("microphone") === true;
     }
   } catch {

@@ -9,7 +9,8 @@ export const translations: typeof enTranslations = {
     tag: "Pagamenti",
     container: {
       title: "Riconcilia NOWPayments",
-      description: "Gli ordini con un ID pagamento salvato vengono verificati su NOWPayments",
+      description:
+        "Gli ordini con un ID pagamento salvato vengono verificati su NOWPayments",
     },
     fields: {
       lookbackDays: {
@@ -44,7 +45,10 @@ export const translations: typeof enTranslations = {
         title: "Errore del server",
         description: "Impossibile riconciliare i pagamenti NOWPayments",
       },
-      unknown: { title: "Errore sconosciuto", description: "Qualcosa è andato storto" },
+      unknown: {
+        title: "Errore sconosciuto",
+        description: "Qualcosa è andato storto",
+      },
       validation: {
         title: "Input non valido",
         description: "Controlla i valori di giorni e limite",
@@ -52,7 +56,8 @@ export const translations: typeof enTranslations = {
     },
     success: {
       title: "Pagamenti riconciliati",
-      description: "Gli ordini cripto non conclusi sono stati verificati su NOWPayments",
+      description:
+        "Gli ordini cripto non conclusi sono stati verificati su NOWPayments",
     },
   },
   task: {

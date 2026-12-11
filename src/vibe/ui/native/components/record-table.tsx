@@ -5,7 +5,11 @@ import { EmptyBlock } from "./empty-block";
 
 export type { RecordTableProps } from "../../web/components/record-table";
 
-export function RecordTable({ compact, empty, rows }: RecordTableProps): JSX.Element {
+export function RecordTable({
+  compact,
+  empty,
+  rows,
+}: RecordTableProps): JSX.Element {
   if (rows.length === 0 && empty) {
     return <EmptyBlock size="page" {...empty} />;
   }

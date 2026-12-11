@@ -44,7 +44,10 @@ export function userCollectionRow(
       name: row.privateName || row.publicName || row.email,
       email: row.email,
       joined: new Date(row.createdAt).toISOString(),
-      active: row.lastActiveAt === null ? null : new Date(row.lastActiveAt).toISOString(),
+      active:
+        row.lastActiveAt === null
+          ? null
+          : new Date(row.lastActiveAt).toISOString(),
       credits: row.creditBalance,
       spent: row.creditsSpent,
       paid: row.totalPaidUsd.toFixed(2),
@@ -59,6 +62,8 @@ export function userCollectionScope(input: UserListRequestOutput): string {
 }
 
 /** The account tool accepts the full ID as request data. */
-export function userCollectionDestination(row: Pick<UserListRow, "id">): { userId: string } {
+export function userCollectionDestination(row: Pick<UserListRow, "id">): {
+  userId: string;
+} {
   return { userId: row.id };
 }

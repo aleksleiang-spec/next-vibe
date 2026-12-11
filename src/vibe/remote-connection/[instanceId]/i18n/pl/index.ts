@@ -59,7 +59,8 @@ export const translations: typeof enTranslations = {
       "Połączenie zostanie usunięte. Możesz je przywrócić w dowolnym momencie.",
     disconnectConfirmCancel: "Anuluj",
     disconnectConfirmProceed: "Rozłącz",
-    disconnectedDone: "Rozłączono. Możesz połączyć się ponownie w każdej chwili.",
+    disconnectedDone:
+      "Rozłączono. Możesz połączyć się ponownie w każdej chwili.",
     state: {
       noSyncRecorded: "Brak zapisanej synchronizacji",
       syncRecorded: "Zarejestrowano synchronizację",

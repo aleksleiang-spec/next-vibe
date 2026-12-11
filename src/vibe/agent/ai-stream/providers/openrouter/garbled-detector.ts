@@ -144,8 +144,8 @@ function isChimera(groups: Set<ScriptGroup>): boolean {
 
 /** Letter runs that glue 2+ writing systems together in a non-benign way. */
 function chimeraRuns(text: string): string[] {
-  return (text.match(LETTER_RUN_RE) ?? []).filter((run) =>
-    NON_ASCII_RE.test(run) && isChimera(runScripts(run)),
+  return (text.match(LETTER_RUN_RE) ?? []).filter(
+    (run) => NON_ASCII_RE.test(run) && isChimera(runScripts(run)),
   );
 }
 

@@ -38,7 +38,8 @@ export const translations: typeof enTranslations = {
     save: "Aplicar",
     exportHelp:
       "Use o arquivo salvo no portal autorizado. Guarde o comprovante de recebimento da autoridade e registre-o aqui.",
-    simulationHelp: "Esta simulação é local e gera somente uma referência de teste.",
+    simulationHelp:
+      "Esta simulação é local e gera somente uma referência de teste.",
     confirmedHelp:
       "Uma pessoa responsável registrou o comprovante de recebimento da autoridade indicada.",
     receiptHelp:
@@ -117,13 +118,15 @@ export const translations: typeof enTranslations = {
   errors: {
     invalid: "Confira os dados da entrega.",
     forbidden: "Esta operação exige permissão na empresa.",
-    missing: "Nenhuma entrega ou arquivo original corresponde a esta empresa e ID.",
+    missing:
+      "Nenhuma entrega ou arquivo original corresponde a esta empresa e ID.",
     conflict:
       "A ação é incompatível com a situação da entrega, um registro vinculado ou o comprovante.",
     server: "A operação falhou. Tente novamente.",
     unsaved: "Confira as alterações não salvas.",
     period: "Informe um período válido para este tipo de entrega.",
-    previous: "Selecione uma entrega anterior da mesma empresa, formulário, período e modo.",
+    previous:
+      "Selecione uma entrega anterior da mesma empresa, formulário, período e modo.",
     artifact: "Anexe o PDF ou XML exato e confira o código do formulário.",
     control:
       "O demonstrativo deve corresponder ao formulário oficial, à empresa, ao período e à modalidade e passar na validação XSD.",

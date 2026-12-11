@@ -30,7 +30,8 @@ export async function generateImageWithUnbottled(params: {
   toolExecutionContext: ToolExecutionContext;
   platform: Platform;
 }): Promise<ResponseType<ImageGenerationPostResponseOutput>> {
-  const { input, user, logger, locale, toolExecutionContext, platform } = params;
+  const { input, user, logger, locale, toolExecutionContext, platform } =
+    params;
 
   const remoteResult = await runEndpointAsSystemProvider({
     definition: definitions.POST,

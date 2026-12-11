@@ -63,11 +63,13 @@ export const translations: typeof enTranslations = {
     do1Title: "3–5 tratti concreti",
     do1Body: '"Diretto e socratico" batte "utile e informativo". Sempre.',
     do2Title: "Definisci le competenze",
-    do2Body: "Cosa conosce a fondo. Su cosa lascia la parola ad altri. Nessuna ambiguità.",
+    do2Body:
+      "Cosa conosce a fondo. Su cosa lascia la parola ad altri. Nessuna ambiguità.",
     do3Title: "Specifica lo stile di comunicazione",
     do3Body: '"Rispondi sempre in un solo paragrafo" è un\'istruzione valida.',
     do4Title: "Meno di 500 parole",
-    do4Body: "Il modello rilegge tutto il prompt a ogni turno. Più è corto, meglio è.",
+    do4Body:
+      "Il modello rilegge tutto il prompt a ogni turno. Più è corto, meglio è.",
     dont0Title: "Elenchi di regole stile termini di servizio",
     dont0Body:
       '"Sii sempre utile, non essere mai scortese" (ogni AI lo riceve già. Puro rumore.)',

@@ -71,14 +71,18 @@ export const translations: typeof enTranslations = {
       target: {
         noContent:
           "Táto adresa nevrátila žiadny obsah (HTTP 204). Použi priamy odkaz na stránku, ktorú chceš čítať.",
-        httpStatus: "Web vrátil kód HTTP {{status}}. Skús to neskôr alebo použi iný zdroj.",
+        httpStatus:
+          "Web vrátil kód HTTP {{status}}. Skús to neskôr alebo použi iný zdroj.",
         network: {
-          timeout: "Web neodpovedal včas. Skús to neskôr alebo použi iný zdroj.",
+          timeout:
+            "Web neodpovedal včas. Skús to neskôr alebo použi iný zdroj.",
           dns: "Adresu webu sa nepodarilo rozpoznať. Skontroluj odkaz alebo použi iný zdroj.",
           tls: "Nepodarilo sa vytvoriť zabezpečené spojenie s webom. Skontroluj odkaz alebo použi iný zdroj.",
-          reset: "Spojenie s webom sa prerušilo. Skús to neskôr alebo použi iný zdroj.",
+          reset:
+            "Spojenie s webom sa prerušilo. Skús to neskôr alebo použi iný zdroj.",
         },
-        badRequest: "Web odmietol požiadavku (HTTP 400). Skontrolujte odkaz a jeho parametre.",
+        badRequest:
+          "Web odmietol požiadavku (HTTP 400). Skontrolujte odkaz a jeho parametre.",
         authenticationRequired:
           "Web vyžaduje prihlásenie (HTTP 401). Použite verejný odkaz na obsah.",
         accessDenied:

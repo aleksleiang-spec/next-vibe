@@ -3,12 +3,14 @@ import type { translations as enTranslations } from "../en";
 export const translations: typeof enTranslations = {
   list: {
     title: "Arquivo de originais",
-    description: "Encontre os arquivos originais vinculados às faturas de fornecedores.",
+    description:
+      "Encontre os arquivos originais vinculados às faturas de fornecedores.",
     empty: "Nenhum original encontrado.",
   },
   register: {
     title: "Arquivar original",
-    description: "Escolha o arquivo original em PDF, XML, JPG ou PNG, de até 2 MiB.",
+    description:
+      "Escolha o arquivo original em PDF, XML, JPG ou PNG, de até 2 MiB.",
   },
   original: {
     title: "Verificar original",
@@ -17,13 +19,15 @@ export const translations: typeof enTranslations = {
   },
   export: {
     title: "Exportar arquivo anual",
-    description: "Baixe os volumes ZIP com os originais, o índice e as somas SHA-256.",
+    description:
+      "Baixe os volumes ZIP com os originais, o índice e as somas SHA-256.",
     more: "Salve este volume e siga para o próximo.",
     complete: "Este é o último volume.",
   },
   hold: {
     title: "Retenção e bloqueio legal",
-    description: "Registre o motivo da alteração e, se houver, a referência do caso.",
+    description:
+      "Registre o motivo da alteração e, se houver, a referência do caso.",
     clear: "Sem bloqueio legal ativo",
   },
   retention: {
@@ -47,7 +51,8 @@ export const translations: typeof enTranslations = {
     openBill: "Abrir fatura do fornecedor",
     place: "Aplicar bloqueio legal",
     release: "Remover bloqueio legal",
-    browserFiles: "Use a área de trabalho na web para enviar ou baixar originais.",
+    browserFiles:
+      "Use a área de trabalho na web para enviar ou baixar originais.",
   },
   fields: {
     company: "Empresa",
@@ -74,7 +79,8 @@ export const translations: typeof enTranslations = {
     actor: "ID de quem registrou",
     platform: "Plataforma de registro",
     search: "Fornecedor, número da fatura, data, valor ou nome do arquivo",
-    accountingDocument: "Este original é o comprovante contábil da fatura lançada.",
+    accountingDocument:
+      "Este original é o comprovante contábil da fatura lançada.",
     reused: "Original já arquivado",
     count: "Originais neste volume",
     reason: "Motivo ou referência do caso",
@@ -83,8 +89,10 @@ export const translations: typeof enTranslations = {
     forbidden: "Sua função na empresa não permite essa ação no arquivo.",
     missing: "Nenhum registro ou original correspondente está disponível.",
     invalid: "Confira os campos e use um arquivo compatível de até 2 MiB.",
-    conflict: "O bloqueio mudou. Abra o original novamente e confira o estado atual.",
-    integrity: "O arquivo armazenado falhou na verificação. Fale com quem administra o arquivo.",
+    conflict:
+      "O bloqueio mudou. Abra o original novamente e confira o estado atual.",
+    integrity:
+      "O arquivo armazenado falhou na verificação. Fale com quem administra o arquivo.",
     server: "Não foi possível concluir a operação no arquivo.",
     unsaved: "Suas alterações ainda não foram salvas.",
   },

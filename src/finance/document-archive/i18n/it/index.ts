@@ -8,7 +8,8 @@ export const translations: typeof enTranslations = {
   },
   register: {
     title: "Archivia originale",
-    description: "Scegli il file originale in formato PDF, XML, JPG o PNG, fino a 2 MiB.",
+    description:
+      "Scegli il file originale in formato PDF, XML, JPG o PNG, fino a 2 MiB.",
   },
   original: {
     title: "Verifica originale",
@@ -17,7 +18,8 @@ export const translations: typeof enTranslations = {
   },
   export: {
     title: "Esporta archivio annuale",
-    description: "Scarica i volumi ZIP con gli originali, l’indice e le impronte SHA-256.",
+    description:
+      "Scarica i volumi ZIP con gli originali, l’indice e le impronte SHA-256.",
     more: "Salva questo volume e passa al successivo.",
     complete: "Questo è l’ultimo volume.",
   },
@@ -47,7 +49,8 @@ export const translations: typeof enTranslations = {
     openBill: "Apri fattura del fornitore",
     place: "Applica blocco legale",
     release: "Revoca blocco legale",
-    browserFiles: "Usa l’area di lavoro web per caricare o scaricare gli originali.",
+    browserFiles:
+      "Usa l’area di lavoro web per caricare o scaricare gli originali.",
   },
   fields: {
     company: "Azienda",
@@ -74,16 +77,20 @@ export const translations: typeof enTranslations = {
     actor: "ID di chi ha registrato",
     platform: "Piattaforma di registrazione",
     search: "Fornitore, numero fattura, data, importo o nome del file",
-    accountingDocument: "Questo originale è il giustificativo contabile della fattura registrata.",
+    accountingDocument:
+      "Questo originale è il giustificativo contabile della fattura registrata.",
     reused: "Originale già archiviato",
     count: "Originali in questo volume",
     reason: "Motivo o riferimento della pratica",
   },
   errors: {
-    forbidden: "Il tuo ruolo aziendale non consente questa operazione di archivio.",
+    forbidden:
+      "Il tuo ruolo aziendale non consente questa operazione di archivio.",
     missing: "Non è disponibile alcun record o originale corrispondente.",
-    invalid: "Controlla i campi e usa un formato supportato di dimensioni fino a 2 MiB.",
-    conflict: "Il blocco è cambiato. Riapri l’originale e controlla lo stato attuale.",
+    invalid:
+      "Controlla i campi e usa un formato supportato di dimensioni fino a 2 MiB.",
+    conflict:
+      "Il blocco è cambiato. Riapri l’originale e controlla lo stato attuale.",
     integrity:
       "Il file archiviato non ha superato la verifica. Contatta l’amministratore dell’archivio.",
     server: "Non è stato possibile completare l’operazione di archivio.",

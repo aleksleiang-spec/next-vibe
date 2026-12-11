@@ -110,8 +110,10 @@ export const translations: typeof enTranslations = {
       setupGroup: "Configuration et exports",
       reviewPeriods: "Vérifier et clôturer",
       cashAsOf: "Soldes comptabilisés du grand livre à ce jour",
-      cashLastPosted: "Dernière écriture banque/caisse comptabilisée le {{timestamp}}",
-      cashCalculatedAt: "Calculé le {{timestamp}} (aucune écriture banque/caisse comptabilisée)",
+      cashLastPosted:
+        "Dernière écriture banque/caisse comptabilisée le {{timestamp}}",
+      cashCalculatedAt:
+        "Calculé le {{timestamp}} (aucune écriture banque/caisse comptabilisée)",
       openCompanies: "Gérer les entreprises",
       selectCompanyHint:
         "Sélectionnez une entreprise ci-dessus pour consulter les soldes, la période ouverte et les raccourcis.",

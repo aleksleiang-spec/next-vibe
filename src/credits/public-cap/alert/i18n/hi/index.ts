@@ -3,7 +3,8 @@ import type { translations as enTranslations } from "../en";
 export const translations: typeof enTranslations = {
   quotaAlertTitle: "मुफ़्त क्रेडिट की सीमा का अलर्ट",
   action: "खपत जाँचें",
-  description: "मुफ़्त क्रेडिट की दैनिक सीमा का 80% या 100% इस्तेमाल होते ही Thea संचालन टीम को ईमेल भेजती है।",
+  description:
+    "मुफ़्त क्रेडिट की दैनिक सीमा का 80% या 100% इस्तेमाल होते ही Thea संचालन टीम को ईमेल भेजती है।",
   alertsSent: "भेजे गए अलर्ट",
   success: {
     title: "खपत की जाँच पूरी",

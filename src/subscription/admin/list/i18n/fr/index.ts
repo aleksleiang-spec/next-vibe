@@ -11,7 +11,8 @@ export const translations: typeof enTranslations = {
     },
     title: "Abonnements",
     titleShort: "Abonnements",
-    description: "Retrouvez un abonnement par le nom ou l’adresse e-mail du client. Vérifiez son statut et la date du prochain paiement.",
+    description:
+      "Retrouvez un abonnement par le nom ou l’adresse e-mail du client. Vérifiez son statut et la date du prochain paiement.",
     form: {
       title: "Gestion des abonnements",
       description: "Filtrer et parcourir les abonnements",
@@ -207,7 +208,8 @@ export const translations: typeof enTranslations = {
     customerScope: "Compte sélectionné",
     clearScope: "Effacer la restriction",
     noSubscriptionsTitle: "Aucun abonnement pour le moment",
-    noSubscriptions: "Lorsqu’un client s’abonne, sa formule et son statut s’affichent ici.",
+    noSubscriptions:
+      "Lorsqu’un client s’abonne, sa formule et son statut s’affichent ici.",
     noMatchingSubscriptions: "Aucun abonnement ne correspond à vos filtres.",
     searchPlaceholder: "Rechercher par e-mail ou nom...",
     refresh: "Actualiser",

@@ -49,18 +49,27 @@ export function SubscriptionDashboardWidget(_props: {
   const formatCount = (value: number): string =>
     formatAnalyticsValue(value, { format: "number", locale });
 
-  const showSubscriptions = (status?: typeof SubscriptionStatusAdminFilterValue): void =>
+  const showSubscriptions = (
+    status?: typeof SubscriptionStatusAdminFilterValue,
+  ): void =>
     openRelated(
-      () => import("../admin/list/definition").then(({ default: endpoint }) => endpoint.GET),
+      () =>
+        import("../admin/list/definition").then(
+          ({ default: endpoint }) => endpoint.GET,
+        ),
       { data: status ? { searchFilters: { status: [status] } } : undefined },
     );
 
   const showOwnSubscription = (): void => {
-    void import("../definition").then(({ default: endpoint }) => navigate(endpoint.GET));
+    void import("../definition").then(({ default: endpoint }) =>
+      navigate(endpoint.GET),
+    );
   };
 
   const manage = (): void => {
-    void import("../update/definition").then(({ default: endpoint }) => navigate(endpoint.PUT));
+    void import("../update/definition").then(({ default: endpoint }) =>
+      navigate(endpoint.PUT),
+    );
   };
 
   return (
@@ -93,7 +102,8 @@ export function SubscriptionDashboardWidget(_props: {
               locale={locale}
               onClick={
                 isInteractive && isAdmin
-                  ? () => showSubscriptions(SubscriptionStatusAdminFilter.ACTIVE)
+                  ? () =>
+                      showSubscriptions(SubscriptionStatusAdminFilter.ACTIVE)
                   : undefined
               }
             />
@@ -102,7 +112,9 @@ export function SubscriptionDashboardWidget(_props: {
               value={data.cancelingCount}
               tone={data.cancelingCount > 0 ? "warning" : "default"}
               locale={locale}
-              onClick={isInteractive && !isAdmin ? showOwnSubscription : undefined}
+              onClick={
+                isInteractive && !isAdmin ? showOwnSubscription : undefined
+              }
             />
             <KpiTile
               label={t("get.response.trialCount")}
@@ -110,7 +122,8 @@ export function SubscriptionDashboardWidget(_props: {
               locale={locale}
               onClick={
                 isInteractive && isAdmin
-                  ? () => showSubscriptions(SubscriptionStatusAdminFilter.TRIALING)
+                  ? () =>
+                      showSubscriptions(SubscriptionStatusAdminFilter.TRIALING)
                   : undefined
               }
             />
@@ -118,13 +131,17 @@ export function SubscriptionDashboardWidget(_props: {
               label={t("get.response.totalCount")}
               value={data.totalCount}
               locale={locale}
-              onClick={isInteractive && isAdmin ? () => showSubscriptions() : undefined}
+              onClick={
+                isInteractive && isAdmin ? () => showSubscriptions() : undefined
+              }
             />
           </KpiGrid>
         )
       }
     >
-      {!data && read?.isFetching && <LoadingBlock message={t("widget.loading")} />}
+      {!data && read?.isFetching && (
+        <LoadingBlock message={t("widget.loading")} />
+      )}
       {!data && !read?.isFetching && response?.success === false && (
         <ResultBanner
           variant="warning"
@@ -135,7 +152,11 @@ export function SubscriptionDashboardWidget(_props: {
       {isInteractive && (
         <Div className="flex flex-wrap items-center gap-2">
           {isAdmin && (
-            <Button type="button" variant="outline" onClick={() => showSubscriptions()}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => showSubscriptions()}
+            >
               {t("widget.renewalDiagnostics")}
             </Button>
           )}

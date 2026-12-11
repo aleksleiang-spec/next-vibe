@@ -23,10 +23,14 @@ export function RecordSearchRow({
     <Span className="block min-w-0 flex-1 text-left">
       <Span className="block break-words text-sm font-medium">{title}</Span>
       {description && (
-        <Span className="block break-words text-xs text-muted-foreground">{description}</Span>
+        <Span className="block break-words text-xs text-muted-foreground">
+          {description}
+        </Span>
       )}
       {details && (
-        <Span className="mt-0.5 block break-words text-xs text-muted-foreground">{details}</Span>
+        <Span className="mt-0.5 block break-words text-xs text-muted-foreground">
+          {details}
+        </Span>
       )}
     </Span>
   );

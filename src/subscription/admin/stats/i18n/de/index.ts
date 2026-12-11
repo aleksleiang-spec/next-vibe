@@ -3,7 +3,8 @@ export const translations: typeof enTranslations = {
   get: {
     title: "Abo-Übersicht",
     titleShort: "Abo-Übersicht",
-    description: "Sehen Sie, wie viele Abos aktiv, in der Testphase oder mit einer Zahlung im Rückstand sind.",
+    description:
+      "Sehen Sie, wie viele Abos aktiv, in der Testphase oder mit einer Zahlung im Rückstand sind.",
     form: {
       title: "Statistik-Dashboard",
       description: "Geschäftskennzahlen",

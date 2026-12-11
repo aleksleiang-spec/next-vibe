@@ -19,8 +19,8 @@ import { EntityPickerFieldWidget } from "next-vibe/unified-ui/widgets/form-field
 import { FormAlertWidget } from "next-vibe/unified-ui/widgets/interactive/form-alert/widget";
 import { type JSX, type ReactNode, useEffect, useMemo, useRef } from "react";
 
-import detail from "./[assetId]/definition";
 import type { AssetDetailResponse } from "./[assetId]/definition";
+import detail from "./[assetId]/definition";
 import { assetCompanyField, assetIdField } from "./endpoint-fields";
 import { assetIdSchema } from "./schema";
 

@@ -9,7 +9,8 @@ import { FilingsRepository } from "./repository";
 export const { GET, POST, PATCH, tools } = endpointsHandler({
   endpoint: definition,
   [Methods.GET]: {
-    handler: ({ data, user, logger, locale }) => FilingsRepository.list(data, user, logger, locale),
+    handler: ({ data, user, logger, locale }) =>
+      FilingsRepository.list(data, user, logger, locale),
   },
   [Methods.POST]: {
     handler: ({ data, user, platform, logger, locale }) =>

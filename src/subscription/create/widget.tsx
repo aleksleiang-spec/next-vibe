@@ -541,7 +541,8 @@ export function SubscriptionCreateContainer(): JSX.Element {
           <DialogHeader>
             <DialogTitle>{tPurchase("post.provider.label")}</DialogTitle>
             <DialogDescription>
-              {tPurchase("post.provider.description")}{" "}{tCheckout("guardianConsent")}
+              {tPurchase("post.provider.description")}{" "}
+              {tCheckout("guardianConsent")}
             </DialogDescription>
           </DialogHeader>
           <Div className="grid gap-4 py-4">
@@ -846,7 +847,9 @@ export function SubscriptionCreateContainer(): JSX.Element {
         </Div>
       ) : offerState.mode === "topUp" ? (
         <>
-          <P className="text-sm text-muted-foreground">{tCheckout("guardianConsent")}</P>
+          <P className="text-sm text-muted-foreground">
+            {tCheckout("guardianConsent")}
+          </P>
           {checkoutRetry}
           {cardTip}
           {packCard}
@@ -854,7 +857,9 @@ export function SubscriptionCreateContainer(): JSX.Element {
         </>
       ) : (
         <>
-          <P className="text-sm text-muted-foreground">{tCheckout("guardianConsent")}</P>
+          <P className="text-sm text-muted-foreground">
+            {tCheckout("guardianConsent")}
+          </P>
           {checkoutRetry}
           {cardTip}
           {planPicker}

@@ -65,7 +65,9 @@ export const onRequestError: Instrumentation.onRequestError = async (
       routePath: context.routePath,
       routeType: context.routeType,
       renderSource: context.renderSource ?? null,
-      routerStateRequestEvidence: routerStateEvidence && { ...routerStateEvidence },
+      routerStateRequestEvidence: routerStateEvidence && {
+        ...routerStateEvidence,
+      },
     },
   );
 };

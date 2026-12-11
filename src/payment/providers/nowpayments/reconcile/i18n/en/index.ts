@@ -7,7 +7,8 @@ export const translations = {
     tag: "Payments",
     container: {
       title: "Reconcile NOWPayments",
-      description: "Checkouts with a stored payment id are checked against NOWPayments",
+      description:
+        "Checkouts with a stored payment id are checked against NOWPayments",
     },
     fields: {
       lookbackDays: {
@@ -50,7 +51,8 @@ export const translations = {
     },
     success: {
       title: "Payments reconciled",
-      description: "Unsettled crypto checkouts were checked against NOWPayments",
+      description:
+        "Unsettled crypto checkouts were checked against NOWPayments",
     },
   },
   task: {

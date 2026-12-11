@@ -78,7 +78,8 @@ export const translations = {
     changed: "Prepare the worksheet again and review the new figures.",
   },
   blocker: {
-    entity: "This corporate statement form requires an eligible company. Use the ledger worksheet for an individual business.",
+    entity:
+      "This corporate statement form requires an eligible company. Use the ledger worksheet for an individual business.",
     country:
       "There is no verified statutory layout for this country. Use the ledger worksheet for review.",
     fiscal: "Confirm the fiscal-year start and select an ended fiscal year.",

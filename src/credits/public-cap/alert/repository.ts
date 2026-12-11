@@ -125,7 +125,8 @@ export class PublicCapAlertRepository {
     const usdPerCredit = CREDIT_VALUE_USD / (1 + STANDARD_MARKUP_PERCENTAGE);
     const usedUsd =
       (total?.provider_usd ?? 0) + (creditsToPrice - priced) * usdPerCredit;
-    const format = (credits: number): string => this.creditFormat.format(credits);
+    const format = (credits: number): string =>
+      this.creditFormat.format(credits);
     const usd = (amount: number): string => this.usdFormat.format(amount);
     const lines = [
       `Checked at ${now.toISOString()} (UTC).`,

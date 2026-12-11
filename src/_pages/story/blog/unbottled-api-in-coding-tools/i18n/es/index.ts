@@ -38,7 +38,8 @@ export const translations: typeof enTranslations = {
   },
   setup: {
     title: "Consigue una clave y una base URL",
-    intro: "Dos valores. Todas las herramientas de abajo necesitan exactamente estos.",
+    intro:
+      "Dos valores. Todas las herramientas de abajo necesitan exactamente estos.",
     p1: "Crea una clave en Ajustes > Claves de API. Empieza por sk-unb- y solo se muestra una vez.",
     shortcut:
       "El camino más rápido: justo después de crear una clave, la página de claves de API muestra cada bloque de abajo con tu clave ya rellenada. Elige tu herramienta, copia y ejecuta.",
@@ -86,8 +87,7 @@ export const translations: typeof enTranslations = {
       "Actualiza OpenCode primero. Las versiones antiguas 1.0.x descargan el paquete @ai-sdk/openai-compatible más reciente y fallan tras la primera llamada a herramienta con DecimalError: Invalid argument. La 1.19.5 ejecuta la misma configuración sin problemas.",
   },
   continue: {
-    intro:
-      "Asistente de programación para VS Code y JetBrains, más la CLI cn.",
+    intro: "Asistente de programación para VS Code y JetBrains, más la CLI cn.",
     p1: "secrets.UNBOTTLED_API_KEY se resuelve desde tu entorno. Añade -p con un prompt para ejecutarlo sin interfaz. La extensión del IDE lee ~/.continue/config.yaml: pon ahí la misma entrada de modelo.",
   },
   aider: {

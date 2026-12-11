@@ -26,7 +26,11 @@ import { actionReviewRequestSchema } from "next-vibe/unified-ui/templates/action
 import { z } from "zod";
 
 import { apiKeyReviewEndpoint } from "../action";
-import { API_KEY_ERROR_TYPES, API_KEY_ROLES, apiKeySpendLimitSchema } from "../definition";
+import {
+  API_KEY_ERROR_TYPES,
+  API_KEY_ROLES,
+  apiKeySpendLimitSchema,
+} from "../definition";
 import { scopedTranslation } from "../i18n";
 
 const ApiKeyRevokeWidget = lazyWidget(() =>

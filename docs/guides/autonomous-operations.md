@@ -8,12 +8,12 @@ This guide is generic. Everything specific to your instance (server names and IP
 
 ## 1. Roles
 
-| Role | Does | Never does |
-| --- | --- | --- |
-| **Owner** | Decides money, legal text, major visual redesigns. Answers numbered questions. Makes payments. | Has to babysit routine work. |
+| Role                                 | Does                                                                                                             | Never does                                                                                                                                       |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Owner**                            | Decides money, legal text, major visual redesigns. Answers numbered questions. Makes payments.                   | Has to babysit routine work.                                                                                                                     |
 | **Orchestrator** (main agent thread) | Writes briefs, routes work to sub-agents, decides, commits, deploys, keeps the ops log and memory files current. | Investigates, implements or integrates itself. Even a "quick check" goes to a sub-agent, so the orchestrator's context stays free for decisions. |
-| **Sub-agents** | Investigate, implement, test, review, integrate, write copy. Each owns an explicit set of files. | Stash, checkout, reset, use worktrees, run the full test suite, stop shared dev servers. |
-| **Integrator** (a sub-agent) | Sorts finished agent output from WIP, verifies it in a clean copy, returns a ready patch + commit message. | Commits or deploys. |
+| **Sub-agents**                       | Investigate, implement, test, review, integrate, write copy. Each owns an explicit set of files.                 | Stash, checkout, reset, use worktrees, run the full test suite, stop shared dev servers.                                                         |
+| **Integrator** (a sub-agent)         | Sorts finished agent output from WIP, verifies it in a clean copy, returns a ready patch + commit message.       | Commits or deploys.                                                                                                                              |
 
 ### Brief checklist
 
@@ -80,20 +80,20 @@ Agent subscriptions are paid per window (weekly, often with a 5-hour cap). Unuse
 
 Session timers die with the session and often expire after a few days. Keep the **canonical list with full prompts in a file** (see local), and recreate every job from it at session start. A daily renewal job recreates jobs that are close to expiry.
 
-| Job | Typical cadence | What it does |
-| --- | --- | --- |
-| **Inbox check** | hourly | Process new owner mail first and act on it immediately; handle replies; react to alert mails (e.g. error threshold crossed -> start an error pass). |
-| **Janitor** | hourly | Infra upkeep only: dev servers (stop only when zero agents run, reviewing their logs first), disk/RAM, stale shells and orphaned test servers, `.tmp` trash older than a few days. Never launches feature work. |
-| **Pacer** | every few hours | Reads quota, launches improvement work where a subscription is behind, collects finished agents, runs integration -> gate -> commit -> deploy. |
-| **Error watch** | daily, plus hourly while unresolved > threshold | Counts unresolved prod errors directly; runs fix passes until 0; deletes itself at 0. |
-| **Growth cycle** | every few hours | Instance-specific growth work (see local). |
-| **Daily report** | daily | Short scannable report to the owner: live on prod, committed not deployed, numbers, incidents, then the numbered open questions. Read the inbox first. |
-| **Cron renewal** | daily | Recreates expiring jobs from the canonical file. |
-| **Post-deploy smoke** | ~65 min after every deploy | Real-browser smoke again: some failures (cache, prober traffic) only show up later. |
-| **Weekly logging audit** | weekly | Finds failure paths without logs or evidence; adds logging with existing patterns; never silences. |
-| **Weekly security hardening** | weekly | Rotating focus area, second-provider cross-review, critical fixes deployed the same day. |
-| **Strategy review** | every few days | Real metrics vs goals; updates the strategy file and the experiment list; kills what doesn't move the numbers. |
-| **Weekly summary** | weekly | The week in one scannable mail. |
+| Job                           | Typical cadence                                 | What it does                                                                                                                                                                                                    |
+| ----------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Inbox check**               | hourly                                          | Process new owner mail first and act on it immediately; handle replies; react to alert mails (e.g. error threshold crossed -> start an error pass).                                                             |
+| **Janitor**                   | hourly                                          | Infra upkeep only: dev servers (stop only when zero agents run, reviewing their logs first), disk/RAM, stale shells and orphaned test servers, `.tmp` trash older than a few days. Never launches feature work. |
+| **Pacer**                     | every few hours                                 | Reads quota, launches improvement work where a subscription is behind, collects finished agents, runs integration -> gate -> commit -> deploy.                                                                  |
+| **Error watch**               | daily, plus hourly while unresolved > threshold | Counts unresolved prod errors directly; runs fix passes until 0; deletes itself at 0.                                                                                                                           |
+| **Growth cycle**              | every few hours                                 | Instance-specific growth work (see local).                                                                                                                                                                      |
+| **Daily report**              | daily                                           | Short scannable report to the owner: live on prod, committed not deployed, numbers, incidents, then the numbered open questions. Read the inbox first.                                                          |
+| **Cron renewal**              | daily                                           | Recreates expiring jobs from the canonical file.                                                                                                                                                                |
+| **Post-deploy smoke**         | ~65 min after every deploy                      | Real-browser smoke again: some failures (cache, prober traffic) only show up later.                                                                                                                             |
+| **Weekly logging audit**      | weekly                                          | Finds failure paths without logs or evidence; adds logging with existing patterns; never silences.                                                                                                              |
+| **Weekly security hardening** | weekly                                          | Rotating focus area, second-provider cross-review, critical fixes deployed the same day.                                                                                                                        |
+| **Strategy review**           | every few days                                  | Real metrics vs goals; updates the strategy file and the experiment list; kills what doesn't move the numbers.                                                                                                  |
+| **Weekly summary**            | weekly                                          | The week in one scannable mail.                                                                                                                                                                                 |
 
 Rules for timers:
 
@@ -139,14 +139,14 @@ Parallel agents share one working tree full of uncommitted WIP. Whole-file stagi
 
 ## 8. Memory and context hygiene
 
-| File (see local for paths) | Purpose |
-| --- | --- |
-| `AGENTS.local.md` | Priming file: instance facts, owner rules, lessons. Loaded every session. |
-| Open questions | Numbered, one line each; appended to every message to the owner; answered ones removed. |
-| TODO queue | Work not yet started, so nothing is forgotten when a session ends. |
-| Ops log | Append-only, one line per action, with timestamps. |
-| Canonical timer list | Full prompts for every heartbeat job. |
-| Strategy + experiments | Goals, current levers, running experiments and their results. |
+| File (see local for paths) | Purpose                                                                                 |
+| -------------------------- | --------------------------------------------------------------------------------------- |
+| `AGENTS.local.md`          | Priming file: instance facts, owner rules, lessons. Loaded every session.               |
+| Open questions             | Numbered, one line each; appended to every message to the owner; answered ones removed. |
+| TODO queue                 | Work not yet started, so nothing is forgotten when a session ends.                      |
+| Ops log                    | Append-only, one line per action, with timestamps.                                      |
+| Canonical timer list       | Full prompts for every heartbeat job.                                                   |
+| Strategy + experiments     | Goals, current levers, running experiments and their results.                           |
 
 - Anything that must survive goes in a durable gitignored folder, never `.tmp/` (disposable) or a session temp dir (dies on reboot).
 - When a rule or lesson changes how work is done, update the priming file the same day: merge with the old note or delete it. Short beats complete.

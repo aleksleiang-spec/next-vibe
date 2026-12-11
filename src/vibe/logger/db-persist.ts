@@ -467,7 +467,10 @@ function buildRow(
       ? truncate(sanitizeLogText(options.stackTrace), MAX_STACK_LENGTH)
       : null);
   const baseKey = fingerprintBaseKey(level, errorType, truncatedMessage);
-  const messageTemplate = truncate(sanitizeLogText(message), MAX_MESSAGE_LENGTH);
+  const messageTemplate = truncate(
+    sanitizeLogText(message),
+    MAX_MESSAGE_LENGTH,
+  );
   const causes = error instanceof Error ? errorDiagnostics(error) : undefined;
   const sourceMeta = causes
     ? [...serializedMeta, { errorCauses: causes }]

@@ -80,8 +80,7 @@ export const translations = {
     findings: "Findings",
     findingCode: "Finding",
     findingSeverity: "Severity",
-    allClear:
-      "No setup gaps found for the checks configured for this country.",
+    allClear: "No setup gaps found for the checks configured for this country.",
     countries: {
       SK: "Slovakia",
       DE: "Germany",

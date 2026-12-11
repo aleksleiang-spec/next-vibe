@@ -1,6 +1,7 @@
 import "next-vibe/platforms/cli/runtime/cli-widget-plugin";
 
 import { createHash } from "node:crypto";
+
 import { and, asc, eq, or, sql } from "drizzle-orm";
 import { defaultLocale } from "next-vibe/core/i18n/core/config";
 import { closeDatabase, db } from "next-vibe/database";
@@ -117,7 +118,7 @@ function digest(value: string): string {
 }
 
 function report(value: z.output<ReturnType<typeof z.json>>): void {
-  process.stdout.write(JSON.stringify(value, null, 2) + "\n");
+  process.stdout.write(`${JSON.stringify(value, null, 2)  }\n`);
 }
 
 function distinct(values: readonly string[]): boolean {

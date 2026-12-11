@@ -9,7 +9,8 @@ export const translations: typeof enTranslations = {
     tag: "Płatności",
     container: {
       title: "Uzgodnij NOWPayments",
-      description: "Zamówienia z zapisanym ID płatności są sprawdzane w NOWPayments",
+      description:
+        "Zamówienia z zapisanym ID płatności są sprawdzane w NOWPayments",
     },
     fields: {
       lookbackDays: {

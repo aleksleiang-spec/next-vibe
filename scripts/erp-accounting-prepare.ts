@@ -490,7 +490,7 @@ export async function prepareSales(
         },
         null,
         2,
-      )  }\n`,
+      )}\n`,
     );
     if (!approvedDigest) {
       return 0;

@@ -3,9 +3,10 @@ export function classifyHubWsFailure(detail: string): string {
   if (/failed to connect|connection refused|ECONNREFUSED/i.test(detail)) {
     return "connect-failed";
   }
-  const status = /(?:unexpected server response:|HTTP(?:\/\d(?:\.\d)?)?\s+)\s*([1-5]\d\d)\b/i.exec(
-    detail,
-  )?.[1];
+  const status =
+    /(?:unexpected server response:|HTTP(?:\/\d(?:\.\d)?)?\s+)\s*([1-5]\d\d)\b/i.exec(
+      detail,
+    )?.[1];
   if (status) {
     return `http-${status}`;
   }

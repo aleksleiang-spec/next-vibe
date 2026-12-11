@@ -3,7 +3,8 @@ export const translations: typeof enTranslations = {
   get: {
     title: "Przegląd subskrypcji",
     titleShort: "Przegląd subskrypcji",
-    description: "Sprawdź, ile subskrypcji jest aktywnych, w okresie próbnym lub z zaległą płatnością.",
+    description:
+      "Sprawdź, ile subskrypcji jest aktywnych, w okresie próbnym lub z zaległą płatnością.",
     form: {
       title: "Dashboard statystyk",
       description: "Zagregowane metryki",

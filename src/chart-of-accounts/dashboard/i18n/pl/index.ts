@@ -106,8 +106,10 @@ export const translations: typeof enTranslations = {
       setupGroup: "Konfiguracja i eksport",
       reviewPeriods: "Sprawdź i zamknij",
       cashAsOf: "Zaksięgowane salda księgi głównej na dziś",
-      cashLastPosted: "Ostatni zaksięgowany zapis kasowy/bankowy: {{timestamp}}",
-      cashCalculatedAt: "Obliczono {{timestamp}} (brak zaksięgowanych zapisów kasowych/bankowych)",
+      cashLastPosted:
+        "Ostatni zaksięgowany zapis kasowy/bankowy: {{timestamp}}",
+      cashCalculatedAt:
+        "Obliczono {{timestamp}} (brak zaksięgowanych zapisów kasowych/bankowych)",
       openCompanies: "Zarządzaj firmami",
       selectCompanyHint:
         "Wybierz firmę powyżej, aby zobaczyć salda, bieżący okres i skróty księgowe.",

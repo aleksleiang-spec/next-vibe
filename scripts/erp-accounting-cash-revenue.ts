@@ -607,7 +607,7 @@ export async function correctCashRevenue(
         },
         null,
         2,
-      )  }\n`,
+      )}\n`,
     );
     if (!approvedDigest || approvedDigest !== digest || !mappings.length) {
       return approvedDigest

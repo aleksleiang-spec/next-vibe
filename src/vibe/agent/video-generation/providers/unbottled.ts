@@ -36,7 +36,8 @@ export async function generateVideoWithUnbottled(params: {
     outputResolution?: string;
   }>
 > {
-  const { input, user, logger, locale, toolExecutionContext, platform } = params;
+  const { input, user, logger, locale, toolExecutionContext, platform } =
+    params;
 
   const remoteResult = await runEndpointAsSystemProvider({
     definition: definitions.POST,

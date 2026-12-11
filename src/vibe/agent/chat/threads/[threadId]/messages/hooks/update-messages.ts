@@ -241,7 +241,9 @@ export function addErrorMessageToChat(
   errorCode: string | null = null,
   sequenceId: string | null = null,
   logger: EndpointLogger,
-  clientStreamFailure?: NonNullable<ChatMessage["metadata"]>["clientStreamFailure"],
+  clientStreamFailure?: NonNullable<
+    ChatMessage["metadata"]
+  >["clientStreamFailure"],
 ): string {
   const msgs = getCachedMessages(threadId, rootFolderId, logger);
   // The leaf is the newest REAL message: the optimistic assistant placeholder

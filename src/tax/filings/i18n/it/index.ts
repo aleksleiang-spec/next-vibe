@@ -4,7 +4,8 @@ export const translations: typeof enTranslations = {
   back: "Indietro",
   list: {
     title: "Registro degli invii",
-    description: "Consulta gli adempimenti e le ricevute originali per azienda e periodo.",
+    description:
+      "Consulta gli adempimenti e le ricevute originali per azienda e periodo.",
     empty: "Nessun invio per la selezione corrente.",
     chooseCompany: "Scegli un’azienda per consultarne gli invii.",
     loading: "Caricamento dello storico degli invii…",
@@ -21,7 +22,8 @@ export const translations: typeof enTranslations = {
     save: "Salva bozza",
     saved: "Bozza registrata",
     statementDates: "Inserisci entrambe le date nel formato AAAA-MM-GG.",
-    vatPeriod: "Usa AAAA-MM, da AAAA-Q1 ad AAAA-Q4 oppure AAAA per un invio annuale.",
+    vatPeriod:
+      "Usa AAAA-MM, da AAAA-Q1 ad AAAA-Q4 oppure AAAA per un invio annuale.",
     controlHelp:
       "Lascia vuoto il campo del file per produrre un KVDPH ordinario dal report. Allega l’XML ufficiale per rettificare o sostituire un invio confermato.",
     attachmentHelp:
@@ -37,8 +39,10 @@ export const translations: typeof enTranslations = {
     save: "Applica",
     exportHelp:
       "Usa il file salvato sul portale autorizzato. Conserva la ricevuta positiva dell’ente per registrarla qui.",
-    simulationHelp: "La simulazione si svolge in locale e produce un riferimento di prova.",
-    confirmedHelp: "Un operatore ha registrato una ricevuta positiva dell’ente indicato.",
+    simulationHelp:
+      "La simulazione si svolge in locale e produce un riferimento di prova.",
+    confirmedHelp:
+      "Un operatore ha registrato una ricevuta positiva dell’ente indicato.",
     receiptHelp:
       "Inserisci le date nel formato AAAA-MM-GG e allega la ricevuta positiva originale in PDF o XML, fino a 2 MiB.",
     attest:
@@ -53,7 +57,8 @@ export const translations: typeof enTranslations = {
   },
   original: {
     title: "Ricevuta ufficiale originale",
-    description: "Scarica il file esatto allegato al momento della registrazione della ricevuta.",
+    description:
+      "Scarica il file esatto allegato al momento della registrazione della ricevuta.",
   },
   fields: {
     company: "Azienda",

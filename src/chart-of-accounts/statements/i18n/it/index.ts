@@ -82,7 +82,8 @@ export const translations: typeof enTranslations = {
     changed: "Prepara di nuovo il prospetto e controlla i dati aggiornati.",
   },
   blocker: {
-    entity: "Questo modulo è riservato alle società ammesse. Per una ditta individuale, usa il prospetto del libro mastro.",
+    entity:
+      "Questo modulo è riservato alle società ammesse. Per una ditta individuale, usa il prospetto del libro mastro.",
     country:
       "Non è disponibile uno schema civilistico verificato per questo Paese. Verifica le scritture nel prospetto.",
     fiscal: "Conferma la data iniziale e seleziona un esercizio terminato.",

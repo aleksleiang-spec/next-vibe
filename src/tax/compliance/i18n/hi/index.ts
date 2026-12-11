@@ -77,8 +77,7 @@ export const translations: typeof enTranslations = {
     findings: "निष्कर्ष",
     findingCode: "निष्कर्ष",
     findingSeverity: "गंभीरता",
-    allClear:
-      "इस देश के लिए कॉन्फ़िगर की गई जांच में कोई सेटअप कमी नहीं मिली।",
+    allClear: "इस देश के लिए कॉन्फ़िगर की गई जांच में कोई सेटअप कमी नहीं मिली।",
     countries: {
       SK: "स्लोवाकिया",
       DE: "जर्मनी",

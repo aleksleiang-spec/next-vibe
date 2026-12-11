@@ -200,8 +200,7 @@ export const translations: typeof enTranslations = {
     sectionLegacy: "Ancien aperçu des revenus",
     sectionLegacyHint:
       "Remplacé par le rapport de revenus. Converti en env. USD.",
-    revenueReportTitle:
-      "Encaissements",
+    revenueReportTitle: "Encaissements",
     revenueReportHint:
       "Consultez les paiements reçus par date, devise et type. Ouvrez un total pour voir les paiements correspondants.",
     openRevenueReport: "Ouvrir le rapport de revenus",

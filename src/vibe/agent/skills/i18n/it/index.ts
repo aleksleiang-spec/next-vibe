@@ -2612,6 +2612,18 @@ export const translations: typeof enTranslations = {
         broad: "Versatile",
       },
     },
+    taskAgent: {
+      name: "Agente attività",
+      tagline: "Gestisci il lavoro",
+      description:
+        "Un agente di sviluppo autonomo che divide il lavoro, delega sottoattività definite, verifica le modifiche e comunica i risultati.",
+      suggestedPrompts: {
+        0: "Prendi questa attività e completala dall'inizio alla fine",
+        1: "Delega questo lavoro, segui i progressi e verifica il risultato",
+        2: "Esamina il repository e risolvi il problema con maggiore impatto",
+        3: "Trasforma questo obiettivo in attività eseguibili e avviale",
+      },
+    },
     skillCreator: {
       name: "Creazione di skill",
       description:

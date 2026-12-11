@@ -106,8 +106,10 @@ export const translations: typeof enTranslations = {
       setupGroup: "Nastavenie a exporty",
       reviewPeriods: "Skontrolovať a uzavrieť",
       cashAsOf: "Zaúčtované zostatky hlavnej knihy ku dnešnému dňu",
-      cashLastPosted: "Posledný zaúčtovaný pokladničný/bankový zápis: {{timestamp}}",
-      cashCalculatedAt: "Vypočítané {{timestamp}} (zatiaľ bez pokladničných/bankových zápisov)",
+      cashLastPosted:
+        "Posledný zaúčtovaný pokladničný/bankový zápis: {{timestamp}}",
+      cashCalculatedAt:
+        "Vypočítané {{timestamp}} (zatiaľ bez pokladničných/bankových zápisov)",
       openCompanies: "Spravovať firmy",
       selectCompanyHint:
         "Vyberte vyššie spoločnosť, aby sa zobrazili zostatky, otvorené obdobie a skratky.",

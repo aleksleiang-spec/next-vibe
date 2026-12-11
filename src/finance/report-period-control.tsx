@@ -13,7 +13,10 @@ import {
   SelectValue,
 } from "next-vibe/ui/components/select";
 import { cn } from "next-vibe/unified-ui/_shared/cn";
-import { useWidgetLocale, useWidgetPlatform } from "next-vibe/unified-ui/_shared/use-widget-context";
+import {
+  useWidgetLocale,
+  useWidgetPlatform,
+} from "next-vibe/unified-ui/_shared/use-widget-context";
 import {
   pickerDateFromUtcDay,
   utcDayFromPickerDate,
@@ -62,10 +65,16 @@ function PeriodButtons({
 }): JSX.Element {
   const { t } = scopedTranslation.scopedT(useWidgetLocale());
   const platform = useWidgetPlatform();
-  const web = platform === Platform.NEXT_PAGE || platform === Platform.ELECTRON || platform === Platform.FRAME;
+  const web =
+    platform === Platform.NEXT_PAGE ||
+    platform === Platform.ELECTRON ||
+    platform === Platform.FRAME;
   const id = useId();
   const label = t("reports.widget.quickDates");
-  const options = choices.map((choice) => ({ value: choice, label: t(labels[choice]) }));
+  const options = choices.map((choice) => ({
+    value: choice,
+    label: t(labels[choice]),
+  }));
   return (
     <Div className="w-full min-w-0 @lg:w-auto">
       {web && (
@@ -85,7 +94,12 @@ function PeriodButtons({
           </Select>
         </Div>
       )}
-      <Div className={cn("max-w-full overflow-x-auto pb-0.5", web && "hidden @lg:block")}>
+      <Div
+        className={cn(
+          "max-w-full overflow-x-auto pb-0.5",
+          web && "hidden @lg:block",
+        )}
+      >
         <AnalyticsSegmented
           label={label}
           value={value}

@@ -2,7 +2,10 @@ import "server-only";
 
 import { and, eq, sql } from "drizzle-orm";
 import { Methods } from "next-vibe/core/definition/enums";
-import type { UiActionRequest, UiActionResult } from "next-vibe/core/definition/ui-action-result";
+import type {
+  UiActionRequest,
+  UiActionResult,
+} from "next-vibe/core/definition/ui-action-result";
 import { db } from "next-vibe/database";
 import {
   actionReceipt,
@@ -52,35 +55,54 @@ export async function findGrantReceipt(
       balanceAfter: creditTransactions.balanceAfter,
     })
     .from(creditTransactions)
-    .innerJoin(creditGrantAudit, eq(creditGrantAudit.transactionId, creditTransactions.id))
-    .where(and(
-      eq(creditGrantAudit.targetUserId, targetUserId),
-      eq(creditGrantAudit.actorUserId, actorId),
-      sql`${creditTransactions.metadata}->>'sessionId' = ${`reviewed-grant:${grant.quoteId}`}`,
-    ))
+    .innerJoin(
+      creditGrantAudit,
+      eq(creditGrantAudit.transactionId, creditTransactions.id),
+    )
+    .where(
+      and(
+        eq(creditGrantAudit.targetUserId, targetUserId),
+        eq(creditGrantAudit.actorUserId, actorId),
+        sql`${creditTransactions.metadata}->>'sessionId' = ${`reviewed-grant:${grant.quoteId}`}`,
+      ),
+    )
     .limit(1);
   if (!row) {
     return undefined;
   }
   const customer = { recordOf: "customer", id: targetUserId };
   const { action, selection, quoteId } = grant;
-  return actionReceipt({ action, selection, quoteId }, {
-    receipt: { recordOf: "creditGrant", id: row.receiptId },
-    disposition,
-    changedRecords: [
-      { ...customer, change: "updated" },
-      ...(row.packId ? [{ recordOf: "creditPack", id: row.packId, change: "created" } satisfies UiActionResult["changedRecords"][number]] : []),
-    ],
-    references: [
-      { recordOf: "creditTransaction", id: row.transactionId },
-      ...(row.packId ? [{ recordOf: "creditPack", id: row.packId }] : []),
-    ],
-    effects: grant.effects.map((effect) => ({ ...effect, balanceAfter: String(row.balanceAfter) })),
-    remainingWork: [],
-    nextDestination: {
-      endpoint: { method: Methods.GET, path: ["credits", "history"] },
-      scope: selection.scope,
-      record: customer,
+  return actionReceipt(
+    { action, selection, quoteId },
+    {
+      receipt: { recordOf: "creditGrant", id: row.receiptId },
+      disposition,
+      changedRecords: [
+        { ...customer, change: "updated" },
+        ...(row.packId
+          ? [
+              {
+                recordOf: "creditPack",
+                id: row.packId,
+                change: "created",
+              } satisfies UiActionResult["changedRecords"][number],
+            ]
+          : []),
+      ],
+      references: [
+        { recordOf: "creditTransaction", id: row.transactionId },
+        ...(row.packId ? [{ recordOf: "creditPack", id: row.packId }] : []),
+      ],
+      effects: grant.effects.map((effect) => ({
+        ...effect,
+        balanceAfter: String(row.balanceAfter),
+      })),
+      remainingWork: [],
+      nextDestination: {
+        endpoint: { method: Methods.GET, path: ["credits", "history"] },
+        scope: selection.scope,
+        record: customer,
+      },
     },
-  });
+  );
 }

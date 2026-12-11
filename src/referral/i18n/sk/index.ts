@@ -452,8 +452,7 @@ export const translations: typeof enTranslations = {
           "Schválením sa získané kredity za túto výplatu hneď odpočítajú. Najprv schváľte, potom pošlite prevod.",
         rejectDetail:
           "Po zamietnutí sa kredity rezervované na túto výplatu uvoľnia.",
-        completeDetail:
-          "Výplatu označte za dokončenú, keď už prevod odišiel.",
+        completeDetail: "Výplatu označte za dokončenú, keď už prevod odišiel.",
         approve: "Schváliť",
         reject: "Zamietnuť",
         complete: "Dokončiť",

@@ -111,7 +111,8 @@ export const translations: typeof enTranslations = {
       reviewPeriods: "Prüfen & abschließen",
       cashAsOf: "Gebuchte Hauptbuchsalden bis heute",
       cashLastPosted: "Letzte gebuchte Kassen-/Bankbuchung {{timestamp}}",
-      cashCalculatedAt: "Berechnet am {{timestamp}} (noch keine Kassen-/Bankbuchungen)",
+      cashCalculatedAt:
+        "Berechnet am {{timestamp}} (noch keine Kassen-/Bankbuchungen)",
       openCompanies: "Unternehmen verwalten",
       selectCompanyHint:
         "Wählen Sie oben ein Unternehmen aus, um Salden, laufende Periode und Berichte zu sehen.",

@@ -28,7 +28,8 @@ const controlForms: Record<VatXmlVersion["id"], string> = {
   // Official form, effective from January/Q1 2025.
   // https://www.financnasprava.sk/sk/pre-media/novinky/archiv-noviniek/detail-novinky/_info-formular-akt
   // https://pfseform.financnasprava.sk/Formulare/eFormVzor/DP/form.607.sk.xsd
-  KVDPHv25: "https://pfseform.financnasprava.sk/Formulare/eFormVzor/DP/form.607.html",
+  KVDPHv25:
+    "https://pfseform.financnasprava.sk/Formulare/eFormVzor/DP/form.607.html",
 };
 
 // eDane distinguishes documents submitted from receipts recorded in its inbox.
@@ -52,11 +53,15 @@ export function filingProfile(
     kind === FilingKind.CONTROL
       ? (profile.vatFilingXmlVersions.find(
           (candidate) =>
-            candidate.validFrom <= from && (!candidate.validTo || candidate.validTo >= to),
+            candidate.validFrom <= from &&
+            (!candidate.validTo || candidate.validTo >= to),
         ) ?? null)
       : null;
   return {
-    portal: kind === FilingKind.STATEMENTS ? null : (portals[profile.country] ?? null),
+    portal:
+      kind === FilingKind.STATEMENTS
+        ? null
+        : (portals[profile.country] ?? null),
     portalGuide:
       profile.country === "SK" && kind !== FilingKind.STATEMENTS
         ? "https://servis.financnasprava.sk/servisnastranka/"

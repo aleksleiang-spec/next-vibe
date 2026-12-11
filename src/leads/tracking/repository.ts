@@ -121,8 +121,7 @@ export class LeadTrackingRepository {
     }
 
     const userAgent = request.headers.get("user-agent") || "";
-    const referer =
-      sanitizeTelemetryUrl(request.headers.get("referer")) ?? "";
+    const referer = sanitizeTelemetryUrl(request.headers.get("referer")) ?? "";
     const ip =
       request.headers.get("x-forwarded-for") ||
       request.headers.get("x-real-ip") ||
@@ -1103,13 +1102,20 @@ export class LeadTrackingRepository {
       let redirectUrl = destination;
       const appOrigin = new URL(coreEnv.NEXT_PUBLIC_APP_URL).origin;
       const target = new URL(destination, appOrigin);
-      if (!isLoggedIn && ref && /^[\w-]{1,64}$/.test(ref) && target.origin === appOrigin) {
+      if (
+        !isLoggedIn &&
+        ref &&
+        /^[\w-]{1,64}$/.test(ref) &&
+        target.origin === appOrigin
+      ) {
         const path = target.pathname + target.search + target.hash;
         const signup = `/${locale}/user/signup`;
         const href = authPageHref(
           locale,
           "signup",
-          target.pathname === signup ? target.searchParams.get("callbackUrl") : path,
+          target.pathname === signup
+            ? target.searchParams.get("callbackUrl")
+            : path,
         );
         const query = href.includes("?") ? "&" : "?";
         redirectUrl = `${href}${query}ref=${encodeURIComponent(ref)}`;
@@ -1127,7 +1133,12 @@ export class LeadTrackingRepository {
               trackingMethod: "redirect",
             },
           },
-          { userAgent: "", referer: "", ipAddress: "", timestamp: new Date().toISOString() },
+          {
+            userAgent: "",
+            referer: "",
+            ipAddress: "",
+            timestamp: new Date().toISOString(),
+          },
           t,
           logger,
         );

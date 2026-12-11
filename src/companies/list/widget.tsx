@@ -82,9 +82,7 @@ export function CompanyListContainer(_props: {
 
   const companies = useMemo(() => data?.companies ?? [], [data?.companies]);
   const total = data?.total ?? 0;
-  const hasActiveSearch = Boolean(
-    searchInput.trim() || committedSearch.trim(),
-  );
+  const hasActiveSearch = Boolean(searchInput.trim() || committedSearch.trim());
 
   const handleOpen =
     (company: CompanyItem) =>

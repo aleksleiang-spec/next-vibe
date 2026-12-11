@@ -10,7 +10,8 @@ export const translations: typeof enTranslations = {
     },
     title: "Abonnements",
     titleShort: "Abonnements",
-    description: "Suchen Sie das Abo nach Name oder E-Mail-Adresse. Prüfen Sie den Status und den nächsten Zahlungstermin.",
+    description:
+      "Suchen Sie das Abo nach Name oder E-Mail-Adresse. Prüfen Sie den Status und den nächsten Zahlungstermin.",
     form: {
       title: "Abo-Verwaltung",
       description: "Abonnements filtern und durchsuchen",
@@ -190,7 +191,8 @@ export const translations: typeof enTranslations = {
     customerScope: "Ausgewähltes Konto",
     clearScope: "Eingrenzung aufheben",
     noSubscriptionsTitle: "Noch keine Abos",
-    noSubscriptions: "Sobald jemand ein Abo abschließt, sehen Sie hier den Tarif und den Status.",
+    noSubscriptions:
+      "Sobald jemand ein Abo abschließt, sehen Sie hier den Tarif und den Status.",
     noMatchingSubscriptions: "Keine Abonnements entsprechen den Filtern.",
     searchPlaceholder: "Nach E-Mail oder Name suchen...",
     refresh: "Aktualisieren",

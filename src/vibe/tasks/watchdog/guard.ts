@@ -410,7 +410,12 @@ export class TaskGuard {
       },
       logger,
     );
-    return TaskGuard.check(params.taskId, logger, new Date(), "after-billed-step");
+    return TaskGuard.check(
+      params.taskId,
+      logger,
+      new Date(),
+      "after-billed-step",
+    );
   }
 
   /** Distinct threads a task streamed on since `since` (for cancel fan-out). */

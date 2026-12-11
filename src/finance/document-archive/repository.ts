@@ -1,6 +1,19 @@
 import "server-only";
 
-import { and, asc, desc, eq, gt, ilike, inArray, lt, lte, or, type SQL, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  ilike,
+  inArray,
+  lt,
+  lte,
+  or,
+  type SQL,
+  sql,
+} from "drizzle-orm";
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
 import {
   type ErrorResponseType,
@@ -13,7 +26,10 @@ import { db } from "next-vibe/database";
 import type { EndpointLogger } from "next-vibe/logger/types";
 
 import { journalEntries } from "@/chart-of-accounts/db";
-import { JournalEntryStatus, JournalSourceType } from "@/chart-of-accounts/enum";
+import {
+  JournalEntryStatus,
+  JournalSourceType,
+} from "@/chart-of-accounts/enum";
 import { companies, companyMembers } from "@/companies/db";
 import { CompanyMemberRole } from "@/companies/enum";
 import { CompanyAuthRepository } from "@/companies/repository";
@@ -21,7 +37,11 @@ import { getDocumentAccess } from "@/finance/document-company-scope";
 import { paymentBills } from "@/payment/db";
 
 import { readOriginal, sha256 } from "./bytes";
-import { accountingOriginalHoldEvents, accountingOriginals, archiveColumns } from "./db";
+import {
+  accountingOriginalHoldEvents,
+  accountingOriginals,
+  archiveColumns,
+} from "./db";
 import type archive from "./definition";
 import type annualExport from "./export/definition";
 import type hold from "./hold/definition";
@@ -42,7 +62,13 @@ interface Context {
 
 function failure(
   ctx: Context,
-  type: "forbidden" | "missing" | "invalid" | "conflict" | "integrity" | "server",
+  type:
+    | "forbidden"
+    | "missing"
+    | "invalid"
+    | "conflict"
+    | "integrity"
+    | "server",
 ): ErrorResponseType {
   const { t } = scopedTranslation.scopedT(ctx.locale);
   const codes = {
@@ -70,10 +96,17 @@ async function transaction<T>(
 }
 
 function billScope(companyId: string, billId: string): SQL | undefined {
-  return and(eq(paymentBills.id, billId), eq(paymentBills.companyId, companyId));
+  return and(
+    eq(paymentBills.id, billId),
+    eq(paymentBills.companyId, companyId),
+  );
 }
 
-function visibleOriginal(companyId: string, billId: string, id: string): SQL | undefined {
+function visibleOriginal(
+  companyId: string,
+  billId: string,
+  id: string,
+): SQL | undefined {
   return and(
     eq(accountingOriginals.id, id),
     eq(accountingOriginals.companyId, companyId),
@@ -102,9 +135,15 @@ const holdColumns = {
   platform: accountingOriginalHoldEvents.platform,
 };
 
-type HoldEvent = Pick<typeof accountingOriginalHoldEvents.$inferSelect, keyof typeof holdColumns>;
+type HoldEvent = Pick<
+  typeof accountingOriginalHoldEvents.$inferSelect,
+  keyof typeof holdColumns
+>;
 
-async function holdOn(tx: Transaction, evidenceId: string): Promise<HoldEvent[]> {
+async function holdOn(
+  tx: Transaction,
+  evidenceId: string,
+): Promise<HoldEvent[]> {
   return tx
     .select(holdColumns)
     .from(accountingOriginalHoldEvents)
@@ -119,7 +158,9 @@ async function lockCompany(
   tx: Transaction,
   companyId: string,
   actor: string,
-): Promise<Pick<typeof companies.$inferSelect, "country" | "fiscalYearStart">[]> {
+): Promise<
+  Pick<typeof companies.$inferSelect, "country" | "fiscalYearStart">[]
+> {
   return tx
     .select({
       country: companies.country,
@@ -163,7 +204,8 @@ export class ArchiveRepository {
       if (data.billId && !bill) {
         return failure(ctx, "missing");
       }
-      const search = data.search && `%${data.search.replace(/[\\%_]/gu, "\\$&")}%`;
+      const search =
+        data.search && `%${data.search.replace(/[\\%_]/gu, "\\$&")}%`;
       const rows = await tx
         .select({
           ...archiveColumns,
@@ -180,9 +222,15 @@ export class ArchiveRepository {
         .where(
           and(
             eq(accountingOriginals.companyId, companyId),
-            data.billId ? eq(accountingOriginals.billId, data.billId) : undefined,
-            data.year ? eq(accountingOriginals.documentYear, data.year) : undefined,
-            data.before ? lt(accountingOriginals.sequence, data.before) : undefined,
+            data.billId
+              ? eq(accountingOriginals.billId, data.billId)
+              : undefined,
+            data.year
+              ? eq(accountingOriginals.documentYear, data.year)
+              : undefined,
+            data.before
+              ? lt(accountingOriginals.sequence, data.before)
+              : undefined,
             search
               ? or(
                   ilike(accountingOriginals.supplier, search),
@@ -203,7 +251,10 @@ export class ArchiveRepository {
         billNumber: bill?.number ?? null,
         selectedYear: data.year ?? null,
         selectedSearch: data.search ?? null,
-        next: rows.length > ARCHIVE_PAGE_SIZE ? (page.at(-1)?.sequence ?? null) : null,
+        next:
+          rows.length > ARCHIVE_PAGE_SIZE
+            ? (page.at(-1)?.sequence ?? null)
+            : null,
         originals: page.map(metadata),
       });
     });
@@ -213,117 +264,127 @@ export class ArchiveRepository {
     data: typeof archive.POST.types.RequestOutput,
     ctx: Context,
   ): Promise<ResponseType<typeof archive.POST.types.ResponseOutput>> {
-    return transaction<typeof archive.POST.types.ResponseOutput>(ctx, async (tx) => {
-      const [company] = await lockCompany(tx, data.companyId, ctx.actor);
-      if (
-        !company ||
-        !(await getDocumentAccess(ctx.actor, { companyId: data.companyId }, tx))?.canManage
-      ) {
-        return failure(ctx, "forbidden");
-      }
-      const [bill] = await tx
-        .select({
-          id: paymentBills.id,
-          documentDate: paymentBills.billDate,
-          billNumber: paymentBills.billNumber,
-          supplier: paymentBills.supplierName,
-          amount: paymentBills.total,
-          currency: paymentBills.currency,
-          journalEntryId: paymentBills.journalEntryId,
-        })
-        .from(paymentBills)
-        .where(billScope(data.companyId, data.billId))
-        .for("share");
-      if (!bill) {
-        return failure(ctx, "missing");
-      }
-      if (!bill.billNumber?.trim()) {
-        return failure(ctx, "invalid");
-      }
-      const upload = readOriginal(data.file, data.filename);
-      if (!upload) {
-        return failure(ctx, "invalid");
-      }
-      const documentDate = bill.documentDate.toISOString().slice(0, 10);
-      const documentYear = bill.documentDate.getUTCFullYear();
-      if (documentYear < 1900 || documentYear > 9999) {
-        return failure(ctx, "invalid");
-      }
-      const [posting] =
-        data.accountingDocument && bill.journalEntryId
-          ? await tx
-              .select({ date: journalEntries.date })
-              .from(journalEntries)
-              .where(
-                and(
-                  eq(journalEntries.id, bill.journalEntryId),
-                  eq(journalEntries.companyId, data.companyId),
-                  eq(journalEntries.sourceId, bill.id),
-                  eq(journalEntries.sourceType, JournalSourceType.AP_BILL),
-                  eq(journalEntries.status, JournalEntryStatus.POSTED),
-                ),
-              )
-              .limit(1)
-          : [];
-      const accountingYear = posting?.date.getUTCFullYear();
-      const country = company.country?.trim().toUpperCase() ?? null;
-      const retention = archiveRetention({
-        country,
-        documentDate,
-        accountingYear: documentYear,
-        accountingDocument: company.fiscalYearStart === 1 && accountingYear === documentYear,
-      });
-      const [inserted] = await tx
-        .insert(accountingOriginals)
-        .values({
-          ...retention,
-          companyId: data.companyId,
-          billId: bill.id,
-          documentDate,
-          documentYear,
-          billNumber: bill.billNumber.slice(0, 200),
-          supplier: bill.supplier.slice(0, 250),
-          amount: String(bill.amount),
-          currency: bill.currency,
+    return transaction<typeof archive.POST.types.ResponseOutput>(
+      ctx,
+      async (tx) => {
+        const [company] = await lockCompany(tx, data.companyId, ctx.actor);
+        if (
+          !company ||
+          !(
+            await getDocumentAccess(
+              ctx.actor,
+              { companyId: data.companyId },
+              tx,
+            )
+          )?.canManage
+        ) {
+          return failure(ctx, "forbidden");
+        }
+        const [bill] = await tx
+          .select({
+            id: paymentBills.id,
+            documentDate: paymentBills.billDate,
+            billNumber: paymentBills.billNumber,
+            supplier: paymentBills.supplierName,
+            amount: paymentBills.total,
+            currency: paymentBills.currency,
+            journalEntryId: paymentBills.journalEntryId,
+          })
+          .from(paymentBills)
+          .where(billScope(data.companyId, data.billId))
+          .for("share");
+        if (!bill) {
+          return failure(ctx, "missing");
+        }
+        if (!bill.billNumber?.trim()) {
+          return failure(ctx, "invalid");
+        }
+        const upload = readOriginal(data.file, data.filename);
+        if (!upload) {
+          return failure(ctx, "invalid");
+        }
+        const documentDate = bill.documentDate.toISOString().slice(0, 10);
+        const documentYear = bill.documentDate.getUTCFullYear();
+        if (documentYear < 1900 || documentYear > 9999) {
+          return failure(ctx, "invalid");
+        }
+        const [posting] =
+          data.accountingDocument && bill.journalEntryId
+            ? await tx
+                .select({ date: journalEntries.date })
+                .from(journalEntries)
+                .where(
+                  and(
+                    eq(journalEntries.id, bill.journalEntryId),
+                    eq(journalEntries.companyId, data.companyId),
+                    eq(journalEntries.sourceId, bill.id),
+                    eq(journalEntries.sourceType, JournalSourceType.AP_BILL),
+                    eq(journalEntries.status, JournalEntryStatus.POSTED),
+                  ),
+                )
+                .limit(1)
+            : [];
+        const accountingYear = posting?.date.getUTCFullYear();
+        const country = company.country?.trim().toUpperCase() ?? null;
+        const retention = archiveRetention({
           country,
-          filename: upload.filename,
-          mimeType: upload.mimeType,
-          extension: upload.extension,
-          length: upload.bytes.length,
-          contents: upload.bytes,
-          sha256: upload.sha256,
-          recordedBy: ctx.actor,
-          platform: ctx.platform,
-        })
-        .onConflictDoNothing({
-          target: [
-            accountingOriginals.companyId,
-            accountingOriginals.billId,
-            accountingOriginals.sha256,
-          ],
-        })
-        .returning({ id: accountingOriginals.id });
-      if (inserted) {
-        return success({ id: inserted.id, reused: false });
-      }
-      const [existing] = await tx
-        .select({
-          id: accountingOriginals.id,
-          contents: accountingOriginals.contents,
-        })
-        .from(accountingOriginals)
-        .where(
-          and(
-            eq(accountingOriginals.companyId, data.companyId),
-            eq(accountingOriginals.billId, bill.id),
-            eq(accountingOriginals.sha256, upload.sha256),
-          ),
-        )
-        .limit(1);
-      return existing?.contents.equals(upload.bytes)
-        ? success({ id: existing.id, reused: true })
-        : failure(ctx, "integrity");
-    });
+          documentDate,
+          accountingYear: documentYear,
+          accountingDocument:
+            company.fiscalYearStart === 1 && accountingYear === documentYear,
+        });
+        const [inserted] = await tx
+          .insert(accountingOriginals)
+          .values({
+            ...retention,
+            companyId: data.companyId,
+            billId: bill.id,
+            documentDate,
+            documentYear,
+            billNumber: bill.billNumber.slice(0, 200),
+            supplier: bill.supplier.slice(0, 250),
+            amount: String(bill.amount),
+            currency: bill.currency,
+            country,
+            filename: upload.filename,
+            mimeType: upload.mimeType,
+            extension: upload.extension,
+            length: upload.bytes.length,
+            contents: upload.bytes,
+            sha256: upload.sha256,
+            recordedBy: ctx.actor,
+            platform: ctx.platform,
+          })
+          .onConflictDoNothing({
+            target: [
+              accountingOriginals.companyId,
+              accountingOriginals.billId,
+              accountingOriginals.sha256,
+            ],
+          })
+          .returning({ id: accountingOriginals.id });
+        if (inserted) {
+          return success({ id: inserted.id, reused: false });
+        }
+        const [existing] = await tx
+          .select({
+            id: accountingOriginals.id,
+            contents: accountingOriginals.contents,
+          })
+          .from(accountingOriginals)
+          .where(
+            and(
+              eq(accountingOriginals.companyId, data.companyId),
+              eq(accountingOriginals.billId, bill.id),
+              eq(accountingOriginals.sha256, upload.sha256),
+            ),
+          )
+          .limit(1);
+        return existing?.contents.equals(upload.bytes)
+          ? success({ id: existing.id, reused: true })
+          : failure(ctx, "integrity");
+      },
+    );
   }
 
   static original(
@@ -331,7 +392,10 @@ export class ArchiveRepository {
     ctx: Context,
   ): Promise<ResponseType<typeof original.POST.types.ResponseOutput>> {
     return transaction(ctx, async (tx) => {
-      if (!(await getDocumentAccess(ctx.actor, { companyId: data.companyId }, tx))?.canManage) {
+      if (
+        !(await getDocumentAccess(ctx.actor, { companyId: data.companyId }, tx))
+          ?.canManage
+      ) {
         return failure(ctx, "forbidden");
       }
       const [row] = await tx
@@ -359,7 +423,9 @@ export class ArchiveRepository {
         .where(
           and(
             eq(accountingOriginalHoldEvents.evidenceId, row.id),
-            data.before ? lt(accountingOriginalHoldEvents.sequence, data.before) : undefined,
+            data.before
+              ? lt(accountingOriginalHoldEvents.sequence, data.before)
+              : undefined,
           ),
         )
         .orderBy(desc(accountingOriginalHoldEvents.sequence))
@@ -381,7 +447,10 @@ export class ArchiveRepository {
           ).success,
           currentHold: event?.sequence ?? 0,
           events: events.map(metadata),
-          next: eventRows.length > ARCHIVE_PAGE_SIZE ? (events.at(-1)?.sequence ?? null) : null,
+          next:
+            eventRows.length > ARCHIVE_PAGE_SIZE
+              ? (events.at(-1)?.sequence ?? null)
+              : null,
           contents: bytes.toString("base64"),
         },
         { headers: { "Cache-Control": "private, no-store" } },
@@ -394,7 +463,10 @@ export class ArchiveRepository {
     ctx: Context,
   ): Promise<ResponseType<typeof hold.POST.types.ResponseOutput>> {
     return transaction(ctx, async (tx) => {
-      if (!(await getDocumentAccess(ctx.actor, { companyId: data.companyId }, tx))?.canManage) {
+      if (
+        !(await getDocumentAccess(ctx.actor, { companyId: data.companyId }, tx))
+          ?.canManage
+      ) {
         return failure(ctx, "forbidden");
       }
       // Only company owners/admins can release. Accountants can place holds.
@@ -428,7 +500,10 @@ export class ArchiveRepository {
         .where(
           and(
             eq(accountingOriginalHoldEvents.evidenceId, row.id),
-            eq(accountingOriginalHoldEvents.previousSequence, data.previousSequence),
+            eq(
+              accountingOriginalHoldEvents.previousSequence,
+              data.previousSequence,
+            ),
           ),
         )
         .limit(1);
@@ -467,10 +542,13 @@ export class ArchiveRepository {
   ): Promise<ResponseType<typeof annualExport.POST.types.ResponseOutput>> {
     return transaction(ctx, async (tx) => {
       const locked =
-        data.until === undefined ? await lockCompany(tx, data.companyId, ctx.actor) : undefined;
+        data.until === undefined
+          ? await lockCompany(tx, data.companyId, ctx.actor)
+          : undefined;
       if (
         locked?.length === 0 ||
-        !(await getDocumentAccess(ctx.actor, { companyId: data.companyId }, tx))?.canManage
+        !(await getDocumentAccess(ctx.actor, { companyId: data.companyId }, tx))
+          ?.canManage
       ) {
         return failure(ctx, "forbidden");
       }
@@ -499,7 +577,12 @@ export class ArchiveRepository {
         const boundaries = await tx
           .select({ sequence: accountingOriginals.sequence })
           .from(accountingOriginals)
-          .where(and(yearScope, inArray(accountingOriginals.sequence, [after, until])));
+          .where(
+            and(
+              yearScope,
+              inArray(accountingOriginals.sequence, [after, until]),
+            ),
+          );
         if (boundaries.length !== 2) {
           return failure(ctx, "invalid");
         }

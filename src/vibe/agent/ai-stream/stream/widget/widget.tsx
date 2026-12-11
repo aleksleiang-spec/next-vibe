@@ -113,7 +113,8 @@ function AiStreamChatArea(): JSX.Element {
   const threadIdToRender =
     activeThreadId && activeThreadId !== NEW_MESSAGE_ID ? activeThreadId : null;
   const isPendingNewThread = useChatStore(
-    (s) => threadIdToRender !== null && s.pendingNewThreadIds.has(threadIdToRender),
+    (s) =>
+      threadIdToRender !== null && s.pendingNewThreadIds.has(threadIdToRender),
   );
 
   // The page-load messages seed the thread's cache once per page; reopening

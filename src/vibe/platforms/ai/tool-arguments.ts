@@ -63,7 +63,9 @@ function summarizeField(field: FieldSchema, depth: number): string {
       return `${field.type} (${bounds.join(", ")})`;
     }
   }
-  return Array.isArray(field.type) ? field.type.join("|") : (field.type ?? "any");
+  return Array.isArray(field.type)
+    ? field.type.join("|")
+    : (field.type ?? "any");
 }
 
 export function toolSchemaSummary(schema: JSONSchema7): string {

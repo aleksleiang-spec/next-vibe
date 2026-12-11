@@ -65,7 +65,9 @@ export function ImageGenerationWidget({ field }: CliWidgetProps): JSX.Element {
     if (!value) {
       return "";
     }
-    return value.refusal?.message ?? (isMcp ? renderMcp(value) : renderCli(value));
+    return (
+      value.refusal?.message ?? (isMcp ? renderMcp(value) : renderCli(value))
+    );
   }, [field.value, isMcp]);
 
   if (!output) {

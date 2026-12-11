@@ -108,7 +108,8 @@ export const translations: typeof enTranslations = {
       reviewPeriods: "Verifica e chiudi",
       cashAsOf: "Saldi contabili registrati fino a oggi",
       cashLastPosted: "Ultima registrazione cassa/banca del {{timestamp}}",
-      cashCalculatedAt: "Calcolato il {{timestamp}} (nessuna registrazione cassa/banca ancora presente)",
+      cashCalculatedAt:
+        "Calcolato il {{timestamp}} (nessuna registrazione cassa/banca ancora presente)",
       openCompanies: "Gestisci aziende",
       selectCompanyHint:
         "Seleziona un'azienda sopra per consultare saldi, periodo aperto e report.",

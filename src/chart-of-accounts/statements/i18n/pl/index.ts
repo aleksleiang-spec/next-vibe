@@ -80,7 +80,8 @@ export const translations: typeof enTranslations = {
     changed: "Sporządź arkusz ponownie i sprawdź aktualne kwoty.",
   },
   blocker: {
-    entity: "Ten formularz jest przeznaczony dla uprawnionych spółek. Dla działalności jednoosobowej użyj arkusza księgi głównej.",
+    entity:
+      "Ten formularz jest przeznaczony dla uprawnionych spółek. Dla działalności jednoosobowej użyj arkusza księgi głównej.",
     country:
       "Brak zweryfikowanego układu sprawozdania dla tego kraju. Sprawdź arkusz z księgi głównej.",
     fiscal: "Potwierdź początek roku obrotowego i wybierz rok zakończony.",

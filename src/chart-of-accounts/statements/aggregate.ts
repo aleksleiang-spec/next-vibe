@@ -2,8 +2,8 @@ import { AccountType, LineType, PeriodStatus } from "../enum";
 import type {
   BookAccount,
   BookLine,
-  FiscalRange,
   FiscalPeriods,
+  FiscalRange,
   StatementBook,
 } from "./ledger";
 import type { BlockerCode } from "./model";
@@ -103,14 +103,18 @@ export function aggregateBook(
   for (const line of book.entries) {
     const inPeriod = line.date >= range.from && line.date <= range.through;
     const inWindow = line[column];
-    if ((!inPeriod && selectedPeriodIds.has(line.periodId)) || (inPeriod && !inWindow)) {
+    if (
+      (!inPeriod && selectedPeriodIds.has(line.periodId)) ||
+      (inPeriod && !inWindow)
+    ) {
       finding("journal", line.entryId);
       complete = false;
     }
     if (!inWindow) {
       continue;
     }
-    const turnover = inPeriod && line.operating && !proof.openingIds.has(line.entryId);
+    const turnover =
+      inPeriod && line.operating && !proof.openingIds.has(line.entryId);
     const entry = entries.get(line.entryId) ?? {
       count: 0,
       balance: BigInt(0),

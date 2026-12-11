@@ -830,8 +830,7 @@ export const translations: typeof enTranslations = {
       },
       pay: {
         question: "Jak mogę zapłacić?",
-        answer:
-          "Kartą przez Whop albo kryptowalutą przez NOWPayments.",
+        answer: "Kartą przez Whop albo kryptowalutą przez NOWPayments.",
       },
       more: "Więcej odpowiedzi w centrum pomocy",
     },

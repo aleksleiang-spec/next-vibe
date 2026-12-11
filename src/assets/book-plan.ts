@@ -70,7 +70,7 @@ export function buildBookPlan(input: BookPlanInput): BookPlan {
   let cumulativeUnits = BigInt(0);
 
   const periods: BookPlanPeriod[] = [];
-  for (let from = firstDay; from < accrualEnd; ) {
+  for (let from = firstDay; from < accrualEnd;) {
     const currentDay = new Date(from);
     const through = Math.min(startOfMonth(currentDay, 1).getTime(), accrualEnd);
     const elapsedDays = BigInt((through - firstDay) / MS_PER_DAY);

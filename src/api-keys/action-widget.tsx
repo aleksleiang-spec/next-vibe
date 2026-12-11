@@ -136,7 +136,10 @@ function BoundKeyCreation({
         {
           name: input.name.trim(),
           monthlySpendLimit: input.cap === "" ? undefined : Number(input.cap),
+<<<<<<< Updated upstream
           acceptProviderPolicies: input.acceptProviderPolicies,
+=======
+>>>>>>> Stashed changes
           review,
         },
         undefined,
@@ -155,6 +158,7 @@ function BoundKeyCreation({
   const restored = state.kind === "editing" ? state.input : undefined;
   const name = draftName ?? restored?.name ?? "";
   const cap = draftCap ?? restored?.cap ?? "";
+<<<<<<< Updated upstream
   const accepted = draftAccepted ?? restored?.acceptProviderPolicies ?? false;
   const parsed = apiKeyCreateDraftSchema.safeParse({
     name,
@@ -165,6 +169,12 @@ function BoundKeyCreation({
     name: "valid",
     cap,
     acceptProviderPolicies: true,
+=======
+  const parsed = apiKeyCreateDraftSchema.safeParse({ name, cap });
+  const capValid = apiKeyCreateDraftSchema.safeParse({
+    name: "valid",
+    cap,
+>>>>>>> Stashed changes
   }).success;
   const reviewName =
     state.kind === "review" ? state.input.name.trim() : undefined;
@@ -267,7 +277,10 @@ function BoundKeyCreation({
                   action.edit();
                   setName("");
                   setCap("");
+<<<<<<< Updated upstream
                   setAccepted(false);
+=======
+>>>>>>> Stashed changes
                 }}
               >
                 {t("widget.create")}

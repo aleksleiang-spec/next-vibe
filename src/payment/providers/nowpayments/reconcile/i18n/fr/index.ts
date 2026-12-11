@@ -9,7 +9,8 @@ export const translations: typeof enTranslations = {
     tag: "Paiements",
     container: {
       title: "Rapprocher NOWPayments",
-      description: "Les commandes avec un ID de paiement enregistré sont vérifiées chez NOWPayments",
+      description:
+        "Les commandes avec un ID de paiement enregistré sont vérifiées chez NOWPayments",
     },
     fields: {
       lookbackDays: {
@@ -38,13 +39,17 @@ export const translations: typeof enTranslations = {
       },
       forbidden: {
         title: "Interdit",
-        description: "Seuls les administrateurs peuvent rapprocher les paiements",
+        description:
+          "Seuls les administrateurs peuvent rapprocher les paiements",
       },
       server: {
         title: "Erreur serveur",
         description: "Les paiements NOWPayments n'ont pas pu être rapprochés",
       },
-      unknown: { title: "Erreur inconnue", description: "Une erreur est survenue" },
+      unknown: {
+        title: "Erreur inconnue",
+        description: "Une erreur est survenue",
+      },
       validation: {
         title: "Saisie invalide",
         description: "Vérifiez les valeurs des jours et de la limite",
@@ -52,7 +57,8 @@ export const translations: typeof enTranslations = {
     },
     success: {
       title: "Paiements rapprochés",
-      description: "Les commandes crypto non réglées ont été vérifiées chez NOWPayments",
+      description:
+        "Les commandes crypto non réglées ont été vérifiées chez NOWPayments",
     },
   },
   task: {

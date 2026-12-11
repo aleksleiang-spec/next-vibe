@@ -2577,6 +2577,18 @@ export const translations: typeof enTranslations = {
         broad: "Breit",
       },
     },
+    taskAgent: {
+      name: "Aufgaben-Agent",
+      tagline: "Die Arbeit übernehmen",
+      description:
+        "Ein eigenständiger Coding-Agent, der Aufgaben aufteilt, begrenzte Teilaufgaben delegiert, Änderungen prüft und Ergebnisse meldet.",
+      suggestedPrompts: {
+        0: "Übernimm diese Aufgabe und erledige sie vollständig",
+        1: "Delegiere diese Arbeit, verfolge den Fortschritt und prüfe das Ergebnis",
+        2: "Untersuche das Repository und behebe das wichtigste Problem",
+        3: "Wandle dieses Ziel in ausführbare Aufgaben um und starte sie",
+      },
+    },
     skillCreator: {
       name: "Skill-Ersteller",
       description:

@@ -144,17 +144,18 @@ export function ExchangeRateListWidget(
               }
             />
           </Div>
-          {interactive && (data.rates.length > 0 || filter.trim().length > 0) && (
-            <Div className="max-w-xs">
-              <Input
-                type="text"
-                value={filter}
-                onChange={(e) => setFilter(String(e.target.value))}
-                placeholder={t("fields.currency")}
-                aria-label={t("fields.currency")}
-              />
-            </Div>
-          )}
+          {interactive &&
+            (data.rates.length > 0 || filter.trim().length > 0) && (
+              <Div className="max-w-xs">
+                <Input
+                  type="text"
+                  value={filter}
+                  onChange={(e) => setFilter(String(e.target.value))}
+                  placeholder={t("fields.currency")}
+                  aria-label={t("fields.currency")}
+                />
+              </Div>
+            )}
           {visibleRates.length === 0 ? (
             <EmptyBlock title={t("list.empty")} />
           ) : (

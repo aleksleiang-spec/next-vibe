@@ -102,7 +102,8 @@ export const translations = {
       reviewPeriods: "Review & close",
       cashAsOf: "Posted ledger balances through today",
       cashLastPosted: "Last posted cash/bank entry {{timestamp}}",
-      cashCalculatedAt: "Calculated {{timestamp}} (no posted cash/bank entries yet)",
+      cashCalculatedAt:
+        "Calculated {{timestamp}} (no posted cash/bank entries yet)",
       openCompanies: "Manage companies",
       selectCompanyHint:
         "Choose a company above to see balances, current period and accounting shortcuts.",

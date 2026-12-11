@@ -1,7 +1,8 @@
 import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
-  guardianConsent: "Ak máte menej ako 18 rokov, na nákup alebo predplatné potrebujete súhlas rodiča alebo iného zákonného zástupcu.",
+  guardianConsent:
+    "Ak máte menej ako 18 rokov, na nákup alebo predplatné potrebujete súhlas rodiča alebo iného zákonného zástupcu.",
   // Main checkout titles and descriptions
   title: "Začať platbu za predplatné",
   titleShort: "Platba",
@@ -229,8 +230,7 @@ export const translations: typeof enTranslations = {
       other: "Platba bola zamietnutá.",
     },
     retryCard: "Skúsiť znova kartou",
-    retryCardHint:
-      "Iná karta funguje na tej istej stránke.",
+    retryCardHint: "Iná karta funguje na tej istej stránke.",
     payCrypto: "Zaplatiť kryptom",
     payCryptoHint:
       "Bitcoin, USDT, Ethereum a viac ako 100 mincí. Bez banky medzi tým.",

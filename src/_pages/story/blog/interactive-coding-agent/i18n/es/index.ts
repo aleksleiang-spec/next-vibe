@@ -24,7 +24,8 @@ export const translations: typeof enTranslations = {
   },
   modes: {
     title: "Dos modos",
-    intro: "Lánzalo y recoge el resultado, o míralo trabajar y corrígelo sobre la marcha.",
+    intro:
+      "Lánzalo y recoge el resultado, o míralo trabajar y corrígelo sobre la marcha.",
     batch: {
       label: "Predeterminado",
       title: "Batch",
@@ -51,9 +52,9 @@ export const translations: typeof enTranslations = {
     step4Body:
       "El prompt lleva una línea extra: al terminar, llama a complete-task en el servidor MCP de esta instancia con este id de tarea.",
     step5Title: "El resultado llega a tu conversación",
-    step5Body:
-      "complete-task entrega la salida y la conversación continúa.",
-    codeCaption: "La línea que se añade a cada prompt interactivo de Claude Code:",
+    step5Body: "complete-task entrega la salida y la conversación continúa.",
+    codeCaption:
+      "La línea que se añade a cada prompt interactivo de Claude Code:",
   },
   whatsNew: {
     title: "Novedad: funciona entre instancias",

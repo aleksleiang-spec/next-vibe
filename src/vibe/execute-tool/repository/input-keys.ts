@@ -52,14 +52,13 @@ export function splitUrlPathArgs(
   const parsedParams = parsed.success
     ? parsedPathParamsSchema.safeParse(parsed.data)
     : null;
-  const urlPathParams: Record<string, WidgetData> =
-    parsedParams?.success
-      ? parsedParams.data
-      : Object.fromEntries(
-          (declaredKeys(schema) ?? [])
-            .filter((key) => Object.hasOwn(args, key))
-            .map((key) => [key, args[key]]),
-        );
+  const urlPathParams: Record<string, WidgetData> = parsedParams?.success
+    ? parsedParams.data
+    : Object.fromEntries(
+        (declaredKeys(schema) ?? [])
+          .filter((key) => Object.hasOwn(args, key))
+          .map((key) => [key, args[key]]),
+      );
   const data = Object.fromEntries(
     Object.entries(args).filter(([key]) => !Object.hasOwn(urlPathParams, key)),
   );

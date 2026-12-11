@@ -31,8 +31,7 @@ export const translations: typeof enTranslations = {
       "La IA arregla el error de TypeScript escribiendo una línea y te dice: «El error de tipo está resuelto».",
     smokeDetector:
       "Sí. Técnicamente. Igual que tapar el detector de humo con cinta resuelve una alarma de incendio.",
-    introducingChecker:
-      "Para acabar con eso construí @next-vibe/checker.",
+    introducingChecker: "Para acabar con eso construí @next-vibe/checker.",
   },
   anyProblem: {
     title: "El problema de `any`",
@@ -73,12 +72,12 @@ export const translations: typeof enTranslations = {
       "El comando `vibe-check mcp` inicia un servidor MCP con la herramienta `check`. La IA llama a esa herramienta y recibe errores estructurados, con paginación y filtros por ruta.",
     parallel: "en paralelo",
     unifiedErrors: "Lista de errores unificada",
-    unifiedErrorsDescription: "Una sola salida. Corrige hasta que quede limpia.",
+    unifiedErrorsDescription:
+      "Una sola salida. Corrige hasta que quede limpia.",
   },
   plugins: {
     title: "Plugins propios",
-    linterIsDocumentation:
-      "El linter es la documentación. Y se hace cumplir.",
+    linterIsDocumentation: "El linter es la documentación. Y se hace cumplir.",
     jsxPluginTitle: "Plugin jsx-capitalization",
     jsxPluginDescription:
       "Marca los elementos JSX en minúscula y el mensaje de error te dice exactamente qué importar en su lugar:",
@@ -145,7 +144,8 @@ export const translations: typeof enTranslations = {
   },
   install: {
     title: "Consigue @next-vibe/checker",
-    subtitle: "Funciona en cualquier proyecto TypeScript. No solo en next-vibe.",
+    subtitle:
+      "Funciona en cualquier proyecto TypeScript. No solo en next-vibe.",
     installDescription:
       "El verificador está disponible como paquete npm independiente. Funciona en cualquier proyecto TypeScript, no solo en NextVibe. No necesitas ninguna otra parte del framework.",
     thenRun: "Después ejecuta:",

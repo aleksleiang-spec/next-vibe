@@ -43,11 +43,18 @@ export function RecordTable({
   empty,
 }: RecordTableProps): JSX.Element {
   if (rows.length === 0 && empty) {
-    return <EmptyBlock size="page" className="rounded-lg border bg-card" {...empty} />;
+    return (
+      <EmptyBlock
+        size="page"
+        className="rounded-lg border bg-card"
+        {...empty}
+      />
+    );
   }
 
   const totals = footerRows ?? (footer ? [{ id: "total", cells: footer }] : []);
-  const hasCompact = compact !== null && compact !== undefined && compact !== false;
+  const hasCompact =
+    compact !== null && compact !== undefined && compact !== false;
   const wide = columns.length > 4;
   return (
     <>
@@ -91,16 +98,18 @@ export function RecordTable({
                     </TableCell>
                   ))}
                 </TableRow>
-                {row.expanded !== null && row.expanded !== undefined && row.expanded !== false && (
-                  <TableRow>
-                    <TableCell
-                      colSpan={columns.length}
-                      className="bg-muted/20 p-3"
-                    >
-                      {row.expanded}
-                    </TableCell>
-                  </TableRow>
-                )}
+                {row.expanded !== null &&
+                  row.expanded !== undefined &&
+                  row.expanded !== false && (
+                    <TableRow>
+                      <TableCell
+                        colSpan={columns.length}
+                        className="bg-muted/20 p-3"
+                      >
+                        {row.expanded}
+                      </TableCell>
+                    </TableRow>
+                  )}
               </Fragment>
             ))}
           </TableBody>

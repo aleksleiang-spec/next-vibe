@@ -252,7 +252,9 @@ const { POST } = createEndpoint({
     scope: "platform",
     recordOf: "customer",
     preview: { title: "adminAdd.post.title" },
-    eligibility: { endpoint: { method: Methods.GET, path: ["credits", "admin-add"] } },
+    eligibility: {
+      endpoint: { method: Methods.GET, path: ["credits", "admin-add"] },
+    },
   },
 
   options: {

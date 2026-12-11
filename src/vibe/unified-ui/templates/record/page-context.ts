@@ -7,7 +7,8 @@ declare global {
 }
 
 // The renderer and lazy widgets can load separate evaluations of the module.
-export const RecordPageContext = (globalThis.__vibeRecordPageContext ??= createContext(false));
+export const RecordPageContext = (globalThis.__vibeRecordPageContext ??=
+  createContext(false));
 
 export function useRecordPage(): boolean {
   return useContext(RecordPageContext);

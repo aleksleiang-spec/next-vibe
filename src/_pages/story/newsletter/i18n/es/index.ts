@@ -47,8 +47,7 @@ export const translations: typeof enTranslations = {
       },
       benefit4: {
         title: "Ofertas solo para suscriptores",
-        description:
-          "Descuentos y acceso anticipado antes que nadie.",
+        description: "Descuentos y acceso anticipado antes que nadie.",
       },
     },
     frequency: {
@@ -72,8 +71,7 @@ export const translations: typeof enTranslations = {
       subtitle: "Gestiona tu suscripción a la newsletter",
       emailProvided: {
         title: "Confirmar cancelación",
-        description:
-          "¿Seguro que quieres darte de baja de nuestra newsletter?",
+        description: "¿Seguro que quieres darte de baja de nuestra newsletter?",
       },
       unsubscribeButton: "Cancelar suscripción",
       subscribeText: "¿Cambiaste de opinión?",

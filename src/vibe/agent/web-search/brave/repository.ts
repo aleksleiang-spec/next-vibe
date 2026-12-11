@@ -235,7 +235,8 @@ export class BraveSearchRepository {
       const newsResults = config.includeNews ? data.news?.results : undefined;
       config.observeSupplier?.({
         status: response.status,
-        resultSectionPresent: Array.isArray(webResults) || Array.isArray(newsResults),
+        resultSectionPresent:
+          Array.isArray(webResults) || Array.isArray(newsResults),
         suppliedCount: (webResults?.length ?? 0) + (newsResults?.length ?? 0),
         acceptedCount: results.length,
       });

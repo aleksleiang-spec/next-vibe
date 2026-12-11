@@ -46,7 +46,8 @@ export const translations: typeof enTranslations = {
       line3: "  repository.ts    ← come lo fa",
       line4: "  route.ts         ← la fa esistere ovunque",
       line5: "  widget.tsx       ← UI React personalizzata (facoltativa)",
-      line6: "  widget.cli.tsx   ← UI da terminale personalizzata (facoltativa)",
+      line6:
+        "  widget.cli.tsx   ← UI da terminale personalizzata (facoltativa)",
     },
     explanation:
       "Tutto qui. Una cartella. Tre file obbligatori. E grazie a quei tre file, la funzione esiste contemporaneamente su un massimo di 13 piattaforme.",
@@ -59,7 +60,8 @@ export const translations: typeof enTranslations = {
     platforms: {
       webApi: {
         label: "Web API",
-        description: "Endpoint REST, validato in automatico, completamente tipizzato",
+        description:
+          "Endpoint REST, validato in automatico, completamente tipizzato",
       },
       reactUi: {
         label: "UI React",
@@ -67,16 +69,17 @@ export const translations: typeof enTranslations = {
       },
       cli: {
         label: "CLI",
-        description: "Ogni endpoint è un comando con flag generati in automatico",
+        description:
+          "Ogni endpoint è un comando con flag generati in automatico",
       },
       aiTool: {
         label: "Schema per strumenti IA",
-        description:
-          "Schema di function calling generato in automatico",
+        description: "Schema di function calling generato in automatico",
       },
       mcpServer: {
         label: "Server MCP",
-        description: "Collegalo a Claude Desktop, Cursor o qualsiasi client MCP",
+        description:
+          "Collegalo a Claude Desktop, Cursor o qualsiasi client MCP",
       },
       reactNative: {
         label: "React Native",
@@ -127,7 +130,8 @@ export const translations: typeof enTranslations = {
     codeComment: "// Questo unico array decide dove compare la funzione",
     cliOff: "  CLI_OFF,         // la blocca nella CLI",
     mcpVisible: "  MCP_VISIBLE,     // la aggiunge agli strumenti MCP",
-    remoteSkill: "  REMOTE_SKILL,    // la mette nel file delle skill per agenti",
+    remoteSkill:
+      "  REMOTE_SKILL,    // la mette nel file delle skill per agenti",
     productionOff: "  PRODUCTION_OFF,  // la disattiva in produzione",
     para2:
       "Stessa definizione. Stesso posto. Nessun file di configurazione da sincronizzare. Nessun sistema di permessi separato per piattaforma.",
@@ -211,7 +215,8 @@ export const translations: typeof enTranslations = {
     repositoryTitle: "repository.ts: mai un throw",
     repositoryPara:
       "Le funzioni del repository restituiscono gli errori come dati tipizzati ed espliciti. Chi le chiama può gestirli e l’IA può ragionare sui casi di errore. Niente eccezioni a sorpresa.",
-    repositoryCodeComment: "// Restituisce ResponseType<T> - non lancia mai eccezioni",
+    repositoryCodeComment:
+      "// Restituisce ResponseType<T> - non lancia mai eccezioni",
     routeTitle: "route.ts: tutto il ponte",
     routePara:
       "route.ts collega la definizione all'handler. endpointsHandler si occupa di validazione, autenticazione, logging ed esposizione su tutte le 13 piattaforme. La logica di business vera è una riga.",
@@ -223,8 +228,7 @@ export const translations: typeof enTranslations = {
     statLanguages: "Tre lingue",
     statLanguagesDetail:
       'Controllate in compilazione: t("typo.here") è un errore del compilatore',
-    statsClosing:
-      "Non è una convenzione. È imposto in fase di build.",
+    statsClosing: "Non è una convenzione. È imposto in fase di build.",
   },
 
   onePatternQuote: "Un solo pattern. Ripetuto 374 volte.",

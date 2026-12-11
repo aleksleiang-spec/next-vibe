@@ -53,7 +53,9 @@ export const statutoryFilings = pgTable(
     artifactMime: text("artifact_mime").notNull(),
     artifactSha256: text("artifact_sha256").notNull(),
     artifactContents: text("artifact_contents").notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
     createdBy: uuid("created_by").notNull(),
     createdPlatform: text("created_platform").notNull(),
     downloadedAt: timestamp("downloaded_at", { withTimezone: true }),
@@ -97,9 +99,19 @@ export const statutoryFilings = pgTable(
       row.country,
       row.receiptReferenceKey,
     ),
-    unique("statutory_filings_receipt_hash_key").on(row.companyId, row.receiptSha256),
-    index("statutory_filings_company_history_idx").on(row.companyId, row.createdAt, row.id),
-    check("statutory_filings_period_order", sql`${row.periodFrom} <= ${row.periodTo}`),
+    unique("statutory_filings_receipt_hash_key").on(
+      row.companyId,
+      row.receiptSha256,
+    ),
+    index("statutory_filings_company_history_idx").on(
+      row.companyId,
+      row.createdAt,
+      row.id,
+    ),
+    check(
+      "statutory_filings_period_order",
+      sql`${row.periodFrom} <= ${row.periodTo}`,
+    ),
     check(
       "statutory_filings_relation_pair",
       sql`(${row.previousId} is null) = (${row.relation} is null) and ${row.previousId} is distinct from ${row.id}`,

@@ -727,8 +727,7 @@ export const translations: typeof enTranslations = {
   footer: {
     newsletter: {
       title: "Bądź na bieżąco",
-      subtitle:
-        "Nowe modele bez cenzury i nowości prosto na Twoją skrzynkę.",
+      subtitle: "Nowe modele bez cenzury i nowości prosto na Twoją skrzynkę.",
     },
     tagline: "Rozmawiaj, twórz, łącz się. Tekst, obrazy, wideo i muzyka.",
     privacyTagline:

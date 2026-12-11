@@ -12,12 +12,18 @@ export interface FilingOriginal {
   sha256: string;
 }
 
-export function readFilingOriginal(contents: string, name: string): FilingOriginal | null {
+export function readFilingOriginal(
+  contents: string,
+  name: string,
+): FilingOriginal | null {
   if (!contents || contents.length > MAX_FILING_BASE64_LENGTH) {
     return null;
   }
   const bytes = Buffer.from(contents, "base64");
-  if (bytes.length > MAX_FILING_FILE_BYTES || bytes.toString("base64") !== contents) {
+  if (
+    bytes.length > MAX_FILING_FILE_BYTES ||
+    bytes.toString("base64") !== contents
+  ) {
     return null;
   }
   const pdf =
@@ -42,7 +48,9 @@ export function readFilingOriginal(contents: string, name: string): FilingOrigin
 
 // Run only after the registered local XSD has validated the document. Check the
 // exact filing identity in the immutable XML, including the official R/O/D code.
-export async function readControlStatementIdentity(xml: string): Promise<string | null> {
+export async function readControlStatementIdentity(
+  xml: string,
+): Promise<string | null> {
   const identity = "/*/*[local-name()='Identifikacia']";
   const period = `${identity}/*[local-name()='Obdobie']`;
   const fields = [
@@ -55,11 +63,19 @@ export async function readControlStatementIdentity(xml: string): Promise<string 
   return parseXml(xml, `concat(${fields.join(", '|', ")})`);
 }
 
-export async function readFilingXmlRoot(original: FilingOriginal): Promise<string | null> {
-  return parseXml(Buffer.from(original.contents, "base64").toString("utf8"), "local-name(/*)");
+export async function readFilingXmlRoot(
+  original: FilingOriginal,
+): Promise<string | null> {
+  return parseXml(
+    Buffer.from(original.contents, "base64").toString("utf8"),
+    "local-name(/*)",
+  );
 }
 
-async function parseXml(xml: string, expression: string): Promise<string | null> {
+async function parseXml(
+  xml: string,
+  expression: string,
+): Promise<string | null> {
   const args = ["--nonet", "--nocatalogs", "--xpath", expression, "-"];
   try {
     if (typeof Bun !== "undefined") {
@@ -75,7 +91,9 @@ async function parseXml(xml: string, expression: string): Promise<string | null>
       return code === 0 ? output.trim() : null;
     }
     return await new Promise((resolve) => {
-      const child = spawn("xmllint", args, { stdio: ["pipe", "pipe", "ignore"] });
+      const child = spawn("xmllint", args, {
+        stdio: ["pipe", "pipe", "ignore"],
+      });
       let output = "";
       child.stdout.setEncoding("utf8").on("data", (value: string) => {
         output += value;

@@ -22,7 +22,8 @@ export const translations: typeof enTranslations = {
     save: "Guardar borrador",
     saved: "Borrador registrado",
     statementDates: "Introduce ambas fechas en formato AAAA-MM-DD.",
-    vatPeriod: "Usa AAAA-MM, de AAAA-Q1 a AAAA-Q4 o AAAA para una presentación anual.",
+    vatPeriod:
+      "Usa AAAA-MM, de AAAA-Q1 a AAAA-Q4 o AAAA para una presentación anual.",
     controlHelp:
       "Deja el archivo vacío para preparar un KVDPH ordinario a partir del informe. Adjunta el XML oficial para rectificar o sustituir una presentación confirmada.",
     attachmentHelp:
@@ -56,7 +57,8 @@ export const translations: typeof enTranslations = {
   },
   original: {
     title: "Justificante oficial original",
-    description: "Descarga el archivo exacto que se adjuntó al registrar el justificante.",
+    description:
+      "Descarga el archivo exacto que se adjuntó al registrar el justificante.",
   },
   fields: {
     company: "Empresa",
@@ -125,8 +127,10 @@ export const translations: typeof enTranslations = {
     server: "La operación ha fallado. Vuelve a intentarlo.",
     unsaved: "Revisa los cambios sin guardar.",
     period: "Introduce un período válido para este tipo de presentación.",
-    previous: "Elige una presentación anterior de la misma empresa, formulario, período y modo.",
-    artifact: "Adjunta el PDF o XML exacto y verifica el código del formulario.",
+    previous:
+      "Elige una presentación anterior de la misma empresa, formulario, período y modo.",
+    artifact:
+      "Adjunta el PDF o XML exacto y verifica el código del formulario.",
     control:
       "El estado de control debe corresponder al formulario oficial, la empresa, el período y la modalidad, y superar la validación XSD.",
     receipt:

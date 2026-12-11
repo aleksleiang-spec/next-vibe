@@ -82,7 +82,8 @@ export const translations: typeof enTranslations = {
       "Erstellen Sie die Arbeitsunterlage erneut und prüfen Sie die aktuellen Zahlen.",
   },
   blocker: {
-    entity: "Das Abschlussformular gilt für die unterstützten Gesellschaften. Nutzen Sie für Einzelunternehmen die Arbeitsunterlage aus dem Hauptbuch.",
+    entity:
+      "Das Abschlussformular gilt für die unterstützten Gesellschaften. Nutzen Sie für Einzelunternehmen die Arbeitsunterlage aus dem Hauptbuch.",
     country:
       "Für dieses Land liegt kein geprüftes Abschlussschema vor. Verwenden Sie die Arbeitsunterlage aus dem Hauptbuch.",
     fiscal:

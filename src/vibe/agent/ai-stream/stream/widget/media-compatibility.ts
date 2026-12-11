@@ -2,12 +2,22 @@ import type { JwtPayloadType } from "next-vibe/identity/auth/types";
 
 import type { AgentEnvAvailability } from "../../../env-availability";
 import { getModelPrice } from "../../../models/models";
-import { ContentLevelDB, IntelligenceLevelDB, ModelSelectionType } from "../../../skills/enum";
-import { type ChatModelOption, filterChatModels, getChatModelForUser } from "../../models";
+import {
+  ContentLevelDB,
+  IntelligenceLevelDB,
+  ModelSelectionType,
+} from "../../../skills/enum";
+import {
+  type ChatModelOption,
+  filterChatModels,
+  getChatModelForUser,
+} from "../../models";
 
 type MediaInput = "image" | "audio" | "video";
 
-export function getAttachmentMedia(attachments: readonly { type: string }[]): MediaInput[] {
+export function getAttachmentMedia(
+  attachments: readonly { type: string }[],
+): MediaInput[] {
   return (["image", "audio", "video"] satisfies MediaInput[]).filter((media) =>
     attachments.some(({ type }) => type.toLowerCase().startsWith(`${media}/`)),
   );
@@ -45,12 +55,16 @@ export function assessMediaRequest(params: {
   needsImageOutput: boolean;
   canSend: boolean;
 } {
-  const { model, content, attachments, acceptedMedia, canUseImageTool } = params;
+  const { model, content, attachments, acceptedMedia, canUseImageTool } =
+    params;
   const attachedMedia = getAttachmentMedia(attachments);
   const needsAttachmentSupport =
     !!model && attachedMedia.some((media) => !model.inputs.includes(media));
-  const canBridgeAttachments = attachedMedia.every((media) => acceptedMedia[media]);
-  const needsImageOutput = !!model && !model.outputs.includes("image") && requestsImage(content);
+  const canBridgeAttachments = attachedMedia.every(
+    (media) => acceptedMedia[media],
+  );
+  const needsImageOutput =
+    !!model && !model.outputs.includes("image") && requestsImage(content);
   return {
     attachedMedia,
     needsAttachmentSupport,
@@ -75,12 +89,18 @@ export function recommendMediaModel(params: {
   const contentDistance = (candidate: ChatModelOption): number =>
     Math.abs(ContentLevelDB.indexOf(candidate.content) - contentRank);
   const intelligenceDistance = (candidate: ChatModelOption): number =>
-    Math.abs(IntelligenceLevelDB.indexOf(candidate.intelligence) - intelligenceRank);
+    Math.abs(
+      IntelligenceLevelDB.indexOf(candidate.intelligence) - intelligenceRank,
+    );
   const priceDistance = (candidate: ChatModelOption): number =>
     Math.abs(getModelPrice(candidate) - price);
 
   return (
-    filterChatModels({ selectionType: ModelSelectionType.FILTERS }, user, availability)
+    filterChatModels(
+      { selectionType: ModelSelectionType.FILTERS },
+      user,
+      availability,
+    )
       .map(({ id }) => getChatModelForUser(id, user, availability))
       .filter(
         (candidate) =>

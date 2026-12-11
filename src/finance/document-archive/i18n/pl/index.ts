@@ -17,7 +17,8 @@ export const translations: typeof enTranslations = {
   },
   export: {
     title: "Eksportuj archiwum roczne",
-    description: "Pobierz części ZIP z oryginałami, spisem plików i sumami SHA-256.",
+    description:
+      "Pobierz części ZIP z oryginałami, spisem plików i sumami SHA-256.",
     more: "Zapisz tę część ZIP i przejdź do następnej.",
     complete: "To ostatnia część ZIP.",
   },
@@ -83,7 +84,8 @@ export const translations: typeof enTranslations = {
     forbidden: "Twoja rola w firmie nie pozwala na tę operację w archiwum.",
     missing: "Brak pasującego rekordu lub oryginału.",
     invalid: "Sprawdź dane i wybierz plik w obsługiwanym formacie do 2 MiB.",
-    conflict: "Blokada uległa zmianie. Otwórz oryginał ponownie i sprawdź jego stan.",
+    conflict:
+      "Blokada uległa zmianie. Otwórz oryginał ponownie i sprawdź jego stan.",
     integrity:
       "Plik nie przeszedł kontroli integralności. Skontaktuj się z administratorem archiwum.",
     server: "Nie udało się wykonać operacji w archiwum.",

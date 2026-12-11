@@ -31,30 +31,30 @@ AGENTS.md is the project-wide guide for every coding agent. Instance-specific fa
 
 ## Where Is What
 
-| Path | What lives there |
-| --- | --- |
-| `src/vibe/` | The framework, imported as `next-vibe/<area>/...` |
-| `src/vibe/core/` | Endpoint definition API, route handling, i18n, permissions, generators (`core/generators/`) |
-| `src/vibe/agent/` | AI: `ai-stream` (the loop), `chat`, `skills` (default skills in `skills/default-skills/`), `cortex` (memory/files), `models`, `coding-agent`, media generation |
-| `src/vibe/platforms/` | Surfaces: `web`, `cli`, `mcp`, `react-native`, `electron`, `ai`, `vibe-frame` |
-| `src/vibe/ui/` | Cross-platform components and hooks (`next-vibe/ui/*`) |
-| `src/vibe/unified-ui/` | Field widgets and renderers that turn definitions into UI on every surface |
-| `src/vibe/realtime/` | WebSocket channels, emitters, pubsub server |
-| `src/vibe/remote-connection/` | Instance-to-instance connections and transport |
-| `src/vibe/database/` | DB setup, migrations, seeds, `sql`, PGlite socket proxy |
-| `src/vibe/logger/` | Logger and the error monitor (`error-logs`) |
-| `src/vibe/tasks/` | Cron tasks and the task runner |
-| `src/vibe/tooling/` | `check`, builder/dev server, `image-push`, `release`, testing, `vibe-deps` |
-| `src/<domain>/` | App domains, flat: `user`, `users`, `leads`, `credits`, `payment`, `subscription`, `referral`, `v1` (OpenAI-compatible API), ERP domains (`finance`, `tax`, `inventory`, `pos`, ...) |
-| `src/_pages/` | Page sources. `src/app/` holds generated Next.js shims (add `"use custom"` to keep a hand edit) |
-| `src/generated/` | Codegen output from `vibe gen`. Never hand-edit, except the hand-maintained files under `app-tanstack/` listed in Gotchas |
-| `src/generated/ai-fixtures/` | Recorded AI provider responses for replay tests |
-| `drizzle/` | Generated migrations (`vibe dgen`) |
-| `docs/patterns/` | One doc per file type: `definition`, `repository`, `route`, `widget`, `widget.cli`, `hooks`, `i18n`, `enum`, `database`, `seeds`, `email`, `env`, `tasks`, `skill`, `generator`, `e2e`, `next-vibe-ui`, ... |
-| `docs/guides/` | How-tos (`quickstart`, `debugging`, `autonomous-operations`, ...) |
-| `scripts/`, `ha/`, `docker-compose.*.yml` | Install, image build, HA deploy scripts and infrastructure (`ha/README.md`) |
-| `*.config.ts` (root) | `check.config.ts`, `build.config.ts`, `drizzle.config.ts`, `release.config.ts` |
-| `.tmp/` | Disposable runtime state: pid/log files, caches, trash. May be wiped any time; keep nothing there you need later |
+| Path                                      | What lives there                                                                                                                                                                                            |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/vibe/`                               | The framework, imported as `next-vibe/<area>/...`                                                                                                                                                           |
+| `src/vibe/core/`                          | Endpoint definition API, route handling, i18n, permissions, generators (`core/generators/`)                                                                                                                 |
+| `src/vibe/agent/`                         | AI: `ai-stream` (the loop), `chat`, `skills` (default skills in `skills/default-skills/`), `cortex` (memory/files), `models`, `coding-agent`, media generation                                              |
+| `src/vibe/platforms/`                     | Surfaces: `web`, `cli`, `mcp`, `react-native`, `electron`, `ai`, `vibe-frame`                                                                                                                               |
+| `src/vibe/ui/`                            | Cross-platform components and hooks (`next-vibe/ui/*`)                                                                                                                                                      |
+| `src/vibe/unified-ui/`                    | Field widgets and renderers that turn definitions into UI on every surface                                                                                                                                  |
+| `src/vibe/realtime/`                      | WebSocket channels, emitters, pubsub server                                                                                                                                                                 |
+| `src/vibe/remote-connection/`             | Instance-to-instance connections and transport                                                                                                                                                              |
+| `src/vibe/database/`                      | DB setup, migrations, seeds, `sql`, PGlite socket proxy                                                                                                                                                     |
+| `src/vibe/logger/`                        | Logger and the error monitor (`error-logs`)                                                                                                                                                                 |
+| `src/vibe/tasks/`                         | Cron tasks and the task runner                                                                                                                                                                              |
+| `src/vibe/tooling/`                       | `check`, builder/dev server, `image-push`, `release`, testing, `vibe-deps`                                                                                                                                  |
+| `src/<domain>/`                           | App domains, flat: `user`, `users`, `leads`, `credits`, `payment`, `subscription`, `referral`, `v1` (OpenAI-compatible API), ERP domains (`finance`, `tax`, `inventory`, `pos`, ...)                        |
+| `src/_pages/`                             | Page sources. `src/app/` holds generated Next.js shims (add `"use custom"` to keep a hand edit)                                                                                                             |
+| `src/generated/`                          | Codegen output from `vibe gen`. Never hand-edit, except the hand-maintained files under `app-tanstack/` listed in Gotchas                                                                                   |
+| `src/generated/ai-fixtures/`              | Recorded AI provider responses for replay tests                                                                                                                                                             |
+| `drizzle/`                                | Generated migrations (`vibe dgen`)                                                                                                                                                                          |
+| `docs/patterns/`                          | One doc per file type: `definition`, `repository`, `route`, `widget`, `widget.cli`, `hooks`, `i18n`, `enum`, `database`, `seeds`, `email`, `env`, `tasks`, `skill`, `generator`, `e2e`, `next-vibe-ui`, ... |
+| `docs/guides/`                            | How-tos (`quickstart`, `debugging`, `autonomous-operations`, ...)                                                                                                                                           |
+| `scripts/`, `ha/`, `docker-compose.*.yml` | Install, image build, HA deploy scripts and infrastructure (`ha/README.md`)                                                                                                                                 |
+| `*.config.ts` (root)                      | `check.config.ts`, `build.config.ts`, `drizzle.config.ts`, `release.config.ts`                                                                                                                              |
+| `.tmp/`                                   | Disposable runtime state: pid/log files, caches, trash. May be wiped any time; keep nothing there you need later                                                                                            |
 
 ### Endpoint layout
 
@@ -72,17 +72,17 @@ One `definition.ts` serves web, CLI, MCP, native and AI. Labels and descriptions
 
 ## Instances & Servers
 
-| Instance | CLI flags | DB | Role |
-| --- | --- | --- | --- |
-| **Atlas** | _(none)_ | Atlas dev DB (PGlite) | Dev/coding instance. Coding agents live here. |
-| **Hermes** | `--hermes` | Hermes local DB (Docker Postgres) | The owner's local daily driver and preview. |
-| **Thea** | `--thea` (= `--remote=thea`) | Prod DB | Production instance with the cloud AI. |
+| Instance   | CLI flags                    | DB                                | Role                                          |
+| ---------- | ---------------------------- | --------------------------------- | --------------------------------------------- |
+| **Atlas**  | _(none)_                     | Atlas dev DB (PGlite)             | Dev/coding instance. Coding agents live here. |
+| **Hermes** | `--hermes`                   | Hermes local DB (Docker Postgres) | The owner's local daily driver and preview.   |
+| **Thea**   | `--thea` (= `--remote=thea`) | Prod DB                           | Production instance with the cloud AI.        |
 
-| Server | Command | PID file | Log file |
-| --- | --- | --- | --- |
-| Atlas dev | `vibe dev` | `.tmp/.atlas.pid` | `.tmp/.atlas.log` |
-| Hermes dev | `vibe --hermes dev` | `.tmp/.hermes-dev.pid` | `.tmp/.hermes-dev.log` |
-| Hermes prod | `vibe rebuild` (first start: `vibe build && vibe start`) | `.tmp/.hermes.pid` | `.tmp/.hermes.log` |
+| Server      | Command                                                  | PID file               | Log file               |
+| ----------- | -------------------------------------------------------- | ---------------------- | ---------------------- |
+| Atlas dev   | `vibe dev`                                               | `.tmp/.atlas.pid`      | `.tmp/.atlas.log`      |
+| Hermes dev  | `vibe --hermes dev`                                      | `.tmp/.hermes-dev.pid` | `.tmp/.hermes-dev.log` |
+| Hermes prod | `vibe rebuild` (first start: `vibe build && vibe start`) | `.tmp/.hermes.pid`     | `.tmp/.hermes.log`     |
 
 - Port: `grep "^PORT:" <pid file>`. A last log line `--- server offline ---` means that server is stopped.
 - Default target is Atlas dev. Starting it is always safe (it replaces any running Atlas dev). Shared by parallel agents: start it if it is down, never stop or restart it.
@@ -93,18 +93,18 @@ One `definition.ts` serves web, CLI, MCP, native and AI. Labels and descriptions
 
 ## Commands
 
-| Task | Command |
-| --- | --- |
-| Type check + lint | `vibe check <touched files>` (or the `check` MCP tool), once at the end. Never `tsc`/`eslint` directly |
-| Codegen (routes, MCP/CLI tool lists, skills, AGENTS.md) | `vibe gen` (`--force` ignores the input cache) |
-| Migration from schema change | `vibe dgen`, review the SQL, then it runs on next `vibe dev`/`vibe start` or `vibe migrate` |
-| Seeds | `vibe seed` (also automatic on `vibe dev` startup) |
-| SQL | `vibe sql "SELECT ..."` or `vibe sql --queryFile=<path>` |
-| Tests | `bun test --bail --isolate <path>` (or `vibe test <path>`) |
-| Dependency map / dead code / misplaced files | `vibe deps --mode=<mode>` (modes: `dead`, `needs-move`, `cross-domain`, `boundaries`) |
-| Tool discovery | `vibe tool-help` (`vibe tool-help <query>` to search or show one tool's schema) |
-| Run any endpoint | `vibe <alias> "<arg>"` or `vibe <alias> --field=value`; `-i` interactive, `-o json` output |
-| Prod image deploy | `vibe image-push` (builds a commit, see Deploy) |
+| Task                                                    | Command                                                                                                |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Type check + lint                                       | `vibe check <touched files>` (or the `check` MCP tool), once at the end. Never `tsc`/`eslint` directly |
+| Codegen (routes, MCP/CLI tool lists, skills, AGENTS.md) | `vibe gen` (`--force` ignores the input cache)                                                         |
+| Migration from schema change                            | `vibe dgen`, review the SQL, then it runs on next `vibe dev`/`vibe start` or `vibe migrate`            |
+| Seeds                                                   | `vibe seed` (also automatic on `vibe dev` startup)                                                     |
+| SQL                                                     | `vibe sql "SELECT ..."` or `vibe sql --queryFile=<path>`                                               |
+| Tests                                                   | `bun test --bail --isolate <path>` (or `vibe test <path>`)                                             |
+| Dependency map / dead code / misplaced files            | `vibe deps --mode=<mode>` (modes: `dead`, `needs-move`, `cross-domain`, `boundaries`)                  |
+| Tool discovery                                          | `vibe tool-help` (`vibe tool-help <query>` to search or show one tool's schema)                        |
+| Run any endpoint                                        | `vibe <alias> "<arg>"` or `vibe <alias> --field=value`; `-i` interactive, `-o json` output             |
+| Prod image deploy                                       | `vibe image-push` (builds a commit, see Deploy)                                                        |
 
 **Instance targeting:** no flag = Atlas. `--hermes` = Hermes local DB. `--remote=<id>` = any connected instance by label, called from Atlas. `--hermes --remote=<id>` = that instance via Hermes's connection. `--thea` = `--remote=thea`.
 

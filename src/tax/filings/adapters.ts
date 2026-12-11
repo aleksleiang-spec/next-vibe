@@ -12,7 +12,11 @@ interface FilingEnvelope {
 
 export interface ManualFilingAdapter {
   mode: typeof FilingMode.MANUAL;
-  exportOriginal(artifact: { contents: string; mimeType: string; filename: string }): {
+  exportOriginal(artifact: {
+    contents: string;
+    mimeType: string;
+    filename: string;
+  }): {
     contents: string;
     mimeType: string;
     filename: string;

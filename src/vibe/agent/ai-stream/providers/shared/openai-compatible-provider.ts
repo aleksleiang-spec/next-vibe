@@ -265,12 +265,19 @@ export function createPromptEngineeredProvider(
       const imageSources = imageParts.reduce(
         (counts, part) => {
           const image = part["image_url"];
-          const url = image && typeof image === "object" && !Array.isArray(image)
-            ? image["url"]
-            : null;
-          if (typeof url === "string" && /^data:image\/[^;,]+;base64,/i.test(url)) {
+          const url =
+            image && typeof image === "object" && !Array.isArray(image)
+              ? image["url"]
+              : null;
+          if (
+            typeof url === "string" &&
+            /^data:image\/[^;,]+;base64,/i.test(url)
+          ) {
             counts.inline += 1;
-            counts.longestInlineChars = Math.max(counts.longestInlineChars, url.length);
+            counts.longestInlineChars = Math.max(
+              counts.longestInlineChars,
+              url.length,
+            );
           } else if (typeof url === "string" && /^https?:\/\//i.test(url)) {
             counts.remote += 1;
           } else {

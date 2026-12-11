@@ -737,8 +737,7 @@ export const translations: typeof enTranslations = {
       subtitle:
         "Nouveaux modèles non censurés et nouveautés produit, directement dans votre boîte mail.",
     },
-    tagline:
-      "Discutez, créez, partagez : texte, images, vidéo et musique",
+    tagline: "Discutez, créez, partagez : texte, images, vidéo et musique",
     privacyTagline:
       "Une IA qui respecte votre vie privée, avec {{modelCount}} modèles : chat, images, vidéo et musique",
     platform: {

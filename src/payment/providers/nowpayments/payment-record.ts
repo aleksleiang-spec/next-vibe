@@ -20,7 +20,7 @@ import { paymentTransactions } from "../../db";
 import { PaymentProvider } from "../../enum";
 import type { WebhookEvent } from "../types";
 
-type JsonValue = typeof paymentTransactions.$inferSelect["metadata"];
+type JsonValue = (typeof paymentTransactions.$inferSelect)["metadata"];
 
 type RecordedPayment = z.infer<typeof recordedPaymentSchema>;
 

@@ -36,7 +36,8 @@ export function formatSenseCountAnswer({
     previous >= 0 &&
     context.comparison.kind === "period" &&
     coverage.coveredFrom !== null &&
-    Date.parse(coverage.coveredFrom) <= Date.parse(context.comparison.range.from);
+    Date.parse(coverage.coveredFrom) <=
+      Date.parse(context.comparison.range.from);
   const { absolute } = senseDelta(current, comparable ? previous : null);
   const { t } = scopedTranslation.scopedT(locale);
   const values = { label, count: formatAnalyticsValue(current, { locale }) };

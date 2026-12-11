@@ -1,6 +1,13 @@
-import { EndpointErrorTypes, FieldDataType, WidgetType } from "next-vibe/core/definition/enums";
+import {
+  EndpointErrorTypes,
+  FieldDataType,
+  WidgetType,
+} from "next-vibe/core/definition/enums";
 import { UserRole } from "next-vibe/identity/roles/enum";
-import { requestField, responseField } from "next-vibe/unified-ui/_shared/utils-i18n";
+import {
+  requestField,
+  responseField,
+} from "next-vibe/unified-ui/_shared/utils-i18n";
 import { z } from "zod";
 
 import { RetentionReview, RetentionReviewDB } from "./enum";
@@ -65,7 +72,8 @@ export const common = {
 export const companyField = requestField(scopedTranslation, {
   type: WidgetType.FORM_FIELD,
   fieldType: FieldDataType.ENTITY_PICKER,
-  listEndpoint: async () => (await import("@/companies/list/definition")).default.GET,
+  listEndpoint: async () =>
+    (await import("@/companies/list/definition")).default.GET,
   labelField: "name",
   label: "fields.company",
   schema: z.uuid(),
@@ -75,7 +83,8 @@ export const companyField = requestField(scopedTranslation, {
 export const billField = requestField(scopedTranslation, {
   type: WidgetType.FORM_FIELD,
   fieldType: FieldDataType.ENTITY_PICKER,
-  listEndpoint: async () => (await import("@/payment/bill/list/definition")).default.GET,
+  listEndpoint: async () =>
+    (await import("@/payment/bill/list/definition")).default.GET,
   labelField: "billNumber",
   label: "fields.bill",
   schema: z.uuid(),
@@ -89,8 +98,16 @@ export const idField = requestField(scopedTranslation, {
   schema: z.uuid(),
 });
 
-export const yearSchema = z.coerce.number<number | string>().int().min(1900).max(9999);
-export const sequenceSchema = z.coerce.number<number | string>().int().min(0).max(2147483647);
+export const yearSchema = z.coerce
+  .number<number | string>()
+  .int()
+  .min(1900)
+  .max(9999);
+export const sequenceSchema = z.coerce
+  .number<number | string>()
+  .int()
+  .min(0)
+  .max(2147483647);
 export const responseSequence = z.number().int().nonnegative();
 
 export function textInput<TKey extends ArchiveKey, TSchema extends z.ZodType>(

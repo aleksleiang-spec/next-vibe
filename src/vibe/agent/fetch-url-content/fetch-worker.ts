@@ -37,9 +37,7 @@ export async function runFetchWorker<T>(
   return await new Promise((resolve) => {
     let startedAt: number | undefined;
     const onDeadline = (): void =>
-      finish(
-        startedAt === undefined ? "queue-deadline" : "worker-deadline",
-      );
+      finish(startedAt === undefined ? "queue-deadline" : "worker-deadline");
     const finish = (
       outcome: FetchWorkerEvidence["outcome"],
       value?: T,

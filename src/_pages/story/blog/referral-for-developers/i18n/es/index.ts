@@ -20,7 +20,8 @@ export const translations: typeof enTranslations = {
       "Ya programas con IA. Tu enlace de referido es una fuente de ingresos que aún no has activado.",
   },
   useCase: {
-    title: "Dónde recomiendan herramientas los desarrolladores sin darse cuenta",
+    title:
+      "Dónde recomiendan herramientas los desarrolladores sin darse cuenta",
     p1: "Ya creas contenido que lleva a la gente hacia herramientas. Un post sobre tu flujo de trabajo. Un README que menciona la IA que usaste. Un tutorial en YouTube. Una respuesta en Discord en la que recomiendas una plataforma. Todo eso tiene un potencial de referidos que la mayoría de los desarrolladores deja sin aprovechar.",
     p2: "Allí donde mencionarías {{appName}} de todas formas, añade tu enlace de referido. Quien hace clic y se suscribe te deja un 10% de cada pago que haga: cada mes, para siempre. No cambias lo que dices. Solo añades el enlace.",
     examples: [
@@ -74,8 +75,7 @@ export const translations: typeof enTranslations = {
       "A medida que {{appName}} añade modelos y funciones, el ingreso medio por usuario sube. Los referidos que consigues hoy te darán más el año que viene sin trabajo extra.",
   },
   chain: {
-    title:
-      "La cadena: qué pasa cuando tus referidos traen a otros",
+    title: "La cadena: qué pasa cuando tus referidos traen a otros",
     p1: "Cuando las personas que has traído traen a otras, también te llevas una parte de esos pagos. Este es el reparto exacto:",
     level0: "Tú → referido directo: 10% de cada pago, para siempre",
     level1:
@@ -83,8 +83,7 @@ export const translations: typeof enTranslations = {
     level2: "Nivel 3: ~2,5% de cada pago",
     level3: "Nivel 4: ~1,25% de cada pago",
     level4: "Nivel 5: ~0,625% de cada pago",
-    total:
-      "Pago total máximo entre todos los beneficiarios: ~20% de cada pago",
+    total: "Pago total máximo entre todos los beneficiarios: ~20% de cada pago",
     p2: "Seamos sinceros: los bonos de la cadena se hacen pequeños muy rápido. Los ingresos de verdad están en el 10% directo más el 5% de las habilidades. Si construyes en público y tus referidos también son desarrolladores, la cadena suma, pero no busques profundidad. Busca buenos referidos directos.",
   },
   crypto: {

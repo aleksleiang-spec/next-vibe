@@ -2673,6 +2673,18 @@ export const translations: typeof enTranslations = {
         broad: "Serbaguna",
       },
     },
+    taskAgent: {
+      name: "Agen Tugas",
+      tagline: "Ambil alih pekerjaan",
+      description:
+        "Agen pemrograman mandiri yang membagi pekerjaan, mendelegasikan subtugas terbatas, memeriksa perubahan, dan melaporkan hasil.",
+      suggestedPrompts: {
+        0: "Kerjakan tugas ini sampai tuntas",
+        1: "Delegasikan pekerjaan ini, lacak kemajuan, dan verifikasi hasilnya",
+        2: "Telusuri repositori dan perbaiki masalah berdampak terbesar",
+        3: "Ubah tujuan ini menjadi tugas yang dapat dijalankan lalu mulai",
+      },
+    },
     skillCreator: {
       name: "Pembuat skill",
       description:

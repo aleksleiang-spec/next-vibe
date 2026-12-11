@@ -186,7 +186,9 @@ export function SubscriptionStatsContainer({
         {header}
         <Alert variant="destructive">
           <AlertTitle>{t("get.errors.server.title")}</AlertTitle>
-          <AlertDescription>{t("get.errors.server.description")}</AlertDescription>
+          <AlertDescription>
+            {t("get.errors.server.description")}
+          </AlertDescription>
         </Alert>
         <Button
           type="button"

@@ -12,9 +12,10 @@
  * spec paths containing one of them.
  */
 
+import "../../../platforms/cli/runtime/environment";
+
 import { Glob } from "bun";
 
-import "../../../platforms/cli/runtime/environment";
 import { assertTestEnvironment } from "../production-guard.mjs";
 
 assertTestEnvironment();

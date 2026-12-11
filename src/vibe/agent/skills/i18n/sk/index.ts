@@ -2629,6 +2629,18 @@ export const translations: typeof enTranslations = {
         broad: "Všestranný",
       },
     },
+    taskAgent: {
+      name: "Agent úloh",
+      tagline: "Prevezmi prácu",
+      description:
+        "Samostatný coding agent, ktorý rozdelí prácu, deleguje ohraničené podúlohy, overí zmeny a oznámi výsledok.",
+      suggestedPrompts: {
+        0: "Prevezmi túto úlohu a dokonči ju od začiatku do konca",
+        1: "Deleguj túto prácu, sleduj postup a over výsledok",
+        2: "Preskúmaj repozitár a oprav problém s najväčším dopadom",
+        3: "Premeň tento cieľ na vykonateľné úlohy a spusti ich",
+      },
+    },
     skillCreator: {
       name: "Tvorca zručností",
       description:

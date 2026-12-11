@@ -4,8 +4,7 @@ export const translations: typeof enTranslations = {
   get: {
     title: "अकाउंटिंग अवधियाँ",
     titleShort: "अवधियाँ",
-    description:
-      "महीने की क्लोज़िंग से पहले खुली और बंद अकाउंटिंग अवधियाँ देखें।",
+    description: "महीने की क्लोज़िंग से पहले खुली और बंद अकाउंटिंग अवधियाँ देखें।",
     companyId: {
       label: "कंपनी",
       description: "जिस कंपनी की अवधियाँ देखनी हैं",
@@ -68,11 +67,9 @@ export const translations: typeof enTranslations = {
       retry: "दोबारा कोशिश करें",
       loading: "अवधियाँ लोड हो रही हैं…",
       empty: "अभी कोई अकाउंटिंग अवधि नहीं है",
-      emptyHint:
-        "जर्नल एंट्री पोस्ट करने या महीना बंद करने से पहले एक अवधि खोलें।",
+      emptyHint: "जर्नल एंट्री पोस्ट करने या महीना बंद करने से पहले एक अवधि खोलें।",
       emptyFiltered: "इस फ़िल्टर से कोई अवधि नहीं मिली",
-      emptyFilteredHint:
-        "सभी अवधियाँ देखने के लिए स्टेटस या कंपनी फ़िल्टर हटाएँ।",
+      emptyFilteredHint: "सभी अवधियाँ देखने के लिए स्टेटस या कंपनी फ़िल्टर हटाएँ।",
       clearFilters: "सभी अवधियाँ दिखाएँ",
       allStatuses: "सभी",
       createButton: "अवधि बनाएँ",

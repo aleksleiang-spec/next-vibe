@@ -1,8 +1,8 @@
 "use client";
 
 import { Button } from "next-vibe/ui/components/button";
-import { P } from "next-vibe/ui/components/typography";
 import { ResultBanner } from "next-vibe/ui/components/result-banner";
+import { P } from "next-vibe/ui/components/typography";
 import { WidgetShell } from "next-vibe/ui/components/widget-shell";
 import {
   useWidgetForm,
@@ -51,9 +51,7 @@ export default function TaxRecordMethodForm({
     "year",
     "method",
   ]);
-  const parsedYear = recordYearSchema.safeParse(
-    rawYear ?? currentYear,
-  );
+  const parsedYear = recordYearSchema.safeParse(rawYear ?? currentYear);
   const year = parsedYear.data;
   const { data: lookup } = useApiQuery({
     endpoint: taxRecords.GET,

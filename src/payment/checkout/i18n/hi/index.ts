@@ -1,7 +1,8 @@
 import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
-  guardianConsent: "अगर आपकी उम्र 18 साल से कम है, तो खरीदारी या सदस्यता के लिए माता-पिता या कानूनी अभिभावक की सहमति चाहिए।",
+  guardianConsent:
+    "अगर आपकी उम्र 18 साल से कम है, तो खरीदारी या सदस्यता के लिए माता-पिता या कानूनी अभिभावक की सहमति चाहिए।",
   title: "सब्सक्रिप्शन चेकआउट बनाएँ",
   titleShort: "चेकआउट",
   description: "सब्सक्रिप्शन के लिए Stripe चेकआउट सेशन बनाएँ",

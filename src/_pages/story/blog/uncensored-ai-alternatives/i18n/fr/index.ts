@@ -54,7 +54,8 @@ export const translations: typeof enTranslations = {
     title: "Toutes les plateformes côte à côte",
   },
   us: {
-    title: "{{appName}} : UncensoredLM et {{modelCount}} modèles dans un seul chat",
+    title:
+      "{{appName}} : UncensoredLM et {{modelCount}} modèles dans un seul chat",
     intro:
       "Gardez UncensoredLM et ajoutez des modèles ablitérés, les grands modèles classiques et les outils médias sur un seul solde.",
     models:

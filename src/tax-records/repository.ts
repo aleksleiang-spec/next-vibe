@@ -138,7 +138,9 @@ function summarize(
         taxableIncome + (group.get(RecordClass.OTHER_INCOME) ?? BigInt(0)),
       ),
       taxableIncome: formatRecordUnits(taxableIncome),
-      deductible: formatRecordUnits(group.get(RecordClass.DEDUCTIBLE) ?? BigInt(0)),
+      deductible: formatRecordUnits(
+        group.get(RecordClass.DEDUCTIBLE) ?? BigInt(0),
+      ),
       nonDeductible: formatRecordUnits(
         group.get(RecordClass.NON_DEDUCTIBLE) ?? BigInt(0),
       ),

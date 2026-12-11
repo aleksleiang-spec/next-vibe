@@ -207,8 +207,7 @@ export function welchDiffCi95(
     return {
       controlRate: meanC,
       treatmentRate: meanT,
-      absoluteLift:
-        meanC !== null && meanT !== null ? meanT - meanC : null,
+      absoluteLift: meanC !== null && meanT !== null ? meanT - meanC : null,
       relativeLift:
         meanC !== null && meanT !== null && meanC > 0
           ? (meanT - meanC) / meanC

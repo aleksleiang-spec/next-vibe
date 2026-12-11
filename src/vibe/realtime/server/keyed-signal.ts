@@ -705,7 +705,9 @@ async function openHubWs(
       return new WebSocket(url);
     } catch (err) {
       logger.warn("[KeyedRemoteSignal] WebSocket construction failed", {
-        error: redactHubSocketError(err instanceof Error ? err.message : String(err)),
+        error: redactHubSocketError(
+          err instanceof Error ? err.message : String(err),
+        ),
       });
       return null;
     }
@@ -722,7 +724,9 @@ async function openHubWs(
     return new WebSocket(url);
   } catch (err) {
     logger.warn("[KeyedRemoteSignal] WebSocket construction failed", {
-      error: redactHubSocketError(err instanceof Error ? err.message : String(err)),
+      error: redactHubSocketError(
+        err instanceof Error ? err.message : String(err),
+      ),
     });
     return null;
   }

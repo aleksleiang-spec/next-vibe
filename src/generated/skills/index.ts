@@ -115,6 +115,7 @@ export const DEFAULT_SKILL_EMBEDDINGS: (SkillEmbedding | undefined)[] = [
   storytellerSkillEmbedding,
   supportAgentSkillEmbedding,
   systemMonitorSkillEmbedding,
+  undefined,
   taySkillEmbedding,
   teacherSkillEmbedding,
   technicalSkillEmbedding,

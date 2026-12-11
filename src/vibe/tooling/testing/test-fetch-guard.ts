@@ -54,7 +54,9 @@ async function guardedFetch(
     const becomesGet =
       ((response.status === 301 || response.status === 302) &&
         request.method === "POST") ||
-      (response.status === 303 && request.method !== "GET" && request.method !== "HEAD");
+      (response.status === 303 &&
+        request.method !== "GET" &&
+        request.method !== "HEAD");
     const headers = new Headers(request.headers);
     if (becomesGet) {
       for (const header of [
@@ -68,7 +70,12 @@ async function guardedFetch(
       }
     }
     if (target.origin !== previous.origin) {
-      for (const header of ["authorization", "proxy-authorization", "cookie", "host"]) {
+      for (const header of [
+        "authorization",
+        "proxy-authorization",
+        "cookie",
+        "host",
+      ]) {
         headers.delete(header);
       }
     }
@@ -119,7 +126,9 @@ export function fetchSeoContractPage(path: string): Promise<Response> {
     target.password ||
     !isPublicDocumentPath(target.pathname)
   ) {
-    return abortTest("SEO_CONTRACT_ORIGIN permits public document GET requests only.");
+    return abortTest(
+      "SEO_CONTRACT_ORIGIN permits public document GET requests only.",
+    );
   }
   return nativeFetch(target, {
     method: "GET",

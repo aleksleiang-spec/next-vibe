@@ -270,8 +270,7 @@ export const translations: typeof enTranslations = {
           },
           project: {
             tab: "Apprendimento",
-            userMessage:
-              "A che punto sono arrivato con lo spagnolo?",
+            userMessage: "A che punto sono arrivato con lo spagnolo?",
             reasoning:
               "Recupero dalla memoria i tuoi progressi con lo spagnolo.",
             searchQuery: "progressi studio spagnolo",
@@ -319,8 +318,7 @@ export const translations: typeof enTranslations = {
               "Trovami il volo più economico da Berlino a Lisbona per questo weekend. Sugli orari sono flessibile.",
             reasoning1:
               "Cerco sugli aggregatori di voli Berlino → Lisbona per questo weekend. Controllo più fonti: i prezzi cambiano da una piattaforma all’altra.",
-            searchQuery:
-              "volo più economico Berlino Lisbona weekend 2026",
+            searchQuery: "volo più economico Berlino Lisbona weekend 2026",
             result1Title:
               "Da Berlino a Lisbona da 67 €: offerte weekend su Skyscanner",
             result1Snippet:
@@ -367,8 +365,7 @@ export const translations: typeof enTranslations = {
               "Dovrei comprare un iPhone 16 ora o aspettare il 17? Quali sono le differenze reali?",
             reasoning1:
               "Prima cerco le recensioni dell’iPhone 16 per capire com’è davvero averlo oggi.",
-            searchQuery1:
-              "recensione iPhone 16 lungo termine 2026 conviene",
+            searchQuery1: "recensione iPhone 16 lungo termine 2026 conviene",
             result1aTitle:
               "iPhone 16, recensione a lungo termine: regge ancora nel 2026",
             result1aSnippet:
@@ -401,7 +398,10 @@ export const translations: typeof enTranslations = {
           "Quattro livelli di privacy. Privato: salvato sul server, solo per te. Condiviso: accesso collaborativo. Pubblico: forum della community. La cronologia in incognito resta nel tuo browser. I tuoi messaggi passano dal nostro server al fornitore di IA per ottenere una risposta. Non salviamo mai quei messaggi. Conserviamo temporaneamente i file multimediali generati per motivi tecnici.",
         imageAlt: "Quattro livelli di privacy da privato a incognito",
         levels: {
-          private: { name: "Privato", desc: "Salvato sul server. Solo per te." },
+          private: {
+            name: "Privato",
+            desc: "Salvato sul server. Solo per te.",
+          },
           shared: {
             name: "Condiviso",
             desc: "Accesso collaborativo. Tu controlli chi.",
@@ -427,7 +427,8 @@ export const translations: typeof enTranslations = {
       compilesTo: "diventa automaticamente",
       snippet: {
         title: "Elenca le conversazioni",
-        description: "Restituisce tutte le conversazioni a cui l’utente ha accesso",
+        description:
+          "Restituisce tutte le conversazioni a cui l’utente ha accesso",
         category: "Chat",
         tag: "conversazioni",
         rootFolderIdLabel: "cartella radice",
@@ -538,8 +539,7 @@ export const translations: typeof enTranslations = {
         aiTool: {
           headline:
             "Claude chiama direttamente qualsiasi endpoint. Senza codice di raccordo.",
-          bodyPrefix:
-            "Ogni endpoint è disponibile per gli agenti IA tramite",
+          bodyPrefix: "Ogni endpoint è disponibile per gli agenti IA tramite",
           bodyMiddle1: ". Usa la modalità",
           bodyMiddle2:
             "per le attività più lunghe. L’agente mette in pausa il thread e lo riprende a lavoro concluso. Usa",
@@ -560,15 +560,13 @@ export const translations: typeof enTranslations = {
             "serve React sul web e React Native su iOS e Android. Un controllo della piattaforma, due percorsi di rendering. Autenticazione, tipi e chiamate API sono condivisi. Nessun repository mobile separato.",
         },
         cron: {
-          headline:
-            "Qualsiasi endpoint, pianificato. Una sola chiamata.",
+          headline: "Qualsiasi endpoint, pianificato. Una sola chiamata.",
           bodyPrefix: "Avvolgi qualsiasi endpoint esistente con",
           bodySuffix:
             ". Per programmare l’endpoint bastano la definizione e la route esistenti. Non servono nuova logica o un worker separato. Orari, priorità e categorie sono enum tipizzati. Li trovi nel pannello di amministrazione e puoi gestirli dalla CLI.",
         },
         websocket: {
-          headline:
-            "Push in tempo reale da qualsiasi repository. Una riga.",
+          headline: "Push in tempo reale da qualsiasi repository. Una riga.",
           bodyPrefix:
             "I client si iscrivono a canali con nome su un WebSocket persistente. Qualsiasi repository chiama",
           bodySuffix:
@@ -590,16 +588,14 @@ export const translations: typeof enTranslations = {
             "genera l’intera interfaccia di amministrazione. Ogni schermata di amministrazione della piattaforma è costruita esattamente così.",
         },
         vibeFrame: {
-          headline:
-            "Qualsiasi endpoint. Qualsiasi sito. Un solo tag script.",
+          headline: "Qualsiasi endpoint. Qualsiasi sito. Un solo tag script.",
           body: "Aggiungi Vibe Frame al tuo sito, che sia in WordPress, Webflow o semplice HTML. Indica l’endpoint da mostrare e in quale punto della pagina. Il modulo, la convalida e l’invio si integrano tramite postMessage. Senza iframe né problemi di CORS.",
         },
         remoteSkill: {
           headline: "La tua API si documenta da sola come skill IA.",
           bodyPrefix:
             "Ogni endpoint pubblico compare in un manifesto delle skill che gli agenti IA esterni possono consultare. Un file è per gli ospiti, l’altro per gli utenti autenticati. Gli endpoint sono inclusi per impostazione predefinita. Per escluderne uno, aggiungi",
-          bodySuffix:
-            ". Nessuna documentazione API da aggiornare a mano.",
+          bodySuffix: ". Nessuna documentazione API da aggiornare a mano.",
         },
         vibeBoard: {
           headline: "Ogni endpoint diventa un riquadro live nella dashboard.",

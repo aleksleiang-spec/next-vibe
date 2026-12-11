@@ -8,7 +8,8 @@ export const translations: typeof enTranslations = {
   },
   register: {
     title: "Arsipkan dokumen asli",
-    description: "Pilih berkas asli PDF, XML, JPG, atau PNG berukuran maksimal 2 MiB.",
+    description:
+      "Pilih berkas asli PDF, XML, JPG, atau PNG berukuran maksimal 2 MiB.",
   },
   original: {
     title: "Verifikasi dokumen asli",
@@ -17,7 +18,8 @@ export const translations: typeof enTranslations = {
   },
   export: {
     title: "Ekspor arsip tahunan",
-    description: "Unduh bagian ZIP berisi dokumen asli, indeks, dan checksum SHA-256.",
+    description:
+      "Unduh bagian ZIP berisi dokumen asli, indeks, dan checksum SHA-256.",
     more: "Simpan bagian ini, lalu lanjutkan ke bagian berikutnya.",
     complete: "Ini bagian terakhir.",
   },
@@ -47,7 +49,8 @@ export const translations: typeof enTranslations = {
     openBill: "Buka tagihan pemasok",
     place: "Terapkan penahanan hukum",
     release: "Cabut penahanan hukum",
-    browserFiles: "Gunakan ruang kerja web untuk mengunggah atau mengunduh dokumen asli.",
+    browserFiles:
+      "Gunakan ruang kerja web untuk mengunggah atau mengunduh dokumen asli.",
   },
   fields: {
     company: "Perusahaan",
@@ -83,8 +86,10 @@ export const translations: typeof enTranslations = {
   errors: {
     forbidden: "Peran Anda di perusahaan tidak mengizinkan tindakan ini.",
     missing: "Catatan atau dokumen asli yang sesuai tidak tersedia.",
-    invalid: "Periksa isian dan gunakan format berkas yang didukung hingga 2 MiB.",
-    conflict: "Penahanan berubah. Buka kembali dokumen asli dan periksa status terbarunya.",
+    invalid:
+      "Periksa isian dan gunakan format berkas yang didukung hingga 2 MiB.",
+    conflict:
+      "Penahanan berubah. Buka kembali dokumen asli dan periksa status terbarunya.",
     integrity: "Berkas tersimpan gagal diverifikasi. Hubungi pengelola arsip.",
     server: "Arsip tidak dapat menyelesaikan tindakan ini.",
     unsaved: "Perubahan Anda belum disimpan.",

@@ -33,8 +33,7 @@ export const translations: typeof enTranslations = {
     mainstreamBody:
       "I filtri del fornitore restano attivi. La scelta sicura per il lavoro.",
     openBody: "Meno rifiuti, ma ancora qualche paletto.",
-    uncensoredBody:
-      "Niente prediche, niente teatrini di rifiuto. Decidi tu.",
+    uncensoredBody: "Niente prediche, niente teatrini di rifiuto. Decidi tu.",
     countLabel: "{{count}} attivi",
   },
   lineup: {

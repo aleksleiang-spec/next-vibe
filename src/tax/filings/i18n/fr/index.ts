@@ -22,7 +22,8 @@ export const translations: typeof enTranslations = {
     save: "Enregistrer le brouillon",
     saved: "Brouillon enregistré",
     statementDates: "Saisissez les deux dates au format AAAA-MM-JJ.",
-    vatPeriod: "Indiquez AAAA-MM, AAAA-Q1 à AAAA-Q4 ou AAAA pour un dépôt annuel.",
+    vatPeriod:
+      "Indiquez AAAA-MM, AAAA-Q1 à AAAA-Q4 ou AAAA pour un dépôt annuel.",
     controlHelp:
       "Laissez le fichier vide pour produire un KVDPH ordinaire à partir du rapport. Joignez le XML officiel pour rectifier ou remplacer un dépôt confirmé.",
     attachmentHelp:
@@ -38,7 +39,8 @@ export const translations: typeof enTranslations = {
     save: "Appliquer",
     exportHelp:
       "Déposez le fichier enregistré sur le portail habilité. Conservez l’accusé positif de l’administration pour le consigner ici.",
-    simulationHelp: "Cette simulation s’exécute en local et fournit une référence de test.",
+    simulationHelp:
+      "Cette simulation s’exécute en local et fournit une référence de test.",
     confirmedHelp:
       "Une personne habilitée a consigné un accusé positif de l’administration indiquée.",
     receiptHelp:
@@ -55,7 +57,8 @@ export const translations: typeof enTranslations = {
   },
   original: {
     title: "Accusé officiel original",
-    description: "Téléchargez le fichier exact joint à la consignation de l’accusé de réception.",
+    description:
+      "Téléchargez le fichier exact joint à la consignation de l’accusé de réception.",
   },
   fields: {
     company: "Entreprise",
@@ -117,7 +120,8 @@ export const translations: typeof enTranslations = {
   errors: {
     invalid: "Vérifiez les données du dépôt.",
     forbidden: "Cette opération exige une habilitation dans l’entreprise.",
-    missing: "Aucun dépôt ni original ne correspond à cette entreprise et à cet identifiant.",
+    missing:
+      "Aucun dépôt ni original ne correspond à cette entreprise et à cet identifiant.",
     conflict:
       "L’action est incompatible avec l’état du dépôt, un dépôt lié ou l’accusé de réception.",
     server: "L’opération a échoué. Réessayez.",
@@ -125,7 +129,8 @@ export const translations: typeof enTranslations = {
     period: "Saisissez une période valide pour ce type de dépôt.",
     previous:
       "Choisissez un dépôt antérieur de la même entreprise, avec le même formulaire, la même période et le même mode.",
-    artifact: "Joignez le fichier PDF ou XML exact et vérifiez le code du formulaire.",
+    artifact:
+      "Joignez le fichier PDF ou XML exact et vérifiez le code du formulaire.",
     control:
       "L’état de contrôle doit correspondre au formulaire officiel, à l’entreprise, à la période et au type de dépôt, et passer la validation XSD.",
     receipt:

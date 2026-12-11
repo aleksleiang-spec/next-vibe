@@ -4,7 +4,8 @@ export const translations: typeof enTranslations = {
   get: {
     title: "Prehľad predplatného",
     titleShort: "Prehľad predplatného",
-    description: "Zistite, koľko predplatných je aktívnych, v skúšobnej dobe alebo po splatnosti.",
+    description:
+      "Zistite, koľko predplatných je aktívnych, v skúšobnej dobe alebo po splatnosti.",
     form: {
       title: "Prehľad štatistík",
       description: "Súhrnné obchodné ukazovatele",
@@ -155,8 +156,7 @@ export const translations: typeof enTranslations = {
     sectionLegacy: "Pôvodný prehľad tržieb",
     sectionLegacyHint:
       "Tieto štatistiky nahradil prehľad tržieb. Sumy sú približne prepočítané na USD.",
-    revenueReportTitle:
-      "Prijaté platby",
+    revenueReportTitle: "Prijaté platby",
     revenueReportHint:
       "Pozrite si prijaté platby podľa dátumu, meny a typu. Otvorte súčet a skontrolujte jednotlivé platby.",
     openRevenueReport: "Otvoriť prehľad tržieb",

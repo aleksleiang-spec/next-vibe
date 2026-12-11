@@ -8,7 +8,8 @@ export const translations: typeof enTranslations = {
   },
   register: {
     title: "Archivovať originál",
-    description: "Vyberte pôvodný súbor PDF, XML, JPG alebo PNG s veľkosťou najviac 2 MiB.",
+    description:
+      "Vyberte pôvodný súbor PDF, XML, JPG alebo PNG s veľkosťou najviac 2 MiB.",
   },
   original: {
     title: "Overiť originál",
@@ -75,7 +76,8 @@ export const translations: typeof enTranslations = {
     actor: "ID používateľa, ktorý vykonal zápis",
     platform: "Platforma zápisu",
     search: "Dodávateľ, číslo faktúry, dátum, suma alebo názov súboru",
-    accountingDocument: "Tento originál je účtovným dokladom k zaúčtovanej faktúre.",
+    accountingDocument:
+      "Tento originál je účtovným dokladom k zaúčtovanej faktúre.",
     reused: "Už archivovaný originál",
     count: "Originály v tejto časti",
     reason: "Dôvod alebo značka spisu",
@@ -84,8 +86,10 @@ export const translations: typeof enTranslations = {
     forbidden: "Vaša rola v spoločnosti túto operáciu v archíve neumožňuje.",
     missing: "Zodpovedajúci záznam ani originál nie je dostupný.",
     invalid: "Skontrolujte údaje a použite podporovaný súbor do 2 MiB.",
-    conflict: "Blokácia sa zmenila. Znova otvorte originál a overte aktuálny stav.",
-    integrity: "Uložený súbor neprešiel kontrolou integrity. Kontaktujte správcu archívu.",
+    conflict:
+      "Blokácia sa zmenila. Znova otvorte originál a overte aktuálny stav.",
+    integrity:
+      "Uložený súbor neprešiel kontrolou integrity. Kontaktujte správcu archívu.",
     server: "Operáciu v archíve sa nepodarilo dokončiť.",
     unsaved: "Vaše zmeny nie sú uložené.",
   },

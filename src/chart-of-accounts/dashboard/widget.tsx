@@ -438,7 +438,9 @@ export function AccountingDashboardWidget(
                       data.currency,
                       locale,
                     )}
-                    onClick={interactive ? handleNavReceivablesAging : undefined}
+                    onClick={
+                      interactive ? handleNavReceivablesAging : undefined
+                    }
                   />
                   <KpiCard
                     label={t("dashboard.widget.approvedPayables")}

@@ -70,14 +70,18 @@ export const translations = {
       target: {
         noContent:
           "This URL returned no content (HTTP 204). Use a link that opens the page you want to read.",
-        httpStatus: "The site returned HTTP {{status}}. Try another source or retry later.",
+        httpStatus:
+          "The site returned HTTP {{status}}. Try another source or retry later.",
         network: {
-          timeout: "The connection to the site timed out. Try another source or retry later.",
+          timeout:
+            "The connection to the site timed out. Try another source or retry later.",
           dns: "The site address could not be resolved. Check the URL or try another source.",
           tls: "A secure connection to the site could not be established. Check the URL or try another source.",
-          reset: "The site connection was reset. Try another source or retry later.",
+          reset:
+            "The site connection was reset. Try another source or retry later.",
         },
-        badRequest: "The site rejected the request (HTTP 400). Check the link and its parameters.",
+        badRequest:
+          "The site rejected the request (HTTP 400). Check the link and its parameters.",
         authenticationRequired:
           "The site requires sign-in (HTTP 401). Use a public link to the content.",
         accessDenied:

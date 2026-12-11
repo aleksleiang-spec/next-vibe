@@ -1,6 +1,17 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, ilike, ne, or, type SQL, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  ilike,
+  ne,
+  or,
+  type SQL,
+  sql,
+} from "drizzle-orm";
 import {
   ErrorResponseTypes,
   fail,
@@ -30,7 +41,10 @@ import {
   paymentCollectionRow,
   paymentCollectionScope,
 } from "./collection-model";
-import type { PaymentProcessorRequest, PaymentProcessorResponse } from "./definition";
+import type {
+  PaymentProcessorRequest,
+  PaymentProcessorResponse,
+} from "./definition";
 import {
   ProcessorKind,
   type ProcessorKindValue,
@@ -53,13 +67,19 @@ function kindCondition(kind: typeof ProcessorKindValue): SQL | undefined {
     case ProcessorKind.RENEWAL:
       return sql`${isRenewal}`;
     case ProcessorKind.NEW_SUBSCRIPTION:
-      return and(eq(paymentTransactions.mode, CheckoutMode.SUBSCRIPTION), sql`not ${isRenewal}`);
+      return and(
+        eq(paymentTransactions.mode, CheckoutMode.SUBSCRIPTION),
+        sql`not ${isRenewal}`,
+      );
     default:
       return undefined;
   }
 }
 
-function rowKind(mode: string, renewal: boolean): typeof ProcessorKindValue | null {
+function rowKind(
+  mode: string,
+  renewal: boolean,
+): typeof ProcessorKindValue | null {
   if (renewal) {
     return ProcessorKind.RENEWAL;
   }
@@ -153,7 +173,9 @@ export class PaymentProcessorRepository {
       kind ? kindCondition(kind) : undefined,
       currency ? eq(paymentTransactions.currency, currency) : undefined,
       from ? sql`${paymentTransactions.createdAt} >= ${from}::date` : undefined,
-      to ? sql`${paymentTransactions.createdAt} < (${to}::date + interval '1 day')` : undefined,
+      to
+        ? sql`${paymentTransactions.createdAt} < (${to}::date + interval '1 day')`
+        : undefined,
       query
         ? or(
             ilike(users.email, match),
@@ -164,7 +186,10 @@ export class PaymentProcessorRepository {
           )
         : undefined,
     );
-    const where = and(scope, status ? eq(paymentTransactions.status, status) : undefined);
+    const where = and(
+      scope,
+      status ? eq(paymentTransactions.status, status) : undefined,
+    );
     const charged = sql`${paymentTransactions.status} in (${PaymentStatus.SUCCEEDED}, ${PaymentStatus.REFUNDED})`;
     const refundAmount = sql`(
       select sum(${paymentRefunds.amount}) from ${paymentRefunds}
@@ -246,7 +271,9 @@ export class PaymentProcessorRepository {
       transactionRows()
         .limit(limit)
         .offset((page - 1) * limit),
-      collection?.export ? transactionRows().limit(COLLECTION_EXPORT_LIMIT + 1) : undefined,
+      collection?.export
+        ? transactionRows().limit(COLLECTION_EXPORT_LIMIT + 1)
+        : undefined,
     ]);
     const total = counts[0]?.total ?? 0;
 
@@ -323,11 +350,17 @@ export class PaymentProcessorRepository {
     const match = `%${(query ?? "").replaceAll(/[\\%_]/g, (char) => `\\${char}`)}%`;
     const where = and(
       processing
-        ? eq(paymentWebhooks.processed, processing === WebhookProcessing.PROCESSED)
+        ? eq(
+            paymentWebhooks.processed,
+            processing === WebhookProcessing.PROCESSED,
+          )
         : undefined,
       provider ? eq(recordedProvider, provider) : undefined,
       query
-        ? or(ilike(paymentWebhooks.eventType, match), ilike(paymentWebhooks.providerEventId, match))
+        ? or(
+            ilike(paymentWebhooks.eventType, match),
+            ilike(paymentWebhooks.providerEventId, match),
+          )
         : undefined,
     );
     const [counts, webhooks] = await Promise.all([

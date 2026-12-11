@@ -2,7 +2,8 @@ export const translations = {
   get: {
     title: "Subscription overview",
     titleShort: "Subscription overview",
-    description: "See how many subscriptions are active, in trial, or past due.",
+    description:
+      "See how many subscriptions are active, in trial, or past due.",
     form: {
       title: "Statistics dashboard",
       description: "Aggregate business metrics",

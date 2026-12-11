@@ -93,12 +93,13 @@ function ChatModelPage({
   const rows = buildFactRows(facts, locale).filter((row) => !row.missing);
   const statKeys = new Set(["price", "context", "inputs", "intelligence"]);
   const chatModel = facts.isLegacy ? facts.successor : facts;
-  const tryInChat = chatModel === null ? null : (
-    <Cta
-      href={chatHref(locale, chatModel)}
-      label={t("model.chatCta", { model: chatModel.name })}
-    />
-  );
+  const tryInChat =
+    chatModel === null ? null : (
+      <Cta
+        href={chatHref(locale, chatModel)}
+        label={t("model.chatCta", { model: chatModel.name })}
+      />
+    );
 
   return (
     <Div>

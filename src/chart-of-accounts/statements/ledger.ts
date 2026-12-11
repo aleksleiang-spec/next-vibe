@@ -14,8 +14,8 @@ import {
 } from "../db";
 import { JournalEntryStatus, ledgerEntryStatuses } from "../enum";
 import type { LedgerTransaction } from "../shared/ledger-write";
-import { postingSchema } from "../year-end/model";
 import { accountingYearClosings } from "../year-end/db";
+import { postingSchema } from "../year-end/model";
 import {
   annualOpeningBoundary,
   excludeAnnualClosingJournals,
@@ -49,8 +49,8 @@ export interface BookLine {
   date: string;
   periodId: string;
   bookedPeriodId: string | null;
-  status: typeof journalEntries.$inferSelect["status"];
-  sourceType: typeof journalEntries.$inferSelect["sourceType"];
+  status: (typeof journalEntries.$inferSelect)["status"];
+  sourceType: (typeof journalEntries.$inferSelect)["sourceType"];
   sourceId: string | null;
   reversalOfId: string | null;
   operating: boolean;
@@ -59,22 +59,39 @@ export interface BookLine {
   financialPosition: boolean;
   annualCandidate: boolean;
   lineId: string | null;
-  direction: typeof journalEntryLines.$inferSelect["type"] | null;
+  direction: (typeof journalEntryLines.$inferSelect)["type"] | null;
   originalUnits: string | null;
   originalCurrency: string | null;
   functionalUnits: string | null;
   functionalCurrency: string | null;
   exchangeRate: string | null;
   description: string | null;
-  account: Pick<typeof accountNodes.$inferSelect, "id" | "code" | "name" | "type" | "subtype"> & { system: boolean } | null;
+  account:
+    | (Pick<
+        typeof accountNodes.$inferSelect,
+        "id" | "code" | "name" | "type" | "subtype"
+      > & { system: boolean })
+    | null;
   templateId: string | null;
   templateCode: string | null;
   templateCountry: string | null;
 }
 
-type FiscalPeriod = Pick<typeof accountingPeriods.$inferSelect, "id" | "name" | "status"> & FiscalRange;
-type AnnualClosing = Pick<typeof accountingYearClosings.$inferSelect,
-  "id" | "yearStart" | "yearEnd" | "closingPeriodId" | "openingPeriodId" | "postings" | "snapshot">;
+type FiscalPeriod = Pick<
+  typeof accountingPeriods.$inferSelect,
+  "id" | "name" | "status"
+> &
+  FiscalRange;
+type AnnualClosing = Pick<
+  typeof accountingYearClosings.$inferSelect,
+  | "id"
+  | "yearStart"
+  | "yearEnd"
+  | "closingPeriodId"
+  | "openingPeriodId"
+  | "postings"
+  | "snapshot"
+>;
 
 export interface StatementBook {
   periods: FiscalPeriod[];
@@ -96,7 +113,9 @@ function condition(value: SQL | undefined): SQL<boolean> {
 }
 
 function units(
-  amount: typeof journalEntryLines.amount | typeof journalEntryLines.functionalAmount,
+  amount:
+    | typeof journalEntryLines.amount
+    | typeof journalEntryLines.functionalAmount,
 ): SQL<string | null> {
   return sql<string | null>`(${amount} * 10000)::numeric(24, 0)::text`;
 }
@@ -131,45 +150,67 @@ export async function readStatementBook(
     periodIds.length > 0
       ? inArray(journalEntries.periodId, periodIds)
       : undefined;
-  const currentWindow = and(lt(journalEntries.date, cutoff), annualOpeningBoundary(companyId, new Date(current.through)));
+  const currentWindow = and(
+    lt(journalEntries.date, cutoff),
+    annualOpeningBoundary(companyId, new Date(current.through)),
+  );
   const previousWindow = and(
     lt(journalEntries.date, new Date(nextDay(previous.through))),
     annualOpeningBoundary(companyId, new Date(previous.through)),
   );
-  const closings = await tx.select({
-    id: accountingYearClosings.id,
-    yearStart: accountingYearClosings.yearStart,
-    yearEnd: accountingYearClosings.yearEnd,
-    closingPeriodId: accountingYearClosings.closingPeriodId,
-    openingPeriodId: accountingYearClosings.openingPeriodId,
-    postings: accountingYearClosings.postings,
-    snapshot: accountingYearClosings.snapshot,
-  }).from(accountingYearClosings).where(and(
-    eq(accountingYearClosings.companyId, companyId),
-    lt(accountingYearClosings.yearEnd, nextDay(current.through)),
-  )).orderBy(asc(accountingYearClosings.yearEnd), asc(accountingYearClosings.id));
+  const closings = await tx
+    .select({
+      id: accountingYearClosings.id,
+      yearStart: accountingYearClosings.yearStart,
+      yearEnd: accountingYearClosings.yearEnd,
+      closingPeriodId: accountingYearClosings.closingPeriodId,
+      openingPeriodId: accountingYearClosings.openingPeriodId,
+      postings: accountingYearClosings.postings,
+      snapshot: accountingYearClosings.snapshot,
+    })
+    .from(accountingYearClosings)
+    .where(
+      and(
+        eq(accountingYearClosings.companyId, companyId),
+        lt(accountingYearClosings.yearEnd, nextDay(current.through)),
+      ),
+    )
+    .orderBy(
+      asc(accountingYearClosings.yearEnd),
+      asc(accountingYearClosings.id),
+    );
   const closureIds = closings.map(({ id }) => id);
   const recordedEntries = closings.flatMap(({ postings }) =>
-    Array.isArray(postings) ? postings.flatMap((posting) => {
-      const parsed = postingSchema.safeParse(posting);
-      return parsed.success ? [parsed.data.entryId] : [];
-    }) : [],
+    Array.isArray(postings)
+      ? postings.flatMap((posting) => {
+          const parsed = postingSchema.safeParse(posting);
+          return parsed.success ? [parsed.data.entryId] : [];
+        })
+      : [],
   );
-  const technicalJournal = slovak ? and(
-    lt(journalEntries.date, cutoff),
-    inArray(journalEntries.status, ledgerEntryStatuses),
-    sql`exists (
+  const technicalJournal = slovak
+    ? and(
+        lt(journalEntries.date, cutoff),
+        inArray(journalEntries.status, ledgerEntryStatuses),
+        sql`exists (
       select 1 from ${journalEntryLines} as technical_line
       inner join ${accountNodes} as technical_account on technical_account.id = technical_line.account_id
       where technical_line.journal_entry_id = ${journalEntries.id}
         and technical_account.company_id = ${companyId}
         and technical_account.code ~ '^(701|702|710)(?:[./-]?[0-9]+)?$'
     )`,
-  ) : undefined;
+      )
+    : undefined;
   const annualCandidate = or(
-    closureIds.length > 0 ? inArray(journalEntries.sourceId, closureIds) : undefined,
-    recordedEntries.length > 0 ? inArray(journalEntries.id, recordedEntries) : undefined,
-    recordedEntries.length > 0 ? inArray(journalEntries.reversalOfId, recordedEntries) : undefined,
+    closureIds.length > 0
+      ? inArray(journalEntries.sourceId, closureIds)
+      : undefined,
+    recordedEntries.length > 0
+      ? inArray(journalEntries.id, recordedEntries)
+      : undefined,
+    recordedEntries.length > 0
+      ? inArray(journalEntries.reversalOfId, recordedEntries)
+      : undefined,
     technicalJournal,
   );
   const validPeriod = and(
@@ -191,7 +232,9 @@ export async function readStatementBook(
       operating: condition(excludePeriodClosing()),
       currentWindow: condition(currentWindow),
       previousWindow: condition(previousWindow),
-      financialPosition: condition(and(excludeAnnualClosingJournals(), excludeAnnualOpeningBridgeLines())),
+      financialPosition: condition(
+        and(excludeAnnualClosingJournals(), excludeAnnualOpeningBridgeLines()),
+      ),
       annualCandidate: condition(annualCandidate),
       lineId: journalEntryLines.id,
       direction: journalEntryLines.type,
@@ -240,10 +283,18 @@ export async function readStatementBook(
       and(
         eq(journalEntries.companyId, companyId),
         or(
-          and(inArray(journalEntries.status, ledgerEntryStatuses), or(
-            currentWindow, previousWindow, selectedPeriod,
-            and(gte(journalEntries.date, new Date(previous.from)), lt(journalEntries.date, cutoff)),
-          )),
+          and(
+            inArray(journalEntries.status, ledgerEntryStatuses),
+            or(
+              currentWindow,
+              previousWindow,
+              selectedPeriod,
+              and(
+                gte(journalEntries.date, new Date(previous.from)),
+                lt(journalEntries.date, cutoff),
+              ),
+            ),
+          ),
           annualCandidate,
         ),
       ),

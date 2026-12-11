@@ -197,10 +197,12 @@ export class PosDashboardRepository {
         todaySalesTotal,
         refundsToday,
         salesDay,
-        refundsByCurrency: refunds.map(({ currency: refundCurrency, amount }) => ({
-          currency: refundCurrency,
-          amount,
-        })),
+        refundsByCurrency: refunds.map(
+          ({ currency: refundCurrency, amount }) => ({
+            currency: refundCurrency,
+            amount,
+          }),
+        ),
         salesByCurrency: sales.map((row) => ({
           currency: row.currency,
           amount: row.amount,

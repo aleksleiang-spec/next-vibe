@@ -41,7 +41,10 @@ export const statementForms = {
 } as const;
 
 export type FormCode = keyof typeof statementForms;
-export type StatementForm = Omit<(typeof statementForms)[FormCode], "legalUrl"> & {
+export type StatementForm = Omit<
+  (typeof statementForms)[FormCode],
+  "legalUrl"
+> & {
   legalUrl: string;
   catalogue: string;
   act: string;

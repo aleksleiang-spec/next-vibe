@@ -25,7 +25,8 @@ export const translations: typeof enTranslations = {
   },
   hold: {
     title: "Conservation et gel juridique",
-    description: "Indiquez le motif de la décision et la référence du dossier, le cas échéant.",
+    description:
+      "Indiquez le motif de la décision et la référence du dossier, le cas échéant.",
     clear: "Aucun gel juridique en cours",
   },
   retention: {
@@ -49,7 +50,8 @@ export const translations: typeof enTranslations = {
     openBill: "Ouvrir la facture fournisseur",
     place: "Mettre sous gel juridique",
     release: "Lever le gel juridique",
-    browserFiles: "Utilisez l’espace web pour importer ou télécharger les originaux.",
+    browserFiles:
+      "Utilisez l’espace web pour importer ou télécharger les originaux.",
   },
   fields: {
     company: "Société",
@@ -76,7 +78,8 @@ export const translations: typeof enTranslations = {
     actor: "Identifiant de la personne ayant enregistré",
     platform: "Plateforme de saisie",
     search: "Fournisseur, numéro de facture, date, montant ou nom du fichier",
-    accountingDocument: "Cet original est la pièce comptable de la facture enregistrée.",
+    accountingDocument:
+      "Cet original est la pièce comptable de la facture enregistrée.",
     reused: "Original déjà archivé",
     count: "Originaux dans ce lot",
     reason: "Motif ou référence du dossier",
@@ -84,8 +87,10 @@ export const translations: typeof enTranslations = {
   errors: {
     forbidden: "Votre rôle dans la société ne permet pas cette opération.",
     missing: "Aucun dossier ni original correspondant n’est disponible.",
-    invalid: "Vérifiez les champs et utilisez un format accepté de 2 Mio maximum.",
-    conflict: "Le gel a changé. Rouvrez l’original et vérifiez son état actuel.",
+    invalid:
+      "Vérifiez les champs et utilisez un format accepté de 2 Mio maximum.",
+    conflict:
+      "Le gel a changé. Rouvrez l’original et vérifiez son état actuel.",
     integrity:
       "L’intégrité du fichier n’a pas pu être confirmée. Contactez l’administration des archives.",
     server: "Cette opération d’archivage n’a pas abouti.",

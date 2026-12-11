@@ -126,16 +126,14 @@ export const translations: typeof enTranslations = {
     schemaBecomes:
       "La chiave `schema` è un validatore Zod. Quello stesso schema Zod diventa:",
     webApiValidation: "La regola di validazione dell'endpoint web API",
-    reactHookTypes:
-      "Il tipo TypeScript del parametro di input dell'hook React",
+    reactHookTypes: "Il tipo TypeScript del parametro di input dell'hook React",
     cliFlagsDescription:
       "Il flag `--name` della CLI, con i vincoli min/max applicati",
     aiToolSchema:
       "La descrizione del parametro nello schema dello strumento IA",
     driftProblem:
       "È qui che di solito il disallineamento ti frega. Aggiorni l'API. Ti dimentichi di aggiornare lo schema dello strumento IA. L'IA chiama l'endpoint con i vecchi nomi dei parametri. Fallisce senza dire niente.",
-    oneSchemaSolution:
-      "Con un solo schema non c'è niente da sincronizzare.",
+    oneSchemaSolution: "Con un solo schema non c'è niente da sincronizzare.",
     typecheckedNote:
       "E siccome il checker di TypeScript gira anche qui, se modifichi lo schema in un modo che rompe il tipo inferito a valle ottieni un errore di compilazione. Lo schema dello strumento IA è controllato. I flag della CLI sono controllati. L'hook React è controllato.",
     stat245: "245 endpoint",

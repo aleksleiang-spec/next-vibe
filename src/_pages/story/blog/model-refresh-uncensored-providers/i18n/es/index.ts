@@ -47,11 +47,13 @@ export const translations: typeof enTranslations = {
     gpt: "GPT",
     gptNote: "La familia GPT-6 de OpenAI. Cada nivel tiene una variante Pro.",
     gemini: "Gemini",
-    geminiNote: "El modelo insignia de Google y uno rápido y barato para el día a día.",
+    geminiNote:
+      "El modelo insignia de Google y uno rápido y barato para el día a día.",
     grok: "Grok",
     grokNote: "Lo último de xAI: clasificado como abierto, no convencional.",
     openModels: "Modelos abiertos",
-    openModelsNote: "Kimi, DeepSeek, GLM y MiniMax: potentes y con menos filtros.",
+    openModelsNote:
+      "Kimi, DeepSeek, GLM y MiniMax: potentes y con menos filtros.",
   },
   uncensored: {
     title: "Lo sin censura, mejorado de verdad",

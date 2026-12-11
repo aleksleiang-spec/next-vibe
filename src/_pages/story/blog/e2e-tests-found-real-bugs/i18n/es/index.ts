@@ -123,8 +123,7 @@ export const translations: typeof enTranslations = {
       permissions:
         "Los permisos raíz nunca se cargaban: los clientes no podían publicar en Compartido.",
       embed: "El montaje del widget incrustado no funcionaba.",
-      invoices:
-        "Los enlaces de los correos de factura devolvían 404.",
+      invoices: "Los enlaces de los correos de factura devolvían 404.",
       models: "La página de modelos era inutilizable.",
       music: "La generación de música en OpenRouter fallaba.",
       fixtures:

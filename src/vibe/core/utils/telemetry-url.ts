@@ -140,7 +140,10 @@ export function isTelemetryUrlField(key: string): boolean {
 
 export function sanitizeLeadUrlMetadata<
   T extends string | number | boolean | null,
->(metadata: Record<string, T>, includeAttribution = true): Record<string, T | string> {
+>(
+  metadata: Record<string, T>,
+  includeAttribution = true,
+): Record<string, T | string> {
   return Object.fromEntries(
     Object.entries(metadata).map(([key, value]) => [
       key,

@@ -42,8 +42,7 @@ const errorLogAlertRunner: TaskRunner<string> = {
       checkErrorLogAlert,
       checkOperationalOutcomeAlert,
       reportDailyHostCpuSteal,
-    } =
-      await import("./repository");
+    } = await import("./repository");
     while (!signal.aborted) {
       const startedAt = Date.now();
       await checkErrorLogAlert(

@@ -28,8 +28,7 @@ export const translations: typeof enTranslations = {
     "Export presahuje 10 000 položiek alebo 5 MiB. Skráťte rozsah dátumov a skúste to znova.",
   ready: "CSV je pripravené",
   back: "Späť",
-  selectCompany:
-    "Vyberte firmu na prípravu exportu účtovného denníka do CSV.",
+  selectCompany: "Vyberte firmu na prípravu exportu účtovného denníka do CSV.",
   readyToPrepare: "Pripravené na vytvorenie CSV",
   readyToPrepareHint:
     "Vyberte menu a rozsah dátumov vyššie a pripravte súbor na stiahnutie alebo skopírovanie zaúčtovaných položiek.",

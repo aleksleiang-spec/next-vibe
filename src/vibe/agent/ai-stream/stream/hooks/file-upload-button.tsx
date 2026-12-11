@@ -37,7 +37,9 @@ interface FileUploadButtonProps {
   disabled?: boolean;
   locale: CountryLanguage;
   attachments: File[];
-  onFilesSelected: (files: File[] | ((prev: File[]) => File[])) => boolean | void;
+  onFilesSelected: (
+    files: File[] | ((prev: File[]) => File[]),
+  ) => boolean | void;
   onRemoveFile: (index: number) => void;
   shouldPreviewSelection?: (files: readonly File[]) => boolean;
   /** Dynamic accept attribute based on model capabilities and env availability */

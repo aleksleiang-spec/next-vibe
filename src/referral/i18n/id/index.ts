@@ -454,8 +454,7 @@ export const translations: typeof enTranslations = {
           "Persetujuan langsung memotong kredit komisi untuk pencairan ini. Setujui dulu, baru kirim transfer.",
         rejectDetail:
           "Penolakan melepas kredit komisi yang dicadangkan untuk pencairan ini.",
-        completeDetail:
-          "Tandai pencairan selesai setelah transfer terkirim.",
+        completeDetail: "Tandai pencairan selesai setelah transfer terkirim.",
         approve: "Setujui",
         reject: "Tolak",
         complete: "Selesaikan",

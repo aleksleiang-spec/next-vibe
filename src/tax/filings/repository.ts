@@ -44,10 +44,17 @@ import {
   FilingSource,
   FilingStatus,
 } from "./enum";
-import { readControlStatementIdentity, readFilingOriginal, readFilingXmlRoot } from "./files";
-import { scopedTranslation, type FilingT } from "./i18n";
+import {
+  readControlStatementIdentity,
+  readFilingOriginal,
+  readFilingXmlRoot,
+} from "./files";
+import { type FilingT,scopedTranslation } from "./i18n";
 import { FILING_PAGE_SIZE } from "./limits";
-import type { FilingOriginalInput, FilingOriginalOutput } from "./original/definition";
+import type {
+  FilingOriginalInput,
+  FilingOriginalOutput,
+} from "./original/definition";
 import { filingProfile } from "./profile";
 
 export class FilingsRepository {
@@ -85,10 +92,15 @@ export class FilingsRepository {
           ? or(
               eq(statutoryFilings.period, data.period ?? ""),
               and(
-                eq(statutoryFilings.periodFrom, period.start.toISOString().slice(0, 10)),
+                eq(
+                  statutoryFilings.periodFrom,
+                  period.start.toISOString().slice(0, 10),
+                ),
                 eq(
                   statutoryFilings.periodTo,
-                  new Date(period.end.getTime() - 86_400_000).toISOString().slice(0, 10),
+                  new Date(period.end.getTime() - 86_400_000)
+                    .toISOString()
+                    .slice(0, 10),
                 ),
               ),
             )
@@ -115,7 +127,10 @@ export class FilingsRepository {
       const successors =
         rows.length > 0
           ? await db
-              .select({ id: statutoryFilings.id, previousId: statutoryFilings.previousId })
+              .select({
+                id: statutoryFilings.id,
+                previousId: statutoryFilings.previousId,
+              })
               .from(statutoryFilings)
               .where(
                 and(
@@ -127,11 +142,14 @@ export class FilingsRepository {
                 ),
               )
           : [];
-      const successorById = new Map(successors.map((row) => [row.previousId, row.id]));
+      const successorById = new Map(
+        successors.map((row) => [row.previousId, row.id]),
+      );
       return success({
         selectedCompanyId: data.companyId,
         selectedPeriod: data.period ?? null,
-        supportsControl: getCountryProfile(company.country).vatFilingXmlVersions.length > 0,
+        supportsControl:
+          getCountryProfile(company.country).vatFilingXmlVersions.length > 0,
         canOperate:
           auth.data.role === CompanyMemberRole.OWNER ||
           auth.data.role === CompanyMemberRole.ADMIN ||
@@ -177,10 +195,13 @@ export class FilingsRepository {
     const control = data.kind === FilingKind.CONTROL;
     const statements = data.kind === FilingKind.STATEMENTS;
     const period = data.period ? parseVatPeriod(data.period) : null;
-    const from = statements ? data.periodFrom : period?.start.toISOString().slice(0, 10);
+    const from = statements
+      ? data.periodFrom
+      : period?.start.toISOString().slice(0, 10);
     const to = statements
       ? data.periodTo
-      : period && new Date(period.end.getTime() - 86_400_000).toISOString().slice(0, 10);
+      : period &&
+        new Date(period.end.getTime() - 86_400_000).toISOString().slice(0, 10);
     if (
       !from ||
       !to ||
@@ -188,7 +209,10 @@ export class FilingsRepository {
       (statements ? data.period : data.periodFrom || data.periodTo) ||
       (control && period?.annual)
     ) {
-      return fail({ message: t("errors.period"), errorType: ErrorResponseTypes.VALIDATION_ERROR });
+      return fail({
+        message: t("errors.period"),
+        errorType: ErrorResponseTypes.VALIDATION_ERROR,
+      });
     }
     if (Boolean(data.previousId) !== Boolean(data.relation)) {
       return fail({
@@ -196,7 +220,9 @@ export class FilingsRepository {
         errorType: ErrorResponseTypes.VALIDATION_ERROR,
       });
     }
-    const supplied = data.artifact ? readFilingOriginal(data.artifact, `filing-${to}`) : null;
+    const supplied = data.artifact
+      ? readFilingOriginal(data.artifact, `filing-${to}`)
+      : null;
     if (
       (data.artifact && !supplied) ||
       (!control && (!supplied || !data.formCode)) ||
@@ -212,7 +238,10 @@ export class FilingsRepository {
       supplied?.mimeType === "application/xml" &&
       data.formCode?.toUpperCase().startsWith("KVDPH")
     ) {
-      return fail({ message: t("errors.control"), errorType: ErrorResponseTypes.VALIDATION_ERROR });
+      return fail({
+        message: t("errors.control"),
+        errorType: ErrorResponseTypes.VALIDATION_ERROR,
+      });
     }
     try {
       // Preparing the report can make separate DB queries, so it runs before the
@@ -234,7 +263,10 @@ export class FilingsRepository {
         locale,
         async (tx) => {
           const [company] = await tx
-            .select({ country: companies.country, vatNumber: companies.vatNumber })
+            .select({
+              country: companies.country,
+              vatNumber: companies.vatNumber,
+            })
             .from(companies)
             .where(eq(companies.id, data.companyId))
             .limit(1);
@@ -242,9 +274,12 @@ export class FilingsRepository {
             return this.missing(t);
           }
           const profile = getCountryProfile(company.country);
-          const country = company.country?.trim().toUpperCase() || profile.country;
+          const country =
+            company.country?.trim().toUpperCase() || profile.country;
           const official = filingProfile(profile, data.kind, from, to);
-          const formCode = control ? official.version?.id : data.formCode?.toUpperCase();
+          const formCode = control
+            ? official.version?.id
+            : data.formCode?.toUpperCase();
           if (!formCode) {
             return fail({
               message: t("errors.control"),
@@ -354,8 +389,14 @@ export class FilingsRepository {
             }
           }
           if (control) {
-            const regime = await getCompanyTaxRegime(tx, data.companyId, new Date(to));
-            const xml = Buffer.from(original.contents, "base64").toString("utf8");
+            const regime = await getCompanyTaxRegime(
+              tx,
+              data.companyId,
+              new Date(to),
+            );
+            const xml = Buffer.from(original.contents, "base64").toString(
+              "utf8",
+            );
             const validated =
               supplied && original.mimeType === "application/xml"
                 ? await prepareVatXmlExport(profile, from, to, () => ({
@@ -374,7 +415,8 @@ export class FilingsRepository {
             if (
               regime.code !== CompanyTaxRegime.STANDARD ||
               !vatId ||
-              (supplied && validated?.xmlValidation !== VatXmlValidation.VALID) ||
+              (supplied &&
+                validated?.xmlValidation !== VatXmlValidation.VALID) ||
               (await readControlStatementIdentity(xml)) !== expected
             ) {
               return fail({
@@ -455,7 +497,10 @@ export class FilingsRepository {
           if (!filing) {
             return this.missing(t);
           }
-          if (data.artifactSha256 && data.artifactSha256 !== filing.artifactSha256) {
+          if (
+            data.artifactSha256 &&
+            data.artifactSha256 !== filing.artifactSha256
+          ) {
             return this.conflict(t);
           }
           const [successor] = await tx
@@ -472,12 +517,16 @@ export class FilingsRepository {
           if (data.action === FilingAction.SIMULATE) {
             if (
               filing.mode !== sandboxFilingAdapter.mode ||
-              (filing.status !== FilingStatus.DRAFT && filing.status !== FilingStatus.SIMULATED)
+              (filing.status !== FilingStatus.DRAFT &&
+                filing.status !== FilingStatus.SIMULATED)
             ) {
               return this.conflict(t);
             }
             if (filing.status === FilingStatus.SIMULATED) {
-              return success({ state: filing.status, sandboxReference: filing.sandboxReference });
+              return success({
+                state: filing.status,
+                sandboxReference: filing.sandboxReference,
+              });
             }
             if (successor) {
               return this.conflict(t);
@@ -489,7 +538,8 @@ export class FilingsRepository {
               .limit(1);
             if (
               !original ||
-              readFilingOriginal(original.contents, "filing")?.sha256 !== filing.artifactSha256
+              readFilingOriginal(original.contents, "filing")?.sha256 !==
+                filing.artifactSha256
             ) {
               return this.missing(t);
             }
@@ -508,7 +558,10 @@ export class FilingsRepository {
                 resolvedPlatform: platform,
               })
               .where(scope);
-            return success({ state: FilingStatus.SIMULATED, sandboxReference: reference });
+            return success({
+              state: FilingStatus.SIMULATED,
+              sandboxReference: reference,
+            });
           }
           if (filing.mode !== manualFilingAdapter.mode) {
             return this.conflict(t);
@@ -528,7 +581,8 @@ export class FilingsRepository {
               .limit(1);
             if (
               !original ||
-              readFilingOriginal(original.contents, "filing")?.sha256 !== filing.artifactSha256
+              readFilingOriginal(original.contents, "filing")?.sha256 !==
+                filing.artifactSha256
             ) {
               return this.missing(t);
             }
@@ -544,7 +598,10 @@ export class FilingsRepository {
                 .where(scope);
             }
             return success({
-              state: filing.status === FilingStatus.DRAFT ? FilingStatus.DOWNLOADED : filing.status,
+              state:
+                filing.status === FilingStatus.DRAFT
+                  ? FilingStatus.DOWNLOADED
+                  : filing.status,
               sandboxReference: null,
               original: {
                 ...manualFilingAdapter.exportOriginal(original),
@@ -555,7 +612,10 @@ export class FilingsRepository {
           const receipt = data.receipt
             ? readFilingOriginal(data.receipt, `authority-receipt-${filing.id}`)
             : null;
-          const referenceKey = data.receiptReference?.normalize("NFKC").trim().toLowerCase();
+          const referenceKey = data.receiptReference
+            ?.normalize("NFKC")
+            .trim()
+            .toLowerCase();
           if (
             !receipt ||
             !data.positiveReceipt ||
@@ -567,14 +627,18 @@ export class FilingsRepository {
             !data.submittedOn ||
             !data.acknowledgedOn ||
             data.submittedOn > data.acknowledgedOn ||
-            data.acknowledgedOn > new Date(now.getTime() + 86_400_000).toISOString().slice(0, 10)
+            data.acknowledgedOn >
+              new Date(now.getTime() + 86_400_000).toISOString().slice(0, 10)
           ) {
             return fail({
               message: t("errors.receipt"),
               errorType: ErrorResponseTypes.VALIDATION_ERROR,
             });
           }
-          if (receipt.mimeType === "application/xml" && !(await readFilingXmlRoot(receipt))) {
+          if (
+            receipt.mimeType === "application/xml" &&
+            !(await readFilingXmlRoot(receipt))
+          ) {
             return fail({
               message: t("errors.receipt"),
               errorType: ErrorResponseTypes.VALIDATION_ERROR,
@@ -586,7 +650,10 @@ export class FilingsRepository {
               filing.receiptReference === data.receiptReference &&
               filing.submittedOn === data.submittedOn &&
               filing.acknowledgedOn === data.acknowledgedOn
-              ? success({ state: FilingStatus.CONFIRMED, sandboxReference: null })
+              ? success({
+                  state: FilingStatus.CONFIRMED,
+                  sandboxReference: null,
+                })
               : this.conflict(t);
           }
           if (filing.status !== FilingStatus.DOWNLOADED || successor) {
@@ -630,7 +697,10 @@ export class FilingsRepository {
               receiptContents: receipt.contents,
             })
             .where(scope);
-          return success({ state: FilingStatus.CONFIRMED, sandboxReference: null });
+          return success({
+            state: FilingStatus.CONFIRMED,
+            sandboxReference: null,
+          });
         },
       );
     } catch (error) {
@@ -678,7 +748,8 @@ export class FilingsRepository {
             !receipt.filename ||
             !receipt.mimeType ||
             !receipt.sha256 ||
-            readFilingOriginal(receipt.contents, "receipt")?.sha256 !== receipt.sha256
+            readFilingOriginal(receipt.contents, "receipt")?.sha256 !==
+              receipt.sha256
           ) {
             return this.missing(t);
           }
@@ -696,15 +767,24 @@ export class FilingsRepository {
   }
 
   private static forbidden(t: FilingT): ErrorResponseType {
-    return fail({ message: t("errors.forbidden"), errorType: ErrorResponseTypes.FORBIDDEN });
+    return fail({
+      message: t("errors.forbidden"),
+      errorType: ErrorResponseTypes.FORBIDDEN,
+    });
   }
 
   private static missing(t: FilingT): ErrorResponseType {
-    return fail({ message: t("errors.missing"), errorType: ErrorResponseTypes.NOT_FOUND });
+    return fail({
+      message: t("errors.missing"),
+      errorType: ErrorResponseTypes.NOT_FOUND,
+    });
   }
 
   private static conflict(t: FilingT): ErrorResponseType {
-    return fail({ message: t("errors.conflict"), errorType: ErrorResponseTypes.CONFLICT });
+    return fail({
+      message: t("errors.conflict"),
+      errorType: ErrorResponseTypes.CONFLICT,
+    });
   }
 
   private static failed(
@@ -718,6 +798,9 @@ export class FilingsRepository {
       errorName: parsed.name,
       causeName: parsed.cause instanceof Error ? parsed.cause.name : undefined,
     });
-    return fail({ message: t("errors.server"), errorType: ErrorResponseTypes.INTERNAL_ERROR });
+    return fail({
+      message: t("errors.server"),
+      errorType: ErrorResponseTypes.INTERNAL_ERROR,
+    });
   }
 }

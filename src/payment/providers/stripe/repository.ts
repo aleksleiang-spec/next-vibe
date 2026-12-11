@@ -715,7 +715,8 @@ export class StripeProvider implements PaymentProvider {
       const parsed = parseError(error);
       logger.error("Failed to verify Stripe webhook", {
         errorName: parsed.name,
-        signatureError: error instanceof Stripe.errors.StripeSignatureVerificationError,
+        signatureError:
+          error instanceof Stripe.errors.StripeSignatureVerificationError,
         hasSignatureTimestamp: /(?:^|,)t=\d+(?:,|$)/.test(signature),
         hasSignatureV1: /(?:^|,)v1=[a-f0-9]{64}(?:,|$)/i.test(signature),
       });

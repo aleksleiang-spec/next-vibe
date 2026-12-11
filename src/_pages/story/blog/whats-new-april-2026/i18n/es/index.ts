@@ -101,7 +101,8 @@ export const translations: typeof enTranslations = {
   },
 
   skills: {
-    title: "{{skillCount}} habilidades. Para todos los gustos. Para cada tarea.",
+    title:
+      "{{skillCount}} habilidades. Para todos los gustos. Para cada tarea.",
     p1: "Una habilidad es una configuración de IA completa en un clic: personalidad, instrucciones, qué modelo hace qué tarea, ajustes de voz, preferencias de generación de imágenes. Eliges una habilidad y todo se configura solo.",
     p2: "La biblioteca abarca mucho: razonamiento médico, debate sin censura, escritura creativa, análisis de negocio, programación. Cada habilidad tiene variantes ajustadas a distintas necesidades: velocidad, profundidad, presupuesto o ningún freno.",
     p3: "Tienes tres formas de crear una habilidad: configúrala en su página, pide a Thea o Hermes que te ayuden a prepararla, o haz que tu agente genere un archivo skill.ts.",
@@ -111,7 +112,8 @@ export const translations: typeof enTranslations = {
     title: "Crea una habilidad. Comparte el enlace. Gana cada mes.",
     p1: "Las habilidades se pueden compartir. Cuando compartes una, el enlace lleva tu código de referido. Quien se registre con él te genera un 10% recurrente: cada mes, mientras siga suscrito.",
     p2: "«Aquí tienes una IA que te habla como un médico veterano» es un motivo mucho mejor para compartir un enlace que «aquí tienes una plataforma de IA». La habilidad es concreta, útil y personal. Por eso la gente la comparte.",
-    examplesLabel: "Habilidades con las que alguien podría ganar dinero de verdad",
+    examplesLabel:
+      "Habilidades con las que alguien podría ganar dinero de verdad",
     example1Title: "El compañero de estudio para Medicina",
     example1Body:
       "Una estudiante de Medicina crea una habilidad que habla como una colega veterana: casos, diagnósticos diferenciales, razonamiento clínico, nada masticado. La comparte en foros de la facultad. Cada registro le paga cada mes.",

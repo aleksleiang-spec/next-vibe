@@ -25,8 +25,7 @@ export const translations: typeof enTranslations = {
   },
   chat: {
     title: "Una chat che obbedisce",
-    intro:
-      "Le piccole cose che rendevano la chat lenta o testarda.",
+    intro: "Le piccole cose che rendevano la chat lenta o testarda.",
     stop: {
       title: "Stop vuol dire stop",
       body: "Premi stop e i token smettono di comparire all'istante, senza aspettare che il server chiuda tutto. Ora lo stop funziona anche nelle chat in incognito e senza login, dove prima non faceva nulla.",
@@ -102,7 +101,8 @@ export const translations: typeof enTranslations = {
   },
   security: {
     title: "Sicuro di serie",
-    intro: "Lavoro sulla sicurezza che non vedrai mai, ed è proprio questo il punto.",
+    intro:
+      "Lavoro sulla sicurezza che non vedrai mai, ed è proprio questo il punto.",
     e2e: {
       title: "Un robot testa ogni pagina",
       body: "60 suite end-to-end ora usano le pagine vere in un browser vero. Hanno trovato otto falle di sicurezza, che abbiamo chiuso: da un open redirect a file privati finiti in una cache pubblica.",

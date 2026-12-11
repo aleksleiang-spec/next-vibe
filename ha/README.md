@@ -19,14 +19,13 @@ python3 ha/render-config.py ha/edge-lb/s1-site.caddy.tmpl > /path/to/candidate.c
 - Use `scripts/ha-fleet.local.conf` for `scripts/deploy-ha.sh`, or supply `HA_FLEET` or `HA_FLEET_FILE`. The fleet example is illustrative. For image-push, set `SSH_DEPLOY_SCRIPT`, `SSH_SERVER_ENV_PATH`, `SSH_SERVER2_DEPLOY_SCRIPT`, `SSH_SERVER2_IMAGE_TAG`, and `SSH_SERVER2_RELAY_ADDR` in the workstation's ignored `.env`. Set `NEXT_PUBLIC_PROJECT_URL` where the public project domain differs from the app URL.
 - On a test runner, use `PRODUCTION_GUARD_HOSTS` to block the production domain, public and private node addresses, and any additional endpoints. The guard also protects non-loopback hosts from `NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_PROJECT_URL`. Use `PRODUCTION_GUARD_DATABASES` for production database names.
 
-
 Two boxes in two datacenters, both serving example.com from the same data.
 
 **November 27 planned switchover.** Production moved from S1 to S2 and back to S1 with clean PostgreSQL fences, matching counts at both replay barriers and signed verification of new object versions. Both edges served the monitored public documents and authenticated reads. Queued writes took 13.31 s forward and 10.31 s on return. Fresh browsers saw tracking 401s during both cuts, and established WebSockets needed to reconnect. An unexpected S1 power loss still has no measured production recovery time. [Q104 measurements and recovery evidence](../scratchpad/incident/ha-review-2026-11-24.md#drill-results-2026-11-27)
 
-|          | Server 1 (203.0.113.10, prod)                                                | Server 2 (198.51.100.20, co-hosts the co-hosted site)                                                                                                         |
+|          | Server 1 (203.0.113.10, prod)                                                | Server 2 (198.51.100.20, co-hosts the co-hosted site)                                                                                                     |
 | -------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| App      | `next-vibe-app` (split port 3000 + WS 4000), runs migrations + task runner   | `next-vibe-app-ha` (single port, `192.0.2.2:3100` WG only), no migrations/seeds/tasks                                                                        |
+| App      | `next-vibe-app` (split port 3000 + WS 4000), runs migrations + task runner   | `next-vibe-app-ha` (single port, `192.0.2.2:3100` WG only), no migrations/seeds/tasks                                                                     |
 | Caddy    | `/caddy/Caddyfile`: local app first, pinned HTTPS to the S2 edge as fallback | caddy-docker-proxy; sites live on the `next-vibe-edge` container (`docker-compose.s2-edge.yml`): local app first, pinned HTTPS to the S1 edge as fallback |
 | Postgres | `prod-postgres` primary, slot `s2_replica`, `max_slot_wal_keep_size=20GB`    | `next-vibe-pg-replica` hot standby streaming over WG (`ha/postgres/s2-streaming-replica.sh status`)                                                       |
 | Redis    | `prod-redis` (shared pub/sub for both apps)                                  | (local `next-vibe-redis` idle, used only after failover)                                                                                                  |
@@ -141,16 +140,16 @@ An edge admission rejection carries a JSON 503. The web client retries a marked 
 
 Tooling (repo `ha/failover/`, installed on BOTH boxes):
 
-| Box path                                    | Repo                                 | What                                                                         |
-| ------------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------------- |
-| `/usr/local/sbin/ha-failover`               | `failover/ha-failover.sh`            | status / promote / hold / watch / drills                                     |
-| `/usr/local/sbin/ha-peer-cmd`               | `failover/ha-peer-cmd.sh`            | forced command of the peer's SSH key: `state`, `fence` (fence only on S1)    |
-| `/usr/local/sbin/ha-mail`                   | `failover/ha-mail.py`                | alert mail (SMTPS) to hi@ + thea@example.com only                           |
-| `/etc/ha-failover/ha.env`                   | `failover/ha.env.s1.example`, `ha.env.s2.example`    | per-box config (not secret)                                                  |
-| `/etc/ha-failover/secrets.env` (600)        | `failover/secrets.env.example`       | SMTP creds; S2 also the hosttech DNS token. Never in the repo.               |
-| `ha-failover-watch.service`                 | `failover/ha-failover-watch.service` | the watchdog (`ha-failover watch`)                                           |
-| `/var/lib/ha-failover/`                     |                                      | state: `role` (s1: primary/fenced, s2: standby/primary), `hold`, alert marks |
-| `/root/.ssh/ha-peer` + peer authorized_keys |                                      | `restrict,from="<peer WG IP>",command="/usr/local/sbin/ha-peer-cmd"`         |
+| Box path                                    | Repo                                              | What                                                                         |
+| ------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `/usr/local/sbin/ha-failover`               | `failover/ha-failover.sh`                         | status / promote / hold / watch / drills                                     |
+| `/usr/local/sbin/ha-peer-cmd`               | `failover/ha-peer-cmd.sh`                         | forced command of the peer's SSH key: `state`, `fence` (fence only on S1)    |
+| `/usr/local/sbin/ha-mail`                   | `failover/ha-mail.py`                             | alert mail (SMTPS) to hi@ + thea@example.com only                            |
+| `/etc/ha-failover/ha.env`                   | `failover/ha.env.s1.example`, `ha.env.s2.example` | per-box config (not secret)                                                  |
+| `/etc/ha-failover/secrets.env` (600)        | `failover/secrets.env.example`                    | SMTP creds; S2 also the hosttech DNS token. Never in the repo.               |
+| `ha-failover-watch.service`                 | `failover/ha-failover-watch.service`              | the watchdog (`ha-failover watch`)                                           |
+| `/var/lib/ha-failover/`                     |                                                   | state: `role` (s1: primary/fenced, s2: standby/primary), `hold`, alert marks |
+| `/root/.ssh/ha-peer` + peer authorized_keys |                                                   | `restrict,from="<peer WG IP>",command="/usr/local/sbin/ha-peer-cmd"`         |
 
 ### App self-heal (watchdog, since 2026-11-17)
 
@@ -244,10 +243,10 @@ schema).
 
 ## Nodes
 
-| Node     | Public                 | WireGuard   | Role                                                                    |
-| -------- | ---------------------- | ----------- | ----------------------------------------------------------------------- |
-| Server 1 | example.com (srv1)    | `192.0.2.1` | PG primary, Redis master, app #1                                        |
-| Server 2 | node2.example.net | `192.0.2.2` | PG logical replica, Redis replica, app #2 (coexists with the co-hosted site) |
+| Node     | Public             | WireGuard   | Role                                                                         |
+| -------- | ------------------ | ----------- | ---------------------------------------------------------------------------- |
+| Server 1 | example.com (srv1) | `192.0.2.1` | PG primary, Redis master, app #1                                             |
+| Server 2 | node2.example.net  | `192.0.2.2` | PG logical replica, Redis replica, app #2 (coexists with the co-hosted site) |
 
 - Private VIP `192.0.2.10` (keepalived) = the current DB/Redis primary.
 - Public floating IP (keepalived) = the current live edge.

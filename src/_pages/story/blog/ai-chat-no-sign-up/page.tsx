@@ -53,12 +53,12 @@ import {
   Step,
   StepList,
 } from "../../_shared/marketing";
+import { SearchTopicAnswer } from "../../_shared/search-topics/content";
+import { searchTopicCopy } from "../../_shared/search-topics/copy";
 import { LINK_CLASS } from "../../compare/_shared/compare-data";
 import type { UsParams } from "../../compare/_shared/us-facts";
 import { UncensoredModelTable, type UncensoredRow } from "../uncensored-rows";
 import { loadCheapestRowsByTier } from "../uncensored-rows-data";
-import { SearchTopicAnswer } from "../../_shared/search-topics/content";
-import { searchTopicCopy } from "../../_shared/search-topics/copy";
 import { scopedTranslation } from "./i18n";
 
 export const revalidate = 3600;

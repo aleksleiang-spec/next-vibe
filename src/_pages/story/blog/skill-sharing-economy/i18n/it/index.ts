@@ -86,11 +86,9 @@ export const translations: typeof enTranslations = {
     p3: "Condividi una skill in cinque posti. Una parte clicca. Una parte si iscrive. Quegli iscritti ti pagano il 10% ogni mese. Il mese dopo condividi un'altra skill. I tuoi guadagni crescono senza che il lavoro cresca allo stesso ritmo.",
   },
   chain: {
-    title:
-      "Guadagni anche quando i tuoi utenti invitano altri",
+    title: "Guadagni anche quando i tuoi utenti invitano altri",
     p1: "Quando gli utenti che hai portato invitano a loro volta altre persone, guadagni una quota anche su quei pagamenti: fino a 5 livelli, e a ogni livello la quota si dimezza:",
-    level1:
-      "Livello 2 (gli invitati dei tuoi invitati): ~5% di ogni pagamento",
+    level1: "Livello 2 (gli invitati dei tuoi invitati): ~5% di ogni pagamento",
     level2: "Livello 3: ~2,5% di ogni pagamento",
     level3: "Livello 4: ~1,25% di ogni pagamento",
     level4: "Livello 5: ~0,625% di ogni pagamento",

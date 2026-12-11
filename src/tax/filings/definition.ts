@@ -1,5 +1,9 @@
 import { createEndpoint } from "next-vibe/core/definition/create-i18n";
-import { FieldDataType, Methods, WidgetType } from "next-vibe/core/definition/enums";
+import {
+  FieldDataType,
+  Methods,
+  WidgetType,
+} from "next-vibe/core/definition/enums";
 import type { EndpointLogger } from "next-vibe/logger/types";
 import { lazyWidget } from "next-vibe/unified-ui/_shared/lazy-widget";
 import type { StringWidgetSchema } from "next-vibe/unified-ui/_shared/schema-constraints";
@@ -41,7 +45,7 @@ import {
   originalFields,
   responseText,
 } from "./fields";
-import { scopedTranslation, type FilingKey } from "./i18n";
+import { type FilingKey,scopedTranslation } from "./i18n";
 import { FILING_PAGE_SIZE } from "./limits";
 
 const RegisterWidget = lazyWidget(() =>
@@ -102,7 +106,10 @@ const historyFields = {
   portalUrl: responseText("actions.portal", z.url().nullable()),
   portalGuide: responseText("actions.guide", z.url().nullable()),
   previousId: responseText("fields.previous", z.uuid().nullable()),
-  relation: responseText("fields.relation", z.enum(FilingRelationDB).nullable()),
+  relation: responseText(
+    "fields.relation",
+    z.enum(FilingRelationDB).nullable(),
+  ),
   artifactName: responseText("fields.artifact", z.string()),
   artifactSha256: responseText("fields.sha256", sha256Schema),
   createdAt: responseText("fields.created", z.iso.datetime()),
@@ -139,7 +146,8 @@ const exampleHistory = {
   formVariant: "R",
   formValidFrom: "2025-01-01",
   formValidTo: null,
-  formUrl: "https://pfseform.financnasprava.sk/Formulare/eFormVzor/DP/form.607.html",
+  formUrl:
+    "https://pfseform.financnasprava.sk/Formulare/eFormVzor/DP/form.607.html",
   portalName: "Finančná správa",
   portalUrl: null,
   portalGuide: null,
@@ -194,7 +202,12 @@ const { GET } = createEndpoint({
         type: WidgetType.FORM_FIELD,
         fieldType: FieldDataType.NUMBER,
         label: "fields.page",
-        schema: z.coerce.number<number | string>().int().min(1).max(100_000).default(1),
+        schema: z.coerce
+          .number<number | string>()
+          .int()
+          .min(1)
+          .max(100_000)
+          .default(1),
         includeInCacheKey: true,
       }),
       selectedCompanyId: responseText("fields.company", z.uuid()),
@@ -278,7 +291,10 @@ const { POST } = createEndpoint({
       period: periodField,
       periodFrom: inputText("fields.from", dateText),
       periodTo: inputText("fields.to", dateText),
-      formCode: inputText("fields.form", z.string().trim().min(1).max(72).optional()),
+      formCode: inputText(
+        "fields.form",
+        z.string().trim().min(1).max(72).optional(),
+      ),
       artifact: fileField("fields.artifact"),
       previousId: inputText("fields.previous", z.uuid().optional()),
       relation: requestField(scopedTranslation, {
@@ -303,7 +319,9 @@ const { POST } = createEndpoint({
         period: "2026-03",
       },
     },
-    responses: { default: { filingId: exampleFiling, state: FilingStatus.DRAFT } },
+    responses: {
+      default: { filingId: exampleFiling, state: FilingStatus.DRAFT },
+    },
   },
 });
 
@@ -350,7 +368,10 @@ const { PATCH } = createEndpoint({
         schema: z.boolean().optional(),
       }),
       state: responseText("fields.status", z.enum(FilingStatusDB)),
-      sandboxReference: responseText("fields.simulation", z.string().nullable()),
+      sandboxReference: responseText(
+        "fields.simulation",
+        z.string().nullable(),
+      ),
       original: objectOptionalField(scopedTranslation, {
         type: WidgetType.CONTAINER,
         usage: { response: true },
@@ -369,7 +390,10 @@ const { PATCH } = createEndpoint({
       },
     },
     responses: {
-      default: { state: FilingStatus.SIMULATED, sandboxReference: `sandbox-${"a".repeat(64)}` },
+      default: {
+        state: FilingStatus.SIMULATED,
+        sandboxReference: `sandbox-${"a".repeat(64)}`,
+      },
     },
   },
 });

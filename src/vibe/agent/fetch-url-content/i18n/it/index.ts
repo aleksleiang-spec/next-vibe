@@ -78,7 +78,8 @@ export const translations: typeof enTranslations = {
         httpStatus:
           "Il sito ha restituito il codice HTTP {{status}}. Riprova più tardi o usa un’altra fonte.",
         network: {
-          timeout: "Il sito non ha risposto in tempo. Riprova più tardi o usa un’altra fonte.",
+          timeout:
+            "Il sito non ha risposto in tempo. Riprova più tardi o usa un’altra fonte.",
           dns: "Impossibile risolvere l’indirizzo del sito. Controlla il link o usa un’altra fonte.",
           tls: "Impossibile stabilire una connessione sicura con il sito. Controlla il link o usa un’altra fonte.",
           reset:

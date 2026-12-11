@@ -4,7 +4,8 @@ export const translations: typeof enTranslations = {
   get: {
     title: "Panoramica degli abbonamenti",
     titleShort: "Panoramica degli abbonamenti",
-    description: "Vedi quanti abbonamenti sono attivi, in prova o con pagamenti in ritardo.",
+    description:
+      "Vedi quanti abbonamenti sono attivi, in prova o con pagamenti in ritardo.",
     form: {
       title: "Statistiche Dashboard",
       description: "metriche aziendali aggregate",
@@ -146,7 +147,8 @@ export const translations: typeof enTranslations = {
     sectionSubscriptions: "Abbonamenti",
     sectionSubscriptionsHint: "Stato attuale di tutti gli abbonamenti",
     activePaid: "Abbonamenti attivi",
-    activePaidHint: "Esclude i periodi di prova e gli abbonamenti con pagamenti in ritardo.",
+    activePaidHint:
+      "Esclude i periodi di prova e gli abbonamenti con pagamenti in ritardo.",
     churnHint:
       "Disdetti su attivi, in prova, in ritardo e disdetti. Non è un churn mensile.",
     sectionCredits: "Crediti",

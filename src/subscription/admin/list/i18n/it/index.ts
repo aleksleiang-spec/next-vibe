@@ -11,7 +11,8 @@ export const translations: typeof enTranslations = {
     },
     title: "Abbonamenti",
     titleShort: "Abbonamenti",
-    description: "Cerca un abbonamento per nome o email del cliente. Controlla lo stato e la data del prossimo pagamento.",
+    description:
+      "Cerca un abbonamento per nome o email del cliente. Controlla lo stato e la data del prossimo pagamento.",
     form: {
       title: "Gestione dell'abbonamento",
       description: "Filtra e sfoglia gli abbonamenti",
@@ -201,7 +202,8 @@ export const translations: typeof enTranslations = {
     customerScope: "Account selezionato",
     clearScope: "Campo di applicazione chiaro",
     noSubscriptionsTitle: "Non ci sono ancora abbonamenti",
-    noSubscriptions: "Quando un cliente si abbona, qui compariranno il piano e lo stato.",
+    noSubscriptions:
+      "Quando un cliente si abbona, qui compariranno il piano e lo stato.",
     noMatchingSubscriptions: "Nessun abbonamento corrisponde ai tuoi filtri.",
     searchPlaceholder: "Cerca per e-mail o nome...",
     refresh: "Aggiorna",

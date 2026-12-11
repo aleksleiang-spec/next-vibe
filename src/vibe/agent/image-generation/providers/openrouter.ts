@@ -17,7 +17,10 @@ import {
   normalizeProviderJobId,
 } from "../../shared/provider-job-id";
 import { scopedTranslation } from "../i18n";
-import { classifyImageProviderError, ImageProviderFailureKind } from "../provider-error";
+import {
+  classifyImageProviderError,
+  ImageProviderFailureKind,
+} from "../provider-error";
 import { probeReferenceUrl } from "../reference-probe";
 
 /**
@@ -170,9 +173,13 @@ export async function generateWithOpenRouter(params: {
       "x-generation-id",
       "x-request-id",
     ]);
-    let responseShape: ReturnType<typeof openRouterImagesResponseSchema.safeParse> | undefined;
+    let responseShape:
+      | ReturnType<typeof openRouterImagesResponseSchema.safeParse>
+      | undefined;
     try {
-      responseShape = openRouterImagesResponseSchema.safeParse(JSON.parse(rawText));
+      responseShape = openRouterImagesResponseSchema.safeParse(
+        JSON.parse(rawText),
+      );
     } catch {
       // The response body can contain private prompt or reference data.
     }
@@ -281,7 +288,9 @@ export async function generateWithOpenRouter(params: {
                 kind: "reference",
                 message:
                   badReference.reason === "notMedia"
-                    ? t("post.errors.referenceNotImage", { host: badReference.host })
+                    ? t("post.errors.referenceNotImage", {
+                        host: badReference.host,
+                      })
                     : t("post.errors.referenceUnreachable", {
                         host: badReference.host,
                         status: String(badReference.status ?? "-"),

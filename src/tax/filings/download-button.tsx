@@ -1,7 +1,10 @@
 "use client";
 
 import { Button } from "next-vibe/ui/components/button";
-import { downloadBinaryFile, supportsTextFileDownload } from "next-vibe/ui/lib/download";
+import {
+  downloadBinaryFile,
+  supportsTextFileDownload,
+} from "next-vibe/ui/lib/download";
 import type { JSX } from "react";
 
 export function FilingDownloadButton({

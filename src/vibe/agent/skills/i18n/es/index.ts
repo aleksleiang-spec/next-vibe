@@ -2611,6 +2611,18 @@ export const translations: typeof enTranslations = {
         broad: "Versátil",
       },
     },
+    taskAgent: {
+      name: "Agente de tareas",
+      tagline: "Hazte cargo del trabajo",
+      description:
+        "Un agente de programación autónomo que divide el trabajo, delega subtareas acotadas, verifica cambios y presenta resultados.",
+      suggestedPrompts: {
+        0: "Toma esta tarea y termínala de principio a fin",
+        1: "Delega este trabajo, sigue el progreso y verifica el resultado",
+        2: "Explora el repositorio y corrige el problema de mayor impacto",
+        3: "Convierte esta meta en tareas ejecutables y comienza",
+      },
+    },
     skillCreator: {
       name: "Creador de habilidades",
       description:

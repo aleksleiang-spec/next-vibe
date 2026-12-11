@@ -89,7 +89,11 @@ export const LocalStreamRuns = {
       return { run, abortedNow: false };
     }
     run.controller.abort(
-      new StreamAbortError(AbortReason.USER_CANCELLED, undefined, "local-request"),
+      new StreamAbortError(
+        AbortReason.USER_CANCELLED,
+        undefined,
+        "local-request",
+      ),
     );
     return { run, abortedNow: true };
   },

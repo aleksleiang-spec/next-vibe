@@ -2,13 +2,13 @@ import "server-only";
 
 import { and, eq } from "drizzle-orm";
 import type { CountryLanguage } from "next-vibe/core/i18n/core/config";
+import { permissionsRegistry } from "next-vibe/core/permissions/registry";
 import {
   ErrorResponseTypes,
   fail,
   type ResponseType,
   success,
 } from "next-vibe/core/route/response.schema";
-import { permissionsRegistry } from "next-vibe/core/permissions/registry";
 import { parseError } from "next-vibe/core/utils/parse-error";
 import { db } from "next-vibe/database";
 import type { JwtPayloadType } from "next-vibe/identity/auth/types";
@@ -31,8 +31,8 @@ import definition, {
 import { scopedTranslation } from "./i18n";
 import {
   type BookLine,
-  type FiscalRange,
   fiscalPeriods,
+  type FiscalRange,
   fiscalRange,
   ledgerLimit,
   readStatementBook,
@@ -40,7 +40,12 @@ import {
 } from "./ledger";
 import type { BlockerCode } from "./model";
 import { proveSlovakOpenings } from "./opening";
-import { type FormCode, statementForm, type StatementForm, type StatementSize } from "./profile";
+import {
+  type FormCode,
+  type StatementForm,
+  statementForm,
+  type StatementSize,
+} from "./profile";
 import { prepareWorksheet } from "./worksheet";
 import {
   type FilingIdentity,
@@ -64,7 +69,10 @@ const companyFields = {
 
 type Company = Pick<typeof companies.$inferSelect, keyof typeof companyFields>;
 
-type StatementFigures = Pick<WorksheetOutput, "accounts" | "rows" | "checks" | "ledgerTotals">;
+type StatementFigures = Pick<
+  WorksheetOutput,
+  "accounts" | "rows" | "checks" | "ledgerTotals"
+>;
 
 interface StatementScope {
   country: string | null;
@@ -102,7 +110,6 @@ interface StatementSnapshot {
   report: WorksheetOutput;
   evidence: WorksheetEvidence;
 }
-
 
 function sizeClass(choice: SizeChoice | undefined): StatementSize | undefined {
   switch (choice) {
@@ -183,7 +190,8 @@ function statementScope(
   const size = sizeClass(input.size);
   const profile = getCountryProfile(country);
   const slovak = profile.country === "SK";
-  const corporate = company.type === CompanyType.B2B || company.type === CompanyType.B2C;
+  const corporate =
+    company.type === CompanyType.B2B || company.type === CompanyType.B2C;
   const add = (code: BlockerCode, reference = ""): void => {
     if (
       !blockers.some(
@@ -210,7 +218,8 @@ function statementScope(
   }
   const current = validFiscalStart ? fiscalRange(input.year, start) : null;
   const previous = validFiscalStart ? fiscalRange(input.year - 1, start) : null;
-  const form = current && corporate ? statementForm(country, size, current.through) : null;
+  const form =
+    current && corporate ? statementForm(country, size, current.through) : null;
   const mapped =
     form &&
     current &&
@@ -314,7 +323,8 @@ export class StatementsRepository {
             if (!lastPeriods.complete) {
               add("comparative", previous.through);
             }
-            const proof = slovak ? proveSlovakOpenings(book, currency, add)
+            const proof = slovak
+              ? proveSlovakOpenings(book, currency, add)
               : { complete: true, openingIds: new Set<string>() };
             const now = aggregateBook(
               book,
@@ -411,7 +421,14 @@ export class StatementsRepository {
     locale: CountryLanguage,
   ): Promise<ResponseType<WorksheetOutput>> {
     const { t } = scopedTranslation.scopedT(locale);
-    if (user.isPublic || !permissionsRegistry.validateEndpointAccess(definition.GET, user, platform).allowed) {
+    if (
+      user.isPublic ||
+      !permissionsRegistry.validateEndpointAccess(
+        definition.GET,
+        user,
+        platform,
+      ).allowed
+    ) {
       return fail({
         message: t("errors.forbidden"),
         errorType: ErrorResponseTypes.FORBIDDEN,
@@ -444,7 +461,11 @@ export class StatementsRepository {
       user.isPublic ||
       isAgentPlatform(platform) ||
       platform === Platform.REMOTE_SKILL ||
-      !permissionsRegistry.validateEndpointAccess(definition.POST, user, platform).allowed
+      !permissionsRegistry.validateEndpointAccess(
+        definition.POST,
+        user,
+        platform,
+      ).allowed
     ) {
       return fail({
         message: t("errors.forbidden"),

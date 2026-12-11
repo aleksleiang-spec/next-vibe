@@ -104,5 +104,7 @@ export function selectFetchUrlContent(
   content: string,
   query?: string,
 ): TruncateResult {
-  return query ? filterByQuery(content, query) : truncateFetchUrlContent(content);
+  return query
+    ? filterByQuery(content, query)
+    : truncateFetchUrlContent(content);
 }

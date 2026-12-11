@@ -1,7 +1,8 @@
 import type { translations as enTranslations } from "../en";
 
 export const translations: typeof enTranslations = {
-  guardianConsent: "Se hai meno di 18 anni, puoi fare acquisti o attivare abbonamenti solo con il consenso di un genitore o di chi ti rappresenta per legge.",
+  guardianConsent:
+    "Se hai meno di 18 anni, puoi fare acquisti o attivare abbonamenti solo con il consenso di un genitore o di chi ti rappresenta per legge.",
   // Main checkout titles and descriptions
   title: "Crea il pagamento per l’abbonamento",
   titleShort: "Pagamento",
@@ -230,8 +231,7 @@ export const translations: typeof enTranslations = {
       other: "Il pagamento è stato rifiutato.",
     },
     retryCard: "Riprova con la carta",
-    retryCardHint:
-      "Un'altra carta funziona sulla stessa pagina.",
+    retryCardHint: "Un'altra carta funziona sulla stessa pagina.",
     payCrypto: "Paga in cripto",
     payCryptoHint:
       "Bitcoin, USDT, Ethereum e oltre 100 monete. Nessuna banca in mezzo.",

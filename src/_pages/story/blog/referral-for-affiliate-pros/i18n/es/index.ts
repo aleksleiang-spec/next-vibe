@@ -71,8 +71,7 @@ export const translations: typeof enTranslations = {
   },
   promotion: {
     title: "Enfoques que convierten",
-    angle1Title:
-      "«Comparé 10 herramientas de IA: esta es la que me quedé»",
+    angle1Title: "«Comparé 10 herramientas de IA: esta es la que me quedé»",
     angle1Body:
       "Las comparativas son lo que mejor funciona para afiliados en esta categoría. Abre con la variedad de modelos, el precio y la apuesta por la libertad de expresión frente a las herramientas de un solo modelo.",
     angle2Title: "Comunidades de desarrolladores",

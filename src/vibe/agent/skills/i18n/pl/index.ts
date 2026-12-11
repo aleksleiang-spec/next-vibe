@@ -2553,6 +2553,18 @@ export const translations: typeof enTranslations = {
         broad: "Szeroki",
       },
     },
+    taskAgent: {
+      name: "Agent zadań",
+      tagline: "Weź pracę na siebie",
+      description:
+        "Samodzielny agent programistyczny, który dzieli zadanie na części, deleguje ograniczone podzadania, weryfikuje zmiany i raportuje wynik.",
+      suggestedPrompts: {
+        0: "Weź to zadanie i wykonaj je do końca",
+        1: "Zdeleguj tę pracę, śledź postępy i zweryfikuj wynik",
+        2: "Przejrzyj repozytorium i napraw najważniejszy problem",
+        3: "Zamień ten cel w wykonywalne zadania i rozpocznij ich realizację",
+      },
+    },
     skillCreator: {
       name: "Kreator Skilli",
       description:

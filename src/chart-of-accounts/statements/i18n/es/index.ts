@@ -84,7 +84,8 @@ export const translations: typeof enTranslations = {
       "Vuelve a preparar la hoja de trabajo y revisa las cifras actuales.",
   },
   blocker: {
-    entity: "Este formulario de cuentas anuales se aplica a las sociedades admitidas. Para un empresario individual, usa la hoja del libro mayor.",
+    entity:
+      "Este formulario de cuentas anuales se aplica a las sociedades admitidas. Para un empresario individual, usa la hoja del libro mayor.",
     country:
       "No hay un esquema legal verificado para este país. Revisa la hoja del libro mayor.",
     fiscal:

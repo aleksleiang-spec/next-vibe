@@ -84,7 +84,13 @@ const { GET } = createEndpoint({
             label: "search.get.limit.label" as const,
             description: "search.get.limit.description" as const,
             columns: 6,
-            schema: z.coerce.number().int().min(1).max(100).optional().default(20),
+            schema: z.coerce
+              .number()
+              .int()
+              .min(1)
+              .max(100)
+              .optional()
+              .default(20),
           }),
         },
       }),

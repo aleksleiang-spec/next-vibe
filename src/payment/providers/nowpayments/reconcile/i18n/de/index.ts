@@ -9,7 +9,8 @@ export const translations: typeof enTranslations = {
     tag: "Zahlungen",
     container: {
       title: "NOWPayments abgleichen",
-      description: "Checkouts mit gespeicherter Zahlungs-ID werden bei NOWPayments geprüft",
+      description:
+        "Checkouts mit gespeicherter Zahlungs-ID werden bei NOWPayments geprüft",
     },
     fields: {
       lookbackDays: {
@@ -44,7 +45,10 @@ export const translations: typeof enTranslations = {
         title: "Serverfehler",
         description: "NOWPayments-Zahlungen konnten nicht abgeglichen werden",
       },
-      unknown: { title: "Unbekannter Fehler", description: "Etwas ist schiefgelaufen" },
+      unknown: {
+        title: "Unbekannter Fehler",
+        description: "Etwas ist schiefgelaufen",
+      },
       validation: {
         title: "Ungültige Eingabe",
         description: "Prüfe die Werte für Tage und Limit",

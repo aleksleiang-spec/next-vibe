@@ -36,9 +36,9 @@ import { PaymentStatus, RefundStatus } from "@/payment/enum";
 import {
   DEFAULT_EXPERIMENTS_STARTED_AT,
   GROWTH_EXPERIMENT_IDS,
+  type GrowthExperimentId,
   GUEST_CREDIT_WALL_EXPERIMENT,
   LOW_CREDIT_PACK_NUDGE_EXPERIMENT,
-  type GrowthExperimentId,
 } from "./constants";
 import type {
   ExperimentsReportRequestOutput,

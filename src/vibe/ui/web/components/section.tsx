@@ -10,6 +10,9 @@ export type SectionProps = {
   inert?: boolean;
 } & StyleType;
 
-export function Section({ ariaLabel, ...props }: SectionProps): React.JSX.Element {
+export function Section({
+  ariaLabel,
+  ...props
+}: SectionProps): React.JSX.Element {
   return <section {...props} aria-label={ariaLabel} />;
 }

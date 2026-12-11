@@ -41,7 +41,10 @@ export const apiKeyCreateDraftSchema = z.strictObject({
         (digits.safeParse(cap).success &&
           reviewedCap.safeParse(Number(cap)).success),
     ),
+<<<<<<< Updated upstream
   acceptProviderPolicies: apiKeyProviderPoliciesSchema,
+=======
+>>>>>>> Stashed changes
 });
 
 export const apiKeyCreateReviewSchema = actionReviewRequestSchema.extend({

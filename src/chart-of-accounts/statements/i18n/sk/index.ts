@@ -79,7 +79,8 @@ export const translations: typeof enTranslations = {
     changed: "Zostavte pracovný výkaz znova a skontrolujte aktuálne čísla.",
   },
   blocker: {
-    entity: "Tento postup je určený pre oprávnené obchodné spoločnosti. Pri fyzickej osobe podnikateľovi použite pracovný výkaz z hlavnej knihy.",
+    entity:
+      "Tento postup je určený pre oprávnené obchodné spoločnosti. Pri fyzickej osobe podnikateľovi použite pracovný výkaz z hlavnej knihy.",
     country:
       "Pre túto krajinu nemáme overené členenie závierky. Skontrolujte pracovný výkaz z hlavnej knihy.",
     fiscal: "Overte začiatok účtovného roka a vyberte už skončený rok.",

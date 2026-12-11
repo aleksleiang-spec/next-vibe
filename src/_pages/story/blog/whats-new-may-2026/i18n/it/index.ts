@@ -63,7 +63,8 @@ export const translations: typeof enTranslations = {
 
   dreamer: {
     title: "Dreamer: la tua IA riflette mentre dormi",
-    tagline: "Riflessione notturna alle 2. Niente output, nessuna azione: solo pensiero.",
+    tagline:
+      "Riflessione notturna alle 2. Niente output, nessuna azione: solo pensiero.",
     p1: "Ogni notte alle 2 la tua IA avvia una sessione silenziosa in background. Niente output, nessuna azione: solo riflessione. Ripercorre la tua giornata, riordina il Cortex, consolida ciò che conta e si prepara al giorno dopo.",
     p2: "Come fa il cervello umano, che durante il sonno elabora e ordina i ricordi. Se hai avuto una cattiva idea, il Dreamer potrebbe accorgersene. Se è successo qualcosa di importante, viene ricordato come si deve.",
     p3: "Puoi configurarlo: una volta a settimana se non usi l'IA tutti i giorni. È in beta, ma è già attivo.",

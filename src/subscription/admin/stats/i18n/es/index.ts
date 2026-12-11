@@ -4,7 +4,8 @@ export const translations: typeof enTranslations = {
   get: {
     title: "Resumen de suscripciones",
     titleShort: "Resumen de suscripciones",
-    description: "Consulta cuántas suscripciones están activas, en período de prueba o con pagos atrasados.",
+    description:
+      "Consulta cuántas suscripciones están activas, en período de prueba o con pagos atrasados.",
     form: {
       title: "Oficina de Estadística",
       description: "métricas de negocio agregadas",
@@ -157,8 +158,7 @@ export const translations: typeof enTranslations = {
     sectionLegacy: "Resumen de ingresos antiguo",
     sectionLegacyHint:
       "Sustituido por el informe de ingresos. Convertido a aprox. USD.",
-    revenueReportTitle:
-      "Ingresos cobrados",
+    revenueReportTitle: "Ingresos cobrados",
     revenueReportHint:
       "Consulta los cobros por fecha, moneda y tipo. Abre un total para revisar sus pagos.",
     openRevenueReport: "Abrir informe de ingresos",

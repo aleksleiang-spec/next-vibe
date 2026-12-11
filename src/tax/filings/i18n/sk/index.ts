@@ -4,7 +4,8 @@ export const translations: typeof enTranslations = {
   back: "Späť",
   list: {
     title: "Register podaní",
-    description: "Prezerajte podania a originály potvrdení podľa firmy a obdobia.",
+    description:
+      "Prezerajte podania a originály potvrdení podľa firmy a obdobia.",
     empty: "Pre tento výber nie sú evidované žiadne podania.",
     chooseCompany: "Vyberte firmu, ktorej podania chcete zobraziť.",
     loading: "Načítava sa história podaní…",
@@ -21,7 +22,8 @@ export const translations: typeof enTranslations = {
     save: "Uložiť návrh",
     saved: "Návrh zaevidovaný",
     statementDates: "Oba dátumy zadajte vo formáte RRRR-MM-DD.",
-    vatPeriod: "Použite RRRR-MM, RRRR-Q1 až RRRR-Q4 alebo pri ročnom podaní RRRR.",
+    vatPeriod:
+      "Použite RRRR-MM, RRRR-Q1 až RRRR-Q4 alebo pri ročnom podaní RRRR.",
     controlHelp:
       "Ak chcete z výkazu pripraviť riadny KVDPH, súbor neprikladajte. Pri oprave alebo náhrade potvrdeného podania priložte oficiálne XML.",
     attachmentHelp:
@@ -38,7 +40,8 @@ export const translations: typeof enTranslations = {
     exportHelp:
       "Uložený súbor podajte cez príslušný portál. Kladné potvrdenie úradu si uložte a zaevidujte ho tu.",
     simulationHelp: "Simulácia prebieha lokálne a vytvorí iba skúšobné číslo.",
-    confirmedHelp: "Oprávnená osoba zaevidovala kladné potvrdenie od uvedeného úradu.",
+    confirmedHelp:
+      "Oprávnená osoba zaevidovala kladné potvrdenie od uvedeného úradu.",
     receiptHelp:
       "Zadajte dátumy vo formáte RRRR-MM-DD a priložte originál kladného potvrdenia vo formáte PDF alebo XML. Najviac 2 MiB.",
     attest:
@@ -53,7 +56,8 @@ export const translations: typeof enTranslations = {
   },
   original: {
     title: "Originál potvrdenia o prijatí",
-    description: "Stiahnite presný súbor, ktorý bol priložený pri evidovaní potvrdenia.",
+    description:
+      "Stiahnite presný súbor, ktorý bol priložený pri evidovaní potvrdenia.",
   },
   fields: {
     company: "Firma",
@@ -116,7 +120,8 @@ export const translations: typeof enTranslations = {
     invalid: "Skontrolujte údaje o podaní.",
     forbidden: "Na túto operáciu potrebujete príslušné oprávnenie vo firme.",
     missing: "Pre túto firmu a ID sa nenašlo podanie ani jeho originál.",
-    conflict: "Krok nie je možný vzhľadom na stav podania, súvisiace podanie alebo potvrdenie.",
+    conflict:
+      "Krok nie je možný vzhľadom na stav podania, súvisiace podanie alebo potvrdenie.",
     server: "Operácia sa nepodarila. Skúste znova.",
     unsaved: "Skontrolujte neuložené zmeny.",
     period: "Zadajte platné obdobie pre tento druh podania.",

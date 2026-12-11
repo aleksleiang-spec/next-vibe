@@ -68,7 +68,9 @@ export function summarizePromptImages(messages: readonly ModelMessage[]): {
       const keepSample = summary.samples.length < 5;
       if (
         image instanceof URL ||
-        (typeof image === "object" && "type" in image && image.type === "url") ||
+        (typeof image === "object" &&
+          "type" in image &&
+          image.type === "url") ||
         (typeof image === "string" && /^https?:\/\//i.test(image))
       ) {
         summary.urlCount++;
@@ -81,14 +83,19 @@ export function summarizePromptImages(messages: readonly ModelMessage[]): {
         return;
       }
       if (typeof image === "string") {
-        const dataHeader = /^data:(image\/[a-z0-9.+-]{1,32});base64,/i.exec(image);
+        const dataHeader = /^data:(image\/[a-z0-9.+-]{1,32});base64,/i.exec(
+          image,
+        );
         const start = dataHeader?.[0].length ?? 0;
         const encodedChars = image.length - start;
         summary.samples.push({
           ...position,
           encoding: dataHeader ? "data-url" : "base64",
-          declaredMediaType: dataHeader?.[1]?.toLowerCase() ?? declaredMediaType,
-          detectedMediaType: sniffImageMediaType(image.slice(start, start + 16)),
+          declaredMediaType:
+            dataHeader?.[1]?.toLowerCase() ?? declaredMediaType,
+          detectedMediaType: sniffImageMediaType(
+            image.slice(start, start + 16),
+          ),
           encodedChars,
           encodedLengthRemainder: encodedChars % 4,
         });

@@ -144,7 +144,12 @@ export function sumOpenUncensoredAttempts(
   };
   const seen = new Map<
     string,
-    { usd: number; endedAt: number; basis: string; multiplier: number | undefined }
+    {
+      usd: number;
+      endedAt: number;
+      basis: string;
+      multiplier: number | undefined;
+    }
   >();
   const start = from.getTime();
   const end = to.getTime();

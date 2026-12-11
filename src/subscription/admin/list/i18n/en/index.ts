@@ -9,7 +9,8 @@ export const translations = {
     },
     title: "Subscriptions",
     titleShort: "Subscriptions",
-    description: "Find a subscription by customer name or email. Check its status and next payment date.",
+    description:
+      "Find a subscription by customer name or email. Check its status and next payment date.",
     form: {
       title: "Subscription management",
       description: "Filter and browse subscriptions",
@@ -195,7 +196,8 @@ export const translations = {
     customerScope: "Selected account",
     clearScope: "Clear scope",
     noSubscriptionsTitle: "No subscriptions yet",
-    noSubscriptions: "When a customer subscribes, their plan and status will appear here.",
+    noSubscriptions:
+      "When a customer subscribes, their plan and status will appear here.",
     noMatchingSubscriptions: "No subscriptions match your filters.",
     searchPlaceholder: "Search by email or name...",
     refresh: "Refresh",

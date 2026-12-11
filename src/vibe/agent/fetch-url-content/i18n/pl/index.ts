@@ -80,7 +80,8 @@ export const translations: typeof enTranslations = {
           reset:
             "Połączenie z witryną zostało przerwane. Spróbuj ponownie później lub wybierz inne źródło.",
         },
-        badRequest: "Witryna odrzuciła żądanie (HTTP 400). Sprawdź link i jego parametry.",
+        badRequest:
+          "Witryna odrzuciła żądanie (HTTP 400). Sprawdź link i jego parametry.",
         authenticationRequired:
           "Witryna wymaga zalogowania (HTTP 401). Użyj publicznego linku do treści.",
         accessDenied:

@@ -120,7 +120,11 @@ const errors = {
 } as const;
 
 type Key = (typeof scopedTranslation)["ScopedTranslationKey"];
-function display<T extends z.ZodType>(label: Key, schema: T, hidden = false): {
+function display<T extends z.ZodType>(
+  label: Key,
+  schema: T,
+  hidden = false,
+): {
   type: WidgetType.TEXT;
   label: Key;
   schema: T;

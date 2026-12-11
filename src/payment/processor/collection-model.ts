@@ -1,7 +1,10 @@
 import type { SenseTableRow } from "next-vibe/dataflow/views/table/schema";
 import { collectionScopeKey } from "next-vibe/unified-ui/templates/collection/model";
 
-import type { PaymentProcessorRequest, PaymentProcessorResponse } from "./definition";
+import type {
+  PaymentProcessorRequest,
+  PaymentProcessorResponse,
+} from "./definition";
 import { ProcessorView } from "./enum";
 
 export const paymentCollectionColumns = [
@@ -17,7 +20,10 @@ export const paymentCollectionColumns = [
 type Transaction = PaymentProcessorResponse["transactions"][number];
 
 export function paymentCollectionRow(
-  row: Pick<Transaction, "id" | "userEmail" | "currency" | "status" | "provider" | "createdAt"> & {
+  row: Pick<
+    Transaction,
+    "id" | "userEmail" | "currency" | "status" | "provider" | "createdAt"
+  > & {
     amount: string | number;
   },
 ): SenseTableRow {
@@ -37,7 +43,12 @@ export function paymentCollectionRow(
 
 /** Selection and exports follow the applied filters across pages. */
 export function paymentCollectionScope(input: PaymentProcessorRequest): string {
-  return collectionScopeKey(input, ["collection", "page", "limit", "processing"]);
+  return collectionScopeKey(input, [
+    "collection",
+    "page",
+    "limit",
+    "processing",
+  ]);
 }
 
 /** Keep the exact account, transaction, currency and applied evidence filters on open. */

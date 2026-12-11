@@ -392,7 +392,9 @@ export class V1ImagesRepository {
               400,
               refusal?.message ?? imageT("post.errors.generationFailed"),
               "invalid_request_error",
-              refusal?.kind === "contentPolicy" ? "content_policy_violation" : "invalid_value",
+              refusal?.kind === "contentPolicy"
+                ? "content_policy_violation"
+                : "invalid_value",
             );
         if (images.length === 0) {
           return openAiErrorResponse(error);

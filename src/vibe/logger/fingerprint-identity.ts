@@ -34,19 +34,21 @@ export function normalizeEndpointTemplate(
   if (typeof endpoint !== "string") {
     return null;
   }
-  return endpoint
-    .split(/[?#]/, 1)[0]
-    ?.replace(/^\/?(?:api\/)?[a-z]{2}-[A-Z]{2,6}\//, "")
-    .replace(/^\//, "")
-    .split("/")
-    .map((part) =>
-      /^(?:\[{1,2}(?:\.\.\.)?[\w-]+\]{1,2}|:[\w-]+|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}|[0-9A-HJKMNP-TV-Z]{26}|\d+)$/i.test(
-        part,
+  return (
+    endpoint
+      .split(/[?#]/, 1)[0]
+      ?.replace(/^\/?(?:api\/)?[a-z]{2}-[A-Z]{2,6}\//, "")
+      .replace(/^\//, "")
+      .split("/")
+      .map((part) =>
+        /^(?:\[{1,2}(?:\.\.\.)?[\w-]+\]{1,2}|:[\w-]+|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}|[0-9A-HJKMNP-TV-Z]{26}|\d+)$/i.test(
+          part,
+        )
+          ? ":param"
+          : part,
       )
-        ? ":param"
-        : part,
-    )
-    .join("/") ?? null;
+      .join("/") ?? null
+  );
 }
 
 export function hashHttpRefusalGroup(
@@ -102,10 +104,8 @@ export function fingerprintFromSource(
   const causes = fields.get("errorCauses");
   const firstCause: LoggerMetadata = Array.isArray(causes) ? causes[0] : null;
   const nativeCode =
-    firstCause &&
-    typeof firstCause === "object" &&
-    "code" in firstCause
-      ? field("nativeErrorCode") ?? fingerprintField(firstCause.code)
+    firstCause && typeof firstCause === "object" && "code" in firstCause
+      ? (field("nativeErrorCode") ?? fingerprintField(firstCause.code))
       : field("nativeErrorCode");
   return createHash("sha256")
     .update(

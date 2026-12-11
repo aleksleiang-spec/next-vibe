@@ -2670,6 +2670,18 @@ export const translations: typeof enTranslations = {
         broad: "Versátil",
       },
     },
+    taskAgent: {
+      name: "Agente de tarefas",
+      tagline: "Assuma o trabalho",
+      description:
+        "Um agente de programação autônomo que divide o trabalho, delega subtarefas limitadas, verifica mudanças e informa os resultados.",
+      suggestedPrompts: {
+        0: "Assuma esta tarefa e conclua tudo",
+        1: "Delegue este trabalho, acompanhe o progresso e valide o resultado",
+        2: "Analise o repositório e corrija o problema de maior impacto",
+        3: "Transforme esta meta em tarefas executáveis e comece",
+      },
+    },
     skillCreator: {
       name: "Criador de habilidades",
       description:

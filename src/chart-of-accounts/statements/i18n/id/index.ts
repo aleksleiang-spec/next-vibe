@@ -80,7 +80,8 @@ export const translations: typeof enTranslations = {
     changed: "Susun ulang lembar kerja dan periksa angka terbaru.",
   },
   blocker: {
-    entity: "Formulir ini berlaku untuk perusahaan yang memenuhi syarat. Untuk usaha perseorangan, gunakan lembar kerja buku besar.",
+    entity:
+      "Formulir ini berlaku untuk perusahaan yang memenuhi syarat. Untuk usaha perseorangan, gunakan lembar kerja buku besar.",
     country:
       "Belum ada format resmi yang terverifikasi untuk negara ini. Tinjau lembar kerja buku besar.",
     fiscal:

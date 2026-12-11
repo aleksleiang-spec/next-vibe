@@ -108,7 +108,8 @@ export function flatRateEstimate(
   const unitsPerCent = BigInt(100);
   const centDivisor = unitsPerCent * BigInt(100);
   const percent =
-    ((income * BigInt(rule.ratePercent) + centDivisor / BigInt(2)) / centDivisor) *
+    ((income * BigInt(rule.ratePercent) + centDivisor / BigInt(2)) /
+      centDivisor) *
     unitsPerCent;
   const allowance = percent > cap ? cap : percent;
   return {

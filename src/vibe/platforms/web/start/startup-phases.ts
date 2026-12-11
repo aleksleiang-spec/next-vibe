@@ -58,7 +58,9 @@ export function startupPhasesDuring(
     }[]
   | undefined {
   const overlaps = startupPhases
-    .filter(({ startedAt, endedAt }) => startedAt <= to && (endedAt ?? to) >= from)
+    .filter(
+      ({ startedAt, endedAt }) => startedAt <= to && (endedAt ?? to) >= from,
+    )
     .map(({ phase, startedAt, endedAt, threadCpuMs }) => ({
       phase,
       startedAt: new Date(startedAt).toISOString(),

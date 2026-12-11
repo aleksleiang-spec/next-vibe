@@ -104,11 +104,15 @@ const bearer = (apiKey: string): Record<string, string> => ({
 
 const numeric = z.union([z.number(), z.string()]).transform((v) => Number(v));
 
-function httpFailure(status: number): Extract<ProviderResult, { status: "failed" }> {
+function httpFailure(
+  status: number,
+): Extract<ProviderResult, { status: "failed" }> {
   return { status: "failed", reason: `HTTP ${status}` };
 }
 
-function unexpectedShape(label: string): Extract<ProviderResult, { status: "failed" }> {
+function unexpectedShape(
+  label: string,
+): Extract<ProviderResult, { status: "failed" }> {
   return { status: "failed", reason: `${label}: unexpected response shape` };
 }
 
@@ -758,7 +762,9 @@ const openUncensoredCreditsSchema = z.object({
 export async function fetchOpenUncensoredRemainingUsd(
   http: FinanceHttp,
   apiKey: string,
-): Promise<{ status: "ok"; remainingUsd: number } | { status: "failed"; reason: string }> {
+): Promise<
+  { status: "ok"; remainingUsd: number } | { status: "failed"; reason: string }
+> {
   const res = await http({
     url: OPEN_UNCENSORED_CREDITS_URL,
     method: "GET",

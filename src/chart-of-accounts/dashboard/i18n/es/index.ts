@@ -109,8 +109,10 @@ export const translations: typeof enTranslations = {
       setupGroup: "Configuración y exportación",
       reviewPeriods: "Revisar y cerrar",
       cashAsOf: "Saldos contables contabilizados hasta hoy",
-      cashLastPosted: "Último movimiento de caja/banco contabilizado: {{timestamp}}",
-      cashCalculatedAt: "Calculado el {{timestamp}} (aún sin movimientos de caja/banco contabilizados)",
+      cashLastPosted:
+        "Último movimiento de caja/banco contabilizado: {{timestamp}}",
+      cashCalculatedAt:
+        "Calculado el {{timestamp}} (aún sin movimientos de caja/banco contabilizados)",
       openCompanies: "Gestionar empresas",
       selectCompanyHint:
         "Elige una empresa arriba para consultar saldos, período abierto y accesos directos.",

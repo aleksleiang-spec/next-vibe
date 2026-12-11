@@ -237,11 +237,11 @@ export function CoaJournalListWidget(
   };
   const hasFilters = Boolean(
     selectedStatus ||
-      selectedSource ||
-      appliedSearch ||
-      watchedPeriodId ||
-      explicitFrom ||
-      explicitTo,
+    selectedSource ||
+    appliedSearch ||
+    watchedPeriodId ||
+    explicitFrom ||
+    explicitTo,
   );
   const clearFilters = (): void => {
     setSearchDraft("");
